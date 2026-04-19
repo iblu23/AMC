@@ -19,6 +19,45 @@ const DEFAULT_THRESHOLDS = {
     gpuFps: 60,
 };
 
+function parseDurationMs(value) {
+    if (typeof value !== 'string') return null;
+    const normalized = value.trim().toLowerCase();
+    if (!normalized) return null;
+
+    if (normalized.endsWith('ms')) {
+        const parsed = Number(normalized.slice(0, -2));
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseArgs(argv) {
+    const parsed = {
+        stage: 'unknown',
+        expectLcpMs: null,
+    };
+
+    for (const arg of argv) {
+        if (arg.startsWith('--stage=')) {
+            parsed.stage = arg.slice('--stage='.length) || 'unknown';
+            continue;
+        }
+
+        if (arg.startsWith('--expect-lcp=')) {
+            parsed.expectLcpMs = parseDurationMs(arg.slice('--expect-lcp='.length));
+            continue;
+        }
+
+        if (arg.startsWith('--expect-lcp-ms=')) {
+            parsed.expectLcpMs = parseDurationMs(arg.slice('--expect-lcp-ms='.length));
+        }
+    }
+
+    return parsed;
+}
+
 function percentile(values, p) {
     if (!values.length) return null;
     const sorted = [...values].sort((a, b) => a - b);
@@ -158,10 +197,16 @@ async function loadBundleReport() {
 }
 
 async function main() {
+    const cli = parseArgs(process.argv.slice(2));
     const baseline = await loadBaseline();
     const metrics = await loadLighthouseMetrics();
     const gpu = await loadOptionalGpuMetrics();
     const bundleReport = await loadBundleReport();
+
+    const thresholds = {
+        ...DEFAULT_THRESHOLDS,
+        lcpMs: cli.expectLcpMs ?? DEFAULT_THRESHOLDS.lcpMs,
+    };
 
     const violations = [];
     const regressions = [];
@@ -169,14 +214,14 @@ async function main() {
     if (metrics.lcpP75 === null || metrics.inpP75 === null || metrics.clsP75 === null) {
         violations.push('Missing required Lighthouse metrics (LCP/INP/CLS) in collected reports.');
     } else {
-        if (metrics.lcpP75 > DEFAULT_THRESHOLDS.lcpMs) {
-            violations.push(`LCP p75 ${metrics.lcpP75}ms exceeded ${DEFAULT_THRESHOLDS.lcpMs}ms`);
+        if (metrics.lcpP75 > thresholds.lcpMs) {
+            violations.push(`LCP p75 ${metrics.lcpP75}ms exceeded ${thresholds.lcpMs}ms`);
         }
-        if (metrics.inpP75 > DEFAULT_THRESHOLDS.inpMs) {
-            violations.push(`INP p75 ${metrics.inpP75}ms exceeded ${DEFAULT_THRESHOLDS.inpMs}ms`);
+        if (metrics.inpP75 > thresholds.inpMs) {
+            violations.push(`INP p75 ${metrics.inpP75}ms exceeded ${thresholds.inpMs}ms`);
         }
-        if (metrics.clsP75 > DEFAULT_THRESHOLDS.cls) {
-            violations.push(`CLS p75 ${metrics.clsP75} exceeded ${DEFAULT_THRESHOLDS.cls}`);
+        if (metrics.clsP75 > thresholds.cls) {
+            violations.push(`CLS p75 ${metrics.clsP75} exceeded ${thresholds.cls}`);
         }
 
         const lcpDelta = pctDelta(baseline.webVitals.lcpMs, metrics.lcpP75);
@@ -199,13 +244,11 @@ async function main() {
     }
 
     if (gpu.available) {
-        if (typeof gpu.memoryMb === 'number' && gpu.memoryMb > DEFAULT_THRESHOLDS.gpuMemoryMb) {
-            violations.push(
-                `GPU memory ${gpu.memoryMb}MB exceeded ${DEFAULT_THRESHOLDS.gpuMemoryMb}MB`
-            );
+        if (typeof gpu.memoryMb === 'number' && gpu.memoryMb > thresholds.gpuMemoryMb) {
+            violations.push(`GPU memory ${gpu.memoryMb}MB exceeded ${thresholds.gpuMemoryMb}MB`);
         }
-        if (typeof gpu.fps === 'number' && gpu.fps < DEFAULT_THRESHOLDS.gpuFps) {
-            violations.push(`GPU FPS ${gpu.fps} dropped below ${DEFAULT_THRESHOLDS.gpuFps}`);
+        if (typeof gpu.fps === 'number' && gpu.fps < thresholds.gpuFps) {
+            violations.push(`GPU FPS ${gpu.fps} dropped below ${thresholds.gpuFps}`);
         }
     }
 
@@ -215,8 +258,9 @@ async function main() {
         metadata: {
             generatedAt: new Date().toISOString(),
             kind: 'lighthouse-webvitals-report',
+            stage: cli.stage,
         },
-        thresholds: DEFAULT_THRESHOLDS,
+        thresholds,
         baseline,
         measured: {
             lcpP75: metrics.lcpP75,
@@ -242,13 +286,13 @@ async function main() {
                 totalGzipKb: 700,
             },
             webVitals: {
-                lcpMs: DEFAULT_THRESHOLDS.lcpMs,
-                fidMs: DEFAULT_THRESHOLDS.fidMs,
-                cls: DEFAULT_THRESHOLDS.cls,
+                lcpMs: thresholds.lcpMs,
+                inpMs: thresholds.inpMs,
+                cls: thresholds.cls,
             },
             gpu: {
-                memoryMb: DEFAULT_THRESHOLDS.gpuMemoryMb,
-                fps: DEFAULT_THRESHOLDS.gpuFps,
+                memoryMb: thresholds.gpuMemoryMb,
+                fps: thresholds.gpuFps,
             },
         },
         measured: {

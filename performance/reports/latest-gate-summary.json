@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "generatedAt": "2026-04-19T16:57:16.167Z",
+    "kind": "latest-gate-summary"
+  },
+  "status": "fail",
+  "thresholds": {
+    "bundle": {
+      "initialGzipKb": 300,
+      "totalGzipKb": 700
+    },
+    "webVitals": {
+      "lcpMs": 2500,
+      "inpMs": 200,
+      "cls": 0.1
+    },
+    "gpu": {
+      "memoryMb": 200,
+      "fps": 60
+    }
+  },
+  "measured": {
+    "bundle": null,
+    "webVitals": {
+      "lcpP75": 4757.33,
+      "inpP75": null,
+      "clsP75": 0.01
+    },
+    "gpu": null
+  },
+  "violations": [
+    "Missing required Lighthouse metrics (LCP/INP/CLS) in collected reports."
+  ],
+  "regressions": [],
+  "audit": {
+    "bundleReport": "performance/reports/bundle-budget-report.json",
+    "perfReport": "performance/reports/lighthouse-webvitals-report.json",
+    "baseline": "performance/baseline.json"
+  }
+}

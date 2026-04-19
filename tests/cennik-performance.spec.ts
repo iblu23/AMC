@@ -1,4 +1,32 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const CONSENT_COOKIE_NAME = 'amc_cookie_consent';
+
+async function grantAnalyticsConsent(page: Page) {
+    const consent = {
+        preferences: {
+            essential: true,
+            functional: true,
+            analytics: true,
+            marketing: true,
+        },
+        consentId: 'e2e-consent',
+        consentVersion: '1.0',
+        timestamp: Date.now(),
+        region: 'eu',
+    };
+
+    await page.context().addCookies([
+        {
+            name: CONSENT_COOKIE_NAME,
+            value: encodeURIComponent(JSON.stringify(consent)),
+            domain: 'localhost',
+            path: '/',
+            sameSite: 'Lax',
+            secure: false,
+        },
+    ]);
+}
 
 /**
  * End-to-End Performance Tests for /cennik (Price List)
@@ -17,6 +45,32 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = process.env.E2E_BASE_URL || 'http://localhost:3000';
 
 test.describe('Price List Performance (/cennik)', () => {
+    test('cennik suppresses deferred marketing vendors after consent', async ({ page }) => {
+        const requestedUrls: string[] = [];
+
+        await grantAnalyticsConsent(page);
+        page.on('request', (request) => {
+            requestedUrls.push(request.url());
+        });
+
+        await page.goto(`${BASE_URL}/cennik`, { waitUntil: 'domcontentloaded' });
+        await page.locator('#unified-price-list').first().waitFor({ timeout: 45000 });
+        await page.mouse.click(20, 20);
+        await page.waitForTimeout(3500);
+
+        const hotjarScriptCount = await page.locator('script[data-hotjar="true"]').count();
+        const contentsquareScriptCount = await page
+            .locator('script[data-contentsquare-src]')
+            .count();
+        const mixpanelLoaded = requestedUrls.some((url) =>
+            /mixpanel|api-eu\.mixpanel\.com/i.test(url)
+        );
+
+        expect(hotjarScriptCount).toBe(0);
+        expect(contentsquareScriptCount).toBe(0);
+        expect(mixpanelLoaded).toBe(false);
+    });
+
     test('skeleton shell renders instantly (< 150ms skeleton TTI)', async ({ page, context }) => {
         const navigationStart = Date.now();
 

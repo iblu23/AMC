@@ -107,6 +107,20 @@ export function trackPriceListFilterChange(filterType: 'doctor' | 'currency', va
 }
 
 export function trackPriceListConsultationCta(placement: string) {
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+            new CustomEvent('amc:analytics:enable-posthog-advanced', {
+                detail: {
+                    reason: 'cennik_consultation_cta',
+                    allowOnCennik: true,
+                    enableAutocapture: true,
+                    enableSessionReplay: false,
+                    routePath: window.location.pathname,
+                },
+            })
+        );
+    }
+
     void trackPriceListEvent({
         eventType: 'consultation_request',
         isConversion: true,

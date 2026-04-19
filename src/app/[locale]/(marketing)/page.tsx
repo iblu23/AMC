@@ -142,7 +142,7 @@ const schemas = [
 ];
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
-    const { locale } = await params;
+    const { locale: _locale } = await params;
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
 
     return (

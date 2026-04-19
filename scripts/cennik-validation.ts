@@ -183,7 +183,21 @@ async function main(): Promise<void> {
     // Phase 5: Testing
     console.log('\nPhase 5: Testing');
     checkFile('tests/cennik-performance.spec.ts', 'E2E Performance Tests');
-    checkFileContent('tests/cennik-performance.spec.ts', 'Lighthouse', 'Performance Assertions');
+    checkFileContent(
+        'tests/cennik-performance.spec.ts',
+        'Web Vitals metrics track and meet performance targets',
+        'Performance Assertions'
+    );
+    checkFileContent(
+        'src/app/components/AnalyticsTracker.tsx',
+        'shouldSuppressMarketingVendors',
+        'Cennik Vendor Suppression'
+    );
+    checkFileContent(
+        'next.config.ts',
+        'marketing-analytics-vendor',
+        'Marketing Analytics Chunk Split'
+    );
 
     // Build validation
     checkBuild();

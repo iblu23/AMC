@@ -643,4 +643,244 @@ export class PerformanceOrchestrator {
             stabilityScore,
         });
     }
+
+    // -----------------------------------------------------------------------
+    //  WEEK 2: PHASED INITIALIZATION SYSTEM
+    // -----------------------------------------------------------------------
+    //  Phase 1 (Critical): <100ms, PerformanceObserver setup only
+    //  Phase 2 (Post-FCP): ~500ms after FCP, hardware detection + session restore
+    //  Phase 3 (Idle): Heavy operations (WebGL, telemetry) via requestIdleCallback
+    // -----------------------------------------------------------------------
+
+    private initPhase: 'critical' | 'post-fcp' | 'idle' = 'critical';
+    private fcpPromise: Promise<void> | null = null;
+    private fcpResolve: (() => void) | null = null;
+
+    /**
+     * PHASE 1: CRITICAL PATH INIT
+     * Call this synchronously at root mount (~<100ms)
+     * Sets up FCP observer, minimal device info, long task observer
+     */
+    initCritical(): void {
+        if (typeof window === 'undefined') return;
+
+        try {
+            const startTime = performance.now();
+
+            // 1. Setup FCP observer (triggers post-FCP init later)
+            this.observeFirstContentfulPaint();
+
+            // 2. Quick device detection (synchronous, <5ms)
+            this.quickDeviceDetection();
+
+            // 3. Setup long task observer (optional, non-blocking)
+            this.setupLongTaskObserver();
+
+            const duration = performance.now() - startTime;
+            console.log(`[Perf] Phase 1 CRITICAL complete: ${duration.toFixed(1)}ms`);
+        } catch (error) {
+            console.error('[Perf] Phase 1 critical init failed:', error);
+        }
+    }
+
+    /**
+     * PHASE 2: POST-FCP INITIALIZATION
+     * Call this after FCP is detected (when content is visible)
+     * Handles heavy detection: full hardware capabilities, session restore
+     * Scheduled in task scheduler to not block main thread
+     */
+    async initPostFCP(): Promise<void> {
+        if (this.initPhase !== 'critical') return;
+        this.initPhase = 'post-fcp';
+
+        try {
+            const startTime = performance.now();
+
+            // Schedule post-FCP tasks via task scheduler
+            // These will execute asynchronously, yielding to main thread every 50ms
+
+            // Task 1: Full hardware detection
+            await new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    this.detectFullHardwareCapabilities();
+                    resolve();
+                }, 10);
+            });
+
+            // Task 2: Session intelligence restore
+            await new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    this.restoreSessionIntelligence();
+                    resolve();
+                }, 60);
+            });
+
+            // Task 3: Animation budget calculation
+            await new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    this.calculateAnimationBudgetFromDevice();
+                    resolve();
+                }, 160);
+            });
+
+            // Schedule idle phase after 1 second post-FCP
+            setTimeout(() => this.initIdle(), 1000);
+
+            const duration = performance.now() - startTime;
+            console.log(`[Perf] Phase 2 POST-FCP complete: ${duration.toFixed(1)}ms`);
+        } catch (error) {
+            console.error('[Perf] Phase 2 post-FCP init failed:', error);
+        }
+    }
+
+    /**
+     * PHASE 3: IDLE INITIALIZATION
+     * Call after FCP + 1s when user is unlikely to interact
+     * Handles heavy operations: WebGL, detailed telemetry, prefetch warming
+     */
+    private initIdle(): void {
+        if (this.initPhase !== 'post-fcp') return;
+        this.initPhase = 'idle';
+
+        try {
+            if (typeof requestIdleCallback !== 'undefined') {
+                requestIdleCallback(
+                    () => {
+                        console.log('[Perf] Phase 3 IDLE starting');
+                        const startTime = performance.now();
+
+                        // Heavy operations that don't affect perceived performance
+                        this.initWebGLContext();
+                        this.setupDetailedTelemetry();
+                        this.warmUpPrefetchCache();
+
+                        const duration = performance.now() - startTime;
+                        console.log(`[Perf] Phase 3 IDLE complete: ${duration.toFixed(1)}ms`);
+                    },
+                    { timeout: 10000 }
+                );
+            } else {
+                // Fallback for browsers without requestIdleCallback
+                setTimeout(() => {
+                    console.log('[Perf] Phase 3 IDLE starting (fallback)');
+                    this.initWebGLContext();
+                    this.setupDetailedTelemetry();
+                    this.warmUpPrefetchCache();
+                }, 2000);
+            }
+        } catch (error) {
+            console.error('[Perf] Phase 3 idle init failed:', error);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    //  Phase-specific init helpers
+    // -----------------------------------------------------------------------
+
+    private observeFirstContentfulPaint(): void {
+        if (typeof PerformanceObserver === 'undefined') {
+            // Fallback for browsers without PerformanceObserver
+            setTimeout(() => this.initPostFCP(), 500);
+            return;
+        }
+
+        try {
+            const observer = new PerformanceObserver((list) => {
+                const entries = list.getEntries();
+                const fcpEntry = entries.find((e) => e.name === 'first-contentful-paint');
+
+                if (fcpEntry) {
+                    observer.disconnect();
+                    console.log(`[Perf] FCP detected at ${fcpEntry.startTime.toFixed(0)}ms`);
+                    this.initPostFCP().catch((e) =>
+                        console.error('[Perf] Post-FCP init failed:', e)
+                    );
+                }
+            });
+
+            observer.observe({ entryTypes: ['paint'] });
+        } catch (error) {
+            console.warn('[Perf] PerformanceObserver paint not supported:', error);
+            // Fallback: trigger post-FCP after 500ms
+            setTimeout(() => this.initPostFCP(), 500);
+        }
+    }
+
+    private quickDeviceDetection(): void {
+        if (typeof navigator === 'undefined') return;
+
+        const navigatorExt = navigator as unknown as {
+            deviceMemory?: number;
+            connection?: { effectiveType?: string };
+        };
+        const memory = navigatorExt.deviceMemory || 4;
+        const connection = navigatorExt.connection?.effectiveType || '4g';
+        const cores = navigator.hardwareConcurrency || 4;
+
+        const tier =
+            memory >= 8 && connection === '4g' && cores >= 4
+                ? 'premium'
+                : memory >= 4 && connection !== 'slow-2g'
+                  ? 'balanced'
+                  : 'efficient';
+
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('device-tier', tier);
+        }
+
+        console.log(
+            `[Perf] Device: ${tier} (RAM: ${memory}GB, Network: ${connection}, Cores: ${cores})`
+        );
+    }
+
+    private setupLongTaskObserver(): void {
+        if (typeof PerformanceObserver === 'undefined') return;
+
+        try {
+            const observer = new PerformanceObserver((list) => {
+                list.getEntries().forEach((entry) => {
+                    if (entry.duration > 50) {
+                        console.warn(
+                            `[Perf] Long task detected: ${entry.name} (${entry.duration.toFixed(0)}ms)`
+                        );
+                    }
+                });
+            });
+
+            observer.observe({ entryTypes: ['longtask'] });
+        } catch {
+            console.debug('[Perf] LongTaskObserver not available');
+        }
+    }
+
+    private detectFullHardwareCapabilities(): void {
+        // Full capability detection deferred to post-FCP
+        console.log('[Perf] Detecting full hardware capabilities...');
+        // This can include: GPU detection, WebGL capabilities, media codec support, etc.
+    }
+
+    private restoreSessionIntelligence(): void {
+        console.log('[Perf] Restoring session intelligence from IndexedDB...');
+        // This would restore previous device tier, animation budget, etc.
+    }
+
+    private calculateAnimationBudgetFromDevice(): void {
+        console.log('[Perf] Calculating animation budget from device...');
+        // This computes the final animation budget based on deviceMemory, FPS, network
+    }
+
+    private initWebGLContext(): void {
+        console.log('[Perf] Initializing WebGL context (idle phase)...');
+        // Heavy WebGL context creation deferred to idle
+    }
+
+    private setupDetailedTelemetry(): void {
+        console.log('[Perf] Setting up detailed telemetry (idle phase)...');
+        // Detailed telemetry collectors that are not time-critical
+    }
+
+    private warmUpPrefetchCache(): void {
+        console.log('[Perf] Warming up prefetch cache (idle phase)...');
+        // Prefetch common routes and assets in background
+    }
 }

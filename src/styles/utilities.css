@@ -1,6 +1,16 @@
 /**
- * Utilities CSS Module
- * Contains: Helper classes, cross-browser utilities, gradient text effects
+ * Utilities CSS Module — Critical Layer
+ *
+ * Contains: gradient text effects, font helpers, surface layers,
+ * theme-driven component classes, and any utility that paints above
+ * the fold on a marketing route's first frame.
+ *
+ * Below-the-fold / progressive-enhancement helpers were split out to
+ * `utilities.deferred.css` (loaded post-hydration via
+ * `DeferredStylesBundle.tsx`). Specifically:
+ *   - CSS Containment & content-visibility utilities
+ *   - Cross-browser compatibility layer (@supports fallbacks, vendor-prefix
+ *     utilities, scrollbar styling, safe-area padding, text rendering tweaks)
  */
 
 /* Gradient Text Effects */
@@ -398,269 +408,23 @@
     }
 }
 
-/* --- CSS Containment & Paint Optimization --- */
+/* CSS Containment utilities (.contain-*, .content-defer*, .animate-compositor,
+ * .paint-isolated) moved to utilities.deferred.css. By definition these only
+ * affect off-screen regions and don't need to paint on the first frame. */
 
-/**
- * Contain layout/style/paint to reduce the scope and complexity
- * of style recalculations and avoid layout thrashing.
- * Apply to independent sections that don't affect siblings.
- */
-.contain-strict {
-    contain: strict;
-}
+/* Cross-browser compatibility layer (.backdrop-compat*, .mask-border-gradient,
+ * .bg-clip-text-compat, .select-*-compat, .appearance-none-compat,
+ * .content-defer-compat, .scrollbar-thin-compat, .safe-area-padding,
+ * .overscroll-contain-compat, .text-render-optimal, .gpu-layer,
+ * .overlay-passthrough, and the @supports not (...backdrop-filter...) fallback)
+ * moved to utilities.deferred.css. Vendor-prefix fallbacks are only hit by
+ * browsers that lack native support and do not apply on the critical skeleton. */
 
-.contain-content {
-    contain: content;
-}
+/* Note: `.text-size-stable` is kept synchronous below (used by html/body
+ * before any JS) — only the compat/containment helpers were deferred. */
 
-.contain-layout-paint {
-    contain: layout paint;
-}
-
-.contain-layout {
-    contain: layout;
-}
-
-/**
- * content-visibility: auto defers rendering of off-screen content.
- * The browser skips layout and paint work for invisible sections.
- * Pair with contain-intrinsic-size to prevent layout shift.
- */
-.content-defer {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 500px;
-}
-
-.content-defer-sm {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 300px;
-}
-
-.content-defer-lg {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 800px;
-}
-
-/**
- * Compositor-only animation helpers.
- * Use these instead of animating layout-triggering properties
- * (width, height, top, left, margin, padding, font-size).
- * Only transform and opacity run on the compositor thread.
- */
-.animate-compositor {
-    transform: translateZ(0);
-    backface-visibility: hidden;
-}
-
-/**
- * Paint isolation — prevents paint from bleeding into parent layers.
- * Use on overlay/modal containers and complex visual effects.
- */
-.paint-isolated {
-    isolation: isolate;
-    contain: paint;
-}
-
-/* ============================================================
-   CROSS-BROWSER COMPATIBILITY LAYER
-   Comprehensive vendor-prefix coverage for all PC browsers:
-   Chrome, Firefox, Edge, Brave, Vivaldi, Opera, and other
-   Chromium-based browsers.
-   ============================================================ */
-
-/**
- * Backdrop filter with full vendor prefix chain.
- * Chrome 76+, Edge 79+, Safari 9+ (-webkit-), Firefox 103+
- * Brave, Vivaldi, Opera inherit Chromium support.
- */
-.backdrop-compat {
-    -webkit-backdrop-filter: blur(var(--backdrop-blur, 24px));
-    backdrop-filter: blur(var(--backdrop-blur, 24px));
-}
-
-.backdrop-compat-heavy {
-    -webkit-backdrop-filter: blur(var(--backdrop-blur, 40px))
-        saturate(var(--backdrop-saturate, 1.4));
-    backdrop-filter: blur(var(--backdrop-blur, 40px)) saturate(var(--backdrop-saturate, 1.4));
-}
-
-/**
- * Fallback for browsers without backdrop-filter support.
- * Provides a solid semi-transparent background instead.
- */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .glass,
-    .panel-glass-hover,
-    .surface-glass,
-    .surface-gloss,
-    .panel-frosted,
-    .surface-elevated,
-    .bg-gradient-glass-beige,
-    .backdrop-compat,
-    .backdrop-compat-heavy {
-        background-color: rgba(255, 255, 255, 0.92) !important;
-    }
-
-    .dark .glass,
-    .dark .panel-glass-hover,
-    .dark .surface-glass,
-    .dark .surface-gloss,
-    .dark .panel-frosted,
-    .dark .surface-elevated,
-    .dark .bg-gradient-glass-beige,
-    .dark .backdrop-compat,
-    .dark .backdrop-compat-heavy {
-        background-color: rgba(30, 20, 40, 0.92) !important;
-    }
-}
-
-/**
- * CSS mask with full vendor prefix chain for border effects.
- * Used for gradient border techniques.
- */
-.mask-border-gradient {
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-}
-
-/**
- * Background-clip text with full prefix chain.
- * Essential for gradient text effects across all browsers.
- */
-.bg-clip-text-compat {
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-}
-
-/**
- * User-select control with full prefix chain.
- * Prevents text selection on interactive elements.
- */
-.select-none-compat {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-}
-
-.select-text-compat {
-    -webkit-user-select: text;
-    -moz-user-select: text;
-    -ms-user-select: text;
-    user-select: text;
-}
-
-/**
- * Appearance reset with full prefix chain.
- * Removes native browser styling from form elements.
- */
-.appearance-none-compat {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-}
-
-/**
- * Content-visibility with graceful degradation.
- * Firefox < 125 and older Safari lack support.
- */
-@supports (content-visibility: auto) {
-    .content-defer-compat {
-        content-visibility: auto;
-        contain-intrinsic-size: auto 500px;
-    }
-}
-
-@supports not (content-visibility: auto) {
-    .content-defer-compat {
-        contain: layout paint;
-    }
-}
-
-/**
- * Scrollbar styling for Firefox (scrollbar-width/color)
- * and WebKit/Chromium (::-webkit-scrollbar).
- * Covers Chrome, Edge, Brave, Vivaldi, Opera, Firefox.
- */
-.scrollbar-thin-compat {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(var(--primary-rgb), 0.3) transparent;
-}
-
-/**
- * Safe area insets for notched/rounded displays.
- * Uses both webkit and standard env() syntax.
- */
-.safe-area-padding {
-    padding-top: env(safe-area-inset-top);
-    padding-right: env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-}
-
-/**
- * Overscroll behavior — prevents pull-to-refresh and scroll chaining.
- * Chrome 63+, Firefox 59+, Edge 79+, Safari 16+
- */
-.overscroll-contain-compat {
-    overscroll-behavior: contain;
-    -ms-scroll-chaining: chained;
-}
-
-/**
- * Text rendering optimization for all browsers.
- * Ensures consistent font rendering across Chrome, Firefox, Edge, etc.
- */
-.text-render-optimal {
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings:
-        'kern' 1,
-        'liga' 1;
-    -webkit-font-feature-settings:
-        'kern' 1,
-        'liga' 1;
-}
-
-/**
- * Vivaldi/Opera-specific: prevent zoom text issues on narrow elements.
- * Also helps Brave's aggressive font boosting on mobile views.
- */
 .text-size-stable {
     -webkit-text-size-adjust: 100%;
     -moz-text-size-adjust: 100%;
     text-size-adjust: 100%;
-}
-
-/**
- * Hardware-accelerated transforms with full prefix chain
- * for consistent GPU compositing across all browsers.
- */
-.gpu-layer {
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    will-change: transform;
-}
-
-/**
- * Pointer-events control — ensures overlay elements don't
- * interfere with click targets in all browsers.
- */
-.overlay-passthrough {
-    pointer-events: none;
-}
-
-.overlay-passthrough > * {
-    pointer-events: auto;
 }

@@ -14,7 +14,12 @@ function withAlpha(rgbVar, fallback) {
 
 /** @type {import('tailwindcss').Config} */
 export default {
-    content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}', './src/styles/**/*.css'],
+    // `./index.html` was removed (no longer exists at repo root); scanning it
+    // forced Tailwind to re-open the file watcher tree on every build.
+    // `./src/styles/**/*.css` is required so Tailwind also picks up @apply
+    // usage inside our modular CSS layer (base/components/utilities/responsive
+    // + the deferred layers produced by the 2026-04-19 critical-path split).
+    content: ['./src/**/*.{js,ts,jsx,tsx}', './src/styles/**/*.css'],
     darkMode: 'class',
     theme: {
         extend: {

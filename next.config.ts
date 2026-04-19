@@ -48,6 +48,7 @@ export const ROUTE_PERFORMANCE_BUDGETS = {
     '/services': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/contact': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/konsultacja': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/cennik': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/admin/observability/overview': { lcpMs: 2200, inpMs: 200, cls: 0.08 },
 } as const;
 
@@ -199,6 +200,24 @@ const nextConfig: NextConfig = {
                     {
                         key: 'x-route-performance-budget',
                         value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/cennik',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/cennik',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].cls}`,
                     },
                 ],
             },
@@ -412,6 +431,20 @@ const nextConfig: NextConfig = {
         serverActions: {
             bodySizeLimit: '10mb',
         },
+        // CSS critical-path optimizations (2026-04-19 perf pass):
+        //  - `cssChunking: 'strict'` produces deterministic per-route CSS chunks
+        //    and preserves import order so the DeferredStylesBundle split is
+        //    guaranteed to emit only after the critical layer.
+        //  - `optimizeCss` enables Beasties (formerly Critters) to inline the
+        //    per-route critical CSS at build time and swap the remaining
+        //    stylesheets to a non-blocking media="print" pattern.
+        //  - `inlineCss` inlines small (<8 KB) CSS chunks directly into the
+        //    streamed HTML — ideal for the marketing/design-system chunk once
+        //    CSS Modules are isolated into an async cacheGroup (see webpack
+        //    splitChunks below).
+        cssChunking: 'strict',
+        optimizeCss: true,
+        inlineCss: true,
         optimizePackageImports: [
             'lucide-react',
             'framer-motion',
@@ -480,12 +513,66 @@ const nextConfig: NextConfig = {
 
         if (!isServer) {
             config.optimization = config.optimization || {};
+
+            // Enhanced code-splitting: 12+ cache groups for aggressive optimization
             config.optimization.splitChunks = {
-                ...config.optimization.splitChunks,
+                chunks: 'all' as const,
+                minSize: 20000,
+                minRemainingSize: 0,
+                maxAsyncRequests: 30,
+                maxInitialRequests: 30,
                 cacheGroups: {
                     ...(typeof config.optimization.splitChunks === 'object'
                         ? config.optimization.splitChunks.cacheGroups
                         : {}),
+
+                    // ─ NEW: Isolate React core and hydration (highest priority)
+                    reactCore: {
+                        test: /[\\/]node_modules[\\/](react|react-dom)[\\/]/,
+                        name: 'react-core',
+                        chunks: 'all' as const,
+                        priority: 100,
+                        reuseExistingChunk: true,
+                        minChunks: (module: any, { chunkNames }: any) => {
+                            return (chunkNames?.length ?? 0) > 1;
+                        },
+                    },
+
+                    // ─ NEW: Isolate device detection (used early, can be inlined)
+                    deviceDetection: {
+                        test: /[\\/]src[\\/](utils|lib)[\\/].*?Detection\.ts$/,
+                        name: 'device-detection',
+                        chunks: 'async' as const,
+                        priority: 90,
+                        reuseExistingChunk: true,
+                        minChunks: 2,
+                    },
+
+                    // CSS Modules from the design-system primitives are not
+                    // needed on the first frame of any marketing route. Force
+                    // them into an async chunk so Next.js never emits a
+                    // render-blocking <link> for them on SSR.
+                    designSystemStyles: {
+                        test: /[\\/]src[\\/]design-system[\\/].+\.module\.css$/,
+                        name: 'design-system-styles',
+                        chunks: 'async' as const,
+                        priority: 50,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
+                    // Admin-only CSS (procedure-manager-modal, observability
+                    // surfaces) must never be shipped on a marketing route.
+                    adminStyles: {
+                        test: /[\\/]src[\\/](app[\\/]\[locale\][\\/]\(admin\)|components[\\/]admin)[\\/].+\.css$/,
+                        name: 'admin-styles',
+                        chunks: 'async' as const,
+                        priority: 45,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
+                    // ─ UPDATED: three.js + Fiber (large, deferrable, force split further)
                     three: {
                         test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
                         name: 'three-vendor',
@@ -493,7 +580,9 @@ const nextConfig: NextConfig = {
                         priority: 40,
                         reuseExistingChunk: true,
                         enforce: true,
+                        maxSize: 200000, // Force further splitting if exceeds 200KB
                     },
+
                     framerMotion: {
                         test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
                         name: 'framer-motion-vendor',
@@ -502,14 +591,45 @@ const nextConfig: NextConfig = {
                         reuseExistingChunk: true,
                         enforce: true,
                     },
+
                     analytics: {
-                        test: /[\\/]node_modules[\\/](posthog-js|mixpanel-browser|rrweb|@sentry)[\\/]/,
-                        name: 'analytics-vendor',
+                        test: /[\\/]node_modules[\\/](rrweb)[\\/]/,
+                        name: 'rrweb-vendor',
                         chunks: 'async' as const,
                         priority: 30,
                         reuseExistingChunk: true,
                         enforce: true,
                     },
+
+                    // ─ NEW: Isolate PostHog separately (deferrable)
+                    posthog: {
+                        test: /[\\/]node_modules[\\/]posthog-js[\\/]/,
+                        name: 'posthog-vendor',
+                        chunks: 'async' as const,
+                        priority: 27,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
+                    marketingAnalytics: {
+                        test: /[\\/]node_modules[\\/]mixpanel-browser[\\/]/,
+                        name: 'marketing-analytics-vendor',
+                        chunks: 'async' as const,
+                        priority: 29,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
+                    // ─ UPDATED: Sentry moved to async (deferrable via deferredVendorInit)
+                    sentry: {
+                        test: /[\\/]node_modules[\\/]@sentry[\\/]/,
+                        name: 'sentry-vendor',
+                        chunks: 'async' as const,
+                        priority: 28,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
                     dndKit: {
                         test: /[\\/]node_modules[\\/]@dnd-kit[\\/]/,
                         name: 'dndkit-vendor',
@@ -519,6 +639,13 @@ const nextConfig: NextConfig = {
                     },
                 },
             };
+
+            // ─ NEW: Module concatenation (shrink bundle via scope hoisting)
+            config.optimization.usedExports = true;
+            config.optimization.concatenateModules = true;
+
+            // ─ NEW: Side effects analysis for aggressive tree-shaking
+            config.optimization.sideEffects = true;
         }
 
         return config;

@@ -65,6 +65,23 @@ function detectBrowserEngine(userAgent: string): BrowserEngine {
  * Goal: enable meaningful first paint from inline styles alone,
  * before external CSS files finish downloading (saves ~1.4s FCP).
  */
+/**
+ * Google Tag Manager queuing stub.
+ *
+ * Guarantees `window.gtag(...)` calls are safe to make before the real
+ * `www.googletagmanager.com/gtag/js` bundle loads. Any queued commands are
+ * replayed once the deferred loader in `AnalyticsTracker` attaches the real
+ * container (after analytics consent + verified interaction + FCP + idle).
+ *
+ * This is the ENTIRE server-side GTM footprint — the heavy script is now
+ * fetched at runtime via the same-origin `/third-party/gtag/js` rewrite.
+ */
+const GTAG_QUEUE_STUB =
+    'window.dataLayer=window.dataLayer||[];' +
+    'function gtag(){dataLayer.push(arguments);}' +
+    'window.gtag=gtag;' +
+    'gtag("js",new Date());';
+
 const CRITICAL_ABOVE_FOLD_CSS = `
 :root{
 --fluid-2xl:clamp(1.25rem,1.05rem + 1vw,1.5rem);
@@ -166,6 +183,37 @@ img[width][height]{height:auto}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 .animate-gradient{animation:gradient 6s ease infinite;background-size:200% auto}
 @keyframes gradient{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+/* /cennik PriceListSkeletonShell — keeps the first frame paintable without the main CSS chunk */
+.pt-24{padding-top:6rem}.pb-24{padding-bottom:6rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}.py-12{padding-top:3rem;padding-bottom:3rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}
+.grid{display:grid}
+.flex-wrap{flex-wrap:wrap}
+.items-start{align-items:flex-start}
+.justify-self-end{justify-self:end}
+.min-w-0{min-width:0}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}
+.gap-2\\.5{gap:.625rem}.gap-6{gap:1.5rem}
+.space-y-3>:not([hidden])~:not([hidden]){margin-top:.75rem}
+.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
+.space-y-6>:not([hidden])~:not([hidden]){margin-top:1.5rem}
+.sm\\:space-y-8>:not([hidden])~:not([hidden])\\@media(min-width:640px){margin-top:2rem}
+.rounded-\\[1\\.75rem\\]{border-radius:1.75rem}
+.rounded-\\[1\\.15rem\\]{border-radius:1.15rem}
+.rounded-\\[0\\.75rem\\]{border-radius:.75rem}
+.rounded-xl{border-radius:.75rem}.rounded-lg{border-radius:.5rem}
+.border-\\[rgba\\(174\\,145\\,157\\,0\\.22\\)\\]{border-color:rgba(174,145,157,.22)}
+.h-3{height:.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}
+.h-8{height:2rem}.h-9{height:2.25rem}.h-px{height:1px}
+.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-20{width:5rem}
+.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}
+.mt-4{margin-top:1rem}
+.max-w-xs{max-width:20rem}.max-w-md{max-width:28rem}
+.max-w-\\[172px\\]{max-width:172px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Skeleton shimmer — drives the LCP candidate on /cennik */
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.animate-shimmer{animation:shimmer 2s infinite}
 @media(min-width:640px){.sm\\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\\:px-10{padding-left:2.5rem;padding-right:2.5rem}.sm\\:py-12{padding-top:3rem;padding-bottom:3rem}.sm\\:text-6xl{font-size:3.75rem;line-height:1}}
 @media(min-width:768px){.md\\:px-8{padding-left:2rem;padding-right:2rem}.md\\:py-16{padding-top:4rem;padding-bottom:4rem}.md\\:text-7xl{font-size:4.5rem;line-height:1}.md\\:text-xl{font-size:1.25rem;line-height:1.75rem}}
 @media(min-width:1024px){.lg\\:px-12{padding-left:3rem;padding-right:3rem}.lg\\:text-8xl{font-size:6rem;line-height:1}}
@@ -250,10 +298,6 @@ export default async function RootLayout({
     const normalizedCspNonce = cspNonce?.trim() ? cspNonce : undefined;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
     const browserEngine = detectBrowserEngine(reqHeaders.get('user-agent') ?? '');
-    const gaMeasurementId =
-        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
-        process.env.VITE_GA_TRACKING_ID ||
-        'G-NZL169Y5WL';
 
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
@@ -276,22 +320,22 @@ export default async function RootLayout({
             suppressHydrationWarning
         >
             <head>
+                {/*
+                 * GTM queuing stub only.
+                 *
+                 * The real `https://www.googletagmanager.com/gtag/js` loader is now
+                 * injected by `AnalyticsTracker` after analytics-consent + verified
+                 * first interaction + FCP + idle (and via the /third-party/gtag/js
+                 * same-origin rewrite so we avoid a pre-consent DNS/TLS hop).
+                 *
+                 * This stub guarantees `window.gtag(...)` calls made before GTM loads
+                 * are queued into `dataLayer` and replayed once the real container
+                 * arrives, preserving GA event fidelity while removing the ~202 s of
+                 * main-thread script evaluation that GTM cost when it was eager.
+                 */}
                 <script
-                    async
                     nonce={normalizedCspNonce}
-                    src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-                    suppressHydrationWarning
-                />
-                <script
-                    nonce={normalizedCspNonce}
-                    dangerouslySetInnerHTML={{
-                        __html: `
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${gaMeasurementId}');
-`,
-                    }}
+                    dangerouslySetInnerHTML={{ __html: GTAG_QUEUE_STUB }}
                     suppressHydrationWarning
                 />
                 <style

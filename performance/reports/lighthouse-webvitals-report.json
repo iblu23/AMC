@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "generatedAt": "2026-04-19T16:57:16.167Z",
+    "kind": "lighthouse-webvitals-report",
+    "stage": "cennik"
+  },
+  "thresholds": {
+    "lcpMs": 2500,
+    "inpMs": 200,
+    "cls": 0.1,
+    "gpuMemoryMb": 200,
+    "gpuFps": 60
+  },
+  "baseline": {
+    "webVitals": {
+      "lcpMs": 2500,
+      "inpMs": 200,
+      "cls": 0.1
+    },
+    "gpu": {
+      "memoryMb": 200,
+      "fps": 60
+    },
+    "regression": {
+      "maxIncreasePercent": 10
+    }
+  },
+  "measured": {
+    "lcpP75": 4757.33,
+    "inpP75": null,
+    "clsP75": 0.01,
+    "runs": 3
+  },
+  "optionalGpu": {
+    "available": false
+  },
+  "violations": [
+    "Missing required Lighthouse metrics (LCP/INP/CLS) in collected reports."
+  ],
+  "regressions": [],
+  "status": "fail"
+}

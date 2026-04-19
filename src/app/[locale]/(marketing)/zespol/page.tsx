@@ -37,7 +37,7 @@ export async function generateMetadata({
 }
 
 export default async function StaffPage({ params }: { params: Promise<{ locale: string }> }) {
-    const { locale } = await params;
+    const { locale: _locale } = await params;
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const staffMembers = (await listStaffInService({ activeOnly: true })).filter(
         (member) => Number((member as Record<string, unknown>).is_active ?? 0) === 1

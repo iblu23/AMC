@@ -14,6 +14,7 @@ type ConsentGatedAnalyticsProps = {
     mixpanelToken?: string;
     mixpanelApiHost?: string;
     contentsquareScriptSrc?: string;
+    routeGroup: 'marketing' | 'booking';
 };
 
 export function ConsentGatedAnalytics(props: ConsentGatedAnalyticsProps) {
@@ -38,6 +39,7 @@ export function ConsentGatedAnalytics(props: ConsentGatedAnalyticsProps) {
                     contentsquareScriptSrc={
                         marketingAllowed ? props.contentsquareScriptSrc : undefined
                     }
+                    routeGroup={props.routeGroup}
                 />
             )}
             {functionalAllowed && <VercelInsights />}

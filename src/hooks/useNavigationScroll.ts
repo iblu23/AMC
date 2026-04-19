@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { domBatch } from '@/lib/performance/domBatch';
 
 interface UseNavigationScrollOptions {
     isMenuOpen: boolean;
@@ -41,39 +42,85 @@ export const useNavigationScroll = ({
     const touchStartY = useRef(0);
     const isDragging = useRef(false);
 
-    // Check if navigation is scrollable
+    /**
+     * Cached geometry.
+     *
+     * Wheel and touch handlers previously read `scrollTop`, `scrollHeight`, and
+     * `clientHeight` directly inside the event handler. Because those handlers
+     * could also call `preventDefault()` — a write — each read forced a
+     * synchronous layout in the middle of the event loop.
+     *
+     * We mirror the three values into a ref that is only refreshed:
+     *   - inside a FastDOM `measure()` phase from `checkScrollable`
+     *   - from a `ResizeObserver` (which already fires off-frame)
+     *   - from the passive `scroll` handler (scrollTop only — read-only field)
+     *
+     * Wheel/touch handlers now read the ref and never touch the DOM.
+     */
+    const geometryRef = useRef<{
+        scrollTop: number;
+        scrollHeight: number;
+        clientHeight: number;
+        isScrollable: boolean;
+    }>({ scrollTop: 0, scrollHeight: 0, clientHeight: 0, isScrollable: false });
+
     const checkScrollable = useCallback(() => {
         if (!navRef.current) return;
 
-        const { scrollHeight, clientHeight } = navRef.current;
-        const isScrollable = scrollHeight > clientHeight + 10; // 10px buffer
-
-        setScrollState((prev) => ({
-            ...prev,
-            isScrollable,
-            scrollHeight,
-            clientHeight,
-        }));
+        domBatch.measureThenMutate(
+            () => {
+                const node = navRef.current;
+                if (!node) return null;
+                const scrollHeight = node.scrollHeight;
+                const clientHeight = node.clientHeight;
+                const scrollTop = node.scrollTop;
+                return { scrollHeight, clientHeight, scrollTop };
+            },
+            (measured) => {
+                if (!measured) return;
+                const isScrollable = measured.scrollHeight > measured.clientHeight + 10;
+                geometryRef.current = {
+                    scrollTop: measured.scrollTop,
+                    scrollHeight: measured.scrollHeight,
+                    clientHeight: measured.clientHeight,
+                    isScrollable,
+                };
+                setScrollState((prev) => {
+                    if (
+                        prev.isScrollable === isScrollable &&
+                        prev.scrollHeight === measured.scrollHeight &&
+                        prev.clientHeight === measured.clientHeight
+                    ) {
+                        return prev;
+                    }
+                    return {
+                        ...prev,
+                        isScrollable,
+                        scrollHeight: measured.scrollHeight,
+                        clientHeight: measured.clientHeight,
+                    };
+                });
+            }
+        );
     }, []);
 
-    // Handle scroll events
     const handleScroll = useCallback(() => {
         if (!navRef.current) return;
 
+        // scrollTop is the only DOM read here. It does not force a layout when
+        // style is already clean — the browser tracks it per scroll frame.
         const scrollTop = navRef.current.scrollTop;
+        geometryRef.current.scrollTop = scrollTop;
 
-        setScrollState((prev) => ({
-            ...prev,
-            scrollTop,
-            isScrolling: true,
-        }));
+        setScrollState((prev) => {
+            if (prev.scrollTop === scrollTop && prev.isScrolling) return prev;
+            return { ...prev, scrollTop, isScrolling: true };
+        });
 
-        // Clear existing timeout
         if (scrollTimeoutRef.current) {
             clearTimeout(scrollTimeoutRef.current);
         }
 
-        // Set scrolling to false after scroll ends
         scrollTimeoutRef.current = setTimeout(() => {
             setScrollState((prev) => ({ ...prev, isScrolling: false }));
         }, 150);
@@ -107,10 +154,9 @@ export const useNavigationScroll = ({
 
             const touchY = e.touches[0].clientY;
             const deltaY = touchStartY.current - touchY;
-            const navElement = navRef.current;
-            const atTop = navElement.scrollTop <= 0;
-            const atBottom =
-                navElement.scrollTop + navElement.clientHeight >= navElement.scrollHeight - 1;
+            const { scrollTop, scrollHeight, clientHeight } = geometryRef.current;
+            const atTop = scrollTop <= 0;
+            const atBottom = scrollTop + clientHeight >= scrollHeight - 1;
 
             if ((atTop && deltaY < 0) || (atBottom && deltaY > 0)) {
                 e.preventDefault();
@@ -126,15 +172,12 @@ export const useNavigationScroll = ({
         isDragging.current = false;
     }, [enableTouchScroll]);
 
-    // Prevent background scroll when menu is open and scrollable
     const preventBackgroundScroll = useCallback(
         (e: WheelEvent) => {
             if (!isMenuOpen || !scrollState.isScrollable || !navRef.current) return;
 
-            const navElement = navRef.current;
-            const { scrollTop, scrollHeight, clientHeight } = navElement;
+            const { scrollTop, scrollHeight, clientHeight } = geometryRef.current;
 
-            // Prevent background scroll when at boundaries
             if (
                 (scrollTop === 0 && e.deltaY < 0) ||
                 (scrollTop + clientHeight >= scrollHeight && e.deltaY > 0)
@@ -204,14 +247,28 @@ export const useNavigationScroll = ({
         checkScrollable,
     ]);
 
-    // Re-check scrollability when window resizes
+    // Re-check scrollability when the window resizes or the nav itself changes size.
+    // ResizeObserver is strictly better than `resize` for container-owned geometry
+    // because it fires off-frame and only when the observed box changes.
     useEffect(() => {
         const handleResize = () => {
             checkScrollable();
         };
 
         window.addEventListener('resize', handleResize, { passive: true });
-        return () => window.removeEventListener('resize', handleResize);
+
+        let resizeObserver: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined' && navRef.current) {
+            resizeObserver = new ResizeObserver(() => {
+                checkScrollable();
+            });
+            resizeObserver.observe(navRef.current);
+        }
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            resizeObserver?.disconnect();
+        };
     }, [checkScrollable]);
 
     // Smooth scroll to top when menu opens

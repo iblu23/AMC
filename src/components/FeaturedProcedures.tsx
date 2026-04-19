@@ -9,6 +9,7 @@ import { OptimizedImage } from './OptimizedImage';
 import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
+import { domBatch, type DomBatchHandle } from '@/lib/performance/domBatch';
 
 /* ─── Design tokens — canonical FuturisticHeroPanel palette ─────────────────
    Plum scale: rgb(63,33,46) → rgb(119,82,98) → rgb(174,145,157)
@@ -123,49 +124,83 @@ const FeaturedProcedures = () => {
         canScrollNext: false,
     });
 
-    const syncCarouselState = useCallback(() => {
+    // Cached per-card offsetLeft values. Populated inside a single rAF read phase
+    // after DOM mutations settle, so scroll handlers never trigger a synchronous
+    // layout to find the active slide. Refreshed on resize / procedures change.
+    const cardOffsetsRef = useRef<number[]>([]);
+    const pendingSyncRef = useRef<DomBatchHandle | null>(null);
+
+    const refreshCardGeometry = useCallback(() => {
         const container = carouselRef.current;
         if (!container) {
+            cardOffsetsRef.current = [];
             return;
         }
-
-        const cards = Array.from(
-            container.querySelectorAll<HTMLElement>('[data-featured-procedure-card="true"]')
+        const cards = container.querySelectorAll<HTMLElement>(
+            '[data-featured-procedure-card="true"]'
         );
-
-        if (cards.length === 0) {
-            setCarouselState({
-                activeIndex: 0,
-                itemsPerView: 1,
-                canScrollPrev: false,
-                canScrollNext: false,
-            });
-            return;
+        const offsets: number[] = new Array(cards.length);
+        for (let index = 0; index < cards.length; index += 1) {
+            offsets[index] = cards[index].offsetLeft;
         }
+        cardOffsetsRef.current = offsets;
+    }, []);
 
-        const viewportWidth = container.clientWidth || window.innerWidth;
-        const itemsPerView = getItemsPerView(viewportWidth);
-        const maxIndex = Math.max(0, cards.length - itemsPerView);
+    const syncCarouselState = useCallback(() => {
+        pendingSyncRef.current?.cancel();
+        pendingSyncRef.current = domBatch.measureThenMutate(
+            () => {
+                const container = carouselRef.current;
+                if (!container) return null;
 
-        let nearestIndex = 0;
-        let nearestDistance = Number.POSITIVE_INFINITY;
+                const offsets = cardOffsetsRef.current;
+                if (offsets.length === 0) {
+                    return {
+                        empty: true as const,
+                    };
+                }
 
-        cards.forEach((card, index) => {
-            const distance = Math.abs(card.offsetLeft - container.scrollLeft);
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestIndex = index;
+                const viewportWidth = container.clientWidth || window.innerWidth;
+                const scrollLeft = container.scrollLeft;
+                const itemsPerView = getItemsPerView(viewportWidth);
+                const maxIndex = Math.max(0, offsets.length - itemsPerView);
+
+                let nearestIndex = 0;
+                let nearestDistance = Number.POSITIVE_INFINITY;
+                for (let index = 0; index < offsets.length; index += 1) {
+                    const distance = Math.abs(offsets[index] - scrollLeft);
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearestIndex = index;
+                    }
+                }
+
+                return {
+                    empty: false as const,
+                    activeIndex: Math.min(nearestIndex, maxIndex),
+                    itemsPerView,
+                    maxIndex,
+                };
+            },
+            (measured) => {
+                if (!measured) return;
+                if (measured.empty) {
+                    setCarouselState({
+                        activeIndex: 0,
+                        itemsPerView: 1,
+                        canScrollPrev: false,
+                        canScrollNext: false,
+                    });
+                    return;
+                }
+                setCarouselState({
+                    activeIndex: measured.activeIndex,
+                    itemsPerView: measured.itemsPerView,
+                    canScrollPrev: measured.maxIndex > 0,
+                    canScrollNext: measured.maxIndex > 0,
+                });
             }
-        });
-
-        const activeIndex = Math.min(nearestIndex, maxIndex);
-
-        setCarouselState({
-            activeIndex,
-            itemsPerView,
-            canScrollPrev: maxIndex > 0,
-            canScrollNext: maxIndex > 0,
-        });
+        );
     }, []);
 
     const scrollToIndex = useCallback(
@@ -175,30 +210,28 @@ const FeaturedProcedures = () => {
                 return;
             }
 
-            const cards = Array.from(
-                container.querySelectorAll<HTMLElement>('[data-featured-procedure-card="true"]')
-            );
-            if (cards.length === 0) {
+            const offsets = cardOffsetsRef.current;
+            if (offsets.length === 0) {
                 return;
             }
 
-            const maxIndex = Math.max(0, cards.length - carouselState.itemsPerView);
-            // Wrap around for infinite loop
+            const maxIndex = Math.max(0, offsets.length - carouselState.itemsPerView);
             const nextIndex =
                 maxIndex === 0
                     ? 0
                     : ((targetIndex % (maxIndex + 1)) + (maxIndex + 1)) % (maxIndex + 1);
-            const targetCard = cards[nextIndex];
-
-            if (!targetCard) {
+            const targetOffset = offsets[nextIndex];
+            if (typeof targetOffset !== 'number') {
                 return;
             }
 
-            setCarouselPosition(
-                container,
-                targetCard.offsetLeft,
-                prefersReducedMotion ? 'auto' : 'smooth'
-            );
+            domBatch.mutate(() => {
+                setCarouselPosition(
+                    container,
+                    targetOffset,
+                    prefersReducedMotion ? 'auto' : 'smooth'
+                );
+            });
 
             setCarouselState((previous) => ({
                 ...previous,
@@ -220,27 +253,45 @@ const FeaturedProcedures = () => {
             return;
         }
 
-        let frame = 0;
+        // One rAF-read pass captures geometry after any mutations that preceded us.
+        const geometryHandle = domBatch.measure(() => {
+            refreshCardGeometry();
+            syncCarouselState();
+        });
 
         const handleScroll = () => {
-            cancelAnimationFrame(frame);
-            frame = window.requestAnimationFrame(syncCarouselState);
+            syncCarouselState();
         };
 
         const handleResize = () => {
-            syncCarouselState();
+            domBatch.measure(() => {
+                refreshCardGeometry();
+                syncCarouselState();
+            });
         };
 
         container.addEventListener('scroll', handleScroll, { passive: true });
         window.addEventListener('resize', handleResize);
-        syncCarouselState();
+
+        let resizeObserver: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            resizeObserver = new ResizeObserver(() => {
+                domBatch.measure(() => {
+                    refreshCardGeometry();
+                    syncCarouselState();
+                });
+            });
+            resizeObserver.observe(container);
+        }
 
         return () => {
-            cancelAnimationFrame(frame);
+            geometryHandle.cancel();
+            pendingSyncRef.current?.cancel();
             container.removeEventListener('scroll', handleScroll);
             window.removeEventListener('resize', handleResize);
+            resizeObserver?.disconnect();
         };
-    }, [procedures.length, syncCarouselState]);
+    }, [procedures.length, refreshCardGeometry, syncCarouselState]);
 
     useEffect(() => {
         const container = carouselRef.current;
@@ -248,15 +299,18 @@ const FeaturedProcedures = () => {
             return;
         }
 
-        setCarouselPosition(container, 0, 'auto');
-        const frame = window.requestAnimationFrame(() => {
-            syncCarouselState();
+        const handle = domBatch.mutate(() => {
+            setCarouselPosition(container, 0, 'auto');
+            domBatch.measure(() => {
+                refreshCardGeometry();
+                syncCarouselState();
+            });
         });
 
         return () => {
-            window.cancelAnimationFrame(frame);
+            handle.cancel();
         };
-    }, [procedures, syncCarouselState]);
+    }, [procedures, refreshCardGeometry, syncCarouselState]);
 
     const loadFeaturedProcedures = async () => {
         setLoadError(false);

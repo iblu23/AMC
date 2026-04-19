@@ -99,6 +99,9 @@ function appendRequestOverrideHeaders(
     overrideSet.add('x-csp-nonce');
     overrideSet.add(EDGE_HEADER_DEVICE_TIER);
     overrideSet.add(EDGE_HEADER_NETWORK_SPEED);
+    overrideSet.add(PERFORMANCE_CANARY_HEADER);
+    overrideSet.add(PERFORMANCE_CANARY_BUCKET_HEADER);
+    overrideSet.add(PERFORMANCE_CANARY_PERCENT_HEADER);
 
     response.headers.set('x-middleware-override-headers', Array.from(overrideSet).join(','));
     response.headers.set('x-middleware-request-x-request-id', requestId);
@@ -125,6 +128,27 @@ function appendRequestOverrideHeaders(
             response.headers.get(EDGE_HEADER_NETWORK_SPEED)!
         );
     }
+
+    if (response.headers.has(PERFORMANCE_CANARY_HEADER)) {
+        response.headers.set(
+            `x-middleware-request-${PERFORMANCE_CANARY_HEADER}`,
+            response.headers.get(PERFORMANCE_CANARY_HEADER)!
+        );
+    }
+
+    if (response.headers.has(PERFORMANCE_CANARY_BUCKET_HEADER)) {
+        response.headers.set(
+            `x-middleware-request-${PERFORMANCE_CANARY_BUCKET_HEADER}`,
+            response.headers.get(PERFORMANCE_CANARY_BUCKET_HEADER)!
+        );
+    }
+
+    if (response.headers.has(PERFORMANCE_CANARY_PERCENT_HEADER)) {
+        response.headers.set(
+            `x-middleware-request-${PERFORMANCE_CANARY_PERCENT_HEADER}`,
+            response.headers.get(PERFORMANCE_CANARY_PERCENT_HEADER)!
+        );
+    }
 }
 
 const ADMIN_PAGE_PATTERN = /^\/(pl|en|de)?\/?admin(\/.*)?$/;
@@ -146,6 +170,20 @@ const SEMI_DYNAMIC_API_PREFIXES = [
 const HASHED_ASSET_PATTERN = /(?:^|[._-])[a-f0-9]{8,}(?:[._-]|\.)/i;
 const WAF_AUDIT_LOG_HEADERS = process.env.WAF_AUDIT_LOG_HEADERS !== 'false';
 type PrefetchProfile = 'constrained' | 'standard' | 'aggressive';
+type CanaryIdentifierSource = 'user' | 'ip' | 'unknown';
+
+type CanaryAssignment = {
+    enabled: boolean;
+    bucket: number;
+    rolloutPercentage: number;
+    identifierSource: CanaryIdentifierSource;
+};
+
+const PERFORMANCE_CANARY_COOKIE = 'amc_perf_canary';
+const PERFORMANCE_CANARY_BUCKET_COOKIE = 'amc_perf_canary_bucket';
+const PERFORMANCE_CANARY_HEADER = 'x-amc-performance-canary';
+const PERFORMANCE_CANARY_BUCKET_HEADER = 'x-amc-performance-canary-bucket';
+const PERFORMANCE_CANARY_PERCENT_HEADER = 'x-amc-performance-canary-pct';
 
 const CSP_SCRIPT_SOURCES = [
     "'self'",
@@ -400,11 +438,33 @@ function finalizeResponse(
     startedAt: number,
     cspNonce: string
 ): NextResponse {
+    const canaryAssignment = resolveCanaryAssignment(request);
+
     applyNetworkAwarePrefetchHeaders(response, request);
     applySecurityHeaders(response, cspNonce);
     response.headers.set('x-request-id', requestId);
     response.headers.set('x-amc-cache-policy', response.headers.get('cache-control') ?? 'unset');
     response.headers.set('x-amc-edge-runtime-ms', String(Date.now() - startedAt));
+    response.headers.set(PERFORMANCE_CANARY_HEADER, canaryAssignment.enabled ? '1' : '0');
+    response.headers.set(PERFORMANCE_CANARY_BUCKET_HEADER, String(canaryAssignment.bucket));
+    response.headers.set(
+        PERFORMANCE_CANARY_PERCENT_HEADER,
+        String(canaryAssignment.rolloutPercentage)
+    );
+    response.cookies.set(PERFORMANCE_CANARY_COOKIE, canaryAssignment.enabled ? '1' : '0', {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 30,
+        path: '/',
+    });
+    response.cookies.set(PERFORMANCE_CANARY_BUCKET_COOKIE, String(canaryAssignment.bucket), {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 30,
+        path: '/',
+    });
 
     if (WAF_AUDIT_LOG_HEADERS && request.nextUrl.pathname.startsWith('/api')) {
         log.info('Security audit trail', {
@@ -423,6 +483,10 @@ function finalizeResponse(
         method: request.method,
         status: response.status,
         durationMs: Date.now() - startedAt,
+        canaryEnabled: canaryAssignment.enabled,
+        canaryBucket: canaryAssignment.bucket,
+        canaryRolloutPercentage: canaryAssignment.rolloutPercentage,
+        canaryIdentifierSource: canaryAssignment.identifierSource,
     });
     return response;
 }
@@ -497,6 +561,61 @@ function isLocaleInternationalPath(pathname: string): boolean {
     );
 }
 
+function parseRolloutPercentage(raw: string | undefined): number {
+    if (!raw) return 100;
+
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isFinite(parsed)) return 100;
+
+    return Math.max(0, Math.min(100, parsed));
+}
+
+function resolvePerformanceCanaryRolloutPercentage(): number {
+    return parseRolloutPercentage(
+        process.env.PERFORMANCE_CANARY_PCT ??
+            process.env.NEXT_PUBLIC_PERFORMANCE_CANARY_PCT ??
+            process.env.ROLLOUT_PERFORMANCE_CANARY_PCT
+    );
+}
+
+function deterministicBucket(input: string): number {
+    let hash = 5381;
+
+    for (let index = 0; index < input.length; index += 1) {
+        hash = ((hash << 5) + hash + input.charCodeAt(index)) >>> 0;
+    }
+
+    return hash % 100;
+}
+
+function resolveCanaryAssignment(request: NextRequest): CanaryAssignment {
+    const rolloutPercentage = resolvePerformanceCanaryRolloutPercentage();
+    const userIdentifier = request.headers.get('x-user-id') ?? request.headers.get('x-auth-sub');
+
+    let identifierSource: CanaryIdentifierSource = 'unknown';
+    let identifierSeed = 'anonymous';
+
+    if (userIdentifier) {
+        identifierSource = 'user';
+        identifierSeed = `user:${userIdentifier}`;
+    } else {
+        const clientIp = getClientIp(request);
+        if (clientIp) {
+            identifierSource = 'ip';
+            identifierSeed = `ip:${clientIp}`;
+        }
+    }
+
+    const bucket = deterministicBucket(identifierSeed);
+
+    return {
+        enabled: bucket < rolloutPercentage,
+        bucket,
+        rolloutPercentage,
+        identifierSource,
+    };
+}
+
 export default async function proxy(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
@@ -544,6 +663,13 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
     const edgeSignals = detectEdgeSignals(requestHeaders);
     requestHeaders.set(EDGE_HEADER_DEVICE_TIER, edgeSignals.deviceTier);
     requestHeaders.set(EDGE_HEADER_NETWORK_SPEED, edgeSignals.networkSpeed);
+    const canaryAssignment = resolveCanaryAssignment(request);
+    requestHeaders.set(PERFORMANCE_CANARY_HEADER, canaryAssignment.enabled ? '1' : '0');
+    requestHeaders.set(PERFORMANCE_CANARY_BUCKET_HEADER, String(canaryAssignment.bucket));
+    requestHeaders.set(
+        PERFORMANCE_CANARY_PERCENT_HEADER,
+        String(canaryAssignment.rolloutPercentage)
+    );
 
     log.info('Request started', {
         route: pathname,
