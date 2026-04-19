@@ -189,7 +189,7 @@ function DoctorMiniature({ name, imageUrl }: { name: string; imageUrl?: string |
         >
             <DoctorAvatar name={name} imageUrl={imageUrl} size={28} />
             <span
-                className="min-w-0 text-[12px] font-semibold leading-[1.1rem] text-[#3F212E] sm:text-[13px]"
+                className="min-w-0 text-[14px] font-semibold leading-[1.2rem] text-[#3F212E] sm:text-[15px] sm:leading-snug"
                 style={{
                     fontFamily: procedureDisplayFontFamily,
                     overflowWrap: 'anywhere',
@@ -325,7 +325,7 @@ function ProcedureRow({
                         {/* ── 1. Header section ──────────────────── */}
                         <div className="min-w-0">
                             <span
-                                className="block text-[1.02rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.08rem] sm:text-[1.2rem] lg:text-[1.32rem]"
+                                className="block text-[1.1rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.18rem] sm:text-[1.3rem] lg:text-[1.44rem]"
                                 style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                             >
                                 {procedure.name}

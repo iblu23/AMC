@@ -372,7 +372,7 @@ function PriceListRowItem({
                         <div className="flex min-w-0 flex-col">
                             <div className="flex min-w-0 flex-wrap items-center gap-1">
                                 <span
-                                    className="text-[12px] font-semibold leading-tight sm:text-[13px] md:text-[14px] break-words"
+                                    className="text-[13px] font-semibold leading-tight sm:text-[14px] md:text-[15px] break-words"
                                     style={{
                                         color: color.textHeading,
                                         letterSpacing: '-0.005em',
@@ -431,7 +431,7 @@ function PriceListRowItem({
                                 size={22}
                             />
                             <span
-                                className="truncate text-[12px] font-medium"
+                                className="truncate text-[13px] font-medium sm:text-[14px]"
                                 style={{ color: color.textBody }}
                             >
                                 {doctorSummary.primary.staffName ||
@@ -550,7 +550,7 @@ function PriceListRowItem({
                                                                 size={32}
                                                             />
                                                             <span
-                                                                className="truncate text-[11.5px] font-semibold"
+                                                                className="truncate text-[13px] font-semibold sm:text-[14px]"
                                                                 style={{
                                                                     color: color.textBody,
                                                                     letterSpacing: '-0.003em',

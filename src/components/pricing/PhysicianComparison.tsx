@@ -92,7 +92,7 @@ function PhysicianRow({
                 <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={37} />
                 <div className="min-w-0 space-y-1">
                     <span
-                        className="text-[14px] sm:text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]"
+                        className="text-[15px] sm:text-[18px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]"
                         style={{ fontFamily: procedureDisplayFontFamily }}
                     >
                         {displayName}
