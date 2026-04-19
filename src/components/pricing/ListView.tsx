@@ -120,7 +120,7 @@ function ListViewImpl({
                 style={{ WebkitOverflowScrolling: 'touch' }}
             >
                 <table
-                    className="w-full min-w-0 table-fixed border-separate sm:table-auto"
+                    className="w-full min-w-0 table-auto border-separate"
                     style={{ borderSpacing: 0, fontFamily: typography.fontFamily.display }}
                 >
                     <caption className="sr-only">
@@ -337,6 +337,103 @@ function PriceListRowItem({
         return { primary, extra, profile };
     }, [sortedDoctorPrices, doctorLookup]);
 
+    const expandedBreakdownContent = (
+        <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+            style={{ contain: 'layout paint', willChange: 'height, opacity' }}
+        >
+            <div className="px-3 py-3 sm:px-5 sm:py-4">
+                <div
+                    className="overflow-hidden rounded-xl"
+                    style={{
+                        background:
+                            'linear-gradient(145deg, rgba(255,253,250,0.72) 0%, rgba(250,248,245,0.58) 100%)',
+                        backdropFilter: 'blur(12px) saturate(140%)',
+                        WebkitBackdropFilter: 'blur(12px) saturate(140%)',
+                        border: '1px solid rgba(174,145,157,0.18)',
+                        boxShadow:
+                            'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.08)',
+                        padding: '0.75rem 1rem',
+                    }}
+                >
+                    <ul className="flex flex-col gap-2">
+                        {sortedDoctorPrices.map((dp, idx) => {
+                            const profile =
+                                dp.staffId != null ? (doctorLookup.get(dp.staffId) ?? null) : null;
+                            const displayName =
+                                dp.staffName || t('pricing.noDoctorAssigned', 'Klinika');
+                            return (
+                                <li
+                                    key={`${row.id}-${dp.staffId ?? dp.staffName}`}
+                                    className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]"
+                                    style={{
+                                        background:
+                                            'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
+                                        backdropFilter: 'blur(10px) saturate(130%)',
+                                        WebkitBackdropFilter: 'blur(10px) saturate(130%)',
+                                        border:
+                                            idx === 0
+                                                ? '1px solid rgba(119,82,98,0.22)'
+                                                : '1px solid rgba(174,145,157,0.14)',
+                                        boxShadow:
+                                            idx === 0
+                                                ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
+                                                : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
+                                    }}
+                                >
+                                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                                        <DoctorThumb
+                                            name={displayName}
+                                            imageUrl={profile?.image_url ?? null}
+                                            size={32}
+                                        />
+                                        <span
+                                            className="truncate text-[13px] font-semibold sm:text-[14px]"
+                                            style={{
+                                                color: color.textBody,
+                                                letterSpacing: '-0.003em',
+                                            }}
+                                        >
+                                            {displayName}
+                                        </span>
+                                    </div>
+                                    <div className="shrink-0 self-center [&_[data-testid=price-tag]]:w-auto">
+                                        {/* Respect description override (same as PhysicianComparison).
+                                            Suppress "od" prefix for range prices — a range already
+                                            implies a span, "od X–Y" would be semantically wrong. */}
+                                        {(() => {
+                                            const customPrice =
+                                                typeof dp.description === 'string' &&
+                                                dp.description.trim().length > 0
+                                                    ? dp.description.trim()
+                                                    : null;
+                                            const priceText = customPrice ?? dp.formattedPrice;
+                                            const isRange = dp.priceRangeMaxPln > dp.priceRangeMinPln;
+                                            return (
+                                                <PriceTag
+                                                    amount={stripFromPrefix(priceText, t)}
+                                                    from={!isRange}
+                                                    size="sm"
+                                                    align="end"
+                                                    tooltipCopy={null}
+                                                    t={t}
+                                                />
+                                            );
+                                        })()}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            </div>
+        </motion.div>
+    );
+
     return (
         <>
             <tr
@@ -496,121 +593,24 @@ function PriceListRowItem({
                 {expanded && hasDoctorBreakdown && (
                     <tr style={{ background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE }}>
                         <td
+                            className="sm:hidden"
+                            colSpan={1}
+                            style={{
+                                padding: 0,
+                                borderBottom: '1px solid rgba(174,145,157,0.12)',
+                            }}
+                        >
+                            {expandedBreakdownContent}
+                        </td>
+                        <td
+                            className="hidden sm:table-cell"
                             colSpan={3}
                             style={{
                                 padding: 0,
                                 borderBottom: '1px solid rgba(174,145,157,0.12)',
                             }}
                         >
-                            <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                                className="overflow-hidden"
-                                style={{ contain: 'layout paint', willChange: 'height, opacity' }}
-                            >
-                                <div className="px-3 py-3 sm:px-5 sm:py-4">
-                                    <div
-                                        className="overflow-hidden rounded-xl"
-                                        style={{
-                                            background:
-                                                'linear-gradient(145deg, rgba(255,253,250,0.72) 0%, rgba(250,248,245,0.58) 100%)',
-                                            backdropFilter: 'blur(12px) saturate(140%)',
-                                            WebkitBackdropFilter: 'blur(12px) saturate(140%)',
-                                            border: '1px solid rgba(174,145,157,0.18)',
-                                            boxShadow:
-                                                'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.08)',
-                                            padding: '0.75rem 1rem',
-                                        }}
-                                    >
-                                        <ul className="flex flex-col gap-2">
-                                            {sortedDoctorPrices.map((dp, idx) => {
-                                                const profile =
-                                                    dp.staffId != null
-                                                        ? (doctorLookup.get(dp.staffId) ?? null)
-                                                        : null;
-                                                const displayName =
-                                                    dp.staffName ||
-                                                    t('pricing.noDoctorAssigned', 'Klinika');
-                                                return (
-                                                    <li
-                                                        key={`${row.id}-${dp.staffId ?? dp.staffName}`}
-                                                        className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]"
-                                                        style={{
-                                                            background:
-                                                                'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
-                                                            backdropFilter:
-                                                                'blur(10px) saturate(130%)',
-                                                            WebkitBackdropFilter:
-                                                                'blur(10px) saturate(130%)',
-                                                            border:
-                                                                idx === 0
-                                                                    ? '1px solid rgba(119,82,98,0.22)'
-                                                                    : '1px solid rgba(174,145,157,0.14)',
-                                                            boxShadow:
-                                                                idx === 0
-                                                                    ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
-                                                                    : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
-                                                        }}
-                                                    >
-                                                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                                                            <DoctorThumb
-                                                                name={displayName}
-                                                                imageUrl={
-                                                                    profile?.image_url ?? null
-                                                                }
-                                                                size={32}
-                                                            />
-                                                            <span
-                                                                className="truncate text-[13px] font-semibold sm:text-[14px]"
-                                                                style={{
-                                                                    color: color.textBody,
-                                                                    letterSpacing: '-0.003em',
-                                                                }}
-                                                            >
-                                                                {displayName}
-                                                            </span>
-                                                        </div>
-                                                        <div className="shrink-0 self-center [&_[data-testid=price-tag]]:w-auto">
-                                                            {/* Respect description override (same as PhysicianComparison).
-                                                                Suppress "od" prefix for range prices — a range already
-                                                                implies a span, "od X–Y" would be semantically wrong. */}
-                                                            {(() => {
-                                                                const customPrice =
-                                                                    typeof dp.description ===
-                                                                        'string' &&
-                                                                    dp.description.trim().length > 0
-                                                                        ? dp.description.trim()
-                                                                        : null;
-                                                                const priceText =
-                                                                    customPrice ??
-                                                                    dp.formattedPrice;
-                                                                const isRange =
-                                                                    dp.priceRangeMaxPln >
-                                                                    dp.priceRangeMinPln;
-                                                                return (
-                                                                    <PriceTag
-                                                                        amount={stripFromPrefix(
-                                                                            priceText,
-                                                                            t
-                                                                        )}
-                                                                        from={!isRange}
-                                                                        size="sm"
-                                                                        align="end"
-                                                                        tooltipCopy={null}
-                                                                        t={t}
-                                                                    />
-                                                                );
-                                                            })()}
-                                                        </div>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    </div>
-                                </div>
-                            </motion.div>
+                            {expandedBreakdownContent}
                         </td>
                     </tr>
                 )}
