@@ -113,6 +113,7 @@ ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, Gra
 
 - `.AMCrules` is the workspace-wide governance layer for every agent, sub-agent, and orchestrator in this repository.
 - This file is the source-of-truth orchestration contract for GitHub Copilot Chat, Cursor agents (keep `.cursor/rules/*.mdc` aligned with it), and Kilocode (materialized under `.kilocode/rules/` plus the user copy from `npm run rules:sync`).
+- **Cursor-first mirror:** `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` — same policy as this file, adapted for Cursor (Task tool, repo-relative paths); update it whenever this file changes materially.
 - When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot/Kilocode-specific routing, sync, and packaging details.
 
 - `main.py` is the canonical repository entrypoint for subsystem orchestration.

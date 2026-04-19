@@ -128,7 +128,7 @@ function ListViewImpl({
                         <tr>
                             <th
                                 scope="col"
-                                className="sticky top-0 z-10 px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.14em] sm:px-5"
+                                className="sticky top-0 z-10 px-2.5 py-2 text-left text-[11px] font-bold uppercase tracking-[0.14em] sm:px-4 sm:py-2.5 sm:text-[10px] md:px-5"
                                 style={{
                                     color: color.textLabel,
                                     background:
@@ -142,7 +142,7 @@ function ListViewImpl({
                             </th>
                             <th
                                 scope="col"
-                                className="sticky top-0 z-10 hidden px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.14em] sm:table-cell sm:px-5"
+                                className="sticky top-0 z-10 hidden px-2.5 py-2 text-left text-[11px] font-bold uppercase tracking-[0.14em] sm:table-cell sm:px-4 sm:py-2.5 sm:text-[10px] md:px-5"
                                 style={{
                                     color: color.textLabel,
                                     background:
@@ -150,14 +150,15 @@ function ListViewImpl({
                                     borderBottom: '1px solid rgba(174,145,157,0.22)',
                                     backdropFilter: 'blur(8px) saturate(140%)',
                                     WebkitBackdropFilter: 'blur(8px) saturate(140%)',
-                                    width: '18rem',
+                                    flex: '0 0 auto',
+                                    minWidth: '14rem',
                                 }}
                             >
                                 {t('pricing.listCol.doctor', 'Lekarz')}
                             </th>
                             <th
                                 scope="col"
-                                className="sticky top-0 z-10 px-3 py-2.5 text-right text-[10px] font-bold uppercase tracking-[0.14em] sm:px-5"
+                                className="sticky top-0 z-10 px-2.5 py-2 text-right text-[11px] font-bold uppercase tracking-[0.14em] sm:px-4 sm:py-2.5 sm:text-[10px] md:px-5"
                                 style={{
                                     color: color.textLabel,
                                     background:
@@ -165,7 +166,8 @@ function ListViewImpl({
                                     borderBottom: '1px solid rgba(174,145,157,0.22)',
                                     backdropFilter: 'blur(8px) saturate(140%)',
                                     WebkitBackdropFilter: 'blur(8px) saturate(140%)',
-                                    width: '11.5rem',
+                                    flex: '0 0 auto',
+                                    minWidth: '10rem',
                                 }}
                             >
                                 <span className="inline-flex items-center justify-end gap-1.5">
@@ -326,12 +328,13 @@ function PriceListRowItem({
             >
                 {/* Procedure + category */}
                 <td
-                    className="px-3 py-2.5 align-middle sm:px-5"
+                    className="px-2.5 py-2 align-middle sm:px-4 sm:py-2.5 md:px-5"
                     style={{
                         borderBottom: '1px solid rgba(174,145,157,0.12)',
+                        minWidth: 0,
                     }}
                 >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0 sm:gap-2">
                         {hasDoctorBreakdown && (
                             <motion.span
                                 animate={{ rotate: expanded ? 180 : 0 }}
@@ -344,9 +347,9 @@ function PriceListRowItem({
                             </motion.span>
                         )}
                         <div className="flex min-w-0 flex-col">
-                            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <div className="flex min-w-0 flex-wrap items-center gap-1">
                                 <span
-                                    className="truncate text-[13px] font-semibold leading-tight sm:text-[14px]"
+                                    className="text-[12px] font-semibold leading-tight sm:text-[13px] md:text-[14px] break-words"
                                     style={{
                                         color: color.textHeading,
                                         letterSpacing: '-0.005em',
@@ -358,7 +361,7 @@ function PriceListRowItem({
                                 {scopeBadge && <ScopeBadge variant={scopeBadge} size="sm" t={t} />}
                             </div>
                             <span
-                                className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
+                                className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[9px] font-semibold uppercase tracking-[0.12em] sm:gap-1.5 sm:text-[10px]"
                                 style={{ color: color.textMuted }}
                             >
                                 <span
@@ -380,9 +383,10 @@ function PriceListRowItem({
 
                 {/* Doctors (≥ sm) */}
                 <td
-                    className="hidden px-3 py-2.5 align-middle sm:table-cell sm:px-5"
+                    className="hidden px-2.5 py-2 align-middle sm:table-cell sm:px-4 sm:py-2.5 md:px-5"
                     style={{
                         borderBottom: '1px solid rgba(174,145,157,0.12)',
+                        overflow: 'hidden',
                     }}
                 >
                     {doctorSummary ? (
@@ -424,9 +428,10 @@ function PriceListRowItem({
 
                 {/* Price (focal column) */}
                 <td
-                    className="px-3 py-2.5 text-right align-middle sm:px-5"
+                    className="px-2.5 py-2 text-right align-middle sm:px-4 sm:py-2.5 md:px-5"
                     style={{
                         borderBottom: '1px solid rgba(174,145,157,0.12)',
+                        minWidth: 'max-content',
                     }}
                 >
                     <PriceTag
@@ -440,7 +445,7 @@ function PriceListRowItem({
                 </td>
             </tr>
 
-            {/* Expanded doctor-breakdown row */}
+            {/* Expanded doctor-breakdown row — premium glass styling */}
             <AnimatePresence initial={false}>
                 {expanded && hasDoctorBreakdown && (
                     <tr style={{ background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE }}>
@@ -458,37 +463,83 @@ function PriceListRowItem({
                                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                                 className="overflow-hidden"
                             >
-                                <div className="px-3 py-2 sm:px-5">
-                                    <ul className="flex flex-col gap-1">
-                                        {sortedDoctorPrices.map((dp) => (
-                                            <li
-                                                key={`${row.id}-${dp.staffId ?? dp.staffName}`}
-                                                className="flex items-center justify-between gap-3 rounded-full px-2 py-1"
-                                                style={{
-                                                    background: 'rgba(255,255,255,0.55)',
-                                                    border: `1px solid ${color.borderPlum}`,
-                                                }}
-                                            >
-                                                <span
-                                                    className="truncate text-[11.5px] font-semibold"
-                                                    style={{ color: color.textBody }}
-                                                >
-                                                    {dp.staffName ||
-                                                        t('pricing.noDoctorAssigned', 'Klinika')}
-                                                </span>
-                                                <span
-                                                    className="shrink-0 text-[12.5px] font-black"
+                                <div className="px-3 py-3 sm:px-5 sm:py-4">
+                                    <div
+                                        className="overflow-hidden rounded-xl"
+                                        style={{
+                                            background:
+                                                'linear-gradient(145deg, rgba(255,253,250,0.72) 0%, rgba(250,248,245,0.58) 100%)',
+                                            backdropFilter: 'blur(12px) saturate(140%)',
+                                            WebkitBackdropFilter: 'blur(12px) saturate(140%)',
+                                            border: '1px solid rgba(174,145,157,0.18)',
+                                            boxShadow:
+                                                'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.08)',
+                                            padding: '0.75rem 1rem',
+                                        }}
+                                    >
+                                        <ul className="flex flex-col gap-2">
+                                            {sortedDoctorPrices.map((dp, idx) => {
+                                                const profile =
+                                                    dp.staffId != null
+                                                        ? (doctorLookup.get(dp.staffId) ?? null)
+                                                        : null;
+                                                const displayName =
+                                                    dp.staffName ||
+                                                    t('pricing.noDoctorAssigned', 'Klinika');
+                                                return (
+                                                <li
+                                                    key={`${row.id}-${dp.staffId ?? dp.staffName}`}
+                                                    className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]"
                                                     style={{
-                                                        color: color.plumDarker,
-                                                        fontFamily: typography.fontFamily.mono,
-                                                        fontVariantNumeric: 'tabular-nums',
+                                                        background:
+                                                            'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
+                                                        backdropFilter: 'blur(10px) saturate(130%)',
+                                                        WebkitBackdropFilter:
+                                                            'blur(10px) saturate(130%)',
+                                                        border:
+                                                            idx === 0
+                                                                ? '1px solid rgba(119,82,98,0.22)'
+                                                                : '1px solid rgba(174,145,157,0.14)',
+                                                        boxShadow:
+                                                            idx === 0
+                                                                ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
+                                                                : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
                                                     }}
                                                 >
-                                                    {dp.formattedPrice}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
+                                                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                                                        <DoctorThumb
+                                                            name={displayName}
+                                                            imageUrl={profile?.image_url ?? null}
+                                                            size={32}
+                                                        />
+                                                        <span
+                                                            className="truncate text-[11.5px] font-semibold"
+                                                            style={{
+                                                                color: color.textBody,
+                                                                letterSpacing: '-0.003em',
+                                                            }}
+                                                        >
+                                                            {displayName}
+                                                        </span>
+                                                    </div>
+                                                    <div className="shrink-0 self-center [&_[data-testid=price-tag]]:w-auto">
+                                                        <PriceTag
+                                                            amount={stripFromPrefix(
+                                                                dp.formattedPrice,
+                                                                t
+                                                            )}
+                                                            from
+                                                            size="sm"
+                                                            align="end"
+                                                            tooltipCopy={null}
+                                                            t={t}
+                                                        />
+                                                    </div>
+                                                </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
                                 </div>
                             </motion.div>
                         </td>

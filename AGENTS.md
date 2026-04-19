@@ -12,7 +12,8 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. This
 
 ## Canonical References
 
-- Pre-computation order: `.github/copilot-instructions.md`, then `ECC-AMC-MASTER-DOCS.md`, `ai-docs/architecture.md`, `ai-docs/file-map.md`, `ai-docs/roadmap.md`, `ai-docs/NEXT_STEPS.md`
+- **Cursor (first merged rule block):** `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` — Cursor-native mirror of the Copilot mesh contract; keep in lockstep with `.github/copilot-instructions.md`.
+- Pre-computation order: `.github/copilot-instructions.md`, then `ECC-AMC-MASTER-DOCS.md` (if present), `ai-docs/architecture.md`, `ai-docs/file-map.md`, `ai-docs/roadmap.md`, `ai-docs/NEXT_STEPS.md`
 - Copilot agent definition: `.github/agents/AMC.agent.md`
 - LangChain runtime: `AMC_LangChain.py`
 - Runtime entrypoint: `main.py`

@@ -141,7 +141,10 @@ export default function PricingHeaderPanel({
             {/* ─── Active filter chips (above doctor + search) ─── */}
             {filterChips.length > 0 && (
                 <>
-                    <div className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8" data-testid="filter-feedback-bar">
+                    <div
+                        className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8"
+                        data-testid="filter-feedback-bar"
+                    >
                         <FilterSummary
                             chips={[...filterChips]}
                             onClearAll={onClearFilters}
@@ -198,7 +201,7 @@ export default function PricingHeaderPanel({
             >
                 {/* Glass toolbar container */}
                 <div
-                    className="flex min-w-0 flex-row flex-nowrap items-center gap-4 overflow-visible"
+                    className="flex min-w-0 flex-row flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-3 lg:gap-4 overflow-visible"
                     style={{
                         background:
                             'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
@@ -213,7 +216,7 @@ export default function PricingHeaderPanel({
                 >
                     {/* Currency selector */}
                     <div className="flex shrink-0 items-center">
-                        <div className="relative z-[50] w-[min(100%,14rem)] shrink-0 sm:min-w-[10.5rem]">
+                        <div className="relative z-[50] w-[min(100%,12rem)] shrink-0 sm:w-[min(100%,13rem)] lg:w-[min(100%,14rem)] lg:min-w-[10.5rem]">
                             <CurrencySelector
                                 value={selectedCurrency}
                                 onChange={onCurrencyChange}
@@ -225,10 +228,10 @@ export default function PricingHeaderPanel({
                     </div>
 
                     {/* Rate source / fallback badges */}
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-nowrap items-center justify-center gap-2 overflow-visible">
+                    <div className="flex min-w-0 min-h-0 flex-1 flex-wrap items-center justify-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:overflow-visible overflow-hidden">
                         {selectedCurrency !== 'PLN' && (
                             <div
-                                className="inline-flex max-w-full shrink items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-4 sm:py-2 sm:text-[11px]"
+                                className="inline-flex max-w-full shrink items-center rounded-full px-2.5 py-1 text-[9px] sm:px-3 sm:py-1.5 sm:text-[10px] md:px-3.5 md:py-1.5 md:text-[10px] lg:px-4 lg:py-2 lg:text-[11px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out"
                                 style={{
                                     fontFamily: typography.fontFamily.display,
                                     color: color.textLabel,
@@ -239,6 +242,7 @@ export default function PricingHeaderPanel({
                                     border: '1px solid rgba(174,145,157,0.18)',
                                     boxShadow:
                                         'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
+                                    whiteSpace: 'nowrap',
                                 }}
                             >
                                 {t('pricing.rateSource', {
@@ -249,7 +253,7 @@ export default function PricingHeaderPanel({
 
                         {usingFallbackCurrency && (
                             <div
-                                className="inline-flex max-w-full shrink items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-4 sm:py-2 sm:text-[11px]"
+                                className="inline-flex max-w-full shrink items-center rounded-full px-2.5 py-1 text-[9px] sm:px-3 sm:py-1.5 sm:text-[10px] md:px-3.5 md:py-1.5 md:text-[10px] lg:px-4 lg:py-2 lg:text-[11px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out"
                                 style={{
                                     fontFamily: typography.fontFamily.display,
                                     color: color.textLabel,
@@ -260,6 +264,7 @@ export default function PricingHeaderPanel({
                                     border: '1px solid rgba(174,145,157,0.18)',
                                     boxShadow:
                                         'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
+                                    whiteSpace: 'nowrap',
                                 }}
                             >
                                 {t('pricing.currencyFallbackNotice')}

@@ -1,6 +1,6 @@
 ---
 description: AMC orchestrator contract sync across policy and docs
-globs: "{ai-docs/skill-routing.md,.github/copilot-instructions.md,AGENTS.md,.github/agents/AMC.agent.md}"
+globs: "{ai-docs/skill-routing.md,.github/copilot-instructions.md,.cursor/rules/000-amc-cursor-orchestrator-contract.mdc,AGENTS.md,.github/agents/AMC.agent.md}"
 alwaysApply: false
 ---
 

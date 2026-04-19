@@ -1,16 +1,16 @@
 ---
-description: AMC pre-computation docs + subsystem orchestrator contract
+description: >-
+  Supplemental orchestrator notes; full 21-mesh contract lives in
+  000-amc-cursor-orchestrator-contract.mdc (loads first by filename).
 alwaysApply: true
 ---
 
-# Context And Orchestrator Contract
+# Context And Orchestrator (Supplement)
 
-- Before substantial implementation, ingest in order: `ai-docs/architecture.md`, `ai-docs/file-map.md`, `ai-docs/roadmap.md`, `ai-docs/NEXT_STEPS.md`.
-- For broader onboarding and routing context, use: `ai-docs/INDEX.md`, `ai-docs/agent-rules.md`, `ai-docs/skill-routing.md`.
-- **21-System Mesh parity:** Treat `.github/copilot-instructions.md` as the same canonical contract as GitHub Copilot Chat and the materialized Kilocode pack under `.kilocode/rules/` (run `npm run rules:materialize` after changing Cursor mode rules or Copilot policy). Do not contradict it; follow `.AMCrules` first, then that file, then `AGENTS.md` (see `amc-governance.mdc`).
-- **System 21 — Final Polish Orchestrator:** After validation, run a single premium-finish pass coordinating Systems 11, 16, 17, 20, 9, and 12. Resolve conflicts in this order: accessibility and safety first, trust and clarity second, conversion and visual flourish third. Reject keyword stuffing, CTA inflation, or proof overload that weakens discretion.
-- Keep routing always-on and semantic: do not require users to manually select skills or sub-agents.
-- Preserve subsystem intent for Systems 6-21: prompt templating, memory, security/compliance, SEO, performance, UX polish, CRO, E-E-A-T, structured data, internal linking, brand consistency, accessibility, analytics, release safety, trust signals, final polish.
-- Keep the 7-phase flow intact for code work: analyze -> prune -> upgrade -> optimize -> validate -> polish -> growth.
-- Treat `main.py` as orchestrator entrypoint and `AMC_LangChain.py` as runtime implementation.
-- Keep registry sync intact across: `.github/copilot-instructions.md`, `AGENTS.md`, `.github/agents/AMC.agent.md`, `AMC_LangChain.py`, `skills/skills.json`, `ai-docs/skill-routing.md`.
+**Primary Cursor contract:** The full **21-System Mesh**, pre-computation order, Task delegation registry, subsystems **6–21**, **7-phase pipeline**, and delivery footer live in **`000-amc-cursor-orchestrator-contract.mdc`** (same substance as `.github/copilot-instructions.md`, adapted for Cursor). That file is prefixed with `000-` so it sorts **first** among `.cursor/rules/*.mdc` when Cursor merges `alwaysApply` rules.
+
+**Parity:** Keep `.github/copilot-instructions.md` and `000-amc-cursor-orchestrator-contract.mdc` aligned when policy changes. Follow `.AMCrules` first, then those contracts, then `AGENTS.md` (`amc-governance.mdc`).
+
+**Registry sync when editing orchestration:** `.github/copilot-instructions.md`, `000-amc-cursor-orchestrator-contract.mdc`, `AGENTS.md`, `.github/agents/AMC.agent.md`, `AMC_LangChain.py`, `main.py`, `skills/skills.json`, `ai-docs/skill-routing.md` — then `npm run rules:materialize` / `npm run rules:check` as documented.
+
+**Python vs chat:** `main.py` / `AMC_LangChain.py` are the repo orchestrator runtime; the Cursor agent implements the same policy via rules, skills, Task, and tools unless the user explicitly runs Python orchestration.
