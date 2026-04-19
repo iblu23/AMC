@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import ForPatientsSection from '@/components/ForPatients';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import InternalLinkHierarchyPanel from '@/components/seo/InternalLinkHierarchyPanel';
 
 export async function generateMetadata({
     params,
@@ -30,10 +31,13 @@ export async function generateMetadata({
     });
 }
 
-export default function ForPatientsPage() {
+export default async function ForPatientsPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <PageIntroBackground />
+            <InternalLinkHierarchyPanel locale={(locale as 'pl' | 'en' | 'de') || 'pl'} />
             <ForPatientsSection />
         </div>
     );

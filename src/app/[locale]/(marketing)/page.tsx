@@ -15,6 +15,7 @@ import {
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
+import InternalLinkHierarchyPanel from '@/components/seo/InternalLinkHierarchyPanel';
 
 export const experimental_ppr = true;
 
@@ -141,7 +142,8 @@ const schemas = [
     buildLocationAggregateRatingSchema(4.9, 248),
 ];
 
-export default async function HomePage() {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
 
     return (
@@ -163,6 +165,11 @@ export default async function HomePage() {
             <CriticalSection>
                 <Hero />
             </CriticalSection>
+
+            <InternalLinkHierarchyPanel
+                locale={(locale as 'pl' | 'en' | 'de') || 'pl'}
+                variant="homepage"
+            />
 
             {/* Below-fold: intersection-observer triggered, deferred loading */}
             <GalleryAboutSection />

@@ -937,15 +937,17 @@ export function buildLocationAggregateRatingSchema(
         reviewCount: reviewCount,
         bestRating: 5,
         worstRating: 1,
-        ...(location
+        itemReviewed: location
             ? {
-                  itemReviewed: {
-                      '@type': 'MedicalClinic',
-                      '@id': `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business-${location.slug}`,
-                      name: `${SEO_CONFIG.clinic.name} - ${location.name}`,
-                  },
+                  '@type': 'MedicalClinic',
+                  '@id': `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business-${location.slug}`,
+                  name: `${SEO_CONFIG.clinic.name} - ${location.name}`,
               }
-            : {}),
+            : {
+                  '@type': 'MedicalClinic',
+                  '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+                  name: SEO_CONFIG.clinic.name,
+              },
     };
 }
 

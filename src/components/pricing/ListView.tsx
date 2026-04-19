@@ -30,7 +30,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, User } from 'lucide-react';
 import type { PricingDoctor } from '@/services/api';
 import { color, radius, shadow, typography } from './tokens';
-import InfoTooltip from './InfoTooltip';
 import PriceTag from './PriceTag';
 import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
 import { deriveScopeBadgeForRow } from './priceScopeHeuristics';
@@ -173,21 +172,7 @@ function ListViewImpl({
                                     minWidth: '10rem',
                                 }}
                             >
-                                <span className="inline-flex items-center justify-end gap-1.5">
-                                    <span>{t('pricing.listCol.price', 'Od')}</span>
-                                    <InfoTooltip
-                                        content={t(
-                                            'pricing.priceScopeHint',
-                                            'Cena zależy od zakresu zabiegu'
-                                        )}
-                                        ariaLabel={t(
-                                            'pricing.priceScopeHintAria',
-                                            'Więcej o sposobie wyceny'
-                                        )}
-                                        align="end"
-                                        placement="bottom"
-                                    />
-                                </span>
+                                {t('pricing.listCol.price', 'Od')}
                             </th>
                         </tr>
                     </thead>

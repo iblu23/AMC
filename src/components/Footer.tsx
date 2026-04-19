@@ -152,6 +152,36 @@ const Footer = memo(({ year }: FooterProps) => {
     ];
 
     const popularProcedures = ['augmentation', 'liposuction', 'rhinoplasty', 'facelift'];
+    const crawlPriorityLinks = [
+        {
+            to: '/zabiegi',
+            label: t(
+                'footer.crawlPriority.procedures',
+                'Plastic surgery procedures and treatment pathways'
+            ),
+        },
+        {
+            to: '/aktualnosci',
+            label: t(
+                'footer.crawlPriority.news',
+                'Plastic surgery insights and post-treatment guidance'
+            ),
+        },
+        {
+            to: '/dla-pacjentow',
+            label: t(
+                'footer.crawlPriority.patients',
+                'Patient preparation checklists and aftercare resources'
+            ),
+        },
+        {
+            to: '/zespol',
+            label: t(
+                'footer.crawlPriority.team',
+                'Board-certified surgeon profiles and medical expertise'
+            ),
+        },
+    ];
 
     const anim = prefersReducedMotion
         ? {}
@@ -234,7 +264,7 @@ const Footer = memo(({ year }: FooterProps) => {
                 <div className="relative z-10 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28">
                     {/* ── Five-column grid ────────────────────────── */}
                     <motion.div
-                        className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-10 mb-12 lg:mb-14"
+                        className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-8 lg:gap-10 mb-12 lg:mb-14"
                         {...stagger}
                     >
                         {/* Brand */}
@@ -275,6 +305,20 @@ const Footer = memo(({ year }: FooterProps) => {
                                 {popularProcedures.map((key) => (
                                     <FooterLink key={key} to="/zabiegi">
                                         {t(`home.recommended.procedures.${key}.title`)}
+                                    </FooterLink>
+                                ))}
+                            </ul>
+                        </motion.div>
+
+                        {/* Crawl Priority Links */}
+                        <motion.div {...anim}>
+                            <FooterHeading>
+                                {t('footer.crawlPriorityTitle', 'Priority Indexing Links')}
+                            </FooterHeading>
+                            <ul className="space-y-2.5">
+                                {crawlPriorityLinks.map((item) => (
+                                    <FooterLink key={item.to} to={item.to}>
+                                        {item.label}
                                     </FooterLink>
                                 ))}
                             </ul>
