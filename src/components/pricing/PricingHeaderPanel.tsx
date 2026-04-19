@@ -124,8 +124,16 @@ export default function PricingHeaderPanel({
 
             {filterChips.length > 0 && (
                 <>
-                    <div className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8" data-testid="filter-feedback-bar">
-                        <FilterSummary chips={[...filterChips]} onClearAll={onClearFilters} t={t} compact />
+                    <div
+                        className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8"
+                        data-testid="filter-feedback-bar"
+                    >
+                        <FilterSummary
+                            chips={[...filterChips]}
+                            onClearAll={onClearFilters}
+                            t={t}
+                            compact
+                        />
                     </div>
                     <GlassSeparator />
                 </>
@@ -168,7 +176,10 @@ export default function PricingHeaderPanel({
 
             <GlassSeparator />
 
-            <div className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8" data-testid="price-list-header-toolbar">
+            <div
+                className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8"
+                data-testid="price-list-header-toolbar"
+            >
                 <div
                     className="grid min-w-0 grid-cols-1 gap-2 overflow-visible sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-3 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] lg:gap-4"
                     style={{
@@ -241,7 +252,11 @@ export default function PricingHeaderPanel({
 
                     {totalProcedures > 0 && (
                         <div className="flex w-full items-center justify-center sm:w-auto sm:justify-end">
-                            <ViewToggle value={priceListView} onChange={onPriceListViewChange} t={t} />
+                            <ViewToggle
+                                value={priceListView}
+                                onChange={onPriceListViewChange}
+                                t={t}
+                            />
                         </div>
                     )}
                 </div>
