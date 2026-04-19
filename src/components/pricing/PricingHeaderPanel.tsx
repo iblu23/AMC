@@ -84,7 +84,6 @@ export default function PricingHeaderPanel({
     pricingDoctors,
     selectedCurrency,
     selectedDoctorId,
-    rateSourceLabel,
     usingFallbackCurrency = false,
     selectedCategoryKey,
     selectedSubcategoryKey,
@@ -201,28 +200,6 @@ export default function PricingHeaderPanel({
                                 portalDropdown
                             />
                         </div>
-
-                        {selectedCurrency !== 'PLN' && (
-                            <div
-                                className="hidden xl:inline-flex max-w-[20rem] items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out"
-                                style={{
-                                    fontFamily: typography.fontFamily.display,
-                                    color: color.textLabel,
-                                    background:
-                                        'linear-gradient(145deg,rgba(255,253,250,0.70) 0%,rgba(245,237,228,0.55) 100%)',
-                                    backdropFilter: 'blur(8px)',
-                                    WebkitBackdropFilter: 'blur(8px)',
-                                    border: '1px solid rgba(174,145,157,0.18)',
-                                    boxShadow:
-                                        'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
-                                    whiteSpace: 'nowrap',
-                                }}
-                            >
-                                {t('pricing.rateSource', {
-                                    source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
-                                })}
-                            </div>
-                        )}
                     </div>
 
                     <div className="flex min-w-0 min-h-0 flex-1 flex-wrap items-center justify-center gap-1.5 overflow-hidden sm:gap-2 lg:flex-nowrap lg:overflow-visible">
