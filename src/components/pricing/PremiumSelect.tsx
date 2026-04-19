@@ -186,6 +186,8 @@ function PremiumSelectImpl({
             Math.min(PANEL_MAX_HEIGHT_PX, openUp ? availableAbove : availableBelow)
         );
         const panelHeight = Math.min(desiredHeight, maxHeight);
+        const scrollX = window.scrollX;
+        const scrollY = window.scrollY;
 
         const width = Math.min(
             Math.max(rect.width, PANEL_MIN_WIDTH_PX),
@@ -204,8 +206,8 @@ function PremiumSelectImpl({
         );
 
         setPanelLayout({
-            top,
-            left,
+            top: top + scrollY,
+            left: left + scrollX,
             width,
             maxHeight,
             openUp,
@@ -437,9 +439,10 @@ function PremiumSelectImpl({
                           aria-activedescendant={
                               focusIndex >= 0 ? `${reactId}-option-${focusIndex}` : undefined
                           }
-                          className={['fixed z-[400] overflow-hidden', panelClassName ?? ''].join(
-                              ' '
-                          )}
+                          className={[
+                              'absolute z-[400] overflow-hidden',
+                              panelClassName ?? '',
+                          ].join(' ')}
                           style={{
                               ...panelStyle,
                               top: panelLayout.top,
