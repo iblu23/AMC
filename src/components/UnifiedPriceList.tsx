@@ -389,6 +389,7 @@ function ProcedureRow({
                                 onToggle={toggleExpand}
                                 t={t}
                                 scopeBadges={scopeBadges}
+                                tooltipCopy={null}
                             />
                         </div>
                     </div>
