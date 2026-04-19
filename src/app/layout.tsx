@@ -280,6 +280,7 @@ export default async function RootLayout({
                     async
                     nonce={normalizedCspNonce}
                     src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+                    suppressHydrationWarning
                 />
                 <script
                     nonce={normalizedCspNonce}
@@ -291,6 +292,7 @@ gtag('js', new Date());
 gtag('config', '${gaMeasurementId}');
 `,
                     }}
+                    suppressHydrationWarning
                 />
                 <style
                     nonce={normalizedCspNonce}

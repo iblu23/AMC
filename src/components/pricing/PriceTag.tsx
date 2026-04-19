@@ -9,8 +9,8 @@
  * Composition (top → bottom in most layouts):
  *
  *   [Scope badges row]                 ← optional
- *   [Eyebrow label "Od"]               ← smallcap
- *   [Amount]  [InfoTooltip]            ← focal point
+ *   [Eyebrow label "Od"]               ← smallcap (card view)
+ *   ["od" prefix]  [Amount]  [InfoTooltip]  ← prefix only when no eyebrow (e.g. list rows)
  *   [Microcopy affix (subtle)]         ← optional inline hint
  *
  * Typography & colour contract:
@@ -91,7 +91,9 @@ function PriceTagImpl({
 }: PriceTagProps) {
     const lockup = priceLockupToken[size];
     const amountFontSize = priceLockupFontSize(size);
-    const showFromPrefix = from ?? Boolean(eyebrow);
+    const resolvedFrom = from ?? Boolean(eyebrow);
+    // Eyebrow is the from-indicator; skip inline `pricing.fromPrefix` when it is set.
+    const showFromPrefix = resolvedFrom && !eyebrow;
 
     const alignmentClass =
         align === 'start' ? 'items-start text-left' : align === 'center' ? 'items-center text-center' : 'items-end text-right';
