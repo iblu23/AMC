@@ -7,7 +7,6 @@ import { buildStaffJsonLd, generateSeoSlug } from '@/lib/staffSeo';
 import { listStaffInService } from '@/server/services/staffService';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
-import InternalLinkHierarchyPanel from '@/components/seo/InternalLinkHierarchyPanel';
 import StaffPageClient from './_client';
 
 export const revalidate = 300;
@@ -118,7 +117,6 @@ export default async function StaffPage({ params }: { params: Promise<{ locale: 
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />
             ))}
-            <InternalLinkHierarchyPanel locale={(locale as 'pl' | 'en' | 'de') || 'pl'} />
             <StaffPageClient />
         </>
     );

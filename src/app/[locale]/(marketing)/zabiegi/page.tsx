@@ -7,7 +7,6 @@ import StructuredData from '@/components/StructuredData';
 import { PROCEDURES } from '@/lib/seoConfig';
 import { buildMedicalProcedureSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
-import InternalLinkHierarchyPanel from '@/components/seo/InternalLinkHierarchyPanel';
 
 export async function generateMetadata({
     params,
@@ -57,7 +56,6 @@ export default async function ProceduresPage({ params }: { params: Promise<{ loc
                 testId="procedures-directory"
             />
             <PageIntroBackground />
-            <InternalLinkHierarchyPanel locale={(locale as 'pl' | 'en' | 'de') || 'pl'} />
             <DetailedProcedures />
         </div>
     );

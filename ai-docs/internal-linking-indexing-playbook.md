@@ -90,56 +90,22 @@ Target depth from homepage:
 - Strategic commercial/clinical pages: <= 2 clicks
 - Secondary editorial pages: <= 3 clicks
 
-If a page is deeper than target, add links from homepage panel, footer authority links, and at least one relevant hub.
+If a page is deeper than target, add links from relevant hubs, persistent navigation routes, and at least one contextual page.
 
-## 5. Implemented end-to-end in this repository
+## 5. Implementation baseline
 
-### 5.1 Homepage authority injection
+Current baseline:
 
-File: src/app/[locale]/(marketing)/page.tsx
-
-- Added InternalLinkHierarchyPanel on homepage
-- Homepage now links directly to latest index-priority content and core hubs
-
-### 5.2 Hub-level authority injection
-
-Files:
-
-- src/app/[locale]/(marketing)/zabiegi/page.tsx
-- src/app/[locale]/(marketing)/aktualnosci/page.tsx
-- src/app/[locale]/(marketing)/dla-pacjentow/page.tsx
-- src/app/[locale]/(marketing)/zespol/page.tsx
-
-- Added InternalLinkHierarchyPanel on all primary hubs
-- Ensures every hub continuously links to new content and cross-hub destinations
-
-### 5.3 Established indexed page reinforcement
-
-File: src/components/Footer.tsx
-
-- Added "Priority Indexing Links" section with keyword-rich anchors
-- Footer links provide persistent authority signals across the site
-
-### 5.4 Dynamic index-priority linker
-
-File: src/components/seo/InternalLinkHierarchyPanel.tsx
-
-Server-side logic:
-
-- Queries latest procedures/news/patient content/staff pages
-- Filters to active/published entities
-- Builds locale-aware links (pl/en/de)
-- Emits descriptive, semantically rich anchors
-- Renders dual columns:
-    - New/updated priority pages
-    - Core hub routes
+- Internal-link discovery relies on static hub navigation, footer legal/navigation routes, and contextual links inside page content.
+- No dedicated index-priority panel is currently active across homepage or hub routes.
+- Priority crawl promotion should be handled through sitemap freshness, contextual links, and selective hub-link updates.
 
 ## 6. Operational publishing workflow
 
 When new content is published:
 
 1. Confirm page passes index-worthiness checks
-2. Confirm it appears in InternalLinkHierarchyPanel output
+2. Confirm it is discoverable from relevant hub routes and sitemap entries
 3. Verify at least one contextual link from related hub content
 4. Verify footer/hub routes remain accessible and indexable
 5. Submit sitemap index in Search Console and request indexing for top-priority pages
@@ -150,7 +116,7 @@ When new content is published:
 
 - Review newly indexed pages vs published pages
 - Validate click depth for top-priority URLs
-- Check internal link coverage from homepage/hubs/footer
+- Check internal link coverage from hubs/footer/contextual pages
 
 ### Monthly
 

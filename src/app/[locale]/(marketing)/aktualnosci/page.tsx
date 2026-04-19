@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
-import InternalLinkHierarchyPanel from '@/components/seo/InternalLinkHierarchyPanel';
 import NewsPageClient from './_client';
 
 export async function generateMetadata({
@@ -30,12 +29,7 @@ export async function generateMetadata({
 }
 
 export default async function NewsPage({ params }: { params: Promise<{ locale: string }> }) {
-    const { locale } = await params;
+    await params;
 
-    return (
-        <>
-            <InternalLinkHierarchyPanel locale={(locale as 'pl' | 'en' | 'de') || 'pl'} />
-            <NewsPageClient />
-        </>
-    );
+    return <NewsPageClient />;
 }

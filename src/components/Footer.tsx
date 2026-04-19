@@ -152,36 +152,6 @@ const Footer = memo(({ year }: FooterProps) => {
     ];
 
     const popularProcedures = ['augmentation', 'liposuction', 'rhinoplasty', 'facelift'];
-    const crawlPriorityLinks = [
-        {
-            to: '/zabiegi',
-            label: t(
-                'footer.crawlPriority.procedures',
-                'Plastic surgery procedures and treatment pathways'
-            ),
-        },
-        {
-            to: '/aktualnosci',
-            label: t(
-                'footer.crawlPriority.news',
-                'Plastic surgery insights and post-treatment guidance'
-            ),
-        },
-        {
-            to: '/dla-pacjentow',
-            label: t(
-                'footer.crawlPriority.patients',
-                'Patient preparation checklists and aftercare resources'
-            ),
-        },
-        {
-            to: '/zespol',
-            label: t(
-                'footer.crawlPriority.team',
-                'Board-certified surgeon profiles and medical expertise'
-            ),
-        },
-    ];
 
     const anim = prefersReducedMotion
         ? {}
@@ -305,20 +275,6 @@ const Footer = memo(({ year }: FooterProps) => {
                                 {popularProcedures.map((key) => (
                                     <FooterLink key={key} to="/zabiegi">
                                         {t(`home.recommended.procedures.${key}.title`)}
-                                    </FooterLink>
-                                ))}
-                            </ul>
-                        </motion.div>
-
-                        {/* Crawl Priority Links */}
-                        <motion.div {...anim}>
-                            <FooterHeading>
-                                {t('footer.crawlPriorityTitle', 'Priority Indexing Links')}
-                            </FooterHeading>
-                            <ul className="space-y-2.5">
-                                {crawlPriorityLinks.map((item) => (
-                                    <FooterLink key={item.to} to={item.to}>
-                                        {item.label}
                                     </FooterLink>
                                 ))}
                             </ul>

@@ -15,7 +15,6 @@ import {
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
-import InternalLinkHierarchyPanel from '@/components/seo/InternalLinkHierarchyPanel';
 
 export const experimental_ppr = true;
 
@@ -165,11 +164,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <CriticalSection>
                 <Hero />
             </CriticalSection>
-
-            <InternalLinkHierarchyPanel
-                locale={(locale as 'pl' | 'en' | 'de') || 'pl'}
-                variant="homepage"
-            />
 
             {/* Below-fold: intersection-observer triggered, deferred loading */}
             <GalleryAboutSection />
