@@ -14,29 +14,24 @@ import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
 import { PricingHeaderPanel, PriceOverview } from './pricing';
 import CategoryList from './pricing/CategoryList';
-import ViewToggle from './pricing/ViewToggle';
-import SortControl from './pricing/SortControl';
 import ListView from './pricing/ListView';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
 import {
+    DEFAULT_PRICE_LIST_SORT,
     flattenCategoriesToRows,
     sortPriceListRows,
     type PriceListRow,
+    type PriceListView,
 } from './pricing/priceListViewModel';
 import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
 import { sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
 import type { PriceTagScopeBadge } from './pricing/PriceTag';
-import {
-    usePersistedPriceListSort,
-    usePersistedPriceListView,
-} from '@/hooks/usePersistedPriceListView';
-import FilterSummary from './pricing/FilterSummary';
-import ResultsCounter, { ResultsEmptyState } from './pricing/ResultsCounter';
+import { usePersistedPriceListView } from '@/hooks/usePersistedPriceListView';
+import { ResultsEmptyState } from './pricing/ResultsCounter';
 import {
     buildPriceListFilterChips,
     derivePriceListFilterState,
     usePriceListFilterUrlSync,
-    type PriceListFilters,
 } from './pricing/priceListFilters';
 import RefreshIndicator from './pricing/RefreshIndicator';
 import { color, glass, radius, shadow, typography } from './pricing/tokens';
@@ -431,8 +426,10 @@ export default function UnifiedPriceList() {
     const [allExpanded] = useState(false);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
     const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
-    const [priceListView, setPriceListView] = usePersistedPriceListView();
-    const [priceListSort, setPriceListSort] = usePersistedPriceListSort();
+    const [priceListView, setPriceListView] = usePersistedPriceListView() as [
+        PriceListView,
+        (next: PriceListView) => void,
+    ];
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
@@ -567,34 +564,47 @@ export default function UnifiedPriceList() {
 
     const filteredCategories = doctorFilteredCategories;
 
-    /* Sort is applied *within* each category so the Card view keeps its
-       curated category grouping while still honouring the user's choice.
-       The List view re-uses the same sort mode over a flat projection
-       (see `flatPriceListRows` below), so both surfaces stay in sync. */
+    /* Default ordering (popularity heuristic) within categories and for the flat list view. */
     const sortedFilteredCategories = useMemo<UnifiedCategory[]>(() => {
         return filteredCategories.map((cat) => ({
             ...cat,
-            procedures: sortPriceListRows(cat.procedures, priceListSort, {
+            procedures: sortPriceListRows(cat.procedures, DEFAULT_PRICE_LIST_SORT, {
                 tieBreakIndex: (row) =>
                     cat.procedures.findIndex((candidate) => candidate.id === row.id),
             }),
         }));
-    }, [filteredCategories, priceListSort]);
+    }, [filteredCategories]);
 
     const flatPriceListRows = useMemo<PriceListRow[]>(() => {
         const flat = flattenCategoriesToRows(filteredCategories);
-        return sortPriceListRows(flat, priceListSort, {
+        return sortPriceListRows(flat, DEFAULT_PRICE_LIST_SORT, {
             tieBreakIndex: (row) =>
                 'categoryIndex' in row
                     ? (row as PriceListRow).categoryIndex * 1000 +
                       (row as PriceListRow).procedureIndex
                     : 0,
         });
-    }, [filteredCategories, priceListSort]);
+    }, [filteredCategories]);
 
     const selectedDoctor = useMemo(
         () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
         [pricingDoctors, selectedDoctorId]
+    );
+
+    const priceListFilterChips = useMemo(
+        () =>
+            buildPriceListFilterChips({
+                filters: {
+                    searchQuery,
+                    selectedDoctorId,
+                    decisionProblemId: null,
+                },
+                doctors: pricingDoctors,
+                t,
+                onRemoveSearch: () => setSearchQuery(''),
+                onRemoveDoctor: () => setSelectedDoctorId(null),
+            }),
+        [searchQuery, selectedDoctorId, pricingDoctors, t]
     );
 
     const totalProcedures = useMemo(
@@ -761,15 +771,20 @@ export default function UnifiedPriceList() {
                             pricingDoctors={pricingDoctors}
                             selectedCurrency={selectedCurrency}
                             selectedDoctorId={selectedDoctorId}
+                            rateSourceLabel={rateSourceLabel}
+                            usingFallbackCurrency={usingFallbackCurrency}
                             searchQuery={searchQuery}
-                            isSearchActive={isSearchActive}
                             priceListFetching={priceListFetching}
+                            totalProcedures={totalProcedures}
+                            priceListView={priceListView}
                             onSearchChange={setSearchQuery}
                             onCurrencyChange={handleCurrencyChange}
                             onDoctorSelect={setSelectedDoctorId}
+                            onPriceListViewChange={setPriceListView}
                             onClearFilters={clearInteractiveFilters}
                             onConsultationCtaClick={handleConsultationCtaClick}
                             activeLang={activeLang}
+                            filterChips={priceListFilterChips}
                             t={t}
                         />
                         {/* Refresh indicator for background soft-refetch */}
@@ -789,37 +804,6 @@ export default function UnifiedPriceList() {
                                 />
                             )}
                     </div>
-
-                    {(selectedCurrency !== 'PLN' || usingFallbackCurrency) && (
-                        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                            {selectedCurrency !== 'PLN' && (
-                                <div
-                                    className="inline-flex rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-[#866877]"
-                                    style={{
-                                        background: 'rgba(255,253,250,0.8)',
-                                        border: '1px solid rgba(174,145,157,0.2)',
-                                    }}
-                                >
-                                    {t('pricing.rateSource', {
-                                        source:
-                                            rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
-                                    })}
-                                </div>
-                            )}
-
-                            {usingFallbackCurrency && (
-                                <div
-                                    className="inline-flex rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-[#866877]"
-                                    style={{
-                                        background: 'rgba(255,253,250,0.8)',
-                                        border: '1px solid rgba(174,145,157,0.2)',
-                                    }}
-                                >
-                                    {t('pricing.currencyFallbackNotice')}
-                                </div>
-                            )}
-                        </div>
-                    )}
 
                     {/* Loading */}
                     {isLoading && (
@@ -901,7 +885,7 @@ export default function UnifiedPriceList() {
                                     onClick={clearInteractiveFilters}
                                     className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
                                 >
-                                    {t('pricing.clearFilters', 'Clear filters')}
+                                    {t('pricing.filterSummary.clearAll', 'Wyczyść wszystkie')}
                                 </button>
                             </div>
                         )}
@@ -932,56 +916,10 @@ export default function UnifiedPriceList() {
                                     onClick={clearInteractiveFilters}
                                     className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
                                 >
-                                    {t('pricing.clearFilters', 'Clear filters')}
+                                    {t('pricing.filterSummary.clearAll', 'Wyczyść wszystkie')}
                                 </button>
                             </div>
                         )}
-
-                    {/* ─── Filter summary (chips + clear-all) + results counter ─── */}
-                    {(() => {
-                        const filterSnapshot: PriceListFilters = {
-                            searchQuery,
-                            selectedDoctorId,
-                            decisionProblemId: null,
-                        };
-                        const chips = buildPriceListFilterChips({
-                            filters: filterSnapshot,
-                            doctors: pricingDoctors,
-                            t,
-                            onRemoveSearch: () => setSearchQuery(''),
-                            onRemoveDoctor: () => setSelectedDoctorId(null),
-                        });
-                        const derived = derivePriceListFilterState(filterSnapshot);
-                        const isFilteredEmptyState =
-                            !isLoading &&
-                            !error &&
-                            derived.hasActiveFilters &&
-                            totalProcedures === 0;
-
-                        if (!derived.hasActiveFilters && totalProcedures === 0) return null;
-
-                        return (
-                            <div className="mb-4" data-testid="filter-feedback-bar">
-                                <FilterSummary
-                                    chips={chips}
-                                    onClearAll={clearInteractiveFilters}
-                                    t={t}
-                                    trailing={
-                                        <ResultsCounter
-                                            count={totalProcedures}
-                                            empty={isFilteredEmptyState}
-                                            t={t}
-                                        />
-                                    }
-                                />
-                                {!derived.hasActiveFilters && (
-                                    <div className="flex justify-end">
-                                        <ResultsCounter count={totalProcedures} t={t} />
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })()}
 
                     {/* ─── Category cards ─── */}
                     <div
@@ -993,33 +931,6 @@ export default function UnifiedPriceList() {
                             containIntrinsicSize: '1px 1200px',
                         }}
                     >
-                        {totalProcedures > 0 && (
-                            <div
-                                className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4"
-                                style={{
-                                    background:
-                                        'linear-gradient(145deg,rgba(250,248,245,0.92) 0%,rgba(246,240,236,0.90) 100%)',
-                                    border: '1px solid rgba(174,145,157,0.22)',
-                                    boxShadow:
-                                        'inset 0 1px 0 rgba(255,255,255,0.62), 0 2px 10px -6px rgba(63,33,46,0.10)',
-                                }}
-                                data-testid="price-list-view-bar"
-                            >
-                                <div className="flex min-w-0 items-center gap-2">
-                                    <SortControl
-                                        value={priceListSort}
-                                        onChange={setPriceListSort}
-                                        t={t}
-                                    />
-                                </div>
-                                <ViewToggle
-                                    value={priceListView}
-                                    onChange={setPriceListView}
-                                    t={t}
-                                />
-                            </div>
-                        )}
-
                         {isSearchActive && priceListView === 'card' ? (
                             <div
                                 className="relative overflow-hidden rounded-2xl amc-grain"
@@ -1238,7 +1149,6 @@ export default function UnifiedPriceList() {
                                         {priceListView === 'list' ? (
                                             <ListView
                                                 rows={flatPriceListRows}
-                                                sortMode={priceListSort}
                                                 pricingDoctors={pricingDoctors}
                                                 t={t}
                                             />

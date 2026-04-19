@@ -308,6 +308,7 @@
         "doctorFilterLabel": "Lekarz",
         "doctorAllOption": "Wszyscy lekarze (ceny domyślne)",
         "allDoctors": "Wszyscy lekarze",
+        "doctorFilterNoSelection": "Wybierz lekarza z listy",
         "defaultPricesLabel": "ceny domyślne",
         "currencyLabel": "Waluta wyświetlania",
         "sectionEyebrow": "TREATMENT PRICING",

@@ -3,8 +3,7 @@
 /**
  * usePersistedPriceListView
  * ---------------------------------------------------------------
- * Hydration-safe localStorage wrapper for the price-list view toggle
- * and sort selection.
+ * Hydration-safe localStorage wrapper for the price-list view toggle.
  *
  * Safety model:
  *   • Server render uses the provided defaults (so SSR/CSR output
@@ -13,23 +12,16 @@
  *   • `storage === 'localStorage'` is survived gracefully when
  *     disabled (private mode, quota exceeded) — the hook silently
  *     degrades to in-memory state.
- *
- * The two hooks share the same infrastructure via `usePersistedEnum`
- * so adding a third axis (e.g. "density") is a one-line call.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    DEFAULT_PRICE_LIST_SORT,
     DEFAULT_PRICE_LIST_VIEW,
-    isPriceListSortMode,
     isPriceListView,
-    type PriceListSortMode,
     type PriceListView,
 } from '@/components/pricing/priceListViewModel';
 
 const PRICE_LIST_VIEW_STORAGE_KEY = 'amc-pricelist-view';
-const PRICE_LIST_SORT_STORAGE_KEY = 'amc-pricelist-sort';
 
 function readPersisted(storageKey: string): string | null {
     if (typeof window === 'undefined') return null;
@@ -95,18 +87,4 @@ export function usePersistedPriceListView(): readonly [PriceListView, (view: Pri
     });
 }
 
-export function usePersistedPriceListSort(): readonly [
-    PriceListSortMode,
-    (mode: PriceListSortMode) => void,
-] {
-    return usePersistedEnum({
-        storageKey: PRICE_LIST_SORT_STORAGE_KEY,
-        defaultValue: DEFAULT_PRICE_LIST_SORT,
-        guard: isPriceListSortMode,
-    });
-}
-
-export {
-    PRICE_LIST_VIEW_STORAGE_KEY,
-    PRICE_LIST_SORT_STORAGE_KEY,
-};
+export { PRICE_LIST_VIEW_STORAGE_KEY };

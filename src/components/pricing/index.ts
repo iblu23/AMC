@@ -31,8 +31,6 @@ export type {
 } from './categoryGrouping';
 export { default as ViewToggle } from './ViewToggle';
 export type { ViewToggleProps, ViewToggleOption } from './ViewToggle';
-export { default as SortControl } from './SortControl';
-export type { SortControlProps } from './SortControl';
 export { default as ListView } from './ListView';
 export type { ListViewProps } from './ListView';
 export { default as PriceTag } from './PriceTag';
@@ -106,14 +104,11 @@ export {
     computePopularityScore,
     flattenCategoriesToRows,
     getStartingPricePln,
-    isPriceListSortMode,
     isPriceListView,
     sortPriceListRows,
     DEFAULT_PRICE_LIST_SORT,
     DEFAULT_PRICE_LIST_VIEW,
-    PRICE_LIST_SORT_MODES,
     PRICE_LIST_VIEWS,
-    SORT_MODE_METADATA,
 } from './priceListViewModel';
 export type {
     PriceListRow,

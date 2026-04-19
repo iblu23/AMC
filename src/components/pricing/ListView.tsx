@@ -34,18 +34,13 @@ import InfoTooltip from './InfoTooltip';
 import PriceTag from './PriceTag';
 import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
 import { deriveScopeBadgeForRow } from './priceScopeHeuristics';
-import {
-    SORT_MODE_METADATA,
-    type PriceListRow,
-    type PriceListSortMode,
-} from './priceListViewModel';
+import type { PriceListRow } from './priceListViewModel';
 import { sortDoctorsForDisplay } from './doctorDisplayOrdering';
 
 /* ── Types ─────────────────────────────────────────────────────────── */
 
 export interface ListViewProps {
     rows: PriceListRow[];
-    sortMode: PriceListSortMode;
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
     pricingDoctors?: PricingDoctor[];
     onRowActivate?: (row: PriceListRow) => void;
@@ -65,7 +60,6 @@ export interface ListViewProps {
 
 function ListViewImpl({
     rows,
-    sortMode,
     t,
     pricingDoctors,
     onRowActivate,
@@ -79,12 +73,6 @@ function ListViewImpl({
         (pricingDoctors ?? []).forEach((doctor) => map.set(doctor.id, doctor));
         return map;
     }, [pricingDoctors]);
-
-    const sortModeLabel = useMemo(() => {
-        const meta = SORT_MODE_METADATA.find((entry) => entry.mode === sortMode);
-        if (!meta) return '';
-        return t(meta.shortLabelKey ?? meta.labelKey, meta.defaultShortLabel ?? meta.defaultLabel);
-    }, [sortMode, t]);
 
     if (rows.length === 0) {
         return (
@@ -116,7 +104,6 @@ function ListViewImpl({
                     '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
             }}
             data-testid="price-list-listview"
-            data-sort-mode={sortMode}
         >
             {/* Top shimmer */}
             <div
@@ -134,8 +121,7 @@ function ListViewImpl({
                     style={{ borderSpacing: 0, fontFamily: typography.fontFamily.display }}
                 >
                     <caption className="sr-only">
-                        {t('pricing.listViewCaption', 'Tabela cennikowa posortowana według:')}{' '}
-                        {sortModeLabel}
+                        {t('pricing.listViewCaption', 'Price list table')}
                     </caption>
 
                     <thead>

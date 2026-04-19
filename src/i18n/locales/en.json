@@ -317,6 +317,7 @@
         "doctorFilterLabel": "Doctor",
         "doctorAllOption": "All doctors (default prices)",
         "allDoctors": "All doctors",
+        "doctorFilterNoSelection": "Select a doctor to filter",
         "defaultPricesLabel": "default prices",
         "currencyLabel": "Display currency",
         "sectionEyebrow": "TREATMENT PRICING",

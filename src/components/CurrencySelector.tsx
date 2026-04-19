@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, ChevronDown, AlertCircle, Check, RefreshCw, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -102,6 +103,11 @@ interface CurrencySelectorProps {
     label?: string;
     /** Show search input */
     searchable?: boolean;
+    /**
+     * When true, the dropdown is rendered in `document.body` with `position: fixed`
+     * so it is not clipped by ancestor `overflow` or rounded glass panels.
+     */
+    portalDropdown?: boolean;
 }
 
 /**
@@ -122,6 +128,7 @@ export function CurrencySelector({
     className = '',
     label,
     searchable = true,
+    portalDropdown = false,
 }: CurrencySelectorProps) {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
@@ -131,6 +138,12 @@ export function CurrencySelector({
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [portalLayout, setPortalLayout] = useState<{
+        top: number;
+        left: number;
+        width: number;
+    } | null>(null);
 
     const { rates, isLoading: ratesLoading, isError: ratesError, refresh } = useExchangeRates();
 
@@ -197,20 +210,52 @@ export function CurrencySelector({
         items[focusedIndex]?.scrollIntoView?.({ block: 'nearest' });
     }, [focusedIndex]);
 
+    useLayoutEffect(() => {
+        if (!isOpen || !portalDropdown) {
+            setPortalLayout(null);
+            return;
+        }
+        const measure = () => {
+            const el = containerRef.current;
+            if (!el || typeof window === 'undefined') return;
+            const r = el.getBoundingClientRect();
+            const pad = 8;
+            const vw = window.innerWidth;
+            const maxW = Math.min(480, vw - 2 * pad);
+            let width = Math.min(Math.max(r.width, 220), maxW);
+            let left = r.left;
+            if (left + width > vw - pad) left = Math.max(pad, vw - pad - width);
+            if (left < pad) left = pad;
+            setPortalLayout({
+                top: r.bottom + 8,
+                left,
+                width,
+            });
+        };
+        measure();
+        window.addEventListener('resize', measure);
+        window.addEventListener('scroll', measure, true);
+        return () => {
+            window.removeEventListener('resize', measure);
+            window.removeEventListener('scroll', measure, true);
+        };
+    }, [isOpen, portalDropdown]);
+
     // Close on outside click
     useEffect(() => {
         function handleOutside(e: MouseEvent) {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-                setIsOpen(false);
-                setSearchQuery('');
-            }
+            const target = e.target as Node;
+            if (containerRef.current?.contains(target)) return;
+            if (portalDropdown && dropdownRef.current?.contains(target)) return;
+            setIsOpen(false);
+            setSearchQuery('');
         }
         if (isOpen) {
             document.addEventListener('mousedown', handleOutside);
             setTimeout(() => inputRef.current?.focus(), 40);
         }
         return () => document.removeEventListener('mousedown', handleOutside);
-    }, [isOpen]);
+    }, [isOpen, portalDropdown]);
 
     // ── Instant select: close immediately, call onChange, persist async ──
     const handleSelect = useCallback(
@@ -279,8 +324,159 @@ export function CurrencySelector({
 
     const isRatesLoading = loading || ratesLoading;
 
+    const dropdownAriaLabel = t('pricing.currencySelectorLabel', 'Display currency');
+
+    const dropdownInner = (
+        <>
+            <div className="px-3 pt-3 pb-2 border-b border-foreground/5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/40 mb-2">
+                    {t('pricing.quickSelect', 'Quick select')}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                    {quickCurrencies.map((c) => {
+                        const isActive = c.code === value;
+                        return (
+                            <button
+                                key={c.code}
+                                type="button"
+                                onClick={() => handleSelect(c.code)}
+                                className={[
+                                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold',
+                                    'transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
+                                    isActive ? 'text-[#3F212E]' : 'text-foreground/65 hover:text-[#3F212E]',
+                                ].join(' ')}
+                                style={{
+                                    background: isActive
+                                        ? 'linear-gradient(135deg,rgba(240,232,223,0.95) 0%,rgba(245,237,228,0.85) 100%)'
+                                        : 'rgba(255,255,255,0.5)',
+                                    border: `1px solid ${isActive ? 'rgba(119,82,98,0.25)' : 'rgba(174,145,157,0.18)'}`,
+                                    boxShadow: isActive ? '0 1px 4px rgba(63,33,46,0.08)' : 'none',
+                                }}
+                                role="option"
+                                aria-selected={isActive}
+                            >
+                                <span>{c.flag}</span>
+                                <span>{c.code}</span>
+                                {isActive && (
+                                    <Zap className="w-2.5 h-2.5 ml-0.5 text-[#775262]" aria-hidden />
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {searchable && (
+                <div className="px-3 py-2 border-b border-foreground/5">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground/35 pointer-events-none" />
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onKeyDown={handleSearchKeyDown}
+                            placeholder={t('pricing.searchCurrency', 'Search currency…')}
+                            className="w-full pl-8 pr-3 py-1.5 text-sm rounded-lg
+                                            bg-foreground/[0.04] border border-foreground/8
+                                            focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/20
+                                            placeholder:text-foreground/35 text-foreground"
+                            aria-label={t('pricing.searchCurrency', 'Search currency')}
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-controls="currency-list"
+                            aria-activedescendant={
+                                focusedIndex >= 0
+                                    ? `currency-option-${filteredCurrencies[focusedIndex]?.code}`
+                                    : undefined
+                            }
+                        />
+                    </div>
+                </div>
+            )}
+
+            <div className="flex items-center justify-between px-4 py-1.5 text-[10px] font-semibold tracking-[0.1em] uppercase text-foreground/40 border-b border-foreground/5">
+                <span>
+                    {filteredCurrencies.length}
+                    {' / '}
+                    {availableCurrencies.length} {t('pricing.currenciesAvailable', 'currencies')}
+                </span>
+                {rates.source && (
+                    <span className="normal-case text-[9px] text-foreground/30 font-normal tracking-normal">
+                        {t('pricing.ratesFrom', 'Rates: NBP')}
+                    </span>
+                )}
+            </div>
+
+            <div
+                id="currency-list"
+                ref={listRef}
+                className="max-h-60 overflow-y-auto py-1 overscroll-contain"
+                role="listbox"
+            >
+                {filteredCurrencies.length === 0 ? (
+                    <div className="px-4 py-6 text-center text-sm text-foreground/45">
+                        {t('pricing.noCurrencies', 'No currencies found')}
+                    </div>
+                ) : (
+                    filteredCurrencies.map((currency, idx) => {
+                        const isActive = value === currency.code;
+                        const isFocused = focusedIndex === idx;
+                        const rate = formatRate(currency.code);
+                        return (
+                            <button
+                                key={currency.code}
+                                id={`currency-option-${currency.code}`}
+                                data-currency-item
+                                type="button"
+                                onClick={() => handleSelect(currency.code)}
+                                onMouseEnter={() => setFocusedIndex(idx)}
+                                className={[
+                                    'mx-2 flex w-[calc(100%-1rem)] items-center justify-between gap-2 px-3 py-2 rounded-lg',
+                                    'text-sm transition-all duration-150',
+                                    isActive ? 'text-[#3F212E] font-medium' : 'text-foreground/65',
+                                    isFocused && !isActive ? 'bg-foreground/5' : '',
+                                ].join(' ')}
+                                style={isActive ? createCurrencySubtleStyle(true) : undefined}
+                                role="option"
+                                aria-selected={isActive}
+                            >
+                                <span className="flex items-center gap-2 min-w-0">
+                                    <span className="text-base leading-none shrink-0">{currency.flag}</span>
+                                    <span className="text-left min-w-0">
+                                        <span className="font-semibold block">{currency.code}</span>
+                                        <span className="text-[11px] text-foreground/50 truncate block max-w-[140px]">
+                                            {currency.label}
+                                        </span>
+                                    </span>
+                                </span>
+                                <span className="shrink-0 flex items-center gap-1.5">
+                                    {rate && (
+                                        <span className="text-[10px] text-foreground/40 font-medium tabular-nums whitespace-nowrap">
+                                            {rate}
+                                        </span>
+                                    )}
+                                    {isActive && (
+                                        <motion.span
+                                            initial={{ scale: 0.5, opacity: 0 }}
+                                            animate={{ scale: 1, opacity: 1 }}
+                                            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                                        >
+                                            <Check className="w-3.5 h-3.5 text-[#775262]" />
+                                        </motion.span>
+                                    )}
+                                </span>
+                            </button>
+                        );
+                    })
+                )}
+            </div>
+        </>
+    );
+
     return (
-        <div ref={containerRef} className={`relative ${className}`}>
+        <>
+            <div ref={containerRef} className={`relative ${className}`}>
             {label && (
                 <label className="block text-xs font-medium tracking-wider uppercase text-foreground/70 mb-1.5">
                     {label}
@@ -380,195 +576,54 @@ export function CurrencySelector({
                 </motion.div>
             )}
 
-            {/* ── Dropdown ── */}
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute z-50 w-full mt-2 rounded-xl overflow-hidden"
-                        style={currencyDropdownStyle}
-                        role="listbox"
-                        aria-label={t('pricing.currencySelectorLabel', 'Display currency')}
-                    >
-                        {/* ── Quick-select chips ── */}
-                        <div className="px-3 pt-3 pb-2 border-b border-foreground/5">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/40 mb-2">
-                                {t('pricing.quickSelect', 'Quick select')}
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                                {quickCurrencies.map((c) => {
-                                    const isActive = c.code === value;
-                                    return (
-                                        <button
-                                            key={c.code}
-                                            type="button"
-                                            onClick={() => handleSelect(c.code)}
-                                            className={[
-                                                'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold',
-                                                'transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
-                                                isActive
-                                                    ? 'text-[#3F212E]'
-                                                    : 'text-foreground/65 hover:text-[#3F212E]',
-                                            ].join(' ')}
-                                            style={{
-                                                background: isActive
-                                                    ? 'linear-gradient(135deg,rgba(240,232,223,0.95) 0%,rgba(245,237,228,0.85) 100%)'
-                                                    : 'rgba(255,255,255,0.5)',
-                                                border: `1px solid ${isActive ? 'rgba(119,82,98,0.25)' : 'rgba(174,145,157,0.18)'}`,
-                                                boxShadow: isActive
-                                                    ? '0 1px 4px rgba(63,33,46,0.08)'
-                                                    : 'none',
-                                            }}
-                                            role="option"
-                                            aria-selected={isActive}
-                                        >
-                                            <span>{c.flag}</span>
-                                            <span>{c.code}</span>
-                                            {isActive && (
-                                                <Zap
-                                                    className="w-2.5 h-2.5 ml-0.5 text-[#775262]"
-                                                    aria-hidden
-                                                />
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {/* ── Search ── */}
-                        {searchable && (
-                            <div className="px-3 py-2 border-b border-foreground/5">
-                                <div className="relative">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground/35 pointer-events-none" />
-                                    <input
-                                        ref={inputRef}
-                                        type="text"
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        onKeyDown={handleSearchKeyDown}
-                                        placeholder={t(
-                                            'pricing.searchCurrency',
-                                            'Search currency…'
-                                        )}
-                                        className="w-full pl-8 pr-3 py-1.5 text-sm rounded-lg
-                                            bg-foreground/[0.04] border border-foreground/8
-                                            focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/20
-                                            placeholder:text-foreground/35 text-foreground"
-                                        aria-label={t('pricing.searchCurrency', 'Search currency')}
-                                        role="combobox"
-                                        aria-autocomplete="list"
-                                        aria-controls="currency-list"
-                                        aria-activedescendant={
-                                            focusedIndex >= 0
-                                                ? `currency-option-${filteredCurrencies[focusedIndex]?.code}`
-                                                : undefined
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        )}
-
-                        {/* ── Count row ── */}
-                        <div className="flex items-center justify-between px-4 py-1.5 text-[10px] font-semibold tracking-[0.1em] uppercase text-foreground/40 border-b border-foreground/5">
-                            <span>
-                                {filteredCurrencies.length}
-                                {' / '}
-                                {availableCurrencies.length}{' '}
-                                {t('pricing.currenciesAvailable', 'currencies')}
-                            </span>
-                            {rates.source && (
-                                <span className="normal-case text-[9px] text-foreground/30 font-normal tracking-normal">
-                                    {t('pricing.ratesFrom', 'Rates: NBP')}
-                                </span>
-                            )}
-                        </div>
-
-                        {/* ── List ── */}
-                        <div
-                            id="currency-list"
-                            ref={listRef}
-                            className="max-h-60 overflow-y-auto py-1 overscroll-contain"
+            {/* ── Dropdown (inline, or portaled when portalDropdown — avoids glass card clipping) ── */}
+            {!portalDropdown && (
+                <AnimatePresence>
+                    {isOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute z-50 w-full mt-2 rounded-xl overflow-hidden"
+                            style={currencyDropdownStyle}
                             role="listbox"
+                            aria-label={dropdownAriaLabel}
                         >
-                            {filteredCurrencies.length === 0 ? (
-                                <div className="px-4 py-6 text-center text-sm text-foreground/45">
-                                    {t('pricing.noCurrencies', 'No currencies found')}
-                                </div>
-                            ) : (
-                                filteredCurrencies.map((currency, idx) => {
-                                    const isActive = value === currency.code;
-                                    const isFocused = focusedIndex === idx;
-                                    const rate = formatRate(currency.code);
-                                    return (
-                                        <button
-                                            key={currency.code}
-                                            id={`currency-option-${currency.code}`}
-                                            data-currency-item
-                                            type="button"
-                                            onClick={() => handleSelect(currency.code)}
-                                            onMouseEnter={() => setFocusedIndex(idx)}
-                                            className={[
-                                                'mx-2 flex w-[calc(100%-1rem)] items-center justify-between gap-2 px-3 py-2 rounded-lg',
-                                                'text-sm transition-all duration-150',
-                                                isActive
-                                                    ? 'text-[#3F212E] font-medium'
-                                                    : 'text-foreground/65',
-                                                isFocused && !isActive ? 'bg-foreground/5' : '',
-                                            ].join(' ')}
-                                            style={
-                                                isActive
-                                                    ? createCurrencySubtleStyle(true)
-                                                    : undefined
-                                            }
-                                            role="option"
-                                            aria-selected={isActive}
-                                        >
-                                            <span className="flex items-center gap-2 min-w-0">
-                                                <span className="text-base leading-none shrink-0">
-                                                    {currency.flag}
-                                                </span>
-                                                <span className="text-left min-w-0">
-                                                    <span className="font-semibold block">
-                                                        {currency.code}
-                                                    </span>
-                                                    <span className="text-[11px] text-foreground/50 truncate block max-w-[140px]">
-                                                        {currency.label}
-                                                    </span>
-                                                </span>
-                                            </span>
-                                            <span className="shrink-0 flex items-center gap-1.5">
-                                                {rate && (
-                                                    <span className="text-[10px] text-foreground/40 font-medium tabular-nums whitespace-nowrap">
-                                                        {rate}
-                                                    </span>
-                                                )}
-                                                {isActive && (
-                                                    <motion.span
-                                                        initial={{ scale: 0.5, opacity: 0 }}
-                                                        animate={{ scale: 1, opacity: 1 }}
-                                                        transition={{
-                                                            type: 'spring',
-                                                            stiffness: 500,
-                                                            damping: 30,
-                                                        }}
-                                                    >
-                                                        <Check className="w-3.5 h-3.5 text-[#775262]" />
-                                                    </motion.span>
-                                                )}
-                                            </span>
-                                        </button>
-                                    );
-                                })
-                            )}
-                        </div>
-                    </motion.div>
+                            {dropdownInner}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            )}
+            </div>
+            {portalDropdown &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <AnimatePresence>
+                        {isOpen && portalLayout && (
+                            <motion.div
+                                ref={dropdownRef}
+                                initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                className="fixed z-[400] rounded-xl overflow-hidden max-w-[calc(100vw-16px)]"
+                                style={{
+                                    ...currencyDropdownStyle,
+                                    top: portalLayout.top,
+                                    left: portalLayout.left,
+                                    width: portalLayout.width,
+                                }}
+                                role="listbox"
+                                aria-label={dropdownAriaLabel}
+                            >
+                                {dropdownInner}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>,
+                    document.body
                 )}
-            </AnimatePresence>
-        </div>
+        </>
     );
 }
 

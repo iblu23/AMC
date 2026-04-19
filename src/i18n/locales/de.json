@@ -308,6 +308,7 @@
         "doctorFilterLabel": "Arzt",
         "doctorAllOption": "Alle Ärzte (Standardpreise)",
         "allDoctors": "Alle Ärzte",
+        "doctorFilterNoSelection": "Wählen Sie einen Arzt zum Filtern",
         "defaultPricesLabel": "Standardpreise",
         "currencyLabel": "Anzeigewährung",
         "sectionEyebrow": "TREATMENT PRICING",
