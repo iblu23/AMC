@@ -32,6 +32,13 @@ import {
     usePersistedPriceListSort,
     usePersistedPriceListView,
 } from '@/hooks/usePersistedPriceListView';
+import FilterSummary from './pricing/FilterSummary';
+import ResultsCounter, { ResultsEmptyState } from './pricing/ResultsCounter';
+import {
+    buildPriceListFilterChips,
+    derivePriceListFilterState,
+    usePriceListFilterUrlSync,
+} from './pricing/priceListFilters';
 import RefreshIndicator from './pricing/RefreshIndicator';
 import { color, glass, radius, shadow, typography } from './pricing/tokens';
 import {
@@ -458,6 +465,15 @@ export default function UnifiedPriceList() {
     const [priceListSort, setPriceListSort] = usePersistedPriceListSort();
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+
+    /* URL bidirectional sync — keeps ?q= and ?doctor= in step with
+       the two filter primitives. */
+    usePriceListFilterUrlSync({
+        searchQuery,
+        selectedDoctorId,
+        setSearchQuery,
+        setSelectedDoctorId,
+    });
 
     const animConfig = usePricelistAnimations();
 
@@ -948,6 +964,51 @@ export default function UnifiedPriceList() {
                             </div>
                         )}
 
+                    {/* ─── Filter summary (chips + clear-all) + results counter ─── */}
+                    {(() => {
+                        const filterSnapshot = {
+                            searchQuery,
+                            selectedDoctorId,
+                        };
+                        const chips = buildPriceListFilterChips({
+                            filters: filterSnapshot,
+                            doctors: pricingDoctors,
+                            t,
+                            onRemoveSearch: () => setSearchQuery(''),
+                            onRemoveDoctor: () => setSelectedDoctorId(null),
+                        });
+                        const derived = derivePriceListFilterState(filterSnapshot);
+                        const isFilteredEmptyState =
+                            !isLoading &&
+                            !error &&
+                            derived.hasActiveFilters &&
+                            totalProcedures === 0;
+
+                        if (!derived.hasActiveFilters && totalProcedures === 0) return null;
+
+                        return (
+                            <div className="mb-4" data-testid="filter-feedback-bar">
+                                <FilterSummary
+                                    chips={chips}
+                                    onClearAll={clearInteractiveFilters}
+                                    t={t}
+                                    trailing={
+                                        <ResultsCounter
+                                            count={totalProcedures}
+                                            empty={isFilteredEmptyState}
+                                            t={t}
+                                        />
+                                    }
+                                />
+                                {!derived.hasActiveFilters && (
+                                    <div className="flex justify-end">
+                                        <ResultsCounter count={totalProcedures} t={t} />
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })()}
+
                     {/* ─── Category cards ─── */}
                     <div
                         className="space-y-6"
@@ -1185,6 +1246,12 @@ export default function UnifiedPriceList() {
                                     </div>
                                 </div>
                             </div>
+                        ) : totalProcedures === 0 &&
+                          (searchQuery.trim().length > 0 || selectedDoctorId !== null) ? (
+                            <ResultsEmptyState
+                                t={t}
+                                onClearFilters={clearInteractiveFilters}
+                            />
                         ) : (
                             <>
                                 {totalProcedures > 0 && (
@@ -1205,15 +1272,6 @@ export default function UnifiedPriceList() {
                                                 onChange={setPriceListSort}
                                                 t={t}
                                             />
-                                            <span
-                                                className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-[#866877] sm:inline"
-                                                aria-live="polite"
-                                            >
-                                                {t('pricing.totalProceduresLabel', {
-                                                    count: totalProcedures,
-                                                    defaultValue: '{count} procedur',
-                                                })}
-                                            </span>
                                         </div>
                                         <ViewToggle
                                             value={priceListView}
@@ -1222,38 +1280,49 @@ export default function UnifiedPriceList() {
                                         />
                                     </div>
                                 )}
-                                {priceListView === 'list' ? (
-                                    <ListView
-                                        rows={flatPriceListRows}
-                                        sortMode={priceListSort}
-                                        pricingDoctors={pricingDoctors}
-                                        t={t}
-                                    />
-                                ) : (
-                                    <CategoryList
-                                        categories={sortedFilteredCategories}
-                                        allExpanded={allExpanded}
-                                        activeLocale={activeLang}
-                                        t={t}
-                                        animConfig={animConfig}
-                                        procedureCategories={procedureCategories}
-                                        renderProcedureRow={({
-                                            catIndex,
-                                            procedure,
-                                            procIndex,
-                                        }) => (
-                                            <ProcedureRow
-                                                procedure={procedure}
-                                                allDoctors={pricingDoctors}
+                                <AnimatePresence mode="wait" initial={false}>
+                                    <motion.div
+                                        key={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId }).signature}`}
+                                        initial={{ opacity: 0, y: 6 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -4 }}
+                                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                        data-testid="price-list-results-motion"
+                                    >
+                                        {priceListView === 'list' ? (
+                                            <ListView
+                                                rows={flatPriceListRows}
+                                                sortMode={priceListSort}
+                                                pricingDoctors={pricingDoctors}
                                                 t={t}
-                                                catIndex={catIndex}
-                                                procIndex={procIndex}
-                                                selectedCurrency={selectedCurrency}
+                                            />
+                                        ) : (
+                                            <CategoryList
+                                                categories={sortedFilteredCategories}
+                                                allExpanded={allExpanded}
+                                                activeLocale={activeLang}
+                                                t={t}
                                                 animConfig={animConfig}
+                                                procedureCategories={procedureCategories}
+                                                renderProcedureRow={({
+                                                    catIndex,
+                                                    procedure,
+                                                    procIndex,
+                                                }) => (
+                                                    <ProcedureRow
+                                                        procedure={procedure}
+                                                        allDoctors={pricingDoctors}
+                                                        t={t}
+                                                        catIndex={catIndex}
+                                                        procIndex={procIndex}
+                                                        selectedCurrency={selectedCurrency}
+                                                        animConfig={animConfig}
+                                                    />
+                                                )}
                                             />
                                         )}
-                                    />
-                                )}
+                                    </motion.div>
+                                </AnimatePresence>
                             </>
                         )}
                     </div>

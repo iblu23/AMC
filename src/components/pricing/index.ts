@@ -61,6 +61,34 @@ export type {
     DeriveScopeBadgeOptions,
     DeriveScopeBadgeResult,
 } from './priceScopeHeuristics';
+export { default as FilterSummary } from './FilterSummary';
+export type { FilterSummaryProps } from './FilterSummary';
+export {
+    default as ResultsCounter,
+    ResultsEmptyState,
+} from './ResultsCounter';
+export type {
+    ResultsCounterProps,
+    ResultsEmptyStateProps,
+} from './ResultsCounter';
+export {
+    PriceListFilterProvider,
+    usePriceListFilters,
+    usePriceListFiltersOptional,
+    usePriceListFilterUrlSync,
+    buildPriceListFilterChips,
+    derivePriceListFilterState,
+    PRICE_LIST_FILTER_URL_PARAMS,
+} from './priceListFilters';
+export type {
+    PriceListFilters,
+    PriceListFilterChip,
+    PriceListFilterDerived,
+    PriceListFiltersContextValue,
+    PriceListFilterProviderProps,
+    UsePriceListFilterUrlSyncArgs,
+    BuildPriceListFilterChipsOptions,
+} from './priceListFilters';
 export {
     computePopularityScore,
     flattenCategoriesToRows,
