@@ -1167,7 +1167,7 @@ export default function UnifiedPriceList() {
                                                             onClick={() =>
                                                                 toggleSearchSubcategory(group.key)
                                                             }
-                                                            className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 sm:px-3.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
+                                                            className="inline-flex min-w-0 items-center gap-2.5 rounded-full px-4 py-2.5 sm:px-4 sm:py-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
                                                             aria-expanded={isSubcategoryExpanded}
                                                             style={{
                                                                 background:
@@ -1193,14 +1193,14 @@ export default function UnifiedPriceList() {
                                                                 className="shrink-0"
                                                             >
                                                                 <ChevronRight
-                                                                    className="h-3.5 w-3.5"
+                                                                    className="h-4 w-4"
                                                                     style={{
                                                                         color: color.textMuted,
                                                                     }}
                                                                 />
                                                             </motion.div>
                                                             <span
-                                                                className="h-1.5 w-1.5 rounded-full shrink-0"
+                                                                className="h-2 w-2 rounded-full shrink-0"
                                                                 style={{
                                                                     background: color.champagne,
                                                                     boxShadow: `0 0 0 4px ${color.pillBg}`,
@@ -1208,7 +1208,7 @@ export default function UnifiedPriceList() {
                                                                 aria-hidden
                                                             />
                                                             <span
-                                                                className="truncate text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.18em]"
+                                                                className="truncate text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.18em]"
                                                                 style={{
                                                                     color: color.textHeading,
                                                                     fontFamily:

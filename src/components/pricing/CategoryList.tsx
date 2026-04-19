@@ -36,15 +36,7 @@
  *     admin description → synthesized subcategory list → null).
  */
 
-import {
-    memo,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { CategoryCardHeader } from './CategoryCardHeader';
@@ -71,10 +63,7 @@ const CATEGORY_SUBSECTIONS_STATE_PREFIX = 'amc-pricelist-subsections:v2:';
 
 /* ── Public API ───────────────────────────────────────────────────── */
 
-export type TranslateFn = (
-    key: string,
-    defaultOrOpts?: string | Record<string, unknown>
-) => string;
+export type TranslateFn = (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
 
 export interface RenderProcedureRowContext {
     category: UnifiedCategory;
@@ -269,8 +258,10 @@ function LazyCategoryCard({
 
     /* ── Resolve subtitle via the documented fallback chain ── */
     const subtitle = useMemo(() => {
-        const dbCategory = findProcedureCategoryVisual(cat.category, procedureCategories ?? [])
-            ?.name;
+        const dbCategory = findProcedureCategoryVisual(
+            cat.category,
+            procedureCategories ?? []
+        )?.name;
         const adminDescription = procedureCategories?.find(
             (row) => row.name === cat.category || row.name === dbCategory
         )?.description;
@@ -513,7 +504,7 @@ function NestedSubcategoryList({
                                         ? t('pricing.subsectionCollapse', 'collapse subsection')
                                         : t('pricing.subsectionExpand', 'expand subsection')
                                 }`}
-                                className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 sm:px-3.5"
+                                className="inline-flex min-w-0 items-center gap-2.5 rounded-full px-4 py-2.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 sm:px-4 sm:py-3"
                                 style={{
                                     background:
                                         'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
@@ -533,12 +524,12 @@ function NestedSubcategoryList({
                                     className="shrink-0"
                                 >
                                     <ChevronRight
-                                        className="h-3.5 w-3.5"
+                                        className="h-4 w-4"
                                         style={{ color: color.textMuted }}
                                     />
                                 </motion.div>
                                 <span
-                                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                    className="h-2 w-2 shrink-0 rounded-full"
                                     style={{
                                         background: color.champagne,
                                         boxShadow: `0 0 0 4px ${color.pillBg}`,
@@ -546,7 +537,7 @@ function NestedSubcategoryList({
                                     aria-hidden
                                 />
                                 <span
-                                    className="truncate text-[11px] font-bold uppercase tracking-[0.18em] sm:text-[12px]"
+                                    className="truncate text-[12px] font-bold uppercase tracking-[0.18em] sm:text-[13px]"
                                     style={{
                                         color: color.textHeading,
                                         fontFamily: fontFamilyDisplay,

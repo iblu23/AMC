@@ -166,33 +166,6 @@ export default function PhysicianComparison({
 
     return (
         <>
-            {/* Section header */}
-            <div
-                className="px-3 py-3 sm:px-5 sm:py-3.5"
-                style={{
-                    borderBottom: '1px solid rgba(174,145,157,0.2)',
-                    background: 'rgba(174,145,157,0.07)',
-                }}
-            >
-                <div className="flex items-center gap-2.5">
-                    <div
-                        className="flex items-center justify-center w-6 h-6 rounded-lg"
-                        style={{
-                            background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
-                            border: '1px solid rgba(119,82,98,0.18)',
-                        }}
-                    >
-                        <User className="w-3 h-3 text-[#775262]" />
-                    </div>
-                    <span
-                        className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#866877]"
-                        style={{ fontFamily: procedureDisplayFontFamily }}
-                    >
-                        {t('unifiedPricing.compareByPhysician', 'Compare prices by physician')}
-                    </span>
-                </div>
-            </div>
-
             {/* Physician rows */}
             <div
                 className="relative divide-y"
