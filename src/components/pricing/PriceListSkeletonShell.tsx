@@ -30,7 +30,7 @@ import { SkeletonBox } from '@/components/SkeletonLoader';
  * - No hydration mismatch (purely client-side shell)
  */
 
-const PRICE_LIST_CONTENT_MAX_WIDTH = 'mx-auto w-full max-w-[1120px]';
+const PRICE_LIST_CONTENT_MAX_WIDTH = 'mx-auto w-full';
 
 /**
  * Single procedure row skeleton

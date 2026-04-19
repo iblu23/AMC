@@ -76,7 +76,7 @@ const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'
 // Neutrals: #FAF8F5 off-white warm · #F5EDE4 warm beige · #F0E8DF deeper beige
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
-const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
+const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full';
 const SEARCH_SUBSECTIONS_STATE_KEY = 'amc-pricelist-search-subsections';
 
 const procedureAndCategoryNameFontFamily =
