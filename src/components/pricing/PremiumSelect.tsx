@@ -43,7 +43,7 @@ import {
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
-import { color, glass, radius, shadow, typography } from './tokens';
+import { color, radius, shadow, typography } from './tokens';
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -78,7 +78,6 @@ export interface PremiumSelectProps {
 
 /* ── Constants ────────────────────────────────────────────────────── */
 
-const TRIGGER_HEIGHT_REM = 2.5; // h-10
 const PANEL_GAP_PX = 8;
 const PANEL_MIN_WIDTH_PX = 208;
 const PANEL_MAX_HEIGHT_PX = 320;
