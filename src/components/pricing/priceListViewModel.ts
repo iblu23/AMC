@@ -7,7 +7,9 @@
  *
  * Keeping both views on one model guarantees:
  *   • Type-safe props flow between views with no translation layer.
- *   • Identical sort semantics in both views.
+ *   • Card and list both consume per-category `sortPriceListRows` output;
+ *     the flat list is a `flattenCategoriesToRows` of that (category order
+ *     preserved, no second global sort).
  *   • A single source of truth for the "popularity" heuristic — easy
  *     to replace with real analytics later (view_count, bookings…).
  *

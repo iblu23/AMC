@@ -564,7 +564,7 @@ export default function UnifiedPriceList() {
 
     const filteredCategories = doctorFilteredCategories;
 
-    /* Default ordering (popularity heuristic) within categories and for the flat list view. */
+    /* Default ordering (popularity heuristic) within each category — shared by card and list views. */
     const sortedFilteredCategories = useMemo<UnifiedCategory[]>(() => {
         return filteredCategories.map((cat) => ({
             ...cat,
@@ -575,16 +575,10 @@ export default function UnifiedPriceList() {
         }));
     }, [filteredCategories]);
 
+    /** List view: same category sequence and per-category procedure order as the card view. */
     const flatPriceListRows = useMemo<PriceListRow[]>(() => {
-        const flat = flattenCategoriesToRows(filteredCategories);
-        return sortPriceListRows(flat, DEFAULT_PRICE_LIST_SORT, {
-            tieBreakIndex: (row) =>
-                'categoryIndex' in row
-                    ? (row as PriceListRow).categoryIndex * 1000 +
-                      (row as PriceListRow).procedureIndex
-                    : 0,
-        });
-    }, [filteredCategories]);
+        return flattenCategoriesToRows(sortedFilteredCategories);
+    }, [sortedFilteredCategories]);
 
     const selectedDoctor = useMemo(
         () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
