@@ -148,6 +148,7 @@ export default function PricingHeaderPanel({
                     onChange={onSearchChange}
                     id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
                     className="w-full"
+                    searchIconClassName="text-[#5B3B4A] group-focus-within/search:text-[#3F212E]"
                     hideLabel
                     label={t(
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,

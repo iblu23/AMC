@@ -14,6 +14,7 @@ interface ProcedureSearchBarProps {
     clearSearchAriaLabel?: string;
     className?: string;
     fontFamily?: string;
+    searchIconClassName?: string;
 }
 
 export default function ProcedureSearchBar({
@@ -26,6 +27,7 @@ export default function ProcedureSearchBar({
     clearSearchAriaLabel,
     className = '',
     fontFamily = 'var(--font-jetbrains-mono), var(--font-body), serif',
+    searchIconClassName = 'text-[#AE919D] group-focus-within/search:text-[#775262]',
 }: ProcedureSearchBarProps) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -57,8 +59,7 @@ export default function ProcedureSearchBar({
             </label>
             <div className="group/search relative">
                 <Search
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-200 ease-in-out group-focus-within/search:text-[#775262]"
-                    style={{ color: '#AE919D' }}
+                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 transition-colors duration-200 ease-in-out ${searchIconClassName}`}
                     aria-hidden
                 />
                 <input
