@@ -297,7 +297,7 @@ function PriceListRowItem({
         [row.doctorPrices]
     );
 
-    // Display-ordered list used in the expanded breakdown.
+    // Display order (founder first) — shared with card view via doctorDisplayOrdering.
     const sortedDoctorPrices = useMemo(
         () => sortDoctorsForDisplay(namedDoctorPrices),
         [namedDoctorPrices]
@@ -324,15 +324,15 @@ function PriceListRowItem({
     );
 
     const doctorSummary = useMemo(() => {
-        // Use cheapest named doctor (namedDoctorPrices is pricePln-sorted) so the
-        // Doctor column and Price column always refer to the same physician.
-        const primary = namedDoctorPrices[0] ?? null;
+        // Primary chip: first in display order (founder first), not price order.
+        // Price column uses row.displayPrice ("from" / backend aggregate), matching card semantics.
+        const primary = sortedDoctorPrices[0] ?? null;
         if (!primary) return null;
-        const extra = Math.max(0, namedDoctorPrices.length - 1);
+        const extra = Math.max(0, sortedDoctorPrices.length - 1);
         const profile =
             primary.staffId != null ? (doctorLookup.get(primary.staffId) ?? null) : null;
         return { primary, extra, profile };
-    }, [namedDoctorPrices, doctorLookup]);
+    }, [sortedDoctorPrices, doctorLookup]);
 
     return (
         <>
