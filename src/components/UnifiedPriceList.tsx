@@ -17,16 +17,14 @@ import CategoryList from './pricing/CategoryList';
 import ViewToggle from './pricing/ViewToggle';
 import SortControl from './pricing/SortControl';
 import ListView from './pricing/ListView';
-import {
-    groupProceduresBySubcategory,
-    type UnifiedCategory,
-} from './pricing/categoryGrouping';
+import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
 import {
     flattenCategoriesToRows,
     sortPriceListRows,
     type PriceListRow,
 } from './pricing/priceListViewModel';
 import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
+import { sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
 import type { PriceTagScopeBadge } from './pricing/PriceTag';
 import {
     usePersistedPriceListSort,
@@ -38,6 +36,7 @@ import {
     buildPriceListFilterChips,
     derivePriceListFilterState,
     usePriceListFilterUrlSync,
+    type PriceListFilters,
 } from './pricing/priceListFilters';
 import RefreshIndicator from './pricing/RefreshIndicator';
 import { color, glass, radius, shadow, typography } from './pricing/tokens';
@@ -211,34 +210,6 @@ function DoctorMiniature({ name, imageUrl }: { name: string; imageUrl?: string |
     );
 }
 
-function normalizeDoctorNameForPriority(name: string): string {
-    return name
-        .toLocaleLowerCase('pl-PL')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
-function isPriorityDoctorName(name: string): boolean {
-    const normalized = normalizeDoctorNameForPriority(name);
-    return normalized.includes('artur sliwinski');
-}
-
-function sortDoctorsForUnifiedDisplay(doctorPrices: UnifiedProcedureRow['doctorPrices']) {
-    return [...doctorPrices].sort((left, right) => {
-        const leftIsPriority = isPriorityDoctorName(left.staffName);
-        const rightIsPriority = isPriorityDoctorName(right.staffName);
-
-        if (leftIsPriority !== rightIsPriority) {
-            return leftIsPriority ? -1 : 1;
-        }
-
-        return left.staffName.localeCompare(right.staffName, 'pl', { sensitivity: 'base' });
-    });
-}
-
 /* ------------------------------------------------------------------ */
 /*  Procedure Row                                                       */
 /* ------------------------------------------------------------------ */
@@ -261,7 +232,7 @@ function ProcedureRow({
     animConfig: PricelistAnimationConfig;
 }) {
     const [expanded, setExpanded] = useState(false);
-    const namedDoctors = sortDoctorsForUnifiedDisplay(
+    const namedDoctors = sortDoctorsForDisplay(
         procedure.doctorPrices.filter((d) => d.staffName.length > 0)
     );
     const doctorProfiles = namedDoctors.map((doctorPrice, index) => ({
@@ -447,7 +418,6 @@ function ProcedureRow({
 /*  Category list — see `./pricing/CategoryList.tsx` (extracted)        */
 /* ------------------------------------------------------------------ */
 
-
 /* ------------------------------------------------------------------ */
 /*  Main component                                                      */
 /* ------------------------------------------------------------------ */
@@ -466,8 +436,7 @@ export default function UnifiedPriceList() {
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
-    /* URL bidirectional sync — keeps ?q= and ?doctor= in step with
-       the two filter primitives. */
+    /* URL bidirectional sync — keeps ?q= / ?doctor= in step with filters. */
     usePriceListFilterUrlSync({
         searchQuery,
         selectedDoctorId,
@@ -615,7 +584,11 @@ export default function UnifiedPriceList() {
     const flatPriceListRows = useMemo<PriceListRow[]>(() => {
         const flat = flattenCategoriesToRows(filteredCategories);
         return sortPriceListRows(flat, priceListSort, {
-            tieBreakIndex: (row) => ('categoryIndex' in row ? (row as PriceListRow).categoryIndex * 1000 + (row as PriceListRow).procedureIndex : 0),
+            tieBreakIndex: (row) =>
+                'categoryIndex' in row
+                    ? (row as PriceListRow).categoryIndex * 1000 +
+                      (row as PriceListRow).procedureIndex
+                    : 0,
         });
     }, [filteredCategories, priceListSort]);
 
@@ -966,9 +939,10 @@ export default function UnifiedPriceList() {
 
                     {/* ─── Filter summary (chips + clear-all) + results counter ─── */}
                     {(() => {
-                        const filterSnapshot = {
+                        const filterSnapshot: PriceListFilters = {
                             searchQuery,
                             selectedDoctorId,
+                            decisionProblemId: null,
                         };
                         const chips = buildPriceListFilterChips({
                             filters: filterSnapshot,
@@ -1019,7 +993,34 @@ export default function UnifiedPriceList() {
                             containIntrinsicSize: '1px 1200px',
                         }}
                     >
-                        {isSearchActive ? (
+                        {totalProcedures > 0 && (
+                            <div
+                                className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4"
+                                style={{
+                                    background:
+                                        'linear-gradient(145deg,rgba(250,248,245,0.92) 0%,rgba(246,240,236,0.90) 100%)',
+                                    border: '1px solid rgba(174,145,157,0.22)',
+                                    boxShadow:
+                                        'inset 0 1px 0 rgba(255,255,255,0.62), 0 2px 10px -6px rgba(63,33,46,0.10)',
+                                }}
+                                data-testid="price-list-view-bar"
+                            >
+                                <div className="flex min-w-0 items-center gap-2">
+                                    <SortControl
+                                        value={priceListSort}
+                                        onChange={setPriceListSort}
+                                        t={t}
+                                    />
+                                </div>
+                                <ViewToggle
+                                    value={priceListView}
+                                    onChange={setPriceListView}
+                                    t={t}
+                                />
+                            </div>
+                        )}
+
+                        {isSearchActive && priceListView === 'card' ? (
                             <div
                                 className="relative overflow-hidden rounded-2xl amc-grain"
                                 style={{
@@ -1030,32 +1031,6 @@ export default function UnifiedPriceList() {
                                         '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
                                 }}
                             >
-                                <div className="border-b border-[rgba(174,145,157,0.18)] px-4 py-4 sm:px-6 lg:px-8">
-                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                                        <div>
-                                            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]">
-                                                {t('pricing.searchResultsLabel', 'Search results')}
-                                            </span>
-                                            <h3
-                                                className="mt-2 text-[1.2rem] font-semibold leading-tight text-[#3F212E]"
-                                                style={{ fontFamily: procedureDisplayFontFamily }}
-                                            >
-                                                {`${flatSearchResults.length} ${t('pricing.searchResultsItems', 'matching procedures')}`}
-                                            </h3>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => setSearchQuery('')}
-                                            className="inline-flex items-center justify-center rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#775262] transition-colors hover:text-[#5B3B4A]"
-                                            style={{
-                                                background: 'rgba(240,232,223,0.7)',
-                                                border: '1px solid rgba(119,82,98,0.14)',
-                                            }}
-                                        >
-                                            {t('pricing.clearSearch', 'Clear search')}
-                                        </button>
-                                    </div>
-                                </div>
                                 <div className="px-3 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
                                     {groupedSearchResults.length > 1 && (
                                         <div className="mb-3 flex justify-end px-1 sm:px-2">
@@ -1248,41 +1223,12 @@ export default function UnifiedPriceList() {
                             </div>
                         ) : totalProcedures === 0 &&
                           (searchQuery.trim().length > 0 || selectedDoctorId !== null) ? (
-                            <ResultsEmptyState
-                                t={t}
-                                onClearFilters={clearInteractiveFilters}
-                            />
+                            <ResultsEmptyState t={t} onClearFilters={clearInteractiveFilters} />
                         ) : (
                             <>
-                                {totalProcedures > 0 && (
-                                    <div
-                                        className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4"
-                                        style={{
-                                            background:
-                                                'linear-gradient(145deg,rgba(250,248,245,0.92) 0%,rgba(246,240,236,0.90) 100%)',
-                                            border: '1px solid rgba(174,145,157,0.22)',
-                                            boxShadow:
-                                                'inset 0 1px 0 rgba(255,255,255,0.62), 0 2px 10px -6px rgba(63,33,46,0.10)',
-                                        }}
-                                        data-testid="price-list-view-bar"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-2">
-                                            <SortControl
-                                                value={priceListSort}
-                                                onChange={setPriceListSort}
-                                                t={t}
-                                            />
-                                        </div>
-                                        <ViewToggle
-                                            value={priceListView}
-                                            onChange={setPriceListView}
-                                            t={t}
-                                        />
-                                    </div>
-                                )}
                                 <AnimatePresence mode="wait" initial={false}>
                                     <motion.div
-                                        key={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId }).signature}`}
+                                        key={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}`}
                                         initial={{ opacity: 0, y: 6 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -4 }}

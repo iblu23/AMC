@@ -37,9 +37,6 @@ const POPULARITY_THRESHOLD = 35;
 /** Range spread above which the row earns "Pełny zakres". */
 const FULL_SCOPE_SPREAD_RATIO = 0.6;
 
-/** Range spread below which we consider the row entry-level. */
-const MINIMUM_SCOPE_SPREAD_RATIO = 0.15;
-
 /** Minimum doctor count to consider "Pełny zakres" based on breadth. */
 const FULL_SCOPE_DOCTOR_COUNT = 3;
 
@@ -50,8 +47,6 @@ export interface DeriveScopeBadgeOptions {
     popularityThreshold?: number;
     /** Override the full-scope spread ratio. */
     fullScopeSpreadRatio?: number;
-    /** Override the minimum-scope spread ratio. */
-    minimumScopeSpreadRatio?: number;
     /** Supply a curated ranking for the popularity bonus (see viewModel). */
     rankingBonus?: number;
 }
@@ -92,40 +87,19 @@ function computeSpreadRatio(row: UnifiedProcedureRow): number {
 /**
  * Derives at most one primary scope badge. Returns `null` when the
  * signals are too weak to justify tagging the row.
+ *
+ * Product decision: "popular", "full-scope", and "minimum-scope"
+ * heuristic badges are intentionally suppressed in the unified
+ * price list. Editorial overrides via `resolveScopeBadge` still apply.
  */
 export function deriveScopeBadge(
     row: UnifiedProcedureRow,
     options: DeriveScopeBadgeOptions = {}
 ): DeriveScopeBadgeResult {
-    const popularityThreshold = options.popularityThreshold ?? POPULARITY_THRESHOLD;
-    const fullScopeSpreadRatio = options.fullScopeSpreadRatio ?? FULL_SCOPE_SPREAD_RATIO;
-    const minimumScopeSpreadRatio =
-        options.minimumScopeSpreadRatio ?? MINIMUM_SCOPE_SPREAD_RATIO;
-
     const popularityScore = computePopularityScore(row, options.rankingBonus ?? 0);
     const spreadRatio = computeSpreadRatio(row);
     const doctorCount = row.doctorPrices.length;
     const signals = { popularityScore, spreadRatio, doctorCount };
-
-    // Priority 1 — popular: highest conversion signal wins.
-    if (popularityScore >= popularityThreshold) {
-        return { variant: 'popular', signals };
-    }
-
-    // Priority 2 — full scope: either wide price spread *or* offered
-    // across many physicians (breadth implies comprehensive option).
-    if (spreadRatio >= fullScopeSpreadRatio || doctorCount >= FULL_SCOPE_DOCTOR_COUNT) {
-        return { variant: 'full-scope', signals };
-    }
-
-    // Priority 3 — minimum scope: very tight/zero price spread +
-    // starting price below median of the surrounding rows. We don't
-    // have access to the median here, so we rely solely on the
-    // spread ratio being very small — this badge should be treated
-    // as advisory and overridden by editorial data when precise.
-    if (spreadRatio > 0 && spreadRatio <= minimumScopeSpreadRatio) {
-        return { variant: 'minimum-scope', signals };
-    }
 
     return { variant: null, signals };
 }
@@ -140,8 +114,7 @@ export function deriveScopeBadgeForRow(
     row: PriceListRow,
     options: DeriveScopeBadgeOptions = {}
 ): DeriveScopeBadgeResult {
-    const rankingBonus =
-        options.rankingBonus ?? Math.max(0, 25 - row.procedureIndex * 3);
+    const rankingBonus = options.rankingBonus ?? Math.max(0, 25 - row.procedureIndex * 3);
     return deriveScopeBadge(row, { ...options, rankingBonus });
 }
 
@@ -181,7 +154,6 @@ export function resolveScopeBadge(
 export {
     POPULARITY_THRESHOLD,
     FULL_SCOPE_SPREAD_RATIO,
-    MINIMUM_SCOPE_SPREAD_RATIO,
     FULL_SCOPE_DOCTOR_COUNT,
     getStartingPricePln,
 };

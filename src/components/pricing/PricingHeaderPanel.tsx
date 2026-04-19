@@ -71,8 +71,6 @@ export default function PricingHeaderPanel({
     onCurrencyChange,
     onDoctorSelect,
     onClearFilters,
-    onConsultationCtaClick,
-    activeLang = 'pl',
     t,
 }: PricingHeaderPanelProps) {
     const hasActiveFilters = isSearchActive || selectedDoctorId !== null;
@@ -103,91 +101,6 @@ export default function PricingHeaderPanel({
                         {t('pricing.searchResultsHeading', 'Matching procedures')}
                     </h2>
                 )}
-
-                <div className="mt-6 flex justify-center sm:mt-7">
-                    <a
-                        href={`/${activeLang}/konsultacja`}
-                        onClick={onConsultationCtaClick}
-                        className="group relative inline-flex min-h-[56px] items-center justify-center gap-3 overflow-hidden rounded-full px-8 py-3.5 text-[12px] font-bold uppercase tracking-[0.18em] transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:text-[#4B2F3D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/35 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[60px] sm:px-10 sm:py-4 sm:text-[13px]"
-                        style={{
-                            color: color.plumDeep,
-                            background:
-                                'linear-gradient(135deg,rgba(255,253,250,0.98) 0%,rgba(249,241,232,0.95) 48%,rgba(206,163,120,0.26) 100%)',
-                            border: '1px solid rgba(184,132,90,0.34)',
-                            boxShadow:
-                                '0 18px 32px rgba(63,33,46,0.14), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(119,82,98,0.08)',
-                        }}
-                        aria-label={t(
-                            'pricing.consultationCtaAria',
-                            'Request private consultation'
-                        )}
-                    >
-                        <span
-                            className="absolute inset-0 opacity-0 transition-opacity duration-200 ease-in-out group-hover:opacity-100 motion-reduce:transition-none"
-                            aria-hidden
-                            style={{
-                                background:
-                                    'linear-gradient(120deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.28) 34%,rgba(255,255,255,0.08) 100%)',
-                            }}
-                        />
-                        <span
-                            className="relative h-2.5 w-2.5 shrink-0 rounded-full"
-                            aria-hidden
-                            style={{
-                                background: 'linear-gradient(135deg,#CEA378 0%,#B8845A 100%)',
-                                boxShadow: '0 0 0 5px rgba(206,163,120,0.16)',
-                            }}
-                        />
-                        <span className="relative">
-                            {t('pricing.consultationCta', 'Request Private Consultation')}
-                        </span>
-                    </a>
-                </div>
-            </div>
-
-            <Separator />
-
-            {/* ─── Section 1b: Price list guide ─── */}
-            <div className="px-4 py-3 min-[390px]:px-5 sm:px-6 sm:py-4 lg:px-8">
-                <ul
-                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4"
-                    aria-label={t('pricing.headerGuideAria', 'Price list guide')}
-                >
-                    {[
-                        t('pricing.headerGuideSearch', 'Search via procedure name'),
-                        t('pricing.headerGuideDoctor', 'Filter procedures by doctor'),
-                        t('pricing.headerGuideBrowse', 'Browse manually'),
-                    ].map((item) => (
-                        <li
-                            key={item}
-                            className="flex items-center gap-2.5 rounded-full px-3.5 py-2.5"
-                            style={{
-                                background:
-                                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.56) 100%)',
-                                border: '1px solid rgba(174,145,157,0.18)',
-                                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.62)',
-                            }}
-                        >
-                            <span
-                                className="h-2 w-2 shrink-0 rounded-full"
-                                aria-hidden
-                                style={{
-                                    background: 'linear-gradient(135deg,#CEA378 0%,#B8845A 100%)',
-                                    boxShadow: '0 0 0 4px rgba(206,163,120,0.12)',
-                                }}
-                            />
-                            <span
-                                className="text-[11px] font-semibold uppercase tracking-[0.12em] sm:text-[11.5px]"
-                                style={{
-                                    fontFamily: typography.fontFamily.display,
-                                    color: color.textBody,
-                                }}
-                            >
-                                {item}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
             </div>
 
             <Separator />

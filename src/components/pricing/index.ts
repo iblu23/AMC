@@ -54,7 +54,6 @@ export {
     resolveScopeBadge,
     POPULARITY_THRESHOLD,
     FULL_SCOPE_SPREAD_RATIO,
-    MINIMUM_SCOPE_SPREAD_RATIO,
     FULL_SCOPE_DOCTOR_COUNT,
 } from './priceScopeHeuristics';
 export type {
@@ -89,6 +88,20 @@ export type {
     UsePriceListFilterUrlSyncArgs,
     BuildPriceListFilterChipsOptions,
 } from './priceListFilters';
+export { default as DecisionHelper } from './DecisionHelper';
+export type { DecisionHelperProps } from './DecisionHelper';
+export {
+    NOSE_DECISION_PROBLEMS,
+    DECISION_PROBLEM_GROUPS,
+    resolveDecisionProblem,
+    isProcedureMatchForProblem,
+    getAllDecisionProblems,
+} from './decisionHelperConfig';
+export type {
+    DecisionProblem,
+    DecisionProblemGroup,
+    DecisionProblemGroupId,
+} from './decisionHelperConfig';
 export {
     computePopularityScore,
     flattenCategoriesToRows,

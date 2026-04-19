@@ -24,14 +24,7 @@
  *     interaction (keyboard: Enter/Space triggers detail navigation).
  */
 
-import {
-    memo,
-    useCallback,
-    useMemo,
-    useState,
-    type KeyboardEvent,
-    type MouseEvent,
-} from 'react';
+import { memo, useCallback, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, User } from 'lucide-react';
@@ -46,6 +39,7 @@ import {
     type PriceListRow,
     type PriceListSortMode,
 } from './priceListViewModel';
+import { sortDoctorsForDisplay } from './doctorDisplayOrdering';
 
 /* ── Types ─────────────────────────────────────────────────────────── */
 
@@ -284,8 +278,7 @@ interface PriceListRowItemProps {
     scopeBadge: ScopeBadgeVariant | null;
 }
 
-const ROW_BG_BASE =
-    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(250,248,245,0.52) 100%)';
+const ROW_BG_BASE = 'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(250,248,245,0.52) 100%)';
 const ROW_BG_ZEBRA =
     'linear-gradient(145deg,rgba(248,242,234,0.68) 0%,rgba(245,237,228,0.48) 100%)';
 
@@ -298,14 +291,14 @@ function PriceListRowItem({
     scopeBadge,
 }: PriceListRowItemProps) {
     const [expanded, setExpanded] = useState(false);
-    const hasDoctorBreakdown = row.doctorPrices.length > 1;
+    const sortedDoctorPrices = useMemo(
+        () => sortDoctorsForDisplay(row.doctorPrices),
+        [row.doctorPrices]
+    );
+    const hasDoctorBreakdown = sortedDoctorPrices.length > 1;
 
     const handleActivate = useCallback(
-        (
-            event?:
-                | MouseEvent<HTMLTableRowElement>
-                | KeyboardEvent<HTMLTableRowElement>
-        ) => {
+        (event?: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>) => {
             if (event && 'key' in event) {
                 if (event.key !== 'Enter' && event.key !== ' ') return;
                 event.preventDefault();
@@ -322,13 +315,13 @@ function PriceListRowItem({
     );
 
     const doctorSummary = useMemo(() => {
-        if (row.doctorPrices.length === 0) return null;
-        const primary = row.doctorPrices[0];
-        const extra = row.doctorPrices.length - 1;
+        if (sortedDoctorPrices.length === 0) return null;
+        const primary = sortedDoctorPrices[0];
+        const extra = sortedDoctorPrices.length - 1;
         const profile =
-            primary.staffId != null ? doctorLookup.get(primary.staffId) ?? null : null;
+            primary.staffId != null ? (doctorLookup.get(primary.staffId) ?? null) : null;
         return { primary, extra, profile };
-    }, [row.doctorPrices, doctorLookup]);
+    }, [sortedDoctorPrices, doctorLookup]);
 
     return (
         <>
@@ -481,7 +474,7 @@ function PriceListRowItem({
                             >
                                 <div className="px-3 py-2 sm:px-5">
                                     <ul className="flex flex-col gap-1">
-                                        {row.doctorPrices.map((dp) => (
+                                        {sortedDoctorPrices.map((dp) => (
                                             <li
                                                 key={`${row.id}-${dp.staffId ?? dp.staffName}`}
                                                 className="flex items-center justify-between gap-3 rounded-full px-2 py-1"
