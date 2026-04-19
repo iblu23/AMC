@@ -89,26 +89,22 @@ const springEase = [0.22, 0.61, 0.36, 1] as const;
 /* ── Styles ───────────────────────────────────────────────────────── */
 
 const triggerBaseStyle: React.CSSProperties = {
-    background:
-        'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.60) 100%)',
+    background: 'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.60) 100%)',
     border: '1px solid rgba(174,145,157,0.18)',
-    boxShadow:
-        'inset 0 1px 0 rgba(255,255,255,0.60), 0 2px 8px -4px rgba(63,33,46,0.06)',
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.60), 0 2px 8px -4px rgba(63,33,46,0.06)',
     color: color.textHeading,
     fontFamily: typography.fontFamily.display,
 };
 
 const triggerActiveStyle: React.CSSProperties = {
-    background:
-        'linear-gradient(145deg,rgba(255,253,250,0.92) 0%,rgba(245,237,228,0.78) 100%)',
+    background: 'linear-gradient(145deg,rgba(255,253,250,0.92) 0%,rgba(245,237,228,0.78) 100%)',
     border: '1px solid rgba(119,82,98,0.28)',
     boxShadow:
         'inset 0 1px 0 rgba(255,255,255,0.70), 0 6px 18px -6px rgba(63,33,46,0.18), 0 0 0 3px rgba(119,82,98,0.10)',
 };
 
 const panelStyle: React.CSSProperties = {
-    background:
-        'linear-gradient(145deg,rgba(255,253,250,0.92) 0%,rgba(246,240,236,0.86) 100%)',
+    background: 'linear-gradient(145deg,rgba(255,253,250,0.92) 0%,rgba(246,240,236,0.86) 100%)',
     backdropFilter: 'blur(18px) saturate(1.45) brightness(1.02)',
     WebkitBackdropFilter: 'blur(18px) saturate(1.45) brightness(1.02)',
     border: '1px solid rgba(174,145,157,0.22)',
@@ -192,13 +188,13 @@ function PremiumSelectImpl({
             Math.max(rect.width, PANEL_MIN_WIDTH_PX),
             window.innerWidth - VIEWPORT_PADDING_PX * 2
         );
+        const triggerCenterX = rect.left + rect.width / 2;
+        const idealLeft = triggerCenterX - width / 2;
         const left = Math.min(
-            Math.max(VIEWPORT_PADDING_PX, rect.left),
+            Math.max(VIEWPORT_PADDING_PX, idealLeft),
             window.innerWidth - width - VIEWPORT_PADDING_PX
         );
-        const rawTop = openUp
-            ? rect.top - panelHeight - PANEL_GAP_PX
-            : rect.bottom + PANEL_GAP_PX;
+        const rawTop = openUp ? rect.top - panelHeight - PANEL_GAP_PX : rect.bottom + PANEL_GAP_PX;
         const top = Math.max(
             viewportTop + VIEWPORT_PADDING_PX,
             Math.min(rawTop, viewportBottom - panelHeight - VIEWPORT_PADDING_PX)
@@ -361,15 +357,14 @@ function PremiumSelectImpl({
             onKeyDown={onTriggerKeyDown}
             className={[
                 'group/ps relative inline-flex h-10 w-full min-w-0 items-center gap-2 rounded-full px-4 text-[12px] font-semibold uppercase tracking-[0.12em] outline-none transition-all duration-200 ease-[cubic-bezier(0.22,0.61,0.36,1)] focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]',
-                disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:brightness-[1.03]',
+                disabled
+                    ? 'cursor-not-allowed opacity-60'
+                    : 'cursor-pointer hover:brightness-[1.03]',
                 className ?? '',
             ].join(' ')}
             style={isOpen ? { ...triggerBaseStyle, ...triggerActiveStyle } : triggerBaseStyle}
         >
-            <span
-                id={labelId}
-                className="relative flex min-w-0 flex-1 items-center gap-1.5"
-            >
+            <span id={labelId} className="relative flex min-w-0 flex-1 items-center gap-1.5">
                 {leadingIcon ? (
                     <span
                         aria-hidden
@@ -421,9 +416,17 @@ function PremiumSelectImpl({
                       <motion.div
                           ref={panelRef}
                           key="premium-select-panel"
-                          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: panelLayout.openUp ? 6 : -6, scale: 0.98 }}
+                          initial={
+                              reduceMotion
+                                  ? { opacity: 0 }
+                                  : { opacity: 0, y: panelLayout.openUp ? 6 : -6, scale: 0.98 }
+                          }
                           animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-                          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: panelLayout.openUp ? 6 : -6, scale: 0.98 }}
+                          exit={
+                              reduceMotion
+                                  ? { opacity: 0 }
+                                  : { opacity: 0, y: panelLayout.openUp ? 6 : -6, scale: 0.98 }
+                          }
                           transition={{ duration: reduceMotion ? 0.12 : 0.22, ease: springEase }}
                           id={panelId}
                           role="listbox"
@@ -431,10 +434,9 @@ function PremiumSelectImpl({
                           aria-activedescendant={
                               focusIndex >= 0 ? `${reactId}-option-${focusIndex}` : undefined
                           }
-                          className={[
-                              'fixed z-[400] overflow-hidden',
-                              panelClassName ?? '',
-                          ].join(' ')}
+                          className={['fixed z-[400] overflow-hidden', panelClassName ?? ''].join(
+                              ' '
+                          )}
                           style={{
                               ...panelStyle,
                               top: panelLayout.top,
@@ -514,7 +516,9 @@ function PremiumSelectImpl({
                                                   />
                                               )}
                                           </span>
-                                          <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                                          <span className="min-w-0 flex-1 truncate">
+                                              {option.label}
+                                          </span>
                                           {option.description ? (
                                               <span
                                                   className="ml-2 shrink-0 truncate text-[10px] font-normal tracking-[0.08em]"

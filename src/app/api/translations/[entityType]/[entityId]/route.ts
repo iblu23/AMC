@@ -105,10 +105,10 @@ function parseIssues(value: string | null): string[] {
 
 async function GETHandler(
     request: NextRequest,
-    { params }: { params: { entityType: string; entityId: string } }
+    { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
     try {
-        const { entityType, entityId } = params;
+        const { entityType, entityId } = await params;
         if (!isSupportedTranslationEntity(entityType)) {
             return NextResponse.json(
                 { success: false, error: `Unknown entity type: ${entityType}` },
@@ -227,14 +227,16 @@ async function GETHandler(
     }
 }
 
-export const GET = withErrorHandling(GETHandler, { route: '/api/translations/[entityType]/[entityId]' });
+export const GET = withErrorHandling(GETHandler, {
+    route: '/api/translations/[entityType]/[entityId]',
+});
 
 async function PUTHandler(
     request: NextRequest,
-    { params }: { params: { entityType: string; entityId: string } }
+    { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
     try {
-        const { entityType, entityId } = params;
+        const { entityType, entityId } = await params;
         if (!isSupportedTranslationEntity(entityType)) {
             return NextResponse.json(
                 { success: false, error: `Unknown entity type: ${entityType}` },
@@ -392,14 +394,16 @@ async function PUTHandler(
     }
 }
 
-export const PUT = withErrorHandling(PUTHandler, { route: '/api/translations/[entityType]/[entityId]' });
+export const PUT = withErrorHandling(PUTHandler, {
+    route: '/api/translations/[entityType]/[entityId]',
+});
 
 async function DELETEHandler(
     request: NextRequest,
-    { params }: { params: { entityType: string; entityId: string } }
+    { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
     try {
-        const { entityType, entityId } = params;
+        const { entityType, entityId } = await params;
         if (!isSupportedTranslationEntity(entityType)) {
             return NextResponse.json(
                 { success: false, error: `Unknown entity type: ${entityType}` },
@@ -438,14 +442,16 @@ async function DELETEHandler(
     }
 }
 
-export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/translations/[entityType]/[entityId]' });
+export const DELETE = withErrorHandling(DELETEHandler, {
+    route: '/api/translations/[entityType]/[entityId]',
+});
 
 async function PATCHHandler(
     request: NextRequest,
-    { params }: { params: { entityType: string; entityId: string } }
+    { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
     try {
-        const { entityType, entityId } = params;
+        const { entityType, entityId } = await params;
         if (!isSupportedTranslationEntity(entityType)) {
             return NextResponse.json(
                 { success: false, error: `Unknown entity type: ${entityType}` },
@@ -562,6 +568,8 @@ async function PATCHHandler(
     }
 }
 
-export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/translations/[entityType]/[entityId]' });
+export const PATCH = withErrorHandling(PATCHHandler, {
+    route: '/api/translations/[entityType]/[entityId]',
+});
 
 export const POST = methodNotAllowed('POST');

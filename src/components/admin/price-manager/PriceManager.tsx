@@ -1273,12 +1273,24 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                                     label: 'Cena wyświetlana',
                                     type: 'text',
                                 },
+                                {
+                                    key: 'short_description',
+                                    label: 'Krótki opis',
+                                    type: 'text',
+                                },
+                                {
+                                    key: 'description',
+                                    label: 'Opis',
+                                    type: 'textarea',
+                                },
                             ]}
                             sourceValues={{
                                 name: form.name,
                                 category: form.category,
                                 subcategory: form.subcategory,
                                 price_text: form.priceText,
+                                short_description: editor.entry.short_description ?? '',
+                                description: editor.entry.description ?? '',
                             }}
                         />
                     )}
