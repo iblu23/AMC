@@ -201,7 +201,7 @@ function ListViewImpl({
                                     : (override ?? deriveScopeBadgeForRow(row).variant);
                             return (
                                 <PriceListRowItem
-                                    key={`${row.category}-${row.id}-${idx}`}
+                                    key={`listview-row-${row.id}`}
                                     row={row}
                                     zebra={idx % 2 === 1}
                                     doctorLookup={doctorLookup}
@@ -372,7 +372,10 @@ function PriceListRowItem({
                                     className="inline-flex h-full w-full items-center justify-center rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
                                     style={{ color: color.plumDeep }}
                                 >
-                                    <ChevronDown className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={2.4} />
+                                    <ChevronDown
+                                        className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                                        strokeWidth={2.4}
+                                    />
                                 </motion.span>
                             ) : (
                                 <span className="h-3.5 w-3.5 opacity-0" />
@@ -505,6 +508,7 @@ function PriceListRowItem({
                                 exit={{ height: 0, opacity: 0 }}
                                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                                 className="overflow-hidden"
+                                style={{ contain: 'layout paint', willChange: 'height, opacity' }}
                             >
                                 <div className="px-3 py-3 sm:px-5 sm:py-4">
                                     <div
