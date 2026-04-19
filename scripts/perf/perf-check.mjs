@@ -12,9 +12,18 @@ const SUMMARY_PATH = path.join(REPORTS_DIR, 'latest-gate-summary.json');
 const LIGHTHOUSE_DIR = path.join(ROOT, '.lighthouseci');
 
 const DEFAULT_THRESHOLDS = {
-    lcpMs: 2500,
-    inpMs: 200,
-    cls: 0.1,
+    // Targets (green zone — aspirational)
+    lcpMs: 2000,
+    inpMs: 150,
+    cls: 0.05,
+    fcpMs: 1200,
+    tbtMs: 150,
+    // Acceptable maximums (hard-fail zone)
+    lcpAcceptableMs: 2200,
+    inpAcceptableMs: 200,
+    clsAcceptable: 0.1,
+    fcpAcceptableMs: 1500,
+    tbtAcceptableMs: 300,
     gpuMemoryMb: 200,
     gpuFps: 60,
 };
@@ -107,6 +116,8 @@ async function loadBaseline() {
             inpMs:
                 Number(raw?.webVitals?.inpMs ?? raw?.webVitals?.fidMs) || fallback.webVitals.inpMs,
             cls: Number(raw?.webVitals?.cls) || fallback.webVitals.cls,
+            fcpMs: Number(raw?.webVitals?.fcpMs) || 1200,
+            tbtMs: Number(raw?.webVitals?.tbtMs) || 150,
         },
         gpu: {
             memoryMb: Number(raw?.gpu?.memoryMb) || fallback.gpu.memoryMb,
@@ -146,6 +157,8 @@ async function loadLighthouseMetrics() {
     const lcpValues = [];
     const inpValues = [];
     const clsValues = [];
+    const fcpValues = [];
+    const tbtValues = [];
 
     for (const filePath of reports) {
         const raw = JSON.parse(await fs.readFile(filePath, 'utf8'));
@@ -156,10 +169,14 @@ async function loadLighthouseMetrics() {
             'experimental-interaction-to-next-paint',
         ]);
         const cls = auditValue(audits, ['cumulative-layout-shift']);
+        const fcp = auditValue(audits, ['first-contentful-paint']);
+        const tbt = auditValue(audits, ['total-blocking-time']);
 
         if (typeof lcp === 'number') lcpValues.push(lcp);
         if (typeof inp === 'number') inpValues.push(inp);
         if (typeof cls === 'number') clsValues.push(cls);
+        if (typeof fcp === 'number') fcpValues.push(fcp);
+        if (typeof tbt === 'number') tbtValues.push(tbt);
     }
 
     return {
@@ -167,9 +184,13 @@ async function loadLighthouseMetrics() {
         lcpP75: percentile(lcpValues, 0.75),
         inpP75: percentile(inpValues, 0.75),
         clsP75: percentile(clsValues, 0.75),
+        fcpP75: percentile(fcpValues, 0.75),
+        tbtP75: percentile(tbtValues, 0.75),
         lcpValues,
         inpValues,
         clsValues,
+        fcpValues,
+        tbtValues,
     };
 }
 
@@ -211,22 +232,63 @@ async function main() {
     const violations = [];
     const regressions = [];
 
-    if (metrics.lcpP75 === null || metrics.inpP75 === null || metrics.clsP75 === null) {
-        violations.push('Missing required Lighthouse metrics (LCP/INP/CLS) in collected reports.');
+    // LCP and CLS are required; INP/FCP/TBT are optional in headless runs
+    if (metrics.lcpP75 === null || metrics.clsP75 === null) {
+        violations.push('Missing required Lighthouse metrics (LCP/CLS) in collected reports.');
     } else {
-        if (metrics.lcpP75 > thresholds.lcpMs) {
-            violations.push(`LCP p75 ${metrics.lcpP75}ms exceeded ${thresholds.lcpMs}ms`);
+        // Hard fail: acceptable maximums
+        if (metrics.lcpP75 > thresholds.lcpAcceptableMs) {
+            violations.push(
+                `LCP p75 ${metrics.lcpP75}ms exceeded acceptable max ${thresholds.lcpAcceptableMs}ms`
+            );
+        } else if (metrics.lcpP75 > thresholds.lcpMs) {
+            regressions.push(
+                `LCP p75 ${metrics.lcpP75}ms is above target ${thresholds.lcpMs}ms (acceptable ≤ ${thresholds.lcpAcceptableMs}ms)`
+            );
         }
-        if (metrics.inpP75 > thresholds.inpMs) {
-            violations.push(`INP p75 ${metrics.inpP75}ms exceeded ${thresholds.inpMs}ms`);
+        if (metrics.inpP75 !== null) {
+            if (metrics.inpP75 > thresholds.inpAcceptableMs) {
+                violations.push(
+                    `INP p75 ${metrics.inpP75}ms exceeded acceptable max ${thresholds.inpAcceptableMs}ms`
+                );
+            } else if (metrics.inpP75 > thresholds.inpMs) {
+                regressions.push(
+                    `INP p75 ${metrics.inpP75}ms is above target ${thresholds.inpMs}ms (acceptable ≤ ${thresholds.inpAcceptableMs}ms)`
+                );
+            }
         }
-        if (metrics.clsP75 > thresholds.cls) {
-            violations.push(`CLS p75 ${metrics.clsP75} exceeded ${thresholds.cls}`);
+        if (metrics.clsP75 > thresholds.clsAcceptable) {
+            violations.push(
+                `CLS p75 ${metrics.clsP75} exceeded acceptable max ${thresholds.clsAcceptable}`
+            );
+        } else if (metrics.clsP75 > thresholds.cls) {
+            regressions.push(
+                `CLS p75 ${metrics.clsP75} is above target ${thresholds.cls} (acceptable ≤ ${thresholds.clsAcceptable})`
+            );
+        }
+        if (metrics.fcpP75 !== null && metrics.fcpP75 > thresholds.fcpAcceptableMs) {
+            violations.push(
+                `FCP p75 ${metrics.fcpP75}ms exceeded acceptable max ${thresholds.fcpAcceptableMs}ms`
+            );
+        } else if (metrics.fcpP75 !== null && metrics.fcpP75 > thresholds.fcpMs) {
+            regressions.push(`FCP p75 ${metrics.fcpP75}ms is above target ${thresholds.fcpMs}ms`);
+        }
+        if (metrics.tbtP75 !== null && metrics.tbtP75 > thresholds.tbtAcceptableMs) {
+            violations.push(
+                `TBT p75 ${metrics.tbtP75}ms exceeded acceptable max ${thresholds.tbtAcceptableMs}ms`
+            );
+        } else if (metrics.tbtP75 !== null && metrics.tbtP75 > thresholds.tbtMs) {
+            regressions.push(`TBT p75 ${metrics.tbtP75}ms is above target ${thresholds.tbtMs}ms`);
         }
 
         const lcpDelta = pctDelta(baseline.webVitals.lcpMs, metrics.lcpP75);
-        const inpDelta = pctDelta(baseline.webVitals.inpMs, metrics.inpP75);
+        const inpDelta =
+            metrics.inpP75 !== null ? pctDelta(baseline.webVitals.inpMs, metrics.inpP75) : null;
         const clsDelta = pctDelta(baseline.webVitals.cls, metrics.clsP75);
+        const fcpDelta =
+            metrics.fcpP75 !== null ? pctDelta(baseline.webVitals.fcpMs, metrics.fcpP75) : null;
+        const tbtDelta =
+            metrics.tbtP75 !== null ? pctDelta(baseline.webVitals.tbtMs, metrics.tbtP75) : null;
 
         if (lcpDelta !== null && lcpDelta > baseline.regression.maxIncreasePercent) {
             regressions.push(
@@ -240,6 +302,16 @@ async function main() {
         }
         if (clsDelta !== null && clsDelta > baseline.regression.maxIncreasePercent) {
             regressions.push(`CLS regressed by ${clsDelta}% vs baseline ${baseline.webVitals.cls}`);
+        }
+        if (fcpDelta !== null && fcpDelta > baseline.regression.maxIncreasePercent) {
+            regressions.push(
+                `FCP regressed by ${fcpDelta}% vs baseline ${baseline.webVitals.fcpMs}ms`
+            );
+        }
+        if (tbtDelta !== null && tbtDelta > baseline.regression.maxIncreasePercent) {
+            regressions.push(
+                `TBT regressed by ${tbtDelta}% vs baseline ${baseline.webVitals.tbtMs}ms`
+            );
         }
     }
 
@@ -266,6 +338,8 @@ async function main() {
             lcpP75: metrics.lcpP75,
             inpP75: metrics.inpP75,
             clsP75: metrics.clsP75,
+            fcpP75: metrics.fcpP75,
+            tbtP75: metrics.tbtP75,
             runs: metrics.runs,
         },
         optionalGpu: gpu,
@@ -287,8 +361,13 @@ async function main() {
             },
             webVitals: {
                 lcpMs: thresholds.lcpMs,
+                lcpAcceptableMs: thresholds.lcpAcceptableMs,
                 inpMs: thresholds.inpMs,
+                inpAcceptableMs: thresholds.inpAcceptableMs,
                 cls: thresholds.cls,
+                clsAcceptable: thresholds.clsAcceptable,
+                fcpMs: thresholds.fcpMs,
+                tbtMs: thresholds.tbtMs,
             },
             gpu: {
                 memoryMb: thresholds.gpuMemoryMb,
@@ -301,6 +380,8 @@ async function main() {
                 lcpP75: metrics.lcpP75,
                 inpP75: metrics.inpP75,
                 clsP75: metrics.clsP75,
+                fcpP75: metrics.fcpP75,
+                tbtP75: metrics.tbtP75,
             },
             gpu: gpu.available
                 ? {

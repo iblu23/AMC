@@ -148,11 +148,17 @@ function InfoTooltipImpl({
                     setOpen((prev) => !prev);
                 }}
                 disabled={disabled}
-                className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)] hover:bg-[rgba(119,82,98,0.12)]"
+                className="inline-flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
                 style={{
-                    color: color.plumSoft,
-                    background: 'rgba(255,253,250,0.72)',
-                    border: `1px solid ${color.borderPlum}`,
+                    color: open ? color.plumDeep : color.plumSoft,
+                    background:
+                        'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.62) 100%)',
+                    backdropFilter: 'blur(12px) saturate(1.35)',
+                    WebkitBackdropFilter: 'blur(12px) saturate(1.35)',
+                    border: '1px solid rgba(206,163,120,0.28)',
+                    boxShadow: open
+                        ? 'inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 12px -6px rgba(63,33,46,0.24)'
+                        : 'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 8px -5px rgba(63,33,46,0.18)',
                 }}
             >
                 <Info style={{ width: iconSize, height: iconSize }} aria-hidden />
@@ -170,27 +176,45 @@ function InfoTooltipImpl({
                 </span>
             )}
 
-            {open && !disabled && (
+            {!disabled && (
                 <span
                     role="tooltip"
                     id={tooltipId}
-                    className="absolute z-40 pointer-events-none whitespace-normal rounded-xl px-3 py-2 text-[12px] leading-snug shadow-lg"
+                    aria-hidden={!open}
+                    className={`absolute z-40 pointer-events-none whitespace-normal rounded-xl px-3 py-2 text-[12px] leading-snug transition-all duration-200 ease-in-out ${
+                        open
+                            ? 'opacity-100 translate-y-0'
+                            : placement === 'top'
+                              ? 'opacity-0 translate-y-1'
+                              : 'opacity-0 -translate-y-1'
+                    }`}
                     style={{
                         ...alignmentStyle,
                         ...verticalStyle,
                         maxWidth,
                         width: 'max-content',
-                        color: '#FFFDFA',
+                        color: 'rgba(255,253,250,0.98)',
                         background:
-                            'linear-gradient(135deg,rgba(63,33,46,0.96) 0%,rgba(91,59,74,0.96) 100%)',
-                        border: '1px solid rgba(255,255,255,0.08)',
+                            'linear-gradient(135deg,rgba(46,25,43,0.78) 0%,rgba(63,33,46,0.74) 48%,rgba(91,59,74,0.78) 100%)',
+                        backdropFilter: 'blur(24px) saturate(1.45) brightness(1.01)',
+                        WebkitBackdropFilter: 'blur(24px) saturate(1.45) brightness(1.01)',
+                        border: '1px solid rgba(206,163,120,0.24)',
                         boxShadow:
-                            '0 12px 32px -12px rgba(63,33,46,0.55), inset 0 1px 0 rgba(255,255,255,0.08)',
+                            '0 10px 28px -14px rgba(46,25,43,0.46), 0 2px 12px -6px rgba(46,25,43,0.30), inset 0 1px 0 rgba(255,255,255,0.18)',
                         borderRadius: radius.md,
                         fontFamily: typography.fontFamily.display,
-                        letterSpacing: '0.005em',
+                        letterSpacing: '0.01em',
+                        textWrap: 'pretty',
                     }}
                 >
+                    <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-2 top-0 h-px rounded-full"
+                        style={{
+                            background:
+                                'linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.34) 20%,rgba(255,255,255,0.52) 50%,rgba(255,255,255,0.34) 80%,transparent 100%)',
+                        }}
+                    />
                     {content}
                 </span>
             )}

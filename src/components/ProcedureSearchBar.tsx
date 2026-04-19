@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, X } from 'lucide-react';
+import InfoTooltip from './pricing/InfoTooltip';
 
 interface ProcedureSearchBarProps {
     value: string;
@@ -15,6 +16,8 @@ interface ProcedureSearchBarProps {
     className?: string;
     fontFamily?: string;
     searchIconClassName?: string;
+    infoTooltipContent?: string | null;
+    infoTooltipAriaLabel?: string;
 }
 
 export default function ProcedureSearchBar({
@@ -28,6 +31,8 @@ export default function ProcedureSearchBar({
     className = '',
     fontFamily = 'var(--font-jetbrains-mono), var(--font-body), serif',
     searchIconClassName = 'text-[#AE919D] group-focus-within/search:text-[#775262]',
+    infoTooltipContent = null,
+    infoTooltipAriaLabel,
 }: ProcedureSearchBarProps) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -69,7 +74,7 @@ export default function ProcedureSearchBar({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={resolvedPlaceholder}
-                    className="w-full pl-11 pr-10 py-3 text-[14px] outline-none transition-all duration-200 ease-in-out"
+                    className="w-full pl-11 pr-20 py-3 text-[14px] outline-none transition-all duration-200 ease-in-out"
                     aria-label={resolvedLabel}
                     style={{
                         fontFamily,
@@ -106,6 +111,22 @@ export default function ProcedureSearchBar({
                         opacity: 1;
                     }
                 `}</style>
+                {infoTooltipContent && (
+                    <span
+                        className={`absolute top-1/2 -translate-y-1/2 z-[2] ${value.length > 0 ? 'right-11' : 'right-3'}`}
+                    >
+                        <InfoTooltip
+                            content={infoTooltipContent}
+                            ariaLabel={
+                                infoTooltipAriaLabel ??
+                                t('pricing.searchTooltipAria', 'Search guidance')
+                            }
+                            align="end"
+                            placement="bottom"
+                            iconSize={11}
+                        />
+                    </span>
+                )}
                 {value.length > 0 && (
                     <button
                         type="button"

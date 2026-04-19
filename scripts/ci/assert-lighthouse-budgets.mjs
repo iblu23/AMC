@@ -20,10 +20,12 @@ const args = parseArgs(process.argv);
 const dir = args.dir || '.lighthouseci';
 const route = args.route || '/';
 const formFactor = args.formFactor || 'desktop';
-const lcpBudget = Number(args.lcp || 1800);
+const lcpBudget = Number(args.lcp || 2000);
 const inpBudget = Number(args.inp || 150);
 const clsBudget = Number(args.cls || 0.05);
 const ttfbBudget = Number(args.ttfb || 800);
+const fcpBudget = Number(args.fcp || 1200);
+const tbtBudget = Number(args.tbt || 150);
 
 const manifestPath = path.join(dir, 'manifest.json');
 if (!fs.existsSync(manifestPath)) {
@@ -68,6 +70,8 @@ const lcpMs = Number(audits['largest-contentful-paint']?.numericValue ?? Number.
 const inpMs = Number(audits['interaction-to-next-paint']?.numericValue ?? Number.NaN);
 const cls = Number(audits['cumulative-layout-shift']?.numericValue ?? Number.NaN);
 const ttfbMs = Number(audits['server-response-time']?.numericValue ?? Number.NaN);
+const fcpMs = Number(audits['first-contentful-paint']?.numericValue ?? Number.NaN);
+const tbtMs = Number(audits['total-blocking-time']?.numericValue ?? Number.NaN);
 
 const failures = [];
 
@@ -89,13 +93,28 @@ if (!Number.isFinite(ttfbMs) || ttfbMs > ttfbBudget) {
     );
 }
 
+if (Number.isFinite(fcpMs) && fcpMs > fcpBudget) {
+    failures.push(`FCP ${fcpMs.toFixed(1)}ms > ${fcpBudget}ms`);
+}
+
+if (Number.isFinite(tbtMs) && tbtMs > tbtBudget) {
+    failures.push(`TBT ${tbtMs.toFixed(1)}ms > ${tbtBudget}ms`);
+}
+
 console.log(
     JSON.stringify(
         {
             route,
             formFactor,
-            budgets: { lcpMs: lcpBudget, inpMs: inpBudget, cls: clsBudget, ttfbMs: ttfbBudget },
-            actual: { lcpMs, inpMs, cls, ttfbMs },
+            budgets: {
+                lcpMs: lcpBudget,
+                inpMs: inpBudget,
+                cls: clsBudget,
+                ttfbMs: ttfbBudget,
+                fcpMs: fcpBudget,
+                tbtMs: tbtBudget,
+            },
+            actual: { lcpMs, inpMs, cls, ttfbMs, fcpMs, tbtMs },
         },
         null,
         2

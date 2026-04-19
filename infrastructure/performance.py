@@ -36,19 +36,22 @@ _PERFORMANCE_SUB_AGENTS = [
 
 SUB_AGENT_CAPABILITIES: Dict[str, Dict[str, Any]] = {
     "WebVitalsMonitor": {
-        "description": "Measure and track Core Web Vitals (LCP, INP, CLS, FCP, TTFB)",
+        "description": "Measure and track Core Web Vitals (LCP, INP, CLS, FCP, TTFB, TBT)",
         "targets": {
-            "LCP": "< 1.8s",
-            "INP": "< 200ms",
-            "CLS": "< 0.1",
-            "FCP": "< 1.0s",
-            "TTFB": "< 600ms",
+            "LCP": "≤ 2.0s (acceptable ≤ 2.2s)",
+            "INP": "≤ 150ms (acceptable ≤ 200ms)",
+            "CLS": "≤ 0.05 (acceptable ≤ 0.1)",
+            "FCP": "≤ 1.2s",
+            "TTFB": "≤ 800ms",
+            "TBT": "≤ 150ms",
+            "TTI": "≤ 2.5s",
         },
         "checks": [
             "LCP element identification",
             "INP interaction tracing",
             "CLS source attribution",
             "FCP render-blocking resource detection",
+            "TBT long-task decomposition",
         ],
     },
     "CacheStrategyOptimizer": {

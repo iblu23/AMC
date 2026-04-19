@@ -13,14 +13,17 @@ Selected automatically when prompt intent involves LCP, INP, CLS, TTFB, FPS, bun
 
 ## Targets
 
-| Metric     | Target                                               |
-| ---------- | ---------------------------------------------------- |
-| LCP        | < 1.8s                                               |
-| CLS        | < 0.1                                                |
-| INP        | < 200ms                                              |
-| TTFB       | < 800ms                                              |
-| FPS        | 60fps (Premium), 45fps (Balanced), 30fps (Efficient) |
-| Lighthouse | ≥ 90                                                 |
+| Metric     | Target (green)                                       | Acceptable (warn) |
+| ---------- | ---------------------------------------------------- | ----------------- |
+| LCP        | ≤ 2.0s                                               | ≤ 2.2s            |
+| INP        | ≤ 150ms                                              | ≤ 200ms           |
+| CLS        | ≤ 0.05                                               | ≤ 0.1             |
+| FCP        | ≤ 1.2s                                               | ≤ 1.5s            |
+| TBT        | ≤ 150ms                                              | ≤ 300ms           |
+| TTI        | ≤ 2.5s                                               | —                 |
+| TTFB       | ≤ 800ms                                              | —                 |
+| FPS        | 60fps (Premium), 45fps (Balanced), 30fps (Efficient) | —                 |
+| Lighthouse | ≥ 90                                                 | —                 |
 
 ## Scope
 

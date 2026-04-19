@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react';
 import { useTranslation } from '@/lib/i18n-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -450,6 +450,8 @@ export default function UnifiedPriceList() {
     const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
     const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
     const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
+    const [isPending, startTransition] = useTransition();
+    const [listReady, setListReady] = useState(false);
     const [priceListView, setPriceListView] = usePersistedPriceListView() as [
         PriceListView,
         (next: PriceListView) => void,
@@ -479,6 +481,9 @@ export default function UnifiedPriceList() {
     useEffect(() => {
         setHasHydrated(true);
         injectStyles();
+        // Schedule the heavy below-fold list render as a low-priority transition so
+        // the browser can paint the above-fold header and filters first, reducing TBT.
+        startTransition(() => setListReady(true));
     }, []);
 
     const handleLivePriceListUpdate = useCallback(async () => {
@@ -678,10 +683,28 @@ export default function UnifiedPriceList() {
         }));
     }, [filteredCategories]);
 
-    /** List view: same category sequence and per-category procedure order as the card view. */
+    /**
+     * List view: preserve the same category + subcategory ordering pipeline
+     * as the card view (subcategory groups first, then procedures inside each group).
+     */
     const flatPriceListRows = useMemo<PriceListRow[]>(() => {
-        return flattenCategoriesToRows(sortedFilteredCategories);
-    }, [sortedFilteredCategories]);
+        const fallbackLabel = t('pricing.otherProcedures', 'Other procedures');
+
+        const categoriesWithCardOrdering = sortedFilteredCategories.map((category) => {
+            const grouped = groupProceduresBySubcategory(
+                category.procedures,
+                fallbackLabel,
+                activeLang
+            );
+
+            return {
+                ...category,
+                procedures: grouped.flatMap((group) => group.procedures),
+            };
+        });
+
+        return flattenCategoriesToRows(categoriesWithCardOrdering);
+    }, [sortedFilteredCategories, t, activeLang]);
 
     const selectedDoctor = useMemo(
         () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
@@ -1107,7 +1130,17 @@ export default function UnifiedPriceList() {
                             containIntrinsicSize: '1px 1200px',
                         }}
                     >
-                        {isSearchActive && priceListView === 'card' ? (
+                        {!listReady ? (
+                            <div
+                                className="space-y-3"
+                                aria-busy="true"
+                                aria-label="Loading price list"
+                            >
+                                <SkeletonBox className="h-14 w-full rounded-2xl" />
+                                <SkeletonBox className="h-14 w-full rounded-2xl" />
+                                <SkeletonBox className="h-14 w-full rounded-2xl" />
+                            </div>
+                        ) : isSearchActive && priceListView === 'card' ? (
                             <div
                                 className="relative overflow-hidden rounded-2xl amc-grain"
                                 style={{

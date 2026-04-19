@@ -1,36 +1,49 @@
 {
-    "version": "2026-04-08",
-    "updatedAt": "2026-04-08T00:13:45.555Z",
+    "version": "2026-04-19",
+    "updatedAt": "2026-04-19T00:00:00.000Z",
     "bundle": {
         "initialGzipKb": 300,
         "totalGzipKb": 700
     },
     "webVitals": {
-        "lcpMs": 2500,
+        "lcpMs": 2000,
+        "inpMs": 150,
+        "cls": 0.05,
+        "fcpMs": 1200,
+        "ttfbMs": 800,
+        "tbtMs": 150
+    },
+    "webVitalsAcceptable": {
+        "lcpMs": 2200,
         "inpMs": 200,
         "cls": 0.1,
-        "fcpMs": 1800,
-        "ttfbMs": 800
+        "fcpMs": 1500,
+        "ttfbMs": 800,
+        "tbtMs": 300
     },
     "LCP": {
-        "avg": 2500,
-        "p75": 2500
+        "avg": 2000,
+        "p75": 2000
     },
     "INP": {
-        "avg": 200,
-        "p75": 200
+        "avg": 150,
+        "p75": 150
     },
     "CLS": {
-        "avg": 0.1,
-        "p75": 0.1
+        "avg": 0.05,
+        "p75": 0.05
     },
     "FCP": {
-        "avg": 1800,
-        "p75": 1800
+        "avg": 1200,
+        "p75": 1200
     },
     "TTFB": {
         "avg": 800,
         "p75": 800
+    },
+    "TBT": {
+        "avg": 150,
+        "p75": 150
     },
     "gpu": {
         "memoryMb": 200,

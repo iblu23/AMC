@@ -105,8 +105,8 @@ const SectionIntroPanel = memo(
             <div
                 className={`
                 relative w-full max-w-3xl mx-auto pointer-events-auto
-                transition-all duration-700 ease-[cubic-bezier(.4,0,.2,1)]
-                ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}
+                transition-transform duration-700 ease-[cubic-bezier(.4,0,.2,1)]
+                ${mounted ? 'translate-y-0' : '-translate-y-2'}
                 ${className}
             `}
             >

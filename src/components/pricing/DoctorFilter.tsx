@@ -26,6 +26,7 @@ import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import DoctorSelectionCards from './DoctorSelectionCards';
+import InfoTooltip from './InfoTooltip';
 import { color, glass, radius, shadow, transition, typography } from './tokens';
 import type { PricingDoctor } from '@/services/api';
 
@@ -147,18 +148,33 @@ function DoctorFilterTrigger({
                     </span>
                 )}
                 <span className="flex min-w-0 flex-col justify-center">
-                    <span
-                        style={{
-                            fontSize: '0.8125rem',
-                            fontWeight: 700,
-                            lineHeight: 1.3,
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase' as const,
-                            fontFamily: typography.fontFamily.display,
-                            color: color.plumDeep,
-                        }}
-                    >
-                        {t('pricing.filterByDoctor', 'Filter by doctor')}
+                    <span className="inline-flex items-center gap-1.5">
+                        <span
+                            style={{
+                                fontSize: '0.8125rem',
+                                fontWeight: 700,
+                                lineHeight: 1.3,
+                                letterSpacing: '0.08em',
+                                textTransform: 'uppercase' as const,
+                                fontFamily: typography.fontFamily.display,
+                                color: color.plumDeep,
+                            }}
+                        >
+                            {t('pricing.filterByDoctor', 'Filter by doctor')}
+                        </span>
+                        <InfoTooltip
+                            content={t(
+                                'pricing.doctorFilterTooltip',
+                                'Expand to browse specialists and quickly narrow procedures.'
+                            )}
+                            ariaLabel={t(
+                                'pricing.doctorFilterTooltipAria',
+                                'Doctor filter guidance'
+                            )}
+                            align="start"
+                            placement="bottom"
+                            iconSize={11}
+                        />
                     </span>
                     {selectedDoctor && (
                         <span

@@ -31,12 +31,13 @@ interface ResourceTiming {
 }
 
 const THRESHOLDS: Record<string, MetricThreshold> = {
-    FCP: { good: 1800, poor: 3000 },
-    LCP: { good: 2500, poor: 4000 },
+    FCP: { good: 1200, poor: 1500 },
+    LCP: { good: 2000, poor: 2200 },
     FID: { good: 100, poor: 300 },
-    CLS: { good: 0.1, poor: 0.25 },
+    CLS: { good: 0.05, poor: 0.1 },
     TTFB: { good: 800, poor: 1800 },
-    INP: { good: 200, poor: 500 },
+    INP: { good: 150, poor: 200 },
+    TBT: { good: 150, poor: 300 },
 };
 
 const getRating = (metric: string, value: number): string => {

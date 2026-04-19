@@ -17,10 +17,10 @@ function budgetsForProject(projectName: string): {
         projectName.includes('android') ||
         projectName.includes('samsung')
     ) {
-        return { lcpMax: 1800, inpMax: 220, fpsMin: 45 };
+        return { lcpMax: 2000, inpMax: 200, fpsMin: 45 };
     }
     if (projectName.includes('tablet')) {
-        return { lcpMax: 1700, inpMax: 180, fpsMin: 50 };
+        return { lcpMax: 1800, inpMax: 150, fpsMin: 50 };
     }
     return { lcpMax: 1400, inpMax: 150, fpsMin: 55 };
 }

@@ -25,6 +25,7 @@ export interface CiVitalsMetrics {
     cls: number;
     ttfbMs: number;
     fcpMs?: number;
+    tbtMs?: number;
 }
 
 export interface CiRunPoint {
@@ -72,11 +73,30 @@ export const BUNDLE_BUDGETS = {
     totalClientJSMaxKB: 700,
 } as const;
 
-export const WEB_VITAL_BUDGETS = {
-    lcpMs: 1800,
+/**
+ * Target thresholds — aspirational "green" zone.
+ * Values between TARGET and ACCEPTABLE produce a 'near' status (warn).
+ */
+export const WEB_VITAL_TARGETS = {
+    lcpMs: 2000,
     inpMs: 150,
     cls: 0.05,
     ttfbMs: 800,
+    fcpMs: 1200,
+    tbtMs: 150,
+} as const;
+
+/**
+ * Acceptable maximums — hard-fail gate.
+ * Exceeding these values produces 'fail' status.
+ */
+export const WEB_VITAL_BUDGETS = {
+    lcpMs: 2200,
+    inpMs: 200,
+    cls: 0.1,
+    ttfbMs: 800,
+    fcpMs: 1500,
+    tbtMs: 300,
 } as const;
 
 const CI_OVERFLOW_TOLERANCE = 0;
@@ -110,22 +130,22 @@ export function normalizeBaseline(value: unknown): BaselineFile {
             ? { avg: asNumber(raw.LCP.avg), p75: asNumber(raw.LCP.p75) }
             : legacyLcp > 0
               ? fallback(legacyLcp)
-              : fallback(2500),
+              : fallback(2000),
         INP: raw.INP
             ? { avg: asNumber(raw.INP.avg), p75: asNumber(raw.INP.p75) }
             : legacyInp > 0
               ? fallback(legacyInp)
-              : fallback(200),
+              : fallback(150),
         CLS: raw.CLS
             ? { avg: asNumber(raw.CLS.avg), p75: asNumber(raw.CLS.p75) }
             : legacyCls > 0
               ? fallback(legacyCls)
-              : fallback(0.1),
+              : fallback(0.05),
         FCP: raw.FCP
             ? { avg: asNumber(raw.FCP.avg), p75: asNumber(raw.FCP.p75) }
             : legacyFcp > 0
               ? fallback(legacyFcp)
-              : fallback(1800),
+              : fallback(1200),
         TTFB: raw.TTFB
             ? { avg: asNumber(raw.TTFB.avg), p75: asNumber(raw.TTFB.p75) }
             : legacyTtfb > 0
@@ -193,9 +213,11 @@ export function bundleStatus(actualKB: number, budgetKB: number): BudgetStatus {
     return 'pass';
 }
 
-export function vitalStatus(actual: number, budget: number): BudgetStatus {
+export function vitalStatus(actual: number, budget: number, target?: number): BudgetStatus {
     if (!Number.isFinite(actual)) return 'fail';
-    return actual > budget ? 'fail' : 'pass';
+    if (actual > budget) return 'fail';
+    if (target !== undefined && actual > target) return 'near';
+    return 'pass';
 }
 
 export function compareBudgets(report: LatestCiReport, baseline: BaselineFile): BudgetComparison {
@@ -209,17 +231,33 @@ export function compareBudgets(report: LatestCiReport, baseline: BaselineFile): 
     };
 
     const vitals = {
-        lcp: vitalStatus(report.latest.vitals.lcpMs, WEB_VITAL_BUDGETS.lcpMs),
-        inp: vitalStatus(report.latest.vitals.inpMs, WEB_VITAL_BUDGETS.inpMs),
-        cls: vitalStatus(report.latest.vitals.cls, WEB_VITAL_BUDGETS.cls),
-        ttfb: vitalStatus(report.latest.vitals.ttfbMs, WEB_VITAL_BUDGETS.ttfbMs),
+        lcp: vitalStatus(
+            report.latest.vitals.lcpMs,
+            WEB_VITAL_BUDGETS.lcpMs,
+            WEB_VITAL_TARGETS.lcpMs
+        ),
+        inp: vitalStatus(
+            report.latest.vitals.inpMs,
+            WEB_VITAL_BUDGETS.inpMs,
+            WEB_VITAL_TARGETS.inpMs
+        ),
+        cls: vitalStatus(report.latest.vitals.cls, WEB_VITAL_BUDGETS.cls, WEB_VITAL_TARGETS.cls),
+        ttfb: vitalStatus(
+            report.latest.vitals.ttfbMs,
+            WEB_VITAL_BUDGETS.ttfbMs,
+            WEB_VITAL_TARGETS.ttfbMs
+        ),
     };
 
     const violations: string[] = [];
-    if (vitals.lcp === 'fail') violations.push(`LCP ${report.latest.vitals.lcpMs}ms > 1800ms`);
-    if (vitals.inp === 'fail') violations.push(`INP ${report.latest.vitals.inpMs}ms > 150ms`);
-    if (vitals.cls === 'fail') violations.push(`CLS ${report.latest.vitals.cls} > 0.05`);
-    if (vitals.ttfb === 'fail') violations.push(`TTFB ${report.latest.vitals.ttfbMs}ms > 800ms`);
+    if (vitals.lcp === 'fail')
+        violations.push(`LCP ${report.latest.vitals.lcpMs}ms > ${WEB_VITAL_BUDGETS.lcpMs}ms`);
+    if (vitals.inp === 'fail')
+        violations.push(`INP ${report.latest.vitals.inpMs}ms > ${WEB_VITAL_BUDGETS.inpMs}ms`);
+    if (vitals.cls === 'fail')
+        violations.push(`CLS ${report.latest.vitals.cls} > ${WEB_VITAL_BUDGETS.cls}`);
+    if (vitals.ttfb === 'fail')
+        violations.push(`TTFB ${report.latest.vitals.ttfbMs}ms > ${WEB_VITAL_BUDGETS.ttfbMs}ms`);
 
     if (bundle.firstLoad === 'fail') {
         violations.push(

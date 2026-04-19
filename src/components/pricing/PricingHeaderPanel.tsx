@@ -171,6 +171,14 @@ export default function PricingHeaderPanel({
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
                     )}
+                    infoTooltipContent={t(
+                        'pricing.searchProcedureTooltip',
+                        'Type treatment name, area, or keyword to filter results instantly.'
+                    )}
+                    infoTooltipAriaLabel={t(
+                        'pricing.searchProcedureTooltipAria',
+                        'Procedure search guidance'
+                    )}
                 />
             </Section>
 

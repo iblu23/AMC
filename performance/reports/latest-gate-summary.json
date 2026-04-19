@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-04-19T16:57:16.167Z",
+    "generatedAt": "2026-04-19T17:36:26.438Z",
     "kind": "latest-gate-summary"
   },
   "status": "fail",
@@ -10,9 +10,14 @@
       "totalGzipKb": 700
     },
     "webVitals": {
-      "lcpMs": 2500,
-      "inpMs": 200,
-      "cls": 0.1
+      "lcpMs": 2000,
+      "lcpAcceptableMs": 2200,
+      "inpMs": 150,
+      "inpAcceptableMs": 200,
+      "cls": 0.05,
+      "clsAcceptable": 0.1,
+      "fcpMs": 1200,
+      "tbtMs": 150
     },
     "gpu": {
       "memoryMb": 200,
@@ -22,16 +27,22 @@
   "measured": {
     "bundle": null,
     "webVitals": {
-      "lcpP75": 4757.33,
+      "lcpP75": 2499.04,
       "inpP75": null,
-      "clsP75": 0.01
+      "clsP75": 0.01,
+      "fcpP75": 646.82,
+      "tbtP75": 193.5
     },
     "gpu": null
   },
   "violations": [
-    "Missing required Lighthouse metrics (LCP/INP/CLS) in collected reports."
+    "LCP p75 2499.04ms exceeded acceptable max 2200ms"
   ],
-  "regressions": [],
+  "regressions": [
+    "TBT p75 193.5ms is above target 150ms",
+    "LCP regressed by 24.95% vs baseline 2000ms",
+    "TBT regressed by 29% vs baseline 150ms"
+  ],
   "audit": {
     "bundleReport": "performance/reports/bundle-budget-report.json",
     "perfReport": "performance/reports/lighthouse-webvitals-report.json",
