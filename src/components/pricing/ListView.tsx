@@ -115,9 +115,12 @@ function ListViewImpl({
                 aria-hidden
             />
 
-            <div className="max-h-[75vh] overflow-auto amc-scroll">
+            <div
+                className="max-h-[75vh] overflow-y-auto overflow-x-hidden amc-scroll [overscroll-behavior-x:none] [touch-action:pan-y]"
+                style={{ WebkitOverflowScrolling: 'touch' }}
+            >
                 <table
-                    className="w-full border-separate"
+                    className="w-full min-w-0 table-fixed border-separate sm:table-auto"
                     style={{ borderSpacing: 0, fontFamily: typography.fontFamily.display }}
                 >
                     <caption className="sr-only">
@@ -357,18 +360,24 @@ function PriceListRowItem({
                         minWidth: 0,
                     }}
                 >
-                    <div className="flex items-center gap-1.5 min-w-0 sm:gap-2">
-                        {hasDoctorBreakdown && (
-                            <motion.span
-                                animate={{ rotate: expanded ? 180 : 0 }}
-                                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                                style={{ color: color.plumSoft }}
-                                aria-hidden
-                            >
-                                <ChevronDown className="h-3.5 w-3.5" />
-                            </motion.span>
-                        )}
+                    <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                        <span
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                            aria-hidden
+                        >
+                            {hasDoctorBreakdown ? (
+                                <motion.span
+                                    animate={{ rotate: expanded ? 180 : 0 }}
+                                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                    className="inline-flex h-full w-full items-center justify-center rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
+                                    style={{ color: color.plumDeep }}
+                                >
+                                    <ChevronDown className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={2.4} />
+                                </motion.span>
+                            ) : (
+                                <span className="h-3.5 w-3.5 opacity-0" />
+                            )}
+                        </span>
                         <div className="flex min-w-0 flex-col">
                             <div className="flex min-w-0 flex-wrap items-center gap-1">
                                 <span
