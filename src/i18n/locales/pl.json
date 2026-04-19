@@ -324,6 +324,8 @@
         "browseDescription": "Wyszukuj zabiegi, porównuj opcje konkretnych lekarzy i sprawdzaj dodatkowe informacje kosztowe w układzie zaprojektowanym do szybkiego przeglądania na każdym ekranie.",
         "activeFilters": "aktywne filtry",
         "categoriesLabel": "Kategorie",
+        "allCategories": "Wszystkie kategorie",
+        "allSubcategories": "Wszystkie podkategorie",
         "categoriesDetail": "Grupy zabiegowe",
         "proceduresLabel": "Zabiegi",
         "proceduresCountLabel": "zabiegów",

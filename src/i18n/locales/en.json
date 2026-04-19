@@ -333,6 +333,8 @@
         "browseDescription": "Search by treatment, compare doctor-specific options, and review additional cost details in a layout designed for quick reading on every screen size.",
         "activeFilters": "active filters",
         "categoriesLabel": "Categories",
+        "allCategories": "All categories",
+        "allSubcategories": "All subcategories",
         "categoriesDetail": "Distinct treatment groups",
         "proceduresLabel": "Procedures",
         "proceduresCountLabel": "procedures",
