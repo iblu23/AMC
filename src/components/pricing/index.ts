@@ -31,6 +31,8 @@ export type {
 } from './categoryGrouping';
 export { default as ViewToggle } from './ViewToggle';
 export type { ViewToggleProps, ViewToggleOption } from './ViewToggle';
+export { default as PremiumSelect } from './PremiumSelect';
+export type { PremiumSelectProps, PremiumSelectOption } from './PremiumSelect';
 export { default as ListView } from './ListView';
 export type { ListViewProps } from './ListView';
 export { default as PriceTag } from './PriceTag';

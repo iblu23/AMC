@@ -1,10 +1,12 @@
 'use client';
 
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { FolderTree, LayoutList } from 'lucide-react';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import CurrencySelector from '../CurrencySelector';
 import DoctorFilter from './DoctorFilter';
 import FilterSummary from './FilterSummary';
+import PremiumSelect from './PremiumSelect';
 import ViewToggle from './ViewToggle';
 import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
@@ -103,16 +105,6 @@ export default function PricingHeaderPanel({
     filterChips,
     t,
 }: PricingHeaderPanelProps) {
-    const handleCategoryChange = (event: ChangeEvent<HTMLSelectElement>) => {
-        const value = event.target.value;
-        onCategorySelect(value.length > 0 ? value : null);
-    };
-
-    const handleSubcategoryChange = (event: ChangeEvent<HTMLSelectElement>) => {
-        const value = event.target.value;
-        onSubcategorySelect(value.length > 0 ? value : null);
-    };
-
     return (
         <div
             className="relative z-40 mt-12 mb-8 overflow-visible"
@@ -202,52 +194,30 @@ export default function PricingHeaderPanel({
                         </div>
                     </div>
 
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-wrap items-center justify-center gap-1.5 overflow-hidden sm:gap-2 lg:flex-nowrap lg:overflow-visible">
-                        <select
-                            aria-label={t('pricing.categoryFilterLabel', 'Category')}
-                            value={selectedCategoryKey ?? ''}
-                            onChange={handleCategoryChange}
-                            className="h-10 min-w-[10.5rem] rounded-full px-3 text-[12px] font-semibold outline-none transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:ring-[#775262]/30"
-                            style={{
-                                color: color.textHeading,
-                                background:
-                                    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.60) 100%)',
-                                border: '1px solid rgba(174,145,157,0.18)',
-                                boxShadow:
-                                    'inset 0 1px 0 rgba(255,255,255,0.60), 0 2px 8px -4px rgba(63,33,46,0.06)',
-                                fontFamily: typography.fontFamily.display,
-                            }}
-                        >
-                            <option value="">{t('pricing.allCategories', 'All categories')}</option>
-                            {categoryOptions.map((option) => (
-                                <option key={option.key} value={option.key}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                    <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-2 sm:w-auto sm:flex-1 lg:flex-nowrap">
+                        <div className="min-w-0 flex-1 basis-[calc(50%-0.25rem)] sm:flex-none sm:basis-auto sm:min-w-[11rem] lg:min-w-[12rem]">
+                            <PremiumSelect
+                                ariaLabel={t('pricing.categoryFilterLabel', 'Category')}
+                                value={selectedCategoryKey}
+                                options={categoryOptions}
+                                onChange={onCategorySelect}
+                                allOptionLabel={t('pricing.allCategories', 'All categories')}
+                                leadingIcon={<FolderTree className="h-3.5 w-3.5" aria-hidden />}
+                                dataTestId="price-list-category-filter"
+                            />
+                        </div>
 
-                        <select
-                            aria-label={t('pricing.subcategoryFilterLabel', 'Subcategory')}
-                            value={selectedSubcategoryKey ?? ''}
-                            onChange={handleSubcategoryChange}
-                            className="h-10 min-w-[11rem] rounded-full px-3 text-[12px] font-semibold outline-none transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:ring-[#775262]/30"
-                            style={{
-                                color: color.textHeading,
-                                background:
-                                    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.60) 100%)',
-                                border: '1px solid rgba(174,145,157,0.18)',
-                                boxShadow:
-                                    'inset 0 1px 0 rgba(255,255,255,0.60), 0 2px 8px -4px rgba(63,33,46,0.06)',
-                                fontFamily: typography.fontFamily.display,
-                            }}
-                        >
-                            <option value="">{t('pricing.allSubcategories', 'All subcategories')}</option>
-                            {subcategoryOptions.map((option) => (
-                                <option key={option.key} value={option.key}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="min-w-0 flex-1 basis-[calc(50%-0.25rem)] sm:flex-none sm:basis-auto sm:min-w-[11.5rem] lg:min-w-[12.5rem]">
+                            <PremiumSelect
+                                ariaLabel={t('pricing.subcategoryFilterLabel', 'Subcategory')}
+                                value={selectedSubcategoryKey}
+                                options={subcategoryOptions}
+                                onChange={onSubcategorySelect}
+                                allOptionLabel={t('pricing.allSubcategories', 'All subcategories')}
+                                leadingIcon={<LayoutList className="h-3.5 w-3.5" aria-hidden />}
+                                dataTestId="price-list-subcategory-filter"
+                            />
+                        </div>
 
                         {usingFallbackCurrency && (
                             <div
