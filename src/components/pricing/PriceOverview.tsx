@@ -52,6 +52,9 @@ export default function PriceOverview({
     microcopy,
     tooltipCopy,
 }: PriceOverviewProps) {
+    const hasRangePrice = /\s[\u2013-]\s/.test(fromPrice);
+    const shouldShowFromIndicator = hasMultipleDoctors || hasRangePrice;
+
     return (
         <div
             className="rounded-[1.4rem] px-3.5 py-3.5 min-[390px]:px-4 min-[390px]:py-4 sm:px-5"
@@ -66,8 +69,8 @@ export default function PriceOverview({
         >
             <PriceTag
                 amount={fromPrice}
-                eyebrow={priceLabel}
-                from
+                eyebrow={shouldShowFromIndicator ? priceLabel : undefined}
+                from={shouldShowFromIndicator}
                 size="lg"
                 align="end"
                 badges={scopeBadges}
@@ -90,9 +93,7 @@ export default function PriceOverview({
                     }`}
                     style={{
                         fontFamily: typography.fontFamily.display,
-                        ...(!hasMultipleDoctors
-                            ? { border: `1px solid ${color.borderPlum}` }
-                            : {}),
+                        ...(!hasMultipleDoctors ? { border: `1px solid ${color.borderPlum}` } : {}),
                     }}
                 >
                     {expanded

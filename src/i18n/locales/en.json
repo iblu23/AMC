@@ -306,8 +306,8 @@
         "slideLabel": "Testimonial {index} of {total}"
     },
     "pricing": {
-        "title": "Price List",
-        "titleHighlight": "Treatments",
+        "title": "Treatment",
+        "titleHighlight": "Price List",
         "menuBadge": "Luxury menu",
         "visibleItems": "Visible procedures",
         "visibleCategories": "{count} categories",
@@ -344,8 +344,8 @@
         "physiciansDetail": "Available for comparison",
         "localPricingDetail": "Local base pricing",
         "searchLabel": "Search procedures",
-        "searchPlaceholder": "Procedure, category, or doctor...",
-        "searchPlaceholderDetailed": "Procedure, category, or doctor...",
+        "searchPlaceholder": "Search procedure (e.g., Botox, breast lift)",
+        "searchPlaceholderDetailed": "Search procedure (e.g., Botox, breast lift)",
         "currencySelectorLabel": "Display currency",
         "quickSelect": "Quick select",
         "filterByDoctor": "Filter by doctor",

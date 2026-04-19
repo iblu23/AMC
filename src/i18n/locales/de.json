@@ -297,8 +297,8 @@
         "loadFailed": "Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
     },
     "pricing": {
-        "title": "Preisliste",
-        "titleHighlight": "Behandlungen",
+        "title": "Behandlungen",
+        "titleHighlight": "Preisliste",
         "menuBadge": "Luxusmenü",
         "visibleItems": "Sichtbare Eingriffe",
         "visibleCategories": "{count} Kategorien",
@@ -335,8 +335,8 @@
         "physiciansDetail": "Für den Vergleich verfügbar",
         "localPricingDetail": "Lokale Basispreise",
         "searchLabel": "Eingriffe suchen",
-        "searchPlaceholder": "Eingriff, Kategorie oder Arzt...",
-        "searchPlaceholderDetailed": "Eingriff, Kategorie oder Arzt...",
+        "searchPlaceholder": "Eingriff suchen (z. B. Botox, Bruststraffung)",
+        "searchPlaceholderDetailed": "Eingriff suchen (z. B. Botox, Bruststraffung)",
         "currencySelectorLabel": "Anzeigewährung",
         "quickSelect": "Schnellauswahl",
         "filterByDoctor": "Nach Arzt filtern",
