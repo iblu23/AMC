@@ -164,8 +164,11 @@ function PremiumSelectImpl({
         if (!trigger) return;
         const rect = trigger.getBoundingClientRect();
         const visualViewport = window.visualViewport;
+        const viewportLeft = visualViewport?.offsetLeft ?? 0;
         const viewportTop = visualViewport?.offsetTop ?? 0;
+        const viewportWidth = visualViewport?.width ?? window.innerWidth;
         const viewportHeight = visualViewport?.height ?? window.innerHeight;
+        const viewportRight = viewportLeft + viewportWidth;
         const viewportBottom = viewportTop + viewportHeight;
         const desiredHeight = Math.min(PANEL_MAX_HEIGHT_PX, flatOptions.length * 44 + 16);
         const availableBelow = Math.max(
@@ -186,13 +189,13 @@ function PremiumSelectImpl({
 
         const width = Math.min(
             Math.max(rect.width, PANEL_MIN_WIDTH_PX),
-            window.innerWidth - VIEWPORT_PADDING_PX * 2
+            viewportWidth - VIEWPORT_PADDING_PX * 2
         );
         const triggerCenterX = rect.left + rect.width / 2;
         const idealLeft = triggerCenterX - width / 2;
         const left = Math.min(
-            Math.max(VIEWPORT_PADDING_PX, idealLeft),
-            window.innerWidth - width - VIEWPORT_PADDING_PX
+            Math.max(viewportLeft + VIEWPORT_PADDING_PX, idealLeft),
+            viewportRight - width - VIEWPORT_PADDING_PX
         );
         const rawTop = openUp ? rect.top - panelHeight - PANEL_GAP_PX : rect.bottom + PANEL_GAP_PX;
         const top = Math.max(
