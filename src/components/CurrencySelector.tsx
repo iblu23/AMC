@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, ChevronDown, AlertCircle, Check, RefreshCw, Zap } from 'lucide-react';
+import { Search, ChevronDown, AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { apiService } from '@/services/api';
 import {
@@ -43,14 +43,6 @@ const createCurrencySubtleStyle = (isActive = false): React.CSSProperties => ({
         ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.04)'
         : 'inset 0 1px 0 rgba(255,255,255,0.35), 0 1px 2px rgba(63,33,46,0.02)',
 });
-
-const currencyGlassGlowStyle: React.CSSProperties = {
-    background: 'transparent',
-};
-
-const currencyGlassEdgeStyle: React.CSSProperties = {
-    background: 'transparent',
-};
 
 const currencyDropdownStyle: React.CSSProperties = {
     background: 'linear-gradient(145deg, rgba(255,253,250,0.88) 0%, rgba(246,240,236,0.82) 100%)',
@@ -137,6 +129,7 @@ export function CurrencySelector({
         top: number;
         left: number;
         width: number;
+        isMobileViewport: boolean;
     } | null>(null);
 
     const { rates, isLoading: ratesLoading, isError: ratesError, refresh } = useExchangeRates();
@@ -213,17 +206,29 @@ export function CurrencySelector({
             const el = containerRef.current;
             if (!el || typeof window === 'undefined') return;
             const r = el.getBoundingClientRect();
+            const visualViewport = window.visualViewport;
             const pad = 8;
-            const vw = window.innerWidth;
-            const maxW = Math.min(480, vw - 2 * pad);
-            let width = Math.min(Math.max(r.width, 220), maxW);
-            let left = r.left;
-            if (left + width > vw - pad) left = Math.max(pad, vw - pad - width);
-            if (left < pad) left = pad;
+            const viewportLeft = visualViewport?.offsetLeft ?? 0;
+            const viewportTop = visualViewport?.offsetTop ?? 0;
+            const viewportWidth = visualViewport?.width ?? window.innerWidth;
+            const viewportRight = viewportLeft + viewportWidth;
+            const isMobileViewport = viewportWidth < 640;
+            const maxW = Math.min(480, viewportWidth - 2 * pad);
+            const minPanelWidth = isMobileViewport ? r.width : 220;
+            const width = Math.min(Math.max(r.width, minPanelWidth), maxW);
+            const triggerCenterX = r.left + r.width / 2;
+            const idealLeft = isMobileViewport ? r.left : triggerCenterX - width / 2;
+            const left = Math.min(
+                Math.max(viewportLeft + pad, idealLeft),
+                viewportRight - width - pad
+            );
+            const scrollX = isMobileViewport ? window.scrollX : 0;
+            const scrollY = isMobileViewport ? window.scrollY : 0;
             setPortalLayout({
-                top: r.bottom + 8,
-                left,
+                top: r.bottom + 8 + viewportTop + scrollY,
+                left: left + scrollX,
                 width,
+                isMobileViewport,
             });
         };
         measure();
@@ -595,7 +600,10 @@ export function CurrencySelector({
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 6, scale: 0.97 }}
                                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                                className="fixed z-[400] rounded-xl overflow-hidden max-w-[calc(100vw-16px)]"
+                                className={[
+                                    portalLayout.isMobileViewport ? 'absolute' : 'fixed',
+                                    'z-[400] rounded-xl overflow-hidden max-w-[calc(100vw-16px)]',
+                                ].join(' ')}
                                 style={{
                                     ...currencyDropdownStyle,
                                     top: portalLayout.top,
