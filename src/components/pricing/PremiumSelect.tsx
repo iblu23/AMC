@@ -139,6 +139,7 @@ function PremiumSelectImpl({
         width: number;
         maxHeight: number;
         openUp: boolean;
+        isMobileViewport: boolean;
     } | null>(null);
 
     /** Flat option list including the "All" sentinel at index 0. */
@@ -169,6 +170,7 @@ function PremiumSelectImpl({
         const viewportHeight = visualViewport?.height ?? window.innerHeight;
         const viewportRight = viewportLeft + viewportWidth;
         const viewportBottom = viewportTop + viewportHeight;
+        const isMobileViewport = viewportWidth < 640;
         const desiredHeight = Math.min(PANEL_MAX_HEIGHT_PX, flatOptions.length * 44 + 16);
         const availableBelow = Math.max(
             96,
@@ -185,15 +187,16 @@ function PremiumSelectImpl({
             Math.min(PANEL_MAX_HEIGHT_PX, openUp ? availableAbove : availableBelow)
         );
         const panelHeight = Math.min(desiredHeight, maxHeight);
-        const scrollX = window.scrollX;
-        const scrollY = window.scrollY;
+        const scrollX = isMobileViewport ? window.scrollX : 0;
+        const scrollY = isMobileViewport ? window.scrollY : 0;
 
+        const minPanelWidth = isMobileViewport ? rect.width : PANEL_MIN_WIDTH_PX;
         const width = Math.min(
-            Math.max(rect.width, PANEL_MIN_WIDTH_PX),
+            Math.max(rect.width, minPanelWidth),
             viewportWidth - VIEWPORT_PADDING_PX * 2
         );
         const triggerCenterX = rect.left + rect.width / 2;
-        const idealLeft = triggerCenterX - width / 2;
+        const idealLeft = isMobileViewport ? rect.left : triggerCenterX - width / 2;
         const left = Math.min(
             Math.max(viewportLeft + VIEWPORT_PADDING_PX, idealLeft),
             viewportRight - width - VIEWPORT_PADDING_PX
@@ -210,6 +213,7 @@ function PremiumSelectImpl({
             width,
             maxHeight,
             openUp,
+            isMobileViewport,
         });
     }, [flatOptions.length]);
 
@@ -439,7 +443,8 @@ function PremiumSelectImpl({
                               focusIndex >= 0 ? `${reactId}-option-${focusIndex}` : undefined
                           }
                           className={[
-                              'absolute z-[400] overflow-hidden',
+                              panelLayout.isMobileViewport ? 'absolute' : 'fixed',
+                              'z-[400] overflow-hidden',
                               panelClassName ?? '',
                           ].join(' ')}
                           style={{
