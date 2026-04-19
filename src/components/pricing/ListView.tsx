@@ -412,7 +412,8 @@ function PriceListRowItem({
                                                     ? dp.description.trim()
                                                     : null;
                                             const priceText = customPrice ?? dp.formattedPrice;
-                                            const isRange = dp.priceRangeMaxPln > dp.priceRangeMinPln;
+                                            const isRange =
+                                                dp.priceRangeMaxPln > dp.priceRangeMinPln;
                                             return (
                                                 <PriceTag
                                                     amount={stripFromPrefix(priceText, t)}
