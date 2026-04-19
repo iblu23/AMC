@@ -1,0 +1,503 @@
+'use client';
+
+/**
+ * ListView
+ * ---------------------------------------------------------------
+ * High-density, analytical rendering of the price list optimised for
+ * *rapid price comparison*. Designed to pack as many rows as possible
+ * above the fold while preserving strict columnar alignment.
+ *
+ * Layout:
+ *   ┌──────────────────────────────────────┬───────────┬────────────┐
+ *   │ Procedure                            │ Doctors   │      From │
+ *   ├──────────────────────────────────────┼───────────┼────────────┤
+ *   │ Powiększanie piersi    • Piersi      │ 3         │ od 18 000 zł
+ *   │ Lifting twarzy         • Twarz       │ 2         │ od 22 000 zł
+ *   │ …                                                              │
+ *   └──────────────────────────────────────┴───────────┴────────────┘
+ *
+ *   • Sticky `<thead>` inside a scrollable shell so headers stay
+ *     pinned while scanning long lists.
+ *   • Prices use `font-variant-numeric: tabular-nums` + bold type +
+ *     high-contrast colour for the "eye-scan" affordance.
+ *   • Each body row is a single focusable button that hosts all
+ *     interaction (keyboard: Enter/Space triggers detail navigation).
+ */
+
+import {
+    memo,
+    useCallback,
+    useMemo,
+    useState,
+    type KeyboardEvent,
+    type MouseEvent,
+} from 'react';
+import Image from 'next/image';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, User } from 'lucide-react';
+import type { PricingDoctor } from '@/services/api';
+import { color, radius, shadow, typography } from './tokens';
+import {
+    SORT_MODE_METADATA,
+    type PriceListRow,
+    type PriceListSortMode,
+} from './priceListViewModel';
+
+/* ── Types ─────────────────────────────────────────────────────────── */
+
+export interface ListViewProps {
+    rows: PriceListRow[];
+    sortMode: PriceListSortMode;
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    pricingDoctors?: PricingDoctor[];
+    onRowActivate?: (row: PriceListRow) => void;
+    emptyLabelKey?: string;
+    emptyLabelDefault?: string;
+    className?: string;
+}
+
+/* ── Main component ───────────────────────────────────────────────── */
+
+function ListViewImpl({
+    rows,
+    sortMode,
+    t,
+    pricingDoctors,
+    onRowActivate,
+    emptyLabelKey = 'pricing.listViewEmpty',
+    emptyLabelDefault = 'Brak procedur do wyświetlenia.',
+    className,
+}: ListViewProps) {
+    const doctorLookup = useMemo(() => {
+        const map = new Map<number, PricingDoctor>();
+        (pricingDoctors ?? []).forEach((doctor) => map.set(doctor.id, doctor));
+        return map;
+    }, [pricingDoctors]);
+
+    const sortModeLabel = useMemo(() => {
+        const meta = SORT_MODE_METADATA.find((entry) => entry.mode === sortMode);
+        if (!meta) return '';
+        return t(meta.shortLabelKey ?? meta.labelKey, meta.defaultShortLabel ?? meta.defaultLabel);
+    }, [sortMode, t]);
+
+    if (rows.length === 0) {
+        return (
+            <div
+                role="status"
+                className={`rounded-2xl px-6 py-10 text-center amc-glass ${className ?? ''}`}
+                style={{
+                    background:
+                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                    border: '1px solid rgba(174,145,157,0.25)',
+                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
+                    fontFamily: typography.fontFamily.display,
+                    color: color.textBody,
+                }}
+            >
+                {t(emptyLabelKey, emptyLabelDefault)}
+            </div>
+        );
+    }
+
+    return (
+        <div
+            className={`relative overflow-hidden rounded-2xl amc-grain ${className ?? ''}`}
+            style={{
+                background:
+                    'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
+                border: '1px solid rgba(174,145,157,0.25)',
+                boxShadow:
+                    '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
+            }}
+            data-testid="price-list-listview"
+            data-sort-mode={sortMode}
+        >
+            {/* Top shimmer */}
+            <div
+                className="absolute top-0 inset-x-0 h-[1px] pointer-events-none"
+                style={{
+                    background:
+                        'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 30%,rgba(119,82,98,0.4) 50%,rgba(174,145,157,0.5) 70%,transparent 100%)',
+                }}
+                aria-hidden
+            />
+
+            <div className="max-h-[75vh] overflow-auto amc-scroll">
+                <table
+                    className="w-full border-separate"
+                    style={{ borderSpacing: 0, fontFamily: typography.fontFamily.display }}
+                >
+                    <caption className="sr-only">
+                        {t('pricing.listViewCaption', 'Tabela cennikowa posortowana według:')}{' '}
+                        {sortModeLabel}
+                    </caption>
+
+                    <thead>
+                        <tr>
+                            <th
+                                scope="col"
+                                className="sticky top-0 z-10 px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.14em] sm:px-5"
+                                style={{
+                                    color: color.textLabel,
+                                    background:
+                                        'linear-gradient(135deg,rgba(63,33,46,0.04) 0%,rgba(119,82,98,0.06) 40%,rgba(174,145,157,0.08) 100%)',
+                                    borderBottom: '1px solid rgba(174,145,157,0.22)',
+                                    backdropFilter: 'blur(8px) saturate(140%)',
+                                    WebkitBackdropFilter: 'blur(8px) saturate(140%)',
+                                }}
+                            >
+                                {t('pricing.listCol.procedure', 'Procedura')}
+                            </th>
+                            <th
+                                scope="col"
+                                className="sticky top-0 z-10 hidden px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.14em] sm:table-cell sm:px-5"
+                                style={{
+                                    color: color.textLabel,
+                                    background:
+                                        'linear-gradient(135deg,rgba(63,33,46,0.04) 0%,rgba(119,82,98,0.06) 40%,rgba(174,145,157,0.08) 100%)',
+                                    borderBottom: '1px solid rgba(174,145,157,0.22)',
+                                    backdropFilter: 'blur(8px) saturate(140%)',
+                                    WebkitBackdropFilter: 'blur(8px) saturate(140%)',
+                                    width: '18rem',
+                                }}
+                            >
+                                {t('pricing.listCol.doctor', 'Lekarz')}
+                            </th>
+                            <th
+                                scope="col"
+                                className="sticky top-0 z-10 px-3 py-2.5 text-right text-[10px] font-bold uppercase tracking-[0.14em] sm:px-5"
+                                style={{
+                                    color: color.textLabel,
+                                    background:
+                                        'linear-gradient(135deg,rgba(63,33,46,0.04) 0%,rgba(119,82,98,0.06) 40%,rgba(174,145,157,0.08) 100%)',
+                                    borderBottom: '1px solid rgba(174,145,157,0.22)',
+                                    backdropFilter: 'blur(8px) saturate(140%)',
+                                    WebkitBackdropFilter: 'blur(8px) saturate(140%)',
+                                    width: '10rem',
+                                }}
+                            >
+                                {t('pricing.listCol.price', 'Od')}
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {rows.map((row, idx) => (
+                            <PriceListRowItem
+                                key={`${row.category}-${row.id}-${idx}`}
+                                row={row}
+                                zebra={idx % 2 === 1}
+                                doctorLookup={doctorLookup}
+                                onActivate={onRowActivate}
+                                t={t}
+                            />
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* Bottom shimmer */}
+            <div
+                className="absolute bottom-0 inset-x-0 h-[1px] pointer-events-none"
+                style={{
+                    background:
+                        'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)',
+                }}
+                aria-hidden
+            />
+        </div>
+    );
+}
+
+export const ListView = memo(ListViewImpl);
+ListView.displayName = 'ListView';
+
+export default ListView;
+
+/* ── Row ──────────────────────────────────────────────────────────── */
+
+interface PriceListRowItemProps {
+    row: PriceListRow;
+    zebra: boolean;
+    doctorLookup: Map<number, PricingDoctor>;
+    onActivate?: (row: PriceListRow) => void;
+    t: ListViewProps['t'];
+}
+
+const ROW_BG_BASE =
+    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(250,248,245,0.52) 100%)';
+const ROW_BG_ZEBRA =
+    'linear-gradient(145deg,rgba(248,242,234,0.68) 0%,rgba(245,237,228,0.48) 100%)';
+
+function PriceListRowItem({ row, zebra, doctorLookup, onActivate, t }: PriceListRowItemProps) {
+    const [expanded, setExpanded] = useState(false);
+    const hasDoctorBreakdown = row.doctorPrices.length > 1;
+
+    const handleActivate = useCallback(
+        (
+            event?:
+                | MouseEvent<HTMLTableRowElement>
+                | KeyboardEvent<HTMLTableRowElement>
+        ) => {
+            if (event && 'key' in event) {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+            }
+            if (onActivate) {
+                onActivate(row);
+                return;
+            }
+            if (hasDoctorBreakdown) {
+                setExpanded((prev) => !prev);
+            }
+        },
+        [hasDoctorBreakdown, onActivate, row]
+    );
+
+    const doctorSummary = useMemo(() => {
+        if (row.doctorPrices.length === 0) return null;
+        const primary = row.doctorPrices[0];
+        const extra = row.doctorPrices.length - 1;
+        const profile =
+            primary.staffId != null ? doctorLookup.get(primary.staffId) ?? null : null;
+        return { primary, extra, profile };
+    }, [row.doctorPrices, doctorLookup]);
+
+    return (
+        <>
+            <tr
+                role="button"
+                tabIndex={0}
+                aria-label={`${row.name}, ${t('pricing.listCol.category', 'kategoria')}: ${row.category}, ${t('pricing.fromPriceAria', 'od')} ${row.displayPrice}`}
+                aria-expanded={hasDoctorBreakdown ? expanded : undefined}
+                onClick={() => handleActivate()}
+                onKeyDown={handleActivate}
+                className="group/listrow cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
+                style={{
+                    background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE,
+                }}
+                data-testid="price-list-row"
+            >
+                {/* Procedure + category */}
+                <td
+                    className="px-3 py-2.5 align-middle sm:px-5"
+                    style={{
+                        borderBottom: '1px solid rgba(174,145,157,0.12)',
+                    }}
+                >
+                    <div className="flex items-center gap-2">
+                        {hasDoctorBreakdown && (
+                            <motion.span
+                                animate={{ rotate: expanded ? 180 : 0 }}
+                                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                                style={{ color: color.plumSoft }}
+                                aria-hidden
+                            >
+                                <ChevronDown className="h-3.5 w-3.5" />
+                            </motion.span>
+                        )}
+                        <div className="flex min-w-0 flex-col">
+                            <span
+                                className="truncate text-[13px] font-semibold leading-tight sm:text-[14px]"
+                                style={{
+                                    color: color.textHeading,
+                                    letterSpacing: '-0.005em',
+                                }}
+                            >
+                                {row.name}
+                            </span>
+                            <span
+                                className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
+                                style={{ color: color.textMuted }}
+                            >
+                                <span
+                                    className="inline-block h-1 w-1 shrink-0 rounded-full"
+                                    style={{ background: color.champagne }}
+                                    aria-hidden
+                                />
+                                <span className="truncate">{row.category}</span>
+                                {row.subcategory ? (
+                                    <>
+                                        <span aria-hidden>·</span>
+                                        <span className="truncate">{row.subcategory}</span>
+                                    </>
+                                ) : null}
+                            </span>
+                        </div>
+                    </div>
+                </td>
+
+                {/* Doctors (≥ sm) */}
+                <td
+                    className="hidden px-3 py-2.5 align-middle sm:table-cell sm:px-5"
+                    style={{
+                        borderBottom: '1px solid rgba(174,145,157,0.12)',
+                    }}
+                >
+                    {doctorSummary ? (
+                        <div className="flex min-w-0 items-center gap-2">
+                            <DoctorThumb
+                                name={doctorSummary.primary.staffName}
+                                imageUrl={doctorSummary.profile?.image_url ?? null}
+                                size={22}
+                            />
+                            <span
+                                className="truncate text-[12px] font-medium"
+                                style={{ color: color.textBody }}
+                            >
+                                {doctorSummary.primary.staffName ||
+                                    t('pricing.noDoctorAssigned', 'Klinika')}
+                            </span>
+                            {doctorSummary.extra > 0 && (
+                                <span
+                                    className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]"
+                                    style={{
+                                        background: color.pillBg,
+                                        border: `1px solid ${color.pillBorder}`,
+                                        color: color.plumDeep,
+                                    }}
+                                >
+                                    +{doctorSummary.extra}
+                                </span>
+                            )}
+                        </div>
+                    ) : (
+                        <span
+                            className="text-[11px] uppercase tracking-[0.12em]"
+                            style={{ color: color.textMuted }}
+                        >
+                            {t('pricing.noDoctorAssigned', 'Klinika')}
+                        </span>
+                    )}
+                </td>
+
+                {/* Price (focal column) */}
+                <td
+                    className="px-3 py-2.5 text-right align-middle sm:px-5"
+                    style={{
+                        borderBottom: '1px solid rgba(174,145,157,0.12)',
+                    }}
+                >
+                    <span
+                        className="inline-block font-black leading-none tracking-tight"
+                        style={{
+                            color: color.plumDarker,
+                            fontSize: 'clamp(0.9375rem, 1.5vw, 1.05rem)',
+                            fontVariantNumeric: 'tabular-nums',
+                            fontFamily: typography.fontFamily.mono,
+                            letterSpacing: '-0.01em',
+                        }}
+                    >
+                        {row.displayPrice}
+                    </span>
+                </td>
+            </tr>
+
+            {/* Expanded doctor-breakdown row */}
+            <AnimatePresence initial={false}>
+                {expanded && hasDoctorBreakdown && (
+                    <tr style={{ background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE }}>
+                        <td
+                            colSpan={3}
+                            style={{
+                                padding: 0,
+                                borderBottom: '1px solid rgba(174,145,157,0.12)',
+                            }}
+                        >
+                            <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                className="overflow-hidden"
+                            >
+                                <div className="px-3 py-2 sm:px-5">
+                                    <ul className="flex flex-col gap-1">
+                                        {row.doctorPrices.map((dp) => (
+                                            <li
+                                                key={`${row.id}-${dp.staffId ?? dp.staffName}`}
+                                                className="flex items-center justify-between gap-3 rounded-full px-2 py-1"
+                                                style={{
+                                                    background: 'rgba(255,255,255,0.55)',
+                                                    border: `1px solid ${color.borderPlum}`,
+                                                }}
+                                            >
+                                                <span
+                                                    className="truncate text-[11.5px] font-semibold"
+                                                    style={{ color: color.textBody }}
+                                                >
+                                                    {dp.staffName ||
+                                                        t('pricing.noDoctorAssigned', 'Klinika')}
+                                                </span>
+                                                <span
+                                                    className="shrink-0 text-[12.5px] font-black"
+                                                    style={{
+                                                        color: color.plumDarker,
+                                                        fontFamily: typography.fontFamily.mono,
+                                                        fontVariantNumeric: 'tabular-nums',
+                                                    }}
+                                                >
+                                                    {dp.formattedPrice}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </motion.div>
+                        </td>
+                    </tr>
+                )}
+            </AnimatePresence>
+        </>
+    );
+}
+
+/* ── Doctor thumbnail ─────────────────────────────────────────────── */
+
+function DoctorThumb({
+    name,
+    imageUrl,
+    size,
+}: {
+    name: string;
+    imageUrl: string | null;
+    size: number;
+}) {
+    return imageUrl ? (
+        <span
+            className="shrink-0 overflow-hidden rounded-full"
+            style={{
+                width: size,
+                height: size,
+                boxShadow: shadow.avatar,
+                borderRadius: radius.full,
+            }}
+            aria-hidden
+        >
+            <Image
+                src={imageUrl}
+                alt=""
+                width={size}
+                height={size}
+                className="h-full w-full object-cover"
+            />
+        </span>
+    ) : (
+        <span
+            className="flex shrink-0 items-center justify-center rounded-full"
+            style={{
+                width: size,
+                height: size,
+                background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
+                boxShadow: shadow.avatar,
+            }}
+            aria-label={name}
+        >
+            <User
+                style={{ width: size * 0.5, height: size * 0.5, color: color.plumDeep }}
+                aria-hidden
+            />
+        </span>
+    );
+}

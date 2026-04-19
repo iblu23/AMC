@@ -1,0 +1,72 @@
+/**
+ * Shared types and helpers that describe a price-list category and
+ * its subcategory groupings.
+ *
+ * Extracted from `UnifiedPriceList.tsx` so the `CategoryList` component
+ * and search-results rendering can share a single source of truth.
+ */
+
+import type { UnifiedProcedureRow } from '@/lib/pricing/unifiedProcedureGrouping';
+
+/* ── Types ─────────────────────────────────────────────────────────── */
+
+export interface UnifiedCategory {
+    category: string;
+    iconUrl?: string;
+    procedures: UnifiedProcedureRow[];
+}
+
+export interface UnifiedSubcategoryGroup {
+    key: string;
+    label: string;
+    procedures: UnifiedProcedureRow[];
+    isFallback: boolean;
+}
+
+/* ── Helpers ───────────────────────────────────────────────────────── */
+
+/**
+ * Groups a flat list of procedures by `subcategory` label, preserving
+ * a deterministic sort order (real subcategories first, locale-aware
+ * alphabetical; fallback "Other" bucket always last).
+ *
+ * - Empty / missing subcategories are bucketed under a single
+ *   `__uncategorized__` group labelled with `fallbackLabel`.
+ * - Sort uses `Intl`-aware comparison so Polish diacritics sort
+ *   naturally ("Ciało" after "Brzuch", "Żylaki" last, etc.).
+ */
+export function groupProceduresBySubcategory(
+    procedures: UnifiedProcedureRow[],
+    fallbackLabel: string,
+    locale: string
+): UnifiedSubcategoryGroup[] {
+    const groups = new Map<string, UnifiedSubcategoryGroup>();
+    const fallbackKey = '__uncategorized__';
+
+    for (const procedure of procedures) {
+        const normalizedLabel = procedure.subcategory?.trim() ?? '';
+        const isFallback = normalizedLabel.length === 0;
+        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase(locale);
+        const label = isFallback ? fallbackLabel : normalizedLabel;
+
+        const existing = groups.get(key);
+        if (existing) {
+            existing.procedures.push(procedure);
+            continue;
+        }
+
+        groups.set(key, {
+            key,
+            label,
+            procedures: [procedure],
+            isFallback,
+        });
+    }
+
+    return [...groups.values()].sort((left, right) => {
+        if (left.isFallback !== right.isFallback) {
+            return left.isFallback ? 1 : -1;
+        }
+        return left.label.localeCompare(right.label, locale, { sensitivity: 'base' });
+    });
+}

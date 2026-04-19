@@ -2,7 +2,7 @@
 
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import CurrencySelector from '../CurrencySelector';
-import DoctorSelectionCards from './DoctorSelectionCards';
+import DoctorFilter from './DoctorFilter';
 import { color, typography, radius } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
@@ -236,19 +236,9 @@ export default function PricingHeaderPanel({
 
             <Separator />
 
-            {/* ─── Section 3: Doctor Selection (Profile Pictures) ─── */}
+            {/* ─── Section 3: Doctor Filter (collapsible, low-profile) ─── */}
             <div className="px-4 py-4 min-[390px]:px-5 sm:px-6 sm:py-5 lg:px-8">
-                <label
-                    className="mb-3 block"
-                    style={{
-                        ...typography.eyebrow,
-                        fontFamily: typography.fontFamily.display,
-                        color: color.textLabel,
-                    }}
-                >
-                    {t('pricing.filterByDoctor', 'Filter by doctor')}
-                </label>
-                <DoctorSelectionCards
+                <DoctorFilter
                     doctors={pricingDoctors}
                     selectedDoctorId={selectedDoctorId}
                     onSelect={onDoctorSelect}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '@/lib/i18n-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -13,6 +13,23 @@ import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
 import { PricingHeaderPanel, PriceOverview } from './pricing';
+import CategoryList from './pricing/CategoryList';
+import ViewToggle from './pricing/ViewToggle';
+import SortControl from './pricing/SortControl';
+import ListView from './pricing/ListView';
+import {
+    groupProceduresBySubcategory,
+    type UnifiedCategory,
+} from './pricing/categoryGrouping';
+import {
+    flattenCategoriesToRows,
+    sortPriceListRows,
+    type PriceListRow,
+} from './pricing/priceListViewModel';
+import {
+    usePersistedPriceListSort,
+    usePersistedPriceListView,
+} from '@/hooks/usePersistedPriceListView';
 import RefreshIndicator from './pricing/RefreshIndicator';
 import { color, glass, radius, shadow, typography } from './pricing/tokens';
 import {
@@ -61,7 +78,6 @@ const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
-const CATEGORY_SUBSECTIONS_STATE_PREFIX = 'amc-pricelist-subsections:v2:';
 const SEARCH_SUBSECTIONS_STATE_KEY = 'amc-pricelist-search-subsections';
 
 const procedureAndCategoryNameFontFamily =
@@ -74,57 +90,9 @@ function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayC
 }
 
 /* ------------------------------------------------------------------ */
-/*  Types                                                               */
+/*  Shared types (`UnifiedCategory` etc.) and `groupProceduresBy-       */
+/*  Subcategory` live in `./pricing/categoryGrouping`.                  */
 /* ------------------------------------------------------------------ */
-
-interface UnifiedCategory {
-    category: string;
-    iconUrl?: string;
-    procedures: UnifiedProcedureRow[];
-}
-
-interface UnifiedSubcategoryGroup {
-    key: string;
-    label: string;
-    procedures: UnifiedProcedureRow[];
-    isFallback: boolean;
-}
-
-function groupProceduresBySubcategory(
-    procedures: UnifiedProcedureRow[],
-    fallbackLabel: string,
-    locale: string
-): UnifiedSubcategoryGroup[] {
-    const groups = new Map<string, UnifiedSubcategoryGroup>();
-    const fallbackKey = '__uncategorized__';
-
-    for (const procedure of procedures) {
-        const normalizedLabel = procedure.subcategory?.trim() ?? '';
-        const isFallback = normalizedLabel.length === 0;
-        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase(locale);
-        const label = isFallback ? fallbackLabel : normalizedLabel;
-
-        const existing = groups.get(key);
-        if (existing) {
-            existing.procedures.push(procedure);
-            continue;
-        }
-
-        groups.set(key, {
-            key,
-            label,
-            procedures: [procedure],
-            isFallback,
-        });
-    }
-
-    return [...groups.values()].sort((left, right) => {
-        if (left.isFallback !== right.isFallback) {
-            return left.isFallback ? 1 : -1;
-        }
-        return left.label.localeCompare(right.label, locale, { sensitivity: 'base' });
-    });
-}
 
 /* ------------------------------------------------------------------ */
 /*  Shared CSS injected once into <head>                               */
@@ -455,454 +423,9 @@ function ProcedureRow({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Lazy Category Card                                                  */
+/*  Category list — see `./pricing/CategoryList.tsx` (extracted)        */
 /* ------------------------------------------------------------------ */
 
-function LazyCategoryCard({
-    cat,
-    catIdx,
-    pricingDoctors,
-    t,
-    selectedCurrency,
-    animConfig,
-    allExpanded,
-    activeLocale,
-}: {
-    cat: UnifiedCategory;
-    catIdx: number;
-    pricingDoctors: PricingDoctor[];
-    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-    selectedCurrency: DisplayCurrency;
-    animConfig: PricelistAnimationConfig;
-    allExpanded: boolean;
-    activeLocale: string;
-}) {
-    const sentinelRef = useRef<HTMLDivElement>(null);
-    const [isVisible, setIsVisible] = useState(false);
-    const [categoryExpanded, setCategoryExpanded] = useState(false);
-    const [userToggled, setUserToggled] = useState(false);
-
-    useEffect(() => {
-        if (!userToggled) setCategoryExpanded(allExpanded);
-    }, [allExpanded, userToggled]);
-
-    useEffect(() => {
-        const el = sentinelRef.current;
-        if (!el) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.disconnect();
-                }
-            },
-            { rootMargin: animConfig.preloadMargin }
-        );
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [animConfig.preloadMargin]);
-
-    const entrance = animConfig.categoryEntrance(catIdx);
-    const subcategoryGroups = useMemo(
-        () =>
-            groupProceduresBySubcategory(
-                cat.procedures,
-                t('pricing.otherProcedures', 'Other procedures'),
-                activeLocale
-            ),
-        [activeLocale, cat.procedures, t]
-    );
-    const subcategoryKeys = useMemo(
-        () => subcategoryGroups.map((group) => group.key),
-        [subcategoryGroups]
-    );
-    const categoryStorageKey = useMemo(
-        () => `${CATEGORY_SUBSECTIONS_STATE_PREFIX}${cat.category}`,
-        [cat.category]
-    );
-    const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = usePersistedExpandedKeys(
-        categoryStorageKey,
-        subcategoryKeys,
-        { defaultExpanded: 'none' }
-    );
-
-    const toggleSubcategory = useCallback((groupKey: string) => {
-        setExpandedSubcategoryKeys((current) =>
-            current.includes(groupKey)
-                ? current.filter((key) => key !== groupKey)
-                : [...current, groupKey]
-        );
-    }, []);
-    const areAllSubcategoriesExpanded =
-        subcategoryGroups.length > 0 &&
-        subcategoryGroups.every((group) => expandedSubcategoryKeys.includes(group.key));
-
-    const setAllSubcategoriesExpanded = useCallback(
-        (expanded: boolean) => {
-            setExpandedSubcategoryKeys(expanded ? subcategoryGroups.map((group) => group.key) : []);
-        },
-        [subcategoryGroups]
-    );
-
-    if (!isVisible) return <div ref={sentinelRef} className="min-h-[140px]" aria-hidden />;
-
-    return (
-        <motion.div
-            ref={sentinelRef}
-            {...entrance}
-            className="relative group"
-            style={animConfig.gpuStyle}
-        >
-            {/* Outer glow on hover */}
-            <div
-                className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{
-                    background:
-                        'linear-gradient(135deg,rgba(174,145,157,0.15) 0%,rgba(119,82,98,0.1) 50%,rgba(174,145,157,0.1) 100%)',
-                    filter: 'blur(1px)',
-                }}
-            />
-
-            {/* Main card */}
-            <div
-                className="relative overflow-hidden rounded-2xl amc-grain"
-                style={{
-                    background:
-                        'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
-                    border: '1px solid rgba(174,145,157,0.25)',
-                    boxShadow:
-                        '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
-                }}
-            >
-                {/* Category header band */}
-                <div
-                    className="relative amc-cat-band"
-                    style={{
-                        borderBottom: categoryExpanded
-                            ? '1px solid rgba(174,145,157,0.2)'
-                            : undefined,
-                    }}
-                >
-                    {/* Top shimmer line */}
-                    <div
-                        className="absolute top-0 inset-x-0 h-[1px]"
-                        style={{
-                            background:
-                                'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 30%,rgba(119,82,98,0.4) 50%,rgba(174,145,157,0.5) 70%,transparent 100%)',
-                        }}
-                    />
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setUserToggled(true);
-                            setCategoryExpanded((p) => !p);
-                        }}
-                        className="w-full cursor-pointer rounded-lg px-4 py-4 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 min-h-[56px] sm:px-6 sm:py-5 lg:px-8 lg:py-6"
-                        aria-expanded={categoryExpanded}
-                    >
-                        <div className="flex items-center gap-3 sm:gap-4">
-                            {/* Icon */}
-                            {cat.iconUrl && (
-                                <div
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 sm:rounded-2xl"
-                                    style={{
-                                        background:
-                                            'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
-                                        border: '1px solid rgba(174,145,157,0.3)',
-                                        boxShadow:
-                                            '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
-                                    }}
-                                >
-                                    <Image
-                                        src={cat.iconUrl}
-                                        alt=""
-                                        width={26}
-                                        height={26}
-                                        className="h-5 w-5 object-contain"
-                                    />
-                                </div>
-                            )}
-
-                            {/* Chevron */}
-                            <motion.div
-                                animate={{ rotate: categoryExpanded ? 90 : 0 }}
-                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                className="shrink-0"
-                            >
-                                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#AE919D]" />
-                            </motion.div>
-
-                            {/* Title + meta — expands to fill available space */}
-                            <div className="min-w-0 flex-1">
-                                <h3
-                                    className="font-bold tracking-tight leading-tight"
-                                    style={{
-                                        fontFamily: procedureAndCategoryNameFontFamily,
-                                        fontSize: 'clamp(1rem, 2.4vw, 1.5rem)',
-                                        color: '#3F212E',
-                                    }}
-                                >
-                                    {cat.category}
-                                </h3>
-                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#866877]">
-                                    <span>
-                                        {cat.procedures.length}{' '}
-                                        {t('pricing.proceduresCountLabel', 'procedures')}
-                                    </span>
-                                    <span>•</span>
-                                    <span>
-                                        {categoryExpanded
-                                            ? t('pricing.sectionOpen', 'Section open')
-                                            : t('pricing.tapToExpand', 'Tap to expand')}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Right: decorative line + count badge + indicator dot */}
-                            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                                {animConfig.showDecorativeLines && (
-                                    <div
-                                        className="hidden h-px w-10 sm:block sm:w-14 lg:w-24"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg,rgba(119,82,98,0.25) 0%,rgba(174,145,157,0.15) 100%)',
-                                        }}
-                                    />
-                                )}
-                                <span
-                                    className="rounded-full px-3 py-0.5 text-[10px] sm:px-3.5 sm:py-1 sm:text-[11px] font-bold uppercase tracking-[0.18em]"
-                                    style={{
-                                        background:
-                                            'linear-gradient(135deg,rgba(174,145,157,0.2) 0%,rgba(119,82,98,0.15) 100%)',
-                                        border: '1px solid rgba(119,82,98,0.2)',
-                                        color: '#866877',
-                                    }}
-                                >
-                                    {cat.procedures.length}
-                                </span>
-                                <div
-                                    className="w-2 h-2 rounded-full transition-all duration-300"
-                                    style={{
-                                        background: categoryExpanded
-                                            ? 'rgba(119,82,98,0.6)'
-                                            : 'rgba(174,145,157,0.5)',
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </button>
-                </div>
-
-                {/* Procedure rows */}
-                <AnimatePresence initial={false}>
-                    {categoryExpanded && (
-                        <motion.div
-                            key="procedures"
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden"
-                            style={{ contain: 'content' }}
-                        >
-                            <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3 space-y-3">
-                                {subcategoryGroups.length > 1 && (
-                                    <div className="flex justify-end px-1 sm:px-2">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setAllSubcategoriesExpanded(
-                                                    !areAllSubcategoriesExpanded
-                                                )
-                                            }
-                                            className="inline-flex items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#775262] transition-colors hover:text-[#5B3B4A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(145deg,rgba(255,253,250,0.85) 0%,rgba(245,237,228,0.65) 100%)',
-                                                border: '1px solid rgba(119,82,98,0.18)',
-                                            }}
-                                        >
-                                            {areAllSubcategoriesExpanded
-                                                ? t(
-                                                      'pricing.collapseAllSubsections',
-                                                      'Collapse all subsections'
-                                                  )
-                                                : t(
-                                                      'pricing.expandAllSubsections',
-                                                      'Expand all subsections'
-                                                  )}
-                                        </button>
-                                    </div>
-                                )}
-                                {subcategoryGroups.map((group, groupIdx) => {
-                                    const proceduresBefore = subcategoryGroups
-                                        .slice(0, groupIdx)
-                                        .reduce(
-                                            (sum, current) => sum + current.procedures.length,
-                                            0
-                                        );
-                                    const isSubcategoryExpanded = expandedSubcategoryKeys.includes(
-                                        group.key
-                                    );
-
-                                    return (
-                                        <div key={group.key} className="space-y-1.5">
-                                            <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleSubcategory(group.key)}
-                                                    className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 sm:px-3.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
-                                                    aria-expanded={isSubcategoryExpanded}
-                                                    aria-label={`${group.label} ${
-                                                        isSubcategoryExpanded
-                                                            ? t(
-                                                                  'pricing.subsectionCollapse',
-                                                                  'collapse subsection'
-                                                              )
-                                                            : t(
-                                                                  'pricing.subsectionExpand',
-                                                                  'expand subsection'
-                                                              )
-                                                    }`}
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
-                                                        backdropFilter: glass.blurStrong,
-                                                        WebkitBackdropFilter: glass.blurStrong,
-                                                        border: `1px solid ${color.borderGlass}`,
-                                                        borderRadius: radius.full,
-                                                        boxShadow: shadow.card,
-                                                    }}
-                                                >
-                                                    <motion.div
-                                                        animate={{
-                                                            rotate: isSubcategoryExpanded ? 90 : 0,
-                                                        }}
-                                                        transition={{
-                                                            duration: 0.2,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                        className="shrink-0"
-                                                    >
-                                                        <ChevronRight
-                                                            className="h-3.5 w-3.5"
-                                                            style={{ color: color.textMuted }}
-                                                        />
-                                                    </motion.div>
-                                                    <span
-                                                        className="h-1.5 w-1.5 rounded-full shrink-0"
-                                                        style={{
-                                                            background: color.champagne,
-                                                            boxShadow: `0 0 0 4px ${color.pillBg}`,
-                                                        }}
-                                                        aria-hidden
-                                                    />
-                                                    <span
-                                                        className="truncate text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.18em]"
-                                                        style={{
-                                                            color: color.textHeading,
-                                                            fontFamily:
-                                                                typography.fontFamily.display,
-                                                        }}
-                                                    >
-                                                        {group.label}
-                                                    </span>
-                                                </button>
-                                                <div
-                                                    className="inline-flex h-9 min-w-[2.5rem] items-center justify-center rounded-full px-3 sm:h-10 sm:min-w-[2.75rem]"
-                                                    style={{
-                                                        background: color.activeCardBg,
-                                                        backdropFilter: glass.blur,
-                                                        WebkitBackdropFilter: glass.blur,
-                                                        border: `1px solid ${color.activeCardBorder}`,
-                                                        borderRadius: radius.full,
-                                                        boxShadow: shadow.card,
-                                                    }}
-                                                    aria-label={`${group.procedures.length} ${t('pricing.proceduresCountLabel', 'procedures')}`}
-                                                >
-                                                    <span
-                                                        className="text-[13px] sm:text-[15px] font-black leading-none"
-                                                        style={{
-                                                            color: color.textHeading,
-                                                            fontFamily: typography.fontFamily.mono,
-                                                            fontVariantNumeric: 'tabular-nums',
-                                                        }}
-                                                    >
-                                                        {group.procedures.length}
-                                                    </span>
-                                                </div>
-                                                <div
-                                                    className="h-px flex-1"
-                                                    style={{ background: color.shimmerBottom }}
-                                                    aria-hidden
-                                                />
-                                            </div>
-
-                                            <AnimatePresence initial={false}>
-                                                {isSubcategoryExpanded && (
-                                                    <motion.div
-                                                        initial={{ height: 0, opacity: 0 }}
-                                                        animate={{ height: 'auto', opacity: 1 }}
-                                                        exit={{ height: 0, opacity: 0 }}
-                                                        transition={{
-                                                            duration: 0.26,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                        className="overflow-hidden"
-                                                    >
-                                                        <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
-                                                            {group.procedures.map(
-                                                                (proc, procIdx) => (
-                                                                    <div
-                                                                        key={`${group.key}-${proc.id}`}
-                                                                    >
-                                                                        {procIdx > 0 && (
-                                                                            <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                                                        )}
-                                                                        <ProcedureRow
-                                                                            procedure={proc}
-                                                                            allDoctors={
-                                                                                pricingDoctors
-                                                                            }
-                                                                            t={t}
-                                                                            catIndex={catIdx}
-                                                                            procIndex={
-                                                                                proceduresBefore +
-                                                                                procIdx
-                                                                            }
-                                                                            selectedCurrency={
-                                                                                selectedCurrency
-                                                                            }
-                                                                            animConfig={animConfig}
-                                                                        />
-                                                                    </div>
-                                                                )
-                                                            )}
-                                                        </div>
-                                                    </motion.div>
-                                                )}
-                                            </AnimatePresence>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {/* Bottom shimmer line */}
-                <div
-                    className="absolute bottom-0 inset-x-0 h-[1px]"
-                    style={{
-                        background:
-                            'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)',
-                    }}
-                />
-            </div>
-        </motion.div>
-    );
-}
 
 /* ------------------------------------------------------------------ */
 /*  Main component                                                      */
@@ -917,6 +440,8 @@ export default function UnifiedPriceList() {
     const [allExpanded] = useState(false);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
     const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
+    const [priceListView, setPriceListView] = usePersistedPriceListView();
+    const [priceListSort, setPriceListSort] = usePersistedPriceListSort();
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
@@ -1042,22 +567,44 @@ export default function UnifiedPriceList() {
     }, [unifiedCategories, selectedDoctorId]);
 
     const filteredCategories = doctorFilteredCategories;
+
+    /* Sort is applied *within* each category so the Card view keeps its
+       curated category grouping while still honouring the user's choice.
+       The List view re-uses the same sort mode over a flat projection
+       (see `flatPriceListRows` below), so both surfaces stay in sync. */
+    const sortedFilteredCategories = useMemo<UnifiedCategory[]>(() => {
+        return filteredCategories.map((cat) => ({
+            ...cat,
+            procedures: sortPriceListRows(cat.procedures, priceListSort, {
+                tieBreakIndex: (row) =>
+                    cat.procedures.findIndex((candidate) => candidate.id === row.id),
+            }),
+        }));
+    }, [filteredCategories, priceListSort]);
+
+    const flatPriceListRows = useMemo<PriceListRow[]>(() => {
+        const flat = flattenCategoriesToRows(filteredCategories);
+        return sortPriceListRows(flat, priceListSort, {
+            tieBreakIndex: (row) => ('categoryIndex' in row ? (row as PriceListRow).categoryIndex * 1000 + (row as PriceListRow).procedureIndex : 0),
+        });
+    }, [filteredCategories, priceListSort]);
+
     const selectedDoctor = useMemo(
         () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
         [pricingDoctors, selectedDoctorId]
     );
 
     const totalProcedures = useMemo(
-        () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
-        [filteredCategories]
+        () => sortedFilteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
+        [sortedFilteredCategories]
     );
 
     const isSearchActive = deferredSearchQuery.trim().length > 0;
 
     const flatSearchResults = useMemo(() => {
         if (!isSearchActive) return [];
-        return filteredCategories.flatMap((cat) => cat.procedures);
-    }, [isSearchActive, filteredCategories]);
+        return sortedFilteredCategories.flatMap((cat) => cat.procedures);
+    }, [isSearchActive, sortedFilteredCategories]);
     const groupedSearchResults = useMemo(
         () =>
             groupProceduresBySubcategory(
@@ -1625,19 +1172,75 @@ export default function UnifiedPriceList() {
                                 </div>
                             </div>
                         ) : (
-                            filteredCategories.map((cat, catIdx) => (
-                                <LazyCategoryCard
-                                    key={cat.category}
-                                    cat={cat}
-                                    catIdx={catIdx}
-                                    pricingDoctors={pricingDoctors}
-                                    t={t}
-                                    selectedCurrency={selectedCurrency}
-                                    animConfig={animConfig}
-                                    allExpanded={allExpanded}
-                                    activeLocale={activeLang}
-                                />
-                            ))
+                            <>
+                                {totalProcedures > 0 && (
+                                    <div
+                                        className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4"
+                                        style={{
+                                            background:
+                                                'linear-gradient(145deg,rgba(250,248,245,0.92) 0%,rgba(246,240,236,0.90) 100%)',
+                                            border: '1px solid rgba(174,145,157,0.22)',
+                                            boxShadow:
+                                                'inset 0 1px 0 rgba(255,255,255,0.62), 0 2px 10px -6px rgba(63,33,46,0.10)',
+                                        }}
+                                        data-testid="price-list-view-bar"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <SortControl
+                                                value={priceListSort}
+                                                onChange={setPriceListSort}
+                                                t={t}
+                                            />
+                                            <span
+                                                className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-[#866877] sm:inline"
+                                                aria-live="polite"
+                                            >
+                                                {t('pricing.totalProceduresLabel', {
+                                                    count: totalProcedures,
+                                                    defaultValue: '{count} procedur',
+                                                })}
+                                            </span>
+                                        </div>
+                                        <ViewToggle
+                                            value={priceListView}
+                                            onChange={setPriceListView}
+                                            t={t}
+                                        />
+                                    </div>
+                                )}
+                                {priceListView === 'list' ? (
+                                    <ListView
+                                        rows={flatPriceListRows}
+                                        sortMode={priceListSort}
+                                        pricingDoctors={pricingDoctors}
+                                        t={t}
+                                    />
+                                ) : (
+                                    <CategoryList
+                                        categories={sortedFilteredCategories}
+                                        allExpanded={allExpanded}
+                                        activeLocale={activeLang}
+                                        t={t}
+                                        animConfig={animConfig}
+                                        procedureCategories={procedureCategories}
+                                        renderProcedureRow={({
+                                            catIndex,
+                                            procedure,
+                                            procIndex,
+                                        }) => (
+                                            <ProcedureRow
+                                                procedure={procedure}
+                                                allDoctors={pricingDoctors}
+                                                t={t}
+                                                catIndex={catIndex}
+                                                procIndex={procIndex}
+                                                selectedCurrency={selectedCurrency}
+                                                animConfig={animConfig}
+                                            />
+                                        )}
+                                    />
+                                )}
+                            </>
                         )}
                     </div>
 
