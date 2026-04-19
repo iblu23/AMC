@@ -107,7 +107,7 @@ export default function PricingHeaderPanel({
 }: PricingHeaderPanelProps) {
     return (
         <div
-            className="relative z-40 mt-12 mb-8 overflow-visible"
+            className="relative z-40 mt-10 mb-6 overflow-visible"
             style={{
                 background:
                     'linear-gradient(145deg,rgba(250,248,245,0.82) 0%,rgba(246,240,236,0.76) 60%,rgba(243,237,231,0.70) 100%)',

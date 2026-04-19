@@ -247,13 +247,34 @@ function convertAdditionalFieldValue(
 ): string {
     if (currency === 'PLN' || !rates) return value;
 
-    // Pattern: optional thousands-separator spaces, digits, optional decimals, then zł or PLN
-    const plnPattern = /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*(?:zł|PLN)/gi;
+    // Pattern: optional thousands separators + optional decimals, then a PLN marker.
+    // Accepts popular admin variants like: "500 zł", "500zl", "500 PLN", "500 zl.".
+    const plnPattern = /(\d[\d\s\u00a0.,']*\d|\d)\s*(?:zł|zl|pln)\.?/giu;
+
+    const parsePlnAmount = (rawAmount: string): number | null => {
+        const compact = rawAmount.replace(/[\s\u00a0']/g, '');
+        if (!compact) return null;
+
+        // Decimal fraction only when the last separator is followed by 1-2 digits.
+        const decimalMatch = compact.match(/([.,])(\d{1,2})$/);
+        if (decimalMatch && decimalMatch.index != null) {
+            const decimalStart = decimalMatch.index;
+            const integerPart = compact.slice(0, decimalStart).replace(/[.,]/g, '');
+            const fractionalPart = decimalMatch[2];
+            if (!integerPart) return null;
+            const parsed = Number.parseFloat(`${integerPart}.${fractionalPart}`);
+            return Number.isFinite(parsed) ? parsed : null;
+        }
+
+        const normalizedInteger = compact.replace(/[.,]/g, '');
+        if (!normalizedInteger) return null;
+        const parsed = Number.parseFloat(normalizedInteger);
+        return Number.isFinite(parsed) ? parsed : null;
+    };
 
     return value.replace(plnPattern, (match, rawAmount: string) => {
-        const cleaned = rawAmount.replace(/\s/g, '').replace(',', '.');
-        const amountPln = Number.parseFloat(cleaned);
-        if (!Number.isFinite(amountPln) || amountPln < 0) return match;
+        const amountPln = parsePlnAmount(rawAmount);
+        if (amountPln == null || amountPln < 0) return match;
 
         const converted = convertPriceValue(amountPln, currency, rates);
         if (converted == null) return match;

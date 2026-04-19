@@ -81,7 +81,7 @@ const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'
 // Neutrals: #FAF8F5 off-white warm · #F5EDE4 warm beige · #F0E8DF deeper beige
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
-const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full';
+const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 const SEARCH_SUBSECTIONS_STATE_KEY = 'amc-pricelist-search-subsections';
 
 const procedureAndCategoryNameFontFamily =
@@ -91,6 +91,23 @@ const procedureDisplayFontFamily = procedureAndCategoryNameFontFamily;
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;
     return 'PLN';
+}
+
+function stripFromPrefix(
+    value: string,
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string
+): string {
+    const candidates = new Set<string>([
+        (t('pricing.fromPrefix', 'od') || 'od').toLowerCase(),
+        'od',
+        'from',
+    ]);
+    const trimmed = value.trim();
+    const firstToken = trimmed.split(/\s+/)[0]?.toLowerCase() ?? '';
+    if (candidates.has(firstToken)) {
+        return trimmed.slice(firstToken.length).trimStart();
+    }
+    return trimmed;
 }
 
 /* ------------------------------------------------------------------ */
@@ -246,11 +263,14 @@ function ProcedureRow({
             const lowestDoctor = namedDoctors.reduce((lowest, current) =>
                 current.pricePln < lowest.pricePln ? current : lowest
             );
-            return lowestDoctor.formattedPrice;
+            return stripFromPrefix(lowestDoctor.formattedPrice, t);
         }
         if (procedure.priceRangeMin != null)
-            return formatCurrencyValue(procedure.priceRangeMin, selectedCurrency);
-        return procedure.displayPrice;
+            return stripFromPrefix(
+                formatCurrencyValue(procedure.priceRangeMin, selectedCurrency),
+                t
+            );
+        return stripFromPrefix(procedure.displayPrice, t);
     })();
 
     const priceLabel = t('unifiedPricing.from', 'From');
@@ -326,7 +346,7 @@ function ProcedureRow({
                         }}
                     />
 
-                    <div className="relative z-10 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-6">
+                    <div className="relative z-10 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-4">
                         {/* ── 1. Header section ──────────────────── */}
                         <div className="min-w-0">
                             <span
@@ -359,7 +379,7 @@ function ProcedureRow({
                         </div>
 
                         {/* ── 2. Price Overview (HIGH PRIORITY) ──── */}
-                        <div className="relative z-10 w-full max-w-[172px] justify-self-end min-[390px]:max-w-[200px] sm:max-w-[240px] lg:w-[240px] lg:max-w-[240px]">
+                        <div className="relative z-10 w-full max-w-[160px] justify-self-end min-[390px]:max-w-[188px] sm:max-w-[220px] lg:w-[220px] lg:max-w-[220px]">
                             <PriceOverview
                                 fromPrice={fromPrice}
                                 priceLabel={priceLabel}
@@ -867,7 +887,7 @@ export default function UnifiedPriceList() {
     if (!hasHydrated) {
         return (
             <section id="unified-price-list" className="py-6 bg-transparent relative" aria-busy>
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+                <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10">
                     <div className="py-12 space-y-6" aria-live="polite">
                         <SkeletonBox className="h-12 w-[44%] rounded-2xl" />
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -889,7 +909,7 @@ export default function UnifiedPriceList() {
 
     return (
         <section id="unified-price-list" className="py-6 bg-transparent relative">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+            <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10">
                 {/* ─── Intro Section ─── */}
                 <section
                     data-bp="pricing-intro"

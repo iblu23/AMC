@@ -306,8 +306,10 @@ function PriceListRowItem({
         [namedDoctorPrices]
     );
 
-    // Expansion requires 2+ named doctors (side-by-side comparison).
-    const hasDoctorBreakdown = namedDoctorPrices.length > 1;
+    // Allow expansion whenever we have at least one named doctor.
+    // This keeps the interaction consistent and lets single-doctor rows
+    // reveal the same premium breakdown panel.
+    const hasDoctorBreakdown = namedDoctorPrices.length > 0;
 
     const handleActivate = useCallback(
         (event?: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>) => {
@@ -326,16 +328,23 @@ function PriceListRowItem({
         [hasDoctorBreakdown, onActivate, row]
     );
 
-    const doctorSummary = useMemo(() => {
-        // Primary chip: first in display order (founder first), not price order.
-        // Price column uses row.displayPrice ("from" / backend aggregate), matching card semantics.
-        const primary = sortedDoctorPrices[0] ?? null;
-        if (!primary) return null;
-        const extra = Math.max(0, sortedDoctorPrices.length - 1);
-        const profile =
-            primary.staffId != null ? (doctorLookup.get(primary.staffId) ?? null) : null;
-        return { primary, extra, profile };
-    }, [sortedDoctorPrices, doctorLookup]);
+    const doctorAvatarItems = useMemo(
+        () =>
+            sortedDoctorPrices.map((doctorPrice, idx) => {
+                const profile =
+                    doctorPrice.staffId != null
+                        ? (doctorLookup.get(doctorPrice.staffId) ?? null)
+                        : null;
+                const fallbackName = doctorPrice.staffName || t('pricing.noDoctorAssigned', 'Klinika');
+                const staffKey = doctorPrice.staffId != null ? String(doctorPrice.staffId) : 'clinic';
+                return {
+                    key: `${row.id}-${staffKey}-${idx}`,
+                    name: fallbackName,
+                    imageUrl: profile?.image_url ?? null,
+                };
+            }),
+        [sortedDoctorPrices, doctorLookup, row.id, t]
+    );
 
     const expandedBreakdownContent = (
         <motion.div
@@ -369,7 +378,7 @@ function PriceListRowItem({
                             return (
                                 <li
                                     key={`${row.id}-${dp.staffId ?? dp.staffName}`}
-                                    className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]"
+                                    className="flex flex-col gap-2 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                                     style={{
                                         background:
                                             'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
@@ -385,7 +394,7 @@ function PriceListRowItem({
                                                 : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
                                     }}
                                 >
-                                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                                    <div className="flex min-w-0 w-full flex-1 items-center gap-2.5">
                                         <DoctorThumb
                                             name={displayName}
                                             imageUrl={profile?.image_url ?? null}
@@ -401,7 +410,7 @@ function PriceListRowItem({
                                             {displayName}
                                         </span>
                                     </div>
-                                    <div className="shrink-0 self-center [&_[data-testid=price-tag]]:w-auto">
+                                    <div className="w-full shrink-0 self-start sm:w-auto sm:self-center [&_[data-testid=price-tag]]:w-full sm:[&_[data-testid=price-tag]]:w-auto">
                                         {/* Respect description override (same as PhysicianComparison).
                                             Suppress "od" prefix for range prices — a range already
                                             implies a span, "od X–Y" would be semantically wrong. */}
@@ -415,14 +424,28 @@ function PriceListRowItem({
                                             const isRange =
                                                 dp.priceRangeMaxPln > dp.priceRangeMinPln;
                                             return (
-                                                <PriceTag
-                                                    amount={stripFromPrefix(priceText, t)}
-                                                    from={!isRange}
-                                                    size="sm"
-                                                    align="end"
-                                                    tooltipCopy={null}
-                                                    t={t}
-                                                />
+                                                <>
+                                                    <div className="sm:hidden">
+                                                        <PriceTag
+                                                            amount={stripFromPrefix(priceText, t)}
+                                                            from={!isRange}
+                                                            size="sm"
+                                                            align="start"
+                                                            tooltipCopy={null}
+                                                            t={t}
+                                                        />
+                                                    </div>
+                                                    <div className="hidden sm:block">
+                                                        <PriceTag
+                                                            amount={stripFromPrefix(priceText, t)}
+                                                            from={!isRange}
+                                                            size="sm"
+                                                            align="end"
+                                                            tooltipCopy={null}
+                                                            t={t}
+                                                        />
+                                                    </div>
+                                                </>
                                             );
                                         })()}
                                     </div>
@@ -533,40 +556,26 @@ function PriceListRowItem({
                         overflow: 'hidden',
                     }}
                 >
-                    {doctorSummary ? (
-                        <div className="flex min-w-0 items-center gap-2">
-                            <DoctorThumb
-                                name={doctorSummary.primary.staffName}
-                                imageUrl={doctorSummary.profile?.image_url ?? null}
-                                size={22}
-                            />
-                            <span
-                                className="truncate text-[13px] font-medium sm:text-[14px]"
-                                style={{ color: color.textBody }}
-                            >
-                                {doctorSummary.primary.staffName ||
-                                    t('pricing.noDoctorAssigned', 'Klinika')}
-                            </span>
-                            {doctorSummary.extra > 0 && (
-                                <span
-                                    className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]"
-                                    style={{
-                                        background: color.pillBg,
-                                        border: `1px solid ${color.pillBorder}`,
-                                        color: color.plumDeep,
-                                    }}
-                                >
-                                    +{doctorSummary.extra}
-                                </span>
-                            )}
+                    {doctorAvatarItems.length > 0 ? (
+                        <div
+                            className="flex min-w-0 flex-wrap items-center gap-1.5"
+                            aria-label={t('pricing.listCol.doctor', 'Lekarz')}
+                        >
+                            {doctorAvatarItems.map((avatar) => (
+                                <DoctorThumb
+                                    key={avatar.key}
+                                    name={avatar.name}
+                                    imageUrl={avatar.imageUrl}
+                                    size={24}
+                                />
+                            ))}
                         </div>
                     ) : (
-                        <span
-                            className="text-[11px] uppercase tracking-[0.12em]"
-                            style={{ color: color.textMuted }}
-                        >
-                            {t('pricing.noDoctorAssigned', 'Klinika')}
-                        </span>
+                        <DoctorThumb
+                            name={t('pricing.noDoctorAssigned', 'Klinika')}
+                            imageUrl={null}
+                            size={24}
+                        />
                     )}
                 </td>
 
