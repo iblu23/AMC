@@ -537,11 +537,11 @@ function PriceListRowItem({
                             </span>
                             {/* Mobile-only doctor avatars — overlapping stack */}
                             {doctorAvatarItems.length > 0 && (
-                                <div
-                                    className="mt-1.5 flex items-center sm:hidden"
-                                    aria-label={t('pricing.listCol.doctor', 'Lekarz')}
-                                >
-                                    <div className="flex items-center -space-x-1.5">
+                                <div className="mt-1.5 sm:hidden">
+                                    <div
+                                        className="flex items-center -space-x-1.5"
+                                        aria-label={t('pricing.listCol.doctor', 'Lekarz')}
+                                    >
                                         {doctorAvatarItems.slice(0, 4).map((avatar, idx) => (
                                             <span
                                                 key={avatar.key}
