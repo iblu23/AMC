@@ -981,13 +981,18 @@ function PriceListRowItem({
                                         t={t}
                                     />
                                     {hasExpandableDetails ? (
-                                        <ExpandChevron
-                                            expanded={expanded}
-                                            direction="down"
-                                            colorValue={color.plumDeep}
-                                            className="h-5 w-5 shrink-0"
-                                            iconClassName="h-4 w-4"
-                                        />
+                                        <span
+                                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                                            aria-hidden
+                                        >
+                                            <ExpandChevron
+                                                expanded={expanded}
+                                                direction="down"
+                                                colorValue={color.plumDeep}
+                                                className="h-full w-full rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
+                                                iconClassName="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                                            />
+                                        </span>
                                     ) : null}
                                 </div>
                             </div>
@@ -1044,13 +1049,18 @@ function PriceListRowItem({
                             t={t}
                         />
                         {hasExpandableDetails ? (
-                            <ExpandChevron
-                                expanded={expanded}
-                                direction="down"
-                                colorValue={color.plumDeep}
-                                className="h-4 w-4 shrink-0"
-                                iconClassName="h-4 w-4"
-                            />
+                            <span
+                                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                                aria-hidden
+                            >
+                                <ExpandChevron
+                                    expanded={expanded}
+                                    direction="down"
+                                    colorValue={color.plumDeep}
+                                    className="h-full w-full rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
+                                    iconClassName="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                                />
+                            </span>
                         ) : null}
                     </div>
                 </td>
