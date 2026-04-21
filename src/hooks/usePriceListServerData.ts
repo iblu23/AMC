@@ -1,0 +1,102 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { logger } from '@/lib/client-logger';
+import type { PriceCategory, PriceListMeta } from '@/services/api';
+
+/**
+ * Optimized price list hook that eliminates TanStack Query overhead.
+ *
+ * **Key Differences from useSuspensePriceList**:
+ * - No TanStack Query (removes ~15KB from bundle)
+ * - Price data is passed from server (no client refetch on mount)
+ * - Currency conversion happens at render time (not in query keys)
+ * - Suitable only for display/filtering (not real-time updates)
+ *
+ * **Usage Pattern**:
+ * ```tsx
+ * const { prices, meta, isFetching, refetch } = usePriceListServerData({
+ *     initialData: priceListData,
+ *     initialMeta: priceListMeta,
+ * });
+ * ```
+ *
+ * **When to use this**:
+ * - You have initial server-rendered data
+ * - You only need to refetch on explicit events (e.g., SSE update)
+ * - Currency selection doesn't need to trigger fetches (apply conversion at render)
+ *
+ * **When NOT to use this**:
+ * - You need automatic refetch on prop changes
+ * - You need React Query's advanced features (infinite queries, mutations)
+ * - You're implementing search that requires server-side filtering
+ */
+export function usePriceListServerData({
+    initialData = [],
+    initialMeta = null,
+}: {
+    initialData?: PriceCategory[];
+    initialMeta?: PriceListMeta | null;
+} = {}) {
+    const [prices, setPrices] = useState<PriceCategory[]>(initialData);
+    const [meta, setMeta] = useState<PriceListMeta | null>(initialMeta);
+    const [isFetching, setIsFetching] = useState(false);
+    const [error, setError] = useState<Error | null>(null);
+
+    /**
+     * Refetch the price list from the API.
+     * Called explicitly by SSE handler or other event triggers.
+     * Does not include currency in request — prices are always PLN base.
+     */
+    const refetch = useCallback(async () => {
+        if (isFetching) return;
+        setIsFetching(true);
+        setError(null);
+
+        try {
+            const response = await fetch('/api/procedures/price-list', {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch price list: ${response.statusText}`);
+            }
+
+            const payload = (await response.json()) as {
+                data?: PriceCategory[];
+                meta?: PriceListMeta;
+            };
+
+            setPrices(payload.data ?? []);
+            setMeta(payload.meta ?? null);
+
+            // Persist to localStorage for offline/fast hydration
+            try {
+                const cachePayload = {
+                    data: payload.data ?? [],
+                    timestamp: Date.now(),
+                };
+                localStorage.setItem('amc-price-list-cache', JSON.stringify(cachePayload));
+            } catch (storageError) {
+                logger.warn('Failed to persist price list to localStorage', {
+                    error: storageError,
+                });
+            }
+        } catch (err) {
+            const error = err instanceof Error ? err : new Error(String(err));
+            setError(error);
+            logger.error('Price list refetch failed', { error });
+        } finally {
+            setIsFetching(false);
+        }
+    }, [isFetching]);
+
+    return {
+        prices,
+        meta,
+        isFetching,
+        error,
+        refetch,
+    };
+}

@@ -5,7 +5,7 @@ import { useTranslation } from '@/lib/i18n-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { useSuspensePriceList } from '../hooks/useApi';
+import { usePriceListServerData } from '../hooks/usePriceListServerData';
 import type { PricingDoctor, PriceCategory, PriceListMeta } from '@/services/api';
 import { updateCurrencyPreferenceAction } from '@/app/[locale]/(marketing)/cennik/actions';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
@@ -478,22 +478,18 @@ export function UnifiedPriceListClientIsland({
     const animConfig = usePricelistAnimations();
 
     // Fetch prices per selected currency while keeping prior data visible during refetch
+    // Fetch prices from server-rendered data (no TanStack Query)
+    // Currency conversion is applied at render time, not in query keys
     const {
-        data: prices,
+        prices,
         meta: priceListMeta,
         isFetching: priceListFetching,
         refetch: refetchPriceList,
-    } = useSuspensePriceList(
-        selectedCurrency,
-        undefined,
-        deferredSearchQuery.trim() || undefined,
-        initialPriceListData
-            ? {
-                  data: initialPriceListData,
-                  meta: initialPriceListMeta,
-              }
-            : undefined
-    );
+    } = usePriceListServerData({
+        initialData: initialPriceListData,
+        initialMeta: initialPriceListMeta ?? undefined,
+    });
+
     // Doctors are resolved server-side and hydrated via props.
     // TanStack Query is not needed here — the list is stable across client sessions.
     const pricingDoctors: PricingDoctor[] = initialPricingDoctors ?? [];
