@@ -684,6 +684,10 @@ export async function listPriceEntries(
                 if (categoryCompare !== 0) {
                     return categoryCompare * direction;
                 }
+                const subcategoryCompare = compareNullableText(left.subcategory, right.subcategory);
+                if (subcategoryCompare !== 0) {
+                    return subcategoryCompare * direction;
+                }
                 return (
                     left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' }) * direction
                 );
@@ -697,6 +701,11 @@ export async function listPriceEntries(
                 const categoryCompare = compareNullableText(left.category, right.category);
                 if (categoryCompare !== 0) {
                     return categoryCompare;
+                }
+
+                const subcategoryCompare = compareNullableText(left.subcategory, right.subcategory);
+                if (subcategoryCompare !== 0) {
+                    return subcategoryCompare;
                 }
 
                 const leftOrder = left.display_order ?? 0;
