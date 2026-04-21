@@ -1,4 +1,5 @@
 import { db } from '@/db/drizzle';
+import * as Sentry from '@sentry/nextjs';
 import { log } from '@/lib/logger';
 import {
     procedures,
@@ -17,6 +18,7 @@ import {
     priceCatalogAdditionalCosts,
     priceCatalogEntryStaff,
     priceManagerCategoryOptions,
+    priceManagerSubcategoryOptions,
     procedureTreatments,
     procedureTreatmentVersions,
     procedureTreatmentComments,
@@ -27,6 +29,9 @@ import type { QueryResultRow } from 'pg';
 import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
 import { generateSlug } from '@/db/helpers';
 import { query as executeRawSql } from '@/db/query';
+import { trace } from '@opentelemetry/api';
+
+const tracer = trace.getTracer('amc.procedures.repository');
 
 type TranslationRow = {
     entity_id: number;
@@ -1451,10 +1456,18 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
 }
 
 export async function listPriceList() {
-    await assertSchemaReady();
+    return await Sentry.startSpan(
+        {
+            name: 'repository.listPriceList',
+            op: 'db.query',
+        },
+        async () =>
+            tracer.startActiveSpan('repository.listPriceList', async (span) => {
+                try {
+                    await assertSchemaReady();
 
-    const baseRows = await db
-        .select({
+                    const baseRows = await db
+                        .select({
             id: priceCatalogEntries.id,
             name: priceCatalogEntries.name,
             slug: priceCatalogEntries.slug,
@@ -1488,27 +1501,43 @@ export async function listPriceList() {
             created_at: priceCatalogEntries.createdAt,
             updated_at: priceCatalogEntries.updatedAt,
             category_order: priceManagerCategoryOptions.orderIndex,
+            subcategory_order: priceManagerSubcategoryOptions.orderIndex,
         })
         .from(priceCatalogEntries)
         .leftJoin(
             priceManagerCategoryOptions,
             sql`LOWER(TRIM(${priceManagerCategoryOptions.name})) = LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, '')))`
         )
-        .where(and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0)))
-        .orderBy(
+        .leftJoin(
+            priceManagerSubcategoryOptions,
+            sql`${priceManagerSubcategoryOptions.isDeleted} = 0 AND (
+                ${priceCatalogEntries.subcategoryId} = ${priceManagerSubcategoryOptions.id}
+                OR (
+                    ${priceCatalogEntries.subcategoryId} IS NULL
+                    AND LOWER(TRIM(${priceManagerSubcategoryOptions.name})) = LOWER(TRIM(COALESCE(${priceCatalogEntries.subcategory}, '')))
+                )
+            )`
+        )
+                        .where(
+                            and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
+                        )
+                        .orderBy(
             sql`CASE WHEN ${priceManagerCategoryOptions.orderIndex} IS NULL THEN 1 ELSE 0 END ASC`,
             asc(priceManagerCategoryOptions.orderIndex),
+            sql`CASE WHEN ${priceManagerSubcategoryOptions.orderIndex} IS NULL THEN 1 ELSE 0 END ASC`,
+            asc(priceManagerSubcategoryOptions.orderIndex),
             asc(priceCatalogEntries.displayOrder),
             asc(priceCatalogEntries.category),
+            asc(priceCatalogEntries.subcategory),
             asc(priceCatalogEntries.name)
-        );
+                        );
 
-    const entryIds = baseRows.map((row) => row.id);
-    const procedureIds = baseRows
-        .map((row) => row.procedure_id)
-        .filter((value): value is number => typeof value === 'number');
+                    const entryIds = baseRows.map((row) => row.id);
+                    const procedureIds = baseRows
+                        .map((row) => row.procedure_id)
+                        .filter((value): value is number => typeof value === 'number');
 
-    const [additionalCostRows, assignedStaffRows, entryStaffRows] = await Promise.all([
+                    const [additionalCostRows, assignedStaffRows, entryStaffRows] = await Promise.all([
         entryIds.length > 0
             ? db
                   .select({
@@ -1554,10 +1583,10 @@ export async function listPriceList() {
                   .where(inArray(priceCatalogEntryStaff.priceCatalogEntryId, entryIds))
                   .orderBy(asc(priceCatalogEntryStaff.staffId))
             : Promise.resolve([]),
-    ]);
+                    ]);
 
-    const additionalCostsByEntry = new Map<number, unknown[]>();
-    for (const row of additionalCostRows) {
+                    const additionalCostsByEntry = new Map<number, unknown[]>();
+                    for (const row of additionalCostRows) {
         const existing = additionalCostsByEntry.get(row.price_catalog_entry_id) ?? [];
         existing.push({
             label: row.label,
@@ -1569,24 +1598,29 @@ export async function listPriceList() {
             countsTowardMax: row.countsTowardMax === 1,
         });
         additionalCostsByEntry.set(row.price_catalog_entry_id, existing);
-    }
+                    }
 
-    const staffIdsByProcedure = new Map<number, number[]>();
-    for (const row of assignedStaffRows) {
+                    const staffIdsByProcedure = new Map<number, number[]>();
+                    for (const row of assignedStaffRows) {
         const existing = staffIdsByProcedure.get(row.procedure_id) ?? [];
         existing.push(row.staff_id);
         staffIdsByProcedure.set(row.procedure_id, existing);
-    }
+                    }
 
     // Staff directly assigned to price catalog entries (for standalone entries)
-    const staffIdsByEntry = new Map<number, number[]>();
-    for (const row of entryStaffRows) {
+                    const staffIdsByEntry = new Map<number, number[]>();
+                    for (const row of entryStaffRows) {
         const existing = staffIdsByEntry.get(row.price_catalog_entry_id) ?? [];
         existing.push(row.staff_id);
         staffIdsByEntry.set(row.price_catalog_entry_id, existing);
-    }
+                    }
 
-    return baseRows.map((row) => {
+                    span.setAttribute('amc.price_list.rows', baseRows.length);
+                    span.setAttribute('amc.price_list.additional_cost_rows', additionalCostRows.length);
+                    span.setAttribute('amc.price_list.assigned_staff_rows', assignedStaffRows.length);
+                    span.setAttribute('amc.price_list.entry_staff_rows', entryStaffRows.length);
+
+                    return baseRows.map((row) => {
         // Merge staff: from procedure link (staffProcedures) + direct entry link (priceCatalogEntryStaff)
         const procStaff =
             row.procedure_id != null ? (staffIdsByProcedure.get(row.procedure_id) ?? []) : [];
@@ -1601,7 +1635,12 @@ export async function listPriceList() {
                     : (additionalCostsByEntry.get(row.id) ?? []),
             assigned_staff_ids_arr: mergedStaffIds,
         };
-    });
+                    });
+                } finally {
+                    span.end();
+                }
+            })
+    );
 }
 
 export async function listPriceHistoryForProcedure(procedureId: number) {

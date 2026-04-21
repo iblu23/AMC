@@ -9,12 +9,10 @@ import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
 import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonShell';
-import {
-    PriceListWebVitals,
-    PriceListWebVitalsDebugPortal,
-} from '@/components/performance/PriceListWebVitals';
+import { PriceListWebVitals } from '@/components/performance/PriceListWebVitals';
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
+import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
 
 const PRICE_LIST_METADATA: Record<
     string,
@@ -81,8 +79,17 @@ export async function generateMetadata({
 
 const schema = buildLocalBusinessSchema();
 
-export default async function PriceListPage() {
+export default async function PriceListPage({
+    searchParams,
+}: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const resolvedSearchParams = (await searchParams) ?? {};
+    const showVitalsDebug = Object.prototype.hasOwnProperty.call(
+        resolvedSearchParams,
+        'vitals-debug'
+    );
 
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-x-hidden">
@@ -116,8 +123,7 @@ export default async function PriceListPage() {
                 <PriceListWebVitals />
             </Suspense>
 
-            {/* Debug portal for development */}
-            <PriceListWebVitalsDebugPortal />
+            <PriceListWebVitalsDebugPortalClient enabled={showVitalsDebug} />
         </div>
     );
 }

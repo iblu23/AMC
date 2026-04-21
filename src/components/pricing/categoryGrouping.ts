@@ -21,6 +21,7 @@ export interface UnifiedSubcategoryGroup {
     label: string;
     procedures: UnifiedProcedureRow[];
     isFallback: boolean;
+    orderIndex: number;
 }
 
 /* ── Helpers ───────────────────────────────────────────────────────── */
@@ -38,15 +39,16 @@ export interface UnifiedSubcategoryGroup {
 export function groupProceduresBySubcategory(
     procedures: UnifiedProcedureRow[],
     fallbackLabel: string,
-    locale: string
+    _locale: string
 ): UnifiedSubcategoryGroup[] {
     const groups = new Map<string, UnifiedSubcategoryGroup>();
     const fallbackKey = '__uncategorized__';
+    let nextOrderIndex = 0;
 
     for (const procedure of procedures) {
         const normalizedLabel = procedure.subcategory?.trim() ?? '';
         const isFallback = normalizedLabel.length === 0;
-        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase(locale);
+        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase(_locale);
         const label = isFallback ? fallbackLabel : normalizedLabel;
 
         const existing = groups.get(key);
@@ -60,13 +62,15 @@ export function groupProceduresBySubcategory(
             label,
             procedures: [procedure],
             isFallback,
+            orderIndex: nextOrderIndex,
         });
+        nextOrderIndex += 1;
     }
 
     return [...groups.values()].sort((left, right) => {
         if (left.isFallback !== right.isFallback) {
             return left.isFallback ? 1 : -1;
         }
-        return left.label.localeCompare(right.label, locale, { sensitivity: 'base' });
+        return left.orderIndex - right.orderIndex;
     });
 }

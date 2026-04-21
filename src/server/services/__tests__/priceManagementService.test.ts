@@ -16,6 +16,7 @@ const {
     updatePriceManagerProcedureNameMock,
     deletePriceManagerProcedureNameMock,
     deletePriceManagerSubcategoryMock,
+    reorderPriceManagerSubcategoriesMock,
     selectLimitMock,
     updateWhereMock,
     deleteWhereMock,
@@ -38,6 +39,7 @@ const {
     updatePriceManagerProcedureNameMock: vi.fn(),
     deletePriceManagerProcedureNameMock: vi.fn(),
     deletePriceManagerSubcategoryMock: vi.fn(),
+    reorderPriceManagerSubcategoriesMock: vi.fn(),
     selectLimitMock: vi.fn(),
     updateWhereMock: vi.fn(),
     deleteWhereMock: vi.fn(),
@@ -82,6 +84,7 @@ vi.mock('@/server/repositories/priceCatalog.repository', () => ({
     updatePriceManagerProcedureName: updatePriceManagerProcedureNameMock,
     deletePriceManagerProcedureName: deletePriceManagerProcedureNameMock,
     deletePriceManagerSubcategory: deletePriceManagerSubcategoryMock,
+    reorderPriceManagerSubcategories: reorderPriceManagerSubcategoriesMock,
 }));
 
 vi.mock('@/server/services/priceAuditService', () => ({
@@ -95,6 +98,7 @@ vi.mock('@/lib/cache/invalidation', () => ({
 import {
     PriceManagementError,
     managedCreateCategory,
+    managedReorderSubcategories,
     updatePriceEntry,
 } from '@/server/services/priceManagementService';
 
@@ -204,5 +208,26 @@ describe('priceManagementService managed category errors', () => {
             name: 'PriceManagementError',
             statusCode: 400,
         } satisfies Partial<PriceManagementError>);
+    });
+
+    it('invalidates procedures cache after subcategory reorder succeeds', async () => {
+        reorderPriceManagerSubcategoriesMock.mockResolvedValueOnce([
+            {
+                id: 1,
+                name: 'Twarz',
+                slug: 'twarz',
+                description: null,
+                order_index: 0,
+                is_visible: true,
+                is_deleted: false,
+                created_at: '2026-04-21T10:00:00.000Z',
+                updated_at: '2026-04-21T10:00:00.000Z',
+            },
+        ]);
+
+        await managedReorderSubcategories([1]);
+
+        expect(reorderPriceManagerSubcategoriesMock).toHaveBeenCalledWith([1]);
+        expect(invalidateMock).toHaveBeenCalledTimes(1);
     });
 });

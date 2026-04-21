@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
+import { trace } from '@opentelemetry/api';
 import { ZodError } from 'zod';
 import { requireServicesManage } from '@/app/api/procedures/auth';
 import { verifyTokenFromRequest } from '@/server/services/authService';
@@ -62,6 +64,8 @@ import {
     getProcedureDoctorPriceForStaffInService,
     listProcedureDoctorPricesInService,
 } from '@/server/services/procedureDoctorPricesService';
+
+const tracer = trace.getTracer('amc.procedures.controller');
 
 function getPgCode(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'code' in error) {
@@ -1107,8 +1111,21 @@ export async function listFeaturedProcedures(request: NextRequest) {
 }
 
 export async function listProcedurePriceList(request: NextRequest) {
-    try {
-        const url = new URL(request.url);
+    const url = new URL(request.url);
+    return await Sentry.startSpan(
+        {
+            name: 'controller.listProcedurePriceList',
+            op: 'controller',
+            attributes: {
+                'amc.controller': 'listProcedurePriceList',
+                'amc.query.lang': url.searchParams.get('lang') ?? 'default',
+                'amc.query.search': url.searchParams.get('search') ? 'present' : 'absent',
+                'amc.query.currency': url.searchParams.get('currency') ?? 'PLN',
+            },
+        },
+        async () =>
+            tracer.startActiveSpan('controller.listProcedurePriceList', async (span) => {
+                try {
         const lang = url.searchParams.get('lang') ?? undefined;
         const uncategorizedLabel = lang === 'de' ? 'Weitere' : lang === 'en' ? 'Other' : 'Inne';
         const search = normalizeSearchQuery(url.searchParams.get('search'));
@@ -1140,6 +1157,7 @@ export async function listProcedurePriceList(request: NextRequest) {
             normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN'
         );
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
+        span.setAttribute('amc.procedures.total', procedures.length);
         const doctorOverrideMap = new Map<number, DoctorOverride>();
         let selectedDoctorOverrides: DoctorOverride[] = [];
         try {
@@ -1751,9 +1769,12 @@ export async function listProcedurePriceList(request: NextRequest) {
             });
         }
 
+        const groupedData = Object.values(grouped);
+        span.setAttribute('amc.procedures.visible', visibleProcedures.length);
+        span.setAttribute('amc.procedures.grouped_categories', groupedData.length);
         return NextResponse.json({
             success: true,
-            data: Object.values(grouped),
+            data: groupedData,
             meta: {
                 baseCurrency: 'PLN',
                 requestedCurrency,
@@ -1768,9 +1789,11 @@ export async function listProcedurePriceList(request: NextRequest) {
                         : (rates?.settings[effectiveCurrency]?.marginBps ?? 0),
             },
         });
-    } catch (error) {
-        return handleError(error, 'Failed to fetch price list');
-    }
+                } finally {
+                    span.end();
+                }
+            })
+    ).catch((error) => handleError(error, 'Failed to fetch price list'));
 }
 
 export async function getProcedurePricing(request: NextRequest, slugOrId: string) {

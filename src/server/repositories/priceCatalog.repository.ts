@@ -1315,3 +1315,49 @@ export async function deletePriceManagerSubcategory(
         })
         .where(eq(priceManagerSubcategoryOptions.id, id));
 }
+
+export async function reorderPriceManagerSubcategories(
+    ids: number[]
+): Promise<PriceManagerSubcategoryOption[]> {
+    await assertSchemaReady();
+
+    const normalizedIds = ids.filter((id) => Number.isInteger(id) && id > 0);
+    if (normalizedIds.length === 0 || normalizedIds.length !== ids.length) {
+        throw new Error('Invalid subcategory order payload');
+    }
+
+    const uniqueIds = new Set(normalizedIds);
+    if (uniqueIds.size !== normalizedIds.length) {
+        throw new Error('Subcategory order contains duplicates');
+    }
+
+    const existing = await db
+        .select({ id: priceManagerSubcategoryOptions.id })
+        .from(priceManagerSubcategoryOptions)
+        .where(eq(priceManagerSubcategoryOptions.isDeleted, 0))
+        .orderBy(
+            asc(priceManagerSubcategoryOptions.orderIndex),
+            sql`LOWER(${priceManagerSubcategoryOptions.name}) ASC`
+        );
+
+    const existingIds = existing.map((row) => row.id);
+    if (existingIds.length !== normalizedIds.length) {
+        throw new Error('Subcategory order does not match current subcategories');
+    }
+
+    const existingSet = new Set(existingIds);
+    if (!normalizedIds.every((id) => existingSet.has(id))) {
+        throw new Error('Subcategory order contains unknown subcategory id');
+    }
+
+    await db.transaction(async (trx) => {
+        for (let index = 0; index < normalizedIds.length; index += 1) {
+            await trx
+                .update(priceManagerSubcategoryOptions)
+                .set({ orderIndex: index, updatedAt: new Date() })
+                .where(eq(priceManagerSubcategoryOptions.id, normalizedIds[index]));
+        }
+    });
+
+    return listPriceManagerSubcategories();
+}

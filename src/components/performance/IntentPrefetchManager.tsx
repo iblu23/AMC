@@ -1,114 +1,14 @@
-'use client';
-
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-
-const TARGET_PATHS = ['/konsultacja', '/services', '/contact'];
-
-type PrefetchProfile = 'constrained' | 'standard' | 'aggressive';
-
-function normalizePath(pathname: string): string {
-    const clean = pathname.split('?')[0].split('#')[0];
-    return clean.endsWith('/') && clean.length > 1 ? clean.slice(0, -1) : clean;
-}
-
-function getLocaleFromPath(pathname: string): string {
-    const parts = pathname.split('/').filter(Boolean);
-    const candidate = parts[0] ?? 'pl';
-    return ['pl', 'en', 'de'].includes(candidate) ? candidate : 'pl';
-}
-
-function resolveClientProfile(): PrefetchProfile {
-    if (typeof window === 'undefined' || typeof navigator === 'undefined') return 'standard';
-
-    const nav = navigator as Navigator & {
-        connection?: {
-            saveData?: boolean;
-            effectiveType?: string;
-            downlink?: number;
-        };
-    };
-
-    const connection = nav.connection;
-    const saveData = Boolean(connection?.saveData);
-    const effectiveType = connection?.effectiveType ?? '';
-    const downlink = connection?.downlink ?? 0;
-
-    if (saveData || effectiveType === '2g' || effectiveType === 'slow-2g') return 'constrained';
-    if (effectiveType === '4g' && downlink >= 8) return 'aggressive';
-    return 'standard';
-}
-
-function toLocalizedPath(pathname: string, locale: string): string {
-    return `/${locale}${pathname}`;
-}
+import Script from 'next/script';
 
 export function IntentPrefetchManager() {
-    const router = useRouter();
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        const profile = resolveClientProfile();
-        const locale = getLocaleFromPath(window.location.pathname);
-        const localizedTargets = TARGET_PATHS.map((path) => toLocalizedPath(path, locale));
-
-        // Always warm booking route in premium contexts after idle.
-        if (profile !== 'constrained') {
-            const kickoff = () => {
-                for (const target of localizedTargets) {
-                    router.prefetch(target);
-                }
-            };
-
-            if ('requestIdleCallback' in window) {
-                window.requestIdleCallback(kickoff, { timeout: 2500 });
-            } else {
-                globalThis.setTimeout(kickoff, 1200);
-            }
-        }
-
-        const prefetchPath = (href: string) => {
-            const normalized = normalizePath(href);
-            const shouldPrefetch = localizedTargets.some(
-                (target) => normalizePath(target) === normalized
-            );
-            if (shouldPrefetch) {
-                router.prefetch(normalized);
-            }
-        };
-
-        const onIntent = (event: Event) => {
-            const target = event.target;
-            if (!(target instanceof Element)) return;
-
-            const link = target.closest('a[href]') as HTMLAnchorElement | null;
-            if (!link) return;
-
-            try {
-                const url = new URL(link.href, window.location.origin);
-                if (url.origin !== window.location.origin) return;
-                prefetchPath(url.pathname);
-            } catch {
-                // Ignore malformed link href values.
-            }
-        };
-
-        const onTouch = (event: TouchEvent) => {
-            if (profile === 'constrained') return;
-            onIntent(event);
-        };
-
-        document.addEventListener('pointerenter', onIntent, true);
-        document.addEventListener('focusin', onIntent, true);
-        document.addEventListener('touchstart', onTouch, { passive: true, capture: true });
-
-        return () => {
-            document.removeEventListener('pointerenter', onIntent, true);
-            document.removeEventListener('focusin', onIntent, true);
-            document.removeEventListener('touchstart', onTouch, true);
-        };
-    }, [router]);
-
-    return null;
+    const prefetchScript = '(function(){var TARGET_PATHS=[\'/konsultacja\',\'/services\',\'/contact\'];var normalize=function(path){var clean=path.split(\'?\')[0].split(\'#\')[0];return clean.endsWith(\'/\')&&clean.length>1?clean.slice(0,-1):clean;};var locale=(function(path){var part=path.split(\'/\').filter(Boolean)[0]||\'pl\';return [\'pl\',\'en\',\'de\'].indexOf(part)>=0?part:\'pl\';})(window.location.pathname);var targets=TARGET_PATHS.map(function(p){return \'/\'+locale+p;});var connection=navigator.connection||{};var constrained=Boolean(connection.saveData)||connection.effectiveType===\'2g\'||connection.effectiveType===\'slow-2g\';var addPrefetch=function(path){var normalized=normalize(path);var match=targets.some(function(t){return normalize(t)===normalized;});if(!match)return;if(document.querySelector("link[rel=\'prefetch\'][href=\'"+normalized+"\']"))return;var l=document.createElement(\'link\');l.rel=\'prefetch\';l.as=\'document\';l.href=normalized;document.head.appendChild(l);};var idleKickoff=function(){if(constrained)return;for(var i=0;i<targets.length;i++){addPrefetch(targets[i]);}};if(\'requestIdleCallback\'in window){window.requestIdleCallback(idleKickoff,{timeout:2500});}else{setTimeout(idleKickoff,1200);}var onIntent=function(event){var target=event.target;if(!(target instanceof Element))return;var link=target.closest(\'a[href]\');if(!link)return;try{var url=new URL(link.href,window.location.origin);if(url.origin!==window.location.origin)return;addPrefetch(url.pathname);}catch(_e){}};document.addEventListener(\'pointerenter\',onIntent,true);document.addEventListener(\'focusin\',onIntent,true);if(!constrained){document.addEventListener(\'touchstart\',onIntent,{passive:true,capture:true});}})();';
+    return (
+        <Script
+            id="cennik-intent-prefetch"
+            strategy="lazyOnload"
+            dangerouslySetInnerHTML={{
+                __html: prefetchScript,
+            }}
+        />
+    );
 }

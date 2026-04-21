@@ -382,10 +382,15 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
-    reorderCategoryEntries(category: string, ids: number[]) {
+    reorderCategoryEntries(category: string, ids: number[], subcategory?: string | null) {
         return client.request<void>('/price-management', {
             method: 'POST',
-            body: JSON.stringify({ action: 'reorder-category-entries', category, ids }),
+            body: JSON.stringify({
+                action: 'reorder-category-entries',
+                category,
+                subcategory: subcategory ?? null,
+                ids,
+            }),
         });
     },
 
@@ -481,6 +486,13 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
                 id,
                 replacement_subcategory_id: replacementSubcategoryId ?? null,
             }),
+        });
+    },
+
+    reorderManagedSubcategories(ids: number[]) {
+        return client.request<ManagedSubcategoryOption[]>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'reorder-subcategories', ids }),
         });
     },
 });

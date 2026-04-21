@@ -614,11 +614,7 @@ export default function UnifiedPriceList() {
             );
         });
 
-        return [...optionsMap.entries()]
-            .map(([key, label]) => ({ key, label }))
-            .sort((left, right) =>
-                left.label.localeCompare(right.label, activeLang, { sensitivity: 'base' })
-            );
+        return [...optionsMap.entries()].map(([key, label]) => ({ key, label }));
     }, [doctorFilteredCategories, selectedCategoryKey, t, activeLang]);
 
     useEffect(() => {

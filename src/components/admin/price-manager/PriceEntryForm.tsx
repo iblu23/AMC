@@ -144,6 +144,10 @@ export type PriceEntryFormProps = {
     onMoveCategoryDown: () => void;
     canMoveCategoryUp: boolean;
     canMoveCategoryDown: boolean;
+    onMoveSubcategoryUp: () => void;
+    onMoveSubcategoryDown: () => void;
+    canMoveSubcategoryUp: boolean;
+    canMoveSubcategoryDown: boolean;
     PricingConfigEditor: ComponentType<PricingConfigEditorProps>;
 };
 
@@ -419,6 +423,10 @@ export default function PriceEntryForm({
     onMoveCategoryDown,
     canMoveCategoryUp,
     canMoveCategoryDown,
+    onMoveSubcategoryUp,
+    onMoveSubcategoryDown,
+    canMoveSubcategoryUp,
+    canMoveSubcategoryDown,
     PricingConfigEditor,
 }: PriceEntryFormProps) {
     const isCreate = mode === 'create';
@@ -1155,6 +1163,10 @@ export default function PriceEntryForm({
                             onCreate={handleCreateManagedSubcategory}
                             onEdit={handleEditManagedSubcategory}
                             onDelete={(id) => onDeleteSubcategory(id)}
+                            onMoveUp={onMoveSubcategoryUp}
+                            onMoveDown={onMoveSubcategoryDown}
+                            canMoveUp={canMoveSubcategoryUp}
+                            canMoveDown={canMoveSubcategoryDown}
                         />
                     </div>
                     <div>

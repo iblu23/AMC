@@ -1,6 +1,4 @@
-'use client';
-
-import { useEffect } from 'react';
+import Script from 'next/script';
 
 /**
  * Preload / prefetch directives for critical landing page resources.
@@ -16,27 +14,6 @@ import { useEffect } from 'react';
  * connection hints are retained.
  */
 export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
-    useEffect(() => {
-        if ('requestIdleCallback' in window) {
-            const idleId = window.requestIdleCallback(
-                () => {
-                    const vendorScript = document.querySelector<HTMLScriptElement>(
-                        'script[src*="framer-motion-vendor"]'
-                    );
-                    const match = vendorScript?.src?.match(/\.([a-f0-9]+)\.js/);
-                    if (!match) return;
-                    const el = document.createElement('link');
-                    el.rel = 'prefetch';
-                    el.as = 'script';
-                    el.href = `/_next/static/chunks/framer-motion-vendor.${match[1]}.js`;
-                    document.head.appendChild(el);
-                },
-                { timeout: 4000 }
-            );
-            return () => window.cancelIdleCallback(idleId);
-        }
-    }, []);
-
     return (
         <>
             {/*
@@ -62,6 +39,13 @@ export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
                 crossOrigin="anonymous"
             />
             <link rel="dns-prefetch" href="//cdn.artmedicalcenter.com" />
+            <Script
+                id="cennik-framer-vendor-prefetch"
+                strategy="lazyOnload"
+                dangerouslySetInnerHTML={{
+                    __html: '(function(){var run=function(){try{var script=document.querySelector(\'script[src*="framer-motion-vendor"]\');var src=script&&script.src?script.src:\'\';var match=src.match(/\\.([a-f0-9]+)\\.js/);if(!match)return;var href=\'/_next/static/chunks/framer-motion-vendor.\'+match[1]+\'.js\';if(document.querySelector(\'link[rel="prefetch"][href="\'+href+\'"]\'))return;var l=document.createElement(\'link\');l.rel=\'prefetch\';l.as=\'script\';l.href=href;document.head.appendChild(l);}catch(_e){}};if(\'requestIdleCallback\'in window){window.requestIdleCallback(run,{timeout:4000});}else{setTimeout(run,1200);}})();',
+                }}
+            />
         </>
     );
 }

@@ -29,6 +29,7 @@ import {
     managedCreateSubcategory,
     managedUpdateSubcategory,
     managedDeleteSubcategory,
+    managedReorderSubcategories,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
@@ -59,6 +60,7 @@ const managedReorderSchema = z.object({
 
 const managedCategoryEntryReorderSchema = z.object({
     category: z.string().trim().min(1).max(200),
+    subcategory: z.string().trim().max(200).nullable().optional(),
     ids: z.array(z.number().int().positive()).min(1).max(500),
 });
 
@@ -198,9 +200,15 @@ async function POSTHandler(request: NextRequest) {
         }
 
         if (action === 'reorder-category-entries') {
-            const { category, ids } = managedCategoryEntryReorderSchema.parse(body);
-            await managedReorderCategoryEntries(category, ids);
+            const { category, subcategory, ids } = managedCategoryEntryReorderSchema.parse(body);
+            await managedReorderCategoryEntries(category, ids, subcategory);
             return NextResponse.json({ success: true });
+        }
+
+        if (action === 'reorder-subcategories') {
+            const { ids } = managedReorderSchema.parse(body);
+            const result = await managedReorderSubcategories(ids);
+            return NextResponse.json({ success: true, data: result });
         }
 
         if (action === 'create-procedure-name') {

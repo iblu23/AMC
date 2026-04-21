@@ -52,6 +52,7 @@ import {
     createPriceManagerSubcategory as repoCreateSubcategory,
     updatePriceManagerSubcategory as repoUpdateSubcategory,
     deletePriceManagerSubcategory as repoDeleteSubcategory,
+    reorderPriceManagerSubcategories as repoReorderSubcategories,
     upsertPriceManagerProcedureNameOption,
     removePriceManagerProcedureNameOptionsByProcedureIds,
     type PriceManagerCategoryOption,
@@ -403,6 +404,39 @@ function compareNullableText(left: string | null, right: string | null) {
     return (left ?? '').localeCompare(right ?? '', 'pl', { sensitivity: 'base' });
 }
 
+function normalizeManagedOrderKey(value: string | null | undefined) {
+    return value?.trim().toLocaleLowerCase('pl-PL') ?? '';
+}
+
+function compareManagedOrder(
+    left: string | null | undefined,
+    right: string | null | undefined,
+    orderMap: ReadonlyMap<string, number>,
+    options?: { emptyLast?: boolean }
+) {
+    const leftTrimmed = left?.trim() ?? '';
+    const rightTrimmed = right?.trim() ?? '';
+
+    const leftEmpty = leftTrimmed.length === 0;
+    const rightEmpty = rightTrimmed.length === 0;
+    if (options?.emptyLast && leftEmpty !== rightEmpty) {
+        return leftEmpty ? 1 : -1;
+    }
+
+    const leftOrder = orderMap.get(normalizeManagedOrderKey(leftTrimmed));
+    const rightOrder = orderMap.get(normalizeManagedOrderKey(rightTrimmed));
+
+    if (leftOrder != null || rightOrder != null) {
+        if (leftOrder == null) return 1;
+        if (rightOrder == null) return -1;
+        if (leftOrder !== rightOrder) {
+            return leftOrder - rightOrder;
+        }
+    }
+
+    return leftTrimmed.localeCompare(rightTrimmed, 'pl', { sensitivity: 'base' });
+}
+
 async function loadAdditionalFieldsMap(entryIds: number[]) {
     const fieldMap = new Map<number, Record<string, string>>();
 
@@ -671,7 +705,24 @@ export async function listPriceEntries(
         .from(priceCatalogEntries)
         .where(and(...conditions));
 
-    const data = await enrichPriceEntries(rows);
+    const [data, managedCategories, managedSubcategories] = await Promise.all([
+        enrichPriceEntries(rows),
+        repoListCategories(),
+        repoListSubcategories(),
+    ]);
+
+    const categoryOrderMap = new Map(
+        managedCategories.map((category) => [
+            normalizeManagedOrderKey(category.name),
+            category.order_index,
+        ])
+    );
+    const subcategoryOrderMap = new Map(
+        managedSubcategories.map((subcategory) => [
+            normalizeManagedOrderKey(subcategory.name),
+            subcategory.order_index,
+        ])
+    );
 
     data.sort((left, right) => {
         const direction = sortOrder === 'desc' ? -1 : 1;
@@ -698,12 +749,22 @@ export async function listPriceEntries(
                     direction
                 );
             case 'display_order': {
-                const categoryCompare = compareNullableText(left.category, right.category);
+                const categoryCompare = compareManagedOrder(
+                    left.category,
+                    right.category,
+                    categoryOrderMap,
+                    { emptyLast: true }
+                );
                 if (categoryCompare !== 0) {
                     return categoryCompare;
                 }
 
-                const subcategoryCompare = compareNullableText(left.subcategory, right.subcategory);
+                const subcategoryCompare = compareManagedOrder(
+                    left.subcategory,
+                    right.subcategory,
+                    subcategoryOrderMap,
+                    { emptyLast: true }
+                );
                 if (subcategoryCompare !== 0) {
                     return subcategoryCompare;
                 }
@@ -780,7 +841,8 @@ async function getNextDisplayOrderForCategory(
 
 export async function managedReorderCategoryEntries(
     category: string,
-    ids: number[]
+    ids: number[],
+    subcategory?: string | null
 ): Promise<void> {
     await assertSchemaReady();
 
@@ -801,6 +863,8 @@ export async function managedReorderCategoryEntries(
 
     const normalizedCategoryLower = normalizedCategory.toLocaleLowerCase('pl-PL');
     const isFallbackUncategorizedCategory = normalizedCategoryLower === 'inne';
+    const normalizedSubcategory = subcategory?.trim() ?? null;
+    const hasSubcategoryScope = subcategory !== undefined;
 
     const categoryRows = await db
         .select({ id: priceCatalogEntries.id })
@@ -810,7 +874,10 @@ export async function managedReorderCategoryEntries(
                 eq(priceCatalogEntries.isArchived, 0),
                 isFallbackUncategorizedCategory
                     ? sql`TRIM(COALESCE(${priceCatalogEntries.category}, '')) = '' OR LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, ''))) = 'inne'`
-                    : sql`LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, ''))) = LOWER(${normalizedCategory})`
+                    : sql`LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, ''))) = LOWER(${normalizedCategory})`,
+                hasSubcategoryScope
+                    ? sql`LOWER(TRIM(COALESCE(${priceCatalogEntries.subcategory}, ''))) = LOWER(${normalizedSubcategory})`
+                    : sql`TRIM(COALESCE(${priceCatalogEntries.subcategory}, '')) = ''`
             )
         );
 
@@ -2061,19 +2128,32 @@ export async function managedCreateSubcategory(input: {
     description?: string | null;
     isVisible?: boolean;
 }): Promise<PriceManagerSubcategoryOption> {
-    return withManagedOptionError(() => repoCreateSubcategory(input));
+    const result = await withManagedOptionError(() => repoCreateSubcategory(input));
+    invalidateProceduresContent();
+    return result;
 }
 
 export async function managedUpdateSubcategory(
     id: number,
     input: { name: string; description?: string | null; isVisible?: boolean }
 ): Promise<PriceManagerSubcategoryOption> {
-    return withManagedOptionError(() => repoUpdateSubcategory(id, input));
+    const result = await withManagedOptionError(() => repoUpdateSubcategory(id, input));
+    invalidateProceduresContent();
+    return result;
 }
 
 export async function managedDeleteSubcategory(
     id: number,
     replacementSubcategoryId?: number | null
 ): Promise<void> {
-    return withManagedOptionError(() => repoDeleteSubcategory(id, replacementSubcategoryId));
+    await withManagedOptionError(() => repoDeleteSubcategory(id, replacementSubcategoryId));
+    invalidateProceduresContent();
+}
+
+export async function managedReorderSubcategories(
+    ids: number[]
+): Promise<PriceManagerSubcategoryOption[]> {
+    const result = await withManagedOptionError(() => repoReorderSubcategories(ids));
+    invalidateProceduresContent();
+    return result;
 }

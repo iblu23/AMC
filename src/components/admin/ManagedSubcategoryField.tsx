@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Edit2, Plus, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Edit2, Plus, Trash2, X } from 'lucide-react';
 
 export type ManagedSubcategoryFieldOption = {
     id: number;
@@ -15,6 +15,10 @@ type ManagedSubcategoryFieldProps = {
     onCreate: (name: string) => Promise<void>;
     onEdit: (id: number, name: string) => Promise<void>;
     onDelete?: (id: number) => Promise<void>;
+    onMoveUp?: () => void;
+    onMoveDown?: () => void;
+    canMoveUp?: boolean;
+    canMoveDown?: boolean;
     selectPlaceholder?: string;
     createPlaceholder?: string;
 };
@@ -26,6 +30,10 @@ export default function ManagedSubcategoryField({
     onCreate,
     onEdit,
     onDelete,
+    onMoveUp,
+    onMoveDown,
+    canMoveUp = false,
+    canMoveDown = false,
     selectPlaceholder = 'Wybierz podkategorię',
     createPlaceholder = 'Nazwa nowej podkategorii...',
 }: ManagedSubcategoryFieldProps) {
@@ -151,6 +159,28 @@ export default function ManagedSubcategoryField({
                 >
                     <Trash2 size={16} />
                 </button>
+            )}
+            {onMoveUp && onMoveDown && (
+                <>
+                    <button
+                        type="button"
+                        onClick={onMoveUp}
+                        disabled={!selected || saving || !canMoveUp}
+                        className="p-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg disabled:opacity-50"
+                        title="Przesuń podkategorię wyżej"
+                    >
+                        <ChevronUp size={16} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onMoveDown}
+                        disabled={!selected || saving || !canMoveDown}
+                        className="p-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg disabled:opacity-50"
+                        title="Przesuń podkategorię niżej"
+                    >
+                        <ChevronDown size={16} />
+                    </button>
+                </>
             )}
         </div>
     );

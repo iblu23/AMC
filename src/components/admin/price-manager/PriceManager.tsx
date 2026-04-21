@@ -493,10 +493,43 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         createSubcategory,
         updateSubcategory,
         deleteSubcategory,
+        reorderSubcategories,
     } = useManagedSubcategories({
         enabled: canManage,
         onChanged: loadData,
     });
+
+    const selectedManagedSubcategoryIndex = useMemo(() => {
+        const orderedSubcategories = [...managedSubcategories]
+            .filter((subcategory) => subcategory.name?.trim() && !subcategory.is_deleted)
+            .sort(
+                (left, right) =>
+                    left.order_index - right.order_index ||
+                    left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+            );
+
+        if (form.subcategoryId != null) {
+            return orderedSubcategories.findIndex(
+                (subcategory) => subcategory.id === form.subcategoryId
+            );
+        }
+
+        const selectedSubcategory = form.subcategory.trim();
+        if (!selectedSubcategory) return -1;
+
+        const normalized = selectedSubcategory.toLocaleLowerCase('pl-PL');
+        return orderedSubcategories.findIndex(
+            (subcategory) => subcategory.name.toLocaleLowerCase('pl-PL') === normalized
+        );
+    }, [form.subcategory, form.subcategoryId, managedSubcategories]);
+
+    const visibleManagedSubcategoriesCount = useMemo(
+        () =>
+            managedSubcategories.filter(
+                (subcategory) => subcategory.name?.trim() && !subcategory.is_deleted
+            ).length,
+        [managedSubcategories]
+    );
 
     const loadManagedData = useCallback(async () => {
         if (!canManage) return;
@@ -644,16 +677,19 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             if (!entry) return;
 
             const categoryName = entry.category?.trim() || 'Inne';
-            const categoryEntries = groupedEntries[categoryName] ?? [];
-            if (categoryEntries.length <= 1) return;
+            const normalizedSubcategory = entry.subcategory?.trim() ?? '';
+            const scopedEntries = (groupedEntries[categoryName] ?? []).filter(
+                (item) => (item.subcategory?.trim() ?? '') === normalizedSubcategory
+            );
+            if (scopedEntries.length <= 1) return;
 
-            const currentIndex = categoryEntries.findIndex((item) => item.id === entryId);
+            const currentIndex = scopedEntries.findIndex((item) => item.id === entryId);
             if (currentIndex === -1) return;
 
             const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-            if (targetIndex < 0 || targetIndex >= categoryEntries.length) return;
+            if (targetIndex < 0 || targetIndex >= scopedEntries.length) return;
 
-            const reordered = [...categoryEntries];
+            const reordered = [...scopedEntries];
             const [moved] = reordered.splice(currentIndex, 1);
             reordered.splice(targetIndex, 0, moved);
 
@@ -661,7 +697,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             try {
                 await adminApi.reorderCategoryEntries(
                     categoryName,
-                    reordered.map((item) => item.id)
+                    reordered.map((item) => item.id),
+                    normalizedSubcategory.length > 0 ? normalizedSubcategory : null
                 );
                 await loadData();
             } finally {
@@ -681,11 +718,25 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             const categoryEntries = groupedEntries[normalizedCategory] ?? [];
             if (categoryEntries.length <= 1) return;
 
-            const oldIndex = categoryEntries.findIndex((e) => e.id === activeId);
-            const newIndex = categoryEntries.findIndex((e) => e.id === overId);
+            const activeEntry = categoryEntries.find((item) => item.id === activeId);
+            const overEntry = categoryEntries.find((item) => item.id === overId);
+            if (!activeEntry || !overEntry) return;
+
+            const normalizedSubcategory = activeEntry.subcategory?.trim() ?? '';
+            if ((overEntry.subcategory?.trim() ?? '') !== normalizedSubcategory) {
+                return;
+            }
+
+            const scopedEntries = categoryEntries.filter(
+                (item) => (item.subcategory?.trim() ?? '') === normalizedSubcategory
+            );
+            if (scopedEntries.length <= 1) return;
+
+            const oldIndex = scopedEntries.findIndex((e) => e.id === activeId);
+            const newIndex = scopedEntries.findIndex((e) => e.id === overId);
             if (oldIndex === -1 || newIndex === -1) return;
 
-            const reordered = [...categoryEntries];
+            const reordered = [...scopedEntries];
             const [moved] = reordered.splice(oldIndex, 1);
             reordered.splice(newIndex, 0, moved);
 
@@ -714,7 +765,11 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
             setPendingRowId(activeId);
             try {
-                await adminApi.reorderCategoryEntries(normalizedCategory, reorderedIds);
+                await adminApi.reorderCategoryEntries(
+                    normalizedCategory,
+                    reorderedIds,
+                    normalizedSubcategory.length > 0 ? normalizedSubcategory : null
+                );
                 await loadData();
             } catch (error) {
                 logger.error('Failed to reorder category entries via drag and drop', {
@@ -729,6 +784,46 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             }
         },
         [canReorderEntries, groupedEntries, loadData]
+    );
+
+    const handleMoveSelectedSubcategory = useCallback(
+        async (direction: 'up' | 'down') => {
+            const orderedManaged = [...managedSubcategories]
+                .filter((subcategory) => subcategory.name?.trim() && !subcategory.is_deleted)
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                );
+
+            let index = -1;
+            if (form.subcategoryId != null) {
+                index = orderedManaged.findIndex(
+                    (subcategory) => subcategory.id === form.subcategoryId
+                );
+            }
+
+            if (index === -1) {
+                const selectedSubcategory = form.subcategory.trim().toLocaleLowerCase('pl-PL');
+                if (!selectedSubcategory) return;
+                index = orderedManaged.findIndex(
+                    (subcategory) =>
+                        subcategory.name.toLocaleLowerCase('pl-PL') === selectedSubcategory
+                );
+            }
+
+            if (index === -1) return;
+
+            const targetIndex = direction === 'up' ? index - 1 : index + 1;
+            if (targetIndex < 0 || targetIndex >= orderedManaged.length) return;
+
+            const reordered = [...orderedManaged];
+            const [moved] = reordered.splice(index, 1);
+            reordered.splice(targetIndex, 0, moved);
+
+            await reorderSubcategories(reordered.map((subcategory) => subcategory.id));
+        },
+        [form.subcategory, form.subcategoryId, managedSubcategories, reorderSubcategories]
     );
 
     const handleCreateProcedureName = useCallback(
@@ -1271,6 +1366,13 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         canMoveCategoryDown={
                             selectedManagedCategoryIndex >= 0 &&
                             selectedManagedCategoryIndex < managedCategories.length - 1
+                        }
+                        onMoveSubcategoryUp={() => void handleMoveSelectedSubcategory('up')}
+                        onMoveSubcategoryDown={() => void handleMoveSelectedSubcategory('down')}
+                        canMoveSubcategoryUp={selectedManagedSubcategoryIndex > 0}
+                        canMoveSubcategoryDown={
+                            selectedManagedSubcategoryIndex >= 0 &&
+                            selectedManagedSubcategoryIndex < visibleManagedSubcategoriesCount - 1
                         }
                         PricingConfigEditor={ConfigEditor}
                     />

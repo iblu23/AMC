@@ -14,6 +14,9 @@ const {
     managedDeleteProcedureNameMock,
     managedCreateSubcategoryMock,
     managedDeleteSubcategoryMock,
+    managedReorderCategoriesMock,
+    managedReorderCategoryEntriesMock,
+    managedReorderSubcategoriesMock,
     MockPriceManagementError,
 } = vi.hoisted(() => ({
     requirePriceManageMock: vi.fn(),
@@ -28,6 +31,9 @@ const {
     managedDeleteProcedureNameMock: vi.fn(),
     managedCreateSubcategoryMock: vi.fn(),
     managedDeleteSubcategoryMock: vi.fn(),
+    managedReorderCategoriesMock: vi.fn(),
+    managedReorderCategoryEntriesMock: vi.fn(),
+    managedReorderSubcategoriesMock: vi.fn(),
     MockPriceManagementError: class PriceManagementError extends Error {
         statusCode: number;
 
@@ -51,12 +57,15 @@ vi.mock('@/server/services/priceManagementService', () => ({
     createPriceEntry: createPriceEntryMock,
     managedCreateCategory: managedCreateCategoryMock,
     managedDeleteCategory: managedDeleteCategoryMock,
+    managedReorderCategories: managedReorderCategoriesMock,
+    managedReorderCategoryEntries: managedReorderCategoryEntriesMock,
     managedCreateProcedureName: managedCreateProcedureNameMock,
     managedDeleteProcedureName: managedDeleteProcedureNameMock,
     managedListSubcategories: vi.fn(),
     managedCreateSubcategory: managedCreateSubcategoryMock,
     managedUpdateSubcategory: vi.fn(),
     managedDeleteSubcategory: managedDeleteSubcategoryMock,
+    managedReorderSubcategories: managedReorderSubcategoriesMock,
 }));
 
 vi.mock('@/domains/price-management/validation', () => ({
@@ -353,5 +362,78 @@ describe('POST /api/price-management', () => {
         expect(response.status).toBe(200);
         expect(payload).toEqual({ success: true });
         expect(managedDeleteSubcategoryMock).toHaveBeenCalledWith(3, null);
+    });
+
+    it('reorders managed subcategories for action=reorder-subcategories', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        managedReorderSubcategoriesMock.mockResolvedValue([
+            {
+                id: 2,
+                name: 'Konsultacje',
+                slug: 'konsultacje',
+                description: null,
+                order_index: 0,
+                is_visible: true,
+                is_deleted: false,
+                created_at: '2026-03-18T10:00:00.000Z',
+                updated_at: '2026-03-18T10:00:00.000Z',
+            },
+            {
+                id: 1,
+                name: 'Twarz',
+                slug: 'twarz',
+                description: null,
+                order_index: 1,
+                is_visible: true,
+                is_deleted: false,
+                created_at: '2026-03-18T10:00:00.000Z',
+                updated_at: '2026-03-18T10:00:00.000Z',
+            },
+        ]);
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'reorder-subcategories', ids: [2, 1] }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(payload).toEqual({
+            success: true,
+            data: [
+                {
+                    id: 2,
+                    name: 'Konsultacje',
+                    slug: 'konsultacje',
+                    description: null,
+                    order_index: 0,
+                    is_visible: true,
+                    is_deleted: false,
+                    created_at: '2026-03-18T10:00:00.000Z',
+                    updated_at: '2026-03-18T10:00:00.000Z',
+                },
+                {
+                    id: 1,
+                    name: 'Twarz',
+                    slug: 'twarz',
+                    description: null,
+                    order_index: 1,
+                    is_visible: true,
+                    is_deleted: false,
+                    created_at: '2026-03-18T10:00:00.000Z',
+                    updated_at: '2026-03-18T10:00:00.000Z',
+                },
+            ],
+        });
+        expect(managedReorderSubcategoriesMock).toHaveBeenCalledWith([2, 1]);
     });
 });

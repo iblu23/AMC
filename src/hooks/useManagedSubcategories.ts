@@ -24,6 +24,7 @@ export const useManagedSubcategories = (
         input: ManagedSubcategoryInput
     ) => Promise<ManagedSubcategoryOption | null>;
     deleteSubcategory: (id: number, replacementSubcategoryId?: number | null) => Promise<void>;
+    reorderSubcategories: (ids: number[]) => Promise<ManagedSubcategoryOption[]>;
 } => {
     const { enabled = true, onChanged } = options;
     const [subcategories, setSubcategories] = useState<ManagedSubcategoryOption[]>([]);
@@ -78,6 +79,15 @@ export const useManagedSubcategories = (
         [runAfterChange]
     );
 
+    const reorderSubcategories = useCallback(
+        async (ids: number[]) => {
+            const result = await adminApi.reorderManagedSubcategories(ids);
+            await runAfterChange();
+            return result.data ?? [];
+        },
+        [runAfterChange]
+    );
+
     return {
         subcategories,
         loading,
@@ -85,5 +95,6 @@ export const useManagedSubcategories = (
         createSubcategory,
         updateSubcategory,
         deleteSubcategory,
+        reorderSubcategories,
     };
 };
