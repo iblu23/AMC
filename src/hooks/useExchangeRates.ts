@@ -8,6 +8,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { convertPlnAmount, type DisplayCurrency, type ExchangeRatesMap } from '@/lib/currency';
 
 export interface ExchangeRate {
     code: string;
@@ -330,14 +331,15 @@ export function convertFromPln(
     targetCurrency: string,
     rates: ExchangeRate[]
 ): number | null {
-    if (targetCurrency === 'PLN') return amountPln;
+    const ratesMap: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
 
-    const rate = rates.find((r) => r.code === targetCurrency);
-    if (!rate || !Number.isFinite(rate.multiplier) || rate.multiplier <= 0) {
-        return null;
+    for (const rate of rates) {
+        const code = rate.code.toUpperCase();
+        if (!/^[A-Z]{3}$/.test(code) || code === 'PLN') continue;
+        ratesMap[code] = Number.isFinite(rate.multiplier) ? rate.multiplier : null;
     }
 
-    return amountPln * rate.multiplier;
+    return convertPlnAmount(amountPln, targetCurrency.toUpperCase() as DisplayCurrency, ratesMap);
 }
 
 /**

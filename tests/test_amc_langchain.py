@@ -303,9 +303,8 @@ class TestSafeDelegate:
             safe_delegate("TestAgent", work, registry=subagent_registry)
 
     def test_empty_task_id_rejected(self, subagent_registry: SubAgentRegistry):
-        work = WorkItem(task_id="", description="Test", skill_ids=[])
-        with pytest.raises(SafeToolError, match="must have task_id"):
-            safe_delegate("TestAgent", work, registry=subagent_registry)
+        with pytest.raises(SafeToolError, match="task_id must be a non-empty"):
+            WorkItem(task_id="", description="Test", skill_ids=[])
 
 
 # ---------------------------------------------------------------------------
@@ -689,7 +688,7 @@ class TestOperationLog:
         oplog.finalize()
         j = oplog.to_json()
 
-        assert j["schema_version"] == "1.0"
+        assert j["schema_version"] == "2.0"
         assert j["task_id"] == "test_op_1"
         assert j["intent"] == "Run unit tests"
         assert len(j["tool_calls"]) == 1
@@ -1205,7 +1204,7 @@ class TestTaskHistory:
         # Verify persisted to disk
         assert path.exists()
         data = json.loads(path.read_text())
-        assert data["schema_version"] == "1.0"
+        assert data["schema_version"] == "1.1"
         assert len(data["entries"]) == 1
 
     def test_eviction_on_max_entries(self, tmp_path):

@@ -186,7 +186,7 @@ function DoctorFilterTrigger({
                                 color: 'rgba(91,59,74,0.82)',
                             }}
                         >
-                            NACIŚNIJ ABY ROZWINĄĆ SPECJALISTÓW AMC
+                            NACIŚNIJ ABY ZOBACZYĆ WSZYSTKICH LEKARZY AMC
                         </span>
                     </span>
                     {selectedDoctor && (

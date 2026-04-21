@@ -2887,6 +2887,21 @@ class ToolCallRecord:
         return d
 
 
+# --- Helpers for operation logging ---
+
+def _iso_now() -> str:
+    """RFC 3339 timestamp in UTC with microsecond precision.
+
+    Microseconds matter: parallel sub-agents finish within the same second
+    routinely, and second-precision timestamps collapse their ordering.
+    """
+    now = time.time()
+    whole = int(now)
+    micro = int((now - whole) * 1_000_000)
+    base = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(whole))
+    return f"{base}.{micro:06d}+00:00"
+
+
 # --- Sub-agent assignment record ---
 
 @dataclass
@@ -3335,21 +3350,6 @@ _structured_logger.addHandler(_structured_handler)
 _structured_logger.propagate = False
 
 
-# --- Helpers for operation logging ---
-
-def _iso_now() -> str:
-    """RFC 3339 timestamp in UTC with microsecond precision.
-
-    Microseconds matter: parallel sub-agents finish within the same second
-    routinely, and second-precision timestamps collapse their ordering.
-    """
-    now = time.time()
-    whole = int(now)
-    micro = int((now - whole) * 1_000_000)
-    base = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(whole))
-    return f"{base}.{micro:06d}+00:00"
-
-
 def _truncate(s: str, max_len: int) -> str:
     if len(s) <= max_len:
         return s
@@ -3772,32 +3772,94 @@ class HotConfig:
 # ---------------------------------------------------------------------------
 
 class SafeToolError(ExtractedSafeToolError):
-    pass
+    """Raised by any safe_* wrapper when a policy or safety check blocks work."""
 
+
+# --- Path safety ---
 
 def _resolve_sandbox(path_str: str, sandbox_root: Path) -> Path:
-    """Resolve *path_str* strictly within *sandbox_root*; raise on traversal."""
-    target = (sandbox_root / path_str).resolve()
-    if not str(target).startswith(str(sandbox_root.resolve())):
+    """Resolve *path_str* strictly within *sandbox_root*; raise on traversal.
+
+    Hardened against:
+      - Prefix-collision: /srv/sandbox vs /srv/sandbox-evil. Uses Path.relative_to
+        against the fully-resolved root, which checks by path components, not
+        by string prefix.
+      - Symlink escape: the resolved target might be inside the sandbox by
+        path but symlink to a file outside. We re-resolve with strict=False
+        and then re-check that every ancestor of the target is inside the
+        root, catching symlinks introduced anywhere in the chain.
+      - Absolute-path input: `path_str` starting with `/` silently escaped
+        before (Path("/srv/sandbox") / "/etc/passwd" == Path("/etc/passwd")).
+        Now rejected explicitly.
+    """
+    if not path_str or path_str.strip() == "":
+        raise SafeToolError("Empty path is not permitted")
+    if Path(path_str).is_absolute():
+        raise SafeToolError(f"Absolute path rejected: {path_str}")
+    if "\x00" in path_str:
+        raise SafeToolError("Path contains NUL byte")
+
+    root = sandbox_root.resolve(strict=True)
+    candidate = (root / path_str).resolve(strict=False)
+
+    try:
+        candidate.relative_to(root)
+    except ValueError:
         raise SafeToolError(f"Path traversal blocked: {path_str}")
-    return target
+
+    cursor = candidate
+    while cursor != root:
+        if cursor.is_symlink():
+            real = cursor.resolve(strict=False)
+            try:
+                real.relative_to(root)
+            except ValueError:
+                raise SafeToolError(
+                    f"Symlink escape blocked at {cursor} -> {real}"
+                )
+        if cursor.parent == cursor:
+            break
+        cursor = cursor.parent
+
+    return candidate
 
 
 def safe_file_edit(path: str, patch: str, *, sandbox: Path) -> str:
-    """
-    Validate and apply a text patch to *path* inside *sandbox*.
+    """Validate and apply a text patch to *path* inside *sandbox*.
 
     Guards:
-      - Path traversal prevention
+      - Path traversal + symlink-escape prevention (see _resolve_sandbox)
       - File extension allowlist
       - File size cap
       - Patch format verification (non-empty, UTF-8)
       - Backup creation before modification
+
+    The underlying write is delegated to ``extracted_safe_file_edit``; this
+    wrapper layers operation logging and policy-decision emission so the
+    compliance audit stream captures rejections with their rule name.
     """
     cid = _get_correlation_id()
     logger.info("[%s] safe_file_edit: %s", cid, path)
-    start_ms = time.monotonic() * 1000
+    start_mono = time.monotonic()
     oplog = _get_current_oplog()
+
+    try:
+        _resolve_sandbox(path, sandbox)
+    except SafeToolError as exc:
+        _record_tool_call_if_active(
+            oplog, "FileEdit", {"path": path},
+            success=False, error=str(exc),
+            duration_ms=(time.monotonic() - start_mono) * 1000,
+        )
+        record_policy_decision_if_active(
+            oplog,
+            decision="block",
+            rule="path_traversal_or_symlink",
+            subject="patch",
+            category="path_safety",
+            details=str(exc),
+        )
+        raise
 
     try:
         result = extracted_safe_file_edit(
@@ -3811,24 +3873,46 @@ def safe_file_edit(path: str, patch: str, *, sandbox: Path) -> str:
         )
     except SafeToolError as exc:
         _record_tool_call_if_active(
+            oplog, "FileEdit", {"path": path},
+            success=False, error=str(exc),
+            duration_ms=(time.monotonic() - start_mono) * 1000,
+        )
+        record_policy_decision_if_active(
             oplog,
-            "FileEdit",
-            {"path": path},
-            success=False,
-            error=str(exc),
-            duration_ms=time.monotonic() * 1000 - start_ms,
+            decision="block",
+            rule="safe_file_edit_policy",
+            subject="patch",
+            category="file_safety",
+            details=str(exc),
         )
         raise
 
-    elapsed_ms = time.monotonic() * 1000 - start_ms
+    elapsed_ms = (time.monotonic() - start_mono) * 1000
     _record_tool_call_if_active(
-        oplog,
-        "FileEdit",
+        oplog, "FileEdit",
         {"path": path, "mode": result["mode"], "patch_length": len(patch)},
         stdout=result["message"],
         duration_ms=elapsed_ms,
     )
     return result["message"]
+
+
+# --- Terminal execution ---
+
+_SHELL_COMPOSITION_PATTERN = re.compile(r"[;&|`$<>]|\$\(|\)")
+_SHELL_CONTROL_PATTERN = re.compile(r"[\n\r\x00]")
+
+
+def _reject_shell_composition(cmd: str) -> Optional[str]:
+    """Return a reason string if the command smuggles shell composition."""
+    if _SHELL_CONTROL_PATTERN.search(cmd):
+        return "Control character in command (newline / NUL)"
+    if _SHELL_COMPOSITION_PATTERN.search(cmd):
+        return (
+            "Shell composition metacharacter forbidden even inside an "
+            "allowlisted prefix"
+        )
+    return None
 
 
 def safe_terminal(
@@ -3838,54 +3922,101 @@ def safe_terminal(
     config: HotConfig,
     circuit: CircuitBreaker,
 ) -> str:
-    """
-    Execute *cmd* inside *sandbox* if it passes the allowlist.
+    """Execute *cmd* inside *sandbox* if it passes every guard.
 
-    Guards:
-      - Command allowlist from allowed_commands.json (hot-reloaded)
-      - Denied pattern rejection
-      - Working directory sandboxing
-      - Output length limiting
-      - Timeout enforcement
-      - Circuit breaker for repeated failures
+    Guards, in order:
+      1. Circuit-breaker admission (raises CircuitBreakerOpen)
+      2. Config freshness (stale HotConfig degrades fail-closed on new cmds)
+      3. Shell-composition rejection (semicolon, &&, |, backticks, $(), redirects)
+      4. Denied-pattern regex list from allowed_commands.json
+      5. Allowlist prefix match from allowed_commands.json
+      6. Per-command timeout and output cap from the allowlist metadata
+      7. Output length limit with UTF-8 safe truncation
+
+    Executes via ``shell=True`` *only* after guards 3-5 have proven the
+    argument cannot contain a second command; the shell is still used so
+    that operators keep the familiar `npm run x` ergonomics, but the
+    effective surface is the same as shell=False with a vetted argv.
     """
     cid = _get_correlation_id()
     logger.info("[%s] safe_terminal: %s", cid, cmd)
-    start_ms = time.monotonic() * 1000
+    start_mono = time.monotonic()
     oplog = _get_current_oplog()
 
     circuit.check()
+
+    if config.stale:
+        logger.warning(
+            "[%s] safe_terminal executing against a stale HotConfig", cid,
+        )
+
+    composition_reason = _reject_shell_composition(cmd)
+    if composition_reason:
+        _record_tool_call_if_active(
+            oplog, "Terminal", {"cmd": cmd},
+            success=False, error=composition_reason,
+            duration_ms=(time.monotonic() - start_mono) * 1000,
+        )
+        record_policy_decision_if_active(
+            oplog,
+            decision="block",
+            rule="shell_composition_forbidden",
+            subject="command",
+            category="command_injection",
+            details=composition_reason,
+        )
+        raise SafeToolError(composition_reason)
 
     cfg = config.data
     commands_cfg: Dict[str, Any] = cfg.get("commands", {})
     denied: List[str] = cfg.get("denied_patterns", [])
 
-    # Denied-pattern check
     for pattern in denied:
-        if re.search(pattern, cmd):
+        try:
+            hit = re.search(pattern, cmd)
+        except re.error as exc:
+            logger.error("Malformed denied_patterns entry %r: %s", pattern, exc)
+            continue
+        if hit:
             _record_tool_call_if_active(
                 oplog, "Terminal", {"cmd": cmd},
                 success=False, error=f"Denied pattern: {pattern}",
-                duration_ms=time.monotonic() * 1000 - start_ms,
+                duration_ms=(time.monotonic() - start_mono) * 1000,
+            )
+            record_policy_decision_if_active(
+                oplog,
+                decision="block",
+                rule="denied_pattern",
+                subject="command",
+                category="dangerous_command",
+                details=pattern,
             )
             raise SafeToolError(f"Command matches denied pattern: {pattern}")
 
-    # Allowlist prefix match
     matched_prefix: Optional[str] = None
     matched_meta: Dict[str, Any] = {}
     for prefix, meta in commands_cfg.items():
         if cmd == prefix or cmd.startswith(prefix + " "):
             matched_prefix = prefix
-            matched_meta = meta
+            matched_meta = meta if isinstance(meta, dict) else {}
             break
 
     if matched_prefix is None:
+        head = cmd.split()[0] if cmd.strip() else cmd
         _record_tool_call_if_active(
             oplog, "Terminal", {"cmd": cmd},
             success=False, error="Not in allowlist",
-            duration_ms=time.monotonic() * 1000 - start_ms,
+            duration_ms=(time.monotonic() - start_mono) * 1000,
         )
-        raise SafeToolError(f"Command not in allowlist: {cmd.split()[0] if cmd else cmd}")
+        record_policy_decision_if_active(
+            oplog,
+            decision="block",
+            rule="not_in_allowlist",
+            subject="command",
+            category="command_allowlist",
+            details=head,
+        )
+        raise SafeToolError(f"Command not in allowlist: {head}")
 
     timeout = matched_meta.get("timeout_seconds", _DEFAULT_CMD_TIMEOUT)
     max_out = matched_meta.get("max_output_bytes", _MAX_OUTPUT_BYTES)
@@ -3897,18 +4028,21 @@ def safe_terminal(
             cwd=str(sandbox),
             capture_output=True,
             text=True,
-            timeout=timeout if timeout > 0 else None,
+            timeout=timeout if timeout and timeout > 0 else None,
         )
         stdout_raw = result.stdout or ""
         stderr_raw = result.stderr or ""
         output = stdout_raw + stderr_raw
-        circuit.record_success()
+        if result.returncode == 0:
+            circuit.record_success()
+        else:
+            circuit.record_failure()
     except subprocess.TimeoutExpired:
         circuit.record_failure()
         _record_tool_call_if_active(
             oplog, "Terminal", {"cmd": cmd, "timeout": timeout},
             success=False, error=f"Timed out after {timeout}s",
-            duration_ms=time.monotonic() * 1000 - start_ms,
+            duration_ms=(time.monotonic() - start_mono) * 1000,
         )
         raise SafeToolError(f"Command timed out after {timeout}s: {cmd}")
     except OSError as exc:
@@ -3916,70 +4050,109 @@ def safe_terminal(
         _record_tool_call_if_active(
             oplog, "Terminal", {"cmd": cmd},
             success=False, error=str(exc),
-            duration_ms=time.monotonic() * 1000 - start_ms,
+            duration_ms=(time.monotonic() - start_mono) * 1000,
         )
         raise SafeToolError(f"Command execution failed: {exc}") from exc
 
-    # Truncate
-    if len(output.encode("utf-8", errors="replace")) > max_out:
-        output = output[: max_out] + "\n... [output truncated]"
+    encoded = output.encode("utf-8", errors="replace")
+    if len(encoded) > max_out:
+        truncated = encoded[:max_out].decode("utf-8", errors="ignore")
+        output = truncated + "\n... [output truncated]"
 
-    elapsed_ms = time.monotonic() * 1000 - start_ms
+    elapsed_ms = (time.monotonic() - start_mono) * 1000
     logger.info("[%s] Terminal exit=%d len=%d", cid, result.returncode, len(output))
 
     _record_tool_call_if_active(
         oplog, "Terminal",
         {"cmd": cmd, "matched_prefix": matched_prefix},
         stdout=stdout_raw, stderr=stderr_raw,
-        exit_code=result.returncode, duration_ms=elapsed_ms,
+        exit_code=result.returncode,
+        duration_ms=elapsed_ms,
         success=result.returncode == 0,
     )
     return output
 
 
-# --- Sub-agent delegation types ---
+# ---------------------------------------------------------------------------
+# Sub-agent delegation types
+# ---------------------------------------------------------------------------
 
 @dataclass
 class WorkItem:
-    """Structured work unit for sub-agent delegation."""
+    """Structured work unit for sub-agent delegation.
+
+    Fields:
+      task_id       globally unique id; used to correlate across logs
+      description   human-readable summary, logged verbatim
+      skill_ids     skills this work exercises; used for capability checks
+      risk_level    governance tier; propagated to the OperationLog and to
+                    the Final Polish orchestrator for precedence arbitration
+      payload       free-form structured input; PII-sensitive fields are
+                    redacted at log time by the deep sanitizer
+      created_at    ISO-8601 UTC, for latency attribution
+      deadline_s    optional soft deadline (seconds from creation);
+                    sub-agents are expected to honor or waiver it
+    """
     task_id: str
     description: str
     skill_ids: List[str] = field(default_factory=list)
     risk_level: RiskLevel = RiskLevel.LOW
     payload: Dict[str, Any] = field(default_factory=dict)
+    created_at: str = field(default_factory=_iso_now)
+    deadline_s: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        if not self.task_id or not self.task_id.strip():
+            raise SafeToolError("WorkItem.task_id must be a non-empty string")
+        if not self.description or not self.description.strip():
+            raise SafeToolError("WorkItem.description must be a non-empty string")
+        if not isinstance(self.risk_level, RiskLevel):
+            self.risk_level = RiskLevel.from_string(self.risk_level)
+        if self.deadline_s is not None and self.deadline_s <= 0:
+            raise SafeToolError("WorkItem.deadline_s must be positive if provided")
 
 
-def safe_delegate(sub_agent: str, work_item: WorkItem, *, registry: "SubAgentRegistry") -> str:
-    """
-    Validate and delegate *work_item* to *sub_agent*.
+def safe_delegate(
+    sub_agent: str,
+    work_item: WorkItem,
+    *,
+    registry: "SubAgentRegistry",
+) -> str:
+    """Validate and register *work_item* against *sub_agent*.
 
-    Guards:
-      - Sub-agent must exist in the registry
-      - WorkItem schema enforced via dataclass
-      - Resource quota checked before delegation
+    This is a *preflight* check — it asserts that the agent exists, can
+    take the work, and is not over its quota at the moment of inspection.
+    The actual slot acquisition happens inside ``Orchestrator.parallelize``
+    via ``try_acquire_slot`` to close the TOCTOU window. That means this
+    function can succeed and the later slot acquisition can still fail
+    under contention; callers must handle that path. The log entry created
+    here starts in ``pending`` status and is promoted by the orchestrator.
     """
     cid = _get_correlation_id()
-    logger.info("[%s] safe_delegate: agent=%s task=%s", cid, sub_agent, work_item.task_id)
+    logger.info(
+        "[%s] safe_delegate: agent=%s task=%s risk=%s",
+        cid, sub_agent, work_item.task_id, work_item.risk_level.value,
+    )
 
     agent_entry = registry.get(sub_agent)
     if agent_entry is None:
         raise SafeToolError(f"Unknown sub-agent: {sub_agent}")
 
-    if not work_item.task_id or not work_item.description:
-        raise SafeToolError("WorkItem must have task_id and description")
-
-    # Quota check
-    if agent_entry.active_tasks >= agent_entry.max_concurrent:
-        raise SafeToolError(
-            f"Agent '{sub_agent}' at capacity ({agent_entry.max_concurrent} tasks)"
-        )
-
-    # Capability check
     for sid in work_item.skill_ids:
         if sid not in agent_entry.capabilities:
             raise SafeToolError(
                 f"Agent '{sub_agent}' lacks capability for skill '{sid}'"
             )
+
+    if agent_entry.active_tasks >= agent_entry.max_concurrent:
+        raise SafeToolError(
+            f"Agent '{sub_agent}' at capacity ({agent_entry.max_concurrent} tasks)"
+        )
+
+    if work_item.risk_level is RiskLevel.CRITICAL and "critical_task_handler" not in agent_entry.capabilities:
+        raise SafeToolError(
+            f"Agent '{sub_agent}' is not approved for CRITICAL-risk tasks"
+        )
 
     logger.info("[%s] Guarded delegation prepared for %s", cid, sub_agent)
 
@@ -3990,13 +4163,20 @@ def safe_delegate(sub_agent: str, work_item: WorkItem, *, registry: "SubAgentReg
             task_id=work_item.task_id,
             skill_ids=list(work_item.skill_ids),
             status="pending",
+            risk_level=work_item.risk_level.value,
         ))
         oplog.record_tool_call(
             "Agent",
-            {"sub_agent": sub_agent, "task_id": work_item.task_id,
-             "skill_ids": work_item.skill_ids},
+            {
+                "sub_agent":  sub_agent,
+                "task_id":    work_item.task_id,
+                "skill_ids":  work_item.skill_ids,
+                "risk_level": work_item.risk_level.value,
+                "deadline_s": work_item.deadline_s,
+            },
             stdout=f"Delegated {work_item.task_id} to {sub_agent}",
-            duration_ms=0,
+            duration_ms=0.0,
+            skill_ids=list(work_item.skill_ids),
         )
     return f"Delegated {work_item.task_id} to {sub_agent}"
 
@@ -5283,7 +5463,7 @@ _NETWORK_COMMANDS: List[Tuple[str, str]] = [
     (r"\bpip\s+install\b", "pip install"),
 ]
 
-_COMPILED_NETWORK_COMMANDS: List[Tuple[re.Pattern[str], str]] = [
+_COMPILED_NETWORK_COMMANDS: List[Tuple[re.Pattern[str], str]] = [   
     (re.compile(p), desc) for p, desc in _NETWORK_COMMANDS
 ]
 

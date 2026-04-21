@@ -13,7 +13,10 @@ import { PriceListWebVitals } from '@/components/performance/PriceListWebVitals'
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
-import { createPriceListOrchestratorService } from '@/server/services/priceListOrchestratorService';
+import {
+    createPriceListOrchestratorService,
+    type PriceListOrchestratorResult,
+} from '@/server/services/priceListOrchestratorService';
 import { fetchCennikDataLegacy } from '@/server/services/priceListLegacyFetcher';
 import { resolveCennikOrchestratorRollout } from '@/server/rollout/cennikOrchestratorRollout';
 import { recordRolloutDecision } from '@/server/observability/priceListObservability';
@@ -123,6 +126,10 @@ type CennikPayload = {
     procedureCategories: DbProcedureCategory[];
 };
 
+type CennikPayloadWithDiagnostics = CennikPayload & {
+    tiers?: PriceListOrchestratorResult['tiers'];
+};
+
 const EMPTY_CENNIK_PAYLOAD: CennikPayload = {
     priceList: { data: [], meta: null },
     pricingDoctors: [],
@@ -130,9 +137,7 @@ const EMPTY_CENNIK_PAYLOAD: CennikPayload = {
     procedureCategories: [],
 };
 
-function pickFirstSearchParam(
-    value: string | string[] | undefined
-): string | undefined {
+function pickFirstSearchParam(value: string | string[] | undefined): string | undefined {
     if (Array.isArray(value)) return value[0];
     return value ?? undefined;
 }
@@ -141,7 +146,7 @@ async function runOrchestratorPath(
     baseUrl: string,
     locale: string,
     searchParams?: Record<string, string | string[] | undefined>
-): Promise<CennikPayload> {
+): Promise<CennikPayloadWithDiagnostics> {
     const staffId = pickFirstSearchParam(searchParams?.staffId);
     const search = pickFirstSearchParam(searchParams?.search);
     const currency = pickFirstSearchParam(searchParams?.currency);
@@ -169,6 +174,7 @@ async function runOrchestratorPath(
         pricingDoctors: result.pricingDoctors,
         sectionBackgroundUrl: result.sectionBackgroundUrl,
         procedureCategories: result.procedureCategories,
+        tiers: result.tiers,
     };
 }
 
@@ -198,6 +204,14 @@ async function runLegacyPath(
     });
 
     return payload;
+}
+
+function hasLikelyDataFetchFailure(payload: CennikPayload): boolean {
+    return (
+        payload.priceList.data.length === 0 &&
+        payload.pricingDoctors.length === 0 &&
+        payload.procedureCategories.length === 0
+    );
 }
 
 async function orchestratePriceListDataFetch(
@@ -233,9 +247,49 @@ async function orchestratePriceListDataFetch(
     try {
         if (outcome.decision === 'orchestrator') {
             const payload = await runOrchestratorPath(baseUrl, locale, searchParams);
+            const priceListTierStatus = payload.tiers?.priceList.status;
+            const shouldTryLegacyFallback =
+                priceListTierStatus === 'timeout' ||
+                priceListTierStatus === 'error' ||
+                hasLikelyDataFetchFailure(payload);
+
+            if (shouldTryLegacyFallback) {
+                log.warn('Price list orchestrator degraded; attempting legacy fallback', {
+                    locale,
+                    codePath: outcome.decision,
+                    priceListTierStatus,
+                    priceListItems: payload.priceList.data.length,
+                    doctorCount: payload.pricingDoctors.length,
+                    categoryCount: payload.procedureCategories.length,
+                });
+
+                const legacyFallbackPayload = await runLegacyPath(baseUrl, locale, searchParams);
+                if (!hasLikelyDataFetchFailure(legacyFallbackPayload)) {
+                    return { ...legacyFallbackPayload, codePath: 'legacy' };
+                }
+            }
+
             return { ...payload, codePath: 'orchestrator' };
         }
+
         const payload = await runLegacyPath(baseUrl, locale, searchParams);
+
+        if (hasLikelyDataFetchFailure(payload)) {
+            log.warn('Price list legacy path empty; attempting orchestrator fallback', {
+                locale,
+                codePath: outcome.decision,
+            });
+
+            const orchestratorFallbackPayload = await runOrchestratorPath(
+                baseUrl,
+                locale,
+                searchParams
+            );
+            if (!hasLikelyDataFetchFailure(orchestratorFallbackPayload)) {
+                return { ...orchestratorFallbackPayload, codePath: 'orchestrator' };
+            }
+        }
+
         return { ...payload, codePath: 'legacy' };
     } catch (error) {
         log.error('Price list data fetch failed on selected code path', {
@@ -269,12 +323,7 @@ export default async function PriceListPage({
         pricingDoctors: initialPricingDoctors,
         sectionBackgroundUrl: initialSectionBackgroundUrl,
         procedureCategories: initialProcedureCategories,
-    } = await orchestratePriceListDataFetch(
-        baseUrl,
-        locale,
-        resolvedSearchParams,
-        headerStore
-    );
+    } = await orchestratePriceListDataFetch(baseUrl, locale, resolvedSearchParams, headerStore);
 
     const showVitalsDebug = Object.prototype.hasOwnProperty.call(
         resolvedSearchParams,
