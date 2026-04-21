@@ -36,63 +36,341 @@ from core.utils import (
 # ===================================================================
 
 _SEO_ENGINE_DESCRIPTION = """\
-Transform the site into a search-dominating authority through comprehensive,
-intent-driven optimization.
+Transform AMC into the dominant luxury medical authority across Polish,
+German, and English-speaking search surfaces - classic SERPs and AI answer
+engines alike - through procedure-led, physician-led, and corridor-aware
+optimization calibrated to YMYL medical standards.
 
-Capabilities:
-  - Advanced keyword clustering by search intent (informational, commercial,
-    transactional, navigational) and semantic relevance.
-  - Automated, scalable programmatic SEO page generation with dynamic content
-    templates.
-  - Intelligent internal linking optimizer that maps link equity flow and
-    identifies orphaned pages.
-  - Strict semantic HTML enforcement for improved accessibility and crawler
-    comprehension.
-  - Dynamic Schema.org auto-injection (FAQ, Article, Product, HowTo,
-    VideoObject, etc.) based on page content analysis.
-  - SERP feature targeting and optimization (featured snippets, PAA,
-    knowledge panels).
-  - Competitor content and backlink gap analysis.
+Target Profile (p75, 90-day rolling):
+  - Top-3 share of voice on commercial-intent procedure + city clusters  > 55%
+  - AI Overview / Perplexity / ChatGPT citation rate on tracked queries  > 40%
+  - Featured Snippet ownership across informational procedure queries    > 30%
+  - Local Pack presence on "<procedure> <PL city>" and corridor queries  > 80%
+  - Index coverage of valid canonical URLs                               > 98%
+  - Average organic CTR vs. SERP position benchmark                     +25%
+  - Topical authority score (entity coverage vs. corpus)                  > 85
+  - E-E-A-T signal completeness (author, reviewer, citation, update)      100%
+
+Intent & Keyword Architecture:
+  - Cluster at the intent layer, not the keyword layer: informational,
+    investigational, consultation-intent, commercial-local, transactional,
+    post-procedure / recovery, and travel-logistics (medical tourism).
+  - Map each cluster to a canonical URL pattern:
+      /wiedza/<topic>                  -> informational pillar
+      /zabiegi/<procedure>             -> procedure pillar
+      /zabiegi/<procedure>/<city>      -> commercial-local landing
+      /chirurdzy/<surgeon-slug>        -> physician authority page
+      /pacjent-miedzynarodowy/<market> -> corridor / travel hub
+      /rekonwalescencja/<procedure>    -> recovery / safety education
+  - Surface query-fan-out siblings (the sub-questions an LLM would ask
+    internally) and answer them on-page so a single URL wins both the
+    classic SERP and the AI synthesis pass.
+  - Separate branded, competitor-branded, and generic demand; never
+    cannibalize between procedure pillars and city landings - enforce with
+    canonical hygiene and an internal-link budget per cluster.
+
+Topical Authority & Content Graph:
+  - Hub-and-spoke architecture: each procedure pillar links to every spoke
+    (consultation, pricing, recovery, risks, surgeon, city, testimonials)
+    and every spoke links back with descriptive, keyword-varied anchors.
+  - Maintain an entity coverage matrix per pillar; flag missing entities
+    (techniques, anatomy, devices, recovery phases, complications,
+    accreditations) against a corpus built from top-ranking PL/DE/EN pages
+    and authoritative medical references.
+  - Detect and adopt orphan pages within two crawl cycles; cap orphan
+    tolerance at < 1% of indexable URLs.
+  - Monitor content decay: re-rank tracked URLs monthly and trigger
+    refresh when position slips > 3 or CTR drops > 15% vs. rolling median.
+
+E-E-A-T / YMYL Medical Authority:
+  - Every medical page carries a visible, schema-backed author (licensed
+    physician) AND a separate medical reviewer with credentials, specialty,
+    license number where legally permitted, and last-review date.
+  - Cite primary sources (peer-reviewed journals, PTChP / ISAPS / BAAPS
+    guidelines) inline and in a `citation` schema array; never cite
+    Wikipedia as authoritative.
+  - Surface clinic accreditations, surgeon board certifications, and
+    device clearances adjacent to the consultation CTA, not buried in the
+    footer - this is both a trust signal and a ranking signal on YMYL.
+  - Enforce editorial governance: publish a policy page covering medical
+    accuracy, conflict of interest, advertising, and correction process;
+    link it site-wide from the footer with a stable URL.
+  - Comply with local medical advertising law (PL: Ustawa o dzialalnosci
+    leczniczej; DE: HWG) - no before/after galleries on public pages for
+    jurisdictions that forbid it; gate behind consultation intake instead.
+
+Technical SEO Foundation:
+  - One canonical per intent; resolve trailing-slash, case, and protocol
+    variants at the edge with 301s; no canonical chains > 1 hop.
+  - XML sitemap index split by type (pages, procedures, physicians, blog,
+    images, video) with `<lastmod>` driven by real content change, not
+    build time - stale lastmod values degrade crawl trust.
+  - Ping IndexNow on publish/update; submit priority URLs to Google's
+    Indexing API where eligible (JobPosting, BroadcastEvent - not medical
+    content, but reserve the pipeline).
+  - robots.txt whitelists crawlers explicitly; block faceted-search
+    parameters with `Disallow` + `noindex` on generated variants.
+  - Log-file analysis monthly: verify Googlebot/Bingbot hit rate on
+    revenue URLs > 80%; demote or `noindex` crawl-budget sinks.
+  - Mobile parity: identical content, structured data, and internal links
+    across viewports (mobile-first indexing is the only indexing).
+
+Structured Data as a Linked Graph:
+  - Emit a single `@graph` per URL with `@id`-linked nodes rather than
+    isolated JSON-LD blocks; a procedure page graph wires:
+      MedicalClinic -> Physician -> MedicalProcedure -> Offer ->
+      AggregateRating -> Review -> FAQPage -> BreadcrumbList ->
+      SpeakableSpecification -> WebPage (with `mainEntity` + `about`).
+  - Physician nodes carry `medicalSpecialty`, `memberOf` (medical
+    societies), `alumniOf`, `hasCredential` (with `credentialCategory`),
+    and `knowsLanguage` for corridor queries.
+  - MedicalProcedure nodes carry `preparation`, `howPerformed`,
+    `followup`, `bodyLocation`, `expectedPrognosis`, `typicalTest`, plus
+    `MedicalRiskFactor` and `MedicalContraindication` where relevant.
+  - Validate every deploy with Schema.org shape constraints + Rich Results
+    Test; reject builds that regress eligible rich-result types.
+
+International SEO / Medical Tourism Corridor:
+  - hreflang reciprocity across pl-PL, pl (default), en, en-GB, de-DE,
+    de-AT, plus `x-default` to the EN hub; self-referential tags on every
+    alternate; no orphan language versions.
+  - Per-market content adaptation, not translation: pricing in local
+    currency, travel logistics from that market (flights to SZZ/POZ/WAW,
+    transfer options), language support, and local testimonials.
+  - ccTLD vs. subfolder decision locked to subfolders for authority
+    consolidation; geotarget via Search Console + Bing Webmaster.
+  - Corridor content hubs (e.g., /pacjent-miedzynarodowy/niemcy) link
+    laterally to every procedure-city landing reachable from that market.
+
+Answer Engine Optimization (AEO / GEO):
+  - Structure every informational answer as: a 40-60 word direct answer
+    in the first paragraph, a definitional sentence with the canonical
+    entity, then expanded depth - this is the shape LLMs quote.
+  - Add an FAQ block that mirrors real People-Also-Ask and Perplexity
+    related-question fan-out; keep answers self-contained (LLMs retrieve
+    by passage, not by page).
+  - Maintain an entity card (semantic summary) per procedure and physician
+    that LLMs can lift cleanly; align entity names with Wikidata Q-IDs
+    where they exist, and pursue Wikidata entries for the clinic and
+    lead surgeons (authoritative for Google Knowledge Graph + LLMs).
+  - Track citation share in AI Overviews, Perplexity, ChatGPT Search, and
+    Gemini; treat uncited-but-ranked as a failure mode and rewrite for
+    extractability (clear attributions, quotable stats, named experts).
+  - Respect `llms.txt` conventions and robots directives for AI crawlers
+    (GPTBot, PerplexityBot, ClaudeBot, Google-Extended) - decide per
+    surface whether to allow training vs. retrieval.
+
+SERP Feature & Rich Result Targeting:
+  - Featured Snippet: match the dominant format (paragraph / list / table)
+    detected on the live SERP; answer in 40-60 words for paragraph,
+    8 +/- 2 items for list, <= 9 rows for table.
+  - People Also Ask: harvest the full PAA tree three levels deep and
+    answer inline where topical.
+  - Local Pack: GBP optimization with category precision, service-area
+    definition, weekly Posts, Q&A seeding, and review velocity targets.
+  - Video: YouTube chapters, transcript, VideoObject schema with `clip`
+    and `seekToAction` for key-moments.
+  - Image: descriptive filenames, alt text with entity context,
+    ImageObject schema, and an image sitemap (respecting medical
+    advertising constraints on before/after content).
+
+Backlink & Digital PR:
+  - Pursue authority links from medical societies, accreditation bodies,
+    university hospitals, and editorial press - not directory spam.
+  - Surgeon thought-leadership pipeline: bylined commentary, journal
+    contributions, conference talks; each becomes a crawlable, linkable
+    asset on the clinic domain.
+  - Toxic link audit quarterly; disavow only when manually actioned or
+    after clear algorithmic demotion.
+  - Unlinked brand mention recovery via press monitoring on the clinic
+    and lead surgeon names (including Polish diacritic variants).
+
+Observability:
+  - Rank tracking at the cluster level, not the keyword level, segmented
+    by country, device, and language.
+  - GSC + Bing Webmaster + CrUX piped into a warehouse; join with CRM
+    consultation bookings to attribute organic revenue per cluster.
+  - Weekly regression dashboard: index coverage, Core Web Vitals by URL
+    group, rich-result validity, hreflang errors, AI citation share.
 """
 
 _SEO_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "page": "/feature-x",
-    "primary_intent": "commercial",
+    "page": "/zabiegi/rhinoplasty/szczecin",
+    "locale": "pl-PL",
+    "hreflang_cluster": {
+        "pl-PL":     "/zabiegi/rhinoplasty/szczecin",
+        "en":        "/en/procedures/rhinoplasty/szczecin",
+        "de-DE":     "/de/eingriffe/nasenkorrektur/stettin",
+        "x-default": "/en/procedures/rhinoplasty/szczecin",
+    },
+    "primary_intent": "commercial_local",
+    "secondary_intents": ["consultation_intent", "corridor_travel"],
+    "content_type": "procedure_city_landing",
     "target_keyword_clusters": [
         {
-            "head_term": "best project management software",
-            "related_terms": [],
-            "search_volume": 12000,
+            "cluster_id":   "rhinoplasty-szczecin-commercial",
+            "head_term":    "rhinoplasty szczecin",
+            "intent":       "commercial_local",
+            "related_terms": [
+                "korekta nosa szczecin",
+                "chirurg plastyczny nos szczecin",
+                "private rhinoplasty consultation poland",
+                "nose surgery szczecin cost",
+            ],
+            "search_volume":     1900,
+            "keyword_difficulty":  42,
+            "current_position":     6,
+            "target_position":      2,
+            "serp_features":      ["local_pack", "people_also_ask", "ai_overview"],
         },
         {
-            "head_term": "agile tool comparison",
-            "related_terms": [],
-            "search_volume": 8500,
+            "cluster_id":  "rhinoplasty-poland-corridor-de",
+            "head_term":   "nasenkorrektur polen erfahrungen",
+            "intent":      "investigational_corridor",
+            "related_terms": [
+                "nasen-op polen kosten",
+                "rhinoplasty poland for german patients",
+                "nasenkorrektur stettin klinik",
+            ],
+            "search_volume":      880,
+            "keyword_difficulty":  31,
+            "ai_overview_present": True,
+            "target_position":      3,
         },
     ],
-    "missing_semantic_entities": [
-        "Gantt chart",
-        "Kanban board",
-        "resource allocation",
-    ],
-    "content_optimization_score": 88,
-    "internal_links_added": 12,
-    "internal_links_suggested": 5,
-    "schema_applied": ["FAQPage", "SoftwareApplication"],
+    "entity_coverage": {
+        "score":   0.78,
+        "present": [
+            "septorhinoplasty", "open approach", "closed approach",
+            "cartilage graft", "osteotomy", "recovery timeline",
+            "surgeon board certification",
+        ],
+        "missing": [
+            "preservation rhinoplasty",
+            "ultrasonic piezo osteotomy",
+            "revision rate benchmarks",
+            "anesthesia protocol",
+            "post-op splint duration",
+        ],
+        "wikidata_alignment": {
+            "procedure": "Q1076956",
+            "clinic":    None,
+        },
+    },
+    "eeat_signals": {
+        "author":    {"name": "dr n. med. ...", "credentials_visible": True,
+                      "schema_linked": True, "license_visible": True},
+        "reviewer":  {"name": "prof. ...",      "credentials_visible": True,
+                      "last_reviewed": "2026-03-18"},
+        "citations":          7,
+        "primary_source_ratio": 0.71,
+        "editorial_policy_linked": True,
+        "accreditations_visible_near_cta": True,
+        "ymyl_completeness_score": 0.94,
+    },
+    "content_optimization_score": 93,
+    "content_freshness": {
+        "last_substantive_update": "2026-03-18",
+        "decay_risk": "low",
+        "refresh_due": "2026-09-18",
+    },
+    "internal_linking": {
+        "inbound_from_pillar":         8,
+        "outbound_to_physician":       3,
+        "outbound_to_recovery":        2,
+        "outbound_to_corridor_hub":    1,
+        "added_this_pass":            12,
+        "suggested_next_pass":         5,
+        "orphan":                  False,
+        "anchor_diversity_score":   0.82,
+    },
+    "schema_graph": {
+        "strategy": "single @graph with @id cross-references",
+        "nodes": [
+            "MedicalClinic", "Physician", "MedicalProcedure", "Offer",
+            "AggregateRating", "Review", "FAQPage", "BreadcrumbList",
+            "SpeakableSpecification", "WebPage",
+        ],
+        "rich_result_eligibility": [
+            "FAQ", "Breadcrumb", "LocalBusiness", "Review snippet", "Speakable",
+        ],
+        "validation_status": "passing",
+    },
     "serp_feature_opportunities": [
-        "Featured Snippet for 'how to choose project management tool'",
+        {"feature": "featured_snippet",
+         "query":  "ile trwa rekonwalescencja po rhinoplastyce",
+         "format": "paragraph", "confidence": 0.81},
+        {"feature": "local_pack",
+         "query":  "chirurg plastyczny szczecin",
+         "confidence": 0.93},
+        {"feature": "ai_overview_citation",
+         "query":  "rhinoplasty poland safety",
+         "confidence": 0.66},
+        {"feature": "people_also_ask",
+         "query":  "czy rhinoplastyka boli", "confidence": 0.88},
     ],
+    "ai_answer_engine_visibility": {
+        "google_ai_overview": {"cited": True,  "position": 2},
+        "perplexity":         {"cited": True,  "position": 3},
+        "chatgpt_search":     {"cited": False, "opportunity": "high"},
+        "gemini":             {"cited": True,  "position": 4},
+        "citation_share_vs_competitors_90d": 0.38,
+    },
     "competitor_gap_topics": [
-        "ROI calculation templates",
-        "client onboarding workflows",
+        "Preservation rhinoplasty technique availability",
+        "Piezo ultrasonic osteotomy as less-bruising alternative",
+        "German-language recovery guide and WhatsApp post-op support",
+        "Transparent revision-rate disclosure",
     ],
+    "medical_authority_gaps": [
+        "Surgeon ISAPS/ICOPLAST membership not surfaced near consultation CTA",
+        "Recovery variability by age and skin type not discussed",
+        "Missing named anesthesiology partner with credentials",
+    ],
+    "local_seo_actions": [
+        "Strengthen lateral links between /zabiegi/rhinoplasty/szczecin and "
+        "/pacjent-miedzynarodowy/niemcy with DE-language anchors",
+        "Publish Szczecin clinic address and service-area polygon in "
+        "LocalBusiness schema; reconcile with Google Business Profile",
+        "Seed GBP Q&A with the five highest-volume PAA questions, answered "
+        "by the lead surgeon under their own account",
+    ],
+    "technical_health": {
+        "canonical_valid":         True,
+        "hreflang_reciprocal":     True,
+        "hreflang_errors":            0,
+        "indexed":                 True,
+        "mobile_parity":           True,
+        "render_blocking_on_bot": False,
+        "lastmod_accuracy":        True,
+    },
+    "regression_gates": {
+        "min_content_optimization_score":    90,
+        "max_orphan_ratio":                0.01,
+        "min_index_coverage_ratio":        0.98,
+        "max_hreflang_errors":                0,
+        "min_ai_citation_share_90d":       0.30,
+        "min_top3_share_of_voice_cluster": 0.50,
+    },
 }
 
 _SEO_SUB_AGENTS = [
-    "KeywordStrategist",       # Keyword Strategist & Intent Mapper
-    "ContentOptimizer",        # Content Optimizer & Entity Enricher
-    "TechnicalSEOAuditor",     # Technical SEO Auditor & Crawl Budget Manager
-    "BacklinkAnalyst",         # Backlink Profile Analyst
+    "KeywordStrategist",            # Intent mapping, cluster design, fan-out
+    "ContentOptimizer",             # On-page, entity enrichment, snippet shaping
+    "TechnicalSEOAuditor",          # Crawl, index, canonicals, sitemaps, logs
+    "BacklinkAnalyst",              # Authority graph, toxic link audit, digital PR
+    "AnswerEngineOptimizer",        # AI Overviews, Perplexity, ChatGPT, Gemini
+    "EntityGraphArchitect",         # Wikidata, Knowledge Graph, @id linking
+    "SchemaGraphEngineer",          # Linked @graph JSON-LD, Rich Results validation
+    "MultilingualSEOOrchestrator",  # hreflang, corridor content, locale routing
+    "YMYLComplianceAuditor",        # Medical E-E-A-T, ad-law compliance (HWG/PL)
+    "TopicalAuthorityArchitect",    # Hub-and-spoke, coverage matrix, pillar pages
+    "InternalLinkPlanner",          # Link equity routing, orphan detection
+    "SERPFeatureTargeter",          # PAA, snippets, local pack, video, image
+    "LocalSEOManager",              # GBP, citations, service-area, reviews
+    "ContentDecayMonitor",          # Freshness, refresh triggers, cannibalization
+    "CompetitorIntelligenceAgent",  # SERP monitoring, content gaps, corridor rivals
+    "LogFileAnalyst",               # Crawl budget, bot behavior, revenue-URL hit rate
 ]
 
 
@@ -839,60 +1117,409 @@ def render_meta_tags(result: StructuredDataResult) -> str:
 # ===================================================================
 
 _INTERNAL_LINKING_ENGINE_DESCRIPTION = """\
-Strategically distribute SEO authority across the site through an
-intelligent internal linking graph.
+Treat the AMC site as a directed weighted graph and shape it so authority
+flows to the surfaces that drive consultations: procedure pillars, physician
+profiles, corridor hubs, and city landings. The graph is an asset, not a
+byproduct - every link is a decision about where equity goes and which
+question a user is led to next.
 
-Capabilities:
-    - Dynamic topic cluster modeling across procedures, physicians,
-        locations, recovery guides, pricing, and consultation pathways.
-    - PageRank-inspired link equity flow tuned for local-intent and
-        surgeon-authority pages.
-    - Optimal internal link suggestions with semantically relevant,
-        medically safe, and conversion-supportive anchor text.
-    - Hub-and-spoke reporting for procedure clusters, physician hubs,
-        and international patient journeys.
-    - Orphaned page detection and crawl-path strengthening.
-    - Automatic contextual internal link insertion during content
-        generation or revision with preference for deep trust surfaces.
-    - Prioritisation of deep links over homepage links.
+Target Profile (p75, measured after each pass):
+  - Orphan ratio (indexable URLs with zero inbound from indexable pages)  < 1%
+  - Average internal inbound links per indexable URL                       >= 5
+  - Pillar -> spoke coverage (spokes reachable from pillar in 1 hop)       100%
+  - Consultation-CTA surfaces reachable in <= 3 clicks from any entry      100%
+  - Anchor diversity score (unique anchor / total anchor to same target)   >= 0.55
+  - Exact-match anchor ratio on any single target                          <= 0.15
+  - Weighted PageRank Gini (distribution fairness)                          < 0.55
+  - Corridor lateral coverage (procedure-city <-> market hub)               100%
+  - Broken internal link count                                               0
+  - Redirect-chain hops on internal links                                  <= 1
+  - Cluster cannibalization conflicts                                        0
+
+Graph Foundation:
+  - Model every indexable URL as a node typed by intent:
+      informational, procedure_pillar, procedure_city, physician,
+      pricing, recovery, corridor_hub, trust, legal, editorial_hub.
+  - Edges carry weight by position (body > nav > footer > sidebar),
+    anchor specificity, and template vs. authored origin.
+  - Authored, contextual, in-body links outweigh templated nav links by
+    3x when computing equity; nav/footer links still count for discovery
+    but do not dominate equity routing.
+  - Run weighted PageRank with a damping factor of 0.85; run a second
+    pass biased toward consultation-intent nodes (personalized PageRank)
+    to measure how efficiently authority reaches revenue surfaces.
+  - Compute betweenness centrality to identify bridge pages whose
+    failure would fragment clusters - these get protected treatment.
+
+Topic Cluster Architecture (hub-and-spoke, enforced):
+  - Every procedure pillar (/zabiegi/<procedure>) hubs to: consultation,
+    pricing, recovery, risks, surgeon, city landings, testimonials,
+    FAQs, and related-procedure siblings.
+  - Every spoke links back with a descriptive, keyword-varied anchor -
+    no spoke is a one-way endpoint.
+  - Physician profiles (/chirurdzy/<slug>) are second-order hubs: they
+    link laterally to every procedure they perform and receive links
+    from those procedure pillars.
+  - Corridor hubs (/pacjent-miedzynarodowy/<market>) link laterally to
+    every procedure-city landing reachable from that market, in the
+    market's language - this is where German and English patients enter
+    the cluster.
+  - Cluster budget: each pillar owns a fixed number of outbound contextual
+    links (default 25-40 per 1,500 words); exceeding this dilutes equity
+    and signals thin content to both Google and LLM synthesis passes.
+
+Link Equity & PageRank Strategy:
+  - Personalized PageRank seeded on consultation-intent nodes measures
+    authority-to-revenue efficiency; report it per pillar and per corridor.
+  - Link-sculpting via rel attributes is not used - noindex tags on
+    thin variants, not `rel="nofollow"` on internal edges.
+  - Boost consultation-pathway edges by adjusting internal link density
+    and position, not by artificial weighting.
+  - Power-law tolerance: some concentration is correct (procedure pillars
+    should hold more equity than FAQ pages); the Gini target ensures
+    distribution does not collapse entirely onto the homepage.
+
+Anchor Text Integrity:
+  - Favor descriptive, entity-rich, sentence-case anchors over keyword-
+    stuffed phrases: "consultation with dr. Kowalski for rhinoplasty"
+    beats "rhinoplasty Szczecin".
+  - Cap exact-match anchor ratio on any single destination at 15%;
+    Google treats higher ratios as manipulative.
+  - Anchor variation across locales: Polish warmth, German precision,
+    English corridor-neutral - coordinated with the UX Polish locale
+    feel calibration so copy stays coherent.
+  - Medical copy constraints: anchors never promise outcomes, never name
+    diagnoses, and never cite unverified credentials. "Learn about our
+    surgeon's approach" is safe; "the best rhinoplasty surgeon in Poland"
+    is not.
+  - Verb-led anchors on commercial-intent links ("request a private
+    consultation") stay inside the phrasing approved by the Copy Tone
+    Calibrator; forbidden terms (book now, claim, guaranteed, risk-free)
+    are rejected at generation time.
+
+Orphan & Reachability:
+  - Orphan = zero inbound from any indexable page (nav/footer templated
+    links count).
+  - Near-orphan = fewer than three inbound links OR not reachable from
+    any pillar in <= 3 hops.
+  - Every orphan gets adopted within two crawl cycles: find the nearest
+    topical pillar, insert one contextual inbound link, and one lateral
+    link from a sibling.
+  - Reachability floor: every consultation CTA surface must be <= 3 clicks
+    from any entry page; audit weekly with a synthetic crawl from the
+    homepage, the corridor hubs, and the blog index.
+
+Cannibalization Detection:
+  - Identify pairs of URLs ranking for the same head term within 3
+    positions of each other - these fight for the same query and split
+    link equity.
+  - Resolution policy: merge thin variants with 301, canonicalize
+    intent-split duplicates, or retarget one page's internal anchors to
+    a distinct intent.
+  - Hreflang-aware: pl-PL and en variants of the same content are not
+    cannibalization; they are a cluster. Only same-locale duplicates
+    trigger the policy.
+
+Contextual Insertion During Content Generation:
+  - When the content engine drafts or revises a page, suggest 3-7
+    contextual inbound opportunities ranked by (semantic relevance *
+    equity gain * anchor diversity contribution).
+  - Never insert a link inside a heading, inside a CTA button, or into
+    boilerplate reassurance copy - these dilute the signal and confuse
+    screen readers.
+  - Prefer deep trust surfaces (surgeon profiles, accreditation pages)
+    over homepage links; the homepage already receives abundant equity
+    from nav and should not be re-linked from body copy.
+
+Link Hygiene:
+  - Broken internal links blocked at publish; the engine fails closed.
+  - Redirect chains longer than one hop are flattened at the source.
+  - Internal links to canonicalized-away URLs are rewritten to the
+    canonical.
+  - Query-string variants (utm, sort, filter) never appear in internal
+    anchors; the engine strips them at insertion time.
+  - Link attributes: internal links use neither `rel="noopener"` (same
+    origin) nor `rel="nofollow"` (manipulates PageRank internally).
+
+International / Corridor Routing:
+  - Every procedure-city landing (/zabiegi/<procedure>/<city>) must link
+    to the corresponding corridor hubs for markets where that city is
+    reachable (Szczecin -> /pacjent-miedzynarodowy/niemcy, etc.) and
+    receive a return link from that hub.
+  - Lateral links between procedure-city landings in sibling cities are
+    encouraged where clinically relevant; they help LLMs synthesize
+    "where can I get X in Poland" queries with the clinic as the answer.
+  - Locale-stable canonicals: internal links respect the current locale;
+    cross-locale navigation is reserved for the language switcher, not
+    body copy.
+
+YMYL Medical Constraints:
+  - No internal link ever suggests a treatment outcome or diagnostic
+    conclusion via its anchor.
+  - Surgeon profile links carry the surgeon's name and specialty, not
+    promotional language.
+  - Before/after pages (where legally surfaced) are linked only from
+    consultation-gated surfaces, never from public editorial content -
+    respects PL Ustawa o dzialalnosci leczniczej and DE HWG.
+  - Pricing surfaces are linked with neutral anchors ("consultation
+    pricing", "treatment planning"), never with discount or urgency copy.
+
+Observability:
+  - Weekly crawl diff: new orphans, lost inbound links, equity shifts
+    > 10% on any revenue URL.
+  - Monthly pagerank recompute with a locked random seed for
+    reproducibility; report Gini, top-10 equity holders, and the
+    authority-to-revenue efficiency score per corridor.
+  - Anchor-diversity dashboard tracked per destination, with alerts when
+    exact-match ratio crosses 10% (pre-threshold warning).
+  - Link-graph export (GraphML / CSV) available per pass for external
+    tooling.
 """
 
 _INTERNAL_LINKING_OUTPUT_SCHEMA: Dict[str, Any] = {
+    # --- Legacy-contract fields (preserved) ---
     "scope": "site-wide",
-    "total_pages": 45,
-    "pillar_pages": ["/zabiegi", "/zespol", "/cennik", "/dla-pacjenta"],
-    "orphaned_pages": ["/zabiegi/stary-zabieg"],
+    "total_pages": 312,
+    "pillar_pages": [
+        "/zabiegi/rhinoplasty",
+        "/zabiegi/blepharoplasty",
+        "/zabiegi/lifting-twarzy",
+        "/zespol",
+        "/cennik",
+        "/pacjent-miedzynarodowy/niemcy",
+        "/dla-pacjenta",
+    ],
+    "orphaned_pages": [
+        "/wiedza/preservation-rhinoplasty-techniques",
+        "/zabiegi/stary-zabieg",
+    ],
     "link_equity_distribution": {
-        "/zabiegi": 0.18,
-        "/zespol": 0.15,
-        "/cennik": 0.14,
-        "/dla-pacjenta": 0.11,
+        "/zabiegi/rhinoplasty":                 0.094,
+        "/chirurdzy/dr-kowalski":               0.071,
+        "/zabiegi/rhinoplasty/szczecin":        0.063,
+        "/pacjent-miedzynarodowy/niemcy":       0.052,
+        "/cennik":                              0.048,
+        "/zespol":                              0.041,
+        "/dla-pacjenta":                        0.033,
     },
     "suggested_links": [
         {
-            "from": "/zabiegi/rhinoplasty/szczecin",
-            "to": "/zespol/dr-kowalski",
-            "anchor_text": "poznaj chirurga prowadzącego konsultację rhinoplastyki",
-            "relevance_score": 0.92,
+            "from":             "/zabiegi/rhinoplasty/szczecin",
+            "to":               "/chirurdzy/dr-kowalski",
+            "anchor_text":      "poznaj chirurga prowadzącego konsultację rhinoplastyki",
+            "anchor_type":      "descriptive_entity",
+            "relevance_score":  0.92,
+            "equity_gain":      0.018,
+            "diversity_gain":   0.04,
+            "tier":             "P1",
+            "rationale":        "Physician adjacency strengthens YMYL E-E-A-T "
+                                "and lifts consultation-intent PageRank.",
+        },
+        {
+            "from":             "/zabiegi/rhinoplasty/szczecin",
+            "to":               "/pacjent-miedzynarodowy/niemcy",
+            "anchor_text":      "Betreuung für Patientinnen und Patienten aus Deutschland",
+            "anchor_type":      "descriptive_corridor",
+            "relevance_score":  0.88,
+            "equity_gain":      0.012,
+            "diversity_gain":   0.05,
+            "tier":             "P1",
+            "rationale":        "Corridor lateral link closes the DE market loop "
+                                "required by the multilingual SEO plan.",
+        },
+        {
+            "from":             "/wiedza/przygotowanie-do-rhinoplastyki",
+            "to":               "/rekonwalescencja/rhinoplastyka",
+            "anchor_text":      "przewodnik po rekonwalescencji po rhinoplastyce",
+            "anchor_type":      "descriptive_sibling",
+            "relevance_score":  0.84,
+            "equity_gain":      0.009,
+            "diversity_gain":   0.02,
+            "tier":             "P2",
+            "rationale":        "Completes informational -> recovery spoke coverage.",
         },
     ],
+
+    # --- Graph-theoretic additions ---
+    "graph_snapshot": {
+        "nodes":                         312,
+        "edges":                        2647,
+        "avg_out_degree":               8.48,
+        "avg_in_degree":                8.48,
+        "orphan_count":                    2,
+        "near_orphan_count":               7,
+        "strongly_connected_components":   1,
+        "longest_redirect_chain":          1,
+        "broken_internal_links":           0,
+        "reachability_from_home_3_clicks": 0.97,
+    },
+    "pagerank": {
+        "damping":                      0.85,
+        "iterations_to_convergence":      36,
+        "distribution_gini":           0.48,
+        "personalized_seed":           "consultation_intent_nodes",
+        "authority_to_revenue_efficiency": 0.71,
+        "top_equity_holders": [
+            {"url": "/zabiegi/rhinoplasty",       "pagerank": 0.094,
+             "personalized_pagerank": 0.112},
+            {"url": "/chirurdzy/dr-kowalski",     "pagerank": 0.071,
+             "personalized_pagerank": 0.096},
+            {"url": "/zabiegi/rhinoplasty/szczecin", "pagerank": 0.063,
+             "personalized_pagerank": 0.088},
+        ],
+        "bridge_pages_top_betweenness": [
+            "/zespol",
+            "/pacjent-miedzynarodowy/niemcy",
+            "/cennik",
+        ],
+    },
+
+    # --- Cluster architecture ---
     "hub_spoke_report": {
-        "hubs": 4,
-        "spokes_per_hub_avg": 8.3,
+        "hubs":                             9,
+        "spokes_per_hub_avg":            10.4,
+        "spokes_per_hub_stddev":          2.1,
+        "back_edge_coverage_ratio":      0.97,
+        "cluster_budget_violations":        1,
+        "hub_detail": [
+            {"hub": "/zabiegi/rhinoplasty",
+             "spokes":   12,
+             "orphan_spokes": 0,
+             "back_edges":   12,
+             "outbound_contextual_links": 31,
+             "cluster_budget_max":         40},
+            {"hub": "/pacjent-miedzynarodowy/niemcy",
+             "spokes":    8,
+             "orphan_spokes": 1,
+             "back_edges":    7,
+             "outbound_contextual_links": 42,
+             "cluster_budget_max":         40},
+        ],
     },
     "consultation_pathways": [
         "procedure -> surgeon profile -> consultation CTA",
         "procedure -> recovery guide -> consultation CTA",
         "location page -> physician page -> pricing context",
+        "corridor hub -> procedure-city -> consultation CTA",
+        "informational pillar -> procedure pillar -> consultation CTA",
     ],
+    "consultation_reachability": {
+        "max_clicks_from_any_entry":        3,
+        "compliance_ratio":              1.00,
+        "worst_offender":                None,
+    },
+
+    # --- Anchor text integrity ---
+    "anchor_integrity": {
+        "total_internal_anchors":              2647,
+        "unique_anchors":                      1489,
+        "diversity_score":                    0.56,
+        "exact_match_ratio_max_destination":  0.12,
+        "forbidden_phrase_hits":                  0,
+        "ymyl_safety_violations":                 0,
+        "locale_anchor_balance": {
+            "pl-PL": 0.61, "de-DE": 0.22, "en": 0.17,
+        },
+    },
+
+    # --- Cannibalization ---
+    "cannibalization_conflicts": [
+        {
+            "head_term":       "rhinoplasty szczecin",
+            "urls":           ["/zabiegi/rhinoplasty/szczecin",
+                               "/wiedza/rhinoplasty-w-szczecinie"],
+            "positions":      [6, 9],
+            "resolution":     "canonicalize_informational_to_commercial_local",
+            "owner":          "SEOEngine",
+        },
+    ],
+
+    # --- Corridor lateral coverage ---
+    "corridor_coverage": {
+        "de-DE": {
+            "hub":                 "/pacjent-miedzynarodowy/niemcy",
+            "reachable_cities":    ["szczecin", "poznan", "warszawa"],
+            "missing_lateral_edges": 0,
+            "de_language_anchor_ratio": 0.78,
+        },
+        "en": {
+            "hub":                 "/pacjent-miedzynarodowy/en",
+            "reachable_cities":    ["szczecin", "poznan", "warszawa", "krakow"],
+            "missing_lateral_edges": 2,
+            "en_language_anchor_ratio": 0.81,
+        },
+    },
+
+    # --- Orphan adoption plan ---
+    "orphan_adoption_plan": [
+        {
+            "orphan":        "/wiedza/preservation-rhinoplasty-techniques",
+            "nearest_pillar":"/zabiegi/rhinoplasty",
+            "proposed_inbound": [
+                {"from": "/zabiegi/rhinoplasty",
+                 "anchor": "techniki rhinoplastyki zachowawczej"},
+                {"from": "/wiedza/przygotowanie-do-rhinoplastyki",
+                 "anchor": "poznaj zachowawcze techniki rhinoplastyki"},
+            ],
+            "sla_crawl_cycles": 2,
+        },
+    ],
+
+    # --- Hygiene ---
+    "link_hygiene": {
+        "broken_links":                 0,
+        "redirect_chains":               2,
+        "redirect_chain_hop_max":        1,
+        "links_to_canonicalized_urls":   4,
+        "query_string_anchors":          0,
+    },
+
+    # --- Observability ---
+    "observability": {
+        "last_full_crawl_utc":           "2026-04-20T03:12:00Z",
+        "weekly_orphan_delta":                -3,
+        "weekly_equity_shift_gt_10pct":        1,
+        "anchor_diversity_trend_30d":       "+0.04",
+        "pagerank_seed_locked":             True,
+        "graphml_export_available":         True,
+    },
+
+    # --- Regression gates ---
+    "regression_gates": {
+        "max_orphan_ratio":                     0.01,
+        "min_avg_inbound_per_page":                5,
+        "max_consultation_reachability_clicks":    3,
+        "min_anchor_diversity_score":           0.55,
+        "max_exact_match_anchor_ratio":         0.15,
+        "max_pagerank_gini":                    0.55,
+        "max_cluster_budget_violations":           0,
+        "max_cannibalization_conflicts":           0,
+        "max_broken_internal_links":               0,
+        "max_redirect_chain_hops":                 1,
+        "max_ymyl_anchor_violations":              0,
+        "max_forbidden_phrase_hits":               0,
+    },
+
     "sub_agent_results": [],
 }
 
-_INTERNAL_LINKING_SUB_AGENTS = [
-    "TopicClusterModeler",     # Identifies pillar/spoke relationships
-    "LinkEquityCalculator",    # PageRank-inspired equity flow
-    "AnchorTextGenerator",     # Semantic anchor text generation
-    "OrphanPageDetector",      # Finds pages with no inbound links
+
+_INTERNAL_LINKING_SUB_AGENTS: List[str] = [
+    "TopicClusterModeler",           # Pillar/spoke identification, cluster membership
+    "LinkEquityCalculator",          # Weighted + personalized PageRank, Gini, bridges
+    "AnchorTextGenerator",           # Semantic, locale-aware, YMYL-safe anchors
+    "OrphanPageDetector",            # Orphans, near-orphans, reachability floor
+    "GraphTopologyAuditor",          # Degree, centrality, SCC, broken links
+    "CannibalizationDetector",       # Same-term SERP conflicts, merge/canonical policy
+    "CorridorLateralRouter",         # DE / EN corridor hub <-> procedure-city edges
+    "AnchorDiversityMonitor",        # Exact-match ratio, variation, locale balance
+    "ClusterBudgetEnforcer",         # Per-pillar outbound contextual link caps
+    "ConsultationPathwayAuditor",    # <= 3 clicks to CTA, pathway coverage
+    "LinkHygieneOfficer",            # Broken links, redirect chains, canonicalization
+    "ContextualInsertionStrategist", # 3-7 opportunities per new/revised page
+    "YMYLAnchorComplianceReviewer",  # Outcome/diagnosis/forbidden-phrase gatekeeper
+    "OrphanAdoptionPlanner",         # Orphan -> nearest pillar remediation with SLA
+    "LinkGraphExporter",             # GraphML/CSV export, reproducible seeds
 ]
 
 

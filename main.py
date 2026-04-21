@@ -230,10 +230,26 @@ def _register_subagents(system_id: int, system_name: str, agents: List[str], cap
 # ---------------------------------------------------------------------------
 
 _UX_POLISH_SUB_AGENTS: List[str] = [
-    "MicrointeractionOptimizer",
-    "VisualRhythmAuditor",
-    "CTAInteractionDesigner",
-    "AccessibilityPolisher",
+    "MicrointeractionOptimizer",     # State machines, timing, spring physics
+    "VisualRhythmAuditor",           # 8pt grid, optical alignment, type scale
+    "CTAInteractionDesigner",        # Fitts's Law, copy, commitment psychology
+    "AccessibilityPolisher",         # WCAG 2.2 AAA conformance and beyond
+    "MotionChoreographer",           # Timing family, View Transitions, stagger caps
+    "HapticFeedbackDesigner",        # Vibration patterns, restraint enforcement
+    "AuditoryDesignCurator",         # Web Audio palette, LUFS discipline
+    "GestureVocabularyArchitect",    # Pointer Events, touch targets, long-press
+    "CognitiveAccessibilityReviewer",# Reading level, disclosure, remembered state
+    "VestibularSafetyAuditor",       # Reduced-motion parity, parallax gating
+    "CopyToneCalibrator",            # Privacy-led, locale-warmth, forbidden terms
+    "EmptyLoadingErrorChoreographer",# Skeletons, optimistic UI, error patterns
+    "TrustSignalPlacementAnalyst",   # Credential weight, CTA adjacency
+    "GlassMaterialHonestyReviewer",  # Blur ceilings, shimmer budget, light response
+    "LocaleFeelCalibrator",          # PL/DE/EN motion and warmth deltas
+    "FocusManagementEngineer",       # Tab order, focus return, skip links
+    "KeyboardShortcutArbiter",       # House keymap, conflict detection
+    "LoAFInteractionCorrelator",     # Long Animation Frame -> handler attribution
+    "CalmModeOrchestrator",          # Low-stimulation toggle, persisted preference
+    "ModeratedUsabilitySynthesist",  # Session -> issue -> WCAG/trust impact scoring
 ]
 
 _ACCESSIBILITY_ENFORCEMENT_SUB_AGENTS: List[str] = [
