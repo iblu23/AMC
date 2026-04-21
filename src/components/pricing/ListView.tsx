@@ -424,17 +424,6 @@ function ListViewImpl({
                                                         >
                                                             {categoryProcedureCount}
                                                         </span>
-                                                        {!categoryExpanded && (
-                                                            <span
-                                                                className="hidden text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.78)] sm:block"
-                                                                aria-hidden
-                                                            >
-                                                                {t(
-                                                                    'pricing.listHint.pressToExpand',
-                                                                    'Naciśnij aby rozwinąć'
-                                                                )}
-                                                            </span>
-                                                        )}
                                                         <ExpandChevron
                                                             expanded={categoryExpanded}
                                                             direction="right"
@@ -540,17 +529,6 @@ function ListViewImpl({
                                                                                         .rows.length
                                                                                 }
                                                                             </span>
-                                                                            {!subcategoryExpanded && (
-                                                                                <span
-                                                                                    className="hidden text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:block"
-                                                                                    aria-hidden
-                                                                                >
-                                                                                    {t(
-                                                                                        'pricing.listHint.pressToExpand',
-                                                                                        'Naciśnij aby rozwinąć'
-                                                                                    )}
-                                                                                </span>
-                                                                            )}
                                                                             <ExpandChevron
                                                                                 expanded={
                                                                                     subcategoryExpanded
@@ -940,17 +918,6 @@ function PriceListRowItem({
                                     {row.name}
                                 </span>
                                 {scopeBadge && <ScopeBadge variant={scopeBadge} size="sm" t={t} />}
-                                {hasExpandableDetails && !expanded && (
-                                    <span
-                                        className="mt-0.5 block text-[9px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:text-[10px]"
-                                        aria-hidden
-                                    >
-                                        {t(
-                                            'pricing.listHint.pressToExpand',
-                                            'Naciśnij aby rozwinąć'
-                                        )}
-                                    </span>
-                                )}
                             </div>
                             <span
                                 className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[9px] font-semibold uppercase tracking-[0.12em] sm:gap-1.5 sm:text-[10px]"
