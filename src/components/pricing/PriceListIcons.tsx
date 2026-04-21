@@ -26,6 +26,14 @@ export function ChevronDownIcon(props: IconProps) {
     );
 }
 
+export function ChevronRightIcon(props: IconProps) {
+    return (
+        <BaseIcon {...props}>
+            <path d="m9 6 6 6-6 6" />
+        </BaseIcon>
+    );
+}
+
 export function SearchIcon(props: IconProps) {
     return (
         <BaseIcon {...props}>
@@ -84,6 +92,15 @@ export function RowsViewIcon(props: IconProps) {
             <rect x="4" y="4" width="16" height="4" rx="1" />
             <rect x="4" y="10" width="16" height="4" rx="1" />
             <rect x="4" y="16" width="16" height="4" rx="1" />
+        </BaseIcon>
+    );
+}
+
+export function UserIcon(props: IconProps) {
+    return (
+        <BaseIcon {...props}>
+            <path d="M18 20a6 6 0 0 0-12 0" />
+            <circle cx="12" cy="8" r="4" />
         </BaseIcon>
     );
 }

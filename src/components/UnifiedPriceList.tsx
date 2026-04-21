@@ -10,7 +10,6 @@ import {
     useTransition,
 } from 'react';
 import { useTranslation } from '@/lib/i18n-compat';
-import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { usePriceListServerData } from '../hooks/usePriceListServerData';
@@ -43,7 +42,7 @@ import {
     formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
-import { ChevronRight, User } from 'lucide-react';
+import { ChevronRightIcon, UserIcon } from './pricing/PriceListIcons';
 import {
     groupDuplicateProcedures,
     type UnifiedProcedureRow,
@@ -243,7 +242,10 @@ function DoctorAvatar({
                 boxShadow: '0 0 0 1.5px rgba(119,82,98,0.18)',
             }}
         >
-            <User className="text-[#775262]" style={{ width: size * 0.48, height: size * 0.48 }} />
+            <UserIcon
+                className="text-[#775262]"
+                style={{ width: size * 0.48, height: size * 0.48 }}
+            />
         </div>
     );
 }
@@ -343,16 +345,10 @@ function ProcedureRow({
         return variant ? [{ variant }] : [];
     })();
 
-    const entrance = animConfig.procedureEntrance(catIndex, procIndex);
     const toggleExpand = () => setExpanded((p) => !p);
 
     return (
-        <motion.div
-            {...entrance}
-            className="group/proc relative"
-            style={animConfig.gpuStyle}
-            whileHover={animConfig.procedureHover}
-        >
+        <div className="group/proc relative" style={animConfig.gpuStyle}>
             {/* Row container */}
             <div className="relative flex items-start gap-2 sm:gap-3">
                 {/* Expand chevron */}
@@ -369,12 +365,14 @@ function ProcedureRow({
                         }
                         aria-expanded={expanded}
                     >
-                        <motion.div
-                            animate={{ rotate: expanded ? 90 : 0 }}
-                            transition={{ duration: 0.2 }}
+                        <span
+                            style={{
+                                transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                transition: 'transform 200ms ease-in-out',
+                            }}
                         >
-                            <ChevronRight className="w-4 h-4" />
-                        </motion.div>
+                            <ChevronRightIcon className="w-4 h-4" />
+                        </span>
                     </button>
                 ) : (
                     <div className="shrink-0 mt-4 w-9 sm:w-8" aria-hidden />
@@ -454,55 +452,47 @@ function ProcedureRow({
             </div>
 
             {/* ── Expanded details panel ─────────────────────────── */}
-            <AnimatePresence>
-                {expanded && hasExpandableContent && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={animConfig.expandTransition}
-                        className="overflow-hidden"
+            {expanded && hasExpandableContent ? (
+                <div className="overflow-hidden">
+                    <div
+                        className="ml-1 sm:ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
+                        style={{
+                            background:
+                                'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
+                            border: '1px solid rgba(174,145,157,0.28)',
+                            boxShadow:
+                                '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+                        }}
                     >
-                        <div
-                            className="ml-1 sm:ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
-                            style={{
-                                background:
-                                    'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
-                                border: '1px solid rgba(174,145,157,0.28)',
-                                boxShadow:
-                                    '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
-                            }}
-                        >
-                            {/* 3. Physician comparison */}
-                            {namedDoctors.length > 0 && (
-                                <PhysicianComparison
-                                    namedDoctors={namedDoctors}
-                                    allDoctors={allDoctors}
-                                    procedureId={procedure.id}
-                                    selectedCurrency={selectedCurrency}
-                                    t={t}
+                        {/* 3. Physician comparison */}
+                        {namedDoctors.length > 0 && (
+                            <PhysicianComparison
+                                namedDoctors={namedDoctors}
+                                allDoctors={allDoctors}
+                                procedureId={procedure.id}
+                                selectedCurrency={selectedCurrency}
+                                t={t}
+                            />
+                        )}
+                        {hasSupplementaryFields && (
+                            <div
+                                className="px-3.5 pb-3.5 pt-2.5 sm:px-5 sm:pb-5 sm:pt-3"
+                                style={{
+                                    borderTop:
+                                        namedDoctors.length > 0
+                                            ? '1px solid rgba(174,145,157,0.16)'
+                                            : 'none',
+                                }}
+                            >
+                                <ProcedureAdditionalFields
+                                    additionalFields={procedure.additionalFields}
                                 />
-                            )}
-                            {hasSupplementaryFields && (
-                                <div
-                                    className="px-3.5 pb-3.5 pt-2.5 sm:px-5 sm:pb-5 sm:pt-3"
-                                    style={{
-                                        borderTop:
-                                            namedDoctors.length > 0
-                                                ? '1px solid rgba(174,145,157,0.16)'
-                                                : 'none',
-                                    }}
-                                >
-                                    <ProcedureAdditionalFields
-                                        additionalFields={procedure.additionalFields}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </motion.div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            ) : null}
+        </div>
     );
 }
 
@@ -567,6 +557,8 @@ export function UnifiedPriceListClientIsland({
         prices,
         meta: priceListMeta,
         isFetching: priceListFetching,
+        isBootstrappingInitialLoad,
+        error: priceListError,
         refetch: refetchPriceList,
     } = usePriceListServerData({
         initialData: initialPriceListData,
@@ -915,8 +907,20 @@ export function UnifiedPriceListClientIsland({
             : '';
         return `${priceListMeta.rateSource}${dateSuffix}`;
     }, [selectedCurrency, priceListMeta, t]);
+    const effectiveDisplayCurrency = useMemo(
+        () =>
+            toValidCurrency(
+                normalizeDisplayCurrency(priceListMeta?.effectiveCurrency) ?? selectedCurrency
+            ),
+        [priceListMeta?.effectiveCurrency, selectedCurrency]
+    );
 
-    const error = null;
+    const error = priceListError
+        ? t(
+              'pricing.loadError',
+              'Nie udalo sie zaladowac cennika. Sprobuj ponownie za chwile.'
+          )
+        : null;
 
     useEffect(() => {
         if (error)
@@ -926,7 +930,9 @@ export function UnifiedPriceListClientIsland({
                 activeLang,
             });
     }, [error, selectedCurrency, activeLang]);
-    const isLoading = prices.length === 0 && (priceListFetching || doctorsFetching);
+    const isLoading =
+        isBootstrappingInitialLoad ||
+        (prices.length === 0 && (priceListFetching || doctorsFetching));
 
     useEffect(() => {
         if (isLoading) {
@@ -997,6 +1003,7 @@ export function UnifiedPriceListClientIsland({
                     <PriceListInteractivePanel
                         pricingDoctors={pricingDoctors}
                         selectedCurrency={selectedCurrency}
+                        displayCurrency={effectiveDisplayCurrency}
                         selectedDoctorId={selectedDoctorId}
                         rateSourceLabel={rateSourceLabel}
                         usingFallbackCurrency={usingFallbackCurrency}
@@ -1048,7 +1055,7 @@ export function UnifiedPriceListClientIsland({
                                 t={t}
                                 catIndex={catIndex}
                                 procIndex={procIndex}
-                                selectedCurrency={selectedCurrency}
+                                selectedCurrency={effectiveDisplayCurrency}
                                 animConfig={animConfig}
                             />
                         )}

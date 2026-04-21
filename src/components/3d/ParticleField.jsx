@@ -42,7 +42,7 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     const meshRef = useRef();
     const materialRef = useRef();
     const { isMobile, isLowPower, shouldReduceAnimations } = usePerformanceMode();
-    const { instanceCount, tier } = useThreeQuality();
+    const { instanceCount, tier, shouldAnimate } = useThreeQuality();
 
     const optimizedCount = useMemo(() => {
         const tierScale = tier === 'high' ? 1 : tier === 'mid' ? 0.75 : 0.45;
@@ -103,8 +103,8 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     useEffect(() => {
         if (!meshRef.current) return;
 
+        const matrix = new THREE.Matrix4();
         for (let i = 0; i < optimizedCount; i += 1) {
-            const matrix = new THREE.Matrix4();
             matrix.fromArray(matrices, i * 16);
             meshRef.current.setMatrixAt(i, matrix);
         }
@@ -113,6 +113,7 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
 
     useFrame((state) => {
         if (!meshRef.current || !materialRef.current) return;
+        if (!shouldAnimate) return;
 
         const elapsed = state.clock.elapsedTime;
         if (!performanceOptimizer.throttleFrameUpdates(elapsed, shouldReduceAnimations ? 3 : 2)) {

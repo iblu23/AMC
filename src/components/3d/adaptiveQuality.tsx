@@ -55,6 +55,17 @@ const stepDownTier = (tier: RenderTier): RenderTier => {
     return 'low';
 };
 
+const tierRank: Record<RenderTier, number> = {
+    high: 3,
+    mid: 2,
+    low: 1,
+};
+
+const clampTier = (tier: RenderTier, maxTier?: RenderTier): RenderTier => {
+    if (!maxTier) return tier;
+    return tierRank[tier] > tierRank[maxTier] ? maxTier : tier;
+};
+
 const scoreTier = (score: number): RenderTier => {
     if (score >= 8) return 'high';
     if (score >= 5) return 'mid';
@@ -106,7 +117,7 @@ export interface AdaptiveQualityState {
     restoreQuality: () => void;
 }
 
-export function useAdaptive3DQuality(): AdaptiveQualityState {
+export function useAdaptive3DQuality(maxTier?: RenderTier): AdaptiveQualityState {
     const [webglSupported, setWebglSupported] = useState(true);
     const [baseTier, setBaseTier] = useState<RenderTier>('mid');
     const [effectiveTier, setEffectiveTier] = useState<RenderTier>('mid');
@@ -126,12 +137,16 @@ export function useAdaptive3DQuality(): AdaptiveQualityState {
         setEffectiveTier(baseTier);
     }, [baseTier]);
 
-    const profile = useMemo(() => TIER_PROFILES[effectiveTier], [effectiveTier]);
+    const clampedTier = useMemo(
+        () => clampTier(effectiveTier, maxTier),
+        [effectiveTier, maxTier]
+    );
+    const profile = useMemo(() => TIER_PROFILES[clampedTier], [clampedTier]);
 
     return {
         webglSupported,
         baseTier,
-        effectiveTier,
+        effectiveTier: clampedTier,
         profile,
         degradeQuality,
         restoreQuality,

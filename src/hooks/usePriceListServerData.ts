@@ -47,19 +47,58 @@ export function usePriceListServerData({
     const [meta, setMeta] = useState<PriceListMeta | null>(initialMeta);
     const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState<Error | null>(null);
+    const [isBootstrappingInitialLoad, setIsBootstrappingInitialLoad] = useState(
+        initialData.length === 0
+    );
     const isFetchingRef = useRef(false);
+    const hasBootstrappedRef = useRef(false);
     const initialCurrencyRef = useRef<DisplayCurrency>(
         initialMeta?.effectiveCurrency ?? initialMeta?.requestedCurrency ?? 'PLN'
     );
     const initialLangRef = useRef(lang);
+    const getCacheKey = useCallback(
+        (targetCurrency: DisplayCurrency = currency, targetLang: string = lang) =>
+            `amc-price-list-cache:${targetLang}:${targetCurrency}`,
+        [currency, lang]
+    );
+
+    const hydrateFromLocalCache = useCallback(
+        (targetCurrency: DisplayCurrency = currency, targetLang: string = lang): boolean => {
+            if (typeof window === 'undefined') return false;
+
+            try {
+                const raw = window.localStorage.getItem(getCacheKey(targetCurrency, targetLang));
+                if (!raw) return false;
+
+                const parsed = JSON.parse(raw) as {
+                    data?: PriceCategory[];
+                    meta?: PriceListMeta | null;
+                } | null;
+
+                if (!parsed || !Array.isArray(parsed.data)) return false;
+
+                setPrices(parsed.data);
+                setMeta(parsed.meta ?? null);
+                return true;
+            } catch (storageError) {
+                logger.warn('Failed to hydrate price list from localStorage', {
+                    error: storageError,
+                    currency: targetCurrency,
+                    lang: targetLang,
+                });
+                return false;
+            }
+        },
+        [currency, lang, getCacheKey]
+    );
 
     /**
      * Refetch the price list from the API.
      * Called explicitly by SSE handler or other event triggers.
      * Does not include currency in request — prices are always PLN base.
      */
-    const refetch = useCallback(async () => {
-        if (isFetchingRef.current) return;
+    const refetch = useCallback(async (): Promise<boolean> => {
+        if (isFetchingRef.current) return false;
         isFetchingRef.current = true;
         setIsFetching(true);
         setError(null);
@@ -90,25 +129,60 @@ export function usePriceListServerData({
             try {
                 const cachePayload = {
                     data: payload.data ?? [],
+                    meta: payload.meta ?? null,
                     timestamp: Date.now(),
                     currency,
                     lang,
                 };
-                localStorage.setItem('amc-price-list-cache', JSON.stringify(cachePayload));
+                window.localStorage.setItem(getCacheKey(currency, lang), JSON.stringify(cachePayload));
             } catch (storageError) {
                 logger.warn('Failed to persist price list to localStorage', {
                     error: storageError,
                 });
             }
+            return true;
         } catch (err) {
             const error = err instanceof Error ? err : new Error(String(err));
             setError(error);
             logger.error('Price list refetch failed', { error, currency, lang });
+            return false;
         } finally {
             isFetchingRef.current = false;
             setIsFetching(false);
         }
-    }, [currency, lang]);
+    }, [currency, lang, getCacheKey]);
+
+    useEffect(() => {
+        if (hasBootstrappedRef.current || initialData.length > 0) {
+            setIsBootstrappingInitialLoad(false);
+            return;
+        }
+
+        hasBootstrappedRef.current = true;
+        let cancelled = false;
+
+        const bootstrap = async () => {
+            const maxAttempts = 3;
+
+            for (let attempt = 0; attempt < maxAttempts && !cancelled; attempt += 1) {
+                const ok = await refetch();
+                if (ok) break;
+                if (attempt < maxAttempts - 1) {
+                    await new Promise((resolve) => window.setTimeout(resolve, 500 * (attempt + 1)));
+                }
+            }
+
+            if (!cancelled) {
+                setIsBootstrappingInitialLoad(false);
+            }
+        };
+
+        void bootstrap();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [initialData.length, refetch]);
 
     useEffect(() => {
         const initialCurrency = initialCurrencyRef.current;
@@ -118,13 +192,15 @@ export function usePriceListServerData({
         if (!shouldRefetchForCurrency && !shouldRefetchForLang) {
             return;
         }
+        hydrateFromLocalCache(currency, lang);
         void refetch();
-    }, [currency, lang, refetch]);
+    }, [currency, lang, hydrateFromLocalCache, refetch]);
 
     return {
         prices,
         meta,
         isFetching,
+        isBootstrappingInitialLoad,
         error,
         refetch,
     };

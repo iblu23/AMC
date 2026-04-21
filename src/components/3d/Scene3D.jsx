@@ -1,23 +1,85 @@
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePerformanceMode } from '../../hooks/useReducedMotion';
 import { performanceOptimizer } from '../../utils/performanceOptimizer';
 import { useAdaptive3DQuality, AdaptiveScenePerformance } from './adaptiveQuality';
 import { ThreeQualityProvider } from './AdaptiveQualityContext';
 import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
+import { usePerformanceOrchestrator } from '@/lib/performance/usePerformanceOrchestrator';
 
-function Loader() {
-    return (
-        <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
-    );
+const WAKE_WINDOW_MS = 1200;
+
+function mapOrchestratorModeToTier(qualityMode) {
+    if (qualityMode === 'premium') return 'high';
+    if (qualityMode === 'efficient') return 'low';
+    return 'mid';
 }
 
-export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls = true }) {
+function DemandLoopController({ wakeUntilRef, wakeTick }) {
+    const invalidate = useThree((state) => state.invalidate);
+
+    useEffect(() => {
+        let rafId = 0;
+
+        const tick = () => {
+            const shouldRender = wakeUntilRef.current > performance.now();
+            if (shouldRender) {
+                invalidate();
+                rafId = requestAnimationFrame(tick);
+            }
+        };
+
+        if (wakeUntilRef.current > performance.now()) {
+            invalidate();
+            rafId = requestAnimationFrame(tick);
+        }
+
+        return () => {
+            if (rafId) cancelAnimationFrame(rafId);
+        };
+    }, [invalidate, wakeUntilRef, wakeTick]);
+
+    return null;
+}
+
+export function Scene3D({
+    children,
+    cameraPosition = [0, 0, 5],
+    enableControls = true,
+    wakeWindowMs = WAKE_WINDOW_MS,
+}) {
     const { shouldDisable3D, isMobile } = usePerformanceMode();
-    const { webglSupported, effectiveTier, profile, degradeQuality } = useAdaptive3DQuality();
+    const orchestrator = usePerformanceOrchestrator();
+    const maxTier = mapOrchestratorModeToTier(orchestrator.qualityMode);
+    const { webglSupported, effectiveTier, profile, degradeQuality } = useAdaptive3DQuality(maxTier);
+    const wakeUntilRef = useRef(0);
+    const [wakeTick, setWakeTick] = useState(0);
+    const [isAnimating, setIsAnimating] = useState(false);
+
+    const wakeRenderLoop = useCallback(
+        (durationMs = wakeWindowMs) => {
+            const nextWakeDeadline = performance.now() + Math.max(200, durationMs);
+            wakeUntilRef.current = Math.max(wakeUntilRef.current, nextWakeDeadline);
+            setWakeTick((prev) => prev + 1);
+            setIsAnimating(true);
+        },
+        [wakeWindowMs]
+    );
+
+    useEffect(() => {
+        wakeRenderLoop(wakeWindowMs);
+    }, [wakeRenderLoop, wakeWindowMs, effectiveTier]);
+
+    useEffect(() => {
+        if (!isAnimating) return;
+        const timeout = window.setTimeout(() => {
+            if (wakeUntilRef.current <= performance.now()) {
+                setIsAnimating(false);
+            }
+        }, wakeWindowMs + 48);
+        return () => window.clearTimeout(timeout);
+    }, [isAnimating, wakeTick, wakeWindowMs]);
 
     const canvasConfig = useMemo(() => {
         const config = performanceOptimizer.getCanvasConfig();
@@ -32,9 +94,9 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
                 preserveDrawingBuffer: config.preserveDrawingBuffer,
             },
             shadows: profile.shadows && !isMobile,
-            frameloop: shouldDisable3D ? 'demand' : 'always',
+            frameloop: 'demand',
         };
-    }, [shouldDisable3D, isMobile, profile]);
+    }, [isMobile, profile]);
 
     if (shouldDisable3D || !webglSupported) {
         return (
@@ -45,9 +107,17 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
     }
 
     return (
-        <div className="w-full h-full">
+        <div
+            className="w-full h-full"
+            onPointerDown={() => wakeRenderLoop()}
+            onPointerMove={() => wakeRenderLoop(500)}
+            onWheel={() => wakeRenderLoop(800)}
+            onTouchStart={() => wakeRenderLoop()}
+            onTouchMove={() => wakeRenderLoop(650)}
+        >
             <Canvas {...canvasConfig}>
                 <Suspense fallback={null}>
+                    <DemandLoopController wakeUntilRef={wakeUntilRef} wakeTick={wakeTick} />
                     <AdaptiveScenePerformance
                         dprRange={profile.dpr}
                         onSustainedDecline={degradeQuality}
@@ -75,6 +145,8 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
                             tier: effectiveTier,
                             lodDistances: [profile.lodNear, profile.lodMid, profile.lodFar],
                             instanceCount: profile.instanceCount,
+                            shouldAnimate: isAnimating,
+                            wakeRenderLoop,
                         }}
                     >
                         {children}
@@ -89,6 +161,7 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
                             maxDistance={20}
                             enableDamping={!isMobile}
                             dampingFactor={0.05}
+                            onChange={() => wakeRenderLoop(700)}
                         />
                     )}
 

@@ -37,8 +37,7 @@
  */
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRightIcon } from './PriceListIcons';
 import { CategoryCardHeader } from './CategoryCardHeader';
 import {
     groupProceduresBySubcategory,
@@ -279,16 +278,13 @@ function LazyCategoryCard({
     }, [cat.category, procedureCategories, subcategoryGroups, metadata, activeLocale]);
 
     /* ── Entrance animation + GPU hint ── */
-    const entrance = animConfig.categoryEntrance(catIdx);
-
     if (!isVisible) {
         return <div ref={sentinelRef} className="min-h-[140px]" aria-hidden />;
     }
 
     return (
-        <motion.div
+        <div
             ref={sentinelRef}
-            {...entrance}
             className="relative group"
             style={animConfig.gpuStyle}
             data-testid="category-card"
@@ -348,43 +344,33 @@ function LazyCategoryCard({
                 </div>
 
                 {/* Body */}
-                <AnimatePresence initial={false}>
-                    {categoryExpanded && (
-                        <motion.div
-                            key="procedures"
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden"
-                            style={{ contain: 'content' }}
-                        >
-                            <div className="px-3 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 space-y-3">
-                                {flatHierarchy ? (
-                                    <FlatProcedureList
-                                        cat={cat}
-                                        catIdx={catIdx}
-                                        groups={subcategoryGroups}
-                                        renderProcedureRow={renderProcedureRow}
-                                    />
-                                ) : (
-                                    <NestedSubcategoryList
-                                        cat={cat}
-                                        catIdx={catIdx}
-                                        groups={subcategoryGroups}
-                                        expandedKeys={expandedSubcategoryKeys}
-                                        toggleKey={toggleSubcategory}
-                                        allExpanded={areAllSubcategoriesExpanded}
-                                        onToggleAll={setAllSubcategoriesExpanded}
-                                        t={t}
-                                        fontFamilyDisplay={fontFamilyDisplay}
-                                        renderProcedureRow={renderProcedureRow}
-                                    />
-                                )}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                {categoryExpanded ? (
+                    <div className="overflow-hidden" style={{ contain: 'content' }}>
+                        <div className="px-3 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 space-y-3">
+                            {flatHierarchy ? (
+                                <FlatProcedureList
+                                    cat={cat}
+                                    catIdx={catIdx}
+                                    groups={subcategoryGroups}
+                                    renderProcedureRow={renderProcedureRow}
+                                />
+                            ) : (
+                                <NestedSubcategoryList
+                                    cat={cat}
+                                    catIdx={catIdx}
+                                    groups={subcategoryGroups}
+                                    expandedKeys={expandedSubcategoryKeys}
+                                    toggleKey={toggleSubcategory}
+                                    allExpanded={areAllSubcategoriesExpanded}
+                                    onToggleAll={setAllSubcategoriesExpanded}
+                                    t={t}
+                                    fontFamilyDisplay={fontFamilyDisplay}
+                                    renderProcedureRow={renderProcedureRow}
+                                />
+                            )}
+                        </div>
+                    </div>
+                ) : null}
 
                 <div
                     className="absolute bottom-0 inset-x-0 h-[1px]"
@@ -395,7 +381,7 @@ function LazyCategoryCard({
                     aria-hidden
                 />
             </div>
-        </motion.div>
+        </div>
     );
 }
 
@@ -515,19 +501,15 @@ function NestedSubcategoryList({
                                     boxShadow: shadow.card,
                                 }}
                             >
-                                <motion.div
-                                    animate={{ rotate: isExpanded ? 90 : 0 }}
-                                    transition={{
-                                        duration: 0.2,
-                                        ease: [0.22, 1, 0.36, 1],
+                                <span
+                                    className="shrink-0 transition-transform duration-200 ease-in-out"
+                                    style={{
+                                        color: color.textMuted,
+                                        transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
                                     }}
-                                    className="shrink-0"
                                 >
-                                    <ChevronRight
-                                        className="h-4 w-4"
-                                        style={{ color: color.textMuted }}
-                                    />
-                                </motion.div>
+                                    <ChevronRightIcon className="h-4 w-4" />
+                                </span>
                                 <span
                                     className="h-2 w-2 shrink-0 rounded-full"
                                     style={{
@@ -554,40 +536,29 @@ function NestedSubcategoryList({
                             />
                         </div>
 
-                        <AnimatePresence initial={false}>
-                            {isExpanded && (
-                                <motion.div
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={{ height: 'auto', opacity: 1 }}
-                                    exit={{ height: 0, opacity: 0 }}
-                                    transition={{
-                                        duration: 0.26,
-                                        ease: [0.22, 1, 0.36, 1],
-                                    }}
-                                    className="overflow-hidden"
-                                >
-                                    <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
-                                        {group.procedures.map((procedure, procIdx) => (
-                                            <div key={`${group.key}-${procedure.id}`}>
-                                                {procIdx > 0 && (
-                                                    <div
-                                                        className="amc-sep mx-2 my-0.5 sm:mx-8"
-                                                        aria-hidden
-                                                    />
-                                                )}
-                                                {renderProcedureRow({
-                                                    category: cat,
-                                                    catIndex: catIdx,
-                                                    group,
-                                                    procedure,
-                                                    procIndex: proceduresBefore + procIdx,
-                                                })}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                        {isExpanded ? (
+                            <div className="overflow-hidden">
+                                <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
+                                    {group.procedures.map((procedure, procIdx) => (
+                                        <div key={`${group.key}-${procedure.id}`}>
+                                            {procIdx > 0 && (
+                                                <div
+                                                    className="amc-sep mx-2 my-0.5 sm:mx-8"
+                                                    aria-hidden
+                                                />
+                                            )}
+                                            {renderProcedureRow({
+                                                category: cat,
+                                                catIndex: catIdx,
+                                                group,
+                                                procedure,
+                                                procIndex: proceduresBefore + procIdx,
+                                            })}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : null}
                     </div>
                 );
             })}

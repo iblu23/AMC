@@ -1,7 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, Search, User } from 'lucide-react';
+import { ChevronRightIcon, SearchIcon, UserIcon } from './PriceListIcons';
 import type { ReactNode } from 'react';
 import type { PricingDoctor, PriceCategory } from '@/services/api';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
@@ -24,6 +23,7 @@ type TranslateFn = (key: string, defaultOrOpts?: string | Record<string, unknown
 type PriceListInteractivePanelProps = {
     pricingDoctors: PricingDoctor[];
     selectedCurrency: DisplayCurrency;
+    displayCurrency: DisplayCurrency;
     selectedDoctorId: number | null;
     rateSourceLabel: string | null;
     usingFallbackCurrency: boolean;
@@ -75,6 +75,7 @@ type PriceListInteractivePanelProps = {
 export function PriceListInteractivePanel({
     pricingDoctors,
     selectedCurrency,
+    displayCurrency,
     selectedDoctorId,
     rateSourceLabel,
     usingFallbackCurrency,
@@ -163,17 +164,12 @@ export function PriceListInteractivePanel({
 
             {isLoading && (
                 <div className="py-10" aria-live="polite" aria-busy="true">
-                    <motion.div
-                        initial={{ opacity: 0.35 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-3"
-                    >
+                    <div className="space-y-3 animate-pulse">
                         <SkeletonBox className="h-16 w-full rounded-2xl" />
                         <SkeletonBox className="h-16 w-full rounded-2xl" />
                         <SkeletonBox className="h-16 w-full rounded-2xl" />
                         <SkeletonBox className="h-16 w-full rounded-2xl" />
-                    </motion.div>
+                    </div>
                 </div>
             )}
 
@@ -221,7 +217,7 @@ export function PriceListInteractivePanel({
                             boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
                         }}
                     >
-                        <User className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
+                        <UserIcon className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
                         <p className="text-lg font-light text-[#8F7481]">
                             {selectedDoctorName
                                 ? t('pricing.noDoctorProceduresNamed', {
@@ -254,7 +250,7 @@ export function PriceListInteractivePanel({
                         boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
                     }}
                 >
-                    <Search className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
+                    <SearchIcon className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
                     <p className="text-lg font-light text-[#8F7481]">
                         {t('pricing.noSearchResults', 'No procedures match your search.')}
                     </p>
@@ -346,21 +342,17 @@ export function PriceListInteractivePanel({
                                                         boxShadow: shadow.card,
                                                     }}
                                                 >
-                                                    <motion.div
-                                                        animate={{
-                                                            rotate: isSubcategoryExpanded ? 90 : 0,
+                                                    <span
+                                                        className="shrink-0 transition-transform duration-200 ease-in-out"
+                                                        style={{
+                                                            color: color.textMuted,
+                                                            transform: isSubcategoryExpanded
+                                                                ? 'rotate(90deg)'
+                                                                : 'rotate(0deg)',
                                                         }}
-                                                        transition={{
-                                                            duration: 0.2,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                        className="shrink-0"
                                                     >
-                                                        <ChevronRight
-                                                            className="h-4 w-4"
-                                                            style={{ color: color.textMuted }}
-                                                        />
-                                                    </motion.div>
+                                                        <ChevronRightIcon className="h-4 w-4" />
+                                                    </span>
                                                     <span
                                                         className="h-2 w-2 rounded-full shrink-0"
                                                         style={{
@@ -386,36 +378,25 @@ export function PriceListInteractivePanel({
                                                 />
                                             </div>
 
-                                            <AnimatePresence initial={false}>
-                                                {isSubcategoryExpanded && (
-                                                    <motion.div
-                                                        initial={{ height: 0, opacity: 0 }}
-                                                        animate={{ height: 'auto', opacity: 1 }}
-                                                        exit={{ height: 0, opacity: 0 }}
-                                                        transition={{
-                                                            duration: 0.26,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                        className="overflow-hidden"
-                                                    >
-                                                        <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
-                                                            {group.procedures.map((proc, procIdx) => (
-                                                                <div key={`${group.key}-${proc.id}`}>
-                                                                    {procIdx > 0 && (
-                                                                        <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                                                    )}
-                                                                    {renderProcedureRow({
-                                                                        procedure: proc,
-                                                                        catIndex: 0,
-                                                                        procIndex:
-                                                                            proceduresBefore + procIdx,
-                                                                    })}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </motion.div>
-                                                )}
-                                            </AnimatePresence>
+                                            {isSubcategoryExpanded ? (
+                                                <div className="overflow-hidden">
+                                                    <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
+                                                        {group.procedures.map((proc, procIdx) => (
+                                                            <div key={`${group.key}-${proc.id}`}>
+                                                                {procIdx > 0 && (
+                                                                    <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                                                )}
+                                                                {renderProcedureRow({
+                                                                    procedure: proc,
+                                                                    catIndex: 0,
+                                                                    procIndex:
+                                                                        proceduresBefore + procIdx,
+                                                                })}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ) : null}
                                         </div>
                                     );
                                 })}
@@ -426,19 +407,11 @@ export function PriceListInteractivePanel({
                   (searchQuery.trim().length > 0 || selectedDoctorId !== null) ? (
                     <ResultsEmptyState t={t} onClearFilters={onClearFilters} />
                 ) : (
-                    <AnimatePresence mode="wait" initial={false}>
-                        <motion.div
-                            key={resultsMotionKey}
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                            data-testid="price-list-results-motion"
-                        >
+                    <div key={resultsMotionKey} data-testid="price-list-results-motion">
                             {priceListView === 'list' ? (
                                 <ListView
                                     rows={flatPriceListRows}
-                                    selectedCurrency={selectedCurrency}
+                                    selectedCurrency={displayCurrency}
                                     pricingDoctors={pricingDoctors}
                                     t={t}
                                 />
@@ -455,8 +428,7 @@ export function PriceListInteractivePanel({
                                     }
                                 />
                             )}
-                        </motion.div>
-                    </AnimatePresence>
+                    </div>
                 )}
             </div>
         </>

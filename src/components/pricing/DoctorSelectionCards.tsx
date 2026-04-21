@@ -2,8 +2,7 @@
 
 import { useCallback } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { User } from 'lucide-react';
+import { UserIcon } from './PriceListIcons';
 import { color, shadow, transition, doctorCard, typography, radius } from './tokens';
 import type { PricingDoctor } from '@/services/api';
 
@@ -33,13 +32,10 @@ function DoctorAvatarCard({
     const specialization = doctor.specialization ?? doctor.title ?? '';
 
     return (
-        <motion.button
+        <button
             type="button"
             onClick={onSelect}
-            whileHover={{ y: -2, scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-            transition={transition.spring}
-            className="group/doc flex h-full w-full min-w-0 flex-col items-center gap-1.5 rounded-2xl px-2.5 py-2.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] sm:px-3 sm:py-3"
+            className="group/doc flex h-full w-full min-w-0 flex-col items-center gap-1.5 rounded-2xl px-2.5 py-2.5 text-center outline-none transition-transform duration-200 ease-in-out hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] sm:px-3 sm:py-3"
             style={{
                 borderRadius: radius.md,
                 background: isSelected ? color.activeCardBg : 'transparent',
@@ -79,7 +75,7 @@ function DoctorAvatarCard({
                             background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
                         }}
                     >
-                        <User
+                        <UserIcon
                             className="text-[#775262]"
                             style={{
                                 width: size * 0.42,
@@ -91,14 +87,12 @@ function DoctorAvatarCard({
 
                 {/* Active ring overlay */}
                 {isSelected && (
-                    <motion.div
-                        layoutId="doctor-active-ring"
+                    <div
                         className="absolute inset-0 rounded-full pointer-events-none"
                         style={{
                             border: '2.5px solid rgba(119,82,98,0.55)',
                             boxShadow: '0 0 0 1px rgba(119,82,98,0.20)',
                         }}
-                        transition={transition.spring}
                     />
                 )}
             </div>
@@ -134,7 +128,7 @@ function DoctorAvatarCard({
                     {specialization}
                 </span>
             )}
-        </motion.button>
+        </button>
     );
 }
 

@@ -6,6 +6,8 @@ import { usePerformanceMode } from '../../hooks/useReducedMotion';
 import { performanceOptimizer } from '../../utils/performanceOptimizer';
 import { useThreeQuality } from './AdaptiveQualityContext';
 
+const UNIT_SCALE = new THREE.Vector3(1, 1, 1);
+
 function createMaterial(color, emissiveBoost = 0.18) {
     const base = new THREE.Color(color);
     return new THREE.MeshStandardMaterial({
@@ -25,9 +27,9 @@ function buildLOD(type, color, baseSegments, lodDistances) {
     let lowGeometry;
 
     if (type === 'box') {
-        highGeometry = new THREE.BoxGeometry(2, 2, 2, 12, 12, 12);
-        midGeometry = new THREE.BoxGeometry(2, 2, 2, 6, 6, 6);
-        lowGeometry = new THREE.BoxGeometry(2, 2, 2, 2, 2, 2);
+        highGeometry = new THREE.BoxGeometry(2, 2, 2, 10, 10, 10);
+        midGeometry = new THREE.BoxGeometry(2, 2, 2, 4, 4, 4);
+        lowGeometry = new THREE.BoxGeometry(2, 2, 2, 1, 1, 1);
     } else if (type === 'torus') {
         highGeometry = new THREE.TorusGeometry(
             1.5,
@@ -35,25 +37,33 @@ function buildLOD(type, color, baseSegments, lodDistances) {
             Math.max(16, Math.floor(baseSegments * 0.5)),
             Math.max(48, Math.floor(baseSegments * 2))
         );
-        midGeometry = new THREE.TorusGeometry(1.5, 0.5, 12, 28);
-        lowGeometry = new THREE.TorusGeometry(1.5, 0.5, 8, 16);
+        midGeometry = new THREE.TorusGeometry(1.5, 0.5, 10, 22);
+        lowGeometry = new THREE.TorusGeometry(1.5, 0.5, 6, 12);
     } else {
         highGeometry = new THREE.SphereGeometry(1.5, baseSegments, baseSegments);
         midGeometry = new THREE.SphereGeometry(
             1.5,
-            Math.max(20, Math.floor(baseSegments * 0.65)),
-            Math.max(20, Math.floor(baseSegments * 0.65))
+            Math.max(18, Math.floor(baseSegments * 0.55)),
+            Math.max(18, Math.floor(baseSegments * 0.55))
         );
-        lowGeometry = new THREE.IcosahedronGeometry(1.5, 2);
+        lowGeometry = new THREE.IcosahedronGeometry(1.5, 1);
     }
 
     const highMesh = new THREE.Mesh(highGeometry, createMaterial(color, 0.22));
     const midMesh = new THREE.Mesh(midGeometry, createMaterial(color, 0.16));
     const lowMesh = new THREE.Mesh(lowGeometry, createMaterial(color, 0.12));
 
-    lod.addLevel(highMesh, lodDistances[0]);
-    lod.addLevel(midMesh, lodDistances[1]);
-    lod.addLevel(lowMesh, lodDistances[2]);
+    highMesh.castShadow = true;
+    highMesh.receiveShadow = true;
+    midMesh.castShadow = false;
+    midMesh.receiveShadow = true;
+    lowMesh.castShadow = false;
+    lowMesh.receiveShadow = false;
+
+    // Use hysteresis to prevent rapid LOD switching and reduce visible "popping".
+    lod.addLevel(highMesh, lodDistances[0], 0.12);
+    lod.addLevel(midMesh, lodDistances[1], 0.18);
+    lod.addLevel(lowMesh, lodDistances[2], 0.22);
 
     return lod;
 }
@@ -63,7 +73,7 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
     const lodRef = useRef();
     const [hovered, setHovered] = useState(false);
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
-    const { lodDistances, tier } = useThreeQuality();
+    const { lodDistances, tier, shouldAnimate, wakeRenderLoop } = useThreeQuality();
 
     const segments = useMemo(() => {
         const base = tier === 'high' ? 72 : tier === 'mid' ? 54 : 38;
@@ -87,6 +97,7 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
 
     useFrame((state, delta) => {
         if (!groupRef.current || !lodRef.current) return;
+        if (!shouldAnimate && !hovered) return;
 
         const elapsed = state.clock.elapsedTime;
         if (shouldReduceAnimations && !performanceOptimizer.throttleFrameUpdates(elapsed, 2))
@@ -102,7 +113,7 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
             const scale = 1 + Math.sin(elapsed * 2) * 0.08;
             groupRef.current.scale.setScalar(scale);
         } else {
-            groupRef.current.scale.lerp(new THREE.Vector3(1, 1, 1), 0.08);
+            groupRef.current.scale.lerp(UNIT_SCALE, 0.08);
         }
 
         lodRef.current.update(state.camera);
@@ -117,8 +128,16 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
         >
             <group
                 ref={groupRef}
-                onPointerOver={() => !isMobile && setHovered(true)}
-                onPointerOut={() => setHovered(false)}
+                onPointerOver={() => {
+                    if (!isMobile) {
+                        setHovered(true);
+                        wakeRenderLoop(1200);
+                    }
+                }}
+                onPointerOut={() => {
+                    setHovered(false);
+                    wakeRenderLoop(600);
+                }}
             >
                 <primitive object={lodObject} />
             </group>

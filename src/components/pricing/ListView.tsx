@@ -35,8 +35,7 @@ import {
     type MouseEvent,
 } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, ChevronRight, User } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon, UserIcon } from './PriceListIcons';
 import type { PricingDoctor } from '@/services/api';
 import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
 import { color, radius, shadow, typography } from './tokens';
@@ -339,22 +338,17 @@ function ListViewImpl({
                                                     className="group flex w-full items-center gap-2.5 rounded-xl px-1 py-0.5 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
                                                     aria-expanded={categoryExpanded}
                                                 >
-                                                    <motion.span
-                                                        animate={{
-                                                            rotate: categoryExpanded ? 90 : 0,
+                                                    <span
+                                                        style={{
+                                                            color: color.plumDeep,
+                                                            transform: categoryExpanded
+                                                                ? 'rotate(90deg)'
+                                                                : 'rotate(0deg)',
                                                         }}
-                                                        transition={{
-                                                            duration: 0.2,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                        style={{ color: color.plumDeep }}
-                                                        className="inline-flex h-4 w-4 items-center justify-center"
+                                                        className="inline-flex h-4 w-4 items-center justify-center transition-transform duration-200 ease-in-out"
                                                     >
-                                                        <ChevronRight
-                                                            className="h-4 w-4"
-                                                            strokeWidth={2.3}
-                                                        />
-                                                    </motion.span>
+                                                        <ChevronRightIcon className="h-4 w-4" />
+                                                    </span>
                                                     <span
                                                         className="min-w-0 flex-1 text-[14px] font-bold leading-tight tracking-[-0.012em] sm:truncate sm:text-[15px] md:text-[16px]"
                                                         style={{
@@ -440,29 +434,17 @@ function ListViewImpl({
                                                                             subcategoryExpanded
                                                                         }
                                                                     >
-                                                                        <motion.span
-                                                                            animate={{
-                                                                                rotate: subcategoryExpanded
-                                                                                    ? 90
-                                                                                    : 0,
-                                                                            }}
-                                                                            transition={{
-                                                                                duration: 0.2,
-                                                                                ease: [
-                                                                                    0.22, 1, 0.36,
-                                                                                    1,
-                                                                                ],
-                                                                            }}
+                                                                        <span
                                                                             style={{
                                                                                 color: color.textMuted,
+                                                                                transform: subcategoryExpanded
+                                                                                    ? 'rotate(90deg)'
+                                                                                    : 'rotate(0deg)',
                                                                             }}
-                                                                            className="inline-flex h-3.5 w-3.5 items-center justify-center"
+                                                                            className="inline-flex h-3.5 w-3.5 items-center justify-center transition-transform duration-200 ease-in-out"
                                                                         >
-                                                                            <ChevronRight
-                                                                                className="h-3.5 w-3.5"
-                                                                                strokeWidth={2.2}
-                                                                            />
-                                                                        </motion.span>
+                                                                            <ChevronRightIcon className="h-3.5 w-3.5" />
+                                                                        </span>
                                                                         <span
                                                                             className="min-w-0 flex-1 text-[13px] font-bold leading-tight tracking-[-0.006em] sm:truncate sm:text-[14px]"
                                                                             style={{
@@ -593,22 +575,6 @@ export default ListView;
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
-/**
- * Defensive guard: the `PriceTag` component renders the "od" prefix
- * itself. If upstream data ever pre-prefixes the amount string
- * (legacy or non-PL locales), we strip that token here so the
- * prefix is never duplicated in the UI.
- */
-/**
- * Returns true when a formatted price string represents a range
- * (e.g. "8 000 zł – 12 000 zł"). In that case the "od" prefix is
- * redundant and misleading, so callers should pass `from={false}`.
- */
-function isRangePrice(value: string): boolean {
-    // The API formats ranges with ' – ' (space + en-dash + space).
-    return value.includes(' – ');
-}
-
 function stripFromPrefix(
     value: string,
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string
@@ -720,14 +686,7 @@ function PriceListRowItem({
     );
 
     const expandedBreakdownContent = (
-        <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-            style={{ contain: 'layout paint', willChange: 'height, opacity' }}
-        >
+        <div className="overflow-hidden" style={{ contain: 'layout paint' }}>
             <div className="px-3 py-3 sm:px-5 sm:py-4">
                 {hasDoctorBreakdown && (
                     <div
@@ -856,7 +815,7 @@ function PriceListRowItem({
                     </div>
                 )}
             </div>
-        </motion.div>
+        </div>
     );
 
     return (
@@ -888,17 +847,16 @@ function PriceListRowItem({
                             aria-hidden
                         >
                             {hasExpandableDetails ? (
-                                <motion.span
-                                    animate={{ rotate: expanded ? 180 : 0 }}
-                                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                <span
                                     className="inline-flex h-full w-full items-center justify-center rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
-                                    style={{ color: color.plumDeep }}
+                                    style={{
+                                        color: color.plumDeep,
+                                        transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                                        transition: 'transform 200ms ease-in-out',
+                                    }}
                                 >
-                                    <ChevronDown
-                                        className="h-4 w-4 sm:h-3.5 sm:w-3.5"
-                                        strokeWidth={2.4}
-                                    />
-                                </motion.span>
+                                    <ChevronDownIcon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                                </span>
                             ) : (
                                 <span className="h-3.5 w-3.5 opacity-0" />
                             )}
@@ -1011,32 +969,30 @@ function PriceListRowItem({
             </tr>
 
             {/* Expanded doctor-breakdown row — premium glass styling */}
-            <AnimatePresence initial={false}>
-                {expanded && hasExpandableDetails && (
-                    <tr style={{ background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE }}>
-                        <td
-                            className="sm:hidden"
-                            colSpan={1}
-                            style={{
-                                padding: 0,
-                                borderBottom: '1px solid rgba(174,145,157,0.12)',
-                            }}
-                        >
-                            {expandedBreakdownContent}
-                        </td>
-                        <td
-                            className="hidden sm:table-cell"
-                            colSpan={3}
-                            style={{
-                                padding: 0,
-                                borderBottom: '1px solid rgba(174,145,157,0.12)',
-                            }}
-                        >
-                            {expandedBreakdownContent}
-                        </td>
-                    </tr>
-                )}
-            </AnimatePresence>
+            {expanded && hasExpandableDetails ? (
+                <tr style={{ background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE }}>
+                    <td
+                        className="sm:hidden"
+                        colSpan={1}
+                        style={{
+                            padding: 0,
+                            borderBottom: '1px solid rgba(174,145,157,0.12)',
+                        }}
+                    >
+                        {expandedBreakdownContent}
+                    </td>
+                    <td
+                        className="hidden sm:table-cell"
+                        colSpan={3}
+                        style={{
+                            padding: 0,
+                            borderBottom: '1px solid rgba(174,145,157,0.12)',
+                        }}
+                    >
+                        {expandedBreakdownContent}
+                    </td>
+                </tr>
+            ) : null}
         </>
     );
 }
@@ -1082,7 +1038,7 @@ function DoctorThumb({
             }}
             aria-label={name}
         >
-            <User
+            <UserIcon
                 style={{ width: size * 0.5, height: size * 0.5, color: color.plumDeep }}
                 aria-hidden
             />

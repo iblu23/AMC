@@ -2,11 +2,11 @@
   {
     "name": "minScore",
     "expected": 0.9,
-    "actual": 0.8,
+    "actual": 0.76,
     "values": [
-      0.73,
-      0.67,
-      0.8
+      0.52,
+      0.72,
+      0.76
     ],
     "operator": ">=",
     "passed": false,
@@ -14,6 +14,23 @@
     "auditId": "categories",
     "level": "error",
     "url": "http://127.0.0.1:3101/pl/cennik"
+  },
+  {
+    "name": "maxNumericValue",
+    "expected": 2000,
+    "actual": 2010.902,
+    "values": [
+      2346.3169999999996,
+      2010.902,
+      2035.0909999999994
+    ],
+    "operator": "<=",
+    "passed": false,
+    "auditId": "largest-contentful-paint",
+    "level": "error",
+    "url": "http://127.0.0.1:3101/pl/cennik",
+    "auditTitle": "Largest Contentful Paint",
+    "auditDocumentationLink": "https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/"
   },
   {
     "name": "auditRan",
@@ -32,12 +49,29 @@
   },
   {
     "name": "maxNumericValue",
-    "expected": 3400,
-    "actual": 6366.753436624699,
+    "expected": 150,
+    "actual": 171.49999999999977,
     "values": [
-      8360.043917608213,
-      8565.992531467766,
-      6366.753436624699
+      682.4999999999995,
+      229,
+      171.49999999999977
+    ],
+    "operator": "<=",
+    "passed": false,
+    "auditId": "total-blocking-time",
+    "level": "warn",
+    "url": "http://127.0.0.1:3101/pl/cennik",
+    "auditTitle": "Total Blocking Time",
+    "auditDocumentationLink": "https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/"
+  },
+  {
+    "name": "maxNumericValue",
+    "expected": 3400,
+    "actual": 7397.266812797606,
+    "values": [
+      9173.192621023218,
+      8436.902509657531,
+      7397.266812797606
     ],
     "operator": "<=",
     "passed": false,

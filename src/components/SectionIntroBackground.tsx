@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useSectionBackground } from '../hooks/useSectionBackground';
 import Image from 'next/image';
 
@@ -8,9 +9,15 @@ interface SectionIntroBackgroundProps {
     initialBackgroundUrl?: string | null;
 }
 
+const CennikIntroScene = dynamic(() => import('@/components/3d/CennikIntroScene'), {
+    ssr: false,
+    loading: () => null,
+});
+
 const SectionIntroBackground = ({ pageKey, initialBackgroundUrl }: SectionIntroBackgroundProps) => {
     const { backgroundUrl } = useSectionBackground(pageKey);
     const resolvedBackgroundUrl = initialBackgroundUrl ?? backgroundUrl;
+    const renderCennik3D = pageKey === 'price-list';
 
     if (!resolvedBackgroundUrl) return null;
 
@@ -24,6 +31,7 @@ const SectionIntroBackground = ({ pageKey, initialBackgroundUrl }: SectionIntroB
                 sizes="100vw"
                 unoptimized
             />
+            {renderCennik3D && <CennikIntroScene />}
         </div>
     );
 };

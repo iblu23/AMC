@@ -4,10 +4,12 @@ import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
-import FilterSummary from './FilterSummary';
-import PremiumSelect from './PremiumSelect';
 import ViewToggle from './ViewToggle';
-import { FolderTreeIcon, LayoutListIcon } from './PriceListIcons';
+import {
+    ChevronDownIcon,
+    FolderTreeIcon,
+    LayoutListIcon,
+} from './PriceListIcons';
 import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
@@ -22,6 +24,10 @@ const CurrencySelector = dynamic(() => import('../CurrencySelector'), {
             aria-hidden
         />
     ),
+});
+
+const FilterSummary = dynamic(() => import('./FilterSummary').then((module) => module.FilterSummary), {
+    loading: () => null,
 });
 
 export interface PricingHeaderPanelProps {
@@ -89,6 +95,72 @@ function GlassSeparator() {
 
 function Section({ children }: { children: ReactNode }) {
     return <div className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8">{children}</div>;
+}
+
+function InlineFilterSelect({
+    ariaLabel,
+    value,
+    options,
+    onChange,
+    allOptionLabel,
+    leadingIcon,
+    dataTestId,
+}: {
+    ariaLabel: string;
+    value: string | null;
+    options: readonly { key: string; label: string }[];
+    onChange: (next: string | null) => void;
+    allOptionLabel: string;
+    leadingIcon?: ReactNode;
+    dataTestId?: string;
+}) {
+    return (
+        <div
+            className="relative flex h-[46px] w-full items-center rounded-xl border"
+            style={{
+                background:
+                    'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
+                backdropFilter: 'blur(12px) saturate(160%)',
+                WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+                borderColor: 'rgba(174,145,157,0.18)',
+                boxShadow:
+                    'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.05)',
+            }}
+        >
+            {leadingIcon ? (
+                <span
+                    className="pointer-events-none absolute left-3 flex h-4 w-4 items-center justify-center text-[#775262]"
+                    aria-hidden
+                >
+                    {leadingIcon}
+                </span>
+            ) : null}
+            <select
+                aria-label={ariaLabel}
+                value={value ?? ''}
+                data-testid={dataTestId}
+                onChange={(event) => onChange(event.target.value || null)}
+                className="h-full w-full appearance-none rounded-xl bg-transparent pr-10 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5B3B4A] outline-none"
+                style={{
+                    fontFamily: typography.fontFamily.display,
+                    paddingLeft: leadingIcon ? '2.5rem' : '0.875rem',
+                }}
+            >
+                <option value="">{allOptionLabel}</option>
+                {options.map((option) => (
+                    <option key={option.key} value={option.key}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+            <span
+                className="pointer-events-none absolute right-3 flex h-4 w-4 items-center justify-center text-[#866877]"
+                aria-hidden
+            >
+                <ChevronDownIcon className="h-3.5 w-3.5" />
+            </span>
+        </div>
+    );
 }
 
 function CurrencySelectorShell({
@@ -262,7 +334,7 @@ export default function PricingHeaderPanel({
 
                     <div className="grid min-w-0 w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
                         <div className="min-w-0 w-full">
-                            <PremiumSelect
+                            <InlineFilterSelect
                                 ariaLabel={t('pricing.categoryFilterLabel', 'Category')}
                                 value={selectedCategoryKey}
                                 options={categoryOptions}
@@ -274,7 +346,7 @@ export default function PricingHeaderPanel({
                         </div>
 
                         <div className="min-w-0 w-full">
-                            <PremiumSelect
+                            <InlineFilterSelect
                                 ariaLabel={t('pricing.subcategoryFilterLabel', 'Subcategory')}
                                 value={selectedSubcategoryKey}
                                 options={subcategoryOptions}

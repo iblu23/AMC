@@ -13,7 +13,6 @@
  */
 
 import { memo } from 'react';
-import { motion } from 'framer-motion';
 import { GridViewIcon, RowsViewIcon } from './PriceListIcons';
 import { color, glass, radius, typography } from './tokens';
 import type { PriceListView } from './priceListViewModel';
@@ -97,27 +96,16 @@ function ViewToggleImpl({
                         onClick={() => onChange(option.value)}
                         className="group/vt relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
                         style={{
+                            background: selected
+                                ? 'linear-gradient(135deg,#775262 0%,#5B3B4A 100%)'
+                                : 'transparent',
+                            boxShadow: selected
+                                ? '0 6px 16px -6px rgba(63,33,46,0.30), inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 2px rgba(63,33,46,0.12)'
+                                : 'none',
                             color: selected ? '#FFFDFA' : color.plumDeep,
                             fontFamily: typography.fontFamily.display,
                         }}
                     >
-                        {selected && (
-                            <motion.span
-                                layoutId="amc-view-toggle-indicator"
-                                className="absolute inset-0 rounded-full"
-                                style={{
-                                    background: 'linear-gradient(135deg,#775262 0%,#5B3B4A 100%)',
-                                    boxShadow:
-                                        '0 6px 16px -6px rgba(63,33,46,0.30), inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 2px rgba(63,33,46,0.12)',
-                                }}
-                                transition={{
-                                    type: 'spring',
-                                    stiffness: 360,
-                                    damping: 32,
-                                }}
-                                aria-hidden
-                            />
-                        )}
                         <span className="relative flex items-center gap-1.5">
                             <Icon kind={option.icon} />
                             <span>{label}</span>
