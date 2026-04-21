@@ -7,15 +7,14 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { useSuspensePriceList } from '../hooks/useApi';
 import { useSuspensePricingDoctors } from '../hooks/useDoctorPricing';
-import { apiService, type PricingDoctor } from '@/services/api';
-import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
+import { apiService, type PricingDoctor, type PriceCategory, type PriceListMeta } from '@/services/api';
+import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
-import SectionIntroBackground from './SectionIntroBackground';
-import SectionIntroPanel from './SectionIntroPanel';
-import PricingHeaderPanel from './pricing/PricingHeaderPanel';
 import PriceOverview from './pricing/PriceOverview';
-import CategoryList from './pricing/CategoryList';
-import ListView from './pricing/ListView';
+import { PriceListFootnotes } from './pricing/PriceListFootnotes';
+import { PriceListInteractivePanel } from './pricing/PriceListInteractivePanel';
+import { PriceListHydrationSkeleton } from './pricing/PriceListHydrationSkeleton';
+import { PriceListIntroSection } from './pricing/PriceListIntroSection';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
 import {
     flattenCategoriesToRows,
@@ -26,21 +25,18 @@ import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
 import { sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
 import type { PriceTagScopeBadge } from './pricing/PriceTag';
 import { usePersistedPriceListView } from '@/hooks/usePersistedPriceListView';
-import { ResultsEmptyState } from './pricing/ResultsCounter';
 import {
     derivePriceListFilterState,
     usePriceListFilterUrlSync,
     type PriceListFilterChip,
 } from './pricing/priceListFilters';
-import RefreshIndicator from './pricing/RefreshIndicator';
-import { color, glass, radius, shadow, typography } from './pricing/tokens';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
     formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
-import { User, ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, User } from 'lucide-react';
 import {
     groupDuplicateProcedures,
     type UnifiedProcedureRow,
@@ -51,7 +47,6 @@ import {
 } from '@/hooks/usePricelistAnimations';
 import { usePersistedExpandedKeys } from '@/hooks/usePersistedExpandedKeys';
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
-import { SkeletonBox } from '@/components/SkeletonLoader';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 import { usePriceListSSE } from '@/hooks/usePriceListSSE';
 import {
@@ -437,18 +432,33 @@ function ProcedureRow({
 /*  Main component                                                      */
 /* ------------------------------------------------------------------ */
 
-export default function UnifiedPriceList() {
+interface UnifiedPriceListProps {
+    initialPriceListData?: PriceCategory[];
+    initialPriceListMeta?: PriceListMeta | null;
+    initialPricingDoctors?: PricingDoctor[];
+    initialSectionBackgroundUrl?: string | null;
+    initialProcedureCategories?: DbProcedureCategory[];
+}
+export type { UnifiedPriceListProps };
+
+export function UnifiedPriceListClientIsland({
+    initialPriceListData,
+    initialPriceListMeta = null,
+    initialPricingDoctors,
+    initialSectionBackgroundUrl = null,
+    initialProcedureCategories = [],
+}: UnifiedPriceListProps = {}) {
     const { t, i18n } = useTranslation();
     const [hasHydrated, setHasHydrated] = useState(false);
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
+    const [procedureCategories] = useState<DbProcedureCategory[]>(initialProcedureCategories);
     const [searchQuery, setSearchQuery] = useState('');
     const [allExpanded] = useState(false);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
     const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
     const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
     const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
-    const [isPending, startTransition] = useTransition();
+    const [, startTransition] = useTransition();
     const [listReady, setListReady] = useState(false);
     const [priceListView, setPriceListView] = usePersistedPriceListView() as [
         PriceListView,
@@ -473,8 +483,20 @@ export default function UnifiedPriceList() {
         meta: priceListMeta,
         isFetching: priceListFetching,
         refetch: refetchPriceList,
-    } = useSuspensePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
-    const { doctors: pricingDoctors, isFetching: doctorsFetching } = useSuspensePricingDoctors();
+    } = useSuspensePriceList(
+        selectedCurrency,
+        undefined,
+        deferredSearchQuery.trim() || undefined,
+        initialPriceListData
+            ? {
+                  data: initialPriceListData,
+                  meta: initialPriceListMeta,
+              }
+            : undefined
+    );
+    const { doctors: pricingDoctors, isFetching: doctorsFetching } = useSuspensePricingDoctors(
+        initialPricingDoctors
+    );
 
     useEffect(() => {
         setHasHydrated(true);
@@ -529,24 +551,6 @@ export default function UnifiedPriceList() {
             }
         };
         void loadPreference();
-    }, []);
-
-    useEffect(() => {
-        let isCancelled = false;
-        const loadProcedureCategories = async () => {
-            try {
-                const response = await adminApi.getProcedureCategories(true);
-                if (!isCancelled) setProcedureCategories(response.data ?? []);
-            } catch (err) {
-                logger.warn('Failed to load procedure category visuals for price list', {
-                    error: err,
-                });
-            }
-        };
-        void loadProcedureCategories();
-        return () => {
-            isCancelled = true;
-        };
     }, []);
 
     const handleCurrencyChange = useCallback((currency: DisplayCurrency) => {
@@ -898,724 +902,95 @@ export default function UnifiedPriceList() {
 
     /* Hydration skeleton */
     if (!hasHydrated) {
-        return (
-            <section id="unified-price-list" className="py-6 bg-transparent relative" aria-busy>
-                <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10">
-                    <div className="py-12 space-y-6" aria-live="polite">
-                        <SkeletonBox className="h-12 w-[44%] rounded-2xl" />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <SkeletonBox className="h-12 w-full rounded-xl" />
-                            <SkeletonBox className="h-12 w-full rounded-xl" />
-                            <SkeletonBox className="h-12 w-full rounded-xl" />
-                            <SkeletonBox className="h-12 w-full rounded-xl" />
-                        </div>
-                        <div className="space-y-3">
-                            <SkeletonBox className="h-16 w-full rounded-2xl" />
-                            <SkeletonBox className="h-16 w-full rounded-2xl" />
-                            <SkeletonBox className="h-16 w-full rounded-2xl" />
-                        </div>
-                    </div>
-                </div>
-            </section>
-        );
+        return <PriceListHydrationSkeleton />;
     }
 
     return (
         <section id="unified-price-list" className="py-6 bg-transparent relative">
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10">
                 {/* ─── Intro Section ─── */}
-                <section
-                    data-bp="pricing-intro"
-                    className="relative pt-12 pb-16 overflow-visible bg-transparent"
-                >
-                    <SectionIntroBackground pageKey="price-list" />
-                    <SectionIntroPanel
-                        title={t('pricing.title', 'Price List')}
-                        highlight={t('pricing.titleHighlight', 'Treatments')}
-                        headingColor="rgb(119, 82, 98)"
-                    />
-                </section>
+                <PriceListIntroSection
+                    t={t}
+                    initialSectionBackgroundUrl={initialSectionBackgroundUrl}
+                />
 
                 <div
                     className={PRICELIST_CONTENT_SHELL_CLASS}
                     style={{ fontFamily: procedureDisplayFontFamily }}
                 >
-                    {/* ─── Pricing Header Panel (redesigned) ─── */}
-                    <div className="space-y-3">
-                        <PricingHeaderPanel
-                            pricingDoctors={pricingDoctors}
-                            selectedCurrency={selectedCurrency}
-                            selectedDoctorId={selectedDoctorId}
-                            rateSourceLabel={rateSourceLabel}
-                            usingFallbackCurrency={usingFallbackCurrency}
-                            selectedCategoryKey={selectedCategoryKey}
-                            selectedSubcategoryKey={selectedSubcategoryKey}
-                            categoryOptions={categoryOptions}
-                            subcategoryOptions={subcategoryOptions}
-                            searchQuery={searchQuery}
-                            priceListFetching={priceListFetching}
-                            totalProcedures={totalProcedures}
-                            priceListView={priceListView}
-                            onSearchChange={setSearchQuery}
-                            onCurrencyChange={handleCurrencyChange}
-                            onDoctorSelect={setSelectedDoctorId}
-                            onCategorySelect={(nextCategory: string | null) => {
-                                setSelectedCategoryKey(nextCategory);
-                                setSelectedSubcategoryKey(null);
-                            }}
-                            onSubcategorySelect={setSelectedSubcategoryKey}
-                            onPriceListViewChange={setPriceListView}
-                            onClearFilters={clearInteractiveFilters}
-                            onConsultationCtaClick={handleConsultationCtaClick}
-                            activeLang={activeLang}
-                            filterChips={filterChips}
-                            t={t}
-                        />
-                        {/* Refresh indicator for background soft-refetch */}
-                        {(priceListFetching || liveUpdateNoticeVisible) &&
-                            prices &&
-                            prices.length > 0 && (
-                                <RefreshIndicator
-                                    isRefreshing={true}
-                                    message={
-                                        liveUpdateNoticeVisible
-                                            ? t(
-                                                  'pricing.liveUpdateNotice',
-                                                  'Live price update applied'
-                                              )
-                                            : undefined
-                                    }
-                                />
-                            )}
-                    </div>
-
-                    {/* Loading */}
-                    {isLoading && (
-                        <div className="py-10" aria-live="polite" aria-busy="true">
-                            <motion.div
-                                initial={{ opacity: 0.35 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ duration: 0.3 }}
-                                className="space-y-3"
-                            >
-                                <SkeletonBox className="h-16 w-full rounded-2xl" />
-                                <SkeletonBox className="h-16 w-full rounded-2xl" />
-                                <SkeletonBox className="h-16 w-full rounded-2xl" />
-                                <SkeletonBox className="h-16 w-full rounded-2xl" />
-                            </motion.div>
-                        </div>
-                    )}
-
-                    {/* Error */}
-                    {error && (
-                        <div className="py-16 text-center">
-                            <div className="inline-block rounded-2xl border border-red-200/60 bg-red-50/80 px-6 py-4 text-red-500 text-sm font-medium backdrop-blur-sm">
-                                {error}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Empty state */}
-                    {!isLoading &&
-                        !error &&
-                        totalProcedures === 0 &&
-                        searchQuery.trim().length === 0 &&
-                        selectedDoctorId === null &&
-                        selectedCategoryKey === null &&
-                        selectedSubcategoryKey === null && (
-                            <div
-                                className="rounded-2xl px-8 py-12 text-center amc-glass"
-                                style={{
-                                    background:
-                                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
-                                    border: '1px solid rgba(174,145,157,0.25)',
-                                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
-                                }}
-                            >
-                                <p className="text-lg font-light text-[#8F7481]">
-                                    {t('pricing.emptyState')}
-                                </p>
-                            </div>
-                        )}
-
-                    {/* No results */}
-                    {!isLoading &&
-                        !error &&
-                        totalProcedures === 0 &&
-                        (selectedDoctorId !== null ||
-                            selectedCategoryKey !== null ||
-                            selectedSubcategoryKey !== null) &&
-                        searchQuery.trim().length === 0 && (
-                            <div
-                                className="rounded-2xl px-8 py-12 text-center amc-glass"
-                                style={{
-                                    background:
-                                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
-                                    border: '1px solid rgba(174,145,157,0.25)',
-                                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
-                                }}
-                            >
-                                <User className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
-                                <p className="text-lg font-light text-[#8F7481]">
-                                    {selectedDoctor
-                                        ? t('pricing.noDoctorProceduresNamed', {
-                                              defaultValue:
-                                                  'No procedures are associated with {doctorName}.',
-                                              doctorName: selectedDoctor.name,
-                                          })
-                                        : t(
-                                              'pricing.noDoctorProcedures',
-                                              'No procedures are associated with this doctor.'
-                                          )}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={clearInteractiveFilters}
-                                    className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
-                                >
-                                    {t('pricing.filterSummary.clearAll', 'Wyczyść wszystkie')}
-                                </button>
-                            </div>
-                        )}
-
-                    {/* No search results */}
-                    {!isLoading &&
-                        !error &&
-                        totalProcedures === 0 &&
-                        searchQuery.trim().length > 0 && (
-                            <div
-                                className="rounded-2xl px-8 py-12 text-center amc-glass"
-                                style={{
-                                    background:
-                                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
-                                    border: '1px solid rgba(174,145,157,0.25)',
-                                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
-                                }}
-                            >
-                                <Search className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
-                                <p className="text-lg font-light text-[#8F7481]">
-                                    {t(
-                                        'pricing.noSearchResults',
-                                        'No procedures match your search.'
-                                    )}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={clearInteractiveFilters}
-                                    className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
-                                >
-                                    {t('pricing.filterSummary.clearAll', 'Wyczyść wszystkie')}
-                                </button>
-                            </div>
-                        )}
-
-                    {/* ─── Category cards ─── */}
-                    <div
-                        className="space-y-6"
-                        style={{
-                            // Prevent CLS by constraining the container during animations
-                            contain: 'layout style paint',
-                            contentVisibility: 'auto',
-                            containIntrinsicSize: '1px 1200px',
+                    <PriceListInteractivePanel
+                        pricingDoctors={pricingDoctors}
+                        selectedCurrency={selectedCurrency}
+                        selectedDoctorId={selectedDoctorId}
+                        rateSourceLabel={rateSourceLabel}
+                        usingFallbackCurrency={usingFallbackCurrency}
+                        selectedCategoryKey={selectedCategoryKey}
+                        selectedSubcategoryKey={selectedSubcategoryKey}
+                        categoryOptions={categoryOptions}
+                        subcategoryOptions={subcategoryOptions}
+                        searchQuery={searchQuery}
+                        priceListFetching={priceListFetching}
+                        totalProcedures={totalProcedures}
+                        priceListView={priceListView}
+                        activeLang={activeLang}
+                        filterChips={filterChips}
+                        t={t}
+                        onSearchChange={setSearchQuery}
+                        onCurrencyChange={handleCurrencyChange}
+                        onDoctorSelect={setSelectedDoctorId}
+                        onCategorySelect={(nextCategory: string | null) => {
+                            setSelectedCategoryKey(nextCategory);
+                            setSelectedSubcategoryKey(null);
                         }}
-                    >
-                        {!listReady ? (
-                            <div
-                                className="space-y-3"
-                                aria-busy="true"
-                                aria-label="Loading price list"
-                            >
-                                <SkeletonBox className="h-14 w-full rounded-2xl" />
-                                <SkeletonBox className="h-14 w-full rounded-2xl" />
-                                <SkeletonBox className="h-14 w-full rounded-2xl" />
-                            </div>
-                        ) : isSearchActive && priceListView === 'card' ? (
-                            <div
-                                className="relative overflow-hidden rounded-2xl amc-grain"
-                                style={{
-                                    background:
-                                        'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
-                                    border: '1px solid rgba(174,145,157,0.25)',
-                                    boxShadow:
-                                        '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
-                                }}
-                            >
-                                <div className="px-3 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
-                                    {groupedSearchResults.length > 1 && (
-                                        <div className="mb-3 flex justify-end px-1 sm:px-2">
-                                            <button
-                                                type="button"
-                                                onClick={toggleAllSearchSubcategories}
-                                                className="inline-flex items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#775262] transition-colors hover:text-[#5B3B4A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(145deg,rgba(255,253,250,0.85) 0%,rgba(245,237,228,0.65) 100%)',
-                                                    border: '1px solid rgba(119,82,98,0.18)',
-                                                }}
-                                            >
-                                                {areAllSearchSubcategoriesExpanded
-                                                    ? t(
-                                                          'pricing.collapseAllSubsections',
-                                                          'Collapse all subsections'
-                                                      )
-                                                    : t(
-                                                          'pricing.expandAllSubsections',
-                                                          'Expand all subsections'
-                                                      )}
-                                            </button>
-                                        </div>
-                                    )}
-
-                                    <div className="space-y-2.5">
-                                        {groupedSearchResults.map((group, groupIdx) => {
-                                            const proceduresBefore = groupedSearchResults
-                                                .slice(0, groupIdx)
-                                                .reduce(
-                                                    (sum, current) =>
-                                                        sum + current.procedures.length,
-                                                    0
-                                                );
-                                            const isSubcategoryExpanded =
-                                                expandedSearchSubcategoryKeys.includes(group.key);
-
-                                            return (
-                                                <div
-                                                    key={`search-${group.key}`}
-                                                    className="space-y-1.5"
-                                                >
-                                                    <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                toggleSearchSubcategory(group.key)
-                                                            }
-                                                            className="inline-flex min-w-0 items-center gap-2.5 rounded-full px-4 py-2.5 sm:px-4 sm:py-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
-                                                            aria-expanded={isSubcategoryExpanded}
-                                                            style={{
-                                                                background:
-                                                                    'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
-                                                                backdropFilter: glass.blurStrong,
-                                                                WebkitBackdropFilter:
-                                                                    glass.blurStrong,
-                                                                border: `1px solid ${color.borderGlass}`,
-                                                                borderRadius: radius.full,
-                                                                boxShadow: shadow.card,
-                                                            }}
-                                                        >
-                                                            <motion.div
-                                                                animate={{
-                                                                    rotate: isSubcategoryExpanded
-                                                                        ? 90
-                                                                        : 0,
-                                                                }}
-                                                                transition={{
-                                                                    duration: 0.2,
-                                                                    ease: [0.22, 1, 0.36, 1],
-                                                                }}
-                                                                className="shrink-0"
-                                                            >
-                                                                <ChevronRight
-                                                                    className="h-4 w-4"
-                                                                    style={{
-                                                                        color: color.textMuted,
-                                                                    }}
-                                                                />
-                                                            </motion.div>
-                                                            <span
-                                                                className="h-2 w-2 rounded-full shrink-0"
-                                                                style={{
-                                                                    background: color.champagne,
-                                                                    boxShadow: `0 0 0 4px ${color.pillBg}`,
-                                                                }}
-                                                                aria-hidden
-                                                            />
-                                                            <span
-                                                                className="truncate text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.18em]"
-                                                                style={{
-                                                                    color: color.textHeading,
-                                                                    fontFamily:
-                                                                        typography.fontFamily
-                                                                            .display,
-                                                                }}
-                                                            >
-                                                                {group.label}
-                                                            </span>
-                                                        </button>
-                                                        <div
-                                                            className="h-px flex-1"
-                                                            style={{
-                                                                background: color.shimmerBottom,
-                                                            }}
-                                                            aria-hidden
-                                                        />
-                                                    </div>
-
-                                                    <AnimatePresence initial={false}>
-                                                        {isSubcategoryExpanded && (
-                                                            <motion.div
-                                                                initial={{ height: 0, opacity: 0 }}
-                                                                animate={{
-                                                                    height: 'auto',
-                                                                    opacity: 1,
-                                                                }}
-                                                                exit={{ height: 0, opacity: 0 }}
-                                                                transition={{
-                                                                    duration: 0.26,
-                                                                    ease: [0.22, 1, 0.36, 1],
-                                                                }}
-                                                                className="overflow-hidden"
-                                                            >
-                                                                <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
-                                                                    {group.procedures.map(
-                                                                        (proc, procIdx) => (
-                                                                            <div
-                                                                                key={`${group.key}-${proc.id}`}
-                                                                            >
-                                                                                {procIdx > 0 && (
-                                                                                    <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                                                                )}
-                                                                                <ProcedureRow
-                                                                                    procedure={proc}
-                                                                                    allDoctors={
-                                                                                        pricingDoctors
-                                                                                    }
-                                                                                    t={t}
-                                                                                    catIndex={0}
-                                                                                    procIndex={
-                                                                                        proceduresBefore +
-                                                                                        procIdx
-                                                                                    }
-                                                                                    selectedCurrency={
-                                                                                        selectedCurrency
-                                                                                    }
-                                                                                    animConfig={
-                                                                                        animConfig
-                                                                                    }
-                                                                                />
-                                                                            </div>
-                                                                        )
-                                                                    )}
-                                                                </div>
-                                                            </motion.div>
-                                                        )}
-                                                    </AnimatePresence>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </div>
-                        ) : totalProcedures === 0 &&
-                          (searchQuery.trim().length > 0 || selectedDoctorId !== null) ? (
-                            <ResultsEmptyState t={t} onClearFilters={clearInteractiveFilters} />
-                        ) : (
-                            <>
-                                <AnimatePresence mode="wait" initial={false}>
-                                    <motion.div
-                                        key={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}|category=${selectedCategoryKey ?? 'all'}|subcategory=${selectedSubcategoryKey ?? 'all'}`}
-                                        initial={{ opacity: 0, y: 6 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -4 }}
-                                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                        data-testid="price-list-results-motion"
-                                    >
-                                        {priceListView === 'list' ? (
-                                            <ListView
-                                                rows={flatPriceListRows}
-                                                pricingDoctors={pricingDoctors}
-                                                t={t}
-                                            />
-                                        ) : (
-                                            <CategoryList
-                                                categories={sortedFilteredCategories}
-                                                allExpanded={allExpanded}
-                                                activeLocale={activeLang}
-                                                t={t}
-                                                animConfig={animConfig}
-                                                procedureCategories={procedureCategories}
-                                                renderProcedureRow={({
-                                                    catIndex,
-                                                    procedure,
-                                                    procIndex,
-                                                }) => (
-                                                    <ProcedureRow
-                                                        procedure={procedure}
-                                                        allDoctors={pricingDoctors}
-                                                        t={t}
-                                                        catIndex={catIndex}
-                                                        procIndex={procIndex}
-                                                        selectedCurrency={selectedCurrency}
-                                                        animConfig={animConfig}
-                                                    />
-                                                )}
-                                            />
-                                        )}
-                                    </motion.div>
-                                </AnimatePresence>
-                            </>
-                        )}
-                    </div>
-
-                    {!isLoading && (
-                        <section
-                            aria-label={t(
-                                'pricing.importantInfoAria',
-                                'Important information about the AMC price list'
-                            )}
-                            className="relative mt-10 overflow-hidden rounded-[2rem] amc-glass amc-grain transition-shadow duration-200 ease-in-out"
-                            style={{
-                                background:
-                                    'linear-gradient(145deg,rgba(250,248,245,0.98) 0%,rgba(246,240,236,0.96) 58%,rgba(242,235,230,0.94) 100%)',
-                                border: '1px solid rgba(174,145,157,0.24)',
-                                boxShadow:
-                                    '0 6px 28px -10px rgba(63,33,46,0.14), 0 1px 4px -2px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.75)',
-                                fontFamily: procedureAndCategoryNameFontFamily,
-                            }}
-                        >
-                            <div
-                                className="absolute top-0 inset-x-0 h-[1px]"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.56) 42%,rgba(119,82,98,0.42) 62%,transparent 100%)',
-                                }}
+                        onSubcategorySelect={setSelectedSubcategoryKey}
+                        onPriceListViewChange={setPriceListView}
+                        onClearFilters={clearInteractiveFilters}
+                        onConsultationCtaClick={handleConsultationCtaClick}
+                        isLoading={isLoading}
+                        error={error}
+                        liveUpdateNoticeVisible={liveUpdateNoticeVisible}
+                        prices={prices}
+                        listReady={listReady}
+                        isSearchActive={isSearchActive}
+                        groupedSearchResults={groupedSearchResults}
+                        toggleAllSearchSubcategories={toggleAllSearchSubcategories}
+                        areAllSearchSubcategoriesExpanded={areAllSearchSubcategoriesExpanded}
+                        toggleSearchSubcategory={toggleSearchSubcategory}
+                        expandedSearchSubcategoryKeys={expandedSearchSubcategoryKeys}
+                        selectedDoctorName={selectedDoctor?.name}
+                        animConfig={animConfig}
+                        flatPriceListRows={flatPriceListRows}
+                        sortedFilteredCategories={sortedFilteredCategories}
+                        allExpanded={allExpanded}
+                        procedureCategories={procedureCategories}
+                        resultsMotionKey={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}|category=${selectedCategoryKey ?? 'all'}|subcategory=${selectedSubcategoryKey ?? 'all'}`}
+                        renderProcedureRow={({ procedure, catIndex, procIndex }) => (
+                            <ProcedureRow
+                                procedure={procedure}
+                                allDoctors={pricingDoctors}
+                                t={t}
+                                catIndex={catIndex}
+                                procIndex={procIndex}
+                                selectedCurrency={selectedCurrency}
+                                animConfig={animConfig}
                             />
+                        )}
+                    />
 
-                            <div className="px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
-                                <span
-                                    className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                    style={{
-                                        background: 'rgba(174,145,157,0.14)',
-                                        border: '1px solid rgba(119,82,98,0.14)',
-                                    }}
-                                >
-                                    {t('pricing.importantInfo.badge', 'Important information')}
-                                </span>
-
-                                <h3
-                                    className="mt-4 text-[1.1rem] font-semibold leading-tight tracking-[-0.02em] text-[#3F212E] sm:text-[1.3rem]"
-                                    style={{ fontFamily: procedureDisplayFontFamily }}
-                                >
-                                    {t(
-                                        'pricing.importantInfo.heading',
-                                        'AMC pricing, organizational, and settlement terms'
-                                    )}
-                                </h3>
-
-                                <div className="mt-5 space-y-4 text-[14px] leading-relaxed text-[#5B3B4A] sm:text-[15px]">
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.reoperationSurcharge',
-                                            'Revision surgery/reoperation after procedures performed in other hospitals or clinics is priced at the base procedure amount plus a 20-30% surcharge.'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.grossPricingIncludes',
-                                            'The AMC price list contains gross prices (including VAT). Procedure pricing includes full care:'
-                                        )}
-                                    </p>
-                                    <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.includedCare.medical',
-                                                'medical care,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.includedCare.anesthesia',
-                                                'anesthesia care,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.includedCare.nursing',
-                                                'nursing care,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.includedCare.accommodation',
-                                                'accommodation,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.includedCare.meals',
-                                                'meals,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.includedCare.dressings',
-                                                'dressings during the required postoperative stay at AMC.'
-                                            )}
-                                        </li>
-                                    </ul>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.complexityNotice',
-                                            'Prices may change depending on the complexity of the procedure.'
-                                        )}
-                                    </p>
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.extraStay',
-                                            'Each additional day at AMC not required for medical reasons is charged separately: PLN 500.'
-                                        )}
-                                    </p>
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.postOpGarment',
-                                            'After the procedure, patients receive one set of essential specialist medical garments.'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.followUpVisits',
-                                            'All postoperative visits up to and including suture removal are free of charge. A required control visit after several months (according to postoperative recommendations) is charged: PLN 150.'
-                                        )}
-                                    </p>
-
-                                    <p className="font-semibold text-[#3F212E]">
-                                        {t(
-                                            'pricing.importantInfo.threeMonthPolicy',
-                                            'AFTER 3 MONTHS FROM A SURGICAL PROCEDURE PERFORMED AT AMC ART MEDICAL CENTER, ANY MEDICAL ACTIONS PROVIDED TO THE PATIENT ARE CHARGED ACCORDING TO THE PRICE LIST.'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.legalNotice',
-                                            'This price list does not constitute an offer under civil law. Prices are indicative and agreed individually between the parties during consultation. Non-standard procedures are priced individually.'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.paymentTerms',
-                                            'Payment for the procedure can be made in cash on the day of surgery before the procedure or by bank transfer. For transfer payments, please arrive at AMC with proof of transfer.'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.additionalSupplyIntro',
-                                            "At the patient's request, we offer specialist medical supplies for an additional fee:"
-                                        )}
-                                    </p>
-                                    <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.supplies.postOpBras',
-                                                'postoperative bras'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.supplies.abdominalBelts',
-                                                'abdominal belts'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.supplies.compressionGarments',
-                                                'compression garments'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.supplies.other',
-                                                'other supplies.'
-                                            )}
-                                        </li>
-                                    </ul>
-
-                                    <p className="font-semibold text-[#3F212E]">
-                                        {t(
-                                            'pricing.importantInfo.apartmentCost',
-                                            'AMC APARTMENT RENTAL COST: PLN 300/day (without meals).'
-                                        )}
-                                    </p>
-
-                                    <p className="font-semibold text-[#3F212E]">
-                                        {t('pricing.importantInfo.dearPatient', 'Dear Patient')}
-                                    </p>
-                                    <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.depositRules.rule1',
-                                                "PLEASE PAY A 10% DEPOSIT TO THE AMC ACCOUNT WITHIN 7 DAYS OF BOOKING THE PROCEDURE DATE (IN THE TRANSFER DESCRIPTION, PLEASE PROVIDE THE SURGERY DATE AND THE PATIENT'S FULL NAME),"
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.depositRules.rule2',
-                                                'LACK OF CONFIRMATION IS TREATED AS CANCELLATION OF THE SURGERY, WHICH IS EQUIVALENT TO LOSS OF THE 10% DEPOSIT,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.depositRules.rule3',
-                                                'PATIENTS UNDER 18 YEARS OF AGE MUST REPORT TO AMC UNDER THE CARE OF A PARENT OR LEGAL GUARDIAN,'
-                                            )}
-                                        </li>
-                                        <li>
-                                            {t(
-                                                'pricing.importantInfo.depositRules.rule4',
-                                                'PLEASE REPORT CANCELLATION/RESIGNATION FROM A PROCEDURE URGENTLY BY PHONE AT +48 91 820 20 20'
-                                            )}
-                                        </li>
-                                    </ul>
-
-                                    <p className="font-semibold text-[#3F212E]">
-                                        {t(
-                                            'pricing.importantInfo.bankAccount',
-                                            'AMC ART MEDICAL CENTER BANK ACCOUNT: 16 1090 2806 0000 0001 6094 0648'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.refundInfo',
-                                            'Please note that selected medically indicated procedures in plastic, general, and reconstructive surgery, for example gigantomastia, breast reconstruction, abdominal hernia repair, or nasal septum correction, may be reimbursed by foreign health insurance funds.'
-                                        )}
-                                    </p>
-
-                                    <p>
-                                        {t(
-                                            'pricing.importantInfo.estimateInfo',
-                                            "At the patient's request, we can issue a paid preliminary cost estimate for the planned surgery, which may be used for settlement with the insurer (health fund). We do not mediate formalities with insurance companies."
-                                        )}
-                                    </p>
-                                </div>
-                            </div>
-                        </section>
-                    )}
+                    <PriceListFootnotes
+                        isLoading={isLoading}
+                        totalProcedures={totalProcedures}
+                        t={t}
+                        animConfig={animConfig}
+                        procedureAndCategoryNameFontFamily={procedureAndCategoryNameFontFamily}
+                        procedureDisplayFontFamily={procedureDisplayFontFamily}
+                    />
                 </div>
-
-                {/* Disclaimer */}
-                {!isLoading && totalProcedures > 0 && (
-                    <motion.p
-                        className="mt-12 text-center text-[12px] font-medium tracking-wide"
-                        style={{ color: '#977C89' }}
-                        initial={
-                            animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }
-                        }
-                        whileInView={{ opacity: 1 }}
-                        viewport={{ once: true }}
-                        transition={{
-                            duration: animConfig.perf.disableAnimations ? 0 : 0.6,
-                            delay: animConfig.perf.disableAnimations ? 0 : 0.3,
-                        }}
-                    >
-                        {t('pricing.disclaimer')}
-                    </motion.p>
-                )}
             </div>
         </section>
     );
+}
+
+export default function UnifiedPriceList(props: UnifiedPriceListProps) {
+    return <UnifiedPriceListClientIsland {...props} />;
 }

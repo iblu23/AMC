@@ -29,6 +29,7 @@ import TranslationTabs from '@/components/admin/TranslationTabs';
 import PriceFilters from './PriceFilters';
 import PriceEntryList from './PriceEntryList';
 import PriceBulkSelectionMenu from './PriceBulkSelectionMenu';
+import SubcategoryPanel from './SubcategoryPanel';
 import PriceEntryForm, {
     createEmptyForm,
     createFormFromEntry,
@@ -37,7 +38,7 @@ import PriceEntryForm, {
     type AdditionalFieldInput,
     type AdditionalCostInput,
 } from './PriceEntryForm';
-import { Plus, Download, FileText, Trash2 } from 'lucide-react';
+import { Plus, Download, FileText, Trash2, Layers } from 'lucide-react';
 
 // ─── Types ─────────────
 
@@ -266,6 +267,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
     const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
+    const [showSubcategoryPanel, setShowSubcategoryPanel] = useState(false);
 
     const canReorderEntries =
         canManage &&
@@ -1281,7 +1283,22 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         Widok kategorii: scalony
                     </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
+                    {canManage && (
+                        <button
+                            onClick={() => setShowSubcategoryPanel((prev) => !prev)}
+                            className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors text-sm ${
+                                showSubcategoryPanel
+                                    ? 'bg-[#EAF1FB] border-[#1D5394] text-[#1D5394] font-medium'
+                                    : 'bg-[#F0F4F8] border-[#E8ECF0] text-[#5A6A7E] hover:bg-[#E8ECF0]'
+                            }`}
+                            aria-pressed={showSubcategoryPanel}
+                            aria-label="Zarządzaj podkategoriami"
+                        >
+                            <Layers size={16} />
+                            Podkategorie
+                        </button>
+                    )}
                     {canManage && entries.length > 0 && (
                         <PriceBulkSelectionMenu
                             entries={entries}
@@ -1414,6 +1431,20 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 </div>
             )}
 
+            {/* Subcategory management panel */}
+            {showSubcategoryPanel && canManage && (
+                <SubcategoryPanel
+                    subcategories={managedSubcategories}
+                    entries={entries}
+                    onReorder={async (ids) => {
+                        await reorderSubcategories(ids);
+                    }}
+                    onCreate={handleCreateSubcategory}
+                    onUpdate={handleUpdateSubcategory}
+                    onDelete={handleDeleteSubcategory}
+                />
+            )}
+
             {/* Filters */}
             <PriceFilters
                 searchQuery={searchQuery}
@@ -1459,6 +1490,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 onCategoryDragEnd={handleCategoryDragEnd}
                 onMoveEntry={handleMoveEntry}
                 onEntryDragEnd={handleEntryDragEnd}
+                managedSubcategories={managedSubcategories}
+                onSubcategoryReorder={reorderSubcategories}
                 canManage={canManage}
                 canReorderEntries={canReorderEntries}
             />

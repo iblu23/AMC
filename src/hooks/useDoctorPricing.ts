@@ -80,7 +80,9 @@ export function usePricingDoctors(): UsePricingDoctorsResult {
     };
 }
 
-export function useSuspensePricingDoctors(): { doctors: PricingDoctor[]; isFetching: boolean } {
+export function useSuspensePricingDoctors(
+    initialDoctors?: PricingDoctor[]
+): { doctors: PricingDoctor[]; isFetching: boolean } {
     const query = useSuspenseQuery({
         queryKey: ['pricing-doctors'],
         queryFn: async () => {
@@ -89,6 +91,8 @@ export function useSuspensePricingDoctors(): { doctors: PricingDoctor[]; isFetch
         },
         staleTime: STALE.content,
         refetchOnWindowFocus: false,
+        refetchOnMount: initialDoctors ? false : true,
+        initialData: initialDoctors,
     });
 
     return {

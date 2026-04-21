@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Suspense } from 'react';
-import UnifiedPriceList from '@/components/UnifiedPriceList';
+import UnifiedPriceListServerWrapper from '@/components/UnifiedPriceListServerWrapper';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -13,6 +13,8 @@ import { PriceListWebVitals } from '@/components/performance/PriceListWebVitals'
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
+import type { PriceCategory, PriceListMeta, PricingDoctor } from '@/services/api';
+import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 
 const PRICE_LIST_METADATA: Record<
     string,
@@ -79,13 +81,98 @@ export async function generateMetadata({
 
 const schema = buildLocalBusinessSchema();
 
+function resolveBaseUrl(headerStore: Awaited<ReturnType<typeof headers>>) {
+    const protocol = headerStore.get('x-forwarded-proto') ?? 'https';
+    const host = headerStore.get('x-forwarded-host') ?? headerStore.get('host');
+    if (!host) return process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.com';
+    return `${protocol}://${host}`;
+}
+
+async function fetchInitialPriceListData(baseUrl: string, locale: string) {
+    try {
+        const query = locale === 'pl' ? '' : `?lang=${encodeURIComponent(locale)}`;
+        const response = await fetch(`${baseUrl}/api/procedures/price-list${query}`, {
+            cache: 'no-store',
+        });
+        if (!response.ok) {
+            return { data: [] as PriceCategory[], meta: null as PriceListMeta | null };
+        }
+        const payload = (await response.json()) as {
+            data?: PriceCategory[];
+            meta?: PriceListMeta;
+        };
+        return {
+            data: payload.data ?? [],
+            meta: payload.meta ?? null,
+        };
+    } catch {
+        return {
+            data: [] as PriceCategory[],
+            meta: null as PriceListMeta | null,
+        };
+    }
+}
+
+async function fetchInitialPricingDoctors(baseUrl: string) {
+    try {
+        const response = await fetch(`${baseUrl}/api/procedures/doctors`, {
+            cache: 'no-store',
+        });
+        if (!response.ok) {
+            return [] as PricingDoctor[];
+        }
+        const payload = (await response.json()) as { data?: PricingDoctor[] };
+        return payload.data ?? [];
+    } catch {
+        return [] as PricingDoctor[];
+    }
+}
+
+async function fetchInitialSectionBackgroundUrl(baseUrl: string, pageKey: string) {
+    try {
+        const response = await fetch(`${baseUrl}/api/section-backgrounds/${encodeURIComponent(pageKey)}`, {
+            cache: 'no-store',
+        });
+        if (!response.ok) return null;
+        const payload = (await response.json()) as { data?: { url?: string | null } | null };
+        return payload.data?.url ?? null;
+    } catch {
+        return null;
+    }
+}
+
+async function fetchInitialProcedureCategories(baseUrl: string) {
+    try {
+        const response = await fetch(`${baseUrl}/api/procedure-categories?activeOnly=true`, {
+            cache: 'no-store',
+        });
+        if (!response.ok) return [] as DbProcedureCategory[];
+        const payload = (await response.json()) as { data?: DbProcedureCategory[] };
+        return payload.data ?? [];
+    } catch {
+        return [] as DbProcedureCategory[];
+    }
+}
+
 export default async function PriceListPage({
+    params,
     searchParams,
 }: {
+    params: Promise<{ locale: string }>;
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const headerStore = await headers();
+    const cspNonce = headerStore.get('x-csp-nonce') ?? undefined;
+    const { locale } = await params;
     const resolvedSearchParams = (await searchParams) ?? {};
+    const baseUrl = resolveBaseUrl(headerStore);
+    const [initialPriceList, initialPricingDoctors, initialSectionBackgroundUrl, initialProcedureCategories] =
+        await Promise.all([
+            fetchInitialPriceListData(baseUrl, locale),
+            fetchInitialPricingDoctors(baseUrl),
+            fetchInitialSectionBackgroundUrl(baseUrl, 'price-list'),
+            fetchInitialProcedureCategories(baseUrl),
+        ]);
     const showVitalsDebug = Object.prototype.hasOwnProperty.call(
         resolvedSearchParams,
         'vitals-debug'
@@ -115,7 +202,13 @@ export default async function PriceListPage({
                     </section>
                 }
             >
-                <UnifiedPriceList />
+                <UnifiedPriceListServerWrapper
+                    initialPriceListData={initialPriceList.data}
+                    initialPriceListMeta={initialPriceList.meta}
+                    initialPricingDoctors={initialPricingDoctors}
+                    initialSectionBackgroundUrl={initialSectionBackgroundUrl}
+                    initialProcedureCategories={initialProcedureCategories}
+                />
             </Suspense>
 
             {/* Web Vitals monitoring */}

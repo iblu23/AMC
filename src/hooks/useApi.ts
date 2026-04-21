@@ -180,7 +180,8 @@ export function usePriceList(currency?: DisplayCurrency, staffId?: number, searc
 export function useSuspensePriceList(
     currency?: DisplayCurrency,
     staffId?: number,
-    search?: string
+    search?: string,
+    initialPayload?: { data: PriceCategory[]; meta: PriceListMeta | null }
 ) {
     const { i18n } = useTranslation();
     const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
@@ -206,7 +207,14 @@ export function useSuspensePriceList(
         staleTime: 10 * 60 * 1000,
         gcTime: 60 * 60 * 1000,
         refetchOnWindowFocus: false,
-        refetchOnMount: 'always',
+        refetchOnMount: initialPayload ? false : 'always',
+        initialData: initialPayload
+            ? {
+                  success: true,
+                  data: initialPayload.data,
+                  meta: initialPayload.meta ?? undefined,
+              }
+            : undefined,
         placeholderData: (previousData) => previousData,
     });
 

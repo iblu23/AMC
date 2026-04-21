@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     ArrowDown,
     ArrowUp,
@@ -25,10 +26,155 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { ExchangeRatesSnapshot, PriceManagerEntry } from '@/services/adminApi';
+import type {
+    ExchangeRatesSnapshot,
+    ManagedSubcategoryOption,
+    PriceManagerEntry,
+} from '@/services/adminApi';
 import { formatCurrencyValue } from '@/lib/currency';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
 import ActionMenu from '@/components/admin/ActionMenu';
+
+// ─── Subcategory Grouping Helper ─────────────────────────────────────────────
+
+type SubcategoryGroup = {
+    subcategoryId: number | null;
+    subcategoryName: string | null; // null = no subcategory
+    entries: PriceManagerEntry[];
+};
+
+function groupEntriesBySubcategory(
+    entries: PriceManagerEntry[],
+    managedSubcategories: ManagedSubcategoryOption[]
+): SubcategoryGroup[] {
+    const ordered = [...managedSubcategories]
+        .filter((s) => s.name?.trim() && !s.is_deleted)
+        .sort(
+            (a, b) =>
+                a.order_index - b.order_index ||
+                a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' })
+        );
+
+    const result: SubcategoryGroup[] = [];
+    const assignedIds = new Set<number>();
+
+    // No-subcategory entries first
+    const noSub = entries.filter((e) => !e.subcategory?.trim() && e.subcategory_id == null);
+    if (noSub.length > 0) {
+        for (const e of noSub) assignedIds.add(e.id);
+        result.push({ subcategoryId: null, subcategoryName: null, entries: noSub });
+    }
+
+    // Managed subcategory groups in order
+    for (const sub of ordered) {
+        const nameKey = sub.name.trim().toLocaleLowerCase('pl-PL');
+        const groupEntries = entries.filter((e) => {
+            if (e.subcategory_id === sub.id) return true;
+            if (
+                e.subcategory_id == null &&
+                e.subcategory?.trim().toLocaleLowerCase('pl-PL') === nameKey
+            )
+                return true;
+            return false;
+        });
+        if (groupEntries.length > 0) {
+            for (const e of groupEntries) assignedIds.add(e.id);
+            result.push({
+                subcategoryId: sub.id,
+                subcategoryName: sub.name,
+                entries: groupEntries,
+            });
+        }
+    }
+
+    // Unmanaged subcategory text values (not matched to any managed subcategory)
+    const unmanagedEntries = entries.filter((e) => !assignedIds.has(e.id));
+    const unmanagedGroups = new Map<string, PriceManagerEntry[]>();
+    for (const e of unmanagedEntries) {
+        const key = e.subcategory?.trim() || '?';
+        if (!unmanagedGroups.has(key)) unmanagedGroups.set(key, []);
+        unmanagedGroups.get(key)!.push(e);
+    }
+    for (const [name, groupEntries] of unmanagedGroups) {
+        result.push({ subcategoryId: null, subcategoryName: name, entries: groupEntries });
+    }
+
+    return result;
+}
+
+// ─── Subcategory Section Header Row ──────────────────────────────────────────
+
+type SubcategoryHeaderRowProps = {
+    name: string;
+    count: number;
+    isCollapsed: boolean;
+    onToggle: () => void;
+    onMoveUp?: () => void;
+    onMoveDown?: () => void;
+    canMoveUp?: boolean;
+    canMoveDown?: boolean;
+    canManage?: boolean;
+};
+
+function SubcategoryHeaderRow({
+    name,
+    count,
+    isCollapsed,
+    onToggle,
+    onMoveUp,
+    onMoveDown,
+    canMoveUp = false,
+    canMoveDown = false,
+    canManage = false,
+}: SubcategoryHeaderRowProps) {
+    return (
+        <tr className="bg-[#F0F4F8] border-t border-b border-[#E0E6EE]">
+            <td />
+            <td />
+            <td colSpan={5} className="px-4 py-2">
+                <button
+                    type="button"
+                    onClick={onToggle}
+                    className="flex items-center gap-2 text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide hover:text-[#1A2332] transition-colors"
+                    aria-expanded={!isCollapsed}
+                    aria-label={`${isCollapsed ? 'Rozwiń' : 'Zwiń'} podkategorię ${name}`}
+                >
+                    {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+                    {name}
+                    <span className="text-[10px] font-normal normal-case bg-[#E0E6EE] px-1.5 py-0.5 rounded-full">
+                        {count}
+                    </span>
+                </button>
+            </td>
+            <td className="px-4 py-2 text-right">
+                {canManage && (onMoveUp || onMoveDown) && (
+                    <div className="flex items-center justify-end gap-0.5">
+                        <button
+                            type="button"
+                            onClick={onMoveUp}
+                            disabled={!canMoveUp}
+                            className="p-1 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            title="Przesuń podkategorię wyżej"
+                            aria-label={`Przesuń podkategorię ${name} wyżej`}
+                        >
+                            <ArrowUp size={13} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onMoveDown}
+                            disabled={!canMoveDown}
+                            className="p-1 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            title="Przesuń podkategorię niżej"
+                            aria-label={`Przesuń podkategorię ${name} niżej`}
+                        >
+                            <ArrowDown size={13} />
+                        </button>
+                    </div>
+                )}
+            </td>
+        </tr>
+    );
+}
 
 // ─── Sortable Entry Row ──────────────────────────────────────────────────────
 
@@ -124,11 +270,7 @@ function SortableEntryRow({
                                 Ukryty
                             </span>
                         )}
-                        {entry.subcategory && (
-                            <span className="block text-xs text-[#8FA0B4]">
-                                {entry.subcategory}
-                            </span>
-                        )}
+                        {/* subcategory shown via section header in grouped view */}
                     </div>
                 </div>
             </td>
@@ -231,6 +373,8 @@ function SortableEntryRow({
 type CategoryEntriesTableProps = {
     category: string;
     categoryEntries: PriceManagerEntry[];
+    managedSubcategories: ManagedSubcategoryOption[];
+    onSubcategoryReorder?: (ids: number[]) => void;
     pendingRowId: number | null;
     exchangeRates: ExchangeRatesSnapshot | null;
     selectedIds: Set<number>;
@@ -248,6 +392,8 @@ type CategoryEntriesTableProps = {
 function CategoryEntriesTable({
     category,
     categoryEntries,
+    managedSubcategories,
+    onSubcategoryReorder,
     pendingRowId,
     exchangeRates,
     selectedIds,
@@ -261,10 +407,66 @@ function CategoryEntriesTable({
     canReorderEntries,
     containerClass = '',
 }: CategoryEntriesTableProps) {
+    const [collapsedSubcategories, setCollapsedSubcategories] = useState<Set<string>>(new Set());
+
     const entrySensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
     );
+
+    const subcategoryGroups = groupEntriesBySubcategory(categoryEntries, managedSubcategories);
+    const hasSubcategoryGroups = subcategoryGroups.some((g) => g.subcategoryName !== null);
+
+    // Ordered managed subcategory IDs (for reorder up/down)
+    const orderedManagedSubs = [...managedSubcategories]
+        .filter((s) => s.name?.trim() && !s.is_deleted)
+        .sort(
+            (a, b) =>
+                a.order_index - b.order_index ||
+                a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' })
+        );
+
+    const handleSubcategoryMoveUp = (subcategoryId: number | null, subcategoryName: string) => {
+        if (!onSubcategoryReorder) return;
+        // Find in managed list
+        const idx = orderedManagedSubs.findIndex(
+            (s) =>
+                s.id === subcategoryId ||
+                s.name.trim().toLocaleLowerCase('pl-PL') ===
+                    subcategoryName.trim().toLocaleLowerCase('pl-PL')
+        );
+        if (idx <= 0) return;
+        const reordered = [...orderedManagedSubs];
+        const tmp = reordered[idx - 1];
+        reordered[idx - 1] = reordered[idx];
+        reordered[idx] = tmp;
+        void onSubcategoryReorder(reordered.map((s) => s.id));
+    };
+
+    const handleSubcategoryMoveDown = (subcategoryId: number | null, subcategoryName: string) => {
+        if (!onSubcategoryReorder) return;
+        const idx = orderedManagedSubs.findIndex(
+            (s) =>
+                s.id === subcategoryId ||
+                s.name.trim().toLocaleLowerCase('pl-PL') ===
+                    subcategoryName.trim().toLocaleLowerCase('pl-PL')
+        );
+        if (idx < 0 || idx >= orderedManagedSubs.length - 1) return;
+        const reordered = [...orderedManagedSubs];
+        const tmp = reordered[idx + 1];
+        reordered[idx + 1] = reordered[idx];
+        reordered[idx] = tmp;
+        void onSubcategoryReorder(reordered.map((s) => s.id));
+    };
+
+    const toggleSubcategory = (name: string) => {
+        setCollapsedSubcategories((prev) => {
+            const next = new Set(prev);
+            if (next.has(name)) next.delete(name);
+            else next.add(name);
+            return next;
+        });
+    };
 
     const entryIds = categoryEntries.map((e) => e.id);
     const enableEntryDnd = Boolean(canManage && canReorderEntries && categoryEntries.length > 1);
@@ -340,24 +542,111 @@ function CategoryEntriesTable({
                         items={enableEntryDnd ? entryIds : []}
                         strategy={verticalListSortingStrategy}
                     >
-                        <tbody className="divide-y divide-[#E8ECF0]">
-                            {categoryEntries.map((entry) => (
-                                <SortableEntryRow
-                                    key={entry.id}
-                                    entry={entry}
-                                    categoryEntries={categoryEntries}
-                                    pendingRowId={pendingRowId}
-                                    exchangeRates={exchangeRates}
-                                    selectedIds={selectedIds}
-                                    onEdit={onEdit}
-                                    onToggleActive={onToggleActive}
-                                    onToggleSelect={onToggleSelect}
-                                    onMoveEntry={onMoveEntry}
-                                    canManage={canManage}
-                                    canReorderEntries={canReorderEntries}
-                                />
-                            ))}
-                        </tbody>
+                        {hasSubcategoryGroups ? (
+                            // Grouped rendering: subcategory header rows + entry rows
+                            subcategoryGroups.map((group, groupIndex) => {
+                                const isCollapsed =
+                                    group.subcategoryName != null &&
+                                    collapsedSubcategories.has(group.subcategoryName);
+
+                                // Find managed subcategory index for move up/down
+                                const managedIdx =
+                                    group.subcategoryId != null
+                                        ? orderedManagedSubs.findIndex(
+                                              (s) => s.id === group.subcategoryId
+                                          )
+                                        : group.subcategoryName != null
+                                          ? orderedManagedSubs.findIndex(
+                                                (s) =>
+                                                    s.name.trim().toLocaleLowerCase('pl-PL') ===
+                                                    group
+                                                        .subcategoryName!.trim()
+                                                        .toLocaleLowerCase('pl-PL')
+                                            )
+                                          : -1;
+
+                                // How many managed subcategory groups appear in this category
+                                const managedGroupsInCategory = subcategoryGroups.filter(
+                                    (g) => g.subcategoryName !== null && g.subcategoryId !== null
+                                ).length;
+
+                                return (
+                                    <tbody key={group.subcategoryName ?? `__nosub_${groupIndex}`}>
+                                        {group.subcategoryName !== null && (
+                                            <SubcategoryHeaderRow
+                                                name={group.subcategoryName}
+                                                count={group.entries.length}
+                                                isCollapsed={isCollapsed}
+                                                onToggle={() =>
+                                                    toggleSubcategory(group.subcategoryName!)
+                                                }
+                                                onMoveUp={
+                                                    onSubcategoryReorder
+                                                        ? () =>
+                                                              handleSubcategoryMoveUp(
+                                                                  group.subcategoryId,
+                                                                  group.subcategoryName!
+                                                              )
+                                                        : undefined
+                                                }
+                                                onMoveDown={
+                                                    onSubcategoryReorder
+                                                        ? () =>
+                                                              handleSubcategoryMoveDown(
+                                                                  group.subcategoryId,
+                                                                  group.subcategoryName!
+                                                              )
+                                                        : undefined
+                                                }
+                                                canMoveUp={managedIdx > 0}
+                                                canMoveDown={
+                                                    managedIdx >= 0 &&
+                                                    managedIdx < managedGroupsInCategory - 1
+                                                }
+                                                canManage={canManage}
+                                            />
+                                        )}
+                                        {!isCollapsed &&
+                                            group.entries.map((entry) => (
+                                                <SortableEntryRow
+                                                    key={entry.id}
+                                                    entry={entry}
+                                                    categoryEntries={group.entries}
+                                                    pendingRowId={pendingRowId}
+                                                    exchangeRates={exchangeRates}
+                                                    selectedIds={selectedIds}
+                                                    onEdit={onEdit}
+                                                    onToggleActive={onToggleActive}
+                                                    onToggleSelect={onToggleSelect}
+                                                    onMoveEntry={onMoveEntry}
+                                                    canManage={canManage}
+                                                    canReorderEntries={canReorderEntries}
+                                                />
+                                            ))}
+                                    </tbody>
+                                );
+                            })
+                        ) : (
+                            // Flat rendering (no subcategories): original behaviour
+                            <tbody className="divide-y divide-[#E8ECF0]">
+                                {categoryEntries.map((entry) => (
+                                    <SortableEntryRow
+                                        key={entry.id}
+                                        entry={entry}
+                                        categoryEntries={categoryEntries}
+                                        pendingRowId={pendingRowId}
+                                        exchangeRates={exchangeRates}
+                                        selectedIds={selectedIds}
+                                        onEdit={onEdit}
+                                        onToggleActive={onToggleActive}
+                                        onToggleSelect={onToggleSelect}
+                                        onMoveEntry={onMoveEntry}
+                                        canManage={canManage}
+                                        canReorderEntries={canReorderEntries}
+                                    />
+                                ))}
+                            </tbody>
+                        )}
                     </SortableContext>
                 </table>
             </DndContext>
@@ -370,6 +659,8 @@ function CategoryEntriesTable({
 type SortableCategoryProps = {
     category: string;
     categoryEntries: PriceManagerEntry[];
+    managedSubcategories: ManagedSubcategoryOption[];
+    onSubcategoryReorder?: (ids: number[]) => void;
     collapsedCategories: Set<string>;
     pendingRowId: number | null;
     exchangeRates: ExchangeRatesSnapshot | null;
@@ -388,6 +679,8 @@ type SortableCategoryProps = {
 function SortableCategory({
     category,
     categoryEntries,
+    managedSubcategories,
+    onSubcategoryReorder,
     collapsedCategories,
     pendingRowId,
     exchangeRates,
@@ -447,6 +740,8 @@ function SortableCategory({
                 <CategoryEntriesTable
                     category={category}
                     categoryEntries={categoryEntries}
+                    managedSubcategories={managedSubcategories}
+                    onSubcategoryReorder={onSubcategoryReorder}
                     pendingRowId={pendingRowId}
                     exchangeRates={exchangeRates}
                     selectedIds={selectedIds}
@@ -487,6 +782,8 @@ type PriceEntryListProps = {
     onCategoryDragEnd: (activeId: string, overId: string) => void;
     onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     onEntryDragEnd: (category: string, activeId: number, overId: number) => void;
+    managedSubcategories: ManagedSubcategoryOption[];
+    onSubcategoryReorder?: (ids: number[]) => void;
     canManage?: boolean;
     canReorderEntries?: boolean;
 };
@@ -513,6 +810,8 @@ export default function PriceEntryList({
     onCategoryDragEnd,
     onMoveEntry,
     onEntryDragEnd,
+    managedSubcategories,
+    onSubcategoryReorder,
     canManage,
     canReorderEntries,
 }: PriceEntryListProps) {
@@ -559,6 +858,8 @@ export default function PriceEntryList({
                                 key={category}
                                 category={category}
                                 categoryEntries={categoryEntries}
+                                managedSubcategories={managedSubcategories}
+                                onSubcategoryReorder={onSubcategoryReorder}
                                 collapsedCategories={collapsedCategories}
                                 pendingRowId={pendingRowId}
                                 exchangeRates={exchangeRates}
@@ -599,6 +900,8 @@ export default function PriceEntryList({
                                 <CategoryEntriesTable
                                     category={category}
                                     categoryEntries={categoryEntries}
+                                    managedSubcategories={managedSubcategories}
+                                    onSubcategoryReorder={onSubcategoryReorder}
                                     pendingRowId={pendingRowId}
                                     exchangeRates={exchangeRates}
                                     selectedIds={selectedIds}

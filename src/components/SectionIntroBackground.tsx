@@ -5,17 +5,19 @@ import Image from 'next/image';
 
 interface SectionIntroBackgroundProps {
     pageKey: string;
+    initialBackgroundUrl?: string | null;
 }
 
-const SectionIntroBackground = ({ pageKey }: SectionIntroBackgroundProps) => {
+const SectionIntroBackground = ({ pageKey, initialBackgroundUrl }: SectionIntroBackgroundProps) => {
     const { backgroundUrl } = useSectionBackground(pageKey);
+    const resolvedBackgroundUrl = initialBackgroundUrl ?? backgroundUrl;
 
-    if (!backgroundUrl) return null;
+    if (!resolvedBackgroundUrl) return null;
 
     return (
         <div className="absolute top-0 left-0 w-full h-full rounded-[1.25rem] overflow-hidden opacity-95">
             <Image
-                src={backgroundUrl}
+                src={resolvedBackgroundUrl}
                 alt=""
                 className="w-full h-full object-cover object-center"
                 fill
