@@ -1,19 +1,28 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { FolderTree, LayoutList } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
-import CurrencySelector from '../CurrencySelector';
 import DoctorFilter from './DoctorFilter';
 import FilterSummary from './FilterSummary';
 import PremiumSelect from './PremiumSelect';
 import ViewToggle from './ViewToggle';
+import { FolderTreeIcon, LayoutListIcon } from './PriceListIcons';
 import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 import type { PriceListView } from './priceListViewModel';
+
+const CurrencySelector = dynamic(() => import('../CurrencySelector'), {
+    loading: () => (
+        <div
+            className="h-[46px] rounded-xl border border-[rgba(174,145,157,0.18)] bg-[linear-gradient(145deg,rgba(255,253,250,0.55)_0%,rgba(245,237,228,0.40)_100%)]"
+            aria-hidden
+        />
+    ),
+});
 
 export interface PricingHeaderPanelProps {
     pricingDoctors: PricingDoctor[];
@@ -156,7 +165,7 @@ export default function PricingHeaderPanel({
                     onChange={onSearchChange}
                     id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
                     className="w-full"
-                    searchIconClassName="text-[#5B3B4A] group-focus-within/search:text-[#3F212E]"
+                    searchIconClassName="text-[#4A2236] group-focus-within/search:text-[#3A1829]"
                     hideLabel
                     label={t(
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
@@ -170,14 +179,6 @@ export default function PricingHeaderPanel({
                     clearSearchAriaLabel={t(
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
-                    )}
-                    infoTooltipContent={t(
-                        'pricing.searchProcedureTooltip',
-                        'Type treatment name, area, or keyword to filter results instantly.'
-                    )}
-                    infoTooltipAriaLabel={t(
-                        'pricing.searchProcedureTooltipAria',
-                        'Procedure search guidance'
                     )}
                 />
             </Section>
@@ -222,7 +223,7 @@ export default function PricingHeaderPanel({
                                 options={categoryOptions}
                                 onChange={onCategorySelect}
                                 allOptionLabel={t('pricing.allCategories', 'All categories')}
-                                leadingIcon={<FolderTree className="h-3.5 w-3.5" aria-hidden />}
+                                leadingIcon={<FolderTreeIcon className="h-3.5 w-3.5" aria-hidden />}
                                 dataTestId="price-list-category-filter"
                             />
                         </div>
@@ -234,7 +235,7 @@ export default function PricingHeaderPanel({
                                 options={subcategoryOptions}
                                 onChange={onSubcategorySelect}
                                 allOptionLabel={t('pricing.allSubcategories', 'All subcategories')}
-                                leadingIcon={<LayoutList className="h-3.5 w-3.5" aria-hidden />}
+                                leadingIcon={<LayoutListIcon className="h-3.5 w-3.5" aria-hidden />}
                                 dataTestId="price-list-subcategory-filter"
                             />
                         </div>

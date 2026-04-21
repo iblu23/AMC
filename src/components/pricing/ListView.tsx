@@ -45,6 +45,10 @@ import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
 import { deriveScopeBadgeForRow } from './priceScopeHeuristics';
 import type { PriceListRow } from './priceListViewModel';
 import { sortDoctorsForDisplay } from './doctorDisplayOrdering';
+import {
+    ProcedureAdditionalFields,
+    extractProcedureSupplementaryFields,
+} from './ProcedureAdditionalFields';
 
 /* ── Types ─────────────────────────────────────────────────────────── */
 
@@ -329,7 +333,9 @@ function ListViewImpl({
                                             >
                                                 <button
                                                     type="button"
-                                                    onClick={() => toggleCategory(categorySection.key)}
+                                                    onClick={() =>
+                                                        toggleCategory(categorySection.key)
+                                                    }
                                                     className="group flex w-full items-center gap-2.5 rounded-xl px-1 py-0.5 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
                                                     aria-expanded={categoryExpanded}
                                                 >
@@ -353,7 +359,8 @@ function ListViewImpl({
                                                         className="min-w-0 truncate text-[14px] font-bold tracking-[-0.012em] sm:text-[15px] md:text-[16px]"
                                                         style={{
                                                             color: color.textHeading,
-                                                            fontFamily: typography.fontFamily.display,
+                                                            fontFamily:
+                                                                typography.fontFamily.display,
                                                             textShadow:
                                                                 '0 1px 0 rgba(255,255,255,0.35), 0 0 0.01px rgba(63,33,46,0.45)',
                                                         }}
@@ -371,172 +378,193 @@ function ListViewImpl({
                                                             fontFeatureSettings: '"tnum" 1',
                                                             background:
                                                                 'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.62) 100%)',
-                                                            border:
-                                                                '1px solid rgba(119,82,98,0.18)',
+                                                            border: '1px solid rgba(119,82,98,0.18)',
                                                             boxShadow:
                                                                 'inset 0 1px 0 rgba(255,255,255,0.7)',
                                                         }}
                                                     >
                                                         {categoryProcedureCount}
                                                     </span>
-                                                    <span
-                                                        className="hidden pl-2 text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.62)] transition-opacity duration-200 sm:inline opacity-70 group-hover:opacity-100"
-                                                        aria-hidden
-                                                    >
-                                                        {categoryExpanded
-                                                            ? t('pricing.listHint.collapse', 'Click to collapse')
-                                                            : t('pricing.listHint.expand', 'Click to expand')}
-                                                    </span>
+                                                    {!categoryExpanded && (
+                                                        <span
+                                                            className="basis-full pl-6 pt-0.5 text-[9px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.78)] sm:basis-auto sm:pl-2 sm:pt-0 sm:text-[10px]"
+                                                            aria-hidden
+                                                        >
+                                                            {t(
+                                                                'pricing.listHint.pressToExpand',
+                                                                'Naciśnij aby rozwinąć'
+                                                            )}
+                                                        </span>
+                                                    )}
                                                 </button>
                                             </td>
                                         </tr>
 
                                         {categoryExpanded &&
-                                            categorySection.subcategories.map((subcategorySection) => {
-                                                const compoundSubcategoryKey = `${categorySection.key}::${subcategorySection.key}`;
-                                                const subcategoryExpanded =
-                                                    expandedSubcategoryKeys.includes(
-                                                        compoundSubcategoryKey
-                                                    );
+                                            categorySection.subcategories.map(
+                                                (subcategorySection) => {
+                                                    const compoundSubcategoryKey = `${categorySection.key}::${subcategorySection.key}`;
+                                                    const subcategoryExpanded =
+                                                        expandedSubcategoryKeys.includes(
+                                                            compoundSubcategoryKey
+                                                        );
 
-                                                return (
-                                                    <Fragment
-                                                        key={`subcategory-block-${compoundSubcategoryKey}`}
-                                                    >
-                                                        <tr
-                                                            key={`subcategory-${compoundSubcategoryKey}`}
+                                                    return (
+                                                        <Fragment
+                                                            key={`subcategory-block-${compoundSubcategoryKey}`}
                                                         >
-                                                            <td
-                                                                colSpan={3}
-                                                                className="px-2.5 py-2 sm:px-4 sm:py-2.5 md:px-5"
-                                                                style={{
-                                                                    borderBottom:
-                                                                        '1px solid rgba(174,145,157,0.16)',
-                                                                    background:
-                                                                        'linear-gradient(145deg,rgba(248,242,234,0.62) 0%,rgba(245,237,228,0.52) 100%)',
-                                                                    boxShadow:
-                                                                        'inset 0 1px 0 rgba(255,255,255,0.48)',
-                                                                }}
+                                                            <tr
+                                                                key={`subcategory-${compoundSubcategoryKey}`}
                                                             >
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        toggleSubcategory(
-                                                                            compoundSubcategoryKey
-                                                                        )
-                                                                    }
-                                                                    className="group flex w-full items-center gap-2 rounded-lg px-1 py-0.5 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.24)]"
-                                                                    aria-expanded={subcategoryExpanded}
+                                                                <td
+                                                                    colSpan={3}
+                                                                    className="px-2.5 py-2 sm:px-4 sm:py-2.5 md:px-5"
+                                                                    style={{
+                                                                        borderBottom:
+                                                                            '1px solid rgba(174,145,157,0.16)',
+                                                                        background:
+                                                                            'linear-gradient(145deg,rgba(248,242,234,0.62) 0%,rgba(245,237,228,0.52) 100%)',
+                                                                        boxShadow:
+                                                                            'inset 0 1px 0 rgba(255,255,255,0.48)',
+                                                                    }}
                                                                 >
-                                                                    <motion.span
-                                                                        animate={{
-                                                                            rotate:
-                                                                                subcategoryExpanded
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            toggleSubcategory(
+                                                                                compoundSubcategoryKey
+                                                                            )
+                                                                        }
+                                                                        className="group flex w-full items-center gap-2 rounded-lg px-1 py-0.5 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.24)]"
+                                                                        aria-expanded={
+                                                                            subcategoryExpanded
+                                                                        }
+                                                                    >
+                                                                        <motion.span
+                                                                            animate={{
+                                                                                rotate: subcategoryExpanded
                                                                                     ? 90
                                                                                     : 0,
-                                                                        }}
-                                                                        transition={{
-                                                                            duration: 0.2,
-                                                                            ease: [0.22, 1, 0.36, 1],
-                                                                        }}
-                                                                        style={{
-                                                                            color: color.textMuted,
-                                                                        }}
-                                                                        className="inline-flex h-3.5 w-3.5 items-center justify-center"
-                                                                    >
-                                                                        <ChevronRight
-                                                                            className="h-3.5 w-3.5"
-                                                                            strokeWidth={2.2}
-                                                                        />
-                                                                    </motion.span>
-                                                                    <span
-                                                                        className="min-w-0 truncate text-[13px] font-bold tracking-[-0.006em] sm:text-[14px]"
-                                                                        style={{
-                                                                            color: color.textLabel,
-                                                                            fontFamily:
-                                                                                typography.fontFamily
-                                                                                    .display,
-                                                                            textShadow:
-                                                                                '0 1px 0 rgba(255,255,255,0.28)',
-                                                                        }}
-                                                                    >
-                                                                        {toSentenceCaseLabel(
-                                                                            subcategorySection.label
+                                                                            }}
+                                                                            transition={{
+                                                                                duration: 0.2,
+                                                                                ease: [
+                                                                                    0.22, 1, 0.36,
+                                                                                    1,
+                                                                                ],
+                                                                            }}
+                                                                            style={{
+                                                                                color: color.textMuted,
+                                                                            }}
+                                                                            className="inline-flex h-3.5 w-3.5 items-center justify-center"
+                                                                        >
+                                                                            <ChevronRight
+                                                                                className="h-3.5 w-3.5"
+                                                                                strokeWidth={2.2}
+                                                                            />
+                                                                        </motion.span>
+                                                                        <span
+                                                                            className="min-w-0 truncate text-[13px] font-bold tracking-[-0.006em] sm:text-[14px]"
+                                                                            style={{
+                                                                                color: color.textLabel,
+                                                                                fontFamily:
+                                                                                    typography
+                                                                                        .fontFamily
+                                                                                        .display,
+                                                                                textShadow:
+                                                                                    '0 1px 0 rgba(255,255,255,0.28)',
+                                                                            }}
+                                                                        >
+                                                                            {toSentenceCaseLabel(
+                                                                                subcategorySection.label
+                                                                            )}
+                                                                        </span>
+                                                                        <span
+                                                                            className="ml-auto rounded-full px-2 py-0.5 text-[12px] leading-none"
+                                                                            style={{
+                                                                                color: color.plumDarker,
+                                                                                fontFamily:
+                                                                                    typography
+                                                                                        .fontFamily
+                                                                                        .mono,
+                                                                                fontWeight: 900,
+                                                                                letterSpacing:
+                                                                                    '-0.01em',
+                                                                                fontVariantNumeric:
+                                                                                    'tabular-nums',
+                                                                                fontFeatureSettings:
+                                                                                    '"tnum" 1',
+                                                                                background:
+                                                                                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.58) 100%)',
+                                                                                border: '1px solid rgba(119,82,98,0.14)',
+                                                                            }}
+                                                                        >
+                                                                            {
+                                                                                subcategorySection
+                                                                                    .rows.length
+                                                                            }
+                                                                        </span>
+                                                                        {!subcategoryExpanded && (
+                                                                            <span
+                                                                                className="basis-full pl-6 pt-0.5 text-[9px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:basis-auto sm:pl-2 sm:pt-0 sm:text-[10px]"
+                                                                                aria-hidden
+                                                                            >
+                                                                                {t(
+                                                                                    'pricing.listHint.pressToExpand',
+                                                                                    'Naciśnij aby rozwinąć'
+                                                                                )}
+                                                                            </span>
                                                                         )}
-                                                                    </span>
-                                                                    <span
-                                                                        className="ml-auto rounded-full px-2 py-0.5 text-[12px] leading-none"
-                                                                        style={{
-                                                                            color: color.plumDarker,
-                                                                            fontFamily:
-                                                                                typography.fontFamily
-                                                                                    .mono,
-                                                                            fontWeight: 900,
-                                                                            letterSpacing: '-0.01em',
-                                                                            fontVariantNumeric:
-                                                                                'tabular-nums',
-                                                                            fontFeatureSettings:
-                                                                                '"tnum" 1',
-                                                                            background:
-                                                                                'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.58) 100%)',
-                                                                            border:
-                                                                                '1px solid rgba(119,82,98,0.14)',
-                                                                        }}
-                                                                    >
-                                                                        {
-                                                                            subcategorySection.rows
-                                                                                .length
-                                                                        }
-                                                                    </span>
-                                                                    <span
-                                                                        className="hidden pl-2 text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.58)] transition-opacity duration-200 sm:inline opacity-70 group-hover:opacity-100"
-                                                                        aria-hidden
-                                                                    >
-                                                                        {subcategoryExpanded
-                                                                            ? t(
-                                                                                  'pricing.listHint.collapse',
-                                                                                  'Click to collapse'
-                                                                              )
-                                                                            : t(
-                                                                                  'pricing.listHint.expand',
-                                                                                  'Click to expand'
-                                                                              )}
-                                                                    </span>
-                                                                </button>
-                                                            </td>
-                                                        </tr>
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
 
-                                                        {subcategoryExpanded &&
-                                                            subcategorySection.rows.map((row) => {
-                                                                const override =
-                                                                    scopeBadgeOverrides?.[row.id];
-                                                                const resolvedBadge: ScopeBadgeVariant | null =
-                                                                    override === null
-                                                                        ? null
-                                                                        : (override ??
-                                                                              deriveScopeBadgeForRow(
-                                                                                  row
-                                                                              ).variant);
-                                                                const zebra =
-                                                                    visibleProcedureIndex % 2 === 1;
-                                                                visibleProcedureIndex += 1;
+                                                            {subcategoryExpanded &&
+                                                                subcategorySection.rows.map(
+                                                                    (row) => {
+                                                                        const override =
+                                                                            scopeBadgeOverrides?.[
+                                                                                row.id
+                                                                            ];
+                                                                        const resolvedBadge: ScopeBadgeVariant | null =
+                                                                            override === null
+                                                                                ? null
+                                                                                : (override ??
+                                                                                  deriveScopeBadgeForRow(
+                                                                                      row
+                                                                                  ).variant);
+                                                                        const zebra =
+                                                                            visibleProcedureIndex %
+                                                                                2 ===
+                                                                            1;
+                                                                        visibleProcedureIndex += 1;
 
-                                                                return (
-                                                                    <PriceListRowItem
-                                                                        key={`listview-row-${categorySection.key}-${subcategorySection.key}-${row.id}`}
-                                                                        row={row}
-                                                                        zebra={zebra}
-                                                                        doctorLookup={doctorLookup}
-                                                                        selectedCurrency={selectedCurrency}
-                                                                        onActivate={onRowActivate}
-                                                                        t={t}
-                                                                        scopeBadge={resolvedBadge}
-                                                                    />
-                                                                );
-                                                            })}
-                                                    </Fragment>
-                                                );
-                                            })}
+                                                                        return (
+                                                                            <PriceListRowItem
+                                                                                key={`listview-row-${categorySection.key}-${subcategorySection.key}-${row.id}`}
+                                                                                row={row}
+                                                                                zebra={zebra}
+                                                                                doctorLookup={
+                                                                                    doctorLookup
+                                                                                }
+                                                                                selectedCurrency={
+                                                                                    selectedCurrency
+                                                                                }
+                                                                                onActivate={
+                                                                                    onRowActivate
+                                                                                }
+                                                                                t={t}
+                                                                                scopeBadge={
+                                                                                    resolvedBadge
+                                                                                }
+                                                                            />
+                                                                        );
+                                                                    }
+                                                                )}
+                                                        </Fragment>
+                                                    );
+                                                }
+                                            )}
                                     </Fragment>
                                 );
                             });
@@ -628,9 +656,12 @@ function PriceListRowItem({
         typeof row.priceRangeMax === 'number' &&
         row.priceRangeMax > row.priceRangeMin
             ? `${formatCurrencyValue(row.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(row.priceRangeMax, selectedCurrency)}`
-            : formatCurrencyValue(row.displayPricePln, selectedCurrency);
+            : row.displayPrice;
 
     const [expanded, setExpanded] = useState(false);
+    const supplementaryFields = extractProcedureSupplementaryFields(row.additionalFields);
+    const hasSupplementaryFields =
+        Boolean(supplementaryFields.priceIncludes) || Boolean(supplementaryFields.additionalCostNote);
 
     // Only named doctors are shown (matches card view's filter).
     // row.doctorPrices is already sorted by pricePln ascending from unifiedProcedureGrouping.
@@ -649,6 +680,7 @@ function PriceListRowItem({
     // This keeps the interaction consistent and lets single-doctor rows
     // reveal the same premium breakdown panel.
     const hasDoctorBreakdown = namedDoctorPrices.length > 0;
+    const hasExpandableDetails = hasDoctorBreakdown || hasSupplementaryFields;
 
     const handleActivate = useCallback(
         (event?: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>) => {
@@ -660,11 +692,11 @@ function PriceListRowItem({
                 onActivate(row);
                 return;
             }
-            if (hasDoctorBreakdown) {
+            if (hasExpandableDetails) {
                 setExpanded((prev) => !prev);
             }
         },
-        [hasDoctorBreakdown, onActivate, row]
+        [hasExpandableDetails, onActivate, row]
     );
 
     const doctorAvatarItems = useMemo(
@@ -697,7 +729,8 @@ function PriceListRowItem({
             style={{ contain: 'layout paint', willChange: 'height, opacity' }}
         >
             <div className="px-3 py-3 sm:px-5 sm:py-4">
-                <div
+                {hasDoctorBreakdown && (
+                    <div
                     className="overflow-hidden rounded-xl"
                     style={{
                         background:
@@ -709,8 +742,8 @@ function PriceListRowItem({
                             'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.08)',
                         padding: '0.75rem 1rem',
                     }}
-                >
-                    <ul className="flex flex-col gap-2">
+                    >
+                        <ul className="flex flex-col gap-2">
                         {sortedDoctorPrices.map((dp, idx) => {
                             const profile =
                                 dp.staffId != null ? (doctorLookup.get(dp.staffId) ?? null) : null;
@@ -761,16 +794,14 @@ function PriceListRowItem({
                                                 dp.description.trim().length > 0
                                                     ? dp.description.trim()
                                                     : null;
-                                            const priceText = customPrice ?? dp.formattedPrice;
                                             const convertedPriceText =
                                                 customPrice ??
-                                                (dp.priceRangeMaxPln > dp.priceRangeMinPln
-                                                    ? `${formatCurrencyValue(dp.priceRangeMinPln, selectedCurrency)} - ${formatCurrencyValue(dp.priceRangeMaxPln, selectedCurrency)}`
+                                                (dp.priceRangeMax > dp.priceRangeMin
+                                                    ? `${formatCurrencyValue(dp.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(dp.priceRangeMax, selectedCurrency)}`
                                                     : formatCurrencyValue(
-                                                          dp.pricePln,
+                                                          dp.priceRangeMin,
                                                           selectedCurrency
                                                       ));
-                                            const isRange = dp.priceRangeMaxPln > dp.priceRangeMinPln;
                                             return (
                                                 <>
                                                     <div className="sm:hidden">
@@ -806,8 +837,24 @@ function PriceListRowItem({
                                 </li>
                             );
                         })}
-                    </ul>
-                </div>
+                        </ul>
+                    </div>
+                )}
+                {hasSupplementaryFields && (
+                    <div
+                        className={hasDoctorBreakdown ? 'mt-3.5' : ''}
+                        style={
+                            hasDoctorBreakdown
+                                ? {
+                                      borderTop: '1px solid rgba(174,145,157,0.16)',
+                                      paddingTop: '0.875rem',
+                                  }
+                                : undefined
+                        }
+                    >
+                        <ProcedureAdditionalFields additionalFields={row.additionalFields} />
+                    </div>
+                )}
             </div>
         </motion.div>
     );
@@ -818,7 +865,7 @@ function PriceListRowItem({
                 role="button"
                 tabIndex={0}
                 aria-label={`${row.name}, ${t('pricing.listCol.category', 'kategoria')}: ${row.category}, ${t('pricing.fromPriceAria', 'od')} ${row.displayPrice}`}
-                aria-expanded={hasDoctorBreakdown ? expanded : undefined}
+                aria-expanded={hasExpandableDetails ? expanded : undefined}
                 onClick={() => handleActivate()}
                 onKeyDown={handleActivate}
                 className="group/listrow cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)] hover:bg-[rgba(255,255,255,0.24)]"
@@ -840,7 +887,7 @@ function PriceListRowItem({
                             className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
                             aria-hidden
                         >
-                            {hasDoctorBreakdown ? (
+                            {hasExpandableDetails ? (
                                 <motion.span
                                     animate={{ rotate: expanded ? 180 : 0 }}
                                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
@@ -869,16 +916,17 @@ function PriceListRowItem({
                                     {row.name}
                                 </span>
                                 {scopeBadge && <ScopeBadge variant={scopeBadge} size="sm" t={t} />}
-                                <span
-                                    className="hidden sm:inline text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.58)] opacity-0 transition-opacity duration-200 group-hover/listrow:opacity-100"
-                                    aria-hidden
-                                >
-                                    {hasDoctorBreakdown
-                                        ? expanded
-                                            ? t('pricing.listHint.collapseDetails', 'Click to hide details')
-                                            : t('pricing.listHint.expandDetails', 'Click for details')
-                                        : t('pricing.listHint.openProcedure', 'Clickable row')}
-                                </span>
+                                {hasExpandableDetails && !expanded && (
+                                    <span
+                                        className="mt-0.5 block text-[9px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:text-[10px]"
+                                        aria-hidden
+                                    >
+                                        {t(
+                                            'pricing.listHint.pressToExpand',
+                                            'Naciśnij aby rozwinąć'
+                                        )}
+                                    </span>
+                                )}
                             </div>
                             <span
                                 className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[9px] font-semibold uppercase tracking-[0.12em] sm:gap-1.5 sm:text-[10px]"
@@ -964,7 +1012,7 @@ function PriceListRowItem({
 
             {/* Expanded doctor-breakdown row — premium glass styling */}
             <AnimatePresence initial={false}>
-                {expanded && hasDoctorBreakdown && (
+                {expanded && hasExpandableDetails && (
                     <tr style={{ background: zebra ? ROW_BG_ZEBRA : ROW_BG_BASE }}>
                         <td
                             className="sm:hidden"

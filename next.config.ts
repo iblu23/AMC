@@ -533,9 +533,7 @@ const nextConfig: NextConfig = {
                         chunks: 'all' as const,
                         priority: 100,
                         reuseExistingChunk: true,
-                        minChunks: (module: any, { chunkNames }: any) => {
-                            return (chunkNames?.length ?? 0) > 1;
-                        },
+                        minChunks: 2,
                     },
 
                     // ─ NEW: Isolate device detection (used early, can be inlined)

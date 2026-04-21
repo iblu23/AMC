@@ -8,6 +8,10 @@ export interface DoctorPrice {
     pricePln: number;
     priceRangeMinPln: number;
     priceRangeMaxPln: number;
+    /** Converted minimum price in the selected display currency (mirrors priceRangeMinPln when currency is PLN). */
+    priceRangeMin: number;
+    /** Converted maximum price in the selected display currency (mirrors priceRangeMaxPln when currency is PLN). */
+    priceRangeMax: number;
     currency: DisplayCurrency;
     description: string | null;
 }
@@ -50,13 +54,17 @@ function extractDoctorPrices(item: PriceItem, allDoctors: PricingDoctor[]): Doct
         if (ap.staffNames.length > 0) {
             for (const staffName of ap.staffNames) {
                 const doctor = allDoctors.find((d) => d.name === staffName);
+                const minPln = ap.priceRangeMinPln ?? ap.pricePln;
+                const maxPln = ap.priceRangeMaxPln ?? ap.pricePln;
                 doctorPrices.push({
                     staffId: doctor?.id ?? null,
                     staffName,
                     formattedPrice: ap.price,
                     pricePln: ap.pricePln,
-                    priceRangeMinPln: ap.priceRangeMinPln ?? ap.pricePln,
-                    priceRangeMaxPln: ap.priceRangeMaxPln ?? ap.pricePln,
+                    priceRangeMinPln: minPln,
+                    priceRangeMaxPln: maxPln,
+                    priceRangeMin: ap.priceRangeMin ?? minPln,
+                    priceRangeMax: ap.priceRangeMax ?? maxPln,
                     currency: ap.currency as DisplayCurrency,
                     description: ap.description,
                 });
@@ -65,13 +73,17 @@ function extractDoctorPrices(item: PriceItem, allDoctors: PricingDoctor[]): Doct
         }
 
         if (available.length === 1) {
+            const minPln = ap.priceRangeMinPln ?? ap.pricePln;
+            const maxPln = ap.priceRangeMaxPln ?? ap.pricePln;
             doctorPrices.push({
                 staffId: item.staffId ?? null,
                 staffName: item.staffName ?? '',
                 formattedPrice: ap.price,
                 pricePln: ap.pricePln,
-                priceRangeMinPln: ap.priceRangeMinPln ?? ap.pricePln,
-                priceRangeMaxPln: ap.priceRangeMaxPln ?? ap.pricePln,
+                priceRangeMinPln: minPln,
+                priceRangeMaxPln: maxPln,
+                priceRangeMin: ap.priceRangeMin ?? minPln,
+                priceRangeMax: ap.priceRangeMax ?? maxPln,
                 currency: ap.currency as DisplayCurrency,
                 description: ap.description,
             });

@@ -2,8 +2,8 @@
 
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, X } from 'lucide-react';
 import InfoTooltip from './pricing/InfoTooltip';
+import { CloseIcon, SearchIcon } from './pricing/PriceListIcons';
 
 interface ProcedureSearchBarProps {
     value: string;
@@ -63,8 +63,8 @@ export default function ProcedureSearchBar({
                 {resolvedLabel}
             </label>
             <div className="group/search relative">
-                <Search
-                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 transition-colors duration-200 ease-in-out ${searchIconClassName}`}
+                <SearchIcon
+                    className={`pointer-events-none absolute left-4 top-1/2 z-[2] -translate-y-1/2 h-5 w-5 transition-colors duration-200 ease-in-out ${searchIconClassName}`}
                     aria-hidden
                 />
                 <input
@@ -149,7 +149,7 @@ export default function ProcedureSearchBar({
                         }}
                         aria-label={resolvedClearAriaLabel}
                     >
-                        <X className="w-3.5 h-3.5" aria-hidden />
+                        <CloseIcon className="w-3.5 h-3.5" aria-hidden />
                     </button>
                 )}
             </div>

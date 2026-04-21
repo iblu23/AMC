@@ -14,7 +14,7 @@
 
 import { memo } from 'react';
 import { motion } from 'framer-motion';
-import { LayoutGrid, Rows3 } from 'lucide-react';
+import { GridViewIcon, RowsViewIcon } from './PriceListIcons';
 import { color, glass, radius, typography } from './tokens';
 import type { PriceListView } from './priceListViewModel';
 
@@ -52,9 +52,9 @@ const DEFAULT_OPTIONS: readonly ViewToggleOption[] = [
 
 function Icon({ kind }: { kind: ViewToggleOption['icon'] }) {
     return kind === 'card' ? (
-        <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
+        <GridViewIcon className="h-3.5 w-3.5" aria-hidden />
     ) : (
-        <Rows3 className="h-3.5 w-3.5" aria-hidden />
+        <RowsViewIcon className="h-3.5 w-3.5" aria-hidden />
     );
 }
 

@@ -22,13 +22,26 @@
  */
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
-import DoctorSelectionCards from './DoctorSelectionCards';
-import InfoTooltip from './InfoTooltip';
+import { ChevronDownIcon } from './PriceListIcons';
 import { color, glass, radius, shadow, transition, typography } from './tokens';
 import type { PricingDoctor } from '@/services/api';
+
+const DoctorSelectionCards = dynamic(() => import('./DoctorSelectionCards'), {
+    loading: () => (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-8">
+            {Array.from({ length: 8 }, (_, index) => (
+                <div
+                    key={`doctor-filter-skeleton-${index}`}
+                    className="h-[132px] rounded-2xl border border-[rgba(174,145,157,0.14)] bg-[linear-gradient(145deg,rgba(255,253,250,0.55)_0%,rgba(245,237,228,0.35)_100%)]"
+                    aria-hidden
+                />
+            ))}
+        </div>
+    ),
+});
 
 /* ── Constants ────────────────────────────────────────────────────── */
 
@@ -148,7 +161,7 @@ function DoctorFilterTrigger({
                     </span>
                 )}
                 <span className="flex min-w-0 flex-col justify-center">
-                    <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
                         <span
                             style={{
                                 fontSize: '0.8125rem',
@@ -162,20 +175,19 @@ function DoctorFilterTrigger({
                         >
                             {t('pricing.filterByDoctor', 'Filter by doctor')}
                         </span>
-                        <InfoTooltip
-                            content={t(
-                                'pricing.doctorFilterTooltip',
-                                'Expand to browse specialists and quickly narrow procedures.'
-                            )}
-                            ariaLabel={t(
-                                'pricing.doctorFilterTooltipAria',
-                                'Doctor filter guidance'
-                            )}
-                            triggerAs="span"
-                            align="start"
-                            placement="bottom"
-                            iconSize={11}
-                        />
+                        <span
+                            style={{
+                                fontSize: '0.625rem',
+                                fontWeight: 600,
+                                lineHeight: 1.3,
+                                letterSpacing: '0.08em',
+                                textTransform: 'uppercase' as const,
+                                fontFamily: typography.fontFamily.display,
+                                color: 'rgba(91,59,74,0.82)',
+                            }}
+                        >
+                            NACIŚNIJ ABY ROZWINĄĆ LEKARZY AMC
+                        </span>
                     </span>
                     {selectedDoctor && (
                         <span
@@ -198,7 +210,7 @@ function DoctorFilterTrigger({
                 style={{ color: color.plumDeep }}
                 aria-hidden
             >
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDownIcon className="h-4 w-4" />
             </motion.span>
         </button>
     );

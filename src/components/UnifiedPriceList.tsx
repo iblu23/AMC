@@ -11,7 +11,6 @@ import { updateCurrencyPreferenceAction } from '@/app/[locale]/(marketing)/cenni
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
 import PriceOverview from './pricing/PriceOverview';
-import { PriceListFootnotes } from './pricing/PriceListFootnotes';
 import { PriceListInteractivePanel } from './pricing/PriceListInteractivePanel';
 import { PriceListHydrationSkeleton } from './pricing/PriceListHydrationSkeleton';
 import { PriceListIntroSection } from './pricing/PriceListIntroSection';
@@ -50,6 +49,10 @@ import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 import { usePriceListSSE } from '@/hooks/usePriceListSSE';
 import {
+    ProcedureAdditionalFields,
+    extractProcedureSupplementaryFields,
+} from './pricing/ProcedureAdditionalFields';
+import {
     trackPriceListConsultationCta,
     trackPriceListFilterChange,
     trackPriceListSearch,
@@ -59,6 +62,13 @@ const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'
     ssr: false,
     loading: () => null,
 });
+
+const PriceListFootnotes = dynamic(
+    () => import('./pricing/PriceListFootnotes').then((module) => module.PriceListFootnotes),
+    {
+        loading: () => null,
+    }
+);
 
 // ─────────────────────────────────────────────
 // Design tokens (project palette)
@@ -238,6 +248,9 @@ function ProcedureRow({
     animConfig: PricelistAnimationConfig;
 }) {
     const [expanded, setExpanded] = useState(false);
+    const supplementaryFields = extractProcedureSupplementaryFields(procedure.additionalFields);
+    const hasSupplementaryFields =
+        Boolean(supplementaryFields.priceIncludes) || Boolean(supplementaryFields.additionalCostNote);
     const namedDoctors = sortDoctorsForDisplay(
         procedure.doctorPrices.filter((d) => d.staffName.length > 0)
     );
@@ -246,7 +259,7 @@ function ProcedureRow({
         profile: allDoctors.find((doctor) => doctor.id === doctorPrice.staffId),
         key: `${procedure.id}-${doctorPrice.staffId ?? 'no-staff-id'}-${doctorPrice.staffName}-${index}`,
     }));
-    const hasExpandableContent = namedDoctors.length > 0;
+    const hasExpandableContent = namedDoctors.length > 0 || hasSupplementaryFields;
     const hasMultipleDoctors = namedDoctors.length > 1;
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
@@ -256,7 +269,10 @@ function ProcedureRow({
             const lowestDoctor = namedDoctors.reduce((lowest, current) =>
                 current.pricePln < lowest.pricePln ? current : lowest
             );
-            return stripFromPrefix(formatCurrencyValue(lowestDoctor.pricePln, selectedCurrency), t);
+            return stripFromPrefix(
+                formatCurrencyValue(lowestDoctor.priceRangeMin, selectedCurrency),
+                t
+            );
         }
         if (procedure.priceRangeMin != null)
             return stripFromPrefix(
@@ -410,13 +426,30 @@ function ProcedureRow({
                             }}
                         >
                             {/* 3. Physician comparison */}
-                            <PhysicianComparison
-                                namedDoctors={namedDoctors}
-                                allDoctors={allDoctors}
-                                procedureId={procedure.id}
-                                selectedCurrency={selectedCurrency}
-                                t={t}
-                            />
+                            {namedDoctors.length > 0 && (
+                                <PhysicianComparison
+                                    namedDoctors={namedDoctors}
+                                    allDoctors={allDoctors}
+                                    procedureId={procedure.id}
+                                    selectedCurrency={selectedCurrency}
+                                    t={t}
+                                />
+                            )}
+                            {hasSupplementaryFields && (
+                                <div
+                                    className="px-3.5 pb-3.5 pt-2.5 sm:px-5 sm:pb-5 sm:pt-3"
+                                    style={{
+                                        borderTop:
+                                            namedDoctors.length > 0
+                                                ? '1px solid rgba(174,145,157,0.16)'
+                                                : 'none',
+                                    }}
+                                >
+                                    <ProcedureAdditionalFields
+                                        additionalFields={procedure.additionalFields}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </motion.div>
                 )}

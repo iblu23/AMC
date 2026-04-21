@@ -84,11 +84,24 @@ export function PriceListFootnotes({
                                 )}
                             </p>
                             <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
-                                <li>{t('pricing.importantInfo.includedCare.medical', 'medical care,')}</li>
                                 <li>
-                                    {t('pricing.importantInfo.includedCare.anesthesia', 'anesthesia care,')}
+                                    {t(
+                                        'pricing.importantInfo.includedCare.medical',
+                                        'medical care,'
+                                    )}
                                 </li>
-                                <li>{t('pricing.importantInfo.includedCare.nursing', 'nursing care,')}</li>
+                                <li>
+                                    {t(
+                                        'pricing.importantInfo.includedCare.anesthesia',
+                                        'anesthesia care,'
+                                    )}
+                                </li>
+                                <li>
+                                    {t(
+                                        'pricing.importantInfo.includedCare.nursing',
+                                        'nursing care,'
+                                    )}
+                                </li>
                                 <li>
                                     {t(
                                         'pricing.importantInfo.includedCare.accommodation',
@@ -159,7 +172,10 @@ export function PriceListFootnotes({
                             </p>
                             <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
                                 <li>
-                                    {t('pricing.importantInfo.supplies.postOpBras', 'postoperative bras')}
+                                    {t(
+                                        'pricing.importantInfo.supplies.postOpBras',
+                                        'postoperative bras'
+                                    )}
                                 </li>
                                 <li>
                                     {t(
@@ -173,7 +189,9 @@ export function PriceListFootnotes({
                                         'compression garments'
                                     )}
                                 </li>
-                                <li>{t('pricing.importantInfo.supplies.other', 'other supplies.')}</li>
+                                <li>
+                                    {t('pricing.importantInfo.supplies.other', 'other supplies.')}
+                                </li>
                             </ul>
 
                             <p className="font-semibold text-[#3F212E]">
@@ -256,3 +274,5 @@ export function PriceListFootnotes({
         </>
     );
 }
+
+export default PriceListFootnotes;

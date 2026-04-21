@@ -8,7 +8,6 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 
 export interface ExchangeRate {
     code: string;
@@ -226,61 +225,100 @@ function getFallbackRates(): ExchangeRatesData {
  * @param options.refreshInterval - Optional interval to auto-refresh rates (in ms)
  */
 export function useExchangeRates(options?: { refreshInterval?: number }) {
+    const cachedRates = useMemo(() => getCachedRates(), []);
     const [isRetrying, setIsRetrying] = useState(false);
+    const [rates, setRates] = useState<ExchangeRatesData>(() => cachedRates ?? getFallbackRates());
+    const [isLoading, setIsLoading] = useState(() => cachedRates == null);
+    const [isFetching, setIsFetching] = useState(false);
+    const [isError, setIsError] = useState(false);
+    const [error, setError] = useState<Error | null>(null);
 
-    const query = useQuery({
-        queryKey: ['exchange-rates', 'nbp'],
-        queryFn: fetchExchangeRatesFromBackend,
-        staleTime: CACHE_DURATION_MS,
-        gcTime: CACHE_DURATION_MS * 2,
-        placeholderData: () => getCachedRates() ?? undefined,
-        refetchOnWindowFocus: false,
-        retry: 2,
-        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
-    });
-
-    // Handle errors with fallback
-    const data = useMemo<ExchangeRatesData>(() => {
-        if (query.data) {
-            return query.data;
+    const fetchRates = useCallback(async (forceRefresh = false) => {
+        if (typeof window === 'undefined') {
+            return;
         }
-        return getFallbackRates();
-    }, [query.data]);
+
+        if (!forceRefresh) {
+            const cached = getCachedRates();
+            if (cached) {
+                setRates(cached);
+                setIsLoading(false);
+                setIsFetching(false);
+                setIsError(false);
+                setError(null);
+                return;
+            }
+        }
+
+        setIsFetching(true);
+        setIsError(false);
+        setError(null);
+
+        try {
+            const nextRates = await fetchExchangeRatesFromBackend();
+            setRates(nextRates);
+        } catch (caughtError) {
+            const normalizedError =
+                caughtError instanceof Error
+                    ? caughtError
+                    : new Error('Failed to fetch exchange rates');
+            const cached = getCachedRates();
+
+            setIsError(true);
+            setError(normalizedError);
+            setRates(cached ?? getFallbackRates());
+        } finally {
+            setIsLoading(false);
+            setIsFetching(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchRates(false);
+    }, [fetchRates]);
 
     // Manual refresh function
     const refresh = useCallback(async () => {
         setIsRetrying(true);
         try {
-            // Clear cache and refetch
             if (typeof window !== 'undefined') {
                 localStorage.removeItem(RATES_CACHE_KEY);
             }
-            await query.refetch();
+            await fetchRates(true);
         } finally {
             setIsRetrying(false);
         }
-    }, [query]);
+    }, [fetchRates]);
 
     // Auto-refresh if interval is specified
     useEffect(() => {
         if (!options?.refreshInterval || options.refreshInterval <= 0) return;
 
         const interval = setInterval(() => {
-            refresh();
+            void fetchRates(true);
         }, options.refreshInterval);
 
         return () => clearInterval(interval);
-    }, [options?.refreshInterval, refresh]);
+    }, [options?.refreshInterval, fetchRates]);
+
+    const isStale = useMemo(() => {
+        const fetchedAt = Date.parse(rates.fetchedAt);
+        if (!Number.isFinite(fetchedAt)) {
+            return true;
+        }
+
+        return Date.now() - fetchedAt > CACHE_DURATION_MS;
+    }, [rates.fetchedAt]);
 
     return {
-        rates: data,
-        isLoading: query.isLoading,
-        isError: query.isError,
-        error: query.error,
-        isFetching: query.isFetching,
+        rates,
+        isLoading,
+        isError,
+        error,
+        isFetching,
         isRetrying,
         refresh,
-        isStale: query.isStale,
+        isStale,
     };
 }
 

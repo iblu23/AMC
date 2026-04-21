@@ -77,13 +77,15 @@ function PhysicianRow({
         typeof dp.description === 'string' && dp.description.trim().length > 0
             ? dp.description.trim()
             : null;
-    const normalizedMin = Number.isFinite(dp.priceRangeMinPln) ? dp.priceRangeMinPln : dp.pricePln;
-    const normalizedMax = Number.isFinite(dp.priceRangeMaxPln) ? dp.priceRangeMaxPln : normalizedMin;
+    const normalizedMin = Number.isFinite(dp.priceRangeMin)
+        ? dp.priceRangeMin
+        : dp.priceRangeMinPln;
+    const normalizedMax = Number.isFinite(dp.priceRangeMax) ? dp.priceRangeMax : normalizedMin;
     const convertedDisplayPrice =
         customDisplayPrice ??
         (normalizedMax > normalizedMin
             ? `${formatCurrencyValue(normalizedMin, selectedCurrency)} - ${formatCurrencyValue(normalizedMax, selectedCurrency)}`
-            : formatCurrencyValue(dp.pricePln, selectedCurrency));
+            : formatCurrencyValue(normalizedMin, selectedCurrency));
 
     return (
         <div
@@ -172,7 +174,7 @@ export default function PhysicianComparison({
         const priceKey =
             (typeof dp.description === 'string' && dp.description.trim().length > 0
                 ? dp.description.trim()
-                : formatCurrencyValue(dp.pricePln, selectedCurrency)) || 'no-price';
+                : String(dp.pricePln)) || 'no-price';
         return `${procedureId}-${staffKey}-${nameKey}-${priceKey}-${index}`;
     };
 

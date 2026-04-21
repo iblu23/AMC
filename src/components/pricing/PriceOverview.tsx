@@ -13,8 +13,8 @@
  * `tooltipCopy` override.
  */
 
-import { ChevronDown } from 'lucide-react';
 import PriceTag, { type PriceTagScopeBadge } from './PriceTag';
+import { ChevronDownIcon } from './PriceListIcons';
 import { color, typography } from './tokens';
 
 export interface PriceOverviewProps {
@@ -102,7 +102,7 @@ export default function PriceOverview({
                         : hasMultipleDoctors
                           ? t('unifiedPricing.comparePrices', 'Compare prices')
                           : t('unifiedPricing.viewDetails', 'View details')}
-                    <ChevronDown
+                    <ChevronDownIcon
                         className={`h-3 w-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
                     />
                 </button>
