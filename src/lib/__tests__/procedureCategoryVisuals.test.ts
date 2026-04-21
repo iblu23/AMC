@@ -75,6 +75,22 @@ describe('procedureCategoryVisuals', () => {
         );
     });
 
+    it('uses fallback icon for Inne when icon is missing', () => {
+        const categories = [
+            {
+                id: 31,
+                name: 'Inne',
+                slug: 'inne',
+                order_index: 31,
+                is_active: true,
+                created_at: '2026-03-21T00:00:00.000Z',
+                updated_at: '2026-03-21T00:00:00.000Z',
+            },
+        ];
+
+        expect(findProcedureCategoryVisual('Inne', categories)?.iconUrl).toBe('/inne-icon.png');
+    });
+
     it('keeps configured icon for Konsultacje when one exists', () => {
         const categories = [
             {

@@ -1024,7 +1024,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 return;
             setPendingRowId(entry.id);
             try {
-                await adminApi.setProcedureActiveState(entry.id, next);
+                await adminApi.updatePriceEntry(entry.id, { is_active: next });
                 await loadData();
             } catch (error) {
                 alert(error instanceof Error ? error.message : 'Błąd');

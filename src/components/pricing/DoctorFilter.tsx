@@ -171,6 +171,7 @@ function DoctorFilterTrigger({
                                 'pricing.doctorFilterTooltipAria',
                                 'Doctor filter guidance'
                             )}
+                            triggerAs="span"
                             align="start"
                             placement="bottom"
                             iconSize={11}

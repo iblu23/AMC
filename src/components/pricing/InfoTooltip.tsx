@@ -34,6 +34,7 @@ import {
     useRef,
     useState,
     type KeyboardEvent,
+    type MouseEvent as ReactMouseEvent,
     type ReactNode,
 } from 'react';
 import { Info } from 'lucide-react';
@@ -58,6 +59,11 @@ export interface InfoTooltipProps {
     iconSize?: number;
     /** Disable interaction (renders a static icon only). */
     disabled?: boolean;
+    /**
+     * Trigger element type. Use `span` when embedding inside another
+     * interactive element to avoid invalid nested button markup.
+     */
+    triggerAs?: 'button' | 'span';
     className?: string;
     id?: string;
 }
@@ -73,6 +79,7 @@ function InfoTooltipImpl({
     placement = 'top',
     iconSize = 12,
     disabled = false,
+    triggerAs = 'button',
     className,
     id,
 }: InfoTooltipProps) {
@@ -89,7 +96,7 @@ function InfoTooltipImpl({
     const closeTooltip = useCallback(() => setOpen(false), []);
 
     const handleKeyDown = useCallback(
-        (event: KeyboardEvent<HTMLButtonElement>) => {
+        (event: KeyboardEvent<HTMLElement>) => {
             if (event.key === 'Escape' && open) {
                 event.preventDefault();
                 setOpen(false);
@@ -101,7 +108,7 @@ function InfoTooltipImpl({
     /* Close on outside click (touch) */
     useEffect(() => {
         if (!open) return;
-        const handle = (event: MouseEvent) => {
+        const handle = (event: Event) => {
             if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
                 setOpen(false);
             }
@@ -126,43 +133,73 @@ function InfoTooltipImpl({
     const verticalStyle: React.CSSProperties =
         placement === 'top' ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' };
 
+    const triggerClassName =
+        'inline-flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]';
+
+    const triggerStyle: React.CSSProperties = {
+        color: open ? color.plumDeep : color.plumSoft,
+        background: 'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.62) 100%)',
+        backdropFilter: 'blur(12px) saturate(1.35)',
+        WebkitBackdropFilter: 'blur(12px) saturate(1.35)',
+        border: '1px solid rgba(206,163,120,0.28)',
+        boxShadow: open
+            ? 'inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 12px -6px rgba(63,33,46,0.24)'
+            : 'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 8px -5px rgba(63,33,46,0.18)',
+    };
+
+    const handleClick = useCallback(
+        (event: ReactMouseEvent<HTMLElement>) => {
+            event.stopPropagation();
+            if (disabled) return;
+            setOpen((prev) => !prev);
+        },
+        [disabled]
+    );
+
     return (
         <span
             ref={wrapperRef}
             className={`relative inline-flex items-center gap-1 align-middle ${className ?? ''}`}
             data-testid="amc-info-tooltip"
         >
-            <button
-                type="button"
-                aria-label={ariaLabel}
-                aria-describedby={open ? tooltipId : undefined}
-                aria-expanded={open}
-                onMouseEnter={openTooltip}
-                onMouseLeave={closeTooltip}
-                onFocus={openTooltip}
-                onBlur={closeTooltip}
-                onKeyDown={handleKeyDown}
-                onClick={(event) => {
-                    event.stopPropagation();
-                    if (disabled) return;
-                    setOpen((prev) => !prev);
-                }}
-                disabled={disabled}
-                className="inline-flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
-                style={{
-                    color: open ? color.plumDeep : color.plumSoft,
-                    background:
-                        'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.62) 100%)',
-                    backdropFilter: 'blur(12px) saturate(1.35)',
-                    WebkitBackdropFilter: 'blur(12px) saturate(1.35)',
-                    border: '1px solid rgba(206,163,120,0.28)',
-                    boxShadow: open
-                        ? 'inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 12px -6px rgba(63,33,46,0.24)'
-                        : 'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 8px -5px rgba(63,33,46,0.18)',
-                }}
-            >
-                <Info style={{ width: iconSize, height: iconSize }} aria-hidden />
-            </button>
+            {triggerAs === 'button' ? (
+                <button
+                    type="button"
+                    aria-label={ariaLabel}
+                    aria-describedby={open ? tooltipId : undefined}
+                    aria-expanded={open}
+                    onMouseEnter={openTooltip}
+                    onMouseLeave={closeTooltip}
+                    onFocus={openTooltip}
+                    onBlur={closeTooltip}
+                    onKeyDown={handleKeyDown}
+                    onClick={handleClick}
+                    disabled={disabled}
+                    className={triggerClassName}
+                    style={triggerStyle}
+                >
+                    <Info style={{ width: iconSize, height: iconSize }} aria-hidden />
+                </button>
+            ) : (
+                <span
+                    role="button"
+                    tabIndex={disabled ? -1 : 0}
+                    aria-disabled={disabled}
+                    aria-label={ariaLabel}
+                    aria-describedby={open ? tooltipId : undefined}
+                    aria-expanded={open}
+                    onMouseEnter={openTooltip}
+                    onMouseLeave={closeTooltip}
+                    onFocus={openTooltip}
+                    onBlur={closeTooltip}
+                    onKeyDown={handleKeyDown}
+                    onClick={handleClick}
+                    className={triggerClassName}
+                    style={triggerStyle}
+                >
+                    <Info style={{ width: iconSize, height: iconSize }} aria-hidden />
+                </span>
+            )}
 
             {affix && (
                 <span

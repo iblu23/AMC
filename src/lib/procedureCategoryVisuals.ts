@@ -8,6 +8,7 @@ export type ProcedureCategoryVisual = {
 };
 
 const DEFAULT_CATEGORY_ICON_BY_MATCH_KEY: Readonly<Record<string, string>> = {
+    inne: '/inne-icon.png',
     konsultacje: '/images/logos/client_1848755.png',
 };
 

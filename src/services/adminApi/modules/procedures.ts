@@ -94,13 +94,6 @@ export const createProceduresModule = (
         return this.updateProcedure(id, data);
     },
 
-    setProcedureActiveState(id: number, isActive: boolean) {
-        return client.request<Procedure>(`/procedures/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ is_active: isActive }),
-        });
-    },
-
     assignStaffToProcedure(procedureId: number, staffIds: number[]) {
         return client.request<void>(`/procedures/${procedureId}/assign-staff`, {
             method: 'PATCH',
