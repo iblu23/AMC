@@ -464,7 +464,7 @@ function ListViewImpl({
                                                                             />
                                                                         </motion.span>
                                                                         <span
-                                                                            className="min-w-0 truncate text-[13px] font-bold tracking-[-0.006em] sm:text-[14px]"
+                                                                            className="min-w-0 flex-1 text-[13px] font-bold leading-tight tracking-[-0.006em] sm:truncate sm:text-[14px]"
                                                                             style={{
                                                                                 color: color.textLabel,
                                                                                 fontFamily:
@@ -506,7 +506,7 @@ function ListViewImpl({
                                                                         </span>
                                                                         {!subcategoryExpanded && (
                                                                             <span
-                                                                                className="basis-full pl-6 pt-0.5 text-[9px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:basis-auto sm:pl-2 sm:pt-0 sm:text-[10px]"
+                                                                                className="hidden pl-2 text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:block"
                                                                                 aria-hidden
                                                                             >
                                                                                 {t(

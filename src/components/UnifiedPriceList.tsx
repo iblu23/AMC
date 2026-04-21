@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react';
+import {
+    useCallback,
+    useDeferredValue,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    useTransition,
+} from 'react';
 import { useTranslation } from '@/lib/i18n-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -69,6 +77,45 @@ const PriceListFootnotes = dynamic(
         loading: () => null,
     }
 );
+
+function DeferredPriceListFootnotes(props: {
+    isLoading: boolean;
+    totalProcedures: number;
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    animConfig: PricelistAnimationConfig;
+    procedureAndCategoryNameFontFamily: string;
+    procedureDisplayFontFamily: string;
+}) {
+    const triggerRef = useRef<HTMLDivElement | null>(null);
+    const [shouldRender, setShouldRender] = useState(false);
+
+    useEffect(() => {
+        if (shouldRender || typeof window === 'undefined') {
+            return;
+        }
+
+        const target = triggerRef.current;
+        if (!target || typeof IntersectionObserver === 'undefined') {
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setShouldRender(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '240px 0px' }
+        );
+
+        observer.observe(target);
+
+        return () => observer.disconnect();
+    }, [shouldRender]);
+
+    return <div ref={triggerRef}>{shouldRender ? <PriceListFootnotes {...props} /> : null}</div>;
+}
 
 // ─────────────────────────────────────────────
 // Design tokens (project palette)
@@ -250,7 +297,8 @@ function ProcedureRow({
     const [expanded, setExpanded] = useState(false);
     const supplementaryFields = extractProcedureSupplementaryFields(procedure.additionalFields);
     const hasSupplementaryFields =
-        Boolean(supplementaryFields.priceIncludes) || Boolean(supplementaryFields.additionalCostNote);
+        Boolean(supplementaryFields.priceIncludes) ||
+        Boolean(supplementaryFields.additionalCostNote);
     const namedDoctors = sortDoctorsForDisplay(
         procedure.doctorPrices.filter((d) => d.staffName.length > 0)
     );
@@ -1006,7 +1054,7 @@ export function UnifiedPriceListClientIsland({
                         )}
                     />
 
-                    <PriceListFootnotes
+                    <DeferredPriceListFootnotes
                         isLoading={isLoading}
                         totalProcedures={totalProcedures}
                         t={t}
