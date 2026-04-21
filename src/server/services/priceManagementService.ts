@@ -909,10 +909,13 @@ export async function listPriceCategories(): Promise<
     ]);
 
     const orderMap = new Map(
-        managedCategories.map((category) => [category.name.toLowerCase(), category.order_index])
+        managedCategories.map((category) => [
+            category.name.trim().toLowerCase(),
+            category.order_index,
+        ])
     );
     for (const dbCat of dbProcedureCategories) {
-        const key = dbCat.name.toLowerCase();
+        const key = dbCat.name.trim().toLowerCase();
         if (!orderMap.has(key)) {
             orderMap.set(key, dbCat.order_index);
         }
@@ -933,7 +936,7 @@ export async function listPriceCategories(): Promise<
             category,
             count: value.count,
             avgPrice: Math.round((value.totalPrice / value.count) * 100) / 100,
-            order: orderMap.get(category.toLowerCase()) ?? Number.MAX_SAFE_INTEGER,
+            order: orderMap.get(category.trim().toLowerCase()) ?? Number.MAX_SAFE_INTEGER,
         }))
         .sort((left, right) => {
             if (left.order !== right.order) {

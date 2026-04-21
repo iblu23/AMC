@@ -52,11 +52,8 @@ async function GETHandler(request: NextRequest) {
         response.headers.set('content-type', 'application/json; charset=utf-8');
         response.headers.set('etag', cachedData.etag);
         response.headers.set('x-cache', 'COALESCED');
-        // Aggressive CDN + client cache for coalesced responses
-        response.headers.set(
-            'cache-control',
-            'public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800'
-        );
+        // Keep this endpoint fresh so newly added procedures show immediately.
+        response.headers.set('cache-control', 'no-store, no-cache, must-revalidate');
         return response;
     }
 
@@ -107,15 +104,10 @@ async function GETHandler(request: NextRequest) {
 
     /**
      * PHASE 3: HTTP Cache-Control strategy
-     * Cache-Control: public (CDN + browser) → max-age=3600 (1h fresh)
-     *              → stale-while-revalidate=86400 (serve stale up to 1d while revalidating)
-     *              → stale-if-error=604800 (serve stale up to 7d if origin unreachable)
-     * Vary: Accept-Language (separate cache per locale)
+     * No-store/no-cache ensures admin updates become visible without delay.
+     * Vary keeps locale/encoding-specific responses separated.
      */
-    response.headers.set(
-        'cache-control',
-        'public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800'
-    );
+    response.headers.set('cache-control', 'no-store, no-cache, must-revalidate');
     response.headers.set('vary', 'Accept-Language, Accept-Encoding');
     response.headers.set('x-cache', 'FRESH');
 

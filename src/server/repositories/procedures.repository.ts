@@ -1492,7 +1492,7 @@ export async function listPriceList() {
         .from(priceCatalogEntries)
         .leftJoin(
             priceManagerCategoryOptions,
-            sql`LOWER(${priceManagerCategoryOptions.name}) = LOWER(${priceCatalogEntries.category})`
+            sql`LOWER(TRIM(${priceManagerCategoryOptions.name})) = LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, '')))`
         )
         .where(and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0)))
         .orderBy(

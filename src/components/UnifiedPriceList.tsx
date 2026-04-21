@@ -18,9 +18,7 @@ import CategoryList from './pricing/CategoryList';
 import ListView from './pricing/ListView';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
 import {
-    DEFAULT_PRICE_LIST_SORT,
     flattenCategoriesToRows,
-    sortPriceListRows,
     type PriceListRow,
     type PriceListView,
 } from './pricing/priceListViewModel';
@@ -672,16 +670,11 @@ export default function UnifiedPriceList() {
             .filter((category) => category.procedures.length > 0);
     }, [categoryFilteredCategories, selectedSubcategoryKey, t, activeLang]);
 
-    /* Default ordering (popularity heuristic) within each category — shared by card and list views. */
-    const sortedFilteredCategories = useMemo<UnifiedCategory[]>(() => {
-        return filteredCategories.map((cat) => ({
-            ...cat,
-            procedures: sortPriceListRows(cat.procedures, DEFAULT_PRICE_LIST_SORT, {
-                tieBreakIndex: (row) =>
-                    cat.procedures.findIndex((candidate) => candidate.id === row.id),
-            }),
-        }));
-    }, [filteredCategories]);
+    /*
+     * Preserve backend curation order from price manager drag-and-drop.
+     * Backend already returns categories + entries sorted by managed order_index/display_order.
+     */
+    const sortedFilteredCategories = filteredCategories;
 
     /**
      * List view: preserve the same category + subcategory ordering pipeline

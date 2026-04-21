@@ -1711,9 +1711,16 @@ export async function listProcedurePriceList(request: NextRequest) {
                 continue;
             }
 
-            const category = (effectiveProcedure.category as string) || uncategorizedLabel;
-            const categoryCanonical =
-                (effectiveProcedure.category_canonical as string) || category || uncategorizedLabel;
+            const categoryValue =
+                typeof effectiveProcedure.category === 'string'
+                    ? effectiveProcedure.category.trim()
+                    : '';
+            const category = categoryValue || uncategorizedLabel;
+            const categoryCanonicalValue =
+                typeof effectiveProcedure.category_canonical === 'string'
+                    ? effectiveProcedure.category_canonical.trim()
+                    : '';
+            const categoryCanonical = categoryCanonicalValue || category || uncategorizedLabel;
 
             if (!grouped[categoryCanonical]) {
                 grouped[categoryCanonical] = {
@@ -1725,10 +1732,22 @@ export async function listProcedurePriceList(request: NextRequest) {
 
             grouped[categoryCanonical].items.push({
                 ...priceListItem,
-                subcategoryCanonical:
-                    (effectiveProcedure.subcategory_canonical as string | null) ??
-                    priceListItem.subcategory ??
-                    null,
+                subcategoryCanonical: (() => {
+                    const canonicalSubcategory =
+                        typeof effectiveProcedure.subcategory_canonical === 'string'
+                            ? effectiveProcedure.subcategory_canonical.trim()
+                            : null;
+                    if (canonicalSubcategory && canonicalSubcategory.length > 0) {
+                        return canonicalSubcategory;
+                    }
+                    const fallbackSubcategory =
+                        typeof priceListItem.subcategory === 'string'
+                            ? priceListItem.subcategory.trim()
+                            : null;
+                    return fallbackSubcategory && fallbackSubcategory.length > 0
+                        ? fallbackSubcategory
+                        : null;
+                })(),
             });
         }
 

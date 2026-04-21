@@ -737,12 +737,14 @@ export async function reorderPriceManagerCategories(
         throw new Error('Category order contains unknown category id');
     }
 
-    for (let index = 0; index < normalizedIds.length; index += 1) {
-        await db
-            .update(priceManagerCategoryOptions)
-            .set({ orderIndex: index, updatedAt: new Date() })
-            .where(eq(priceManagerCategoryOptions.id, normalizedIds[index]));
-    }
+    await db.transaction(async (trx) => {
+        for (let index = 0; index < normalizedIds.length; index += 1) {
+            await trx
+                .update(priceManagerCategoryOptions)
+                .set({ orderIndex: index, updatedAt: new Date() })
+                .where(eq(priceManagerCategoryOptions.id, normalizedIds[index]));
+        }
+    });
 
     return listPriceManagerCategories();
 }
