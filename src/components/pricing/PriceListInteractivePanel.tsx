@@ -156,7 +156,7 @@ export function PriceListInteractivePanel({
                                 ? t('pricing.liveUpdateNotice', 'Live price update applied')
                                 : currencySwitchInFlight
                                   ? t('pricing.currencyUpdatingNotice', 'Updating prices...')
-                                : undefined
+                                  : undefined
                         }
                     />
                 )}
@@ -197,7 +197,9 @@ export function PriceListInteractivePanel({
                             boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
                         }}
                     >
-                        <p className="text-lg font-light text-[#8F7481]">{t('pricing.emptyState')}</p>
+                        <p className="text-lg font-light text-[#8F7481]">
+                            {t('pricing.emptyState')}
+                        </p>
                     </div>
                 )}
 
@@ -319,17 +321,21 @@ export function PriceListInteractivePanel({
                                 {groupedSearchResults.map((group, groupIdx) => {
                                     const proceduresBefore = groupedSearchResults
                                         .slice(0, groupIdx)
-                                        .reduce((sum, current) => sum + current.procedures.length, 0);
-                                    const isSubcategoryExpanded = expandedSearchSubcategoryKeys.includes(
-                                        group.key
-                                    );
+                                        .reduce(
+                                            (sum, current) => sum + current.procedures.length,
+                                            0
+                                        );
+                                    const isSubcategoryExpanded =
+                                        expandedSearchSubcategoryKeys.includes(group.key);
 
                                     return (
                                         <div key={`search-${group.key}`} className="space-y-1.5">
                                             <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
                                                 <button
                                                     type="button"
-                                                    onClick={() => toggleSearchSubcategory(group.key)}
+                                                    onClick={() =>
+                                                        toggleSearchSubcategory(group.key)
+                                                    }
                                                     className="inline-flex min-w-0 items-center gap-2.5 rounded-full px-4 py-2.5 sm:px-4 sm:py-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
                                                     aria-expanded={isSubcategoryExpanded}
                                                     style={{
@@ -365,7 +371,8 @@ export function PriceListInteractivePanel({
                                                         className="truncate text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.18em]"
                                                         style={{
                                                             color: color.textHeading,
-                                                            fontFamily: typography.fontFamily.display,
+                                                            fontFamily:
+                                                                typography.fontFamily.display,
                                                         }}
                                                     >
                                                         {group.label}
@@ -408,26 +415,26 @@ export function PriceListInteractivePanel({
                     <ResultsEmptyState t={t} onClearFilters={onClearFilters} />
                 ) : (
                     <div key={resultsMotionKey} data-testid="price-list-results-motion">
-                            {priceListView === 'list' ? (
-                                <ListView
-                                    rows={flatPriceListRows}
-                                    selectedCurrency={displayCurrency}
-                                    pricingDoctors={pricingDoctors}
-                                    t={t}
-                                />
-                            ) : (
-                                <CategoryList
-                                    categories={sortedFilteredCategories}
-                                    allExpanded={allExpanded}
-                                    activeLocale={activeLang}
-                                    t={t}
-                                    animConfig={animConfig}
-                                    procedureCategories={procedureCategories}
-                                    renderProcedureRow={({ catIndex, procedure, procIndex }) =>
-                                        renderProcedureRow({ procedure, catIndex, procIndex })
-                                    }
-                                />
-                            )}
+                        {priceListView === 'list' ? (
+                            <ListView
+                                rows={flatPriceListRows}
+                                selectedCurrency={displayCurrency}
+                                pricingDoctors={pricingDoctors}
+                                t={t}
+                            />
+                        ) : (
+                            <CategoryList
+                                categories={sortedFilteredCategories}
+                                allExpanded={allExpanded}
+                                activeLocale={activeLang}
+                                t={t}
+                                animConfig={animConfig}
+                                procedureCategories={procedureCategories}
+                                renderProcedureRow={({ catIndex, procedure, procIndex }) =>
+                                    renderProcedureRow({ procedure, catIndex, procIndex })
+                                }
+                            />
+                        )}
                     </div>
                 )}
             </div>

@@ -5,11 +5,7 @@ import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
 import ViewToggle from './ViewToggle';
-import {
-    ChevronDownIcon,
-    FolderTreeIcon,
-    LayoutListIcon,
-} from './PriceListIcons';
+import { ChevronDownIcon, FolderTreeIcon, LayoutListIcon } from './PriceListIcons';
 import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
@@ -26,9 +22,12 @@ const CurrencySelector = dynamic(() => import('../CurrencySelector'), {
     ),
 });
 
-const FilterSummary = dynamic(() => import('./FilterSummary').then((module) => module.FilterSummary), {
-    loading: () => null,
-});
+const FilterSummary = dynamic(
+    () => import('./FilterSummary').then((module) => module.FilterSummary),
+    {
+        loading: () => null,
+    }
+);
 
 export interface PricingHeaderPanelProps {
     pricingDoctors: PricingDoctor[];

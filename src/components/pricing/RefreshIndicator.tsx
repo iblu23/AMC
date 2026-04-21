@@ -36,8 +36,7 @@ export const RefreshIndicator = memo(
                 <span
                     className="h-2 w-2 rounded-full flex-shrink-0 animate-pulse"
                     style={{
-                        background:
-                            'linear-gradient(135deg,#977C89 0%,#866877 50%,#775262 100%)',
+                        background: 'linear-gradient(135deg,#977C89 0%,#866877 50%,#775262 100%)',
                         boxShadow: '0 0 8px rgba(119,82,98,0.4)',
                     }}
                     aria-hidden

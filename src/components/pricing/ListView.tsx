@@ -81,11 +81,58 @@ interface ListCategorySection {
     subcategories: ListSubcategorySection[];
 }
 
+interface ExpandChevronProps {
+    expanded: boolean;
+    direction: 'right' | 'down';
+    colorValue: string;
+    className?: string;
+    iconClassName?: string;
+}
+
 function toSentenceCaseLabel(value: string): string {
     const trimmed = value.trim();
     if (trimmed.length === 0) return value;
     const [first, ...rest] = [...trimmed];
     return `${first.toLocaleUpperCase('pl-PL')}${rest.join('').toLocaleLowerCase('pl-PL')}`;
+}
+
+function ExpandChevron({
+    expanded,
+    direction,
+    colorValue,
+    className,
+    iconClassName,
+}: ExpandChevronProps) {
+    const rotation =
+        direction === 'right'
+            ? expanded
+                ? 'rotate(90deg)'
+                : 'rotate(0deg)'
+            : expanded
+              ? 'rotate(180deg)'
+              : 'rotate(0deg)';
+
+    return (
+        <span
+            style={{
+                color: colorValue,
+                transform: rotation,
+            }}
+            className={[
+                'inline-flex items-center justify-center transition-transform duration-200 ease-in-out',
+                className,
+            ]
+                .filter(Boolean)
+                .join(' ')}
+            aria-hidden
+        >
+            {direction === 'right' ? (
+                <ChevronRightIcon className={iconClassName} />
+            ) : (
+                <ChevronDownIcon className={iconClassName} />
+            )}
+        </span>
+    );
 }
 
 /* ── Main component ───────────────────────────────────────────────── */
@@ -338,17 +385,13 @@ function ListViewImpl({
                                                     className="group flex w-full items-center gap-2.5 rounded-xl px-1 py-0.5 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
                                                     aria-expanded={categoryExpanded}
                                                 >
-                                                    <span
-                                                        style={{
-                                                            color: color.plumDeep,
-                                                            transform: categoryExpanded
-                                                                ? 'rotate(90deg)'
-                                                                : 'rotate(0deg)',
-                                                        }}
-                                                        className="inline-flex h-4 w-4 items-center justify-center transition-transform duration-200 ease-in-out"
-                                                    >
-                                                        <ChevronRightIcon className="h-4 w-4" />
-                                                    </span>
+                                                    <ExpandChevron
+                                                        expanded={categoryExpanded}
+                                                        direction="right"
+                                                        colorValue={color.plumDeep}
+                                                        className="h-4 w-4"
+                                                        iconClassName="h-4 w-4"
+                                                    />
                                                     <span
                                                         className="min-w-0 flex-1 text-[14px] font-bold leading-tight tracking-[-0.012em] sm:truncate sm:text-[15px] md:text-[16px]"
                                                         style={{
@@ -361,35 +404,45 @@ function ListViewImpl({
                                                     >
                                                         {categorySection.label}
                                                     </span>
-                                                    <span
-                                                        className="ml-auto rounded-full px-2.5 py-1 text-[13px] leading-none"
-                                                        style={{
-                                                            color: color.plumDarker,
-                                                            fontFamily: typography.fontFamily.mono,
-                                                            fontWeight: 900,
-                                                            letterSpacing: '-0.01em',
-                                                            fontVariantNumeric: 'tabular-nums',
-                                                            fontFeatureSettings: '"tnum" 1',
-                                                            background:
-                                                                'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.62) 100%)',
-                                                            border: '1px solid rgba(119,82,98,0.18)',
-                                                            boxShadow:
-                                                                'inset 0 1px 0 rgba(255,255,255,0.7)',
-                                                        }}
-                                                    >
-                                                        {categoryProcedureCount}
-                                                    </span>
-                                                    {!categoryExpanded && (
+                                                    <span className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
                                                         <span
-                                                            className="hidden pl-2 text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.78)] sm:block"
-                                                            aria-hidden
+                                                            className="rounded-full px-2.5 py-1 text-[13px] leading-none"
+                                                            style={{
+                                                                color: color.plumDarker,
+                                                                fontFamily:
+                                                                    typography.fontFamily.mono,
+                                                                fontWeight: 900,
+                                                                letterSpacing: '-0.01em',
+                                                                fontVariantNumeric: 'tabular-nums',
+                                                                fontFeatureSettings: '"tnum" 1',
+                                                                background:
+                                                                    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.62) 100%)',
+                                                                border: '1px solid rgba(119,82,98,0.18)',
+                                                                boxShadow:
+                                                                    'inset 0 1px 0 rgba(255,255,255,0.7)',
+                                                            }}
                                                         >
-                                                            {t(
-                                                                'pricing.listHint.pressToExpand',
-                                                                'Naciśnij aby rozwinąć'
-                                                            )}
+                                                            {categoryProcedureCount}
                                                         </span>
-                                                    )}
+                                                        {!categoryExpanded && (
+                                                            <span
+                                                                className="hidden text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.78)] sm:block"
+                                                                aria-hidden
+                                                            >
+                                                                {t(
+                                                                    'pricing.listHint.pressToExpand',
+                                                                    'Naciśnij aby rozwinąć'
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                        <ExpandChevron
+                                                            expanded={categoryExpanded}
+                                                            direction="right"
+                                                            colorValue={color.plumDeep}
+                                                            className="h-4 w-4"
+                                                            iconClassName="h-4 w-4"
+                                                        />
+                                                    </span>
                                                 </button>
                                             </td>
                                         </tr>
@@ -434,17 +487,17 @@ function ListViewImpl({
                                                                             subcategoryExpanded
                                                                         }
                                                                     >
-                                                                        <span
-                                                                            style={{
-                                                                                color: color.textMuted,
-                                                                                transform: subcategoryExpanded
-                                                                                    ? 'rotate(90deg)'
-                                                                                    : 'rotate(0deg)',
-                                                                            }}
-                                                                            className="inline-flex h-3.5 w-3.5 items-center justify-center transition-transform duration-200 ease-in-out"
-                                                                        >
-                                                                            <ChevronRightIcon className="h-3.5 w-3.5" />
-                                                                        </span>
+                                                                        <ExpandChevron
+                                                                            expanded={
+                                                                                subcategoryExpanded
+                                                                            }
+                                                                            direction="right"
+                                                                            colorValue={
+                                                                                color.textMuted
+                                                                            }
+                                                                            className="h-3.5 w-3.5"
+                                                                            iconClassName="h-3.5 w-3.5"
+                                                                        />
                                                                         <span
                                                                             className="min-w-0 flex-1 text-[13px] font-bold leading-tight tracking-[-0.006em] sm:truncate sm:text-[14px]"
                                                                             style={{
@@ -461,42 +514,55 @@ function ListViewImpl({
                                                                                 subcategorySection.label
                                                                             )}
                                                                         </span>
-                                                                        <span
-                                                                            className="ml-auto rounded-full px-2 py-0.5 text-[12px] leading-none"
-                                                                            style={{
-                                                                                color: color.plumDarker,
-                                                                                fontFamily:
-                                                                                    typography
-                                                                                        .fontFamily
-                                                                                        .mono,
-                                                                                fontWeight: 900,
-                                                                                letterSpacing:
-                                                                                    '-0.01em',
-                                                                                fontVariantNumeric:
-                                                                                    'tabular-nums',
-                                                                                fontFeatureSettings:
-                                                                                    '"tnum" 1',
-                                                                                background:
-                                                                                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.58) 100%)',
-                                                                                border: '1px solid rgba(119,82,98,0.14)',
-                                                                            }}
-                                                                        >
-                                                                            {
-                                                                                subcategorySection
-                                                                                    .rows.length
-                                                                            }
-                                                                        </span>
-                                                                        {!subcategoryExpanded && (
+                                                                        <span className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
                                                                             <span
-                                                                                className="hidden pl-2 text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:block"
-                                                                                aria-hidden
+                                                                                className="rounded-full px-2 py-0.5 text-[12px] leading-none"
+                                                                                style={{
+                                                                                    color: color.plumDarker,
+                                                                                    fontFamily:
+                                                                                        typography
+                                                                                            .fontFamily
+                                                                                            .mono,
+                                                                                    fontWeight: 900,
+                                                                                    letterSpacing:
+                                                                                        '-0.01em',
+                                                                                    fontVariantNumeric:
+                                                                                        'tabular-nums',
+                                                                                    fontFeatureSettings:
+                                                                                        '"tnum" 1',
+                                                                                    background:
+                                                                                        'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.58) 100%)',
+                                                                                    border: '1px solid rgba(119,82,98,0.14)',
+                                                                                }}
                                                                             >
-                                                                                {t(
-                                                                                    'pricing.listHint.pressToExpand',
-                                                                                    'Naciśnij aby rozwinąć'
-                                                                                )}
+                                                                                {
+                                                                                    subcategorySection
+                                                                                        .rows.length
+                                                                                }
                                                                             </span>
-                                                                        )}
+                                                                            {!subcategoryExpanded && (
+                                                                                <span
+                                                                                    className="hidden text-[10px] font-medium tracking-[0.02em] text-[rgba(91,59,74,0.76)] sm:block"
+                                                                                    aria-hidden
+                                                                                >
+                                                                                    {t(
+                                                                                        'pricing.listHint.pressToExpand',
+                                                                                        'Naciśnij aby rozwinąć'
+                                                                                    )}
+                                                                                </span>
+                                                                            )}
+                                                                            <ExpandChevron
+                                                                                expanded={
+                                                                                    subcategoryExpanded
+                                                                                }
+                                                                                direction="right"
+                                                                                colorValue={
+                                                                                    color.textMuted
+                                                                                }
+                                                                                className="h-3.5 w-3.5"
+                                                                                iconClassName="h-3.5 w-3.5"
+                                                                            />
+                                                                        </span>
                                                                     </button>
                                                                 </td>
                                                             </tr>
@@ -627,7 +693,8 @@ function PriceListRowItem({
     const [expanded, setExpanded] = useState(false);
     const supplementaryFields = extractProcedureSupplementaryFields(row.additionalFields);
     const hasSupplementaryFields =
-        Boolean(supplementaryFields.priceIncludes) || Boolean(supplementaryFields.additionalCostNote);
+        Boolean(supplementaryFields.priceIncludes) ||
+        Boolean(supplementaryFields.additionalCostNote);
 
     // Only named doctors are shown (matches card view's filter).
     // row.doctorPrices is already sorted by pricePln ascending from unifiedProcedureGrouping.
@@ -690,112 +757,114 @@ function PriceListRowItem({
             <div className="px-3 py-3 sm:px-5 sm:py-4">
                 {hasDoctorBreakdown && (
                     <div
-                    className="overflow-hidden rounded-xl"
-                    style={{
-                        background:
-                            'linear-gradient(145deg, rgba(255,253,250,0.72) 0%, rgba(250,248,245,0.58) 100%)',
-                        backdropFilter: 'blur(12px) saturate(140%)',
-                        WebkitBackdropFilter: 'blur(12px) saturate(140%)',
-                        border: '1px solid rgba(174,145,157,0.18)',
-                        boxShadow:
-                            'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.08)',
-                        padding: '0.75rem 1rem',
-                    }}
+                        className="overflow-hidden rounded-xl"
+                        style={{
+                            background:
+                                'linear-gradient(145deg, rgba(255,253,250,0.72) 0%, rgba(250,248,245,0.58) 100%)',
+                            backdropFilter: 'blur(12px) saturate(140%)',
+                            WebkitBackdropFilter: 'blur(12px) saturate(140%)',
+                            border: '1px solid rgba(174,145,157,0.18)',
+                            boxShadow:
+                                'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.08)',
+                            padding: '0.75rem 1rem',
+                        }}
                     >
                         <ul className="flex flex-col gap-2">
-                        {sortedDoctorPrices.map((dp, idx) => {
-                            const profile =
-                                dp.staffId != null ? (doctorLookup.get(dp.staffId) ?? null) : null;
-                            const displayName =
-                                dp.staffName || t('pricing.noDoctorAssigned', 'Klinika');
-                            return (
-                                <li
-                                    key={`${row.id}-${dp.staffId ?? dp.staffName}`}
-                                    className="flex flex-col gap-2 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-                                    style={{
-                                        background:
-                                            'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
-                                        backdropFilter: 'blur(10px) saturate(130%)',
-                                        WebkitBackdropFilter: 'blur(10px) saturate(130%)',
-                                        border:
-                                            idx === 0
-                                                ? '1px solid rgba(119,82,98,0.22)'
-                                                : '1px solid rgba(174,145,157,0.14)',
-                                        boxShadow:
-                                            idx === 0
-                                                ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
-                                                : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
-                                    }}
-                                >
-                                    <div className="flex min-w-0 w-full flex-1 items-center gap-2.5">
-                                        <DoctorThumb
-                                            name={displayName}
-                                            imageUrl={profile?.image_url ?? null}
-                                            size={32}
-                                        />
-                                        <span
-                                            className="truncate text-[13px] font-semibold sm:text-[14px]"
-                                            style={{
-                                                color: color.textBody,
-                                                letterSpacing: '-0.003em',
-                                            }}
-                                        >
-                                            {displayName}
-                                        </span>
-                                    </div>
-                                    <div className="w-full shrink-0 self-start sm:w-auto sm:self-center [&_[data-testid=price-tag]]:w-full sm:[&_[data-testid=price-tag]]:w-auto">
-                                        {/* Respect description override (same as PhysicianComparison).
+                            {sortedDoctorPrices.map((dp, idx) => {
+                                const profile =
+                                    dp.staffId != null
+                                        ? (doctorLookup.get(dp.staffId) ?? null)
+                                        : null;
+                                const displayName =
+                                    dp.staffName || t('pricing.noDoctorAssigned', 'Klinika');
+                                return (
+                                    <li
+                                        key={`${row.id}-${dp.staffId ?? dp.staffName}`}
+                                        className="flex flex-col gap-2 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                                        style={{
+                                            background:
+                                                'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
+                                            backdropFilter: 'blur(10px) saturate(130%)',
+                                            WebkitBackdropFilter: 'blur(10px) saturate(130%)',
+                                            border:
+                                                idx === 0
+                                                    ? '1px solid rgba(119,82,98,0.22)'
+                                                    : '1px solid rgba(174,145,157,0.14)',
+                                            boxShadow:
+                                                idx === 0
+                                                    ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
+                                                    : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
+                                        }}
+                                    >
+                                        <div className="flex min-w-0 w-full flex-1 items-center gap-2.5">
+                                            <DoctorThumb
+                                                name={displayName}
+                                                imageUrl={profile?.image_url ?? null}
+                                                size={32}
+                                            />
+                                            <span
+                                                className="truncate text-[13px] font-semibold sm:text-[14px]"
+                                                style={{
+                                                    color: color.textBody,
+                                                    letterSpacing: '-0.003em',
+                                                }}
+                                            >
+                                                {displayName}
+                                            </span>
+                                        </div>
+                                        <div className="w-full shrink-0 self-start sm:w-auto sm:self-center [&_[data-testid=price-tag]]:w-full sm:[&_[data-testid=price-tag]]:w-auto">
+                                            {/* Respect description override (same as PhysicianComparison).
                                             Suppress "od" prefix for range prices — a range already
                                             implies a span, "od X–Y" would be semantically wrong. */}
-                                        {(() => {
-                                            const customPrice =
-                                                typeof dp.description === 'string' &&
-                                                dp.description.trim().length > 0
-                                                    ? dp.description.trim()
-                                                    : null;
-                                            const convertedPriceText =
-                                                customPrice ??
-                                                (dp.priceRangeMax > dp.priceRangeMin
-                                                    ? `${formatCurrencyValue(dp.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(dp.priceRangeMax, selectedCurrency)}`
-                                                    : formatCurrencyValue(
-                                                          dp.priceRangeMin,
-                                                          selectedCurrency
-                                                      ));
-                                            return (
-                                                <>
-                                                    <div className="sm:hidden">
-                                                        <PriceTag
-                                                            amount={stripFromPrefix(
-                                                                convertedPriceText,
-                                                                t
-                                                            )}
-                                                            from={false}
-                                                            size="sm"
-                                                            align="start"
-                                                            tooltipCopy={null}
-                                                            t={t}
-                                                        />
-                                                    </div>
-                                                    <div className="hidden sm:block">
-                                                        <PriceTag
-                                                            amount={stripFromPrefix(
-                                                                convertedPriceText,
-                                                                t
-                                                            )}
-                                                            from={false}
-                                                            size="sm"
-                                                            align="end"
-                                                            tooltipCopy={null}
-                                                            t={t}
-                                                        />
-                                                    </div>
-                                                </>
-                                            );
-                                        })()}
-                                    </div>
-                                </li>
-                            );
-                        })}
+                                            {(() => {
+                                                const customPrice =
+                                                    typeof dp.description === 'string' &&
+                                                    dp.description.trim().length > 0
+                                                        ? dp.description.trim()
+                                                        : null;
+                                                const convertedPriceText =
+                                                    customPrice ??
+                                                    (dp.priceRangeMax > dp.priceRangeMin
+                                                        ? `${formatCurrencyValue(dp.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(dp.priceRangeMax, selectedCurrency)}`
+                                                        : formatCurrencyValue(
+                                                              dp.priceRangeMin,
+                                                              selectedCurrency
+                                                          ));
+                                                return (
+                                                    <>
+                                                        <div className="sm:hidden">
+                                                            <PriceTag
+                                                                amount={stripFromPrefix(
+                                                                    convertedPriceText,
+                                                                    t
+                                                                )}
+                                                                from={false}
+                                                                size="sm"
+                                                                align="start"
+                                                                tooltipCopy={null}
+                                                                t={t}
+                                                            />
+                                                        </div>
+                                                        <div className="hidden sm:block">
+                                                            <PriceTag
+                                                                amount={stripFromPrefix(
+                                                                    convertedPriceText,
+                                                                    t
+                                                                )}
+                                                                from={false}
+                                                                size="sm"
+                                                                align="end"
+                                                                tooltipCopy={null}
+                                                                t={t}
+                                                            />
+                                                        </div>
+                                                    </>
+                                                );
+                                            })()}
+                                        </div>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </div>
                 )}
@@ -847,16 +916,13 @@ function PriceListRowItem({
                             aria-hidden
                         >
                             {hasExpandableDetails ? (
-                                <span
-                                    className="inline-flex h-full w-full items-center justify-center rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
-                                    style={{
-                                        color: color.plumDeep,
-                                        transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                                        transition: 'transform 200ms ease-in-out',
-                                    }}
-                                >
-                                    <ChevronDownIcon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                                </span>
+                                <ExpandChevron
+                                    expanded={expanded}
+                                    direction="down"
+                                    colorValue={color.plumDeep}
+                                    className="h-full w-full rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
+                                    iconClassName="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                                />
                             ) : (
                                 <span className="h-3.5 w-3.5 opacity-0" />
                             )}
@@ -905,14 +971,25 @@ function PriceListRowItem({
                             </span>
                             {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
                             <div className="mt-1.5 sm:hidden">
-                                <PriceTag
-                                    amount={stripFromPrefix(displayPriceText, t)}
-                                    from={false}
-                                    size="sm"
-                                    align="start"
-                                    tooltipCopy={null}
-                                    t={t}
-                                />
+                                <div className="flex items-center justify-between gap-3">
+                                    <PriceTag
+                                        amount={stripFromPrefix(displayPriceText, t)}
+                                        from={false}
+                                        size="sm"
+                                        align="start"
+                                        tooltipCopy={null}
+                                        t={t}
+                                    />
+                                    {hasExpandableDetails ? (
+                                        <ExpandChevron
+                                            expanded={expanded}
+                                            direction="down"
+                                            colorValue={color.plumDeep}
+                                            className="h-5 w-5 shrink-0"
+                                            iconClassName="h-4 w-4"
+                                        />
+                                    ) : null}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -957,14 +1034,25 @@ function PriceListRowItem({
                         minWidth: 'max-content',
                     }}
                 >
-                    <PriceTag
-                        amount={stripFromPrefix(displayPriceText, t)}
-                        from={false}
-                        size="sm"
-                        align="end"
-                        tooltipCopy={null}
-                        t={t}
-                    />
+                    <div className="flex items-center justify-end gap-3">
+                        <PriceTag
+                            amount={stripFromPrefix(displayPriceText, t)}
+                            from={false}
+                            size="sm"
+                            align="end"
+                            tooltipCopy={null}
+                            t={t}
+                        />
+                        {hasExpandableDetails ? (
+                            <ExpandChevron
+                                expanded={expanded}
+                                direction="down"
+                                colorValue={color.plumDeep}
+                                className="h-4 w-4 shrink-0"
+                                iconClassName="h-4 w-4"
+                            />
+                        ) : null}
+                    </div>
                 </td>
             </tr>
 

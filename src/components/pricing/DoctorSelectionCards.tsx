@@ -132,7 +132,6 @@ function DoctorAvatarCard({
     );
 }
 
-
 /* ── Main component ──────────────────────────────────────────────── */
 
 export default function DoctorSelectionCards({
@@ -146,8 +145,7 @@ export default function DoctorSelectionCards({
             const allIds = doctors.map((d) => d.id);
             if (allIds.length === 0) return;
 
-            const currentIdx =
-                selectedDoctorId != null ? allIds.indexOf(selectedDoctorId) : -1;
+            const currentIdx = selectedDoctorId != null ? allIds.indexOf(selectedDoctorId) : -1;
 
             if (currentIdx < 0) {
                 if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {

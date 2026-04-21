@@ -916,10 +916,7 @@ export function UnifiedPriceListClientIsland({
     );
 
     const error = priceListError
-        ? t(
-              'pricing.loadError',
-              'Nie udalo sie zaladowac cennika. Sprobuj ponownie za chwile.'
-          )
+        ? t('pricing.loadError', 'Nie udalo sie zaladowac cennika. Sprobuj ponownie za chwile.')
         : null;
 
     useEffect(() => {

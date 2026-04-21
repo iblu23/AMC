@@ -1,6 +1,6 @@
 'use client';
 
-import { User, Info } from 'lucide-react';
+import { User } from 'lucide-react';
 import Image from 'next/image';
 import type { PricingDoctor } from '@/services/api';
 import type { DoctorPrice } from '@/lib/pricing/unifiedProcedureGrouping';
@@ -166,8 +166,6 @@ export default function PhysicianComparison({
 }: PhysicianComparisonProps) {
     if (namedDoctors.length === 0) return null;
 
-    const hasMultiple = namedDoctors.length > 1;
-
     const doctorKeyFor = (dp: DoctorPrice, index: number) => {
         const staffKey = dp.staffId != null ? String(dp.staffId) : 'no-staff-id';
         const nameKey = dp.staffName.trim().toLowerCase() || 'no-staff-name';
@@ -201,27 +199,6 @@ export default function PhysicianComparison({
                 ))}
             </div>
 
-            {/* Helper text */}
-            {hasMultiple && (
-                <div
-                    className="flex items-start gap-2 px-4 py-3 sm:px-5"
-                    style={{
-                        borderTop: '1px solid rgba(174,145,157,0.15)',
-                        background: 'rgba(174,145,157,0.04)',
-                    }}
-                >
-                    <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#AE919D]" />
-                    <p
-                        className="text-[12px] leading-relaxed text-[#977C89]"
-                        style={{ fontFamily: procedureDisplayFontFamily }}
-                    >
-                        {t(
-                            'unifiedPricing.priceVariationNote',
-                            'Prices vary depending on physician experience and procedure complexity.'
-                        )}
-                    </p>
-                </div>
-            )}
         </>
     );
 }
