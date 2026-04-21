@@ -22,13 +22,8 @@ export type {
     CategoryMetadataMap,
     ResolveCategorySubtitleOptions,
 } from './categoryMetadata';
-export {
-    groupProceduresBySubcategory,
-} from './categoryGrouping';
-export type {
-    UnifiedCategory,
-    UnifiedSubcategoryGroup,
-} from './categoryGrouping';
+export { groupProceduresBySubcategory } from './categoryGrouping';
+export type { UnifiedCategory, UnifiedSubcategoryGroup } from './categoryGrouping';
 export { default as ViewToggle } from './ViewToggle';
 export type { ViewToggleProps, ViewToggleOption } from './ViewToggle';
 export { default as PremiumSelect } from './PremiumSelect';
@@ -41,11 +36,7 @@ export { default as ScopeBadge } from './ScopeBadge';
 export type { ScopeBadgeProps, ScopeBadgeVariant, ScopeBadgeSize } from './ScopeBadge';
 export { default as InfoTooltip } from './InfoTooltip';
 export type { InfoTooltipProps } from './InfoTooltip';
-export {
-    priceLockupToken,
-    priceLockupFontSize,
-    priceLockupColor,
-} from './priceTypography';
+export { priceLockupToken, priceLockupFontSize, priceLockupColor } from './priceTypography';
 export type { PriceLockupSize, PriceLockupTokenValues } from './priceTypography';
 export {
     deriveScopeBadge,
@@ -56,24 +47,12 @@ export {
     FULL_SCOPE_SPREAD_RATIO,
     FULL_SCOPE_DOCTOR_COUNT,
 } from './priceScopeHeuristics';
-export type {
-    DeriveScopeBadgeOptions,
-    DeriveScopeBadgeResult,
-} from './priceScopeHeuristics';
+export type { DeriveScopeBadgeOptions, DeriveScopeBadgeResult } from './priceScopeHeuristics';
 export { default as FilterSummary } from './FilterSummary';
 export type { FilterSummaryProps } from './FilterSummary';
+export { default as ResultsCounter, ResultsEmptyState } from './ResultsCounter';
+export type { ResultsCounterProps, ResultsEmptyStateProps } from './ResultsCounter';
 export {
-    default as ResultsCounter,
-    ResultsEmptyState,
-} from './ResultsCounter';
-export type {
-    ResultsCounterProps,
-    ResultsEmptyStateProps,
-} from './ResultsCounter';
-export {
-    PriceListFilterProvider,
-    usePriceListFilters,
-    usePriceListFiltersOptional,
     usePriceListFilterUrlSync,
     buildPriceListFilterChips,
     derivePriceListFilterState,
@@ -83,8 +62,6 @@ export type {
     PriceListFilters,
     PriceListFilterChip,
     PriceListFilterDerived,
-    PriceListFiltersContextValue,
-    PriceListFilterProviderProps,
     UsePriceListFilterUrlSyncArgs,
     BuildPriceListFilterChipsOptions,
 } from './priceListFilters';

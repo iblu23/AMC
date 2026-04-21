@@ -1701,6 +1701,16 @@ export async function listProcedurePriceList(request: NextRequest) {
                             availablePrices:
                                 deduplicatedDoctorPriceList.length > 0
                                     ? deduplicatedDoctorPriceList.map((entry) => {
+                                          const overridePricingConfig =
+                                              resolveProcedurePricingConfig({
+                                                  price: Number(entry.override?.price) || 0,
+                                                  price_text:
+                                                      typeof entry.override?.price_text === 'string'
+                                                          ? entry.override.price_text
+                                                          : null,
+                                                  pricing_config:
+                                                      entry.override?.pricing_config ?? null,
+                                              });
                                           const convertedMin =
                                               convertPriceValue(
                                                   entry.minPricePln,
@@ -1739,8 +1749,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                                               currency: effectiveCurrency,
                                               staffNames: Array.from(entry.staffNames),
                                               showFromIndicator:
-                                                  entry.override?.pricing_config?.displayMode ===
-                                                  'from',
+                                                  overridePricingConfig?.displayMode === 'from',
                                           };
                                       })
                                     : [

@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronRightIcon, SearchIcon, UserIcon } from './PriceListIcons';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { PricingDoctor, PriceCategory } from '@/services/api';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import type { PricelistAnimationConfig } from '@/hooks/usePricelistAnimations';
@@ -72,7 +72,7 @@ type PriceListInteractivePanelProps = {
     }) => ReactNode;
 };
 
-export function PriceListInteractivePanel({
+export const PriceListInteractivePanel = memo(function PriceListInteractivePanel({
     pricingDoctors,
     selectedCurrency,
     displayCurrency,
@@ -440,4 +440,6 @@ export function PriceListInteractivePanel({
             </div>
         </>
     );
-}
+});
+
+PriceListInteractivePanel.displayName = 'PriceListInteractivePanel';

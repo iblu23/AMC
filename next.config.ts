@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
 const analyzeReportsDir = process.env.ANALYZE_REPORT_DIR || '.next/analyze';
 const enableDeepAnalyzeSourceMaps = process.env.ANALYZE_DEEP === 'true';
+const enableSentrySourceMapUpload = process.env.SENTRY_UPLOAD_SOURCE_MAPS === 'true';
 
 /* Optional bundle analyzer — activated via ANALYZE=true */
 type NextConfigEnhancer = (config: NextConfig) => NextConfig;
@@ -55,7 +56,7 @@ export const ROUTE_PERFORMANCE_BUDGETS = {
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
-    productionBrowserSourceMaps: enableDeepAnalyzeSourceMaps,
+    productionBrowserSourceMaps: enableDeepAnalyzeSourceMaps || enableSentrySourceMapUpload,
     turbopack: {
         resolveAlias: {
             'react-i18next': './src/lib/i18n-compat.ts',
@@ -666,6 +667,11 @@ export default withSentryConfig(withBundleAnalyzer(withNextIntl(nextConfig)), {
 
     // Upload a larger set of source maps for prettier stack traces (increases build time)
     widenClientFileUpload: false,
+    sourcemaps: {
+        // Prevent warning flood when browser sourcemaps are intentionally disabled.
+        // Enable only in environments where Sentry upload is expected.
+        disable: !enableSentrySourceMapUpload,
+    },
 
     // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
     // This can increase your server load as well as your hosting bill.

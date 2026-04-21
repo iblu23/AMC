@@ -3,21 +3,17 @@
 /**
  * Price List Filters — State Architecture
  * ---------------------------------------------------------------
- * Exposes three complementary surfaces so callers can adopt the
+ * Exposes two complementary surfaces so callers can adopt the
  * filter system at whatever depth suits them:
  *
- *   1. `PriceListFilterProvider` + `usePriceListFilters()`
- *      Full "global state" context. Owns the filter values,
- *      derived selectors, `clearAll`, and URL bidirectional sync.
- *
- *   2. `usePriceListFilterUrlSync(...)`
+ *   1. `usePriceListFilterUrlSync(...)`
  *      Standalone hook that takes an already-existing local state
  *      (plus setters) and bidirectionally syncs it with `?q=` /
  *      `?doctor=` URL params. Used by `UnifiedPriceList` so the
  *      feature is additive with zero refactor of the existing
  *      state tree.
  *
- *   3. `buildPriceListFilterChips()`
+ *   2. `buildPriceListFilterChips()`
  *      Pure helper that turns a `PriceListFilters` value into an ordered
  *      list of removable chips for `FilterSummary` (embedded UIs, not the
  *      main price-list header).
@@ -31,16 +27,7 @@
  * entries clean while still scoping per-locale via `usePathname()`.
  */
 
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { PricingDoctor } from '@/services/api';
 import { resolveDecisionProblem, type DecisionProblem } from './decisionHelperConfig';
@@ -87,25 +74,9 @@ export interface PriceListFilterDerived {
     signature: string;
 }
 
-export interface PriceListFiltersContextValue
-    extends PriceListFilters,
-        PriceListFilterDerived {
-    setSearchQuery: (next: string) => void;
-    setSelectedDoctorId: (next: number | null) => void;
-    setDecisionProblemId: (next: string | null) => void;
-    /** Atomic "apply problem" action: sets both the problem id and
-     *  mirrors its canonical search query into `searchQuery`. */
-    applyDecisionProblem: (problem: DecisionProblem | null) => void;
-    clearAll: () => void;
-    /** Remove exactly one parameter by key. */
-    clearFilter: (key: keyof PriceListFilters) => void;
-}
-
 /* ── Derivations ──────────────────────────────────────────────────── */
 
-export function derivePriceListFilterState(
-    filters: PriceListFilters
-): PriceListFilterDerived {
+export function derivePriceListFilterState(filters: PriceListFilters): PriceListFilterDerived {
     const trimmedSearch = filters.searchQuery.trim();
     let active = 0;
     if (trimmedSearch.length > 0) active += 1;
@@ -265,11 +236,7 @@ export function usePriceListFilterUrlSync({
         if (urlDoctor != null && Number.isFinite(urlDoctor) && urlDoctor !== selectedDoctorId) {
             setSelectedDoctorId(urlDoctor);
         }
-        if (
-            setDecisionProblemId &&
-            urlProblem &&
-            urlProblem !== (decisionProblemId ?? null)
-        ) {
+        if (setDecisionProblemId && urlProblem && urlProblem !== (decisionProblemId ?? null)) {
             setDecisionProblemId(urlProblem);
         }
         // `searchQuery` / `selectedDoctorId` / `decisionProblemId` are
@@ -316,153 +283,5 @@ export function usePriceListFilterUrlSync({
     ]);
 }
 
-/* ── Context / Provider ───────────────────────────────────────────── */
-
-const PriceListFiltersContext = createContext<PriceListFiltersContextValue | null>(null);
-
-export interface PriceListFilterProviderProps {
-    children: ReactNode;
-    /** Seed search value (will be overridden by URL when hydration fires). */
-    initialSearchQuery?: string;
-    /** Seed doctor id (same override semantics as above). */
-    initialSelectedDoctorId?: number | null;
-    /** Seed DecisionHelper problem id. */
-    initialDecisionProblemId?: string | null;
-    /** Optional callback fired after every state change. */
-    onChange?: (filters: PriceListFilters) => void;
-    /** Disable URL sync (tests / embedded previews). */
-    disableUrlSync?: boolean;
-}
-
-export function PriceListFilterProvider({
-    children,
-    initialSearchQuery = '',
-    initialSelectedDoctorId = null,
-    initialDecisionProblemId = null,
-    onChange,
-    disableUrlSync = false,
-}: PriceListFilterProviderProps) {
-    const [searchQuery, setSearchQueryState] = useState(initialSearchQuery);
-    const [selectedDoctorId, setSelectedDoctorIdState] = useState<number | null>(
-        initialSelectedDoctorId
-    );
-    const [decisionProblemId, setDecisionProblemIdState] = useState<string | null>(
-        initialDecisionProblemId
-    );
-
-    /* Setting the search manually breaks the problem coupling —
-       otherwise the chip would still claim "Problem: Krzywa przegroda"
-       after the user has typed something unrelated. */
-    const setSearchQuery = useCallback(
-        (next: string) => {
-            setSearchQueryState(next);
-            if (decisionProblemId) {
-                const problem = resolveDecisionProblem(decisionProblemId);
-                if (!problem || problem.searchQuery !== next) {
-                    setDecisionProblemIdState(null);
-                }
-            }
-        },
-        [decisionProblemId]
-    );
-
-    const setSelectedDoctorId = useCallback((next: number | null) => {
-        setSelectedDoctorIdState(next);
-    }, []);
-
-    const setDecisionProblemId = useCallback((next: string | null) => {
-        setDecisionProblemIdState(next);
-    }, []);
-
-    const applyDecisionProblem = useCallback((problem: DecisionProblem | null) => {
-        if (!problem) {
-            setDecisionProblemIdState(null);
-            setSearchQueryState('');
-            return;
-        }
-        setDecisionProblemIdState(problem.id);
-        setSearchQueryState(problem.searchQuery);
-    }, []);
-
-    const clearAll = useCallback(() => {
-        setSearchQueryState('');
-        setSelectedDoctorIdState(null);
-        setDecisionProblemIdState(null);
-    }, []);
-
-    const clearFilter = useCallback((key: keyof PriceListFilters) => {
-        if (key === 'searchQuery') setSearchQueryState('');
-        if (key === 'selectedDoctorId') setSelectedDoctorIdState(null);
-        if (key === 'decisionProblemId') {
-            setDecisionProblemIdState(null);
-            setSearchQueryState('');
-        }
-    }, []);
-
-    usePriceListFilterUrlSync({
-        searchQuery,
-        selectedDoctorId,
-        decisionProblemId,
-        setSearchQuery: setSearchQueryState,
-        setSelectedDoctorId: setSelectedDoctorIdState,
-        setDecisionProblemId: setDecisionProblemIdState,
-        disabled: disableUrlSync,
-    });
-
-    const filters = useMemo<PriceListFilters>(
-        () => ({ searchQuery, selectedDoctorId, decisionProblemId }),
-        [searchQuery, selectedDoctorId, decisionProblemId]
-    );
-
-    /* Fire onChange notifications outside the render phase. */
-    useEffect(() => {
-        if (!onChange) return;
-        onChange(filters);
-    }, [filters, onChange]);
-
-    const derived = useMemo(() => derivePriceListFilterState(filters), [filters]);
-
-    const value = useMemo<PriceListFiltersContextValue>(
-        () => ({
-            ...filters,
-            ...derived,
-            setSearchQuery,
-            setSelectedDoctorId,
-            setDecisionProblemId,
-            applyDecisionProblem,
-            clearAll,
-            clearFilter,
-        }),
-        [
-            filters,
-            derived,
-            setSearchQuery,
-            setSelectedDoctorId,
-            setDecisionProblemId,
-            applyDecisionProblem,
-            clearAll,
-            clearFilter,
-        ]
-    );
-
-    return (
-        <PriceListFiltersContext.Provider value={value}>
-            {children}
-        </PriceListFiltersContext.Provider>
-    );
-}
-
-export function usePriceListFilters(): PriceListFiltersContextValue {
-    const ctx = useContext(PriceListFiltersContext);
-    if (!ctx) {
-        throw new Error(
-            'usePriceListFilters() must be called inside <PriceListFilterProvider>.'
-        );
-    }
-    return ctx;
-}
-
-/** Non-throwing variant for optional integration points. */
-export function usePriceListFiltersOptional(): PriceListFiltersContextValue | null {
-    return useContext(PriceListFiltersContext);
-}
+/* Context provider was removed after migrating /cennik filter state
+   to dedicated Zustand stores with selector subscriptions. */

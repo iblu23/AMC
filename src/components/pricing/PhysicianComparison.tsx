@@ -153,11 +153,13 @@ function PhysicianRow({
                     }}
                 >
                     <span
-                        className="text-base sm:text-lg font-bold text-[#3F212E] tracking-wide"
+                        className="amc-price-shimmer text-base sm:text-lg leading-none tracking-[-0.01em]"
                         style={{
                             fontFamily: pricingMonoFontFamily,
+                            fontWeight: 900,
+                            color: '#3F212E',
                             fontVariantNumeric: 'tabular-nums',
-                            fontFeatureSettings: '"tnum" 1',
+                            fontFeatureSettings: '"tnum" 1, "liga" 1',
                         }}
                     >
                         {resolvedDisplayPrice}

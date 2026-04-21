@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
@@ -197,7 +197,7 @@ function CurrencySelectorShell({
     );
 }
 
-export default function PricingHeaderPanel({
+function PricingHeaderPanel({
     pricingDoctors,
     selectedCurrency,
     selectedDoctorId,
@@ -391,3 +391,5 @@ export default function PricingHeaderPanel({
         </div>
     );
 }
+
+export default memo(PricingHeaderPanel);

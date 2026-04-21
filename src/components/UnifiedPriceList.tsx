@@ -9,10 +9,10 @@ import {
     useState,
     useTransition,
 } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n-compat';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { usePriceListServerData } from '../hooks/usePriceListServerData';
 import type { PricingDoctor, PriceCategory, PriceListMeta } from '@/services/api';
 import { updateCurrencyPreferenceAction } from '@/app/[locale]/(marketing)/cennik/actions';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
@@ -22,22 +22,16 @@ import { PriceListInteractivePanel } from './pricing/PriceListInteractivePanel';
 import { PriceListHydrationSkeleton } from './pricing/PriceListHydrationSkeleton';
 import { PriceListIntroSection } from './pricing/PriceListIntroSection';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
-import {
-    flattenCategoriesToRows,
-    type PriceListRow,
-    type PriceListView,
-} from './pricing/priceListViewModel';
+import { flattenCategoriesToRows, type PriceListRow } from './pricing/priceListViewModel';
 import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
 import { sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
 import type { PriceTagScopeBadge } from './pricing/PriceTag';
-import { usePersistedPriceListView } from '@/hooks/usePersistedPriceListView';
 import {
     derivePriceListFilterState,
     usePriceListFilterUrlSync,
     type PriceListFilterChip,
 } from './pricing/priceListFilters';
 import {
-    detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
     formatCurrencyValue,
     type DisplayCurrency,
@@ -51,7 +45,6 @@ import {
     usePricelistAnimations,
     type PricelistAnimationConfig,
 } from '@/hooks/usePricelistAnimations';
-import { usePersistedExpandedKeys } from '@/hooks/usePersistedExpandedKeys';
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 import { usePriceListSSE } from '@/hooks/usePriceListSSE';
@@ -64,6 +57,16 @@ import {
     trackPriceListFilterChange,
     trackPriceListSearch,
 } from '@/lib/analytics/priceListTracking';
+import { useCennikFiltersStore, cennikFiltersSelectors } from '@/stores/cennikFiltersStore';
+import { useCennikCurrencyStore, cennikCurrencySelectors } from '@/stores/cennikCurrencyStore';
+import {
+    useCennikViewPreferencesStore,
+    useCennikSearchExpansionStore,
+    cennikViewPreferencesSelectors,
+    cennikSearchExpansionSelectors,
+} from '@/stores/cennikViewPreferencesStore';
+import { useCennikLiveStore, cennikLiveSelectors } from '@/stores/cennikLiveStore';
+import { useCennikUiStore, cennikUiSelectors } from '@/stores/cennikUiStore';
 
 const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'), {
     ssr: false,
@@ -129,9 +132,7 @@ function DeferredPriceListFootnotes(props: {
 // (143,116,129) #8F7481 — grayish pink
 // Neutrals: #FAF8F5 off-white warm · #F5EDE4 warm beige · #F0E8DF deeper beige
 
-const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
-const SEARCH_SUBSECTIONS_STATE_KEY = 'amc-pricelist-search-subsections';
 
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
@@ -291,7 +292,6 @@ function ProcedureRow({
     procedure,
     allDoctors,
     t,
-    catIndex,
     procIndex,
     selectedCurrency,
     animConfig,
@@ -299,7 +299,6 @@ function ProcedureRow({
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-    catIndex: number;
     procIndex: number;
     selectedCurrency: DisplayCurrency;
     animConfig: PricelistAnimationConfig;
@@ -532,25 +531,67 @@ export function UnifiedPriceListClientIsland({
     initialSectionBackgroundUrl = null,
     initialProcedureCategories = [],
 }: UnifiedPriceListProps = {}) {
+    const router = useRouter();
     const { t, i18n } = useTranslation();
-    const [hasHydrated, setHasHydrated] = useState(false);
-    const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const [procedureCategories] = useState<DbProcedureCategory[]>(initialProcedureCategories);
-    const [searchQuery, setSearchQuery] = useState('');
+    const hasHydrated = useCennikUiStore(cennikUiSelectors.hasHydrated);
+    const setHasHydrated = useCennikUiStore(cennikUiSelectors.setHasHydrated);
+    const currencySwitchInFlight = useCennikUiStore(cennikUiSelectors.currencySwitchInFlight);
+    const setCurrencySwitchInFlight = useCennikUiStore(cennikUiSelectors.setCurrencySwitchInFlight);
+    const listReady = useCennikUiStore(cennikUiSelectors.listReady);
+    const setListReady = useCennikUiStore(cennikUiSelectors.setListReady);
+
+    const selectedCurrency = useCennikCurrencyStore(cennikCurrencySelectors.selectedCurrency);
+    const setSelectedCurrency = useCennikCurrencyStore(cennikCurrencySelectors.setSelectedCurrency);
+    const hydrateFromBrowserPreference = useCennikCurrencyStore(
+        cennikCurrencySelectors.hydrateFromBrowserPreference
+    );
+
+    const searchQuery = useCennikFiltersStore(cennikFiltersSelectors.searchQuery);
+    const setSearchQuery = useCennikFiltersStore(cennikFiltersSelectors.setSearchQuery);
     const [allExpanded] = useState(false);
-    const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
-    const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
-    const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
-    const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
-    const [currencySwitchInFlight, setCurrencySwitchInFlight] = useState(false);
-    const [, startTransition] = useTransition();
-    const [listReady, setListReady] = useState(false);
-    const [priceListView, setPriceListView] = usePersistedPriceListView() as [
-        PriceListView,
-        (next: PriceListView) => void,
-    ];
+    const selectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.selectedDoctorId);
+    const setSelectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.setSelectedDoctorId);
+    const selectedCategoryKey = useCennikFiltersStore(cennikFiltersSelectors.selectedCategoryKey);
+    const setSelectedCategoryKey = useCennikFiltersStore(
+        cennikFiltersSelectors.setSelectedCategoryKey
+    );
+    const selectedSubcategoryKey = useCennikFiltersStore(
+        cennikFiltersSelectors.selectedSubcategoryKey
+    );
+    const setSelectedSubcategoryKey = useCennikFiltersStore(
+        cennikFiltersSelectors.setSelectedSubcategoryKey
+    );
+    const clearFilters = useCennikFiltersStore(cennikFiltersSelectors.clearFilters);
+
+    const priceListView = useCennikViewPreferencesStore(
+        cennikViewPreferencesSelectors.priceListView
+    );
+    const setPriceListView = useCennikViewPreferencesStore(
+        cennikViewPreferencesSelectors.setPriceListView
+    );
+
+    const liveUpdateNoticeVisible = useCennikLiveStore(cennikLiveSelectors.liveUpdateNoticeVisible);
+    const showLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.showLiveUpdateNotice);
+    const hideLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.hideLiveUpdateNotice);
+
+    const expandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.expandedSearchSubcategoryKeys
+    );
+    const setExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.setExpandedSearchSubcategoryKeys
+    );
+    const toggleSearchSubcategoryKey = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.toggleSearchSubcategoryKey
+    );
+    const syncExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.syncExpandedSearchSubcategoryKeys
+    );
+
+    const [, startListTransition] = useTransition();
+    const [isRefreshing, startRefreshTransition] = useTransition();
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const procedureCategories: DbProcedureCategory[] = initialProcedureCategories;
 
     /* URL bidirectional sync — keeps ?q= / ?doctor= in step with filters. */
     usePriceListFilterUrlSync({
@@ -565,19 +606,14 @@ export function UnifiedPriceListClientIsland({
     // Fetch prices per selected currency while keeping prior data visible during refetch
     // Fetch prices from server-rendered data (no TanStack Query)
     // Currency conversion is applied at render time, not in query keys
-    const {
-        prices,
-        meta: priceListMeta,
-        isFetching: priceListFetching,
-        isBootstrappingInitialLoad,
-        error: priceListError,
-        refetch: refetchPriceList,
-    } = usePriceListServerData({
-        initialData: initialPriceListData,
-        initialMeta: initialPriceListMeta ?? undefined,
-        currency: selectedCurrency,
-        lang: activeLang,
-    });
+    const prices = useMemo<PriceCategory[]>(
+        () => initialPriceListData ?? [],
+        [initialPriceListData]
+    );
+    const priceListMeta = initialPriceListMeta ?? null;
+    const priceListFetching = isRefreshing;
+    const isBootstrappingInitialLoad = false;
+    const priceListError: Error | null = null;
 
     // Doctors are resolved server-side and hydrated via props.
     // TanStack Query is not needed here — the list is stable across client sessions.
@@ -586,68 +622,64 @@ export function UnifiedPriceListClientIsland({
 
     useEffect(() => {
         setHasHydrated(true);
+        hydrateFromBrowserPreference();
         injectStyles();
         // Schedule the heavy below-fold list render as a low-priority transition so
         // the browser can paint the above-fold header and filters first, reducing TBT.
-        startTransition(() => setListReady(true));
-    }, []);
+        startListTransition(() => setListReady(true));
+    }, [hydrateFromBrowserPreference, setHasHydrated, setListReady, startListTransition]);
 
     const handleLivePriceListUpdate = useCallback(async () => {
-        setLiveUpdateNoticeVisible(true);
+        showLiveUpdateNotice();
         try {
-            await refetchPriceList();
+            startRefreshTransition(() => {
+                router.refresh();
+            });
         } catch (error) {
             logger.warn('Live price-list refetch failed', { error });
         } finally {
             window.setTimeout(() => {
-                setLiveUpdateNoticeVisible(false);
+                hideLiveUpdateNotice();
             }, 3000);
         }
-    }, [refetchPriceList]);
+    }, [hideLiveUpdateNotice, router, showLiveUpdateNotice, startRefreshTransition]);
 
     const onPriceListUpdated = useCallback(() => {
         void handleLivePriceListUpdate();
     }, [handleLivePriceListUpdate]);
 
-    usePriceListSSE({
+    const { status: liveStatus, lastRevision } = usePriceListSSE({
         enabled: hasHydrated,
         onPriceListUpdated,
     });
+    const setLiveStatus = useCennikLiveStore(cennikLiveSelectors.setStatus);
+    const setLastRevision = useCennikLiveStore(cennikLiveSelectors.setLastRevision);
 
-    /* currency preference */
-    // Initialize currency from localStorage (client-side, no network round-trip).
-    // The Server Action below handles persistent writes; reads stay local.
     useEffect(() => {
-        const storedCurrency = normalizeDisplayCurrency(
-            window.localStorage.getItem(PREFERRED_CURRENCY_KEY)
-        );
-        setSelectedCurrency(
-            toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
-        );
-    }, []);
+        setLiveStatus(liveStatus);
+    }, [liveStatus, setLiveStatus]);
 
-    const handleCurrencyChange = useCallback((currency: DisplayCurrency) => {
-        const normalized = toValidCurrency(currency);
-        setCurrencySwitchInFlight(true);
-        // Persist immediately (fire-and-forget) without blocking the UI
-        if (typeof window !== 'undefined')
-            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
-        updateCurrencyPreferenceAction(normalized).catch((err) => {
-            logger.warn('Failed to persist currency preference via server action', {
-                error: err,
-                selectedCurrency: normalized,
+    useEffect(() => {
+        setLastRevision(lastRevision);
+    }, [lastRevision, setLastRevision]);
+
+    const handleCurrencyChange = useCallback(
+        (currency: DisplayCurrency) => {
+            const normalized = toValidCurrency(currency);
+            setCurrencySwitchInFlight(true);
+            updateCurrencyPreferenceAction(normalized).catch((err) => {
+                logger.warn('Failed to persist currency preference via server action', {
+                    error: err,
+                    selectedCurrency: normalized,
+                });
             });
-        });
-        // Update currency state INSTANTLY without React transition
-        // Prices are already in PLN; currency conversion is applied on-the-fly in render
-        setSelectedCurrency(normalized);
-    }, []);
-
-    useEffect(() => {
-        if (!priceListFetching) {
-            setCurrencySwitchInFlight(false);
-        }
-    }, [priceListFetching]);
+            setSelectedCurrency(normalized);
+            window.setTimeout(() => {
+                setCurrencySwitchInFlight(false);
+            }, 150);
+        },
+        [setCurrencySwitchInFlight, setSelectedCurrency]
+    );
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
         if (!prices || prices.length === 0) return [];
@@ -886,18 +918,17 @@ export function UnifiedPriceListClientIsland({
         () => groupedSearchResults.map((group) => group.key),
         [groupedSearchResults]
     );
-    const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] =
-        usePersistedExpandedKeys(SEARCH_SUBSECTIONS_STATE_KEY, searchSubcategoryKeys, {
-            defaultExpanded: 'none',
-        });
 
-    const toggleSearchSubcategory = useCallback((groupKey: string) => {
-        setExpandedSearchSubcategoryKeys((current) =>
-            current.includes(groupKey)
-                ? current.filter((key) => key !== groupKey)
-                : [...current, groupKey]
-        );
-    }, []);
+    useEffect(() => {
+        syncExpandedSearchSubcategoryKeys(searchSubcategoryKeys);
+    }, [searchSubcategoryKeys, syncExpandedSearchSubcategoryKeys]);
+
+    const toggleSearchSubcategory = useCallback(
+        (groupKey: string) => {
+            toggleSearchSubcategoryKey(groupKey);
+        },
+        [toggleSearchSubcategoryKey]
+    );
     const areAllSearchSubcategoriesExpanded =
         groupedSearchResults.length > 0 &&
         groupedSearchResults.every((group) => expandedSearchSubcategoryKeys.includes(group.key));
@@ -906,7 +937,7 @@ export function UnifiedPriceListClientIsland({
         setExpandedSearchSubcategoryKeys(
             areAllSearchSubcategoriesExpanded ? [] : groupedSearchResults.map((group) => group.key)
         );
-    }, [areAllSearchSubcategoriesExpanded, groupedSearchResults]);
+    }, [areAllSearchSubcategoriesExpanded, groupedSearchResults, setExpandedSearchSubcategoryKeys]);
 
     const usingFallbackCurrency =
         selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
@@ -952,11 +983,8 @@ export function UnifiedPriceListClientIsland({
         markComponentReveal('unified-price-list');
     }, [isLoading]);
     const clearInteractiveFilters = useCallback(() => {
-        setSearchQuery('');
-        setSelectedDoctorId(null);
-        setSelectedCategoryKey(null);
-        setSelectedSubcategoryKey(null);
-    }, []);
+        clearFilters();
+    }, [clearFilters]);
 
     useEffect(() => {
         const trimmed = deferredSearchQuery.trim();
@@ -1030,10 +1058,7 @@ export function UnifiedPriceListClientIsland({
                         onSearchChange={setSearchQuery}
                         onCurrencyChange={handleCurrencyChange}
                         onDoctorSelect={setSelectedDoctorId}
-                        onCategorySelect={(nextCategory: string | null) => {
-                            setSelectedCategoryKey(nextCategory);
-                            setSelectedSubcategoryKey(null);
-                        }}
+                        onCategorySelect={setSelectedCategoryKey}
                         onSubcategorySelect={setSelectedSubcategoryKey}
                         onPriceListViewChange={setPriceListView}
                         onClearFilters={clearInteractiveFilters}
@@ -1057,12 +1082,11 @@ export function UnifiedPriceListClientIsland({
                         allExpanded={allExpanded}
                         procedureCategories={procedureCategories}
                         resultsMotionKey={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}|category=${selectedCategoryKey ?? 'all'}|subcategory=${selectedSubcategoryKey ?? 'all'}`}
-                        renderProcedureRow={({ procedure, catIndex, procIndex }) => (
+                        renderProcedureRow={({ procedure, catIndex: _catIndex, procIndex }) => (
                             <ProcedureRow
                                 procedure={procedure}
                                 allDoctors={pricingDoctors}
                                 t={t}
-                                catIndex={catIndex}
                                 procIndex={procIndex}
                                 selectedCurrency={effectiveDisplayCurrency}
                                 animConfig={animConfig}
