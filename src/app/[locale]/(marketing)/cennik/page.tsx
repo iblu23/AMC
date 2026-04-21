@@ -92,7 +92,7 @@ async function fetchInitialPriceListData(baseUrl: string, locale: string) {
     try {
         const query = locale === 'pl' ? '' : `?lang=${encodeURIComponent(locale)}`;
         const response = await fetch(`${baseUrl}/api/procedures/price-list${query}`, {
-            cache: 'no-store',
+            next: { tags: ['price-list'] },
         });
         if (!response.ok) {
             return { data: [] as PriceCategory[], meta: null as PriceListMeta | null };
@@ -116,7 +116,7 @@ async function fetchInitialPriceListData(baseUrl: string, locale: string) {
 async function fetchInitialPricingDoctors(baseUrl: string) {
     try {
         const response = await fetch(`${baseUrl}/api/procedures/doctors`, {
-            cache: 'no-store',
+            next: { tags: ['pricing-doctors'], revalidate: 3600 },
         });
         if (!response.ok) {
             return [] as PricingDoctor[];
@@ -130,9 +130,12 @@ async function fetchInitialPricingDoctors(baseUrl: string) {
 
 async function fetchInitialSectionBackgroundUrl(baseUrl: string, pageKey: string) {
     try {
-        const response = await fetch(`${baseUrl}/api/section-backgrounds/${encodeURIComponent(pageKey)}`, {
-            cache: 'no-store',
-        });
+        const response = await fetch(
+            `${baseUrl}/api/section-backgrounds/${encodeURIComponent(pageKey)}`,
+            {
+                next: { tags: ['section-backgrounds'], revalidate: 3600 },
+            }
+        );
         if (!response.ok) return null;
         const payload = (await response.json()) as { data?: { url?: string | null } | null };
         return payload.data?.url ?? null;
@@ -144,7 +147,7 @@ async function fetchInitialSectionBackgroundUrl(baseUrl: string, pageKey: string
 async function fetchInitialProcedureCategories(baseUrl: string) {
     try {
         const response = await fetch(`${baseUrl}/api/procedure-categories?activeOnly=true`, {
-            cache: 'no-store',
+            next: { tags: ['procedure-categories'], revalidate: 3600 },
         });
         if (!response.ok) return [] as DbProcedureCategory[];
         const payload = (await response.json()) as { data?: DbProcedureCategory[] };
@@ -166,13 +169,17 @@ export default async function PriceListPage({
     const { locale } = await params;
     const resolvedSearchParams = (await searchParams) ?? {};
     const baseUrl = resolveBaseUrl(headerStore);
-    const [initialPriceList, initialPricingDoctors, initialSectionBackgroundUrl, initialProcedureCategories] =
-        await Promise.all([
-            fetchInitialPriceListData(baseUrl, locale),
-            fetchInitialPricingDoctors(baseUrl),
-            fetchInitialSectionBackgroundUrl(baseUrl, 'price-list'),
-            fetchInitialProcedureCategories(baseUrl),
-        ]);
+    const [
+        initialPriceList,
+        initialPricingDoctors,
+        initialSectionBackgroundUrl,
+        initialProcedureCategories,
+    ] = await Promise.all([
+        fetchInitialPriceListData(baseUrl, locale),
+        fetchInitialPricingDoctors(baseUrl),
+        fetchInitialSectionBackgroundUrl(baseUrl, 'price-list'),
+        fetchInitialProcedureCategories(baseUrl),
+    ]);
     const showVitalsDebug = Object.prototype.hasOwnProperty.call(
         resolvedSearchParams,
         'vitals-debug'

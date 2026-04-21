@@ -6,8 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { useSuspensePriceList } from '../hooks/useApi';
-import { useSuspensePricingDoctors } from '../hooks/useDoctorPricing';
-import { apiService, type PricingDoctor, type PriceCategory, type PriceListMeta } from '@/services/api';
+import type { PricingDoctor, PriceCategory, PriceListMeta } from '@/services/api';
+import { updateCurrencyPreferenceAction } from '@/app/[locale]/(marketing)/cennik/actions';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
 import PriceOverview from './pricing/PriceOverview';
@@ -494,9 +494,10 @@ export function UnifiedPriceListClientIsland({
               }
             : undefined
     );
-    const { doctors: pricingDoctors, isFetching: doctorsFetching } = useSuspensePricingDoctors(
-        initialPricingDoctors
-    );
+    // Doctors are resolved server-side and hydrated via props.
+    // TanStack Query is not needed here — the list is stable across client sessions.
+    const pricingDoctors: PricingDoctor[] = initialPricingDoctors ?? [];
+    const doctorsFetching = false;
 
     useEffect(() => {
         setHasHydrated(true);
@@ -529,28 +530,15 @@ export function UnifiedPriceListClientIsland({
     });
 
     /* currency preference */
+    // Initialize currency from localStorage (client-side, no network round-trip).
+    // The Server Action below handles persistent writes; reads stay local.
     useEffect(() => {
-        const loadPreference = async () => {
-            const storedCurrency =
-                typeof window !== 'undefined'
-                    ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY))
-                    : null;
-            try {
-                const response = await apiService.getCurrencyPreference();
-                const apiCurrency = normalizeDisplayCurrency(response.data?.currency);
-                setSelectedCurrency(
-                    toValidCurrency(
-                        apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
-                    )
-                );
-            } catch (err) {
-                logger.warn('Failed to load preferred currency', { error: err });
-                setSelectedCurrency(
-                    toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
-                );
-            }
-        };
-        void loadPreference();
+        const storedCurrency = normalizeDisplayCurrency(
+            window.localStorage.getItem(PREFERRED_CURRENCY_KEY)
+        );
+        setSelectedCurrency(
+            toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
+        );
     }, []);
 
     const handleCurrencyChange = useCallback((currency: DisplayCurrency) => {
@@ -558,8 +546,8 @@ export function UnifiedPriceListClientIsland({
         // Persist immediately (fire-and-forget) without blocking the UI
         if (typeof window !== 'undefined')
             window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
-        apiService.updateCurrencyPreference(normalized).catch((err) => {
-            logger.warn('Failed to persist currency preference', {
+        updateCurrencyPreferenceAction(normalized).catch((err) => {
+            logger.warn('Failed to persist currency preference via server action', {
                 error: err,
                 selectedCurrency: normalized,
             });

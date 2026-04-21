@@ -240,26 +240,6 @@ export function useSuspensePriceList(
         }
     }, [query.data?.data, cacheKey]);
 
-    /**
-     * PHASE 3: Soft-refetch (background polling)
-     * Re-fetch every 5 minutes in the background
-     * Does NOT trigger full component re-render; updates in background
-     */
-    useEffect(() => {
-        // Only start polling if we have data and it's not already being fetched
-        if (!query.data?.data) return;
-
-        const pollInterval = 5 * 60 * 1000; // 5 minutes
-        const timer = setInterval(() => {
-            query.refetch().catch((error) => {
-                logger.warn('Soft-refetch failed', { error });
-                // Silently fail → retain existing data
-            });
-        }, pollInterval);
-
-        return () => clearInterval(timer);
-    }, [query, query.data?.data]);
-
     const refetch = useCallback(async () => {
         const result = await query.refetch();
         if (result.error) {

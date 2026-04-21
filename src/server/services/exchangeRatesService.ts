@@ -12,11 +12,11 @@ import {
 import { log } from '@/lib/logger';
 
 const MEMORY_TTL_MS = 2 * 60 * 1000;
-const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
 const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
 // Use NBP Table A as the external authoritative source for exchange rates
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
 const MIN_REQUIRED_CURRENCIES = ['EUR', 'USD'] as const;
+const BUSINESS_TIME_ZONE = 'Europe/Warsaw';
 
 type TargetCurrency = string;
 
@@ -40,6 +40,19 @@ let ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = 
 let refreshInFlight: Promise<void> | null = null;
 let lastExternalRefreshAttemptAt = 0;
 
+function toBusinessDateKey(date: Date): string {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: BUSINESS_TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(date);
+}
+
+function getCurrentBusinessDateKey(): string {
+    return toBusinessDateKey(new Date());
+}
+
 function isPgSchemaCompatibilityError(error: unknown): boolean {
     if (!error || typeof error !== 'object') return false;
     const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
@@ -50,20 +63,18 @@ function roundToSix(value: number): number {
     return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-function getOldestRequiredCurrencyTimestamp(rows: ExchangeRateRow[]): number | null {
-    if (rows.length === 0) return null;
-
+function getRequiredCurrencyDateKeys(rows: ExchangeRateRow[]): string[] {
     const requiredCodes = new Set<string>(MIN_REQUIRED_CURRENCIES as unknown as string[]);
-    let oldest: number | null = null;
+    const dayKeys: string[] = [];
 
     for (const row of rows) {
         if (!requiredCodes.has(row.target_currency.trim().toUpperCase())) continue;
         const timestamp = Date.parse(row.fetched_at);
         if (Number.isNaN(timestamp)) continue;
-        if (oldest === null || timestamp < oldest) oldest = timestamp;
+        dayKeys.push(toBusinessDateKey(new Date(timestamp)));
     }
 
-    return oldest;
+    return dayKeys;
 }
 
 function defaultSettings(): Record<TargetCurrency, RateSettings> {
@@ -155,11 +166,12 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
         }
     }
 
-    const oldestRequiredTimestamp = getOldestRequiredCurrencyTimestamp(rows);
-    const fetchedAt =
-        oldestRequiredTimestamp != null ? new Date(oldestRequiredTimestamp).toISOString() : null;
-    const staleByTime =
-        oldestRequiredTimestamp == null || Date.now() - oldestRequiredTimestamp > STALE_AFTER_MS;
+    const requiredDateKeys = getRequiredCurrencyDateKeys(rows);
+    const todayDateKey = getCurrentBusinessDateKey();
+    const fetchedAt = rows.length > 0 ? rows[0].fetched_at : null;
+    const staleByDay =
+        requiredDateKeys.length === 0 ||
+        requiredDateKeys.some((dateKey) => dateKey !== todayDateKey);
     const missingRates = MIN_REQUIRED_CURRENCIES.some((currency) => rates[currency] == null);
 
     return {
@@ -169,7 +181,7 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
         settings,
         fetchedAt,
         source,
-        stale: staleByTime || missingRates,
+        stale: staleByDay || missingRates,
     };
 }
 
@@ -182,6 +194,14 @@ function setCache(snapshot: ExchangeRatesSnapshot) {
 
 function clearCache() {
     ratesCache = null;
+}
+
+function isSnapshotFromCurrentBusinessDay(snapshot: ExchangeRatesSnapshot): boolean {
+    if (!snapshot.fetchedAt) {
+        return false;
+    }
+
+    return toBusinessDateKey(new Date(snapshot.fetchedAt)) === getCurrentBusinessDateKey();
 }
 
 async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
@@ -355,8 +375,15 @@ export async function getCurrentExchangeRates(options?: {
     allowExternalRefresh?: boolean;
 }): Promise<ExchangeRatesSnapshot> {
     const now = Date.now();
+    const todayDateKey = getCurrentBusinessDateKey();
 
-    if (!options?.forceExternalRefresh && ratesCache && ratesCache.expiresAt > now) {
+    if (
+        !options?.forceExternalRefresh &&
+        ratesCache &&
+        ratesCache.expiresAt > now &&
+        ratesCache.snapshot.fetchedAt &&
+        toBusinessDateKey(new Date(ratesCache.snapshot.fetchedAt)) === todayDateKey
+    ) {
         return ratesCache.snapshot;
     }
 
@@ -374,8 +401,9 @@ export async function getCurrentExchangeRates(options?: {
     let snapshot = await fetchRatesFromDb();
 
     if ((options?.allowExternalRefresh ?? true) && snapshot.stale) {
+        const isNewBusinessDay = !isSnapshotFromCurrentBusinessDay(snapshot);
         try {
-            await refreshExchangeRatesFromExternal();
+            await refreshExchangeRatesFromExternal({ bypassCooldown: isNewBusinessDay });
             snapshot = await fetchRatesFromDb();
         } catch (error) {
             log.error('Background exchange rate refresh failed', {

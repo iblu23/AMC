@@ -102,7 +102,6 @@ export const CATEGORY_METADATA: CategoryMetadataMap = {
     },
     inne: {
         subtitle: 'Pozostałe zabiegi',
-        preferFlatHierarchy: true,
     },
 } satisfies CategoryMetadataMap;
 
