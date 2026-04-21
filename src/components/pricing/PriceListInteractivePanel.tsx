@@ -50,6 +50,7 @@ type PriceListInteractivePanelProps = {
     error?: string | null;
     liveUpdateNoticeVisible: boolean;
     prices?: PriceCategory[] | null;
+    currencySwitchInFlight: boolean;
     listReady: boolean;
     isSearchActive: boolean;
     groupedSearchResults: UnifiedSubcategoryGroup[];
@@ -100,6 +101,7 @@ export function PriceListInteractivePanel({
     error,
     liveUpdateNoticeVisible,
     prices,
+    currencySwitchInFlight,
     listReady,
     isSearchActive,
     groupedSearchResults,
@@ -151,6 +153,8 @@ export function PriceListInteractivePanel({
                         message={
                             liveUpdateNoticeVisible
                                 ? t('pricing.liveUpdateNotice', 'Live price update applied')
+                                : currencySwitchInFlight
+                                  ? t('pricing.currencyUpdatingNotice', 'Updating prices...')
                                 : undefined
                         }
                     />
@@ -434,6 +438,7 @@ export function PriceListInteractivePanel({
                             {priceListView === 'list' ? (
                                 <ListView
                                     rows={flatPriceListRows}
+                                    selectedCurrency={selectedCurrency}
                                     pricingDoctors={pricingDoctors}
                                     t={t}
                                 />

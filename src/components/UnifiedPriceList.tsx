@@ -256,7 +256,7 @@ function ProcedureRow({
             const lowestDoctor = namedDoctors.reduce((lowest, current) =>
                 current.pricePln < lowest.pricePln ? current : lowest
             );
-            return stripFromPrefix(lowestDoctor.formattedPrice, t);
+            return stripFromPrefix(formatCurrencyValue(lowestDoctor.pricePln, selectedCurrency), t);
         }
         if (procedure.priceRangeMin != null)
             return stripFromPrefix(
@@ -414,6 +414,7 @@ function ProcedureRow({
                                 namedDoctors={namedDoctors}
                                 allDoctors={allDoctors}
                                 procedureId={procedure.id}
+                                selectedCurrency={selectedCurrency}
                                 t={t}
                             />
                         </div>
@@ -458,6 +459,7 @@ export function UnifiedPriceListClientIsland({
     const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
     const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
     const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
+    const [currencySwitchInFlight, setCurrencySwitchInFlight] = useState(false);
     const [, startTransition] = useTransition();
     const [listReady, setListReady] = useState(false);
     const [priceListView, setPriceListView] = usePersistedPriceListView() as [
@@ -488,6 +490,8 @@ export function UnifiedPriceListClientIsland({
     } = usePriceListServerData({
         initialData: initialPriceListData,
         initialMeta: initialPriceListMeta ?? undefined,
+        currency: selectedCurrency,
+        lang: activeLang,
     });
 
     // Doctors are resolved server-side and hydrated via props.
@@ -539,6 +543,7 @@ export function UnifiedPriceListClientIsland({
 
     const handleCurrencyChange = useCallback((currency: DisplayCurrency) => {
         const normalized = toValidCurrency(currency);
+        setCurrencySwitchInFlight(true);
         // Persist immediately (fire-and-forget) without blocking the UI
         if (typeof window !== 'undefined')
             window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
@@ -552,6 +557,12 @@ export function UnifiedPriceListClientIsland({
         // Prices are already in PLN; currency conversion is applied on-the-fly in render
         setSelectedCurrency(normalized);
     }, []);
+
+    useEffect(() => {
+        if (!priceListFetching) {
+            setCurrencySwitchInFlight(false);
+        }
+    }, [priceListFetching]);
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
         if (!prices || prices.length === 0) return [];
@@ -934,6 +945,7 @@ export function UnifiedPriceListClientIsland({
                         error={error}
                         liveUpdateNoticeVisible={liveUpdateNoticeVisible}
                         prices={prices}
+                        currencySwitchInFlight={currencySwitchInFlight}
                         listReady={listReady}
                         isSearchActive={isSearchActive}
                         groupedSearchResults={groupedSearchResults}

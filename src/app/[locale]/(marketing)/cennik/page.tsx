@@ -13,6 +13,8 @@ import { PriceListWebVitals } from '@/components/performance/PriceListWebVitals'
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
+import { createPriceListOrchestratorService } from '@/server/services/priceListOrchestratorService';
+import { log } from '@/lib/logger';
 import type { PriceCategory, PriceListMeta, PricingDoctor } from '@/services/api';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 
@@ -81,6 +83,10 @@ export async function generateMetadata({
 
 const schema = buildLocalBusinessSchema();
 
+/**
+ * Resolve base URL for API calls
+ * Respects X-Forwarded-* headers for reverse proxy environments
+ */
 function resolveBaseUrl(headerStore: Awaited<ReturnType<typeof headers>>) {
     const protocol = headerStore.get('x-forwarded-proto') ?? 'https';
     const host = headerStore.get('x-forwarded-host') ?? headerStore.get('host');
@@ -88,72 +94,82 @@ function resolveBaseUrl(headerStore: Awaited<ReturnType<typeof headers>>) {
     return `${protocol}://${host}`;
 }
 
-async function fetchInitialPriceListData(baseUrl: string, locale: string) {
+/**
+ * PERFORMANCE ORCHESTRATOR INTEGRATION
+ *
+ * Delegates all data fetching to the Performance Orchestrator Service.
+ * This ensures:
+ * 1. Single source of truth for all price-list data
+ * 2. Tiered caching based on data volatility
+ * 3. No redundant API requests
+ * 4. Clean separation of concerns (business logic vs UI)
+ *
+ * Caching Strategy:
+ * - TIER 1 (Static): Procedure categories (force-cache, 24h server + 1h ISR)
+ * - TIER 2 (Semi-Static): Doctors, backgrounds (ISR, 1h server + 30min ISR)
+ * - TIER 3 (Real-Time): Price list (no-store, 60s server for coalescing only)
+ */
+async function orchestratePriceListDataFetch(
+    baseUrl: string,
+    locale: string,
+    searchParams?: Record<string, string | string[] | undefined>
+): Promise<{
+    priceList: { data: PriceCategory[]; meta: PriceListMeta | null };
+    pricingDoctors: PricingDoctor[];
+    sectionBackgroundUrl: string | null;
+    procedureCategories: DbProcedureCategory[];
+}> {
     try {
-        const query = locale === 'pl' ? '' : `?lang=${encodeURIComponent(locale)}`;
-        const response = await fetch(`${baseUrl}/api/procedures/price-list${query}`, {
-            next: { tags: ['price-list'] },
+        // Extract query parameters from search params
+        const staffId = Array.isArray(searchParams?.staffId)
+            ? searchParams.staffId[0]
+            : searchParams?.staffId;
+        const search = Array.isArray(searchParams?.search)
+            ? searchParams.search[0]
+            : searchParams?.search;
+        const currency = Array.isArray(searchParams?.currency)
+            ? searchParams.currency[0]
+            : searchParams?.currency;
+
+        // Initialize Performance Orchestrator Service
+        const orchestrator = createPriceListOrchestratorService(baseUrl);
+
+        // Orchestrate all fetches (with tiered caching)
+        const result = await orchestrator.orchestratePriceListFetch({
+            baseUrl,
+            locale,
+            staffId,
+            search,
+            currency,
         });
-        if (!response.ok) {
-            return { data: [] as PriceCategory[], meta: null as PriceListMeta | null };
-        }
-        const payload = (await response.json()) as {
-            data?: PriceCategory[];
-            meta?: PriceListMeta;
-        };
+
+        log.info('Price list data orchestration completed', {
+            locale,
+            priceListItems: result.priceList.data.length,
+            doctorCount: result.pricingDoctors.length,
+            categoryCount: result.procedureCategories.length,
+            cacheStrategy: result.cacheStrategy,
+        });
+
         return {
-            data: payload.data ?? [],
-            meta: payload.meta ?? null,
+            priceList: result.priceList,
+            pricingDoctors: result.pricingDoctors,
+            sectionBackgroundUrl: result.sectionBackgroundUrl,
+            procedureCategories: result.procedureCategories,
         };
-    } catch {
+    } catch (error) {
+        log.error('Price list orchestration failed', {
+            error,
+            locale,
+        });
+
+        // Return empty fallback to prevent page crash
         return {
-            data: [] as PriceCategory[],
-            meta: null as PriceListMeta | null,
+            priceList: { data: [], meta: null },
+            pricingDoctors: [],
+            sectionBackgroundUrl: null,
+            procedureCategories: [],
         };
-    }
-}
-
-async function fetchInitialPricingDoctors(baseUrl: string) {
-    try {
-        const response = await fetch(`${baseUrl}/api/procedures/doctors`, {
-            next: { tags: ['pricing-doctors'], revalidate: 3600 },
-        });
-        if (!response.ok) {
-            return [] as PricingDoctor[];
-        }
-        const payload = (await response.json()) as { data?: PricingDoctor[] };
-        return payload.data ?? [];
-    } catch {
-        return [] as PricingDoctor[];
-    }
-}
-
-async function fetchInitialSectionBackgroundUrl(baseUrl: string, pageKey: string) {
-    try {
-        const response = await fetch(
-            `${baseUrl}/api/section-backgrounds/${encodeURIComponent(pageKey)}`,
-            {
-                next: { tags: ['section-backgrounds'], revalidate: 3600 },
-            }
-        );
-        if (!response.ok) return null;
-        const payload = (await response.json()) as { data?: { url?: string | null } | null };
-        return payload.data?.url ?? null;
-    } catch {
-        return null;
-    }
-}
-
-async function fetchInitialProcedureCategories(baseUrl: string) {
-    try {
-        const response = await fetch(`${baseUrl}/api/procedure-categories?activeOnly=true`, {
-            next: { tags: ['procedure-categories'], revalidate: 3600 },
-        });
-        if (!response.ok) return [] as DbProcedureCategory[];
-        const payload = (await response.json()) as { data?: DbProcedureCategory[] };
-        return payload.data ?? [];
-    } catch {
-        return [] as DbProcedureCategory[];
     }
 }
 
@@ -169,17 +185,16 @@ export default async function PriceListPage({
     const { locale } = await params;
     const resolvedSearchParams = (await searchParams) ?? {};
     const baseUrl = resolveBaseUrl(headerStore);
-    const [
-        initialPriceList,
-        initialPricingDoctors,
-        initialSectionBackgroundUrl,
-        initialProcedureCategories,
-    ] = await Promise.all([
-        fetchInitialPriceListData(baseUrl, locale),
-        fetchInitialPricingDoctors(baseUrl),
-        fetchInitialSectionBackgroundUrl(baseUrl, 'price-list'),
-        fetchInitialProcedureCategories(baseUrl),
-    ]);
+
+    // Use Performance Orchestrator to fetch all price-list data
+    // This provides tiered caching and a single source of truth
+    const {
+        priceList: initialPriceList,
+        pricingDoctors: initialPricingDoctors,
+        sectionBackgroundUrl: initialSectionBackgroundUrl,
+        procedureCategories: initialProcedureCategories,
+    } = await orchestratePriceListDataFetch(baseUrl, locale, resolvedSearchParams);
+
     const showVitalsDebug = Object.prototype.hasOwnProperty.call(
         resolvedSearchParams,
         'vitals-debug'

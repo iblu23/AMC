@@ -4,6 +4,7 @@ import { User, Info } from 'lucide-react';
 import Image from 'next/image';
 import type { PricingDoctor } from '@/services/api';
 import type { DoctorPrice } from '@/lib/pricing/unifiedProcedureGrouping';
+import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
 
 /* ── Font stacks (aligned with UnifiedPriceList) ─────────────────── */
 const procedureDisplayFontFamily =
@@ -62,10 +63,12 @@ function DoctorAvatar({
 function PhysicianRow({
     dp,
     allDoctors,
+    selectedCurrency,
     t,
 }: {
     dp: DoctorPrice;
     allDoctors: PricingDoctor[];
+    selectedCurrency: DisplayCurrency;
     t: (key: string, fallback?: string) => string;
 }) {
     const doctor = allDoctors.find((d) => d.id === dp.staffId);
@@ -74,6 +77,13 @@ function PhysicianRow({
         typeof dp.description === 'string' && dp.description.trim().length > 0
             ? dp.description.trim()
             : null;
+    const normalizedMin = Number.isFinite(dp.priceRangeMinPln) ? dp.priceRangeMinPln : dp.pricePln;
+    const normalizedMax = Number.isFinite(dp.priceRangeMaxPln) ? dp.priceRangeMaxPln : normalizedMin;
+    const convertedDisplayPrice =
+        customDisplayPrice ??
+        (normalizedMax > normalizedMin
+            ? `${formatCurrencyValue(normalizedMin, selectedCurrency)} - ${formatCurrencyValue(normalizedMax, selectedCurrency)}`
+            : formatCurrencyValue(dp.pricePln, selectedCurrency));
 
     return (
         <div
@@ -127,7 +137,7 @@ function PhysicianRow({
                             fontFeatureSettings: '"tnum" 1',
                         }}
                     >
-                        {customDisplayPrice ?? dp.formattedPrice}
+                        {convertedDisplayPrice}
                     </span>
                 </div>
             </div>
@@ -141,6 +151,7 @@ export interface PhysicianComparisonProps {
     namedDoctors: DoctorPrice[];
     allDoctors: PricingDoctor[];
     procedureId: number;
+    selectedCurrency: DisplayCurrency;
     t: (key: string, fallback?: string) => string;
 }
 
@@ -148,6 +159,7 @@ export default function PhysicianComparison({
     namedDoctors,
     allDoctors,
     procedureId,
+    selectedCurrency,
     t,
 }: PhysicianComparisonProps) {
     if (namedDoctors.length === 0) return null;
@@ -160,7 +172,7 @@ export default function PhysicianComparison({
         const priceKey =
             (typeof dp.description === 'string' && dp.description.trim().length > 0
                 ? dp.description.trim()
-                : dp.formattedPrice) || 'no-price';
+                : formatCurrencyValue(dp.pricePln, selectedCurrency)) || 'no-price';
         return `${procedureId}-${staffKey}-${nameKey}-${priceKey}-${index}`;
     };
 
@@ -177,7 +189,12 @@ export default function PhysicianComparison({
                         className="relative"
                         style={{ borderColor: 'rgba(174,145,157,0.18)' }}
                     >
-                        <PhysicianRow dp={dp} allDoctors={allDoctors} t={t} />
+                        <PhysicianRow
+                            dp={dp}
+                            allDoctors={allDoctors}
+                            selectedCurrency={selectedCurrency}
+                            t={t}
+                        />
                     </div>
                 ))}
             </div>

@@ -38,6 +38,7 @@ import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronRight, User } from 'lucide-react';
 import type { PricingDoctor } from '@/services/api';
+import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
 import { color, radius, shadow, typography } from './tokens';
 import PriceTag from './PriceTag';
 import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
@@ -50,6 +51,7 @@ import { sortDoctorsForDisplay } from './doctorDisplayOrdering';
 export interface ListViewProps {
     rows: PriceListRow[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    selectedCurrency: DisplayCurrency;
     pricingDoctors?: PricingDoctor[];
     onRowActivate?: (row: PriceListRow) => void;
     emptyLabelKey?: string;
@@ -88,6 +90,7 @@ function toSentenceCaseLabel(value: string): string {
 function ListViewImpl({
     rows,
     t,
+    selectedCurrency,
     pricingDoctors,
     onRowActivate,
     emptyLabelKey = 'pricing.listViewEmpty',
@@ -524,6 +527,7 @@ function ListViewImpl({
                                                                         row={row}
                                                                         zebra={zebra}
                                                                         doctorLookup={doctorLookup}
+                                                                        selectedCurrency={selectedCurrency}
                                                                         onActivate={onRowActivate}
                                                                         t={t}
                                                                         scopeBadge={resolvedBadge}
@@ -600,6 +604,7 @@ interface PriceListRowItemProps {
     row: PriceListRow;
     zebra: boolean;
     doctorLookup: Map<number, PricingDoctor>;
+    selectedCurrency: DisplayCurrency;
     onActivate?: (row: PriceListRow) => void;
     t: ListViewProps['t'];
     scopeBadge: ScopeBadgeVariant | null;
@@ -613,10 +618,18 @@ function PriceListRowItem({
     row,
     zebra,
     doctorLookup,
+    selectedCurrency,
     onActivate,
     t,
     scopeBadge,
 }: PriceListRowItemProps) {
+    const displayPriceText =
+        typeof row.priceRangeMin === 'number' &&
+        typeof row.priceRangeMax === 'number' &&
+        row.priceRangeMax > row.priceRangeMin
+            ? `${formatCurrencyValue(row.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(row.priceRangeMax, selectedCurrency)}`
+            : formatCurrencyValue(row.displayPricePln, selectedCurrency);
+
     const [expanded, setExpanded] = useState(false);
 
     // Only named doctors are shown (matches card view's filter).
@@ -749,13 +762,23 @@ function PriceListRowItem({
                                                     ? dp.description.trim()
                                                     : null;
                                             const priceText = customPrice ?? dp.formattedPrice;
-                                            const isRange =
-                                                dp.priceRangeMaxPln > dp.priceRangeMinPln;
+                                            const convertedPriceText =
+                                                customPrice ??
+                                                (dp.priceRangeMaxPln > dp.priceRangeMinPln
+                                                    ? `${formatCurrencyValue(dp.priceRangeMinPln, selectedCurrency)} - ${formatCurrencyValue(dp.priceRangeMaxPln, selectedCurrency)}`
+                                                    : formatCurrencyValue(
+                                                          dp.pricePln,
+                                                          selectedCurrency
+                                                      ));
+                                            const isRange = dp.priceRangeMaxPln > dp.priceRangeMinPln;
                                             return (
                                                 <>
                                                     <div className="sm:hidden">
                                                         <PriceTag
-                                                            amount={stripFromPrefix(priceText, t)}
+                                                            amount={stripFromPrefix(
+                                                                convertedPriceText,
+                                                                t
+                                                            )}
                                                             from={!isRange}
                                                             size="sm"
                                                             align="start"
@@ -765,7 +788,10 @@ function PriceListRowItem({
                                                     </div>
                                                     <div className="hidden sm:block">
                                                         <PriceTag
-                                                            amount={stripFromPrefix(priceText, t)}
+                                                            amount={stripFromPrefix(
+                                                                convertedPriceText,
+                                                                t
+                                                            )}
                                                             from={!isRange}
                                                             size="sm"
                                                             align="end"
@@ -874,8 +900,8 @@ function PriceListRowItem({
                             {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
                             <div className="mt-1.5 sm:hidden">
                                 <PriceTag
-                                    amount={stripFromPrefix(row.displayPrice, t)}
-                                    from={!isRangePrice(row.displayPrice)}
+                                    amount={stripFromPrefix(displayPriceText, t)}
+                                    from={!isRangePrice(displayPriceText)}
                                     size="sm"
                                     align="start"
                                     tooltipCopy={null}
@@ -926,8 +952,8 @@ function PriceListRowItem({
                     }}
                 >
                     <PriceTag
-                        amount={stripFromPrefix(row.displayPrice, t)}
-                        from={!isRangePrice(row.displayPrice)}
+                        amount={stripFromPrefix(displayPriceText, t)}
+                        from={!isRangePrice(displayPriceText)}
                         size="sm"
                         align="end"
                         tooltipCopy={null}
