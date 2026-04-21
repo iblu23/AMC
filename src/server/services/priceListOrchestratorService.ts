@@ -412,9 +412,21 @@ class PriceListOrchestratorService {
         }
 
         try {
-            const query =
-                locale === 'pl' ? '' : `?lang=${encodeURIComponent(locale || 'pl')}`;
-            const response = await fetch(`${baseUrl}/api/procedures/price-list${query}`, {
+            const queryParams = new URLSearchParams();
+            if (locale && locale !== 'pl') {
+                queryParams.set('lang', locale);
+            }
+            if (staffId) {
+                queryParams.set('staffId', staffId);
+            }
+            if (search) {
+                queryParams.set('search', search);
+            }
+            if (currency) {
+                queryParams.set('currency', currency);
+            }
+            const query = queryParams.toString();
+            const response = await fetch(`${baseUrl}/api/procedures/price-list${query ? `?${query}` : ''}`, {
                 next: { tags: ['price-list'] },
                 signal,
             });

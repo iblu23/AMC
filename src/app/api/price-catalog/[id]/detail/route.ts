@@ -12,34 +12,25 @@ import {
 } from '@/server/services/procedureDoctorPricesService';
 import {
     formatCurrencyValue,
-    normalizeDisplayCurrency,
-    type DisplayCurrency,
+    SERVER_EXCHANGE_RATE_CURRENCY_CODES,
+    type ProcedurePriceCurrency,
     type ServerExchangeRateCurrency,
 } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
 import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { resolveRequestedCurrency } from '@/server/services/requestCurrencyResolver';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const SERVER_EXCHANGE_RATE_CURRENCIES = new Set<ServerExchangeRateCurrency>([
-    'EUR',
-    'USD',
-    'GBP',
-    'CHF',
-    'CZK',
-    'SEK',
-    'NOK',
-    'DKK',
-    'JPY',
-    'CAD',
-    'AUD',
-]);
+const SERVER_EXCHANGE_RATE_CURRENCIES = new Set<ServerExchangeRateCurrency>(
+    SERVER_EXCHANGE_RATE_CURRENCY_CODES
+);
 
 function isServerExchangeRateCurrency(
-    currency: DisplayCurrency
+    currency: ProcedurePriceCurrency
 ): currency is ServerExchangeRateCurrency {
     return SERVER_EXCHANGE_RATE_CURRENCIES.has(currency as ServerExchangeRateCurrency);
 }
@@ -69,8 +60,17 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
         await assertSchemaReady();
 
         const url = new URL(request.url);
-        const requestedCurrency =
-            normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
+        const currencyResolution = await resolveRequestedCurrency(request);
+        if (currencyResolution.invalidQueryCurrency) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
+                },
+                { status: 400 }
+            );
+        }
+        const requestedCurrency = currencyResolution.currency;
         const lang = url.searchParams.get('lang') ?? 'pl';
         const locale = (lang === 'en' || lang === 'de' ? lang : 'pl') as 'pl' | 'en' | 'de';
         const rawStaffId = url.searchParams.get('staffId');

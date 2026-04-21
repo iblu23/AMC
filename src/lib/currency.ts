@@ -73,6 +73,48 @@ export type ServerExchangeRateCurrency =
     | 'MYR'
     | 'IDR';
 
+export const SERVER_EXCHANGE_RATE_CURRENCY_CODES = [
+    'EUR',
+    'USD',
+    'GBP',
+    'CHF',
+    'CZK',
+    'SEK',
+    'NOK',
+    'DKK',
+    'JPY',
+    'CAD',
+    'AUD',
+    'HUF',
+    'TRY',
+    'RON',
+    'BGN',
+    'ISK',
+    'BRL',
+    'MXN',
+    'SGD',
+    'HKD',
+    'NZD',
+    'KRW',
+    'CNY',
+    'INR',
+    'ZAR',
+    'ILS',
+    'THB',
+    'UAH',
+    'CLP',
+    'PHP',
+    'MYR',
+    'IDR',
+] as const satisfies ReadonlyArray<ServerExchangeRateCurrency>;
+
+export type ProcedurePriceCurrency = 'PLN' | ServerExchangeRateCurrency;
+
+export const PROCEDURE_PRICE_CURRENCY_CODES = [
+    'PLN',
+    ...SERVER_EXCHANGE_RATE_CURRENCY_CODES,
+] as const satisfies ReadonlyArray<ProcedurePriceCurrency>;
+
 export type ExchangeRatesMap = {
     PLN: number;
     EUR: number | null;
@@ -152,6 +194,19 @@ export function normalizeDisplayCurrency(value: string | null | undefined): Disp
         return normalized as DisplayCurrency;
     }
     return null;
+}
+
+export function parseProcedurePriceCurrency(
+    value: string | null | undefined
+): ProcedurePriceCurrency | null {
+    const normalized = normalizeDisplayCurrency(value);
+    if (!normalized) {
+        return null;
+    }
+
+    return PROCEDURE_PRICE_CURRENCY_CODES.includes(normalized as ProcedurePriceCurrency)
+        ? (normalized as ProcedurePriceCurrency)
+        : null;
 }
 
 export function formatCurrencyValue(

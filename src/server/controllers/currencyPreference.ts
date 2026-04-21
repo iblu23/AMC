@@ -179,15 +179,19 @@ export async function updateCurrencyPreferenceController(request: NextRequest) {
             fallbackCurrency,
         });
 
-        const response = NextResponse.json({
-            success: true,
-            data: {
-                currency: fallbackCurrency,
-                source: 'default' as const,
-                updatedAt: null,
-                visitorToken: fallbackVisitorToken,
+        const response = NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to persist currency preference',
+                data: {
+                    currency: fallbackCurrency,
+                    source: 'default' as const,
+                    updatedAt: null,
+                    visitorToken: fallbackVisitorToken,
+                },
             },
-        });
+            { status: 500 }
+        );
         setPreferenceCookie(response, fallbackVisitorToken);
         return response;
     }

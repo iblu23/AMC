@@ -38,6 +38,7 @@ export const PRICE_LIST_FILTER_URL_PARAMS = {
     search: 'q',
     doctor: 'doctor',
     problem: 'problem',
+    currency: 'currency',
 } as const;
 
 /* ── Types ─────────────────────────────────────────────────────────── */
@@ -176,10 +177,12 @@ export function buildPriceListFilterChips({
 export interface UsePriceListFilterUrlSyncArgs {
     searchQuery: string;
     selectedDoctorId: number | null;
+    selectedCurrency?: string;
     /** Optional — omit when the caller doesn't use decision helper. */
     decisionProblemId?: string | null;
     setSearchQuery: (next: string) => void;
     setSelectedDoctorId: (next: number | null) => void;
+    setSelectedCurrency?: (next: string) => void;
     /** Optional setter — only required when `decisionProblemId` is provided. */
     setDecisionProblemId?: (next: string | null) => void;
     /**
@@ -192,6 +195,7 @@ export interface UsePriceListFilterUrlSyncArgs {
     searchParam?: string;
     doctorParam?: string;
     problemParam?: string;
+    currencyParam?: string;
     /** Disable URL writes (tests / embedded contexts). */
     disabled?: boolean;
 }
@@ -203,14 +207,17 @@ export interface UsePriceListFilterUrlSyncArgs {
 export function usePriceListFilterUrlSync({
     searchQuery,
     selectedDoctorId,
+    selectedCurrency,
     decisionProblemId,
     setSearchQuery,
     setSelectedDoctorId,
+    setSelectedCurrency,
     setDecisionProblemId,
     skipInitialHydration = false,
     searchParam = PRICE_LIST_FILTER_URL_PARAMS.search,
     doctorParam = PRICE_LIST_FILTER_URL_PARAMS.doctor,
     problemParam = PRICE_LIST_FILTER_URL_PARAMS.problem,
+    currencyParam = PRICE_LIST_FILTER_URL_PARAMS.currency,
     disabled = false,
 }: UsePriceListFilterUrlSyncArgs): void {
     const router = useRouter();
@@ -229,6 +236,7 @@ export function usePriceListFilterUrlSync({
         const urlDoctorRaw = searchParams.get(doctorParam);
         const urlDoctor = urlDoctorRaw != null ? Number(urlDoctorRaw) : null;
         const urlProblem = searchParams.get(problemParam);
+        const urlCurrency = searchParams.get(currencyParam);
 
         if (urlSearch !== searchQuery) {
             setSearchQuery(urlSearch);
@@ -238,6 +246,9 @@ export function usePriceListFilterUrlSync({
         }
         if (setDecisionProblemId && urlProblem && urlProblem !== (decisionProblemId ?? null)) {
             setDecisionProblemId(urlProblem);
+        }
+        if (setSelectedCurrency && urlCurrency && urlCurrency !== selectedCurrency) {
+            setSelectedCurrency(urlCurrency);
         }
         // `searchQuery` / `selectedDoctorId` / `decisionProblemId` are
         // intentionally omitted from the dep array — this effect must
@@ -260,6 +271,9 @@ export function usePriceListFilterUrlSync({
         if (decisionProblemId) params.set(problemParam, decisionProblemId);
         else params.delete(problemParam);
 
+        if (selectedCurrency) params.set(currencyParam, selectedCurrency);
+        else params.delete(currencyParam);
+
         const nextQs = params.toString();
         const nextHref = nextQs ? `${pathname}?${nextQs}` : pathname;
 
@@ -273,6 +287,7 @@ export function usePriceListFilterUrlSync({
         disabled,
         searchQuery,
         selectedDoctorId,
+        selectedCurrency,
         decisionProblemId,
         pathname,
         router,
@@ -280,6 +295,7 @@ export function usePriceListFilterUrlSync({
         searchParam,
         doctorParam,
         problemParam,
+        currencyParam,
     ]);
 }
 

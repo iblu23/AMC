@@ -69,15 +69,29 @@ async function fetchJson<T>(
     }
 }
 
-function buildPriceListUrl(baseUrl: string, locale?: string): string {
-    const query = locale === 'pl' || !locale ? '' : `?lang=${encodeURIComponent(locale)}`;
-    return `${baseUrl}/api/procedures/price-list${query}`;
+function buildPriceListUrl(params: LegacyCennikFetchParams): string {
+    const queryParams = new URLSearchParams();
+    if (params.locale && params.locale !== 'pl') {
+        queryParams.set('lang', params.locale);
+    }
+    if (params.staffId) {
+        queryParams.set('staffId', params.staffId);
+    }
+    if (params.search) {
+        queryParams.set('search', params.search);
+    }
+    if (params.currency) {
+        queryParams.set('currency', params.currency);
+    }
+
+    const query = queryParams.toString();
+    return `${params.baseUrl}/api/procedures/price-list${query ? `?${query}` : ''}`;
 }
 
 export async function fetchCennikDataLegacy(
     params: LegacyCennikFetchParams
 ): Promise<LegacyCennikPayload> {
-    const { baseUrl, locale, signal } = params;
+    const { baseUrl, signal } = params;
 
     const emptyPriceList = {
         data: [] as PriceCategory[],
@@ -97,7 +111,7 @@ export async function fetchCennikDataLegacy(
     const [priceListPayload, doctorsPayload, backgroundPayload, categoriesPayload] =
         await Promise.all([
             fetchJson<{ data?: PriceCategory[]; meta?: PriceListMeta }>(
-                buildPriceListUrl(baseUrl, locale),
+                buildPriceListUrl(params),
                 {},
                 'price-list',
                 signal

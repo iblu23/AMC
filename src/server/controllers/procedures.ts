@@ -49,7 +49,6 @@ import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 import {
     formatCurrencyValue,
-    normalizeDisplayCurrency,
     type DisplayCurrency,
 } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
@@ -64,6 +63,7 @@ import {
     getProcedureDoctorPriceForStaffInService,
     listProcedureDoctorPricesInService,
 } from '@/server/services/procedureDoctorPricesService';
+import { resolveRequestedCurrency } from '@/server/services/requestCurrencyResolver';
 
 const tracer = trace.getTracer('amc.procedures.controller');
 
@@ -1159,9 +1159,17 @@ export async function listProcedurePriceList(request: NextRequest) {
                         ReturnType<typeof listProcedureDoctorPricesInService>
                     >[number];
 
-                    const requestedCurrency = toPriceListCurrency(
-                        normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN'
-                    );
+                    const currencyResolution = await resolveRequestedCurrency(request);
+                    if (currencyResolution.invalidQueryCurrency) {
+                        return NextResponse.json(
+                            {
+                                success: false,
+                                error: `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
+                            },
+                            { status: 400 }
+                        );
+                    }
+                    const requestedCurrency = toPriceListCurrency(currencyResolution.currency);
                     const procedures = (await listPriceListInService(lang)) as Array<
                         Record<string, unknown>
                     >;
@@ -1888,8 +1896,18 @@ export async function listProcedurePriceList(request: NextRequest) {
 export async function getProcedurePricing(request: NextRequest, slugOrId: string) {
     try {
         const url = new URL(request.url);
+        const currencyResolution = await resolveRequestedCurrency(request);
+        if (currencyResolution.invalidQueryCurrency) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
+                },
+                { status: 400 }
+            );
+        }
         const payload = procedurePricingRequestSchema.parse({
-            currency: normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN',
+            currency: currencyResolution.currency,
             lang: url.searchParams.get('lang') ?? undefined,
             pricingDate: url.searchParams.get('pricingDate') ?? undefined,
             staffId: url.searchParams.get('staffId') ?? undefined,
@@ -1913,7 +1931,21 @@ export async function getProcedurePricing(request: NextRequest, slugOrId: string
 
 export async function calculateProcedurePricingController(request: NextRequest, slugOrId: string) {
     try {
-        const payload = procedurePricingRequestSchema.parse(await request.json());
+        const rawPayload = (await request.json()) as Record<string, unknown>;
+        const currencyResolution = await resolveRequestedCurrency(request);
+        if (currencyResolution.invalidQueryCurrency) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
+                },
+                { status: 400 }
+            );
+        }
+        const payload = procedurePricingRequestSchema.parse({
+            ...rawPayload,
+            currency: rawPayload.currency ?? currencyResolution.currency,
+        });
         const procedure = (await getProcedureInService(slugOrId, payload.lang)) as Record<
             string,
             unknown

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { procedurePriceCurrencySchema } from './currency';
 
 const isoDateSchema = z
     .string()
@@ -182,7 +183,7 @@ export const procedurePricingSelectionsSchema = z.record(
 );
 
 export const procedurePricingRequestSchema = z.object({
-    currency: z.enum(['PLN', 'EUR', 'USD']).optional(),
+    currency: procedurePriceCurrencySchema.optional(),
     lang: z.enum(['pl', 'en', 'de']).optional(),
     pricingDate: isoDateSchema.optional(),
     staffId: z.coerce.number().int().positive().optional(),

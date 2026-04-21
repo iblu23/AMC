@@ -9,7 +9,7 @@ import {
     useState,
     useTransition,
 } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n-compat';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -533,6 +533,7 @@ export function UnifiedPriceListClientIsland({
     initialProcedureCategories = [],
 }: UnifiedPriceListProps = {}) {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { t, i18n } = useTranslation();
     const hasHydrated = useCennikUiStore(cennikUiSelectors.hasHydrated);
     const setHasHydrated = useCennikUiStore(cennikUiSelectors.setHasHydrated);
@@ -594,8 +595,11 @@ export function UnifiedPriceListClientIsland({
     usePriceListFilterUrlSync({
         searchQuery,
         selectedDoctorId,
+        selectedCurrency,
         setSearchQuery,
         setSelectedDoctorId,
+        setSelectedCurrency: (next) =>
+            setSelectedCurrency(toValidCurrency(normalizeDisplayCurrency(next))),
     });
 
     const animConfig = usePricelistAnimations();
@@ -619,15 +623,20 @@ export function UnifiedPriceListClientIsland({
 
     useEffect(() => {
         setHasHydrated(true);
+        const urlCurrency = normalizeDisplayCurrency(searchParams?.get('currency'));
         const storedCurrency = normalizeDisplayCurrency(
             window.localStorage.getItem(PREFERRED_CURRENCY_KEY)
         );
-        setSelectedCurrency(toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser()));
+        const nextCurrency = toValidCurrency(
+            urlCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
+        );
+        setSelectedCurrency(nextCurrency);
+        window.localStorage.setItem(PREFERRED_CURRENCY_KEY, nextCurrency);
         injectStyles();
         // Schedule the heavy below-fold list render as a low-priority transition so
         // the browser can paint the above-fold header and filters first, reducing TBT.
         startListTransition(() => setListReady(true));
-    }, [setHasHydrated, setListReady, startListTransition]);
+    }, [searchParams, setHasHydrated, setListReady, startListTransition]);
 
     const handleLivePriceListUpdate = useCallback(async () => {
         showLiveUpdateNotice();
@@ -677,11 +686,24 @@ export function UnifiedPriceListClientIsland({
                 });
             });
             setSelectedCurrency(normalized);
+            const nextParams = new URLSearchParams(searchParams?.toString() ?? '');
+            nextParams.set('currency', normalized);
+            const nextQuery = nextParams.toString();
+            startRefreshTransition(() => {
+                router.replace(nextQuery ? `?${nextQuery}` : '?', { scroll: false });
+                router.refresh();
+            });
             window.setTimeout(() => {
                 setCurrencySwitchInFlight(false);
             }, 150);
         },
-        [setCurrencySwitchInFlight, setSelectedCurrency]
+        [
+            router,
+            searchParams,
+            setCurrencySwitchInFlight,
+            setSelectedCurrency,
+            startRefreshTransition,
+        ]
     );
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
@@ -953,13 +975,7 @@ export function UnifiedPriceListClientIsland({
             : '';
         return `${priceListMeta.rateSource}${dateSuffix}`;
     }, [selectedCurrency, priceListMeta, t]);
-    const effectiveDisplayCurrency = useMemo(
-        () =>
-            toValidCurrency(
-                normalizeDisplayCurrency(priceListMeta?.effectiveCurrency) ?? selectedCurrency
-            ),
-        [priceListMeta?.effectiveCurrency, selectedCurrency]
-    );
+    const effectiveDisplayCurrency = selectedCurrency;
 
     const error = priceListError
         ? t('pricing.loadError', 'Nie udalo sie zaladowac cennika. Sprobuj ponownie za chwile.')

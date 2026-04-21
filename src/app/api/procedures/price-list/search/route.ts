@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { listProcedurePriceList } from '@/server/controllers/procedures';
 import { logger } from '@/lib/client-logger';
+import { resolveRequestedCurrency } from '@/server/services/requestCurrencyResolver';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,6 @@ export const dynamic = 'force-dynamic';
 const SearchQuerySchema = z.object({
     q: z.string().min(1).max(80), // Query must be 1-80 chars
     lang: z.enum(['pl', 'en', 'de']).optional().default('pl'),
-    currency: z.enum(['PLN', 'EUR', 'USD', 'GBP']).optional().default('PLN'),
     limit: z.number().int().min(1).max(100).optional().default(50),
     offset: z.number().int().min(0).optional().default(0),
 });
@@ -98,7 +98,6 @@ export async function GET(request: NextRequest) {
         const parsed = SearchQuerySchema.safeParse({
             q: searchParams.get('q'),
             lang: searchParams.get('lang'),
-            currency: searchParams.get('currency'),
             limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined,
             offset: searchParams.get('offset')
                 ? parseInt(searchParams.get('offset')!, 10)
@@ -115,7 +114,22 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const { q, lang, currency, limit, offset } = parsed.data;
+        const { q, lang, limit, offset } = parsed.data;
+        const currencyResolution = await resolveRequestedCurrency(request);
+        if (currencyResolution.invalidQueryCurrency) {
+            return NextResponse.json(
+                {
+                    error: 'Invalid currency parameter',
+                    details: {
+                        currency: [
+                            `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
+                        ],
+                    },
+                },
+                { status: 400 }
+            );
+        }
+        const currency = currencyResolution.currency;
 
         // Fetch full price list (server-side cache hit likely)
         // Create a mock NextRequest with query params for the controller
