@@ -47,6 +47,7 @@ export function usePriceListServerData({
     const [meta, setMeta] = useState<PriceListMeta | null>(initialMeta);
     const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState<Error | null>(null);
+    const isFetchingRef = useRef(false);
     const initialCurrencyRef = useRef<DisplayCurrency>(
         initialMeta?.effectiveCurrency ?? initialMeta?.requestedCurrency ?? 'PLN'
     );
@@ -58,7 +59,8 @@ export function usePriceListServerData({
      * Does not include currency in request — prices are always PLN base.
      */
     const refetch = useCallback(async () => {
-        if (isFetching) return;
+        if (isFetchingRef.current) return;
+        isFetchingRef.current = true;
         setIsFetching(true);
         setError(null);
 
@@ -103,9 +105,10 @@ export function usePriceListServerData({
             setError(error);
             logger.error('Price list refetch failed', { error, currency, lang });
         } finally {
+            isFetchingRef.current = false;
             setIsFetching(false);
         }
-    }, [currency, isFetching, lang]);
+    }, [currency, lang]);
 
     useEffect(() => {
         const initialCurrency = initialCurrencyRef.current;

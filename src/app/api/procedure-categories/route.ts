@@ -12,8 +12,20 @@ import {
 import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { applyStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
+import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
 export const runtime = 'nodejs';
 
+/**
+ * Performance Orchestrator — TIER 1 (Static Content)
+ *
+ * Procedure categories are low-volatility reference data. Route stays
+ * `force-dynamic` so admin mutations + `?activeOnly=true` variants keep
+ * working; the CDN/browser cache layer is driven entirely by explicit
+ * `Cache-Control` headers applied on the success path. Admin mutations call
+ * `invalidateProceduresContent()` which busts the tag and forces edge
+ * revalidation on the next request.
+ */
 export const dynamic = 'force-dynamic';
 
 const generateSlug = (name: string) =>
@@ -130,7 +142,14 @@ async function GETHandler(request: NextRequest) {
             .where(condition)
             .orderBy(asc(procedureCategories.orderIndex), asc(procedureCategories.name));
 
-        return success(rows.map(toApiRow));
+        const response = success(rows.map(toApiRow));
+
+        applyStaticContentCaching(response, {
+            tag: PRICE_LIST_CACHE_CONFIG.PROCEDURE_CATEGORIES.tag,
+            vary: 'Accept-Language, Accept-Encoding',
+        });
+
+        return response;
     } catch (e) {
         log.error('Error fetching procedure categories', {
             route: '/api/procedure-categories',

@@ -6,9 +6,20 @@ import { listProcedurePriceList } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { cacheFetch, buildCacheKey, CACHE_PREFIX } from '@/lib/cache';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { applyRealTimeContentCaching } from '@/lib/cache/cachingStrategyAdapter';
+import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
 
 export const runtime = 'nodejs';
 
+/**
+ * Performance Orchestrator — TIER 3 (Real-Time Content)
+ *
+ * Price list payloads are highly volatile (admin edits, currency drift,
+ * doctor overrides). HTTP caching is disabled end-to-end via the real-time
+ * adapter; server-side request coalescing still prevents thundering herd
+ * within a 60s window. Invalidation is driven by the orchestrator's
+ * `invalidateAllPriceListCaches()` helper on mutations.
+ */
 export const dynamic = 'force-dynamic';
 
 /**
@@ -81,8 +92,9 @@ async function GETHandler(request: NextRequest) {
                         response.headers.set('content-type', 'application/json; charset=utf-8');
                         response.headers.set('etag', cachedData.etag);
                         response.headers.set('x-cache', 'COALESCED');
-                        // Keep this endpoint fresh so newly added procedures show immediately.
-                        response.headers.set('cache-control', 'no-store, no-cache, must-revalidate');
+                        applyRealTimeContentCaching(response, {
+                            tag: PRICE_LIST_CACHE_CONFIG.PRICE_LIST.tag,
+                        });
                         return response;
                     }
 
@@ -140,12 +152,17 @@ async function GETHandler(request: NextRequest) {
                     response.headers.set('etag', cachedData.etag);
 
                 /**
-                 * PHASE 3: HTTP Cache-Control strategy
-                 * No-store/no-cache ensures admin updates become visible without delay.
-                 * Vary keeps locale/encoding-specific responses separated.
+                 * PHASE 3: HTTP Cache-Control strategy (TIER 3 — Real-Time)
+                 * Applied via the Performance Orchestrator caching adapter so
+                 * headers stay consistent with the documented tier contract:
+                 *   Cache-Control:     no-store, no-cache, must-revalidate
+                 *   CDN-Cache-Control: no-store
+                 *   Pragma:            no-cache
+                 *   Vary:              Accept-Language, Accept-Encoding
                  */
-                    response.headers.set('cache-control', 'no-store, no-cache, must-revalidate');
-                    response.headers.set('vary', 'Accept-Language, Accept-Encoding');
+                    applyRealTimeContentCaching(response, {
+                        tag: PRICE_LIST_CACHE_CONFIG.PRICE_LIST.tag,
+                    });
                     response.headers.set('x-cache', 'FRESH');
                     return response;
                 } finally {

@@ -9,8 +9,18 @@ import {
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { applySemiStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
+import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
 export const runtime = 'nodejs';
 
+/**
+ * Performance Orchestrator — TIER 2b (Semi-Static Content)
+ *
+ * Section backgrounds update only when admins change page styling. GET
+ * success responses receive a semi-static `Cache-Control` with a 30-minute
+ * ISR window; write paths (POST/DELETE) remain uncached. Admin mutations
+ * invalidate via `invalidateProceduresContent()`.
+ */
 export const dynamic = 'force-dynamic';
 
 async function GETHandler(
@@ -24,11 +34,14 @@ async function GETHandler(
             pageKey,
         ]);
 
-        if (!rows[0]) {
-            return success(null);
-        }
+        const response = success(rows[0] ?? null);
 
-        return success(rows[0]);
+        applySemiStaticContentCaching(response, {
+            revalidateSeconds: PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.revalidateSeconds,
+            tag: PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.tag,
+        });
+
+        return response;
     } catch (e) {
         log.error('Error fetching section background', {
             error: e,

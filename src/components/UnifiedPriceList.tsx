@@ -266,7 +266,7 @@ function ProcedureRow({
         return stripFromPrefix(procedure.displayPrice, t);
     })();
 
-    const priceLabel = t('unifiedPricing.from', 'From');
+    const priceLabel = '';
 
     /* Derive an auto scope badge unless the backend explicitly set one.
        The heuristic stays in sync with the List view via the shared

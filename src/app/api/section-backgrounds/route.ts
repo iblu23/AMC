@@ -2,14 +2,30 @@ import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { applySemiStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
+import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
 export const runtime = 'nodejs';
 
+/**
+ * Performance Orchestrator — TIER 2b (Semi-Static Content)
+ *
+ * Section backgrounds list endpoint. GET success responses carry the
+ * semi-static tier cache policy; admin mutations on the companion
+ * `[pageKey]` route invalidate via `invalidateProceduresContent()`.
+ */
 export const dynamic = 'force-dynamic';
 
 async function GETHandler() {
     try {
         const { rows } = await query('SELECT * FROM section_backgrounds ORDER BY page_key ASC');
-        return success(rows);
+        const response = success(rows);
+
+        applySemiStaticContentCaching(response, {
+            revalidateSeconds: PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.revalidateSeconds,
+            tag: PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.tag,
+        });
+
+        return response;
     } catch (e) {
         log.error('Error fetching section backgrounds', {
             route: '/api/section-backgrounds',

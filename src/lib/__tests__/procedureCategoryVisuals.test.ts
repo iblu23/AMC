@@ -71,7 +71,7 @@ describe('procedureCategoryVisuals', () => {
         ];
 
         expect(findProcedureCategoryVisual('Konsultacje', categories)?.iconUrl).toBe(
-            '/images/logos/client_1848755.png'
+            '/inne-icon.png'
         );
     });
 

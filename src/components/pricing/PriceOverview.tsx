@@ -53,7 +53,8 @@ export default function PriceOverview({
     tooltipCopy,
 }: PriceOverviewProps) {
     const hasRangePrice = /\s[\u2013-]\s/.test(fromPrice);
-    const shouldShowFromIndicator = hasMultipleDoctors || hasRangePrice;
+    const hasPriceLabel = Boolean(priceLabel && priceLabel.trim().length > 0);
+    const shouldShowFromIndicator = hasPriceLabel && (hasMultipleDoctors || hasRangePrice);
 
     return (
         <div

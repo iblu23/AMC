@@ -294,7 +294,7 @@ function ListViewImpl({
                                     minWidth: '10rem',
                                 }}
                             >
-                                {t('pricing.listCol.price', 'Od')}
+                                {t('pricing.listCol.price', 'Cena')}
                             </th>
                         </tr>
                     </thead>
@@ -779,7 +779,7 @@ function PriceListRowItem({
                                                                 convertedPriceText,
                                                                 t
                                                             )}
-                                                            from={!isRange}
+                                                            from={false}
                                                             size="sm"
                                                             align="start"
                                                             tooltipCopy={null}
@@ -792,7 +792,7 @@ function PriceListRowItem({
                                                                 convertedPriceText,
                                                                 t
                                                             )}
-                                                            from={!isRange}
+                                                            from={false}
                                                             size="sm"
                                                             align="end"
                                                             tooltipCopy={null}
@@ -901,7 +901,7 @@ function PriceListRowItem({
                             <div className="mt-1.5 sm:hidden">
                                 <PriceTag
                                     amount={stripFromPrefix(displayPriceText, t)}
-                                    from={!isRangePrice(displayPriceText)}
+                                    from={false}
                                     size="sm"
                                     align="start"
                                     tooltipCopy={null}
@@ -953,7 +953,7 @@ function PriceListRowItem({
                 >
                     <PriceTag
                         amount={stripFromPrefix(displayPriceText, t)}
-                        from={!isRangePrice(displayPriceText)}
+                        from={false}
                         size="sm"
                         align="end"
                         tooltipCopy={null}

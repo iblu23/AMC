@@ -294,12 +294,21 @@ Pragma: no-cache
 - [x] Page refactored to use orchestrator
 - [x] Build passes (typecheck, lint, build)
 
-### Phase 2: Apply to API Endpoints (TODO)
+### Phase 2: Database Integration (COMPLETE) ✅
 
-- [ ] `/api/procedures/price-list` — Apply TIER 3 (real-time)
-- [ ] `/api/procedures/doctors` — Apply TIER 2a (ISR)
-- [ ] `/api/section-backgrounds` — Apply TIER 2b (ISR)
-- [ ] `/api/procedure-categories` — Apply TIER 1 (static)
+- [x] Repository wired to real Drizzle queries (categories, doctors, backgrounds)
+- [x] Fail-soft normalization (timestamps, nullable fields, empty results)
+- [x] Orchestrator hardened with per-tier timeouts, isolation, and `TierOutcome` metadata
+- [x] Repository + orchestrator unit tests (27 tests, all passing)
+
+### Phase 3: Apply Cache Headers to API Endpoints (COMPLETE) ✅
+
+- [x] `/api/procedures/price-list` — TIER 3 (real-time) applied on both FRESH and COALESCED paths
+- [x] `/api/procedures/doctors` — TIER 2a (ISR) applied on success responses only
+- [x] `/api/section-backgrounds` + `/api/section-backgrounds/[pageKey]` — TIER 2b (ISR) applied on GET success paths
+- [x] `/api/procedure-categories` — TIER 1 (static) applied on GET success path
+- [x] `cachingStrategyAdapter.ts` widened to accept `Response | NextResponse`, with optional `Vary`, `tag`, and tier-specific knobs (`revalidateSeconds`, `browserMaxAgeSeconds`, `staleWhileRevalidateSeconds`)
+- [x] 20 new unit + integration tests (`cachingStrategyAdapter.test.ts` + `cennik-routes-caching.test.ts`)
 
 **Example Implementation**:
 
@@ -310,10 +319,10 @@ applySemiStaticContentCaching(response); // for doctors/backgrounds
 applyStaticContentCaching(response); // for categories
 ```
 
-### Phase 3: Test & Monitor (TODO)
+### Phase 3: Test & Monitor (PARTIAL)
 
-- [ ] Unit tests for orchestrator service
-- [ ] Integration tests for repository layer
+- [x] Unit tests for orchestrator service (14 tests)
+- [x] Unit tests for repository layer (13 tests)
 - [ ] E2E tests via Playwright
 - [ ] Performance monitoring with Lighthouse
 - [ ] Monitor cache hit ratios
@@ -460,7 +469,7 @@ private async fetchNewDataTier(): Promise<NewData[]> {
 
 ### Current Limitations
 
-1. **Repository Placeholder**: DB queries not yet implemented (Drizzle integration needed)
+1. ~~**Repository Placeholder**: DB queries not yet implemented (Drizzle integration needed)~~ ✅ Resolved in Phase 2
 2. **Manual Invalidation**: Doesn't auto-detect when to invalidate (manual call required)
 3. **Geographic Caching**: No multi-region CDN coordination yet
 

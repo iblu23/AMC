@@ -1,149 +1,190 @@
 /**
  * Performance Orchestrator: Next.js Caching Strategy Adapter
  *
- * This module provides helper functions to apply appropriate Next.js caching directives
- * to route handlers based on data tier and volatility characteristics.
+ * Helpers that apply the correct Cache-Control / CDN-Cache-Control / Vary
+ * directives on an outgoing response based on its data tier.
  *
- * Use these helpers in your API route handlers to ensure consistent caching behavior
- * across the price-list endpoints.
+ * Supported response shapes:
+ *   - `NextResponse` (framework response wrapper)
+ *   - `Response` (spec response, e.g. `Response.json(...)`)
+ *
+ * Both expose a mutable `Headers` via `.headers.set(...)`, so the helpers are
+ * type-safe for either.
  */
 
 import { CACHE_CONTROL } from '@/lib/cache/policies';
 import type { NextResponse } from 'next/server';
 
 /**
- * TIER 1: Static Content Caching Strategy
- * Applied to: Procedure categories, unchanging reference data
- *
- * Implementation: force-cache directive
- * - Browser: Cached indefinitely (relies on versioning for updates)
- * - CDN (Vercel): Cached indefinitely
- * - Server: Cached indefinitely
- *
- * Invalidation: Manual only (via revalidatePath or revalidateTag)
+ * Minimal structural type so route handlers can pass either a `NextResponse`
+ * or a plain `Response` (e.g. one produced by the `success()` / `error()`
+ * helpers in `@/db/drizzle`).
  */
-export function applyStaticContentCaching(response: NextResponse): void {
-    // force-cache tells Next.js to cache indefinitely
-    // Vercel will serve from edge cache without checking origin
-    response.headers.set('Cache-Control', CACHE_CONTROL.IMMUTABLE_VERSIONED_ASSET);
-    response.headers.set('CDN-Cache-Control', 'max-age=31536000, immutable');
+export type CacheableResponse = Pick<NextResponse, 'headers'> | Response;
+
+/**
+ * TIER 1 options
+ */
+export interface StaticCacheOptions {
+    /**
+     * Vary header to attach. Defaults to `Accept-Encoding` to keep gzip/br
+     * responses separated at the CDN without creating per-user fragments.
+     */
+    vary?: string;
+    /**
+     * Optional single invalidation tag (e.g. `price-list:procedure-categories`).
+     * Attached as `x-cache-tag` for downstream observability.
+     */
+    tag?: string;
 }
 
 /**
- * TIER 2: Semi-Static Content Caching Strategy (ISR Pattern)
- * Applied to: Pricing doctors, section backgrounds
- *
- * Implementation: ISR with revalidation intervals
- * - Browser: 5-minute cache (max-age=300)
- * - CDN: 1-hour cache (s-maxage=3600)
- * - Server: 1-hour cache (soft cache, can be revalidated)
- *
- * Revalidation: Automatic interval + manual tag invalidation
+ * TIER 2 options
  */
-export function applySemiStaticContentCaching(response: NextResponse): void {
-    // Use SWR (Stale-While-Revalidate) pattern
-    // Browser gets fresh within 5min, CDN serves stale+revalidates, origin checks freshness
-    response.headers.set('Cache-Control', CACHE_CONTROL.SEMI_DYNAMIC_SWR);
-    response.headers.set('CDN-Cache-Control', 'max-age=3600, s-maxage=1800');
-
-    // Tag for manual invalidation
-    response.headers.set('x-cache-tag', 'semi-static');
+export interface SemiStaticCacheOptions {
+    /**
+     * ISR revalidate window at the CDN layer (s-maxage). Defaults to 1800s
+     * (30 min) per the Performance Orchestrator contract for `/cennik`.
+     */
+    revalidateSeconds?: number;
+    /**
+     * Browser max-age (short, so admin edits surface within minutes).
+     * Defaults to 300s (5 min).
+     */
+    browserMaxAgeSeconds?: number;
+    /**
+     * SWR window (stale-while-revalidate) in seconds. Defaults to 600s.
+     */
+    staleWhileRevalidateSeconds?: number;
+    /**
+     * Vary header. Defaults to `Accept-Language, Accept-Encoding` because
+     * semi-static data (doctors, backgrounds) is often locale-aware.
+     */
+    vary?: string;
+    /**
+     * Optional single invalidation tag for observability.
+     */
+    tag?: string;
 }
 
 /**
- * TIER 3: Real-Time Content Caching Strategy (No-Store)
- * Applied to: Price list (volatile data)
- *
- * Implementation: no-store + request coalescing
- * - Browser: No cache (always fetch)
- * - CDN: No cache (always fetch)
- * - Server: 60-second cache for request deduplication only
- *
- * Server-side request coalescing prevents thundering herd
- * when multiple concurrent requests for the same price-list arrive.
- *
- * Invalidation: Immediate (no HTTP caching, only server cache)
+ * TIER 3 options
  */
-export function applyRealTimeContentCaching(response: NextResponse): void {
-    // no-store ensures browsers don't cache; prevent stale pricing
-    response.headers.set('Cache-Control', CACHE_CONTROL.NO_STORE);
-    response.headers.set('CDN-Cache-Control', 'no-store');
+export interface RealTimeCacheOptions {
+    /**
+     * Vary header. Defaults to `Accept-Language, Accept-Encoding`.
+     */
+    vary?: string;
+    /**
+     * Optional invalidation tag for observability.
+     */
+    tag?: string;
+}
 
-    // Prevent proxy caching as well
-    response.headers.set('Pragma', 'no-cache');
-
-    // Tag for monitoring/analytics
-    response.headers.set('x-cache-tag', 'real-time');
+function setHeader(response: CacheableResponse, name: string, value: string): void {
+    // Both Response and NextResponse expose mutable headers; NextResponse just
+    // forwards to the underlying Headers.
+    (response as { headers: Headers }).headers.set(name, value);
 }
 
 /**
- * Shorthand: Apply appropriate cache strategy based on data tier
+ * TIER 1: Static Content — force-cache / immutable.
+ *
+ * Applied to endpoints whose payloads change rarely (procedure categories,
+ * taxonomy, reference data). The orchestrator-level `invalidateTag` /
+ * `invalidateProceduresContent` pipeline handles cross-tier busting.
+ *
+ * Headers:
+ *   Cache-Control:      public, max-age=31536000, immutable
+ *   CDN-Cache-Control:  max-age=31536000, immutable
+ *   Vary:               Accept-Encoding (or caller-supplied)
  */
-export function applyCachingStrategyForTier(
-    response: NextResponse,
-    tier: 'static' | 'semi-static' | 'real-time',
-    _options?: { revalidateSeconds?: number }
+export function applyStaticContentCaching(
+    response: CacheableResponse,
+    options: StaticCacheOptions = {}
 ): void {
-    switch (tier) {
-        case 'static':
-            applyStaticContentCaching(response);
-            break;
-        case 'semi-static':
-            applySemiStaticContentCaching(response);
-            break;
-        case 'real-time':
-            applyRealTimeContentCaching(response);
-            break;
+    setHeader(response, 'Cache-Control', CACHE_CONTROL.IMMUTABLE_VERSIONED_ASSET);
+    setHeader(response, 'CDN-Cache-Control', 'max-age=31536000, immutable');
+    setHeader(response, 'Vary', options.vary ?? 'Accept-Encoding');
+
+    if (options.tag) {
+        setHeader(response, 'x-cache-tag', options.tag);
     }
 }
 
 /**
- * Example: Applying cache strategy to a procedure-categories endpoint
- * This should be TIER 1: Static (force-cache)
+ * TIER 2: Semi-Static Content — ISR with stale-while-revalidate.
  *
- * ```typescript
- * async function GET(request: NextRequest) {
- *     const categories = await getProcedureCategories();
- *     const response = NextResponse.json({ data: categories });
+ * Applied to doctors, section backgrounds, and other data that updates
+ * periodically but not per-request. Browsers get a short cache; the CDN
+ * holds the canonical cached copy with SWR revalidation.
  *
- *     // Apply static caching
- *     applyStaticContentCaching(response);
- *
- *     return response;
- * }
- * ```
+ * Headers (defaults):
+ *   Cache-Control:      public, max-age=300, s-maxage=1800, stale-while-revalidate=600
+ *   CDN-Cache-Control:  max-age=1800, stale-while-revalidate=600
+ *   Vary:               Accept-Language, Accept-Encoding
  */
+export function applySemiStaticContentCaching(
+    response: CacheableResponse,
+    options: SemiStaticCacheOptions = {}
+): void {
+    const revalidateSeconds = Math.max(1, Math.floor(options.revalidateSeconds ?? 1800));
+    const browserMaxAgeSeconds = Math.max(0, Math.floor(options.browserMaxAgeSeconds ?? 300));
+    const swrSeconds = Math.max(0, Math.floor(options.staleWhileRevalidateSeconds ?? 600));
+
+    const cacheControl = `public, max-age=${browserMaxAgeSeconds}, s-maxage=${revalidateSeconds}, stale-while-revalidate=${swrSeconds}`;
+    const cdnCacheControl = `max-age=${revalidateSeconds}, stale-while-revalidate=${swrSeconds}`;
+
+    setHeader(response, 'Cache-Control', cacheControl);
+    setHeader(response, 'CDN-Cache-Control', cdnCacheControl);
+    setHeader(response, 'Vary', options.vary ?? 'Accept-Language, Accept-Encoding');
+    setHeader(response, 'x-cache-tag', options.tag ?? 'semi-static');
+}
 
 /**
- * Example: Applying cache strategy to a pricing-doctors endpoint
- * This should be TIER 2: Semi-Static (ISR)
+ * TIER 3: Real-Time Content — no-store.
  *
- * ```typescript
- * async function GET(request: NextRequest) {
- *     const doctors = await getPricingDoctors();
- *     const response = NextResponse.json({ data: doctors });
+ * Applied to volatile data (price list). Server-side request coalescing at
+ * the route handler still reduces load; the HTTP layer simply refuses to
+ * cache so admin mutations are visible immediately.
  *
- *     // Apply ISR caching with 30-minute revalidation
- *     applySemiStaticContentCaching(response, { revalidateSeconds: 1800 });
- *
- *     return response;
- * }
- * ```
+ * Headers:
+ *   Cache-Control:      no-store, no-cache, must-revalidate
+ *   CDN-Cache-Control:  no-store
+ *   Pragma:             no-cache
+ *   Vary:               Accept-Language, Accept-Encoding
  */
+export function applyRealTimeContentCaching(
+    response: CacheableResponse,
+    options: RealTimeCacheOptions = {}
+): void {
+    setHeader(response, 'Cache-Control', CACHE_CONTROL.NO_STORE);
+    setHeader(response, 'CDN-Cache-Control', 'no-store');
+    setHeader(response, 'Pragma', 'no-cache');
+    setHeader(response, 'Vary', options.vary ?? 'Accept-Language, Accept-Encoding');
+    setHeader(response, 'x-cache-tag', options.tag ?? 'real-time');
+}
 
 /**
- * Example: Applying cache strategy to a price-list endpoint
- * This should be TIER 3: Real-Time (no-store)
+ * Shorthand: apply the correct strategy for a tier label.
  *
- * ```typescript
- * async function GET(request: NextRequest) {
- *     const priceList = await getPriceList();
- *     const response = NextResponse.json({ data: priceList });
- *
- *     // Apply real-time caching (no browser cache, server coalescing only)
- *     applyRealTimeContentCaching(response);
- *
- *     return response;
- * }
- * ```
+ * Useful for routes that decide the tier dynamically (e.g. based on a
+ * query parameter) instead of at module load time.
  */
+export function applyCachingStrategyForTier(
+    response: CacheableResponse,
+    tier: 'static' | 'semi-static' | 'real-time',
+    options?: StaticCacheOptions & SemiStaticCacheOptions & RealTimeCacheOptions
+): void {
+    switch (tier) {
+        case 'static':
+            applyStaticContentCaching(response, options);
+            break;
+        case 'semi-static':
+            applySemiStaticContentCaching(response, options);
+            break;
+        case 'real-time':
+            applyRealTimeContentCaching(response, options);
+            break;
+    }
+}
