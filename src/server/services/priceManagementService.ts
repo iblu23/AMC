@@ -1951,7 +1951,9 @@ export async function managedDeleteCategory(id: number): Promise<void> {
 export async function managedReorderCategories(
     ids: number[]
 ): Promise<PriceManagerCategoryOption[]> {
-    return withManagedOptionError(() => repoReorderCategories(ids));
+    const result = await withManagedOptionError(() => repoReorderCategories(ids));
+    invalidateProceduresContent();
+    return result;
 }
 
 // ─── Procedure Name Management CRUD ─────────────

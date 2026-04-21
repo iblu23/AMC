@@ -43,6 +43,7 @@ type SortableEntryRowProps = {
     onToggleSelect: (id: number) => void;
     onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     canManage?: boolean;
+    canReorderEntries?: boolean;
 };
 
 function SortableEntryRow({
@@ -56,6 +57,7 @@ function SortableEntryRow({
     onToggleSelect,
     onMoveEntry,
     canManage,
+    canReorderEntries,
 }: SortableEntryRowProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: entry.id,
@@ -83,8 +85,13 @@ function SortableEntryRow({
                         type="button"
                         {...attributes}
                         {...listeners}
-                        className="cursor-grab active:cursor-grabbing p-1 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded transition-colors"
-                        title="Przeciągnij, aby zmienić kolejność"
+                        disabled={!canReorderEntries}
+                        className="cursor-grab active:cursor-grabbing p-1 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                        title={
+                            canReorderEntries
+                                ? 'Przeciągnij, aby zmienić kolejność'
+                                : 'Aby zmieniać kolejność, wyłącz wyszukiwanie i filtr statusu oraz ustaw sortowanie na Kolejność (rosnąco).'
+                        }
                         aria-label={`Zmień kolejność: ${entry.name}`}
                     >
                         <GripVertical size={16} />
@@ -174,7 +181,8 @@ function SortableEntryRow({
                                 disabled:
                                     pendingRowId === entry.id ||
                                     categoryEntries[0]?.id === entry.id ||
-                                    !canManage,
+                                    !canManage ||
+                                    !canReorderEntries,
                             },
                             {
                                 key: 'move-down',
@@ -184,7 +192,8 @@ function SortableEntryRow({
                                 disabled:
                                     pendingRowId === entry.id ||
                                     categoryEntries[categoryEntries.length - 1]?.id === entry.id ||
-                                    !canManage,
+                                    !canManage ||
+                                    !canReorderEntries,
                             },
                             {
                                 key: 'edit',
@@ -232,6 +241,7 @@ type CategoryEntriesTableProps = {
     onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     onEntryDragEnd: (category: string, activeId: number, overId: number) => void;
     canManage?: boolean;
+    canReorderEntries?: boolean;
     containerClass?: string;
 };
 
@@ -248,6 +258,7 @@ function CategoryEntriesTable({
     onMoveEntry,
     onEntryDragEnd,
     canManage,
+    canReorderEntries,
     containerClass = '',
 }: CategoryEntriesTableProps) {
     const entrySensors = useSensors(
@@ -256,7 +267,7 @@ function CategoryEntriesTable({
     );
 
     const entryIds = categoryEntries.map((e) => e.id);
-    const enableEntryDnd = Boolean(canManage && categoryEntries.length > 1);
+    const enableEntryDnd = Boolean(canManage && canReorderEntries && categoryEntries.length > 1);
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
@@ -343,6 +354,7 @@ function CategoryEntriesTable({
                                     onToggleSelect={onToggleSelect}
                                     onMoveEntry={onMoveEntry}
                                     canManage={canManage}
+                                    canReorderEntries={canReorderEntries}
                                 />
                             ))}
                         </tbody>
@@ -370,6 +382,7 @@ type SortableCategoryProps = {
     onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     onEntryDragEnd: (category: string, activeId: number, overId: number) => void;
     canManage?: boolean;
+    canReorderEntries?: boolean;
 };
 
 function SortableCategory({
@@ -387,6 +400,7 @@ function SortableCategory({
     onMoveEntry,
     onEntryDragEnd,
     canManage,
+    canReorderEntries,
 }: SortableCategoryProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: category,
@@ -443,6 +457,7 @@ function SortableCategory({
                     onMoveEntry={onMoveEntry}
                     onEntryDragEnd={onEntryDragEnd}
                     canManage={canManage}
+                    canReorderEntries={canReorderEntries}
                     containerClass="ml-6"
                 />
             )}
@@ -473,6 +488,7 @@ type PriceEntryListProps = {
     onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     onEntryDragEnd: (category: string, activeId: number, overId: number) => void;
     canManage?: boolean;
+    canReorderEntries?: boolean;
 };
 
 export default function PriceEntryList({
@@ -498,6 +514,7 @@ export default function PriceEntryList({
     onMoveEntry,
     onEntryDragEnd,
     canManage,
+    canReorderEntries,
 }: PriceEntryListProps) {
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -554,6 +571,7 @@ export default function PriceEntryList({
                                 onMoveEntry={onMoveEntry}
                                 onEntryDragEnd={onEntryDragEnd}
                                 canManage={canManage}
+                                canReorderEntries={canReorderEntries}
                             />
                         ))}
                     </SortableContext>
@@ -591,6 +609,7 @@ export default function PriceEntryList({
                                     onMoveEntry={onMoveEntry}
                                     onEntryDragEnd={onEntryDragEnd}
                                     canManage={canManage}
+                                    canReorderEntries={canReorderEntries}
                                 />
                             )}
                         </div>

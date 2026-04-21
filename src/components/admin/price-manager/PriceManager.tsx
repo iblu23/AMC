@@ -267,6 +267,13 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
     const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
 
+    const canReorderEntries =
+        canManage &&
+        sortBy === 'display_order' &&
+        sortOrder === 'asc' &&
+        deferredSearch.trim().length === 0 &&
+        statusFilter === '';
+
     // ─── Derived ─────────────
 
     const allCategories = useMemo(() => {
@@ -343,7 +350,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         }
 
         for (const entry of entries) {
-            const categoryName = entry.category || 'Inne';
+            const categoryName = entry.category?.trim() || 'Inne';
             if (!grouped[categoryName]) {
                 grouped[categoryName] = [];
             }
@@ -629,6 +636,10 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     const handleMoveEntry = useCallback(
         async (entryId: number, direction: 'up' | 'down') => {
+            if (!canReorderEntries) {
+                return;
+            }
+
             const entry = entries.find((item) => item.id === entryId);
             if (!entry) return;
 
@@ -657,11 +668,15 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 setPendingRowId(null);
             }
         },
-        [entries, groupedEntries, loadData]
+        [canReorderEntries, entries, groupedEntries, loadData]
     );
 
     const handleEntryDragEnd = useCallback(
         async (category: string, activeId: number, overId: number) => {
+            if (!canReorderEntries) {
+                return;
+            }
+
             const normalizedCategory = category.trim() || 'Inne';
             const categoryEntries = groupedEntries[normalizedCategory] ?? [];
             if (categoryEntries.length <= 1) return;
@@ -713,7 +728,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 setPendingRowId(null);
             }
         },
-        [groupedEntries, loadData]
+        [canReorderEntries, groupedEntries, loadData]
     );
 
     const handleCreateProcedureName = useCallback(
@@ -1343,6 +1358,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 onMoveEntry={handleMoveEntry}
                 onEntryDragEnd={handleEntryDragEnd}
                 canManage={canManage}
+                canReorderEntries={canReorderEntries}
             />
         </div>
     );
