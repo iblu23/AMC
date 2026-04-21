@@ -51,6 +51,7 @@ export type DoctorPriceAssignment = {
     price: number;
     priceText: string;
     priceMode: 'exact' | 'range';
+    showFromLabel: boolean;
 };
 
 export type AdditionalFieldInput = {
@@ -478,6 +479,9 @@ export default function PriceEntryForm({
                                 staff_title?: string | null;
                                 price: number;
                                 price_text?: string | null;
+                                pricing_config?: ProcedurePricingConfig | null;
+                                price_mode?: 'exact' | 'range';
+                                price_range_min?: number | null;
                             }>;
                         }
                     )?.data ?? [];
@@ -495,7 +499,12 @@ export default function PriceEntryForm({
                                 o.staff_name,
                             price: o.price,
                             priceText: o.price_text ?? '',
-                            priceMode: 'exact' as const,
+                            priceMode:
+                                o.price_mode === 'range' ||
+                                (o.price_range_min != null && o.price_range_min > 0)
+                                    ? ('range' as const)
+                                    : ('exact' as const),
+                            showFromLabel: o.pricing_config?.displayMode === 'from',
                         })),
                     };
                 });
@@ -800,6 +809,7 @@ export default function PriceEntryForm({
                     price: prev.price,
                     priceText: prev.priceText,
                     priceMode: 'exact',
+                    showFromLabel: false,
                 },
             ],
         }));
@@ -1802,7 +1812,7 @@ export default function PriceEntryForm({
                                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-[#1D5394] flex items-center justify-center text-xs font-medium text-white mt-1">
                                         {idx + 1}
                                     </div>
-                                    <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-3">
+                                    <div className="flex-1 grid grid-cols-1 gap-3 md:grid-cols-5">
                                         <div>
                                             <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
                                                 Lekarz
@@ -1886,6 +1896,24 @@ export default function PriceEntryForm({
                                                 }
                                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                                             />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                                FROM
+                                            </label>
+                                            <label className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-[#E8ECF0] bg-white px-3 text-sm text-[#1A2332]">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={da.showFromLabel}
+                                                    onChange={(e) =>
+                                                        handleUpdateDoctor(idx, {
+                                                            showFromLabel: e.target.checked,
+                                                        })
+                                                    }
+                                                    className="h-4 w-4 rounded border-[#B8C3D1] text-[#1D5394] focus:ring-[#1D5394]"
+                                                />
+                                                <span>Wyświetl FROM</span>
+                                            </label>
                                         </div>
                                     </div>
                                     <button

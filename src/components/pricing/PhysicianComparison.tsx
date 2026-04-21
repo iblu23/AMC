@@ -12,6 +12,23 @@ const procedureDisplayFontFamily =
 const pricingMonoFontFamily =
     "var(--font-montserrat), 'Montserrat', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
 
+function stripFromPrefix(
+    value: string,
+    t: (key: string, fallback?: string) => string
+): string {
+    const candidates = new Set<string>([
+        (t('pricing.fromPrefix', 'od') || 'od').toLowerCase(),
+        'od',
+        'from',
+    ]);
+    const trimmed = value.trim();
+    const firstToken = trimmed.split(/\s+/)[0]?.toLowerCase() ?? '';
+    if (candidates.has(firstToken)) {
+        return trimmed.slice(firstToken.length).trimStart();
+    }
+    return trimmed;
+}
+
 /* ── Helpers ─────────────────────────────────────────────────────── */
 
 function DoctorAvatar({
@@ -86,6 +103,10 @@ function PhysicianRow({
         (normalizedMax > normalizedMin
             ? `${formatCurrencyValue(normalizedMin, selectedCurrency)} - ${formatCurrencyValue(normalizedMax, selectedCurrency)}`
             : formatCurrencyValue(normalizedMin, selectedCurrency));
+    const amountWithoutPrefix = stripFromPrefix(convertedDisplayPrice, t);
+    const resolvedDisplayPrice = dp.showFromIndicator
+        ? `${t('pricing.fromPrefix', 'od')} ${amountWithoutPrefix}`
+        : amountWithoutPrefix;
 
     return (
         <div
@@ -139,7 +160,7 @@ function PhysicianRow({
                             fontFeatureSettings: '"tnum" 1',
                         }}
                     >
-                        {convertedDisplayPrice}
+                        {resolvedDisplayPrice}
                     </span>
                 </div>
             </div>

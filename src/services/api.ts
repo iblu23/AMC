@@ -85,6 +85,7 @@ interface PriceItem {
         priceRangeMax?: number;
         currency: DisplayCurrency;
         staffNames: string[];
+        showFromIndicator?: boolean;
     }>;
     pricingSummary?: {
         startingAtPln: number;

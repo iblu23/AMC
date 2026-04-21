@@ -14,6 +14,7 @@ export interface DoctorPrice {
     priceRangeMax: number;
     currency: DisplayCurrency;
     description: string | null;
+    showFromIndicator?: boolean;
 }
 
 export interface UnifiedProcedureRow {
@@ -67,6 +68,7 @@ function extractDoctorPrices(item: PriceItem, allDoctors: PricingDoctor[]): Doct
                     priceRangeMax: ap.priceRangeMax ?? maxPln,
                     currency: ap.currency as DisplayCurrency,
                     description: ap.description,
+                    showFromIndicator: Boolean(ap.showFromIndicator),
                 });
             }
             continue;
@@ -86,6 +88,7 @@ function extractDoctorPrices(item: PriceItem, allDoctors: PricingDoctor[]): Doct
                 priceRangeMax: ap.priceRangeMax ?? maxPln,
                 currency: ap.currency as DisplayCurrency,
                 description: ap.description,
+                showFromIndicator: Boolean(ap.showFromIndicator),
             });
         }
     }

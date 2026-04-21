@@ -825,7 +825,7 @@ function PriceListRowItem({
                                                                     convertedPriceText,
                                                                     t
                                                                 )}
-                                                                from={false}
+                                                                from={Boolean(dp.showFromIndicator)}
                                                                 size="sm"
                                                                 align="start"
                                                                 tooltipCopy={null}
@@ -838,7 +838,7 @@ function PriceListRowItem({
                                                                     convertedPriceText,
                                                                     t
                                                                 )}
-                                                                from={false}
+                                                                from={Boolean(dp.showFromIndicator)}
                                                                 size="sm"
                                                                 align="end"
                                                                 tooltipCopy={null}

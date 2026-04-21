@@ -23,7 +23,7 @@ import {
     type ManagedAdditionalCostLabelOption,
     type PriceDropdownProcedureOption,
 } from '@/services/adminApi';
-import { syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
+import { createDefaultPricingConfig, syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 import TranslationTabs from '@/components/admin/TranslationTabs';
 import PriceFilters from './PriceFilters';
@@ -979,12 +979,21 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
         for (const da of assignments) {
             const effectiveText = da.priceText.trim() || null;
+            const doctorPricingConfig = {
+                ...syncBasePricingConfig(
+                    createDefaultPricingConfig(da.price, effectiveText ?? ''),
+                    da.price,
+                    effectiveText ?? ''
+                ),
+                displayMode: da.showFromLabel ? ('from' as const) : ('exact' as const),
+            };
             const payload = {
                 procedure_id: effectiveProcedureId,
                 staff_id: da.doctorId,
                 price: da.price,
                 price_text: effectiveText,
                 price_mode: da.priceMode,
+                pricing_config: doctorPricingConfig,
             };
 
             if (da.overrideId != null) {
