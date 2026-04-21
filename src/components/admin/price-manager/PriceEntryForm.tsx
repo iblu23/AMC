@@ -77,6 +77,7 @@ export type PriceFormData = {
     subcategory: string;
     subcategoryId: number | null;
     priceIncludes: string;
+    additionalCostNote: string;
     additionalFields: AdditionalFieldInput[];
     additionalCosts: AdditionalCostInput[];
     durationMinutes: number;
@@ -92,6 +93,7 @@ export type PriceFormData = {
 };
 
 const PRICE_INCLUDES_FIELD_KEYS = new Set(['price_includes', 'priceIncludes']);
+const ADDITIONAL_COST_NOTE_FIELD_KEYS = new Set(['additional_cost_note', 'additionalCostNote']);
 
 type PricingConfigEditorProps = {
     value: ProcedurePricingConfig;
@@ -304,6 +306,7 @@ export function createEmptyForm(
         subcategory: '',
         subcategoryId: null,
         priceIncludes: '',
+        additionalCostNote: '',
         additionalFields: [{ key: '', value: '' }],
         additionalCosts: [
             { label: '', amountMode: 'exact', amount: '', amountMin: '', amountMax: '' },
@@ -328,11 +331,18 @@ export function createFormFromEntry(
     const priceMode =
         entry.price_range_min != null || entry.price_range_max != null ? 'range' : 'exact';
     let priceIncludes = '';
+    let additionalCostNote = '';
     const additionalFields = entry.additional_fields
         ? Object.entries(entry.additional_fields).flatMap(([key, value]) => {
               if (PRICE_INCLUDES_FIELD_KEYS.has(key.trim())) {
                   if (!priceIncludes) {
                       priceIncludes = value;
+                  }
+                  return [];
+              }
+              if (ADDITIONAL_COST_NOTE_FIELD_KEYS.has(key.trim())) {
+                  if (!additionalCostNote) {
+                      additionalCostNote = value;
                   }
                   return [];
               }
@@ -366,6 +376,7 @@ export function createFormFromEntry(
         subcategory: entry.subcategory ?? '',
         subcategoryId: entry.subcategory_id ?? null,
         priceIncludes,
+        additionalCostNote,
         additionalFields: additionalFields.length > 0 ? additionalFields : [{ key: '', value: '' }],
         additionalCosts:
             additionalCosts.length > 0
@@ -1425,6 +1436,24 @@ export default function PriceEntryForm({
                         />
                         <p className="mt-1 text-xs text-[#8FA0B4]">
                             Opisz, co dokładnie zawiera podana cena.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-[#5A6A7E]">
+                            DO CENY ZABIEGU NALEŻY DOLICZYĆ
+                        </label>
+                        <textarea
+                            value={form.additionalCostNote}
+                            onChange={(e) =>
+                                setForm((prev) => ({ ...prev, additionalCostNote: e.target.value }))
+                            }
+                            rows={2}
+                            placeholder="np. znieczulenie od 1 200 zł, pobyt 1 doba 500 zł"
+                            className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                        />
+                        <p className="mt-1 text-xs text-[#8FA0B4]">
+                            Opisz koszty, które pacjent powinien doliczyć do ceny zabiegu.
                         </p>
                     </div>
 

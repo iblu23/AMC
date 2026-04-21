@@ -14,6 +14,9 @@ import { LandingPreloadHints } from '@/components/performance/LandingPreloadHint
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
 import { createPriceListOrchestratorService } from '@/server/services/priceListOrchestratorService';
+import { fetchCennikDataLegacy } from '@/server/services/priceListLegacyFetcher';
+import { resolveCennikOrchestratorRollout } from '@/server/rollout/cennikOrchestratorRollout';
+import { recordRolloutDecision } from '@/server/observability/priceListObservability';
 import { log } from '@/lib/logger';
 import type { PriceCategory, PriceListMeta, PricingDoctor } from '@/services/api';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
@@ -95,81 +98,152 @@ function resolveBaseUrl(headerStore: Awaited<ReturnType<typeof headers>>) {
 }
 
 /**
- * PERFORMANCE ORCHESTRATOR INTEGRATION
+ * PERFORMANCE ORCHESTRATOR — /cennik data fetch (Phase 6)
  *
- * Delegates all data fetching to the Performance Orchestrator Service.
- * This ensures:
- * 1. Single source of truth for all price-list data
- * 2. Tiered caching based on data volatility
- * 3. No redundant API requests
- * 4. Clean separation of concerns (business logic vs UI)
+ * Two code paths coexist during the phased rollout:
  *
- * Caching Strategy:
- * - TIER 1 (Static): Procedure categories (force-cache, 24h server + 1h ISR)
- * - TIER 2 (Semi-Static): Doctors, backgrounds (ISR, 1h server + 30min ISR)
- * - TIER 3 (Real-Time): Price list (no-store, 60s server for coalescing only)
+ *  1. `orchestrator` — the new Performance Orchestrator Service with
+ *     tiered caching (TIER 1/2/3), per-tier timeouts, fail-soft
+ *     isolation, and structured `metric=cennik.*` observability.
+ *  2. `legacy` — the pre-orchestrator baseline path which issues direct
+ *     per-endpoint fetches against `/api/procedures/price-list`,
+ *     `/api/procedures/doctors`, `/api/section-backgrounds/price-list`
+ *     and `/api/procedure-categories?activeOnly=true`.
+ *
+ * The rollout flag (`ORCHESTRATOR_ROLLOUT_PERCENT`) deterministically
+ * buckets each visitor into one path or the other. The decision is
+ * emitted as `metric=cennik.rollout` so dashboards can slice every
+ * downstream Core Web Vital or tier metric by code-path during the
+ * canary window.
  */
-async function orchestratePriceListDataFetch(
-    baseUrl: string,
-    locale: string,
-    searchParams?: Record<string, string | string[] | undefined>
-): Promise<{
+type CennikPayload = {
     priceList: { data: PriceCategory[]; meta: PriceListMeta | null };
     pricingDoctors: PricingDoctor[];
     sectionBackgroundUrl: string | null;
     procedureCategories: DbProcedureCategory[];
-}> {
+};
+
+const EMPTY_CENNIK_PAYLOAD: CennikPayload = {
+    priceList: { data: [], meta: null },
+    pricingDoctors: [],
+    sectionBackgroundUrl: null,
+    procedureCategories: [],
+};
+
+function pickFirstSearchParam(
+    value: string | string[] | undefined
+): string | undefined {
+    if (Array.isArray(value)) return value[0];
+    return value ?? undefined;
+}
+
+async function runOrchestratorPath(
+    baseUrl: string,
+    locale: string,
+    searchParams?: Record<string, string | string[] | undefined>
+): Promise<CennikPayload> {
+    const staffId = pickFirstSearchParam(searchParams?.staffId);
+    const search = pickFirstSearchParam(searchParams?.search);
+    const currency = pickFirstSearchParam(searchParams?.currency);
+
+    const orchestrator = createPriceListOrchestratorService(baseUrl);
+    const result = await orchestrator.orchestratePriceListFetch({
+        baseUrl,
+        locale,
+        staffId,
+        search,
+        currency,
+    });
+
+    log.info('Price list data orchestration completed', {
+        codePath: 'orchestrator',
+        locale,
+        priceListItems: result.priceList.data.length,
+        doctorCount: result.pricingDoctors.length,
+        categoryCount: result.procedureCategories.length,
+        cacheStrategy: result.cacheStrategy,
+    });
+
+    return {
+        priceList: result.priceList,
+        pricingDoctors: result.pricingDoctors,
+        sectionBackgroundUrl: result.sectionBackgroundUrl,
+        procedureCategories: result.procedureCategories,
+    };
+}
+
+async function runLegacyPath(
+    baseUrl: string,
+    locale: string,
+    searchParams?: Record<string, string | string[] | undefined>
+): Promise<CennikPayload> {
+    const staffId = pickFirstSearchParam(searchParams?.staffId);
+    const search = pickFirstSearchParam(searchParams?.search);
+    const currency = pickFirstSearchParam(searchParams?.currency);
+
+    const payload = await fetchCennikDataLegacy({
+        baseUrl,
+        locale,
+        staffId,
+        search,
+        currency,
+    });
+
+    log.info('Price list data legacy fetch completed', {
+        codePath: 'legacy',
+        locale,
+        priceListItems: payload.priceList.data.length,
+        doctorCount: payload.pricingDoctors.length,
+        categoryCount: payload.procedureCategories.length,
+    });
+
+    return payload;
+}
+
+async function orchestratePriceListDataFetch(
+    baseUrl: string,
+    locale: string,
+    searchParams: Record<string, string | string[] | undefined> | undefined,
+    headerStore: Awaited<ReturnType<typeof headers>>
+): Promise<CennikPayload & { codePath: 'orchestrator' | 'legacy' }> {
+    const visitorId =
+        headerStore.get('x-forwarded-for') ??
+        headerStore.get('x-real-ip') ??
+        headerStore.get('x-session-id') ??
+        headerStore.get('x-request-id') ??
+        null;
+
+    const outcome = resolveCennikOrchestratorRollout({
+        bucketKey: visitorId ?? undefined,
+        searchParams,
+        headers: headerStore,
+        locale,
+    });
+
+    recordRolloutDecision({
+        codePath: outcome.decision,
+        percent: outcome.percent,
+        source: outcome.source,
+        locale,
+        bucket: outcome.bucket,
+        bucketHash: outcome.bucketHash,
+        requestId: headerStore.get('x-request-id') ?? undefined,
+    });
+
     try {
-        // Extract query parameters from search params
-        const staffId = Array.isArray(searchParams?.staffId)
-            ? searchParams.staffId[0]
-            : searchParams?.staffId;
-        const search = Array.isArray(searchParams?.search)
-            ? searchParams.search[0]
-            : searchParams?.search;
-        const currency = Array.isArray(searchParams?.currency)
-            ? searchParams.currency[0]
-            : searchParams?.currency;
-
-        // Initialize Performance Orchestrator Service
-        const orchestrator = createPriceListOrchestratorService(baseUrl);
-
-        // Orchestrate all fetches (with tiered caching)
-        const result = await orchestrator.orchestratePriceListFetch({
-            baseUrl,
-            locale,
-            staffId,
-            search,
-            currency,
-        });
-
-        log.info('Price list data orchestration completed', {
-            locale,
-            priceListItems: result.priceList.data.length,
-            doctorCount: result.pricingDoctors.length,
-            categoryCount: result.procedureCategories.length,
-            cacheStrategy: result.cacheStrategy,
-        });
-
-        return {
-            priceList: result.priceList,
-            pricingDoctors: result.pricingDoctors,
-            sectionBackgroundUrl: result.sectionBackgroundUrl,
-            procedureCategories: result.procedureCategories,
-        };
+        if (outcome.decision === 'orchestrator') {
+            const payload = await runOrchestratorPath(baseUrl, locale, searchParams);
+            return { ...payload, codePath: 'orchestrator' };
+        }
+        const payload = await runLegacyPath(baseUrl, locale, searchParams);
+        return { ...payload, codePath: 'legacy' };
     } catch (error) {
-        log.error('Price list orchestration failed', {
+        log.error('Price list data fetch failed on selected code path', {
+            codePath: outcome.decision,
             error,
             locale,
         });
-
-        // Return empty fallback to prevent page crash
-        return {
-            priceList: { data: [], meta: null },
-            pricingDoctors: [],
-            sectionBackgroundUrl: null,
-            procedureCategories: [],
-        };
+        return { ...EMPTY_CENNIK_PAYLOAD, codePath: outcome.decision };
     }
 }
 
@@ -186,14 +260,21 @@ export default async function PriceListPage({
     const resolvedSearchParams = (await searchParams) ?? {};
     const baseUrl = resolveBaseUrl(headerStore);
 
-    // Use Performance Orchestrator to fetch all price-list data
-    // This provides tiered caching and a single source of truth
+    // Phase 6: rollout flag selects orchestrator vs. legacy code path.
+    // Both paths produce the same payload shape so the page component
+    // stays agnostic; the chosen code path is emitted as telemetry and
+    // logged on the assembled payload for dashboard slicing.
     const {
         priceList: initialPriceList,
         pricingDoctors: initialPricingDoctors,
         sectionBackgroundUrl: initialSectionBackgroundUrl,
         procedureCategories: initialProcedureCategories,
-    } = await orchestratePriceListDataFetch(baseUrl, locale, resolvedSearchParams);
+    } = await orchestratePriceListDataFetch(
+        baseUrl,
+        locale,
+        resolvedSearchParams,
+        headerStore
+    );
 
     const showVitalsDebug = Object.prototype.hasOwnProperty.call(
         resolvedSearchParams,

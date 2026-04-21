@@ -2,14 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IPriceListRepository } from '@/server/repositories/priceListRepository';
 
-const { cacheFetchMock, buildCacheKeyMock, invalidateMock } = vi.hoisted(() => ({
+const { cacheFetchMock, cacheGetMock, buildCacheKeyMock, invalidateMock } = vi.hoisted(() => ({
     cacheFetchMock: vi.fn(),
+    cacheGetMock: vi.fn(),
     buildCacheKeyMock: vi.fn(),
     invalidateMock: vi.fn(),
 }));
 
 vi.mock('@/lib/cache/distributed', () => ({
     cacheFetch: cacheFetchMock,
+    cacheGet: cacheGetMock,
     buildCacheKey: buildCacheKeyMock,
     CACHE_PREFIX: {
         PROCEDURES: 'procedures',
@@ -72,6 +74,10 @@ describe('PriceListOrchestratorService', () => {
         cacheFetchMock.mockImplementation(async <T>(_key: string, fetcher: () => Promise<T>) =>
             fetcher()
         );
+
+        // Default behaviour: cache miss. Tests that want to simulate a hit
+        // can override per-case via `cacheGetMock.mockResolvedValueOnce(...)`.
+        cacheGetMock.mockResolvedValue(null);
 
         fetchSpy = vi
             .spyOn(globalThis, 'fetch')

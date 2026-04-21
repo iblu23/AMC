@@ -18,12 +18,19 @@
  */
 
 import { log } from '@/lib/logger';
-import { buildCacheKey, CACHE_PREFIX, cacheFetch } from '@/lib/cache/distributed';
+import { buildCacheKey, CACHE_PREFIX, cacheFetch, cacheGet } from '@/lib/cache/distributed';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import {
     PriceListRepositoryImpl,
     type IPriceListRepository,
 } from '@/server/repositories/priceListRepository';
+import {
+    type CacheOutcome,
+    type PriceListTier,
+    recordCacheOutcome,
+    recordOrchestrationOutcome,
+    recordTierOutcome,
+} from '@/server/observability/priceListObservability';
 import type { PriceCategory, PriceListMeta, PricingDoctor } from '@/services/api';
 import type { ProcedureCategory } from '@/services/adminApi';
 
@@ -266,15 +273,56 @@ class PriceListOrchestratorService {
     }
 
     /**
+     * Cache-aware fetch wrapper.
+     *
+     * Probes L1/L2 cache first to classify the outcome as `hit` vs `miss`,
+     * then delegates to `cacheFetch` which will perform the same probe
+     * and write on miss. The second probe is redundant in the happy path
+     * but keeps hit/miss telemetry accurate without rewriting the
+     * distributed cache module. On probe error we degrade to `unknown`
+     * and let `cacheFetch` handle the actual data path.
+     */
+    private async fetchWithCacheOutcome<T>(
+        tier: PriceListTier,
+        cacheKey: string,
+        fetcher: () => Promise<T>,
+        ttlSeconds: number
+    ): Promise<{ data: T; cacheOutcome: CacheOutcome }> {
+        let cacheOutcome: CacheOutcome = 'miss';
+
+        try {
+            const probe = await cacheGet<T>(cacheKey);
+            if (probe !== null) {
+                cacheOutcome = 'hit';
+            }
+        } catch (error) {
+            log.warn('Cache probe failed; treating as miss', {
+                tier,
+                cacheKey,
+                error,
+            });
+            cacheOutcome = 'error';
+        }
+
+        const data = await cacheFetch<T>(cacheKey, fetcher, { ttlSeconds });
+
+        return { data, cacheOutcome };
+    }
+
+    /**
      * TIER 1: Static Content — Force-cache immutable data
      * Procedure categories are rarely modified; can be cached indefinitely
      */
-    private async fetchStaticProcedureCategories(): Promise<ProcedureCategory[]> {
+    private async fetchStaticProcedureCategories(): Promise<{
+        data: ProcedureCategory[];
+        cacheOutcome: CacheOutcome;
+    }> {
         const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
             categories: 'active',
         });
 
-        return cacheFetch<ProcedureCategory[]>(
+        return this.fetchWithCacheOutcome<ProcedureCategory[]>(
+            'procedure-categories',
             cacheKey,
             async () => {
                 log.info('Fetching procedure categories from repository', {
@@ -283,21 +331,23 @@ class PriceListOrchestratorService {
                 });
                 return this.repository.getProcedureCategories();
             },
-            {
-                ttlSeconds: PRICE_LIST_CACHE_CONFIG.PROCEDURE_CATEGORIES.ttlSeconds,
-            }
+            PRICE_LIST_CACHE_CONFIG.PROCEDURE_CATEGORIES.ttlSeconds
         );
     }
 
     /**
      * TIER 2a: Semi-Static Content — Pricing doctors with ISR
      */
-    private async fetchSemiStaticPricingDoctors(): Promise<PricingDoctor[]> {
+    private async fetchSemiStaticPricingDoctors(): Promise<{
+        data: PricingDoctor[];
+        cacheOutcome: CacheOutcome;
+    }> {
         const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
             pricing_doctors: 'all',
         });
 
-        return cacheFetch<PricingDoctor[]>(
+        return this.fetchWithCacheOutcome<PricingDoctor[]>(
+            'pricing-doctors',
             cacheKey,
             async () => {
                 log.info('Fetching pricing doctors from repository', {
@@ -306,21 +356,23 @@ class PriceListOrchestratorService {
                 });
                 return this.repository.getPricingDoctors();
             },
-            {
-                ttlSeconds: PRICE_LIST_CACHE_CONFIG.PRICING_DOCTORS.ttlSeconds,
-            }
+            PRICE_LIST_CACHE_CONFIG.PRICING_DOCTORS.ttlSeconds
         );
     }
 
     /**
      * TIER 2b: Semi-Static Content — Section backgrounds with ISR
      */
-    private async fetchSemiStaticSectionBackground(pageKey: string): Promise<string | null> {
+    private async fetchSemiStaticSectionBackground(pageKey: string): Promise<{
+        data: string | null;
+        cacheOutcome: CacheOutcome;
+    }> {
         const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
             section_backgrounds: pageKey,
         });
 
-        return cacheFetch<string | null>(
+        return this.fetchWithCacheOutcome<string | null>(
+            'section-backgrounds',
             cacheKey,
             async () => {
                 log.info('Fetching section background from repository', {
@@ -330,29 +382,33 @@ class PriceListOrchestratorService {
                 });
                 return this.repository.getSectionBackground(pageKey);
             },
-            {
-                ttlSeconds: PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.ttlSeconds,
-            }
+            PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.ttlSeconds
         );
     }
 
     /**
      * TIER 3: Real-Time Content — Price list with no-store
+     *
+     * The route handler this calls has its own `cacheFetch` + request
+     * coalescing layer. From the orchestrator's perspective every call is
+     * a `bypass` — the adapter forbids storage end-to-end.
      */
     private async fetchRealTimePriceList(
         params: PriceListFetchParams,
         signal?: AbortSignal
     ): Promise<{
-        data: PriceCategory[];
-        meta: PriceListMeta | null;
+        data: { data: PriceCategory[]; meta: PriceListMeta | null };
+        cacheOutcome: CacheOutcome;
     }> {
         const { baseUrl = this.baseUrl, locale, staffId, search, currency } = params;
+
+        const emptyPayload = { data: [] as PriceCategory[], meta: null as PriceListMeta | null };
 
         if (!baseUrl) {
             log.warn('Price list fetch skipped: baseUrl not configured', {
                 tier: 'real-time',
             });
-            return { data: [], meta: null };
+            return { data: emptyPayload, cacheOutcome: 'bypass' };
         }
 
         try {
@@ -369,7 +425,7 @@ class PriceListOrchestratorService {
                     locale,
                     url: response.url,
                 });
-                return { data: [], meta: null };
+                return { data: emptyPayload, cacheOutcome: 'error' };
             }
 
             const payload = (await response.json()) as {
@@ -378,8 +434,11 @@ class PriceListOrchestratorService {
             };
 
             return {
-                data: payload.data ?? [],
-                meta: payload.meta ?? null,
+                data: {
+                    data: payload.data ?? [],
+                    meta: payload.meta ?? null,
+                },
+                cacheOutcome: 'bypass',
             };
         } catch (error) {
             log.error('Error fetching price list', {
@@ -390,7 +449,7 @@ class PriceListOrchestratorService {
                 currency,
                 tier: 'real-time',
             });
-            return { data: [], meta: null };
+            return { data: emptyPayload, cacheOutcome: 'error' };
         }
     }
 
@@ -401,6 +460,12 @@ class PriceListOrchestratorService {
      * and converts failures/timeouts into fail-soft fallbacks. The overall
      * orchestration therefore always resolves with a usable payload plus
      * per-tier status metadata.
+     *
+     * Observability:
+     *   - Every tier emits `metric=cennik.tier` + `metric=cennik.cache`
+     *     via `recordTierOutcome` / `recordCacheOutcome`.
+     *   - The orchestration emits a single `metric=cennik.orchestration`
+     *     summary event with aggregate status and duration.
      */
     async orchestratePriceListFetch(
         params: PriceListFetchParams
@@ -408,33 +473,52 @@ class PriceListOrchestratorService {
         const { locale = 'pl', signal } = params;
         const orchestrationStartedAt = Date.now();
 
+        type TierFetchEnvelope<T> = { data: T; cacheOutcome: CacheOutcome };
+
+        const fallbackPriceList: TierFetchEnvelope<{
+            data: PriceCategory[];
+            meta: PriceListMeta | null;
+        }> = { data: { data: [], meta: null }, cacheOutcome: 'error' };
+        const fallbackDoctors: TierFetchEnvelope<PricingDoctor[]> = {
+            data: [],
+            cacheOutcome: 'error',
+        };
+        const fallbackBackground: TierFetchEnvelope<string | null> = {
+            data: null,
+            cacheOutcome: 'error',
+        };
+        const fallbackCategories: TierFetchEnvelope<ProcedureCategory[]> = {
+            data: [],
+            cacheOutcome: 'error',
+        };
+
         const [priceListOutcome, pricingDoctorsOutcome, backgroundOutcome, categoriesOutcome] =
             await Promise.all([
-                runTier<{ data: PriceCategory[]; meta: PriceListMeta | null }>(
+                runTier<TierFetchEnvelope<{ data: PriceCategory[]; meta: PriceListMeta | null }>>(
                     'price-list',
                     () => this.fetchRealTimePriceList(params, signal),
-                    { data: [], meta: null },
+                    fallbackPriceList,
                     PRICE_LIST_TIER_TIMEOUTS_MS.PRICE_LIST,
                     signal
                 ),
-                runTier<PricingDoctor[]>(
+                runTier<TierFetchEnvelope<PricingDoctor[]>>(
                     'pricing-doctors',
                     () => this.fetchSemiStaticPricingDoctors(),
-                    [],
+                    fallbackDoctors,
                     PRICE_LIST_TIER_TIMEOUTS_MS.PRICING_DOCTORS,
                     signal
                 ),
-                runTier<string | null>(
+                runTier<TierFetchEnvelope<string | null>>(
                     'section-background',
                     () => this.fetchSemiStaticSectionBackground('price-list'),
-                    null,
+                    fallbackBackground,
                     PRICE_LIST_TIER_TIMEOUTS_MS.SECTION_BACKGROUNDS,
                     signal
                 ),
-                runTier<ProcedureCategory[]>(
+                runTier<TierFetchEnvelope<ProcedureCategory[]>>(
                     'procedure-categories',
                     () => this.fetchStaticProcedureCategories(),
-                    [],
+                    fallbackCategories,
                     PRICE_LIST_TIER_TIMEOUTS_MS.PROCEDURE_CATEGORIES,
                     signal
                 ),
@@ -442,38 +526,116 @@ class PriceListOrchestratorService {
 
         const totalDurationMs = Date.now() - orchestrationStartedAt;
 
-        log.info('Price list orchestration completed', {
-            priceListItemCount: priceListOutcome.data.data.length,
-            doctorsCount: pricingDoctorsOutcome.data.length,
-            categoriesCount: categoriesOutcome.data.length,
-            hasBackground: backgroundOutcome.data !== null,
-            locale,
+        // Emit per-tier observability. The wrapper envelope's `cacheOutcome`
+        // may be overridden to `bypass` for the real-time tier when the
+        // upstream handler refuses storage (which is the design contract).
+        const tierEmissions: Array<{
+            tier: PriceListTier;
+            status: TierStatus;
+            durationMs: number;
+            cacheOutcome: CacheOutcome;
+        }> = [
+            {
+                tier: 'price-list',
+                status: priceListOutcome.status,
+                durationMs: priceListOutcome.durationMs,
+                cacheOutcome: priceListOutcome.data.cacheOutcome,
+            },
+            {
+                tier: 'pricing-doctors',
+                status: pricingDoctorsOutcome.status,
+                durationMs: pricingDoctorsOutcome.durationMs,
+                cacheOutcome: pricingDoctorsOutcome.data.cacheOutcome,
+            },
+            {
+                tier: 'section-backgrounds',
+                status: backgroundOutcome.status,
+                durationMs: backgroundOutcome.durationMs,
+                cacheOutcome: backgroundOutcome.data.cacheOutcome,
+            },
+            {
+                tier: 'procedure-categories',
+                status: categoriesOutcome.status,
+                durationMs: categoriesOutcome.durationMs,
+                cacheOutcome: categoriesOutcome.data.cacheOutcome,
+            },
+        ];
+
+        for (const tier of tierEmissions) {
+            recordTierOutcome({
+                tier: tier.tier,
+                status: tier.status,
+                durationMs: tier.durationMs,
+                cacheOutcome: tier.cacheOutcome,
+                locale,
+            });
+            recordCacheOutcome({
+                tier: tier.tier,
+                outcome: tier.cacheOutcome,
+                durationMs: tier.durationMs,
+                locale,
+            });
+        }
+
+        recordOrchestrationOutcome({
             totalDurationMs,
+            locale,
             tiers: {
-                priceList: {
+                'price-list': {
                     status: priceListOutcome.status,
                     durationMs: priceListOutcome.durationMs,
                 },
-                pricingDoctors: {
+                'pricing-doctors': {
                     status: pricingDoctorsOutcome.status,
                     durationMs: pricingDoctorsOutcome.durationMs,
                 },
-                sectionBackground: {
+                'section-backgrounds': {
                     status: backgroundOutcome.status,
                     durationMs: backgroundOutcome.durationMs,
                 },
-                procedureCategories: {
+                'procedure-categories': {
                     status: categoriesOutcome.status,
                     durationMs: categoriesOutcome.durationMs,
                 },
             },
         });
 
+        log.info('Price list orchestration completed', {
+            priceListItemCount: priceListOutcome.data.data.data.length,
+            doctorsCount: pricingDoctorsOutcome.data.data.length,
+            categoriesCount: categoriesOutcome.data.data.length,
+            hasBackground: backgroundOutcome.data.data !== null,
+            locale,
+            totalDurationMs,
+            tiers: {
+                priceList: {
+                    status: priceListOutcome.status,
+                    durationMs: priceListOutcome.durationMs,
+                    cacheOutcome: priceListOutcome.data.cacheOutcome,
+                },
+                pricingDoctors: {
+                    status: pricingDoctorsOutcome.status,
+                    durationMs: pricingDoctorsOutcome.durationMs,
+                    cacheOutcome: pricingDoctorsOutcome.data.cacheOutcome,
+                },
+                sectionBackground: {
+                    status: backgroundOutcome.status,
+                    durationMs: backgroundOutcome.durationMs,
+                    cacheOutcome: backgroundOutcome.data.cacheOutcome,
+                },
+                procedureCategories: {
+                    status: categoriesOutcome.status,
+                    durationMs: categoriesOutcome.durationMs,
+                    cacheOutcome: categoriesOutcome.data.cacheOutcome,
+                },
+            },
+        });
+
         return {
-            priceList: priceListOutcome.data,
-            pricingDoctors: pricingDoctorsOutcome.data,
-            sectionBackgroundUrl: backgroundOutcome.data,
-            procedureCategories: categoriesOutcome.data,
+            priceList: priceListOutcome.data.data,
+            pricingDoctors: pricingDoctorsOutcome.data.data,
+            sectionBackgroundUrl: backgroundOutcome.data.data,
+            procedureCategories: categoriesOutcome.data.data,
             fetchedAt: new Date().toISOString(),
             cacheStrategy: {
                 priceList: 'no-store',

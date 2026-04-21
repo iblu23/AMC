@@ -11,6 +11,7 @@ import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { applySemiStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
 import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
+import { recordCacheOutcome } from '@/server/observability/priceListObservability';
 export const runtime = 'nodejs';
 
 /**
@@ -24,9 +25,12 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function GETHandler(
-    _request: NextRequest,
+    request: NextRequest,
     { params }: { params: Promise<{ pageKey: string }> }
 ) {
+    const startedAt = Date.now();
+    const requestId = request.headers.get('x-request-id') ?? undefined;
+
     try {
         const { pageKey } = await params;
 
@@ -41,11 +45,24 @@ async function GETHandler(
             tag: PRICE_LIST_CACHE_CONFIG.SECTION_BACKGROUNDS.tag,
         });
 
+        recordCacheOutcome({
+            tier: 'section-backgrounds',
+            outcome: 'miss',
+            durationMs: Date.now() - startedAt,
+            requestId,
+        });
+
         return response;
     } catch (e) {
         log.error('Error fetching section background', {
             error: e,
             route: '/api/section-backgrounds/[pageKey]',
+        });
+        recordCacheOutcome({
+            tier: 'section-backgrounds',
+            outcome: 'error',
+            durationMs: Date.now() - startedAt,
+            requestId,
         });
         return error('Failed to fetch section background', 500);
     }

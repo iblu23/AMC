@@ -20,6 +20,7 @@
  */
 
 import { logger } from '@/lib/client-logger';
+import { reportEvent } from '@/lib/observability';
 
 type LargestContentfulPaintLike = PerformanceEntry & {
     renderTime?: number;
@@ -235,7 +236,11 @@ export function getPriceListMetrics(): PriceListMetrics {
 
 /**
  * Report metrics to backend or analytics service
- * Call on page unload or when routing changes
+ * Call on page unload or when routing changes.
+ *
+ * Phase 5 observability: also emits a `cennik.web-vitals` unified event
+ * through the observability reporter so the same metrics stream lands in
+ * the same pipeline as server-side `metric=cennik.tier` events.
  */
 export async function reportPriceListMetrics(): Promise<void> {
     try {
@@ -253,17 +258,26 @@ export async function reportPriceListMetrics(): Promise<void> {
             });
         }
 
-        // TODO: Send to custom analytics endpoint
-        // await fetch('/api/analytics/metrics', {
-        //     method: 'POST',
-        //     headers: { 'Content-Type': 'application/json' },
-        //     body: JSON.stringify({
-        //         page: 'price-list',
-        //         metrics: finalMetrics,
-        //         url: window.location.href,
-        //         userAgent: navigator.userAgent,
-        //     }),
-        // });
+        // Forward through the unified telemetry reporter so the RUM
+        // dashboard shares a single schema with server-side emissions.
+        try {
+            reportEvent('cennik.web-vitals', {
+                metric: 'cennik.web-vitals',
+                lcp: typeof finalMetrics.lcp === 'number' ? finalMetrics.lcp : null,
+                cls: typeof finalMetrics.cls === 'number' ? finalMetrics.cls : null,
+                inp: typeof finalMetrics.inp === 'number' ? finalMetrics.inp : null,
+                ttfb: typeof finalMetrics.ttfb === 'number' ? finalMetrics.ttfb : null,
+                fcp: typeof finalMetrics.fcp === 'number' ? finalMetrics.fcp : null,
+                pageLoadTime:
+                    typeof finalMetrics.pageLoadTime === 'number'
+                        ? finalMetrics.pageLoadTime
+                        : null,
+            });
+        } catch (reportError) {
+            logger.debug('reportEvent emission failed (non-fatal)', {
+                error: reportError,
+            });
+        }
     } catch (error) {
         logger.warn('Failed to report price list metrics', { error });
     }

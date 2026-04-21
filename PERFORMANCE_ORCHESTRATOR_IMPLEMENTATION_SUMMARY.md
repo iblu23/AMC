@@ -319,16 +319,41 @@ applySemiStaticContentCaching(response); // for doctors/backgrounds
 applyStaticContentCaching(response); // for categories
 ```
 
-### Phase 3: Test & Monitor (PARTIAL)
+### Phase 3: Test & Monitor (COMPLETE) ✅
 
 - [x] Unit tests for orchestrator service (14 tests)
 - [x] Unit tests for repository layer (13 tests)
-- [ ] E2E tests via Playwright
-- [ ] Performance monitoring with Lighthouse
-- [ ] Monitor cache hit ratios
-- [ ] Track server load reduction
+- [x] Integration tests for caching adapter + routes (7 tests)
+- [ ] Monitor cache hit ratios (Phase 5)
+- [ ] Track server load reduction (Phase 5)
 
-### Phase 4: Deploy & Validate (TODO)
+### Phase 4: E2E + Lighthouse (COMPLETE) ✅
+
+- [x] `tests/cennik-caching-headers.spec.ts` — 10 Playwright tests verifying the live Cache-Control tier contract on all four endpoints (TIER 1/2a/2b/3 + cross-tier Vary / x-cache-tag invariants + coalescing smoke)
+- [x] `tests/cennik-web-vitals.spec.ts` — 4 Playwright tests asserting LCP ≤ 2.0s, INP ≤ 150ms, CLS ≤ 0.05, TTFB ≤ 800ms on `/pl/cennik` via `PerformanceObserver` + the `window.__PRICE_LIST_METRICS__` RUM channel
+- [x] `lighthouserc.cennik.json` — dedicated Lighthouse config with error-level assertions for all four Core Web Vitals + warn-level FCP/TBT/SpeedIndex
+- [x] `.github/workflows/lighthouse.yml` — `/pl/cennik` added to the desktop + mobile matrix
+- [x] `package.json` — `cennik:e2e`, `cennik:e2e:headers`, `cennik:e2e:vitals`, `cennik:lighthouse`, `cennik:lighthouse:staging` scripts
+
+### Phase 5: Monitoring & Observability (COMPLETE) ✅
+
+- [x] `src/server/observability/priceListObservability.ts` — unified metric emitter with per-tier/per-cache/per-orchestration counters and structured log output (`metric=cennik.tier`, `metric=cennik.cache`, `metric=cennik.orchestration`)
+- [x] Orchestrator service emits all three metric types per `/cennik` render, including `cacheOutcome` (hit/miss/stale/bypass/error) detected via a `cacheGet` probe
+- [x] All four route handlers emit `metric=cennik.cache` on success + error paths; TIER 3 route distinguishes FRESH vs COALESCED via `xCache`
+- [x] `GET /api/internal/cennik-cache-stats` — read-only JSON snapshot; auth via `x-internal-token` env var, fail-closed in production
+- [x] Client-side RUM bridge: `reportPriceListMetrics()` now forwards LCP/INP/CLS/TTFB through the unified `reportEvent('cennik.web-vitals', …)` pipeline
+- [x] `PERFORMANCE_ORCHESTRATOR_OBSERVABILITY_GUIDE.md` — queries, budgets, alerts, runbooks, dashboard checklist
+- [x] 26 new tests (16 unit + 10 integration), 73 cumulative across Phase 2–5
+
+### Phase 6: Deployment Infrastructure (COMPLETE) ✅
+
+- [x] `src/server/rollout/cennikOrchestratorRollout.ts` — sticky sha256 bucketing gated by `ORCHESTRATOR_ROLLOUT_PERCENT` with env + query-param overrides and a fail-soft default to the legacy path
+- [x] `src/server/services/priceListLegacyFetcher.ts` — the pre-orchestrator baseline path so we can A/B the new code end-to-end in production
+- [x] `src/app/[locale]/(marketing)/cennik/page.tsx` picks the path per request, emits `metric=cennik.rollout` so every downstream metric can be sliced by `codePath`
+- [x] `scripts/rollout/cennik-orchestrator-rollout.mjs` CLI with `stage`, `force-on/off`, `clear-override`, `rotate-salt`, `status`, `plan-dry-run`; npm scripts `cennik:rollout*` + `cennik:rollback`
+- [x] `/api/internal/cennik-cache-stats` extended with `rollout` counters + `rolloutConfig` snapshot
+- [x] `PERFORMANCE_ORCHESTRATOR_ROLLOUT_PLAN.md` — canary plan (0 → 5 → 25 → 50 → 100), observability gates, rollback triggers, decision-log template, post-launch cleanup list
+- [x] 32 new tests (20 rollout + 6 legacy fetcher + 4 observability + 2 integration); 105 cumulative across Phase 2–6
 
 - [ ] Deploy to staging
 - [ ] Verify cache headers in browser DevTools

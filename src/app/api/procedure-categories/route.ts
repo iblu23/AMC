@@ -14,6 +14,7 @@ import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { applyStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
 import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
+import { recordCacheOutcome } from '@/server/observability/priceListObservability';
 export const runtime = 'nodejs';
 
 /**
@@ -127,6 +128,9 @@ async function parseCreatePayload(
 }
 
 async function GETHandler(request: NextRequest) {
+    const startedAt = Date.now();
+    const requestId = request.headers.get('x-request-id') ?? undefined;
+
     try {
         const activeOnlyParam =
             request.nextUrl.searchParams.get('activeOnly') ??
@@ -149,11 +153,29 @@ async function GETHandler(request: NextRequest) {
             vary: 'Accept-Language, Accept-Encoding',
         });
 
+        recordCacheOutcome({
+            tier: 'procedure-categories',
+            // The handler always performs a DB read, but the downstream CDN
+            // will store the response for up to a year — so from the end-to-
+            // end perspective subsequent edge hits never reach us. We tag
+            // the origin-hit path as `miss` so cache-hit ratio in dashboards
+            // reflects *origin* pressure, not CDN behaviour.
+            outcome: 'miss',
+            durationMs: Date.now() - startedAt,
+            requestId,
+        });
+
         return response;
     } catch (e) {
         log.error('Error fetching procedure categories', {
             route: '/api/procedure-categories',
             error: e,
+        });
+        recordCacheOutcome({
+            tier: 'procedure-categories',
+            outcome: 'error',
+            durationMs: Date.now() - startedAt,
+            requestId,
         });
         return error('Failed to fetch categories', 500);
     }

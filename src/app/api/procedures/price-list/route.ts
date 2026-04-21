@@ -8,6 +8,7 @@ import { cacheFetch, buildCacheKey, CACHE_PREFIX } from '@/lib/cache';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { applyRealTimeContentCaching } from '@/lib/cache/cachingStrategyAdapter';
 import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
+import { recordCacheOutcome } from '@/server/observability/priceListObservability';
 
 export const runtime = 'nodejs';
 
@@ -52,9 +53,12 @@ function calculateETag(body: string): string {
 }
 
 async function GETHandler(request: NextRequest) {
+    const handlerStartedAt = Date.now();
+    const requestId = request.headers.get('x-request-id') ?? undefined;
     const url = new URL(request.url);
     const cacheKey = buildPriceListCacheKey(url.searchParams);
     const routeSpanName = `api.procedures.price-list.${url.searchParams.toString() ? 'with-query' : 'plain'}`;
+    const locale = url.searchParams.get('lang') ?? 'pl';
 
     return await Sentry.startSpan(
         {
@@ -94,6 +98,18 @@ async function GETHandler(request: NextRequest) {
                         response.headers.set('x-cache', 'COALESCED');
                         applyRealTimeContentCaching(response, {
                             tag: PRICE_LIST_CACHE_CONFIG.PRICE_LIST.tag,
+                        });
+                        recordCacheOutcome({
+                            tier: 'price-list',
+                            // Coalesced responses rode on top of another in-
+                            // flight fetch; the effective origin pressure was
+                            // zero → count them as `hit` to make the ratio
+                            // meaningful for coalescing dashboards.
+                            outcome: 'hit',
+                            durationMs: Date.now() - handlerStartedAt,
+                            xCache: 'COALESCED',
+                            locale,
+                            requestId,
                         });
                         return response;
                     }
@@ -164,6 +180,19 @@ async function GETHandler(request: NextRequest) {
                         tag: PRICE_LIST_CACHE_CONFIG.PRICE_LIST.tag,
                     });
                     response.headers.set('x-cache', 'FRESH');
+
+                    recordCacheOutcome({
+                        tier: 'price-list',
+                        // FRESH path did the real work — this is a `miss`
+                        // from the perspective of the origin-pressure
+                        // dashboard. Coalesced siblings are separately
+                        // tagged `hit` above.
+                        outcome: cachedData.status >= 500 ? 'error' : 'miss',
+                        durationMs: Date.now() - handlerStartedAt,
+                        xCache: 'FRESH',
+                        locale,
+                        requestId,
+                    });
                     return response;
                 } finally {
                     span.end();

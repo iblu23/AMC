@@ -53,6 +53,7 @@ type PricingConfigEditorProps = {
 };
 
 const PRICE_INCLUDES_FIELD_KEY = 'price_includes';
+const ADDITIONAL_COST_NOTE_FIELD_KEY = 'additional_cost_note';
 
 export type PriceManagerProps = {
     userRole?: string | null;
@@ -91,7 +92,8 @@ const sanitizePricingConfig = (
 
 const mapAdditionalFields = (
     rows: AdditionalFieldInput[],
-    priceIncludesRaw: string
+    priceIncludesRaw: string,
+    additionalCostNoteRaw: string
 ): Record<string, string> | null => {
     const result: Record<string, string> = {};
 
@@ -119,6 +121,16 @@ const mapAdditionalFields = (
             );
         }
         result[PRICE_INCLUDES_FIELD_KEY] = priceIncludes;
+    }
+
+    const additionalCostNote = additionalCostNoteRaw.trim();
+    if (additionalCostNote) {
+        if (result[ADDITIONAL_COST_NOTE_FIELD_KEY]) {
+            throw new Error(
+                'Pole „additional_cost_note” jest zarządzane automatycznie przez sekcję DO CENY ZABIEGU NALEŻY DOLICZYĆ.'
+            );
+        }
+        result[ADDITIONAL_COST_NOTE_FIELD_KEY] = additionalCostNote;
     }
 
     return Object.keys(result).length > 0 ? result : null;
@@ -1030,7 +1042,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
         setSaving(true);
         try {
-            const additionalFields = mapAdditionalFields(form.additionalFields, form.priceIncludes);
+            const additionalFields = mapAdditionalFields(form.additionalFields, form.priceIncludes, form.additionalCostNote);
             const additionalCosts = mapAdditionalCosts(form.additionalCosts);
             const baseConfig = syncBasePricingConfig(
                 form.pricingConfig,

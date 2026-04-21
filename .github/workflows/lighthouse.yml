@@ -30,6 +30,12 @@ jobs:
                     - path: '/konsultacja'
                       label: booking
                       lcpBudget: 1800
+                    # Performance Orchestrator — /cennik (Polish locale).
+                    # Budgets match PERFORMANCE_ORCHESTRATOR_CENNIK_DOCUMENTATION.md
+                    # (LCP ≤ 2000ms, INP ≤ 150ms, CLS ≤ 0.05, TTFB ≤ 800ms).
+                    - path: '/pl/cennik'
+                      label: cennik-pl
+                      lcpBudget: 2000
 
         steps:
             - name: Checkout

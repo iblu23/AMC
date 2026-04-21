@@ -113,7 +113,16 @@
         "assets:audit": "node tools/assets/cli.mjs audit",
         "assets:dry-run": "node tools/assets/cli.mjs optimize --dry-run",
         "assets:ci": "node tools/assets/cli.mjs optimize --ci --fail-on-regression",
-        "assets:verify": "node tools/assets/cli.mjs audit --ci --fail-on-regression"
+        "assets:verify": "node tools/assets/cli.mjs audit --ci --fail-on-regression",
+        "cennik:e2e:headers": "playwright test tests/cennik-caching-headers.spec.ts --project=chrome-desktop",
+        "cennik:e2e:vitals": "playwright test tests/cennik-web-vitals.spec.ts --project=chrome-desktop",
+        "cennik:e2e": "playwright test tests/cennik-caching-headers.spec.ts tests/cennik-web-vitals.spec.ts --project=chrome-desktop",
+        "cennik:lighthouse": "lhci autorun --config=lighthouserc.cennik.json",
+        "cennik:lighthouse:staging": "LHCI_URL=${E2E_BASE_URL:-https://staging.artmedicalcenter.com}/pl/cennik lhci autorun --config=lighthouserc.cennik.json",
+        "cennik:rollout": "node scripts/rollout/cennik-orchestrator-rollout.mjs",
+        "cennik:rollout:status": "node scripts/rollout/cennik-orchestrator-rollout.mjs status",
+        "cennik:rollout:plan": "node scripts/rollout/cennik-orchestrator-rollout.mjs plan-dry-run",
+        "cennik:rollback": "node scripts/rollout/cennik-orchestrator-rollout.mjs force-off"
     },
     "dependencies": {
         "@aws-sdk/client-s3": "^3.992.0",
