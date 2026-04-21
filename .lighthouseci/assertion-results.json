@@ -2,11 +2,11 @@
   {
     "name": "minScore",
     "expected": 0.9,
-    "actual": 0.77,
+    "actual": 0.8,
     "values": [
-      0.77,
-      0.66,
-      0.76
+      0.73,
+      0.67,
+      0.8
     ],
     "operator": ">=",
     "passed": false,
@@ -32,29 +32,12 @@
   },
   {
     "name": "maxNumericValue",
-    "expected": 150,
-    "actual": 177.5,
-    "values": [
-      184,
-      373.0000000000002,
-      177.5
-    ],
-    "operator": "<=",
-    "passed": false,
-    "auditId": "total-blocking-time",
-    "level": "warn",
-    "url": "http://127.0.0.1:3101/pl/cennik",
-    "auditTitle": "Total Blocking Time",
-    "auditDocumentationLink": "https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/"
-  },
-  {
-    "name": "maxNumericValue",
     "expected": 3400,
-    "actual": 6693.787676451936,
+    "actual": 6366.753436624699,
     "values": [
-      6971.311847611596,
-      6779.69045818996,
-      6693.787676451936
+      8360.043917608213,
+      8565.992531467766,
+      6366.753436624699
     ],
     "operator": "<=",
     "passed": false,

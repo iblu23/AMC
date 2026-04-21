@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
@@ -150,23 +150,6 @@ export default function PricingHeaderPanel({
     t,
 }: PricingHeaderPanelProps) {
     const [showCurrencySelector, setShowCurrencySelector] = useState(false);
-
-    useEffect(() => {
-        if (showCurrencySelector || typeof window === 'undefined') {
-            return;
-        }
-
-        if ('requestIdleCallback' in window) {
-            const idleId = window.requestIdleCallback(() => setShowCurrencySelector(true), {
-                timeout: 1800,
-            });
-
-            return () => window.cancelIdleCallback(idleId);
-        }
-
-        const timeoutId = setTimeout(() => setShowCurrencySelector(true), 1200);
-        return () => clearTimeout(timeoutId);
-    }, [showCurrencySelector]);
 
     return (
         <div
