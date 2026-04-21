@@ -145,10 +145,6 @@ export function CurrencySelector({
 
     const currencyOptions = useMemo<CurrencyOption[]>(() => {
         const options = rates.rates.map((rate) => getCurrencyOption(rate));
-        // NBP-style feeds commonly omit base PLN; keep PLN explicitly selectable.
-        if (!options.some((option) => option.code === 'PLN')) {
-            options.push(DEFAULT_CURRENCY_OPTIONS[0]);
-        }
         options.sort((a, b) => {
             const ai = PRIORITY_CURRENCIES.indexOf(a.code);
             const bi = PRIORITY_CURRENCIES.indexOf(b.code);

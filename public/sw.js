@@ -16,7 +16,7 @@ const _swLog = {
 /* eslint-disable no-global-assign */
 const console = _swLog;
 
-const CACHE_VERSION = 'amc-v4.0.1';
+const CACHE_VERSION = 'amc-v4.0.2';
 const STATIC_CACHE = `amc-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `amc-dynamic-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `amc-runtime-${CACHE_VERSION}`;
@@ -130,6 +130,12 @@ async function handleFetch(request, event) {
     const path = url.pathname;
 
     try {
+        // Never cache Next.js build/runtime assets to avoid stale chunk references
+        // after deploys (ChunkLoadError when old HTML points to removed chunks).
+        if (isNextAsset(path)) {
+            return await fetchWithTimeout(request);
+        }
+
         // Use navigation preload response if available (avoids 'preloadResponse settled' warning)
         if (event && event.preloadResponse) {
             const preloadResponse = await event.preloadResponse;
@@ -160,7 +166,8 @@ async function handleFetch(request, event) {
         }
 
         if (isPage(path)) {
-            return await staleWhileRevalidate(request, DYNAMIC_CACHE);
+            // Prefer fresh HTML to keep chunk references aligned with current deploy.
+            return await networkFirst(request, DYNAMIC_CACHE);
         }
 
         // Default strategy
@@ -387,6 +394,10 @@ function createOfflineResponse() {
 function isHashedChunk(path) {
     // Vite hashed chunks: filename-[hash].js/css — immutable, cache forever
     return /\/assets\/(js|css)\/[^/]+-[A-Za-z0-9_-]{8,}\.(js|css)$/i.test(path);
+}
+
+function isNextAsset(path) {
+    return path.startsWith('/_next/');
 }
 
 function isStaticAsset(path) {

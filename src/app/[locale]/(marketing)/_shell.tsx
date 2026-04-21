@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import ChatWidget from '@/components/ChatWidget';
 
 interface MarketingShellProps {
     year?: number;
@@ -15,11 +16,6 @@ const Footer = dynamic(() => import('@/components/Footer'), {
 const HeartbeatSeparator = dynamic(() => import('@/components/HeartbeatSeparator'), {
     ssr: false,
     loading: () => <div className="h-28" aria-hidden="true" />,
-});
-
-const ChatWidget = dynamic(() => import('@/components/ChatWidget'), {
-    ssr: false,
-    loading: () => null,
 });
 
 export default function MarketingShell({ year }: MarketingShellProps) {

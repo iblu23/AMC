@@ -9,7 +9,6 @@ import {
     listExchangeRatesWithSettings,
     type ExchangeRateRoundingMode,
 } from '@/server/repositories/exchangeRateSettings.repository';
-import { convertFromPlnWithSettings } from '@/lib/exchangeRateConversion';
 import { log } from '@/lib/logger';
 
 const MEMORY_TTL_MS = 2 * 60 * 1000;
@@ -98,6 +97,37 @@ function applyMargin(rate: number, marginBps: number): number {
     const clampedMarginBps = Math.min(Math.max(marginBps, 0), 5000);
     const adjusted = rate * (1 - clampedMarginBps / 10_000);
     return roundToSix(adjusted);
+}
+
+function normalizeRoundingIncrement(roundingIncrement: number): number {
+    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) {
+        return 0.01;
+    }
+
+    return roundingIncrement;
+}
+
+function roundAmount(
+    amount: number,
+    roundingMode: ExchangeRateRoundingMode,
+    roundingIncrement: number
+): number {
+    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const scaled = amount / increment;
+
+    if (!Number.isFinite(scaled)) {
+        return amount;
+    }
+
+    if (roundingMode === 'UP') {
+        return Math.ceil(scaled) * increment;
+    }
+
+    if (roundingMode === 'DOWN') {
+        return Math.floor(scaled) * increment;
+    }
+
+    return Math.round(scaled) * increment;
 }
 
 function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
@@ -443,5 +473,16 @@ export function convertFromPln(
     currency: string,
     rates: ExchangeRatesSnapshot
 ): number | null {
-    return convertFromPlnWithSettings(amountPln, currency, rates);
+    if (currency === 'PLN') return amountPln;
+
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return null;
+    }
+
+    const currencySettings = rates.settings?.[currency];
+    const roundingMode = currencySettings?.roundingMode ?? 'HALF_UP';
+    const roundingIncrement = currencySettings?.roundingIncrement ?? 0.01;
+    const rounded = roundAmount(amountPln * rate, roundingMode, roundingIncrement);
+    return Math.round(rounded * 100) / 100;
 }

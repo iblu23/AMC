@@ -32,6 +32,7 @@ import {
     type PriceListFilterChip,
 } from './pricing/priceListFilters';
 import {
+    detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
     formatCurrencyValue,
     type DisplayCurrency,
@@ -58,7 +59,6 @@ import {
     trackPriceListSearch,
 } from '@/lib/analytics/priceListTracking';
 import { useCennikFiltersStore, cennikFiltersSelectors } from '@/stores/cennikFiltersStore';
-import { useCennikCurrencyStore, cennikCurrencySelectors } from '@/stores/cennikCurrencyStore';
 import {
     useCennikViewPreferencesStore,
     useCennikSearchExpansionStore,
@@ -133,6 +133,7 @@ function DeferredPriceListFootnotes(props: {
 // Neutrals: #FAF8F5 off-white warm · #F5EDE4 warm beige · #F0E8DF deeper beige
 
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
+const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
@@ -540,11 +541,7 @@ export function UnifiedPriceListClientIsland({
     const listReady = useCennikUiStore(cennikUiSelectors.listReady);
     const setListReady = useCennikUiStore(cennikUiSelectors.setListReady);
 
-    const selectedCurrency = useCennikCurrencyStore(cennikCurrencySelectors.selectedCurrency);
-    const setSelectedCurrency = useCennikCurrencyStore(cennikCurrencySelectors.setSelectedCurrency);
-    const hydrateFromBrowserPreference = useCennikCurrencyStore(
-        cennikCurrencySelectors.hydrateFromBrowserPreference
-    );
+    const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
 
     const searchQuery = useCennikFiltersStore(cennikFiltersSelectors.searchQuery);
     const setSearchQuery = useCennikFiltersStore(cennikFiltersSelectors.setSearchQuery);
@@ -622,12 +619,15 @@ export function UnifiedPriceListClientIsland({
 
     useEffect(() => {
         setHasHydrated(true);
-        hydrateFromBrowserPreference();
+        const storedCurrency = normalizeDisplayCurrency(
+            window.localStorage.getItem(PREFERRED_CURRENCY_KEY)
+        );
+        setSelectedCurrency(toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser()));
         injectStyles();
         // Schedule the heavy below-fold list render as a low-priority transition so
         // the browser can paint the above-fold header and filters first, reducing TBT.
         startListTransition(() => setListReady(true));
-    }, [hydrateFromBrowserPreference, setHasHydrated, setListReady, startListTransition]);
+    }, [setHasHydrated, setListReady, startListTransition]);
 
     const handleLivePriceListUpdate = useCallback(async () => {
         showLiveUpdateNotice();
@@ -667,6 +667,9 @@ export function UnifiedPriceListClientIsland({
         (currency: DisplayCurrency) => {
             const normalized = toValidCurrency(currency);
             setCurrencySwitchInFlight(true);
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+            }
             updateCurrencyPreferenceAction(normalized).catch((err) => {
                 logger.warn('Failed to persist currency preference via server action', {
                     error: err,

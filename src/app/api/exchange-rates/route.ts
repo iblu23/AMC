@@ -9,12 +9,6 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
-    const refreshRequested = request.nextUrl.searchParams.get('refresh') === 'true';
-    if (refreshRequested) {
-        const auth = await requireExchangeRatesManage(request);
-        if (!auth.allowed) return auth.response;
-    }
-
     const response = await getExchangeRates(request);
     applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED);
     return response;

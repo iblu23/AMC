@@ -8,7 +8,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { convertPlnAmount, type DisplayCurrency, type ExchangeRatesMap } from '@/lib/currency';
+import { useQuery } from '@tanstack/react-query';
 
 export interface ExchangeRate {
     code: string;
@@ -226,100 +226,61 @@ function getFallbackRates(): ExchangeRatesData {
  * @param options.refreshInterval - Optional interval to auto-refresh rates (in ms)
  */
 export function useExchangeRates(options?: { refreshInterval?: number }) {
-    const cachedRates = useMemo(() => getCachedRates(), []);
     const [isRetrying, setIsRetrying] = useState(false);
-    const [rates, setRates] = useState<ExchangeRatesData>(() => cachedRates ?? getFallbackRates());
-    const [isLoading, setIsLoading] = useState(() => cachedRates == null);
-    const [isFetching, setIsFetching] = useState(false);
-    const [isError, setIsError] = useState(false);
-    const [error, setError] = useState<Error | null>(null);
 
-    const fetchRates = useCallback(async (forceRefresh = false) => {
-        if (typeof window === 'undefined') {
-            return;
+    const query = useQuery({
+        queryKey: ['exchange-rates', 'nbp'],
+        queryFn: fetchExchangeRatesFromBackend,
+        staleTime: CACHE_DURATION_MS,
+        gcTime: CACHE_DURATION_MS * 2,
+        placeholderData: () => getCachedRates() ?? undefined,
+        refetchOnWindowFocus: false,
+        retry: 2,
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
+    });
+
+    // Handle errors with fallback
+    const data = useMemo<ExchangeRatesData>(() => {
+        if (query.data) {
+            return query.data;
         }
-
-        if (!forceRefresh) {
-            const cached = getCachedRates();
-            if (cached) {
-                setRates(cached);
-                setIsLoading(false);
-                setIsFetching(false);
-                setIsError(false);
-                setError(null);
-                return;
-            }
-        }
-
-        setIsFetching(true);
-        setIsError(false);
-        setError(null);
-
-        try {
-            const nextRates = await fetchExchangeRatesFromBackend();
-            setRates(nextRates);
-        } catch (caughtError) {
-            const normalizedError =
-                caughtError instanceof Error
-                    ? caughtError
-                    : new Error('Failed to fetch exchange rates');
-            const cached = getCachedRates();
-
-            setIsError(true);
-            setError(normalizedError);
-            setRates(cached ?? getFallbackRates());
-        } finally {
-            setIsLoading(false);
-            setIsFetching(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        void fetchRates(false);
-    }, [fetchRates]);
+        return getFallbackRates();
+    }, [query.data]);
 
     // Manual refresh function
     const refresh = useCallback(async () => {
         setIsRetrying(true);
         try {
+            // Clear cache and refetch
             if (typeof window !== 'undefined') {
                 localStorage.removeItem(RATES_CACHE_KEY);
             }
-            await fetchRates(true);
+            await query.refetch();
         } finally {
             setIsRetrying(false);
         }
-    }, [fetchRates]);
+    }, [query]);
 
     // Auto-refresh if interval is specified
     useEffect(() => {
         if (!options?.refreshInterval || options.refreshInterval <= 0) return;
 
         const interval = setInterval(() => {
-            void fetchRates(true);
+            refresh();
         }, options.refreshInterval);
 
         return () => clearInterval(interval);
-    }, [options?.refreshInterval, fetchRates]);
-
-    const isStale = useMemo(() => {
-        const fetchedAt = Date.parse(rates.fetchedAt);
-        if (!Number.isFinite(fetchedAt)) {
-            return true;
-        }
-
-        return Date.now() - fetchedAt > CACHE_DURATION_MS;
-    }, [rates.fetchedAt]);
+    }, [options?.refreshInterval, refresh]);
 
     return {
-        rates,
-        isLoading,
-        isError,
-        error,
-        isFetching,
+        rates: data,
+        isLoading: query.isLoading,
+        isError: query.isError,
+        error: query.error,
+        isFetching: query.isFetching,
         isRetrying,
         refresh,
-        isStale,
+        isStale: query.isStale,
     };
 }
 
@@ -331,15 +292,14 @@ export function convertFromPln(
     targetCurrency: string,
     rates: ExchangeRate[]
 ): number | null {
-    const ratesMap: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
+    if (targetCurrency === 'PLN') return amountPln;
 
-    for (const rate of rates) {
-        const code = rate.code.toUpperCase();
-        if (!/^[A-Z]{3}$/.test(code) || code === 'PLN') continue;
-        ratesMap[code] = Number.isFinite(rate.multiplier) ? rate.multiplier : null;
+    const rate = rates.find((r) => r.code === targetCurrency);
+    if (!rate || !Number.isFinite(rate.multiplier) || rate.multiplier <= 0) {
+        return null;
     }
 
-    return convertPlnAmount(amountPln, targetCurrency.toUpperCase() as DisplayCurrency, ratesMap);
+    return amountPln * rate.multiplier;
 }
 
 /**
