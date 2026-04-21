@@ -927,7 +927,7 @@ function PriceListRowItem({
                                 <span className="h-3.5 w-3.5 opacity-0" />
                             )}
                         </span>
-                        <div className="flex min-w-0 flex-col">
+                        <div className="flex min-w-0 flex-1 flex-col">
                             <div className="flex min-w-0 flex-wrap items-center gap-1">
                                 <span
                                     className="text-[13px] font-semibold leading-tight sm:text-[14px] md:text-[15px] break-words"
@@ -971,32 +971,34 @@ function PriceListRowItem({
                             </span>
                             {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
                             <div className="mt-1.5 sm:hidden">
-                                <div className="flex items-center justify-between gap-3">
-                                    <PriceTag
-                                        amount={stripFromPrefix(displayPriceText, t)}
-                                        from={false}
-                                        size="sm"
-                                        align="start"
-                                        tooltipCopy={null}
-                                        t={t}
-                                    />
-                                    {hasExpandableDetails ? (
-                                        <span
-                                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                                            aria-hidden
-                                        >
-                                            <ExpandChevron
-                                                expanded={expanded}
-                                                direction="down"
-                                                colorValue={color.plumDeep}
-                                                className="h-full w-full rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
-                                                iconClassName="h-4 w-4 sm:h-3.5 sm:w-3.5"
-                                            />
-                                        </span>
-                                    ) : null}
-                                </div>
+                                <PriceTag
+                                    amount={stripFromPrefix(displayPriceText, t)}
+                                    from={false}
+                                    size="sm"
+                                    align="start"
+                                    tooltipCopy={null}
+                                    t={t}
+                                />
                             </div>
                         </div>
+                        {/* Right chevron – mobile only; mirrors left chevron at the same vertical centre.
+                            Hidden at sm+ because the price column <td> renders it there instead. */}
+                        <span
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:hidden"
+                            aria-hidden
+                        >
+                            {hasExpandableDetails ? (
+                                <ExpandChevron
+                                    expanded={expanded}
+                                    direction="down"
+                                    colorValue={color.plumDeep}
+                                    className="h-full w-full rounded-full [@media(hover:none)_and_(pointer:coarse)]:bg-[rgba(119,82,98,0.08)] [@media(hover:none)_and_(pointer:coarse)]:ring-1 [@media(hover:none)_and_(pointer:coarse)]:ring-[rgba(119,82,98,0.16)]"
+                                    iconClassName="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                                />
+                            ) : (
+                                <span className="h-3.5 w-3.5 opacity-0" />
+                            )}
+                        </span>
                     </div>
                 </td>
 
