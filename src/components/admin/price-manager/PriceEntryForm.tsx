@@ -86,6 +86,7 @@ export type PriceFormData = {
     priceRangeMin: number | null;
     priceRangeMax: number | null;
     priceText: string;
+    showFromLabel: boolean;
     pricingConfig: ProcedurePricingConfig;
     isHidden: boolean;
     priceMode: 'exact' | 'range';
@@ -94,6 +95,7 @@ export type PriceFormData = {
 
 const PRICE_INCLUDES_FIELD_KEYS = new Set(['price_includes', 'priceIncludes']);
 const ADDITIONAL_COST_NOTE_FIELD_KEYS = new Set(['additional_cost_note', 'additionalCostNote']);
+const SHOW_FROM_LABEL_FIELD_KEYS = new Set(['show_from_price', 'showFromPrice']);
 
 type PricingConfigEditorProps = {
     value: ProcedurePricingConfig;
@@ -317,6 +319,7 @@ export function createEmptyForm(
         priceRangeMin: null,
         priceRangeMax: null,
         priceText: '',
+        showFromLabel: false,
         pricingConfig: createDefaultPricingConfig(0, ''),
         isHidden: false,
         priceMode: 'exact',
@@ -332,6 +335,7 @@ export function createFormFromEntry(
         entry.price_range_min != null || entry.price_range_max != null ? 'range' : 'exact';
     let priceIncludes = '';
     let additionalCostNote = '';
+    let showFromLabel = false;
     const additionalFields = entry.additional_fields
         ? Object.entries(entry.additional_fields).flatMap(([key, value]) => {
               if (PRICE_INCLUDES_FIELD_KEYS.has(key.trim())) {
@@ -344,6 +348,11 @@ export function createFormFromEntry(
                   if (!additionalCostNote) {
                       additionalCostNote = value;
                   }
+                  return [];
+              }
+              if (SHOW_FROM_LABEL_FIELD_KEYS.has(key.trim())) {
+                  const normalized = value.trim().toLocaleLowerCase('pl-PL');
+                  showFromLabel = ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
                   return [];
               }
               return [{ key, value }];
@@ -388,6 +397,7 @@ export function createFormFromEntry(
         priceRangeMin: entry.price_range_min,
         priceRangeMax: entry.price_range_max,
         priceText: entry.price_text ?? '',
+        showFromLabel,
         pricingConfig: syncBasePricingConfig(
             entry.pricing_config ?? createDefaultPricingConfig(entry.price, entry.price_text ?? ''),
             entry.price,
@@ -1415,6 +1425,18 @@ export default function PriceEntryForm({
                         Opcjonalnie: własny tekst wyświetlany pacjentom zamiast ceny numerycznej
                     </p>
                 </div>
+
+                <label className="inline-flex items-center gap-2 rounded-lg border border-[#E8ECF0] bg-[#F9FBFD] px-3 py-2 text-sm text-[#1A2332]">
+                    <input
+                        type="checkbox"
+                        checked={form.showFromLabel}
+                        onChange={(e) =>
+                            setForm((prev) => ({ ...prev, showFromLabel: e.target.checked }))
+                        }
+                        className="h-4 w-4 rounded border-[#B8C3D1] text-[#1D5394] focus:ring-[#1D5394]"
+                    />
+                    FROM
+                </label>
 
                 <div className="space-y-4 rounded-xl border border-[#E8ECF0] bg-[#F9FBFD] p-4">
                     <h4 className="text-sm font-semibold text-[#1A2332]">

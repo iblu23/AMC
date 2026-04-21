@@ -636,6 +636,14 @@ function stripFromPrefix(
     return trimmed;
 }
 
+function hasFromPriceFlag(additionalFields: Record<string, string> | null | undefined): boolean {
+    if (!additionalFields) return false;
+    const raw = additionalFields.show_from_price ?? additionalFields.showFromPrice;
+    if (typeof raw !== 'string') return false;
+    const normalized = raw.trim().toLocaleLowerCase('pl-PL');
+    return ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
+}
+
 /* ── Row ──────────────────────────────────────────────────────────── */
 
 interface PriceListRowItemProps {
@@ -667,6 +675,7 @@ function PriceListRowItem({
         row.priceRangeMax > row.priceRangeMin
             ? `${formatCurrencyValue(row.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(row.priceRangeMax, selectedCurrency)}`
             : row.displayPrice;
+    const showFromIndicator = hasFromPriceFlag(row.additionalFields);
 
     const [expanded, setExpanded] = useState(false);
     const supplementaryFields = extractProcedureSupplementaryFields(row.additionalFields);
@@ -940,7 +949,7 @@ function PriceListRowItem({
                             <div className="mt-1.5 sm:hidden">
                                 <PriceTag
                                     amount={stripFromPrefix(displayPriceText, t)}
-                                    from={false}
+                                    from={showFromIndicator}
                                     size="sm"
                                     align="start"
                                     tooltipCopy={null}
@@ -1011,7 +1020,7 @@ function PriceListRowItem({
                     <div className="flex items-center justify-end gap-3">
                         <PriceTag
                             amount={stripFromPrefix(displayPriceText, t)}
-                            from={false}
+                            from={showFromIndicator}
                             size="sm"
                             align="end"
                             tooltipCopy={null}

@@ -159,6 +159,14 @@ function stripFromPrefix(
     return trimmed;
 }
 
+function hasFromPriceFlag(additionalFields: Record<string, string> | null | undefined): boolean {
+    if (!additionalFields) return false;
+    const raw = additionalFields.show_from_price ?? additionalFields.showFromPrice;
+    if (typeof raw !== 'string') return false;
+    const normalized = raw.trim().toLocaleLowerCase('pl-PL');
+    return ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
+}
+
 /* ------------------------------------------------------------------ */
 /*  Shared types (`UnifiedCategory` etc.) and `groupProceduresBy-       */
 /*  Subcategory` live in `./pricing/categoryGrouping`.                  */
@@ -311,6 +319,7 @@ function ProcedureRow({
     }));
     const hasExpandableContent = namedDoctors.length > 0 || hasSupplementaryFields;
     const hasMultipleDoctors = namedDoctors.length > 1;
+    const forceFromIndicator = hasFromPriceFlag(procedure.additionalFields);
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
     // Keep "From" tied to the lowest physician price, independent from avatar ordering.
@@ -332,7 +341,9 @@ function ProcedureRow({
         return stripFromPrefix(procedure.displayPrice, t);
     })();
 
-    const priceLabel = '';
+    const priceLabel = forceFromIndicator
+        ? (t('pricing.fromPrefix', 'od') || 'od').toLocaleUpperCase('pl-PL')
+        : '';
 
     /* Derive an auto scope badge unless the backend explicitly set one.
        The heuristic stays in sync with the List view via the shared
@@ -438,6 +449,7 @@ function ProcedureRow({
                             <PriceOverview
                                 fromPrice={fromPrice}
                                 priceLabel={priceLabel}
+                                forceFromIndicator={forceFromIndicator}
                                 hasMultipleDoctors={hasMultipleDoctors}
                                 hasExpandableContent={hasExpandableContent}
                                 expanded={expanded}

@@ -54,6 +54,7 @@ type PricingConfigEditorProps = {
 
 const PRICE_INCLUDES_FIELD_KEY = 'price_includes';
 const ADDITIONAL_COST_NOTE_FIELD_KEY = 'additional_cost_note';
+const SHOW_FROM_LABEL_FIELD_KEY = 'show_from_price';
 
 export type PriceManagerProps = {
     userRole?: string | null;
@@ -93,7 +94,8 @@ const sanitizePricingConfig = (
 const mapAdditionalFields = (
     rows: AdditionalFieldInput[],
     priceIncludesRaw: string,
-    additionalCostNoteRaw: string
+    additionalCostNoteRaw: string,
+    showFromLabel: boolean
 ): Record<string, string> | null => {
     const result: Record<string, string> = {};
 
@@ -131,6 +133,15 @@ const mapAdditionalFields = (
             );
         }
         result[ADDITIONAL_COST_NOTE_FIELD_KEY] = additionalCostNote;
+    }
+
+    if (showFromLabel) {
+        if (result[SHOW_FROM_LABEL_FIELD_KEY]) {
+            throw new Error(
+                'Pole „show_from_price” jest zarządzane automatycznie przez checkbox FROM.'
+            );
+        }
+        result[SHOW_FROM_LABEL_FIELD_KEY] = 'true';
     }
 
     return Object.keys(result).length > 0 ? result : null;
@@ -1042,7 +1053,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
         setSaving(true);
         try {
-            const additionalFields = mapAdditionalFields(form.additionalFields, form.priceIncludes, form.additionalCostNote);
+            const additionalFields = mapAdditionalFields(
+                form.additionalFields,
+                form.priceIncludes,
+                form.additionalCostNote,
+                form.showFromLabel
+            );
             const additionalCosts = mapAdditionalCosts(form.additionalCosts);
             const baseConfig = syncBasePricingConfig(
                 form.pricingConfig,

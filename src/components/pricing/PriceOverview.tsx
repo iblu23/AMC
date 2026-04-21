@@ -24,6 +24,8 @@ export interface PriceOverviewProps {
     priceLabel: string;
     /** CTA copy switches based on this flag. */
     hasMultipleDoctors: boolean;
+    /** Forces FROM indicator regardless of range/doctor count. */
+    forceFromIndicator?: boolean;
     /** Whether any expandable content exists (hides CTA if false). */
     hasExpandableContent: boolean;
     /** Expand state (drives chevron + CTA copy). */
@@ -44,6 +46,7 @@ export default function PriceOverview({
     fromPrice,
     priceLabel,
     hasMultipleDoctors,
+    forceFromIndicator = false,
     hasExpandableContent,
     expanded,
     onToggle,
@@ -54,7 +57,8 @@ export default function PriceOverview({
 }: PriceOverviewProps) {
     const hasRangePrice = /\s[\u2013-]\s/.test(fromPrice);
     const hasPriceLabel = Boolean(priceLabel && priceLabel.trim().length > 0);
-    const shouldShowFromIndicator = hasPriceLabel && (hasMultipleDoctors || hasRangePrice);
+    const shouldShowFromIndicator =
+        hasPriceLabel && (forceFromIndicator || hasMultipleDoctors || hasRangePrice);
 
     return (
         <div
