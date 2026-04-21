@@ -51,7 +51,7 @@ export type DoctorPriceAssignment = {
     price: number;
     priceText: string;
     priceMode: 'exact' | 'range';
-    showFromLabel: boolean;
+    showFromLabelDoctor: boolean;
 };
 
 export type AdditionalFieldInput = {
@@ -87,7 +87,7 @@ export type PriceFormData = {
     priceRangeMin: number | null;
     priceRangeMax: number | null;
     priceText: string;
-    showFromLabel: boolean;
+    showFromLabelGeneral: boolean;
     pricingConfig: ProcedurePricingConfig;
     isHidden: boolean;
     priceMode: 'exact' | 'range';
@@ -320,7 +320,7 @@ export function createEmptyForm(
         priceRangeMin: null,
         priceRangeMax: null,
         priceText: '',
-        showFromLabel: false,
+        showFromLabelGeneral: false,
         pricingConfig: createDefaultPricingConfig(0, ''),
         isHidden: false,
         priceMode: 'exact',
@@ -336,7 +336,7 @@ export function createFormFromEntry(
         entry.price_range_min != null || entry.price_range_max != null ? 'range' : 'exact';
     let priceIncludes = '';
     let additionalCostNote = '';
-    let showFromLabel = false;
+    let showFromLabelGeneral = false;
     const additionalFields = entry.additional_fields
         ? Object.entries(entry.additional_fields).flatMap(([key, value]) => {
               if (PRICE_INCLUDES_FIELD_KEYS.has(key.trim())) {
@@ -353,7 +353,7 @@ export function createFormFromEntry(
               }
               if (SHOW_FROM_LABEL_FIELD_KEYS.has(key.trim())) {
                   const normalized = value.trim().toLocaleLowerCase('pl-PL');
-                  showFromLabel = ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
+                  showFromLabelGeneral = ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
                   return [];
               }
               return [{ key, value }];
@@ -398,7 +398,7 @@ export function createFormFromEntry(
         priceRangeMin: entry.price_range_min,
         priceRangeMax: entry.price_range_max,
         priceText: entry.price_text ?? '',
-        showFromLabel,
+        showFromLabelGeneral,
         pricingConfig: syncBasePricingConfig(
             entry.pricing_config ?? createDefaultPricingConfig(entry.price, entry.price_text ?? ''),
             entry.price,
@@ -504,7 +504,7 @@ export default function PriceEntryForm({
                                 (o.price_range_min != null && o.price_range_min > 0)
                                     ? ('range' as const)
                                     : ('exact' as const),
-                            showFromLabel: o.pricing_config?.displayMode === 'from',
+                            showFromLabelDoctor: o.pricing_config?.displayMode === 'from',
                         })),
                     };
                 });
@@ -809,7 +809,7 @@ export default function PriceEntryForm({
                     price: prev.price,
                     priceText: prev.priceText,
                     priceMode: 'exact',
-                    showFromLabel: false,
+                    showFromLabelDoctor: false,
                 },
             ],
         }));
@@ -1439,13 +1439,16 @@ export default function PriceEntryForm({
                 <label className="inline-flex items-center gap-2 rounded-lg border border-[#E8ECF0] bg-[#F9FBFD] px-3 py-2 text-sm text-[#1A2332]">
                     <input
                         type="checkbox"
-                        checked={form.showFromLabel}
+                        checked={form.showFromLabelGeneral}
                         onChange={(e) =>
-                            setForm((prev) => ({ ...prev, showFromLabel: e.target.checked }))
+                            setForm((prev) => ({
+                                ...prev,
+                                showFromLabelGeneral: e.target.checked,
+                            }))
                         }
                         className="h-4 w-4 rounded border-[#B8C3D1] text-[#1D5394] focus:ring-[#1D5394]"
                     />
-                    FROM
+                    FROM (cena ogolna)
                 </label>
 
                 <div className="space-y-4 rounded-xl border border-[#E8ECF0] bg-[#F9FBFD] p-4">
@@ -1904,10 +1907,10 @@ export default function PriceEntryForm({
                                             <label className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-[#E8ECF0] bg-white px-3 text-sm text-[#1A2332]">
                                                 <input
                                                     type="checkbox"
-                                                    checked={da.showFromLabel}
+                                                    checked={da.showFromLabelDoctor}
                                                     onChange={(e) =>
                                                         handleUpdateDoctor(idx, {
-                                                            showFromLabel: e.target.checked,
+                                                            showFromLabelDoctor: e.target.checked,
                                                         })
                                                     }
                                                     className="h-4 w-4 rounded border-[#B8C3D1] text-[#1D5394] focus:ring-[#1D5394]"

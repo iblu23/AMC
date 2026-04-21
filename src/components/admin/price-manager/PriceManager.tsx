@@ -95,7 +95,7 @@ const mapAdditionalFields = (
     rows: AdditionalFieldInput[],
     priceIncludesRaw: string,
     additionalCostNoteRaw: string,
-    showFromLabel: boolean
+    showFromLabelGeneral: boolean
 ): Record<string, string> | null => {
     const result: Record<string, string> = {};
 
@@ -135,7 +135,7 @@ const mapAdditionalFields = (
         result[ADDITIONAL_COST_NOTE_FIELD_KEY] = additionalCostNote;
     }
 
-    if (showFromLabel) {
+    if (showFromLabelGeneral) {
         if (result[SHOW_FROM_LABEL_FIELD_KEY]) {
             throw new Error(
                 'Pole „show_from_price” jest zarządzane automatycznie przez checkbox FROM.'
@@ -985,7 +985,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     da.price,
                     effectiveText ?? ''
                 ),
-                displayMode: da.showFromLabel ? ('from' as const) : ('exact' as const),
+                displayMode: da.showFromLabelDoctor ? ('from' as const) : ('exact' as const),
             };
             const payload = {
                 procedure_id: effectiveProcedureId,
@@ -1066,7 +1066,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 form.additionalFields,
                 form.priceIncludes,
                 form.additionalCostNote,
-                form.showFromLabel
+                form.showFromLabelGeneral
             );
             const additionalCosts = mapAdditionalCosts(form.additionalCosts);
             const baseConfig = syncBasePricingConfig(
