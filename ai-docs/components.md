@@ -207,6 +207,97 @@ GlassPanel component uses multi-layer glassmorphism:
 - `src/components/Services/*` - service components:
     - `ServiceCard`
 
+## Pricing & Price List
+
+> See `ai-docs/pricing-system.md` for comprehensive documentation.
+
+### Main Components
+
+| Component                       | File                                               | Purpose           |
+| ------------------------------- | -------------------------------------------------- | ----------------- |
+| `UnifiedPriceList`              | `src/components/UnifiedPriceList.tsx` (1144 LOC)   | Main orchestrator |
+| `UnifiedPriceListServerWrapper` | `src/components/UnifiedPriceListServerWrapper.tsx` | SSR wrapper       |
+| `UnifiedPriceListClientIsland`  | `src/components/UnifiedPriceListClientIsland.tsx`  | Client island     |
+
+### Header & Controls
+
+| Component                   | File                                                   |
+| --------------------------- | ------------------------------------------------------ |
+| `PricingHeaderPanel`        | `src/components/pricing/PricingHeaderPanel.tsx`        |
+| `PriceListInteractivePanel` | `src/components/pricing/PriceListInteractivePanel.tsx` |
+| `ProcedureSearchBar`        | `src/components/pricing/ProcedureSearchBar.tsx`        |
+| `CurrencySelector`          | `src/components/pricing/CurrencySelector.tsx`          |
+| `ViewToggle`                | `src/components/pricing/ViewToggle.tsx`                |
+
+### Category Navigation
+
+| Component            | File                                            |
+| -------------------- | ----------------------------------------------- |
+| `CategoryList`       | `src/components/pricing/CategoryList.tsx`       |
+| `CategoryCardHeader` | `src/components/pricing/CategoryCardHeader.tsx` |
+| `categoryGrouping`   | `src/components/pricing/categoryGrouping.ts`    |
+| `categoryMetadata`   | `src/components/pricing/categoryMetadata.ts`    |
+
+### Doctor Selection
+
+| Component               | File                                              |
+| ----------------------- | ------------------------------------------------- |
+| `DoctorSelectionCards`  | `src/components/pricing/DoctorSelectionCards.tsx` |
+| `DoctorFilter`          | `src/components/pricing/DoctorFilter.tsx`         |
+| `doctorDisplayOrdering` | `src/components/pricing/doctorDisplayOrdering.ts` |
+| `priceScopeHeuristics`  | `src/components/pricing/priceScopeHeuristics.ts`  |
+
+### Filter & State
+
+| Component          | File                                          |
+| ------------------ | --------------------------------------------- |
+| `priceListFilters` | `src/components/pricing/priceListFilters.tsx` |
+| `FilterSummary`    | `src/components/pricing/FilterSummary.tsx`    |
+| `ResultsCounter`   | `src/components/pricing/ResultsCounter.tsx`   |
+
+### Views & Display
+
+| Component             | File                                             |
+| --------------------- | ------------------------------------------------ |
+| `ListView`            | `src/components/pricing/ListView.tsx`            |
+| `PriceOverview`       | `src/components/pricing/PriceOverview.tsx`       |
+| `PhysicianComparison` | `src/components/pricing/PhysicianComparison.tsx` |
+| `PriceTag`            | `src/components/pricing/PriceTag.tsx`            |
+| `ScopeBadge`          | `src/components/pricing/ScopeBadge.tsx`          |
+| `InfoTooltip`         | `src/components/pricing/InfoTooltip.tsx`         |
+| `PremiumSelect`       | `src/components/pricing/PremiumSelect.tsx`       |
+
+### Typography & Design
+
+| Component         | File                                        |
+| ----------------- | ------------------------------------------- |
+| `priceTypography` | `src/components/pricing/priceTypography.ts` |
+| `tokens`          | `src/components/pricing/tokens.ts`          |
+
+### Interactive Helpers
+
+| Component               | File                                               |
+| ----------------------- | -------------------------------------------------- |
+| `DecisionHelper`        | `src/components/pricing/DecisionHelper.tsx`        |
+| `PriceListIntroSection` | `src/components/pricing/PriceListIntroSection.tsx` |
+| `PriceListFootnotes`    | `src/components/pricing/PriceListFootnotes.tsx`    |
+
+### Skeletons & Loading
+
+| Component                    | File                                                    |
+| ---------------------------- | ------------------------------------------------------- |
+| `PriceListHydrationSkeleton` | `src/components/pricing/PriceListHydrationSkeleton.tsx` |
+| `PriceListSkeletonShell`     | `src/components/pricing/PriceListSkeletonShell.tsx`     |
+
+### Central Export
+
+- `src/components/pricing/index.ts` - 104 exports for all pricing components
+
+### /cennik Page
+
+- `src/app/[locale]/(marketing)/cennik/page.tsx` - Main price list route
+- `src/app/[locale]/(marketing)/cennik/actions.ts` - Server actions
+
 ## Heavy/Optional
 
 - `src/components/3d/*` and effect modules under `src/components/effects/*` are performance-sensitive and lazily loaded where possible.

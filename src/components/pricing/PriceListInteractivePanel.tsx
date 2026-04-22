@@ -70,6 +70,8 @@ type PriceListInteractivePanelProps = {
         catIndex: number;
         procIndex: number;
     }) => ReactNode;
+    resolveCategoryLabel: (categoryLabel: string) => string;
+    resolveSubcategoryLabel: (procedure: UnifiedProcedureRow, fallbackLabel: string) => string;
 };
 
 export const PriceListInteractivePanel = memo(function PriceListInteractivePanel({
@@ -118,6 +120,8 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     procedureCategories,
     resultsMotionKey,
     renderProcedureRow,
+    resolveCategoryLabel,
+    resolveSubcategoryLabel,
 }: PriceListInteractivePanelProps) {
     return (
         <>
@@ -421,6 +425,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                                 selectedCurrency={displayCurrency}
                                 pricingDoctors={pricingDoctors}
                                 t={t}
+                                resolveCategoryLabel={resolveCategoryLabel}
                             />
                         ) : (
                             <CategoryList
@@ -430,6 +435,8 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                                 t={t}
                                 animConfig={animConfig}
                                 procedureCategories={procedureCategories}
+                                resolveCategoryLabel={resolveCategoryLabel}
+                                resolveSubcategoryLabel={resolveSubcategoryLabel}
                                 renderProcedureRow={({ catIndex, procedure, procIndex }) =>
                                     renderProcedureRow({ procedure, catIndex, procIndex })
                                 }

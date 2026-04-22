@@ -95,6 +95,10 @@ export interface CategoryListProps {
     storagePrefix?: string;
     /** Display font-family for titles/subtitles. */
     fontFamilyDisplay?: string;
+    /** Optional resolver for locale-specific category labels. */
+    resolveCategoryLabel?: (categoryLabel: string) => string;
+    /** Optional resolver for locale-specific subcategory labels. */
+    resolveSubcategoryLabel?: (procedure: UnifiedProcedureRow, fallbackLabel: string) => string;
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -110,6 +114,8 @@ function CategoryListImpl({
     metadata,
     storagePrefix = CATEGORY_SUBSECTIONS_STATE_PREFIX,
     fontFamilyDisplay = typography.fontFamily.display,
+    resolveCategoryLabel,
+    resolveSubcategoryLabel,
 }: CategoryListProps) {
     return (
         <>
@@ -127,6 +133,8 @@ function CategoryListImpl({
                     metadata={metadata}
                     storagePrefix={storagePrefix}
                     fontFamilyDisplay={fontFamilyDisplay}
+                    resolveCategoryLabel={resolveCategoryLabel}
+                    resolveSubcategoryLabel={resolveSubcategoryLabel}
                 />
             ))}
         </>
@@ -152,6 +160,8 @@ interface LazyCategoryCardProps {
     metadata?: CategoryMetadataMap;
     storagePrefix: string;
     fontFamilyDisplay: string;
+    resolveCategoryLabel?: (categoryLabel: string) => string;
+    resolveSubcategoryLabel?: (procedure: UnifiedProcedureRow, fallbackLabel: string) => string;
 }
 
 function LazyCategoryCard({
@@ -166,6 +176,8 @@ function LazyCategoryCard({
     metadata,
     storagePrefix,
     fontFamilyDisplay,
+    resolveCategoryLabel,
+    resolveSubcategoryLabel,
 }: LazyCategoryCardProps) {
     const sentinelRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
@@ -200,9 +212,10 @@ function LazyCategoryCard({
             groupProceduresBySubcategory(
                 cat.procedures,
                 t('pricing.otherProcedures', 'Other procedures'),
-                activeLocale
+                activeLocale,
+                resolveSubcategoryLabel
             ),
-        [activeLocale, cat.procedures, t]
+        [activeLocale, cat.procedures, t, resolveSubcategoryLabel]
     );
 
     const flatHierarchy = useMemo(
@@ -330,7 +343,7 @@ function LazyCategoryCard({
                     />
 
                     <CategoryCardHeader
-                        title={cat.category}
+                        title={resolveCategoryLabel?.(cat.category) ?? cat.category}
                         subtitle={subtitle}
                         iconUrl={cat.iconUrl}
                         expanded={categoryExpanded}

@@ -186,7 +186,10 @@ function DoctorFilterTrigger({
                                 color: 'rgba(91,59,74,0.82)',
                             }}
                         >
-                            NACIŚNIJ ABY ZOBACZYĆ WSZYSTKICH LEKARZY AMC
+                            {t(
+                                'pricing.doctorFilterHint',
+                                'Press to view all AMC doctors'
+                            )}
                         </span>
                     </span>
                     {selectedDoctor && (

@@ -111,6 +111,9 @@ export const DELETE = withErrorHandling(
 - `procedures/price-list` - price list.
     - Reads from `price_catalog_entries` and `price_catalog_doctor_overrides`, with procedure associations controlling doctor-specific filtering and legacy pricing mirrored for compatibility.
     - Supports standalone `is_price_list_only` entries that remain hidden from the procedures manager while staying visible in the admin/public price list.
+- `procedures/price-list/updates` - SSE endpoint for real-time price list updates.
+    - Emits `connected` event with revision number.
+    - Emits `price-list-updated` event on price changes.
 
 ### Price Management (`price-management/*`)
 

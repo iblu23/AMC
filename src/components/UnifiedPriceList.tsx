@@ -53,6 +53,7 @@ import {
     ProcedureAdditionalFields,
     extractProcedureSupplementaryFields,
 } from './pricing/ProcedureAdditionalFields';
+import { localizeSupplementaryContent } from './pricing/supplementaryLocalization';
 import {
     trackPriceListConsultationCta,
     trackPriceListFilterChange,
@@ -167,6 +168,49 @@ function hasFromPriceFlag(additionalFields: Record<string, string> | null | unde
     if (typeof raw !== 'string') return false;
     const normalized = raw.trim().toLocaleLowerCase('pl-PL');
     return ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
+}
+
+function toSubcategoryTranslationKey(value: string): string {
+    return value
+        .trim()
+        .toLocaleLowerCase('pl-PL')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .replace(/_+/g, '_');
+}
+
+function toCategoryTranslationKey(value: string): string {
+    return value
+        .trim()
+        .toLocaleLowerCase('pl-PL')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .replace(/_+/g, '_');
+}
+
+function toProcedureTranslationKey(
+    procedure: Pick<UnifiedProcedureRow, 'slug' | 'name'>
+): string | null {
+    const fromSlug = procedure.slug?.trim().toLocaleLowerCase('pl-PL') ?? '';
+    if (fromSlug.length > 0) {
+        return fromSlug
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '')
+            .replace(/_+/g, '_');
+    }
+
+    const fromName = procedure.name?.trim().toLocaleLowerCase('pl-PL') ?? '';
+    if (fromName.length === 0) return null;
+    return fromName
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .replace(/_+/g, '_');
 }
 
 /* ------------------------------------------------------------------ */
@@ -293,6 +337,7 @@ function ProcedureRow({
     procedure,
     allDoctors,
     t,
+    resolveProcedureLabel,
     procIndex,
     selectedCurrency,
     animConfig,
@@ -300,6 +345,7 @@ function ProcedureRow({
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    resolveProcedureLabel: (procedure: Pick<UnifiedProcedureRow, 'slug' | 'name'>) => string;
     procIndex: number;
     selectedCurrency: DisplayCurrency;
     animConfig: PricelistAnimationConfig;
@@ -320,6 +366,7 @@ function ProcedureRow({
     const hasExpandableContent = namedDoctors.length > 0 || hasSupplementaryFields;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const forceFromIndicator = hasFromPriceFlag(procedure.additionalFields);
+    const procedureDisplayName = resolveProcedureLabel(procedure);
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
     // Keep "From" tied to the lowest physician price, independent from avatar ordering.
@@ -401,7 +448,7 @@ function ProcedureRow({
                             ? '0 8px 24px -12px rgba(63,33,46,0.14), inset 0 1px 0 rgba(255,255,255,0.74)'
                             : '0 4px 16px -12px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.62)',
                     }}
-                    aria-label={`${procedure.name} — ${fromPrice}`}
+                    aria-label={`${procedureDisplayName} — ${fromPrice}`}
                 >
                     {/* Hover wash */}
                     <div
@@ -419,7 +466,7 @@ function ProcedureRow({
                                 className="block text-[1.1rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.18rem] sm:text-[1.3rem] lg:text-[1.44rem]"
                                 style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                             >
-                                {procedure.name}
+                                {procedureDisplayName}
                             </span>
 
                             {/* Doctor avatar stack */}
@@ -445,7 +492,7 @@ function ProcedureRow({
                         </div>
 
                         {/* ── 2. Price Overview (HIGH PRIORITY) ──── */}
-                        <div className="relative z-10 w-full max-w-[160px] justify-self-end min-[390px]:max-w-[188px] sm:max-w-[220px] lg:w-[220px] lg:max-w-[220px]">
+                        <div className="relative z-10 w-full max-w-[176px] justify-self-end min-[390px]:max-w-[208px] sm:max-w-[248px] lg:w-[272px] lg:max-w-[272px]">
                             <PriceOverview
                                 fromPrice={fromPrice}
                                 priceLabel={priceLabel}
@@ -498,6 +545,21 @@ function ProcedureRow({
                             >
                                 <ProcedureAdditionalFields
                                     additionalFields={procedure.additionalFields}
+                                    priceIncludesLabel={t(
+                                        'unifiedPricing.priceIncludes',
+                                        'Price includes'
+                                    )}
+                                    additionalCostNoteLabel={t(
+                                        'pricing.additionalCostNoteLabel',
+                                        'Additional costs'
+                                    )}
+                                    sectionAriaLabel={t(
+                                        'pricing.procedurePricingDetailsAria',
+                                        'Procedure pricing details'
+                                    )}
+                                    transformValue={(value) =>
+                                        localizeSupplementaryContent(value, t)
+                                    }
                                 />
                             </div>
                         )}
@@ -733,9 +795,41 @@ export function UnifiedPriceListClientIsland({
     const categoryOptions = useMemo(() => {
         return doctorFilteredCategories.map((category) => ({
             key: category.category,
-            label: category.category,
+            label: t(
+                `pricing.categoryLabels.${toCategoryTranslationKey(category.category)}`,
+                category.category
+            ),
         }));
-    }, [doctorFilteredCategories]);
+    }, [doctorFilteredCategories, t]);
+
+    const resolveSubcategoryLabel = useCallback(
+        (procedure: UnifiedProcedureRow, fallbackLabel: string) => {
+            const sourceLabel =
+                procedure.subcategoryCanonical?.trim() || procedure.subcategory?.trim() || '';
+            if (!sourceLabel) return fallbackLabel;
+
+            const translationKey = toSubcategoryTranslationKey(sourceLabel);
+            if (!translationKey) return fallbackLabel;
+
+            return t(`pricing.subcategoryLabels.${translationKey}`, fallbackLabel);
+        },
+        [t]
+    );
+    const resolveCategoryLabel = useCallback(
+        (categoryLabel: string) => {
+            const translationKey = toCategoryTranslationKey(categoryLabel);
+            return t(`pricing.categoryLabels.${translationKey}`, categoryLabel);
+        },
+        [t]
+    );
+    const resolveProcedureLabel = useCallback(
+        (procedure: Pick<UnifiedProcedureRow, 'slug' | 'name'>) => {
+            const translationKey = toProcedureTranslationKey(procedure);
+            if (!translationKey) return procedure.name;
+            return t(`pricing.procedureLabels.${translationKey}`, procedure.name);
+        },
+        [t]
+    );
 
     const subcategoryOptions = useMemo(() => {
         const visibleCategories = selectedCategoryKey
@@ -748,15 +842,18 @@ export function UnifiedPriceListClientIsland({
         const optionsMap = new Map<string, string>();
 
         visibleCategories.forEach((category) => {
-            groupProceduresBySubcategory(category.procedures, fallbackLabel, activeLang).forEach(
-                (group) => {
-                    optionsMap.set(group.key, group.label);
-                }
-            );
+            groupProceduresBySubcategory(
+                category.procedures,
+                fallbackLabel,
+                activeLang,
+                resolveSubcategoryLabel
+            ).forEach((group) => {
+                optionsMap.set(group.key, group.label);
+            });
         });
 
         return [...optionsMap.entries()].map(([key, label]) => ({ key, label }));
-    }, [doctorFilteredCategories, selectedCategoryKey, t, activeLang]);
+    }, [doctorFilteredCategories, selectedCategoryKey, t, activeLang, resolveSubcategoryLabel]);
 
     useEffect(() => {
         if (!selectedCategoryKey) return;
@@ -792,7 +889,12 @@ export function UnifiedPriceListClientIsland({
         return categoryFilteredCategories
             .map((category) => {
                 const matchingProcedureIds = new Set(
-                    groupProceduresBySubcategory(category.procedures, fallbackLabel, activeLang)
+                    groupProceduresBySubcategory(
+                        category.procedures,
+                        fallbackLabel,
+                        activeLang,
+                        resolveSubcategoryLabel
+                    )
                         .find((group) => group.key === selectedSubcategoryKey)
                         ?.procedures.map((procedure) => procedure.id) ?? []
                 );
@@ -805,7 +907,13 @@ export function UnifiedPriceListClientIsland({
                 };
             })
             .filter((category) => category.procedures.length > 0);
-    }, [categoryFilteredCategories, selectedSubcategoryKey, t, activeLang]);
+    }, [
+        categoryFilteredCategories,
+        selectedSubcategoryKey,
+        t,
+        activeLang,
+        resolveSubcategoryLabel,
+    ]);
 
     /*
      * Preserve backend curation order from price manager drag-and-drop.
@@ -824,7 +932,8 @@ export function UnifiedPriceListClientIsland({
             const grouped = groupProceduresBySubcategory(
                 category.procedures,
                 fallbackLabel,
-                activeLang
+                activeLang,
+                resolveSubcategoryLabel
             );
 
             return {
@@ -834,7 +943,18 @@ export function UnifiedPriceListClientIsland({
         });
 
         return flattenCategoriesToRows(categoriesWithCardOrdering);
-    }, [sortedFilteredCategories, t, activeLang]);
+    }, [sortedFilteredCategories, t, activeLang, resolveSubcategoryLabel]);
+    const localizedFlatPriceListRows = useMemo<PriceListRow[]>(
+        () =>
+            flatPriceListRows.map((row) => ({
+                ...row,
+                name: resolveProcedureLabel(row),
+                subcategory: row.subcategory
+                    ? resolveSubcategoryLabel(row, row.subcategory)
+                    : row.subcategory,
+            })),
+        [flatPriceListRows, resolveProcedureLabel, resolveSubcategoryLabel]
+    );
 
     const selectedDoctor = useMemo(
         () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
@@ -935,9 +1055,10 @@ export function UnifiedPriceListClientIsland({
             groupProceduresBySubcategory(
                 flatSearchResults,
                 t('pricing.otherProcedures', 'Other procedures'),
-                activeLang
+                activeLang,
+                resolveSubcategoryLabel
             ),
-        [activeLang, flatSearchResults, t]
+        [activeLang, flatSearchResults, t, resolveSubcategoryLabel]
     );
     const searchSubcategoryKeys = useMemo(
         () => groupedSearchResults.map((group) => group.key),
@@ -1096,7 +1217,7 @@ export function UnifiedPriceListClientIsland({
                         expandedSearchSubcategoryKeys={expandedSearchSubcategoryKeys}
                         selectedDoctorName={selectedDoctor?.name}
                         animConfig={animConfig}
-                        flatPriceListRows={flatPriceListRows}
+                        flatPriceListRows={localizedFlatPriceListRows}
                         sortedFilteredCategories={sortedFilteredCategories}
                         allExpanded={allExpanded}
                         procedureCategories={procedureCategories}
@@ -1106,11 +1227,14 @@ export function UnifiedPriceListClientIsland({
                                 procedure={procedure}
                                 allDoctors={pricingDoctors}
                                 t={t}
+                                resolveProcedureLabel={resolveProcedureLabel}
                                 procIndex={procIndex}
                                 selectedCurrency={effectiveDisplayCurrency}
                                 animConfig={animConfig}
                             />
                         )}
+                        resolveCategoryLabel={resolveCategoryLabel}
+                        resolveSubcategoryLabel={resolveSubcategoryLabel}
                     />
 
                     <DeferredPriceListFootnotes

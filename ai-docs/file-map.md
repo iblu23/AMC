@@ -112,6 +112,80 @@
 - `src/lib/pricing/unifiedProcedureGrouping.ts`: Procedure grouping logic for price lists.
 - `src/lib/currency.ts`: Currency utilities.
 
+### Unified Price List (`src/components/pricing/`)
+
+> See `ai-docs/pricing-system.md` for comprehensive documentation.
+
+| Category                | Files                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Main container**      | `UnifiedPriceList.tsx` (1144 LOC), `UnifiedPriceListServerWrapper.tsx`, `UnifiedPriceListClientIsland.tsx`  |
+| **Central export**      | `pricing/index.ts` (104 exports)                                                                            |
+| **Header & controls**   | `PricingHeaderPanel.tsx`, `PriceListInteractivePanel.tsx`, `ProcedureSearchBar.tsx`, `CurrencySelector.tsx` |
+| **Category navigation** | `CategoryList.tsx`, `CategoryCardHeader.tsx`, `categoryGrouping.ts`, `categoryMetadata.ts`                  |
+| **Doctor display**      | `DoctorSelectionCards.tsx`, `DoctorFilter.tsx`, `doctorDisplayOrdering.ts`                                  |
+| **Scope badges**        | `priceScopeHeuristics.ts`, `ScopeBadge.tsx`                                                                 |
+| **Filter state**        | `priceListFilters.tsx`, `FilterSummary.tsx`                                                                 |
+| **Views**               | `ListView.tsx`, `PriceOverview.tsx`, `ViewToggle.tsx`                                                       |
+| **Comparison**          | `PhysicianComparison.tsx`                                                                                   |
+| **Display**             | `PriceTag.tsx`, `InfoTooltip.tsx`, `priceTypography.ts`                                                     |
+| **Design tokens**       | `tokens.ts`                                                                                                 |
+| **Decision helper**     | `DecisionHelper.tsx`, `decisionHelperConfig.ts`                                                             |
+| **View model**          | `priceListViewModel.ts`                                                                                     |
+| **Intro**               | `PriceListIntroSection.tsx`                                                                                 |
+| **Footnotes**           | `PriceListFootnotes.tsx`                                                                                    |
+| **Skeletons**           | `PriceListHydrationSkeleton.tsx`, `PriceListSkeletonShell.tsx`                                              |
+
+### Price List Hooks (`src/hooks/`)
+
+| Hook                           | Purpose                     |
+| ------------------------------ | --------------------------- |
+| `usePriceListSSE.ts`           | SSE live updates            |
+| `usePersistedExpandedKeys.ts`  | Session storage persistence |
+| `usePriceListServerData.ts`    | Server data hydration       |
+| `usePersistedPriceListView.ts` | View preference             |
+| `usePricelistAnimations.ts`    | Animation config            |
+
+### Price List Server Services (`src/server/services/`)
+
+| Service                           | Purpose                     |
+| --------------------------------- | --------------------------- |
+| `priceManagementService.ts`       | Admin CRUD                  |
+| `proceduresService.ts`            | Procedure management        |
+| `procedureDoctorPricesService.ts` | Doctor pricing              |
+| `priceListOrchestratorService.ts` | Tiered caching (TIER 1/2/3) |
+| `priceListLegacyFetcher.ts`       | Legacy API                  |
+| `priceAuditService.ts`            | Audit logging               |
+
+### Price List Stores (`src/stores/`)
+
+| Store                           | Purpose          |
+| ------------------------------- | ---------------- |
+| `cennikFiltersStore.ts`         | Filter state     |
+| `cennikViewPreferencesStore.ts` | View preferences |
+| `cennikLiveStore.ts`            | Live SSE state   |
+| `cennikUiStore.ts`              | UI state         |
+
+### Price List API Routes
+
+| Endpoint                             | Purpose          |
+| ------------------------------------ | ---------------- |
+| `/api/procedures/price-list`         | Price list data  |
+| `/api/procedures/doctors`            | Pricing doctors  |
+| `/api/procedures/price-list/updates` | SSE live updates |
+| `/api/price-management/*`            | Admin CRUD       |
+| `/api/exchange-rates/*`              | NBP rates        |
+
+### Price List Module Docs
+
+| File                                                           | Purpose                   |
+| -------------------------------------------------------------- | ------------------------- |
+| `src/components/pricing/CATEGORY_UX_LOGIC.md`                  | Category navigation UX    |
+| `src/components/pricing/DESIGN_SYSTEM.md`                      | Design tokens             |
+| `src/components/pricing/PRICE_DISPLAY_GUIDE.md`                | Price display rules       |
+| `src/components/pricing/UNIFIED_PRICELIST_FRONTEND_CONTENT.md` | Content contract          |
+| `src/components/pricing/TEST_PLAN.md`                          | Test plan                 |
+| `ai-docs/pricing-system.md`                                    | Comprehensive system docs |
+
 ### Performance & Caching
 
 - `src/lib/cache/policies.ts`: Cache-Control policy constants and helper.

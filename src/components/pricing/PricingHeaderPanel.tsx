@@ -166,10 +166,12 @@ function CurrencySelectorShell({
     selectedCurrency,
     loading,
     onActivate,
+    t,
 }: {
     selectedCurrency: DisplayCurrency;
     loading: boolean;
     onActivate: () => void;
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
 }) {
     return (
         <button
@@ -187,11 +189,14 @@ function CurrencySelectorShell({
                 boxShadow:
                     'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.05)',
             }}
-            aria-label={`Load currency selector for ${selectedCurrency}`}
+            aria-label={t('pricing.currencySelectorTriggerAria', {
+                defaultValue: 'Load currency selector for {currency}',
+                currency: selectedCurrency,
+            })}
         >
             <span>{selectedCurrency}</span>
             <span className="text-[10px] tracking-[0.16em] text-[#866877]">
-                {loading ? '...' : 'WALUTA'}
+                {loading ? '...' : t('pricing.currencyShortLabel', 'Currency')}
             </span>
         </button>
     );
@@ -326,6 +331,7 @@ function PricingHeaderPanel({
                                     selectedCurrency={selectedCurrency}
                                     loading={priceListFetching}
                                     onActivate={() => setShowCurrencySelector(true)}
+                                    t={t}
                                 />
                             )}
                         </div>

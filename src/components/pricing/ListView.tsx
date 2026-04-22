@@ -48,6 +48,7 @@ import {
     ProcedureAdditionalFields,
     extractProcedureSupplementaryFields,
 } from './ProcedureAdditionalFields';
+import { localizeSupplementaryContent } from './supplementaryLocalization';
 
 /* ── Types ─────────────────────────────────────────────────────────── */
 
@@ -60,6 +61,7 @@ export interface ListViewProps {
     emptyLabelKey?: string;
     emptyLabelDefault?: string;
     className?: string;
+    resolveCategoryLabel?: (categoryLabel: string) => string;
     /**
      * Explicit override for which scope badge to display for a given
      * procedure id. When `undefined`, the component derives the badge
@@ -146,6 +148,7 @@ function ListViewImpl({
     emptyLabelKey = 'pricing.listViewEmpty',
     emptyLabelDefault = 'Brak procedur do wyświetlenia.',
     className,
+    resolveCategoryLabel,
     scopeBadgeOverrides,
 }: ListViewProps) {
     const doctorLookup = useMemo(() => {
@@ -173,7 +176,7 @@ function ListViewImpl({
                 (() => {
                     const created: ListCategorySection = {
                         key: categoryKey,
-                        label: categoryKey,
+                        label: resolveCategoryLabel?.(categoryKey) ?? categoryKey,
                         subcategories: [],
                     };
                     categories.set(categoryKey, created);
@@ -196,7 +199,7 @@ function ListViewImpl({
         }
 
         return [...categories.values()];
-    }, [rows, t]);
+    }, [rows, t, resolveCategoryLabel]);
 
     const allCategoryKeys = useMemo(
         () => groupedSections.map((section) => section.key),
@@ -669,6 +672,7 @@ function PriceListRowItem({
     t,
     scopeBadge,
 }: PriceListRowItemProps) {
+    const categoryLabel = row.category;
     const displayPriceText =
         typeof row.priceRangeMin === 'number' &&
         typeof row.priceRangeMax === 'number' &&
@@ -867,7 +871,19 @@ function PriceListRowItem({
                                 : undefined
                         }
                     >
-                        <ProcedureAdditionalFields additionalFields={row.additionalFields} />
+                        <ProcedureAdditionalFields
+                            additionalFields={row.additionalFields}
+                            priceIncludesLabel={t('unifiedPricing.priceIncludes', 'Price includes')}
+                            additionalCostNoteLabel={t(
+                                'pricing.additionalCostNoteLabel',
+                                'Additional costs'
+                            )}
+                            sectionAriaLabel={t(
+                                'pricing.procedurePricingDetailsAria',
+                                'Procedure pricing details'
+                            )}
+                            transformValue={(value) => localizeSupplementaryContent(value, t)}
+                        />
                     </div>
                 )}
             </div>

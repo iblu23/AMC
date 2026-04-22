@@ -22,6 +22,7 @@ export interface UnifiedProcedureRow {
     slug: string | null;
     name: string;
     subcategory: string | null;
+    subcategoryCanonical?: string | null;
     shortDescription: string | null;
     description: string | null;
     additionalFields: Record<string, string> | null;
@@ -164,6 +165,7 @@ function buildBaseUnifiedProcedureRow(
         slug: item.slug ?? null,
         name: item.name,
         subcategory: item.subcategory ?? null,
+        subcategoryCanonical: item.subcategoryCanonical ?? null,
         shortDescription: item.shortDescription ?? null,
         description: item.description ?? null,
         additionalFields: item.additionalFields ?? null,
@@ -206,6 +208,7 @@ export function groupDuplicateProcedures(
         grouped.set(procedureKey, {
             ...currentRow,
             subcategory: currentRow.subcategory ?? nextRow.subcategory,
+            subcategoryCanonical: currentRow.subcategoryCanonical ?? nextRow.subcategoryCanonical,
             shortDescription: currentRow.shortDescription ?? nextRow.shortDescription,
             description: currentRow.description ?? nextRow.description,
             additionalFields: currentRow.additionalFields ?? nextRow.additionalFields,

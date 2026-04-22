@@ -2,29 +2,28 @@
 
 import type { CSSProperties } from 'react';
 
-const PRICE_INCLUDES_LABEL = 'Price includes';
-const ADDITIONAL_COST_NOTE_LABEL = 'Do ceny zabiegu należy doliczyć';
-
 type AdditionalFields = Record<string, string> | null | undefined;
 
 const PRICE_INCLUDES_KEYS = new Set([
     'price includes',
     'priceincludes',
     'cena obejmuje',
+    'im preis enthalten',
+    'preis beinhaltet',
 ]);
 const ADDITIONAL_COST_NOTE_KEYS = new Set([
     'additional cost note',
     'additionalcostnote',
+    'additional costs',
+    'zusatzkosten',
+    'zusaetzliche kosten',
+    'zusätzliche kosten',
     'do ceny zabiegu nalezy doliczyc',
     'do ceny zabiegu należy doliczyć',
 ]);
 
 function normalizeFieldKey(rawKey: string): string {
-    return rawKey
-        .trim()
-        .toLocaleLowerCase('pl-PL')
-        .replace(/\s+/g, ' ')
-        .replace(/[-_]/g, ' ');
+    return rawKey.trim().toLocaleLowerCase('pl-PL').replace(/\s+/g, ' ').replace(/[-_]/g, ' ');
 }
 
 function readMappedField(
@@ -91,19 +90,33 @@ function PremiumInfoTile({
     );
 }
 
-export function ProcedureAdditionalFields({ additionalFields }: { additionalFields: AdditionalFields }) {
-    const { priceIncludes, additionalCostNote } = extractProcedureSupplementaryFields(additionalFields);
+export function ProcedureAdditionalFields({
+    additionalFields,
+    priceIncludesLabel,
+    additionalCostNoteLabel,
+    sectionAriaLabel,
+    transformValue,
+}: {
+    additionalFields: AdditionalFields;
+    priceIncludesLabel: string;
+    additionalCostNoteLabel: string;
+    sectionAriaLabel: string;
+    transformValue?: (value: string) => string;
+}) {
+    const { priceIncludes, additionalCostNote } =
+        extractProcedureSupplementaryFields(additionalFields);
     if (!priceIncludes && !additionalCostNote) return null;
+    const resolvedPriceIncludes = priceIncludes ? (transformValue?.(priceIncludes) ?? priceIncludes) : null;
+    const resolvedAdditionalCostNote = additionalCostNote
+        ? (transformValue?.(additionalCostNote) ?? additionalCostNote)
+        : null;
 
     return (
-        <section
-            className="grid gap-2.5 sm:gap-3 lg:grid-cols-2"
-            aria-label="Procedure pricing details"
-        >
-            {priceIncludes && (
+        <section className="grid gap-2.5 sm:gap-3 lg:grid-cols-2" aria-label={sectionAriaLabel}>
+            {resolvedPriceIncludes && (
                 <PremiumInfoTile
-                    label={PRICE_INCLUDES_LABEL}
-                    value={priceIncludes}
+                    label={priceIncludesLabel}
+                    value={resolvedPriceIncludes}
                     style={{
                         background:
                             'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(246,240,236,0.64) 100%)',
@@ -115,10 +128,10 @@ export function ProcedureAdditionalFields({ additionalFields }: { additionalFiel
                     }}
                 />
             )}
-            {additionalCostNote && (
+            {resolvedAdditionalCostNote && (
                 <PremiumInfoTile
-                    label={ADDITIONAL_COST_NOTE_LABEL}
-                    value={additionalCostNote}
+                    label={additionalCostNoteLabel}
+                    value={resolvedAdditionalCostNote}
                     style={{
                         background:
                             'linear-gradient(145deg,rgba(250,248,245,0.82) 0%,rgba(245,237,228,0.66) 100%)',

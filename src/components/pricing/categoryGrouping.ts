@@ -39,7 +39,8 @@ export interface UnifiedSubcategoryGroup {
 export function groupProceduresBySubcategory(
     procedures: UnifiedProcedureRow[],
     fallbackLabel: string,
-    _locale: string
+    _locale: string,
+    resolveSubcategoryLabel?: (procedure: UnifiedProcedureRow, fallbackLabel: string) => string
 ): UnifiedSubcategoryGroup[] {
     const groups = new Map<string, UnifiedSubcategoryGroup>();
     const fallbackKey = '__uncategorized__';
@@ -47,12 +48,18 @@ export function groupProceduresBySubcategory(
 
     for (const procedure of procedures) {
         const normalizedLabel = procedure.subcategory?.trim() ?? '';
+        const canonicalLabel = procedure.subcategoryCanonical?.trim() ?? '';
         const isFallback = normalizedLabel.length === 0;
-        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase(_locale);
-        const label = isFallback ? fallbackLabel : normalizedLabel;
+        const keySource = canonicalLabel || normalizedLabel;
+        const key = isFallback ? fallbackKey : keySource.toLocaleLowerCase(_locale);
+        const rawLabel = isFallback ? fallbackLabel : normalizedLabel;
+        const label = resolveSubcategoryLabel?.(procedure, rawLabel) ?? rawLabel;
 
         const existing = groups.get(key);
         if (existing) {
+            if (existing.label.trim().length === 0 && label.trim().length > 0) {
+                existing.label = label;
+            }
             existing.procedures.push(procedure);
             continue;
         }
