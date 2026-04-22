@@ -82,6 +82,11 @@ import {
 import { sanitizeAuditDetail } from '@/server/security/auditSanitizer';
 import { getPermissionsForRole } from '@/server/security/rbac';
 import { checkProgressiveRateLimit } from '@/server/utils/rateLimit';
+import {
+    buildSuperadminAuditContext,
+    recordSuperadminAuditEntry,
+    SUPERADMIN_AUDIT_ACTIONS,
+} from '@/server/services/superadminAuditService';
 import type {
     AuditLogQuery,
     ChangePasswordInput,
@@ -233,6 +238,10 @@ const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
 
 let superadminBootstrapPromise: Promise<void> | null = null;
 let superadminBootstrapComplete = false;
+
+function isSuperadminLoginAttempt(email: string): boolean {
+    return SUPERADMIN_LOGIN_EMAILS.includes(normalizeEmail(email));
+}
 
 function toBase64Url(bytes: Uint8Array): string {
     return Buffer.from(bytes).toString('base64url');
@@ -547,6 +556,43 @@ async function emitAuditEvent(input: {
     } catch {
         // audit logging must never block authentication flow
     }
+}
+
+async function emitSuperadminActivityIfApplicable(input: {
+    adminUserId: number | null;
+    action: keyof typeof SUPERADMIN_AUDIT_ACTIONS;
+    resourceType: string;
+    resourceId: string | number;
+    status?: 'success' | 'failure' | 'warning';
+    beforeState?: Record<string, unknown> | null;
+    afterState?: Record<string, unknown> | null;
+    metadata?: Record<string, unknown> | null;
+    context: Pick<LoginContext, 'requestId' | 'clientIp' | 'userAgent'>;
+}): Promise<void> {
+    if (!input.adminUserId) {
+        return;
+    }
+
+    const actor = await findAdminUserById(input.adminUserId);
+    if (!actor || actor.role !== 'superadmin') {
+        return;
+    }
+
+    await recordSuperadminAuditEntry({
+        userId: input.adminUserId,
+        action: SUPERADMIN_AUDIT_ACTIONS[input.action],
+        resourceType: input.resourceType,
+        resourceId: input.resourceId,
+        status: input.status ?? 'success',
+        beforeState: input.beforeState,
+        afterState: input.afterState,
+        metadata: input.metadata,
+        ...buildSuperadminAuditContext({
+            requestId: input.context.requestId,
+            ipAddress: input.context.clientIp,
+            userAgent: input.context.userAgent,
+        }),
+    });
 }
 
 function buildContextDetail(context: LoginContext): Record<string, unknown> {
@@ -881,6 +927,26 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
                 email: input.email,
             },
         });
+
+        if (isSuperadminLoginAttempt(input.email)) {
+            await recordSuperadminAuditEntry({
+                userId: null,
+                action: SUPERADMIN_AUDIT_ACTIONS.LOGIN_FAILURE,
+                resourceType: 'auth_session',
+                resourceId: normalizeEmail(input.email),
+                status: 'failure',
+                metadata: {
+                    email: normalizeEmail(input.email),
+                    failureReason: 'user_not_found',
+                },
+                ...buildSuperadminAuditContext({
+                    requestId: context.requestId,
+                    ipAddress: context.clientIp,
+                    userAgent: context.userAgent,
+                }),
+            });
+        }
+
         throw new AuthDomainError('Invalid credentials', 401);
     }
 
@@ -897,6 +963,27 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
                 lockedUntil: lockUntilDate.toISOString(),
             },
         });
+
+        if (user.role === 'superadmin') {
+            await recordSuperadminAuditEntry({
+                userId: user.id,
+                action: SUPERADMIN_AUDIT_ACTIONS.LOGIN_FAILURE,
+                resourceType: 'auth_session',
+                resourceId: user.id,
+                status: 'warning',
+                metadata: {
+                    email: user.email,
+                    failureReason: 'account_locked',
+                    lockedUntil: lockUntilDate.toISOString(),
+                },
+                ...buildSuperadminAuditContext({
+                    requestId: context.requestId,
+                    ipAddress: context.clientIp,
+                    userAgent: context.userAgent,
+                }),
+            });
+        }
+
         throw new AuthDomainError('Account temporarily locked due to failed login attempts', 423);
     }
 
@@ -922,6 +1009,27 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
                 lockUntil: lockUntil?.toISOString() ?? null,
             },
         });
+
+        if (user.role === 'superadmin') {
+            await recordSuperadminAuditEntry({
+                userId: user.id,
+                action: SUPERADMIN_AUDIT_ACTIONS.LOGIN_FAILURE,
+                resourceType: 'auth_session',
+                resourceId: user.id,
+                status: 'failure',
+                metadata: {
+                    email: user.email,
+                    failureReason: 'invalid_password',
+                    failedAttempts,
+                    lockUntil: lockUntil?.toISOString() ?? null,
+                },
+                ...buildSuperadminAuditContext({
+                    requestId: context.requestId,
+                    ipAddress: context.clientIp,
+                    userAgent: context.userAgent,
+                }),
+            });
+        }
 
         if (failedAttempts >= 8) {
             await triggerSecurityNotification({
@@ -1042,6 +1150,21 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
             knownDeviceFingerprint: knownFingerprint,
             ...buildContextDetail(context),
         },
+    });
+
+    await emitSuperadminActivityIfApplicable({
+        adminUserId: user.id,
+        action: 'LOGIN_SUCCESS',
+        resourceType: 'auth_session',
+        resourceId: user.id,
+        status: tokens.suspiciousLogin ? 'warning' : 'success',
+        metadata: {
+            email: user.email,
+            suspiciousLogin: tokens.suspiciousLogin,
+            knownDeviceFingerprint: knownFingerprint,
+            ...buildContextDetail(context),
+        },
+        context,
     });
 
     if (tokens.suspiciousLogin) {
@@ -1363,8 +1486,29 @@ export async function deleteAdminUserInService(
         );
     }
 
+    const beforeState = {
+        id: targetUser.id,
+        email: targetUser.email,
+        role: targetUser.role,
+        isActive: targetUser.is_active === 1,
+        lastLogin: targetUser.last_login,
+    };
+
     await revokeAllSessionsForUser(userIdToDelete);
     await deleteAdminUser(userIdToDelete);
+
+    await recordSuperadminAuditEntry({
+        userId: decoded.id,
+        action: SUPERADMIN_AUDIT_ACTIONS.DELETE_USER,
+        resourceType: 'admin_user',
+        resourceId: targetUser.id,
+        beforeState,
+        afterState: null,
+        metadata: {
+            targetEmail: targetUser.email,
+            targetRole: targetUser.role,
+        },
+    });
 }
 
 function canManageTargetUserSessions(input: {
@@ -1611,8 +1755,35 @@ export async function refreshSessionInService(
     };
 }
 
-export async function logoutSessionInService(refreshToken: string): Promise<void> {
-    await revokeAuthSessionByRefreshHash(hashRefreshToken(refreshToken));
+export async function logoutSessionInService(
+    refreshToken: string,
+    context?: Pick<LoginContext, 'requestId' | 'clientIp' | 'userAgent'>
+): Promise<void> {
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+    const session = await getAuthSessionByRefreshHash(refreshTokenHash);
+
+    await revokeAuthSessionByRefreshHash(refreshTokenHash);
+
+    if (session?.admin_user_id) {
+        const actor = await findAdminUserById(session.admin_user_id);
+        if (actor?.role === 'superadmin') {
+            await recordSuperadminAuditEntry({
+                userId: actor.id,
+                action: SUPERADMIN_AUDIT_ACTIONS.LOGOUT,
+                resourceType: 'auth_session',
+                resourceId: session.id,
+                metadata: {
+                    sessionId: session.id,
+                    refreshTokenRevoked: true,
+                },
+                ...buildSuperadminAuditContext({
+                    requestId: context?.requestId ?? 'unknown',
+                    ipAddress: context?.clientIp ?? session.ip_address,
+                    userAgent: context?.userAgent ?? session.user_agent,
+                }),
+            });
+        }
+    }
 }
 
 export async function initializeTwoFactorSetupInService(
@@ -2297,6 +2468,29 @@ export async function updateAdminUserEmailInService(input: {
         },
     });
 
+    await recordSuperadminAuditEntry({
+        userId: decoded.id,
+        action: SUPERADMIN_AUDIT_ACTIONS.UPDATE_USER_EMAIL,
+        resourceType: 'admin_user',
+        resourceId: input.targetUserId,
+        beforeState: {
+            email: previousEmail,
+            role: targetUser.role,
+        },
+        afterState: {
+            email: emailValidation.normalizedEmail,
+            role: targetUser.role,
+        },
+        metadata: {
+            targetEmail: targetUser.email,
+        },
+        ...buildSuperadminAuditContext({
+            requestId: input.context.requestId,
+            ipAddress: input.context.clientIp,
+            userAgent: input.context.userAgent,
+        }),
+    });
+
     return {
         userId: input.targetUserId,
         previousEmail,
@@ -2353,6 +2547,30 @@ export async function resetAdminUserPasswordInService(input: {
             targetEmail: targetUser.email,
             targetRole: targetUser.role,
         },
+    });
+
+    await recordSuperadminAuditEntry({
+        userId: decoded.id,
+        action: SUPERADMIN_AUDIT_ACTIONS.RESET_USER_PASSWORD,
+        resourceType: 'admin_user',
+        resourceId: input.targetUserId,
+        beforeState: {
+            role: targetUser.role,
+            email: targetUser.email,
+        },
+        afterState: {
+            role: targetUser.role,
+            email: targetUser.email,
+            passwordReset: true,
+        },
+        metadata: {
+            sessionsRevoked: true,
+        },
+        ...buildSuperadminAuditContext({
+            requestId: input.context.requestId,
+            ipAddress: input.context.clientIp,
+            userAgent: input.context.userAgent,
+        }),
     });
 
     await triggerSecurityNotification({
@@ -2423,6 +2641,29 @@ export async function updateAdminUserRoleInService(input: {
             previousRole,
             newRole: input.payload.role,
         },
+    });
+
+    await recordSuperadminAuditEntry({
+        userId: decoded.id,
+        action: SUPERADMIN_AUDIT_ACTIONS.UPDATE_USER_ROLE,
+        resourceType: 'admin_user',
+        resourceId: input.targetUserId,
+        beforeState: {
+            role: previousRole,
+            email: targetUser.email,
+        },
+        afterState: {
+            role: input.payload.role,
+            email: targetUser.email,
+        },
+        metadata: {
+            sessionsRevoked: previousRole === 'superadmin' || input.payload.role === 'superadmin',
+        },
+        ...buildSuperadminAuditContext({
+            requestId: input.context.requestId,
+            ipAddress: input.context.clientIp,
+            userAgent: input.context.userAgent,
+        }),
     });
 
     await triggerSecurityNotification({

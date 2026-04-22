@@ -11,6 +11,16 @@ import {
 } from '@/server/services/newsService';
 import { newsCreateSchema, newsListQuerySchema, newsUpdateSchema } from '@/server/validators/news';
 import { invalidateNewsContent } from '@/lib/cache/invalidation';
+import { verifyTokenFromRequest } from '@/server/services/authService';
+import { getClientIp } from '@/server/utils/rateLimit';
+
+function buildRequestAuditContext(request: Request) {
+    return {
+        requestId: request.headers.get('x-request-id') ?? 'unknown',
+        ipAddress: getClientIp(request),
+        userAgent: request.headers.get('user-agent') ?? 'unknown',
+    };
+}
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 
 function readSlug(value: unknown): string | undefined {
@@ -218,7 +228,13 @@ export async function updateNews(request: NextRequest, slug: string) {
 
     try {
         const payload = await parseUpdatePayload(request);
-        const result = await updateNewsInService(slug, payload);
+        const user = verifyTokenFromRequest(request);
+        const result = await updateNewsInService(
+            slug,
+            payload,
+            user,
+            buildRequestAuditContext(request)
+        );
         invalidateNewsContent(readSlug(result) ?? slug);
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
@@ -232,7 +248,8 @@ export async function removeNews(request: NextRequest, slug: string) {
     if (!auth.allowed) return auth.response;
 
     try {
-        await deleteNewsInService(slug);
+        const user = verifyTokenFromRequest(request);
+        await deleteNewsInService(slug, user, buildRequestAuditContext(request));
         invalidateNewsContent(slug);
         return NextResponse.json({
             success: true,

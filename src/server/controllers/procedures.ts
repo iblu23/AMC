@@ -47,10 +47,7 @@ import {
 } from '@/server/validators/procedures';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
-import {
-    formatCurrencyValue,
-    type DisplayCurrency,
-} from '@/lib/currency';
+import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import {
     calculateProcedurePricing,
@@ -58,6 +55,15 @@ import {
     resolveProcedurePricingConfig,
 } from '@/domains/procedures/services/pricing';
 import { procedurePricingRequestSchema } from '@/domains/procedures/validation/pricing';
+import { getClientIp } from '@/server/utils/rateLimit';
+
+function buildRequestAuditContext(request: Request) {
+    return {
+        requestId: request.headers.get('x-request-id') ?? 'unknown',
+        ipAddress: getClientIp(request),
+        userAgent: request.headers.get('user-agent') ?? 'unknown',
+    };
+}
 import {
     applyProcedureDoctorPriceOverride,
     getProcedureDoctorPriceForStaffInService,
@@ -790,7 +796,12 @@ export async function updateProcedure(request: NextRequest, slugOrId: string) {
     try {
         const user = verifyTokenFromRequest(request);
         const payload = await parseUpdatePayload(request);
-        const result = await updateProcedureInService(slugOrId, payload, user);
+        const result = await updateProcedureInService(
+            slugOrId,
+            payload,
+            user,
+            buildRequestAuditContext(request)
+        );
         const previousSlug =
             typeof (result as Record<string, unknown>)._previous_slug === 'string'
                 ? ((result as Record<string, unknown>)._previous_slug as string)
@@ -818,7 +829,8 @@ export async function removeProcedure(request: NextRequest, slugOrId: string) {
     if (!auth.allowed) return auth.response;
 
     try {
-        await deleteProcedureInService(slugOrId);
+        const user = verifyTokenFromRequest(request);
+        await deleteProcedureInService(slugOrId, user, buildRequestAuditContext(request));
         invalidateProceduresContent();
         return NextResponse.json({
             success: true,
@@ -1190,7 +1202,9 @@ export async function listProcedurePriceList(request: NextRequest) {
                     }
 
                     for (const override of selectedDoctorOverrides) {
-                        const overrideLinkedProcedureId = parsePositiveId(override.linked_procedure_id);
+                        const overrideLinkedProcedureId = parsePositiveId(
+                            override.linked_procedure_id
+                        );
                         const overrideCatalogEntryId = parsePositiveId(
                             override.price_catalog_entry_id
                         );
@@ -1203,7 +1217,10 @@ export async function listProcedurePriceList(request: NextRequest) {
                         }
 
                         if (overrideCatalogEntryId != null) {
-                            doctorOverrideMap.set(toCatalogEntryKey(overrideCatalogEntryId), override);
+                            doctorOverrideMap.set(
+                                toCatalogEntryKey(overrideCatalogEntryId),
+                                override
+                            );
                         }
                     }
 
@@ -1354,16 +1371,16 @@ export async function listProcedurePriceList(request: NextRequest) {
                                 : []),
                             ...(catalogEntryId != null ? [toCatalogEntryKey(catalogEntryId)] : []),
                         ];
-                        const procedureDoctorOverrides =
-                            !staffId
-                                ? procedureOverrideKeys
-                                      .flatMap((key) => doctorOverridesByProcedure.get(key) ?? [])
-                                      .filter(
-                                          (override, index, all) =>
-                                              all.findIndex((candidate) => candidate.id === override.id) ===
-                                              index
-                                      )
-                                : [];
+                        const procedureDoctorOverrides = !staffId
+                            ? procedureOverrideKeys
+                                  .flatMap((key) => doctorOverridesByProcedure.get(key) ?? [])
+                                  .filter(
+                                      (override, index, all) =>
+                                          all.findIndex(
+                                              (candidate) => candidate.id === override.id
+                                          ) === index
+                                  )
+                            : [];
                         const deduplicatedDoctorPrices = new Map<
                             string,
                             {

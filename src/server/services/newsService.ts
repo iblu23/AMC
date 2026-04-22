@@ -9,6 +9,12 @@ import {
     listNewsTranslations,
     updateNews,
 } from '@/server/repositories/news.repository';
+import { JwtPayload } from '@/server/services/authService';
+import {
+    buildSuperadminAuditContext,
+    recordSuperadminAuditEntry,
+    SUPERADMIN_AUDIT_ACTIONS,
+} from '@/server/services/superadminAuditService';
 
 export class NewsDomainError extends Error {
     statusCode: number;
@@ -205,6 +211,12 @@ export async function updateNewsInService(
         image_alt?: string | null;
         seo?: Record<string, unknown> | null;
         headings?: Array<{ id: string; level: number; text: string }> | null;
+    },
+    user?: JwtPayload | null,
+    auditContext?: {
+        requestId?: string | null;
+        ipAddress?: string | null;
+        userAgent?: string | null;
     }
 ) {
     const existing = (await listNewsBySlugOrId(slug, parseRouteId(slug))) as
@@ -265,10 +277,49 @@ export async function updateNewsInService(
                   }> | null) ?? null),
     });
 
-    return listNewsBySlugOrId(String(existing.id), existing.id);
+    const updated = await listNewsBySlugOrId(String(existing.id), existing.id);
+
+    if (user?.role === 'superadmin' && updated) {
+        await recordSuperadminAuditEntry({
+            userId: user.id,
+            action: SUPERADMIN_AUDIT_ACTIONS.UPDATE_NEWS,
+            resourceType: 'news',
+            resourceId: existing.id,
+            beforeState: {
+                id: existing.id,
+                title: existing.title,
+                excerpt: existing.excerpt,
+                isPublished: existing.is_published,
+                imageUrl: existing.image_url,
+                imageAlt: existing.image_alt,
+            },
+            afterState: {
+                id: updated.id,
+                title: updated.title,
+                excerpt: updated.excerpt,
+                isPublished: updated.is_published,
+                imageUrl: updated.image_url,
+                imageAlt: updated.image_alt,
+            },
+            metadata: {
+                slug,
+            },
+            ...buildSuperadminAuditContext(auditContext ?? {}),
+        });
+    }
+
+    return updated;
 }
 
-export async function deleteNewsInService(slug: string) {
+export async function deleteNewsInService(
+    slug: string,
+    user?: JwtPayload | null,
+    auditContext?: {
+        requestId?: string | null;
+        ipAddress?: string | null;
+        userAgent?: string | null;
+    }
+) {
     const existing = (await listNewsBySlugOrId(slug, parseRouteId(slug))) as
         | (Record<string, unknown> & { id: number })
         | null;
@@ -277,5 +328,29 @@ export async function deleteNewsInService(slug: string) {
         throw new NewsDomainError('Article not found', 404);
     }
 
+    const beforeState = {
+        id: existing.id,
+        title: existing.title,
+        excerpt: existing.excerpt,
+        isPublished: existing.is_published,
+        imageUrl: existing.image_url,
+        imageAlt: existing.image_alt,
+    };
+
     await deleteNews(existing.id);
+
+    if (user?.role === 'superadmin') {
+        await recordSuperadminAuditEntry({
+            userId: user.id,
+            action: SUPERADMIN_AUDIT_ACTIONS.DELETE_NEWS,
+            resourceType: 'news',
+            resourceId: existing.id,
+            beforeState,
+            afterState: null,
+            metadata: {
+                slug,
+            },
+            ...buildSuperadminAuditContext(auditContext ?? {}),
+        });
+    }
 }

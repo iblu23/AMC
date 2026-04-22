@@ -1181,13 +1181,11 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     price_range_max: effectiveRangeMax,
                 });
 
-                if (form.doctorAssignments.length > 0) {
-                    await saveDoctorAssignments(
-                        entry.id,
-                        form.selectedProcedureId ?? null,
-                        form.doctorAssignments
-                    );
-                }
+                await saveDoctorAssignments(
+                    entry.id,
+                    form.selectedProcedureId ?? null,
+                    form.doctorAssignments
+                );
             }
 
             setEditor({ mode: 'closed' });

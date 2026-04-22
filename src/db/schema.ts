@@ -61,6 +61,11 @@ export const medicalEntityTypeEnum = pgEnum('medical_entity_type', [
     'mobility_mappings',
 ]);
 export const auditOperationEnum = pgEnum('audit_operation', ['create', 'read', 'update', 'delete']);
+export const superadminAuditStatusEnum = pgEnum('superadmin_audit_status', [
+    'success',
+    'failure',
+    'warning',
+]);
 export const gdprLawfulBasisEnum = pgEnum('gdpr_lawful_basis', [
     'consent',
     'contract',
@@ -916,6 +921,38 @@ export const adminAuditLog = pgTable(
     (table) => ({
         eventTypeIdx: index('admin_audit_log_event_type_idx').on(table.eventType),
         createdAtIdx: index('admin_audit_log_created_at_idx').on(table.createdAt),
+    })
+);
+
+export const superadminActivityLog = pgTable(
+    'superadmin_activity_log',
+    {
+        id: serial('id').primaryKey(),
+        userId: integer('user_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        action: text('action').notNull(),
+        resourceType: text('resource_type').notNull(),
+        resourceId: text('resource_id').notNull(),
+        status: superadminAuditStatusEnum('status').notNull().default('success'),
+        requestId: text('request_id'),
+        ipAddress: text('ip_address'),
+        userAgent: text('user_agent'),
+        beforeState: json('before_state').$type<Record<string, unknown> | null>(),
+        afterState: json('after_state').$type<Record<string, unknown> | null>(),
+        metadata: json('metadata').$type<Record<string, unknown> | null>(),
+        occurredAt: timestamp('occurred_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        actionIdx: index('superadmin_activity_action_idx').on(table.action),
+        actorIdx: index('superadmin_activity_user_idx').on(table.userId),
+        resourceIdx: index('superadmin_activity_resource_idx').on(
+            table.resourceType,
+            table.resourceId
+        ),
+        statusIdx: index('superadmin_activity_status_idx').on(table.status),
+        occurredAtIdx: index('superadmin_activity_occurred_idx').on(table.occurredAt),
     })
 );
 

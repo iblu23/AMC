@@ -655,7 +655,7 @@ export async function logout(request: Request): Promise<Response> {
 
     if (refreshToken) {
         try {
-            await logoutSessionInService(refreshToken);
+            await logoutSessionInService(refreshToken, getAuthContext(request));
         } catch {
             // continue with cookie invalidation even if revoke fails
         }

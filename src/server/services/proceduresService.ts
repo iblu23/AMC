@@ -49,6 +49,11 @@ import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pri
 import { log } from '@/lib/logger';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
+import {
+    buildSuperadminAuditContext,
+    recordSuperadminAuditEntry,
+    SUPERADMIN_AUDIT_ACTIONS,
+} from '@/server/services/superadminAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 import { resolveCategoryId, syncProcedureToTriangle } from '@/server/services/triangleSyncService';
 import {
@@ -1278,6 +1283,11 @@ export async function updateProcedureInService(
         };
     },
     user: JwtPayload | null,
+    auditContext?: {
+        requestId?: string | null;
+        ipAddress?: string | null;
+        userAgent?: string | null;
+    },
     options?: {
         allowPricingUpdates?: boolean;
     }
@@ -1642,6 +1652,44 @@ export async function updateProcedureInService(
         });
     }
 
+    if (user?.role === 'superadmin') {
+        await recordSuperadminAuditEntry({
+            userId: user.id,
+            action: SUPERADMIN_AUDIT_ACTIONS.UPDATE_PROCEDURE,
+            resourceType: 'procedure',
+            resourceId: existing.id,
+            beforeState: {
+                id: existing.id,
+                name: existing.name,
+                slug: existing.slug,
+                category: existing.category,
+                subcategory: existing.subcategory,
+                description: existing.description,
+                price: existing.price,
+                priceText: existing.price_text,
+                isActive: existing.is_active,
+                isFeatured: existing.is_featured,
+            },
+            afterState: {
+                id: updated.id,
+                name: updated.name,
+                slug: updated.slug,
+                category: updated.category,
+                subcategory: updated.subcategory,
+                description: updated.description,
+                price: updated.price,
+                priceText: updated.price_text,
+                isActive: updated.is_active,
+                isFeatured: updated.is_featured,
+            },
+            metadata: {
+                treatmentUpdated: Boolean(input.treatment),
+                manualSlugOverride,
+            },
+            ...buildSuperadminAuditContext(auditContext ?? {}),
+        });
+    }
+
     return updated;
 }
 
@@ -1693,7 +1741,15 @@ export async function revertProcedureTreatmentVersionInService(input: {
     return reverted;
 }
 
-export async function deleteProcedureInService(slugOrId: string) {
+export async function deleteProcedureInService(
+    slugOrId: string,
+    user?: JwtPayload | null,
+    auditContext?: {
+        requestId?: string | null;
+        ipAddress?: string | null;
+        userAgent?: string | null;
+    }
+) {
     const existing = (await findProcedureBySlugOrId(slugOrId, parseRouteId(slugOrId))) as
         | (Record<string, unknown> & { id: number })
         | null;
@@ -1702,6 +1758,32 @@ export async function deleteProcedureInService(slugOrId: string) {
         throw new ProceduresDomainError('Procedure not found', 404);
     }
 
+    const beforeState = {
+        id: existing.id,
+        name: existing.name,
+        slug: existing.slug,
+        category: existing.category,
+        subcategory: existing.subcategory,
+        description: existing.description,
+        price: existing.price,
+        priceText: existing.price_text,
+    };
+
     await deleteProcedure(existing.id);
     await removePriceManagerProcedureNameOptionsByProcedureIds([existing.id]);
+
+    if (user?.role === 'superadmin') {
+        await recordSuperadminAuditEntry({
+            userId: user.id,
+            action: SUPERADMIN_AUDIT_ACTIONS.DELETE_PROCEDURE,
+            resourceType: 'procedure',
+            resourceId: existing.id,
+            beforeState,
+            afterState: null,
+            metadata: {
+                deletedSlug: existing.slug,
+            },
+            ...buildSuperadminAuditContext(auditContext ?? {}),
+        });
+    }
 }
