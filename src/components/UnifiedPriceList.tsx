@@ -24,7 +24,7 @@ import { PriceListIntroSection } from './pricing/PriceListIntroSection';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
 import { flattenCategoriesToRows, type PriceListRow } from './pricing/priceListViewModel';
 import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
-import { sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
+import { dedupeDoctorsForDisplay, sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
 import type { PriceTagScopeBadge } from './pricing/PriceTag';
 import {
     derivePriceListFilterState,
@@ -310,7 +310,7 @@ function ProcedureRow({
         Boolean(supplementaryFields.priceIncludes) ||
         Boolean(supplementaryFields.additionalCostNote);
     const namedDoctors = sortDoctorsForDisplay(
-        procedure.doctorPrices.filter((d) => d.staffName.length > 0)
+        dedupeDoctorsForDisplay(procedure.doctorPrices.filter((d) => d.staffName.length > 0))
     );
     const doctorProfiles = namedDoctors.map((doctorPrice, index) => ({
         doctorPrice,

@@ -43,7 +43,7 @@ import PriceTag from './PriceTag';
 import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
 import { deriveScopeBadgeForRow } from './priceScopeHeuristics';
 import type { PriceListRow } from './priceListViewModel';
-import { sortDoctorsForDisplay } from './doctorDisplayOrdering';
+import { dedupeDoctorsForDisplay, sortDoctorsForDisplay } from './doctorDisplayOrdering';
 import {
     ProcedureAdditionalFields,
     extractProcedureSupplementaryFields,
@@ -692,7 +692,7 @@ function PriceListRowItem({
 
     // Display order (founder first) — shared with card view via doctorDisplayOrdering.
     const sortedDoctorPrices = useMemo(
-        () => sortDoctorsForDisplay(namedDoctorPrices),
+        () => sortDoctorsForDisplay(dedupeDoctorsForDisplay(namedDoctorPrices)),
         [namedDoctorPrices]
     );
 

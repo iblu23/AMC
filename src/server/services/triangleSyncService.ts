@@ -189,12 +189,27 @@ export async function syncEntryStaffToProcedure(entryId: number): Promise<void> 
 
     const procedureId = entry[0].procedureId;
 
+    const linkedEntries = await db
+        .select({ id: priceCatalogEntries.id })
+        .from(priceCatalogEntries)
+        .where(eq(priceCatalogEntries.procedureId, procedureId));
+
+    const linkedEntryIds = linkedEntries.map((linkedEntry) => linkedEntry.id);
+    if (linkedEntryIds.length === 0) {
+        await db.delete(staffProcedures).where(eq(staffProcedures.procedureId, procedureId));
+        return;
+    }
+
     const entryStaff = await db
         .select({ staffId: priceCatalogEntryStaff.staffId })
         .from(priceCatalogEntryStaff)
-        .where(eq(priceCatalogEntryStaff.priceCatalogEntryId, entryId));
+        .where(inArray(priceCatalogEntryStaff.priceCatalogEntryId, linkedEntryIds));
 
-    for (const { staffId } of entryStaff) {
+    const desiredStaffIds = Array.from(new Set(entryStaff.map(({ staffId }) => staffId)));
+
+    await db.delete(staffProcedures).where(eq(staffProcedures.procedureId, procedureId));
+
+    for (const staffId of desiredStaffIds) {
         await db.insert(staffProcedures).values({ staffId, procedureId }).onConflictDoNothing();
     }
 }

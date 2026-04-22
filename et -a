@@ -54,3 +54,28 @@ seo_data
  133 |             2 | auth.session.refresh | success | 2026-03-13 02:01:02.204515 | {"sessionId": 19}
 (20 rows)
 
+ id  |         staff_name         | entry_id |                         entry_name                         | procedure_id |  price   |           price_text           | price_mode | price_range_min | price_range_max 
+-----+----------------------------+----------+------------------------------------------------------------+--------------+----------+--------------------------------+------------+-----------------+-----------------
+ 720 | dr n. med. Maciej Karaczun |      599 | Artroskopia stawu skokowego                                |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 503 | dr n. med. Maciej Karaczun |      464 | Endoproteza kolana                                         |              | 20000.00 | 20 000 zł +                    | exact      |                 |                
+ 499 | dr n. med. Maciej Karaczun |      462 | Artroskopia kolana                                         |              | 20000.00 | 20 000 zł                      | exact      |                 |                
+ 513 | dr n. med. Maciej Karaczun |      469 | Operacja niestabilności stawu skokowego                    |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 495 | dr n. med. Maciej Karaczun |      460 | Operacja ścięgna Achillesa                                 |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 487 | dr n. med. Maciej Karaczun |      456 | Endoproteza stawu MTP I                                    |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 485 | dr n. med. Maciej Karaczun |      455 | Artrodeza (usztywnienie) stawu MTP I                       |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 489 | dr n. med. Maciej Karaczun |      457 | Artrodeza (usztywnienie) w obrębie stopy i stawu skokowego |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 493 | dr n. med. Maciej Karaczun |      459 | Operacja płaskostopia                                      |              | 12000.00 | 12 000 zł                      | exact      |                 |                
+ 471 | dr n. med. Maciej Karaczun |      448 | Korekcja halluksa                                          |              | 10000.00 | 10 000 zł                      | exact      |                 |                
+ 473 | dr n. med. Maciej Karaczun |      449 | Korekcja halluksów obu stóp                                |              | 15000.00 | 15 000 zł                      | exact      |                 |                
+ 491 | dr n. med. Maciej Karaczun |      458 | Endoproteza stawu skokowego                                |              | 35000.00 | 35 000 zł                      | exact      |                 |                
+ 527 | dr n. med. Maciej Karaczun |      476 | Leczenie niestabilności barku                              |              | 11000.00 | od 11 000 zł                   | exact      |                 |                
+ 525 | dr n. med. Maciej Karaczun |      475 | Dekompresja podbarkowa                                     |              | 11000.00 | od 11 000 zł                   | exact      |                 |                
+ 505 | dr n. med. Maciej Karaczun |      465 | Endoproteza barku                                          |              | 28500.00 | od 28 500 zł                   | exact      |                 |                
+ 517 | dr n. med. Maciej Karaczun |      471 | Endoproteza biodra                                         |              | 28500.00 | od 28 500 zł                   | exact      |                 |                
+ 523 | dr n. med. Maciej Karaczun |      474 | Osteotomia DFO                                             |              | 15500.00 | od 15 500 zł + koszt implantów | exact      |                 |                
+ 521 | dr n. med. Maciej Karaczun |      473 | Osteotomia HTO                                             |              | 14000.00 | od 14 000 zł + koszt implantów | exact      |                 |                
+ 511 | dr n. med. Maciej Karaczun |      468 | Rekonstrukcja PCL                                          |              | 13500.00 | od 13 500 zł + koszt implantów | exact      |                 |                
+ 519 | dr n. med. Maciej Karaczun |      472 | Rekonstrukcja ACL z boczna tenodezą                        |              | 15500.00 | od 15 500 zł + koszt implantów | exact      |                 |                
+ 509 | dr n. med. Maciej Karaczun |      467 | Rekonstrukcja ACL                                          |              | 11500.00 | od 11 500 zł + koszt implantów | exact      |                 |                
+(21 rows)
+
