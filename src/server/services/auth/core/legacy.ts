@@ -1490,7 +1490,6 @@ export async function deleteAdminUserInService(
         id: targetUser.id,
         email: targetUser.email,
         role: targetUser.role,
-        isActive: targetUser.is_active === 1,
         lastLogin: targetUser.last_login,
     };
 
