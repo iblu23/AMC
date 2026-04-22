@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
 
-const { listProcedurePriceListMock, cacheFetchMock, buildCacheKeyMock, applyCacheControlMock } =
+const { listProcedurePriceListMock, cacheFetchMock, buildCacheKeyMock, applyRealTimeContentCachingMock } =
     vi.hoisted(() => ({
         listProcedurePriceListMock: vi.fn(),
         cacheFetchMock: vi.fn(),
         buildCacheKeyMock: vi.fn(),
-        applyCacheControlMock: vi.fn(),
+        applyRealTimeContentCachingMock: vi.fn(),
     }));
 
 vi.mock('@/server/controllers/procedures', () => ({
@@ -24,11 +24,8 @@ vi.mock('@/lib/cache', () => ({
     },
 }));
 
-vi.mock('@/lib/cache/policies', () => ({
-    applyCacheControl: applyCacheControlMock,
-    CACHE_CONTROL: {
-        SEMI_DYNAMIC_SWR: 'semi-dynamic-swr',
-    },
+vi.mock('@/lib/cache/cachingStrategyAdapter', () => ({
+    applyRealTimeContentCaching: applyRealTimeContentCachingMock,
 }));
 
 import { GET } from './route';
@@ -66,7 +63,7 @@ describe('GET /api/procedures/price-list', () => {
         );
         expect(response.status).toBe(200);
         expect(payload).toEqual(expectedPayload);
-        expect(applyCacheControlMock).toHaveBeenCalledTimes(1);
+        expect(applyRealTimeContentCachingMock).toHaveBeenCalledTimes(1);
     });
 
     it('preserves non-200 status from the controller response', async () => {
@@ -152,6 +149,32 @@ describe('GET /api/procedures/price-list', () => {
         const request = new NextRequest(
             'http://localhost/api/procedures/price-list?search=laser&currency=PLN'
         );
+
+        const response = await GET(request);
+        const payload = await response.json();
+
+        expect(buildCacheKeyMock).toHaveBeenCalledWith(
+            'procedures',
+            expect.objectContaining({
+                price_list: '1',
+                search: 'laser',
+            })
+        );
+        expect(response.status).toBe(200);
+        expect(payload).toEqual(expectedPayload);
+    });
+
+    it('treats q as a search alias for cache key generation', async () => {
+        const expectedPayload = {
+            success: true,
+            data: [{ category: 'Aesthetic', items: [{ id: 1, name: 'Laser lifting' }] }],
+        };
+
+        listProcedurePriceListMock.mockResolvedValue(NextResponse.json(expectedPayload));
+        buildCacheKeyMock.mockReturnValue('procedures:price-list:q-search');
+        cacheFetchMock.mockImplementation(async (_key, fetcher) => fetcher());
+
+        const request = new NextRequest('http://localhost/api/procedures/price-list?q=laser');
 
         const response = await GET(request);
         const payload = await response.json();

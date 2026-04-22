@@ -483,10 +483,16 @@ async function resolvePriceCatalogEntryForProcedureOrEntryId(identifier: number)
 export async function listProcedureDoctorPrices(filters?: {
     staffId?: number;
     procedureId?: number;
+    procedureIds?: number[];
+    priceCatalogEntryIds?: number[];
 }) {
     await assertProcedureDoctorPricingSchemaReady();
 
-    const conditions = [];
+    const conditions = [
+        eq(staff.isActive, 1),
+        eq(staff.isDoctor, 1),
+        eq(priceCatalogEntries.isArchived, 0),
+    ];
 
     if (typeof filters?.staffId === 'number') {
         conditions.push(eq(priceCatalogDoctorOverrides.staffId, filters.staffId));
@@ -499,6 +505,37 @@ export async function listProcedureDoctorPrices(filters?: {
                 eq(priceCatalogDoctorOverrides.priceCatalogEntryId, filters.procedureId)
             )!
         );
+    }
+
+    const procedureIds = Array.from(
+        new Set(
+            (filters?.procedureIds ?? []).filter(
+                (value): value is number => Number.isInteger(value) && value > 0
+            )
+        )
+    );
+    const priceCatalogEntryIds = Array.from(
+        new Set(
+            (filters?.priceCatalogEntryIds ?? []).filter(
+                (value): value is number => Number.isInteger(value) && value > 0
+            )
+        )
+    );
+
+    if (procedureIds.length > 0 || priceCatalogEntryIds.length > 0) {
+        const scopedConditions = [];
+        if (procedureIds.length > 0) {
+            scopedConditions.push(inArray(priceCatalogDoctorOverrides.procedureId, procedureIds));
+        }
+        if (priceCatalogEntryIds.length > 0) {
+            scopedConditions.push(
+                inArray(priceCatalogDoctorOverrides.priceCatalogEntryId, priceCatalogEntryIds)
+            );
+        }
+        conditions.push(or(...scopedConditions)!);
+    } else if (filters?.procedureIds || filters?.priceCatalogEntryIds) {
+        // Explicitly-scoped call with no valid IDs should not fall back to a full-table scan.
+        return [];
     }
 
     const q = buildDoctorOverrideBaseQuery();

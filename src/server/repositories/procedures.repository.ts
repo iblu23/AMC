@@ -1634,6 +1634,8 @@ export async function listPriceList() {
                     ? row.additional_costs
                     : (additionalCostsByEntry.get(row.id) ?? []),
             assigned_staff_ids_arr: mergedStaffIds,
+            /** Staff linked only to this catalog row (excludes procedure-wide staff_procedures). */
+            entry_assigned_staff_ids_arr: entryStaff,
         };
                     });
                 } finally {

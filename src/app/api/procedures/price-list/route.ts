@@ -7,6 +7,12 @@ import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { cacheFetch, buildCacheKey, CACHE_PREFIX } from '@/lib/cache';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { applyRealTimeContentCaching } from '@/lib/cache/cachingStrategyAdapter';
+import {
+    deletePriceListInFlightRequest,
+    getPriceListInFlightRequest,
+    hasPriceListInFlightRequest,
+    setPriceListInFlightRequest,
+} from '@/lib/cache/priceListRequestCoalescing';
 import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
 import { recordCacheOutcome } from '@/server/observability/priceListObservability';
 
@@ -27,11 +33,14 @@ export const dynamic = 'force-dynamic';
  * REQUEST COALESCING: In-flight request deduplication
  * Prevents duplicate fetches when multiple clients request the same data simultaneously
  */
-const inFlightRequests = new Map<string, Promise<{ body: string; status: number; etag: string }>>();
 const tracer = trace.getTracer('amc.price-list.route');
 
 function resolveStaffIdParam(params: URLSearchParams): string | undefined {
     return params.get('staffId') ?? params.get('doctorId') ?? undefined;
+}
+
+function resolveSearchParam(params: URLSearchParams): string | undefined {
+    return params.get('q') ?? params.get('search') ?? undefined;
 }
 
 function buildPriceListCacheKey(params: URLSearchParams): string {
@@ -39,7 +48,7 @@ function buildPriceListCacheKey(params: URLSearchParams): string {
         price_list: '1',
         lang: params.get('lang') ?? undefined,
         staffId: resolveStaffIdParam(params),
-        search: params.get('search') ?? undefined,
+        search: resolveSearchParam(params),
         currency: params.get('currency') ?? undefined,
     });
 }
@@ -82,14 +91,14 @@ async function GETHandler(request: NextRequest) {
                         url.searchParams.get('currency') ?? 'PLN'
                     );
 
-                /**
-                 * PHASE 1: Request coalescing
-                 * If identical request is in-flight, return the existing Promise
-                 * Prevents thundering herd during concurrent identical requests
-                 */
-                    if (inFlightRequests.has(cacheKey)) {
+                    /**
+                     * PHASE 1: Request coalescing
+                     * If identical request is in-flight, return the existing Promise
+                     * Prevents thundering herd during concurrent identical requests
+                     */
+                    if (hasPriceListInFlightRequest(cacheKey)) {
                         span.setAttribute('amc.cache.coalesced', true);
-                        const cachedData = await inFlightRequests.get(cacheKey)!;
+                        const cachedData = await getPriceListInFlightRequest(cacheKey)!;
                         const response = new NextResponse(cachedData.body, {
                             status: cachedData.status,
                         });
@@ -114,68 +123,72 @@ async function GETHandler(request: NextRequest) {
                         return response;
                     }
 
-                /**
-                 * PHASE 2: Server-side cache + fetch
-                 * Cache TTL: 60s (short for admin mutations to appear quickly)
-                 * Invalidation happens via invalidateProceduresContent() on price writes
-                 */
+                    /**
+                     * PHASE 2: Server-side cache + fetch
+                     * Cache TTL: 60s (short for admin mutations to appear quickly)
+                     * Invalidation happens via invalidateProceduresContent() on price writes
+                     */
                     const PRICE_LIST_TTL_SECONDS = 60;
 
                     const fetchPromise = (async () => {
-                    const cachedData = await cacheFetch<{
-                        body: string;
-                        status: number;
-                        contentType: string;
-                    }>(
-                        cacheKey,
-                        async () => {
-                            const response = await listProcedurePriceList(request);
-                            const body = await response.text();
+                        try {
+                            const cachedData = await cacheFetch<{
+                                body: string;
+                                status: number;
+                                contentType: string;
+                            }>(
+                                cacheKey,
+                                async () => {
+                                    const response = await listProcedurePriceList(request);
+                                    const body = await response.text();
+
+                                    return {
+                                        body,
+                                        status: response.status,
+                                        contentType:
+                                            response.headers.get('content-type') ??
+                                            'application/json; charset=utf-8',
+                                    };
+                                },
+                                { ttlSeconds: PRICE_LIST_TTL_SECONDS }
+                            );
+
+                            const etag = calculateETag(cachedData.body);
 
                             return {
-                                body,
-                                status: response.status,
-                                contentType:
-                                    response.headers.get('content-type') ??
-                                    'application/json; charset=utf-8',
+                                body: cachedData.body,
+                                status: cachedData.status,
+                                etag,
                             };
-                        },
-                        { ttlSeconds: PRICE_LIST_TTL_SECONDS }
-                    );
-
-                    const etag = calculateETag(cachedData.body);
-
-                    // Remove the request from in-flight map after completion
-                    inFlightRequests.delete(cacheKey);
-
-                    return {
-                        body: cachedData.body,
-                        status: cachedData.status,
-                        etag,
-                    };
+                        } finally {
+                            // Always cleanup so failed requests cannot pin stale coalesced promises.
+                            deletePriceListInFlightRequest(cacheKey);
+                        }
                     })();
 
-                // Register in-flight request for coalescing
-                    inFlightRequests.set(cacheKey, fetchPromise);
+                    // Register in-flight request for coalescing
+                    setPriceListInFlightRequest(cacheKey, fetchPromise);
 
                     const cachedData = await fetchPromise;
                     span.setAttribute('http.status_code', cachedData.status);
                     span.setAttribute('amc.response.bytes', cachedData.body.length);
                     span.setAttribute('amc.cache.coalesced', false);
 
-                    const response = new NextResponse(cachedData.body, { status: cachedData.status });
+                    const response = new NextResponse(cachedData.body, {
+                        status: cachedData.status,
+                    });
                     response.headers.set('content-type', 'application/json; charset=utf-8');
                     response.headers.set('etag', cachedData.etag);
 
-                /**
-                 * PHASE 3: HTTP Cache-Control strategy (TIER 3 — Real-Time)
-                 * Applied via the Performance Orchestrator caching adapter so
-                 * headers stay consistent with the documented tier contract:
-                 *   Cache-Control:     no-store, no-cache, must-revalidate
-                 *   CDN-Cache-Control: no-store
-                 *   Pragma:            no-cache
-                 *   Vary:              Accept-Language, Accept-Encoding
-                 */
+                    /**
+                     * PHASE 3: HTTP Cache-Control strategy (TIER 3 — Real-Time)
+                     * Applied via the Performance Orchestrator caching adapter so
+                     * headers stay consistent with the documented tier contract:
+                     *   Cache-Control:     no-store, no-cache, must-revalidate
+                     *   CDN-Cache-Control: no-store
+                     *   Pragma:            no-cache
+                     *   Vary:              Accept-Language, Accept-Encoding
+                     */
                     applyRealTimeContentCaching(response, {
                         tag: PRICE_LIST_CACHE_CONFIG.PRICE_LIST.tag,
                     });

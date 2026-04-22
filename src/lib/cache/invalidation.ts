@@ -1,6 +1,8 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { apiCache, CACHE_PREFIX } from './memory';
 import { redisInvalidateByPattern } from './redis';
+import { bumpPriceListRevision } from './priceListRealtime';
+import { clearPriceListInFlightRequests } from './priceListRequestCoalescing';
 
 const LOCALES = ['pl', 'en', 'de'] as const;
 
@@ -54,6 +56,8 @@ export function invalidateNewsContent(slug?: string): void {
 
 export function invalidateProceduresContent(slug?: string): void {
     invalidateBothTiers(CACHE_PREFIX.PROCEDURES);
+    clearPriceListInFlightRequests();
+    bumpPriceListRevision('procedures-content-invalidated');
 
     const canonicalPaths = appendSlugPath('/procedures', slug);
     const localizedLegacyPaths = appendSlugPath('/zabiegi', slug);

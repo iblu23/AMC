@@ -36,6 +36,7 @@ import { resolveDecisionProblem, type DecisionProblem } from './decisionHelperCo
 
 export const PRICE_LIST_FILTER_URL_PARAMS = {
     search: 'q',
+    legacySearch: 'search',
     doctor: 'doctor',
     problem: 'problem',
     currency: 'currency',
@@ -232,7 +233,10 @@ export function usePriceListFilterUrlSync({
         if (skipInitialHydration) return;
         if (!searchParams) return;
 
-        const urlSearch = searchParams.get(searchParam) ?? '';
+        const urlSearch =
+            searchParams.get(searchParam) ??
+            searchParams.get(PRICE_LIST_FILTER_URL_PARAMS.legacySearch) ??
+            '';
         const urlDoctorRaw = searchParams.get(doctorParam);
         const urlDoctor = urlDoctorRaw != null ? Number(urlDoctorRaw) : null;
         const urlProblem = searchParams.get(problemParam);
@@ -264,6 +268,7 @@ export function usePriceListFilterUrlSync({
         const trimmed = searchQuery.trim();
         if (trimmed) params.set(searchParam, trimmed);
         else params.delete(searchParam);
+        params.delete(PRICE_LIST_FILTER_URL_PARAMS.legacySearch);
 
         if (selectedDoctorId != null) params.set(doctorParam, String(selectedDoctorId));
         else params.delete(doctorParam);

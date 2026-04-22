@@ -873,6 +873,7 @@ export async function bulkUpdateProcedurePrices(request: NextRequest) {
                     price: update.price,
                 },
                 user,
+                undefined,
                 { allowPricingUpdates: true }
             );
         }
@@ -1124,6 +1125,7 @@ export async function listFeaturedProcedures(request: NextRequest) {
 
 export async function listProcedurePriceList(request: NextRequest) {
     const url = new URL(request.url);
+    const searchParam = url.searchParams.get('q') ?? url.searchParams.get('search');
     return await Sentry.startSpan(
         {
             name: 'controller.listProcedurePriceList',
@@ -1131,7 +1133,7 @@ export async function listProcedurePriceList(request: NextRequest) {
             attributes: {
                 'amc.controller': 'listProcedurePriceList',
                 'amc.query.lang': url.searchParams.get('lang') ?? 'default',
-                'amc.query.search': url.searchParams.get('search') ? 'present' : 'absent',
+                'amc.query.search': searchParam ? 'present' : 'absent',
                 'amc.query.currency': url.searchParams.get('currency') ?? 'PLN',
             },
         },
@@ -1141,7 +1143,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                     const lang = url.searchParams.get('lang') ?? undefined;
                     const uncategorizedLabel =
                         lang === 'de' ? 'Weitere' : lang === 'en' ? 'Other' : 'Inne';
-                    const search = normalizeSearchQuery(url.searchParams.get('search'));
+                    const search = normalizeSearchQuery(searchParam);
                     const rawStaffId =
                         url.searchParams.get('staffId') ?? url.searchParams.get('doctorId');
                     const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
@@ -1226,9 +1228,32 @@ export async function listProcedurePriceList(request: NextRequest) {
 
                     let allDoctorOverrides: DoctorOverride[] = [];
                     try {
-                        allDoctorOverrides = !staffId
-                            ? await listProcedureDoctorPricesInService()
-                            : [];
+                        const scopedLinkedProcedureIds = Array.from(
+                            new Set(
+                                procedures
+                                    .map((procedure) => getLinkedProcedureId(procedure))
+                                    .filter(
+                                        (id): id is number => Number.isInteger(id) && id > 0
+                                    )
+                            )
+                        );
+                        const scopedCatalogEntryIds = Array.from(
+                            new Set(
+                                procedures
+                                    .map((procedure) => getCatalogEntryId(procedure))
+                                    .filter(
+                                        (id): id is number => Number.isInteger(id) && id > 0
+                                    )
+                            )
+                        );
+                        if (!staffId) {
+                            allDoctorOverrides = await listProcedureDoctorPricesInService({
+                                procedureIds: scopedLinkedProcedureIds,
+                                priceCatalogEntryIds: scopedCatalogEntryIds,
+                            });
+                        } else {
+                            allDoctorOverrides = [];
+                        }
                     } catch {
                         // Gracefully degrade – show base prices without doctor overrides
                     }
@@ -1371,6 +1396,29 @@ export async function listProcedurePriceList(request: NextRequest) {
                                 : []),
                             ...(catalogEntryId != null ? [toCatalogEntryKey(catalogEntryId)] : []),
                         ];
+                        // Only surface doctor overrides for staff still assigned. Prefer
+                        // `entry_assigned_staff_ids_arr` (this catalog entry only) so a doctor removed
+                        // from this row does not reappear via procedure-wide staff_procedures or a
+                        // stale price_catalog_doctor_overrides row.
+                        const toPositiveIntSet = (source: unknown): Set<number> =>
+                            new Set(
+                                (Array.isArray(source) ? source : [])
+                                    .map((value) => Number(value))
+                                    .filter((value) => Number.isInteger(value) && value > 0)
+                            );
+                        const entryStaffIdSet = toPositiveIntSet(
+                            (proc as { entry_assigned_staff_ids_arr?: unknown })
+                                .entry_assigned_staff_ids_arr
+                        );
+                        const mergedStaffIdSet = toPositiveIntSet(
+                            Array.isArray(proc.assigned_staff_ids_arr)
+                                ? proc.assigned_staff_ids_arr
+                                : Array.isArray(proc.staff_ids)
+                                  ? proc.staff_ids
+                                  : []
+                        );
+                        const allowedStaffForDoctorOverrides =
+                            entryStaffIdSet.size > 0 ? entryStaffIdSet : mergedStaffIdSet;
                         const procedureDoctorOverrides = !staffId
                             ? procedureOverrideKeys
                                   .flatMap((key) => doctorOverridesByProcedure.get(key) ?? [])
@@ -1379,6 +1427,9 @@ export async function listProcedurePriceList(request: NextRequest) {
                                           all.findIndex(
                                               (candidate) => candidate.id === override.id
                                           ) === index
+                                  )
+                                  .filter((override) =>
+                                      allowedStaffForDoctorOverrides.has(override.staff_id)
                                   )
                             : [];
                         const deduplicatedDoctorPrices = new Map<

@@ -287,6 +287,8 @@ export async function listPricingDoctorsInService() {
 export async function listProcedureDoctorPricesInService(filters?: {
     staffId?: number;
     procedureId?: number;
+    procedureIds?: number[];
+    priceCatalogEntryIds?: number[];
 }) {
     const rows = await listProcedureDoctorPrices(filters);
 

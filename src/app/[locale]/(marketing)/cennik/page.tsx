@@ -142,13 +142,27 @@ function pickFirstSearchParam(value: string | string[] | undefined): string | un
     return value ?? undefined;
 }
 
+function pickFirstPresentSearchParam(
+    searchParams: Record<string, string | string[] | undefined> | undefined,
+    ...keys: string[]
+): string | undefined {
+    for (const key of keys) {
+        const value = pickFirstSearchParam(searchParams?.[key]);
+        if (value != null && value.length > 0) {
+            return value;
+        }
+    }
+
+    return undefined;
+}
+
 async function runOrchestratorPath(
     baseUrl: string,
     locale: string,
     searchParams?: Record<string, string | string[] | undefined>
 ): Promise<CennikPayloadWithDiagnostics> {
     const staffId = pickFirstSearchParam(searchParams?.staffId);
-    const search = pickFirstSearchParam(searchParams?.search);
+    const search = pickFirstPresentSearchParam(searchParams, 'q', 'search');
     const currency = pickFirstSearchParam(searchParams?.currency);
 
     const orchestrator = createPriceListOrchestratorService(baseUrl);
@@ -184,7 +198,7 @@ async function runLegacyPath(
     searchParams?: Record<string, string | string[] | undefined>
 ): Promise<CennikPayload> {
     const staffId = pickFirstSearchParam(searchParams?.staffId);
-    const search = pickFirstSearchParam(searchParams?.search);
+    const search = pickFirstPresentSearchParam(searchParams, 'q', 'search');
     const currency = pickFirstSearchParam(searchParams?.currency);
 
     const payload = await fetchCennikDataLegacy({
