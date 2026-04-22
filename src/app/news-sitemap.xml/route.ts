@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 
 import { buildNewsSitemapXml } from '../sitemap-shared';
+import { loadCustomSitemapXml } from '@/lib/globalSeoConfig.server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-    const xml = await buildNewsSitemapXml();
+    const custom = await loadCustomSitemapXml('news-sitemap');
+    const xml = custom?.xml ?? await buildNewsSitemapXml();
 
     return new NextResponse(xml, {
         headers: {

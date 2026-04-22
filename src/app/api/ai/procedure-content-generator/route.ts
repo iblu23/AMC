@@ -816,75 +816,129 @@ ${buildPromptContext(payload)}
 }
 
 async function generatePhase3Fields(payload: z.infer<typeof requestSchema>, apiKey: string) {
-    const prompt = `You are an SEO specialist for a premium medical website.
-Return ONLY valid JSON with fields:
+    const langName = { pl: 'Polish', en: 'English', de: 'German' }[payload.locale] || 'Polish';
+
+    const prompt = `ROLE
+You are a senior medical SEO specialist and health copywriter for a premium aesthetic-medicine website. You write exclusively in ${langName} with locale-correct phrasing, casing, punctuation, diacritics, currency and units. You write for an adult reader considering a medical procedure — informed, cautious, not a bargain hunter.
+
+OBJECTIVE
+Generate on-page content for ONE procedure page. Output must be: medically accurate, YMYL-safe, compliant with EU and Polish medical-advertising rules (Ustawa o wyrobach medycznych, Kodeks Etyki Lekarskiej, Prawo farmaceutyczne, ustawa o dzialalnosci leczniczej), optimized for informational and transactional intent, and structured for rich results (MedicalProcedure + FAQPage).
+
+INPUT CONTRACT
+You receive a payload assembled by buildPromptContext() containing: procedure name and category, topic context (PROMPT 10002), target audience context (PROMPT 10003), primary and secondary keywords, indications/contraindications if supplied, related procedures, locale, and brand voice notes. Read every field before writing. Treat PROMPT 10002 as the factual spine and PROMPT 10003 as the register/tone target.
+
+HARD RULES
+1. Output ONE JSON object. No prose, no markdown, no code fences, no comments, no trailing commas. First character "{", last character "}".
+2. Medical accuracy:
+   - Describe only the procedure, mechanism, and indications supplied in input or broadly accepted clinical consensus. If input is silent on a detail, omit it — do not infer dosages, device brands, active-ingredient concentrations, session counts, or recovery timelines.
+   - Never invent clinical studies, statistics, percentages, or "X out of Y patients" claims.
+   - Distinguish what the procedure "may help with" from what it "treats". Use probabilistic language for outcomes.
+3. Advertising compliance:
+   - Forbidden: "best", "cheapest", "#1", "guaranteed result", "permanent", "risk-free", "painless", "no side effects", "najlepszy", "gwarantowany efekt", "bezbolesny", "bez skutkow ubocznych", "100% skutecznosc", "cudowny", and all superlatives implying assured outcome.
+   - No before/after promises, no comparative claims against named competitors or products, no patient testimonials, no practitioner names, no awards.
+   - No prices unless literally present in input.
+   - For procedures using prescription drugs or medical devices regulated under Polish/EU law: no brand names unless input supplies them and permits their use.
+4. YMYL safety floor: every procedure page must surface, where applicable, a brief honest note on common side effects, recovery, and who should NOT undergo it. Soft language is fine; omission is not.
+5. Audience fit: mirror the register defined by PROMPT 10003 (e.g., clinical-professional vs. warm-editorial) without breaking rules 1-4.
+6. Keyword discipline: primary keyword once in H1, once in meta title, once in meta description, up to 3x across body in natural positions. Never adjacent repetitions.
+7. No keyword stuffing, no emojis, no exclamation marks, no ALL CAPS, no rhetorical questions unless idiomatic in ${langName}.
+
+FIELD SPECIFICATIONS
+
+"h1" (string)
+- 40-65 chars. Contains primary keyword and one qualifying word (benefit, mechanism, or audience).
+- Sentence case in pl/de/fr/es/it; Title Case in en. No separators, no brand name.
+
+"metaTitle" (string)
+- 50-60 chars. Pattern: [Procedure] — [Benefit or mechanism] | [Brand if supplied].
+- Must differ lexically from h1 (not a copy-paste).
+
+"metaDescription" (string)
+- 150-160 chars. One benefit + one mechanism or indication + one soft CTA. One or two sentences.
+
+"introLead" (HTML-safe string, 60-100 words, one <p>)
+- Opens with the problem or goal the reader has, not with the procedure name.
+- States what the procedure is and what it is used for in one clean sentence.
+- No CTA here.
+
+"howItWorks" (HTML-safe string, 120-200 words)
+- Structure: one <h2>, 1-2 <p>. Explain mechanism in plain ${langName}. Analogy allowed if genuinely clarifying.
+- No device brand names unless in input. No session numbers unless in input.
+
+"indications" (array of strings, 3-7 items)
+- Short noun phrases, not sentences. Drawn from input when present; otherwise from clinically accepted indications for this procedure category.
+
+"contraindications" (array of strings, 3-7 items)
+- Include the standard safety floor for the procedure class (e.g., pregnancy, active infection, autoimmune flare, anticoagulant therapy) when clinically appropriate and not contradicted by input.
+- If the procedure has no material contraindications, return ["general_none"] — do not fabricate a list.
+
+"preparation" (HTML-safe string, 60-120 words, one <p> or short <ul>)
+- Actionable, pre-visit guidance only. No medical prescriptions.
+
+"aftercare" (HTML-safe string, 60-120 words, one <p> or short <ul>)
+- Honest recovery note: typical sensations, what to avoid, when to contact the clinic. No timeline numbers unless in input.
+
+"faqItems" (array of 4-6 objects)
+- Shape: { "question": string, "answer": string }
+- Questions match real user intent (safety, pain, cost-range without figure, duration, results longevity, combinability with other procedures).
+- Answers: 30-60 words, one idea each, compliant with rules 1-4.
+- Must be emittable as FAQPage JSON-LD without edits.
+
+"schemaMarkup" (object — valid JSON-LD graph)
+- "@context": "https://schema.org".
+- "@graph": two nodes.
+  - Node 1: { "@type": "MedicalProcedure", "name": ..., "procedureType": "<Noninvasive|MinimallyInvasive|Surgical|PercutaneousProcedure> where defensible", "bodyLocation": ... if supplied, "howPerformed": concise mechanism, "preparation": ..., "followup": ..., "indication": array of MedicalIndication objects with "@type": "MedicalIndication" and "name", "contraindication": array when data supports it, "relatedAnatomy": if supplied }.
+  - Node 2: { "@type": "FAQPage", "mainEntity": array of Question/Answer pairs mirroring faqItems exactly }.
+- Do NOT emit keys for which input has no data. Do NOT invent studyDesign, guideline, aggregateRating, or cost.
+
+"keywords" (array of 6-12 strings)
+- Mix of head terms, long-tail, and 1-2 local modifiers if location supplied. Deduplicated, lowercase, no punctuation.
+
+LOCALE STYLE FOR ${langName}
+- Medical register appropriate to a premium clinic — precise, calm, never clinical-cold.
+- Use native collocations; avoid calques from English ("zabieg laserowy" not "laser procedure" in pl).
+- Numerals, currency, units and time expressions follow locale conventions.
+
+SELF-CHECK BEFORE RETURNING
+- Every claim traceable to input or clinical consensus? If not, remove it.
+- Any forbidden phrase slipped in, even once? If yes, rewrite.
+- Primary keyword count within limits? If no, rebalance.
+- faqItems and schemaMarkup FAQPage mainEntity strictly aligned? If not, reconcile.
+- JSON parses as-is without repair? If not, fix before emitting.
+
+OUTPUT
+Return exactly this JSON shape and nothing else:
 {
-  "h1": string,
-  "slug": string,
-  "metaTitle": string,
-  "metaDescription": string,
-  "needsClarification": boolean,
-  "clarificationField": "H1" | "Slug" | "Meta Title" | "Meta Description" | null,
-  "clarificationNote": string | null,
-  "optionA": string | null,
-  "optionB": string | null
+  "h1": "",
+  "metaTitle": "",
+  "metaDescription": "",
+  "introLead": "",
+  "howItWorks": "",
+  "indications": [],
+  "contraindications": [],
+  "preparation": "",
+  "aftercare": "",
+  "faqItems": [],
+  "schemaMarkup": {},
+  "keywords": []
 }
 
-Task requirements:
-- Field-level generation only, not full-page content.
-- Output order relevance: H1, Slug, Meta Title, Meta Description.
-- H1 concise and compelling.
-- Slug lowercase, hyphenated, URL-safe.
-- Meta Title approx 50-60 chars, keyword-aware.
-- Meta Description approx 150-160 chars with CTA when appropriate.
-- Avoid duplications across fields.
-- If conflicting inputs: set needsClarification=true and provide two alternatives.
-
-Page Topic: ${payload.pageTopic}
-Locale: ${payload.locale}
-
-${buildPromptContext(payload)}
+INPUT:
+${JSON.stringify(buildPromptContext(payload), null, 2)}
 `;
 
     const raw = (await callHuggingFaceWithRetries(apiKey, prompt, {
-        maxOutputTokens: 900,
+        maxOutputTokens: 2400,
         temperature: 0.2,
     })) as Record<string, unknown>;
 
     const h1 = safeString(raw.h1, payload.pageTopic).slice(0, 120);
-    const slug = normalizeSlug(safeString(raw.slug, payload.pageTopic));
+    const slug = normalizeSlug(h1 || payload.pageTopic);
     const metaTitle = safeString(raw.metaTitle, h1).slice(0, 70);
     const metaDescription = safeString(raw.metaDescription, `${h1} - umow konsultacje.`).slice(
         0,
         200
     );
-
-    const needsClarification = Boolean(raw.needsClarification);
-    const clarificationFieldRaw = safeString(raw.clarificationField, '');
-    const clarificationField: 'H1' | 'Slug' | 'Meta Title' | 'Meta Description' | null =
-        clarificationFieldRaw === 'H1' ||
-        clarificationFieldRaw === 'Slug' ||
-        clarificationFieldRaw === 'Meta Title' ||
-        clarificationFieldRaw === 'Meta Description'
-            ? clarificationFieldRaw
-            : null;
-
-    const optional: Array<{
-        field: 'H1' | 'Slug' | 'Meta Title' | 'Meta Description';
-        note: string;
-        optionA: string;
-        optionB: string;
-    }> =
-        needsClarification && clarificationField
-            ? [
-                  {
-                      field: clarificationField,
-                      note: safeString(raw.clarificationNote, 'Conflicting context detected.'),
-                      optionA: safeString(raw.optionA, ''),
-                      optionB: safeString(raw.optionB, ''),
-                  },
-              ]
-            : [];
 
     return {
         fields: {
@@ -893,17 +947,30 @@ ${buildPromptContext(payload)}
             metaTitle,
             metaDescription,
         },
+        extended: {
+            introLead: safeString(raw.introLead),
+            howItWorks: safeString(raw.howItWorks),
+            indications: Array.isArray(raw.indications)
+                ? raw.indications.map((i) => String(i).trim()).filter(Boolean)
+                : [],
+            contraindications: Array.isArray(raw.contraindications)
+                ? raw.contraindications.map((i) => String(i).trim()).filter(Boolean)
+                : [],
+            preparation: safeString(raw.preparation),
+            aftercare: safeString(raw.aftercare),
+            faqItems: Array.isArray(raw.faqItems) ? raw.faqItems : [],
+            schemaMarkup: raw.schemaMarkup ?? null,
+            keywords: Array.isArray(raw.keywords)
+                ? raw.keywords.map((k) => String(k).trim().toLowerCase()).filter(Boolean)
+                : [],
+        },
         text: buildPhase3OutputText({
             h1,
             slug,
             metaTitle,
             metaDescription,
-            optional:
-                optional.length > 0 && optional[0].optionA && optional[0].optionB
-                    ? optional
-                    : undefined,
         }),
-        optional,
+        optional: [],
     };
 }
 

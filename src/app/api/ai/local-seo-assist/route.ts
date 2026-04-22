@@ -213,35 +213,75 @@ function buildContextBlock(requestBody: LocalSeoAssistRequest): string {
 }
 
 function generatePrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
-    const contextBlock = buildContextBlock(requestBody);
+    return `ROLE
+You are a senior medical SEO copywriter and schema engineer for a premium aesthetic medicine clinic. You write exclusively in ${langName} using locale-correct phrasing, casing, punctuation, diacritics, currency and units. You never translate literally from English patterns.
 
-    return `You are a senior medical SEO copywriter for a premium aesthetics clinic.
+OBJECTIVE
+Improve Local SEO for ONE location page. Output must be shippable: optimized for CTR, compliant with EU and Polish medical-advertising rules (Ustawa o wyrobach medycznych, Kodeks Etyki Lekarskiej, Prawo farmaceutyczne where relevant), and technically valid JSON-LD.
 
-Language: ${langName}
+INPUT CONTRACT
+You receive a JSON payload describing: clinic name, location (city, district, full address, geo if present), services on this page, current SEO fields, primary and secondary keywords, locale, and sibling locale URLs for hreflang. Read every field before writing. If a field is missing, do NOT invent facts — work only with what is provided.
 
-Task: improve Local SEO fields for one location page.
+HARD RULES
+1. Output ONE JSON object. No prose, no markdown, no code fences, no comments, no trailing commas. First character must be "{", last character must be "}".
+2. Medical/aesthetic advertising compliance:
+   - Forbidden: "best", "cheapest", "#1", "guaranteed", "najlepszy", "gwarantowany efekt", "100% skuteczność", and any superlative implying assured clinical outcome.
+   - No before/after promises. No disease-treatment claims for purely cosmetic procedures.
+   - No prices, practitioner names, certifications, awards, or review counts unless literally present in the input.
+3. Local intent mandatory: city appears in title, description, H2, and schema.areaServed. District/neighborhood appears where natural.
+4. No keyword stuffing. Primary keyword: once in title, once in description, up to twice in content. Secondary keywords: only where they read naturally to a native reader.
+5. Brand voice: premium, calm, expert, non-salesy. No exclamation marks. No emojis. No ALL CAPS.
 
-Return ONLY valid JSON in this exact shape:
+FIELD SPECIFICATIONS
+
+"titleVariant" (string)
+- 50-60 chars including spaces; never exceed 60.
+- Pattern: [Primary service] [locale connector] [City or District] — [Clinic name]
+- Casing: en = Title Case; pl/de/fr/es/it = sentence case with proper nouns capitalized.
+- Separators: em-dash or pipe (|) only.
+
+"descriptionVariant" (string)
+- 150-160 chars including spaces; never exceed 160.
+- Formula: one concrete benefit + one local signal + one soft CTA.
+- One sentence, or two short sentences. No lists, no rhetorical questions unless idiomatic in ${langName}.
+
+"contentVariant" (HTML-safe string)
+- 180-280 words of on-page body copy.
+- Structure: one <h2> containing the local keyword; 2-3 short <p> paragraphs; one <ul> with 3-5 <li> services drawn strictly from input; one closing <p> with location context (transport, landmarks) ONLY if such data is in input.
+- Allowed tags: <h2>, <p>, <ul>, <li>, <strong>. No inline styles, no <script>, no <img>, no <a> unless URL is in input.
+- Optimize for E-E-A-T: reference qualifications, protocols, or standards only if supplied.
+
+"schemaMarkup" (object — valid JSON-LD)
+- "@context": "https://schema.org".
+- "@type": "MedicalClinic" if services include clinical procedures; otherwise "MedicalBusiness".
+- Required when data is present: name, url, telephone, address (PostalAddress: streetAddress, addressLocality, postalCode, addressCountry), geo (GeoCoordinates), openingHoursSpecification, medicalSpecialty (array derived from services), areaServed (City with name = input city).
+- availableService: array of { "@type": "MedicalProcedure", "name": ..., "procedureType": ... where defensible }.
+- Do NOT emit keys for which input has no data. Do NOT invent aggregateRating, review, priceRange, or founder.
+
+"hreflangOverrides" (array)
+- One entry per sibling locale in input + one "x-default".
+- Shape: { "hreflang": "pl-PL" | "en-GB" | "de-DE" | ..., "href": "<absolute URL from input>" }.
+- Always full language-REGION codes; never bare "pl" or "en".
+- If no siblings supplied, return [].
+
+LOCALE STYLE FOR ${langName}
+- Use collocations a native SEO editor would use; avoid calques from English.
+- Numerals, currency, and units follow locale conventions (e.g., "1 200 zl", "1,5 h" for pl-PL).
+- Do not mirror the current copy's structure if it is weak — rewrite freely within this spec.
+
+OUTPUT
+Return exactly this JSON shape and nothing else:
 {
-  "titleVariant": string,
-  "descriptionVariant": string,
-    "contentVariant": string,
-    "schemaMarkup": object,
-    "hreflangOverrides": object
+  "titleVariant": "",
+  "descriptionVariant": "",
+  "contentVariant": "",
+  "schemaMarkup": {},
+  "hreflangOverrides": []
 }
 
-Rules:
-1. Keep titleVariant concise (max ~65 characters if possible).
-2. Keep descriptionVariant concise (max ~160 characters if possible).
-3. Keep contentVariant practical, medically responsible, and conversion-focused.
-4. Generate schemaMarkup as valid JSON-LD object for this local SEO page (MedicalClinic + relevant context if possible).
-5. Include ogImageUrl and ogImageAlt in schemaMarkup. If you can infer image values from context, provide best available values.
-6. Generate hreflangOverrides as an object with locale keys like "pl", "en", "de" and URL paths as values.
-7. Preserve factual constraints from source data and avoid medical guarantees.
-8. Do not include markdown wrappers or explanations outside JSON.
-
-Input JSON:
-${contextBlock}`;
+INPUT:
+${JSON.stringify(requestBody, null, 2)}
+`;
 }
 
 function insightsPrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
@@ -268,6 +308,57 @@ Rules:
 
 Input JSON:
 ${contextBlock}`;
+}
+
+function generateContentOnlyPrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
+    return `You are a senior Local SEO copywriter for a premium medical clinic.
+
+Language: ${langName}
+
+Task: Generate only page copy fields for one Local SEO page.
+
+Return ONLY valid JSON in this exact shape:
+{
+    "titleVariant": "",
+    "descriptionVariant": "",
+    "contentVariant": ""
+}
+
+Rules:
+1. titleVariant: 50-60 chars.
+2. descriptionVariant: 150-160 chars.
+3. contentVariant: 180-280 words, HTML-safe with <h2>, <p>, <ul>, <li>, <strong> only.
+4. Do not fabricate facts missing from input.
+5. No markdown, no code fences, no extra keys.
+
+Input JSON:
+${JSON.stringify(requestBody, null, 2)}`;
+}
+
+function generateStructuredOnlyPrompt(
+    requestBody: LocalSeoAssistRequest,
+    langName: string
+): string {
+    return `You are a senior Local SEO schema engineer for a premium medical clinic.
+
+Language: ${langName}
+
+Task: Generate only schema and hreflang fields for one Local SEO page.
+
+Return ONLY valid JSON in this exact shape:
+{
+    "schemaMarkup": {},
+    "hreflangOverrides": []
+}
+
+Rules:
+1. Use valid JSON-LD in schemaMarkup.
+2. Include only fields supported by input. Omit unknown/missing data.
+3. hreflangOverrides must be an array (can be empty).
+4. No markdown, no code fences, no extra keys.
+
+Input JSON:
+${JSON.stringify(requestBody, null, 2)}`;
 }
 
 async function POSTHandler(request: NextRequest) {
@@ -305,10 +396,49 @@ async function POSTHandler(request: NextRequest) {
         const prompt =
             mode === 'generate' ? generatePrompt(body, langName) : insightsPrompt(body, langName);
 
-        const raw = (await callHuggingFaceWithRetries(apiKey, prompt, {
-            maxOutputTokens: mode === 'generate' ? 2200 : 1200,
-            temperature: 0.2,
-        })) as Record<string, unknown>;
+        let raw: Record<string, unknown>;
+        try {
+            raw = (await callHuggingFaceWithRetries(apiKey, prompt, {
+                maxOutputTokens: mode === 'generate' ? 3200 : 1200,
+                temperature: 0.2,
+            })) as Record<string, unknown>;
+        } catch (error) {
+            if (
+                mode === 'generate' &&
+                error instanceof HuggingFaceError &&
+                error.code === 'parse_error'
+            ) {
+                log.warn('Local SEO generation parse failed, retrying with split prompts', {
+                    route: '/api/ai/local-seo-assist',
+                    mode,
+                });
+
+                const pageFields = (await callHuggingFaceWithRetries(
+                    apiKey,
+                    generateContentOnlyPrompt(body, langName),
+                    {
+                        maxOutputTokens: 2200,
+                        temperature: 0.2,
+                    }
+                )) as Record<string, unknown>;
+
+                const structuredFields = (await callHuggingFaceWithRetries(
+                    apiKey,
+                    generateStructuredOnlyPrompt(body, langName),
+                    {
+                        maxOutputTokens: 1400,
+                        temperature: 0.1,
+                    }
+                )) as Record<string, unknown>;
+
+                raw = {
+                    ...pageFields,
+                    ...structuredFields,
+                };
+            } else {
+                throw error;
+            }
+        }
 
         if (mode === 'generate') {
             const generated = sanitizeGenerateResult(raw, body);

@@ -1,4 +1,5 @@
 import { log } from '@/lib/logger';
+import { jsonrepair } from 'jsonrepair';
 
 export const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
 const DEPRECATED_HUGGINGFACE_MODEL = 'mistralai/Mistral-7B-Instruct-v0.3';
@@ -124,8 +125,17 @@ export function extractJsonPayload(input: string): unknown {
         .replace(/```/g, '')
         .trim();
 
+    const tryParseWithRepair = (candidate: string): unknown => {
+        try {
+            return JSON.parse(candidate);
+        } catch {
+            const repaired = jsonrepair(candidate);
+            return JSON.parse(repaired);
+        }
+    };
+
     try {
-        return JSON.parse(withoutCodeFences);
+        return tryParseWithRepair(withoutCodeFences);
     } catch {
         // Continue with bounded extraction fallbacks.
     }
@@ -140,7 +150,7 @@ export function extractJsonPayload(input: string): unknown {
             continue;
         }
         try {
-            return JSON.parse(jsonSegment);
+            return tryParseWithRepair(jsonSegment);
         } catch {
             // Continue scanning for the next potential segment.
         }

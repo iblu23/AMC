@@ -137,6 +137,14 @@ export interface SitemapSummaryResponse {
     total: number;
 }
 
+export interface SitemapPreviewResponse {
+    segment: string;
+    generatedXml: string;
+    customXml: string | null;
+    customUpdatedAt: string | null;
+    hasCustomOverride: boolean;
+}
+
 export interface HreflangAuditIssue {
     sourceType: string;
     sourceKey: string;
@@ -593,6 +601,26 @@ export const createSeoModule = (
             method: 'PUT',
             body: JSON.stringify({ config }),
         });
+    },
+
+    previewSitemapXml(segment: string) {
+        return client.request<SitemapPreviewResponse>(
+            `/admin/seo-command-center/sitemap/preview?segment=${encodeURIComponent(segment)}`
+        );
+    },
+
+    saveCustomSitemapXml(segment: string, xml: string) {
+        return client.request<{ segment: string; updatedAt: string }>(
+            '/admin/seo-command-center/sitemap/preview',
+            { method: 'PUT', body: JSON.stringify({ segment, xml }) }
+        );
+    },
+
+    deleteCustomSitemapXml(segment: string) {
+        return client.request<{ segment: string; deleted: boolean }>(
+            `/admin/seo-command-center/sitemap/preview?segment=${encodeURIComponent(segment)}`,
+            { method: 'DELETE' }
+        );
     },
 
     getSchemaDefaults() {

@@ -65,6 +65,17 @@ interface GenerateRequest {
     contentType: 'full_page' | 'summary' | 'faq' | 'meta' | 'testimonial_prompt';
     customInstructions?: string;
     generateQueue?: boolean; // Add to queue instead of generating immediately
+    templateVariables?: {
+        locationTravelContext?: string;
+        clinicalTeam?: string;
+        clinicFacts?: string;
+        procedureDetails?: string;
+        procedurePricing?: string;
+        clinicalEvidence?: string;
+        secondaryKeywords?: string;
+        contentLanguage?: string;
+        locationCurrency?: string;
+    };
 }
 
 interface GenerateResponse {
@@ -89,6 +100,19 @@ const generateRequestSchema = z.object({
         .transform((value) => sanitizeMultilineText(value, 3000))
         .optional(),
     generateQueue: z.boolean().optional(),
+    templateVariables: z
+        .object({
+            locationTravelContext: z.string().max(4000).optional(),
+            clinicalTeam: z.string().max(4000).optional(),
+            clinicFacts: z.string().max(4000).optional(),
+            procedureDetails: z.string().max(4000).optional(),
+            procedurePricing: z.string().max(4000).optional(),
+            clinicalEvidence: z.string().max(4000).optional(),
+            secondaryKeywords: z.string().max(2000).optional(),
+            contentLanguage: z.string().max(120).optional(),
+            locationCurrency: z.string().max(120).optional(),
+        })
+        .optional(),
 });
 
 // Medical disclaimer template
@@ -320,6 +344,28 @@ export const POST = withErrorHandling(
         const entityName = 'name' in entity ? entity.name : '';
         const locationName = location.name;
         const distance = location.distance_from_clinic_km ?? '?';
+        const templateVariables = {
+            procedure_name: entityName,
+            location_name: locationName,
+            location_country: location.country,
+            distance_km: distance,
+            parking_info: location.parking_info ? `Parking: ${location.parking_info}` : '',
+            transport_info: location.public_transport_info
+                ? `Transport: ${location.public_transport_info}`
+                : '',
+            accommodation_info: location.accommodation_info
+                ? `Accommodation: ${location.accommodation_info}`
+                : '',
+            location_travel_context: body.templateVariables?.locationTravelContext?.trim() || '',
+            clinical_team: body.templateVariables?.clinicalTeam?.trim() || '',
+            clinic_facts: body.templateVariables?.clinicFacts?.trim() || '',
+            procedure_details: body.templateVariables?.procedureDetails?.trim() || '',
+            procedure_pricing: body.templateVariables?.procedurePricing?.trim() || '',
+            clinical_evidence: body.templateVariables?.clinicalEvidence?.trim() || '',
+            secondary_keywords: body.templateVariables?.secondaryKeywords?.trim() || '',
+            content_language: body.templateVariables?.contentLanguage?.trim() || '',
+            location_currency: body.templateVariables?.locationCurrency?.trim() || '',
+        };
 
         let generatedContent = '';
         let metaTitle = '';
@@ -329,19 +375,10 @@ export const POST = withErrorHandling(
 
         switch (body.contentType) {
             case 'full_page':
-                generatedContent = buildPrompt(PROMPT_TEMPLATES.procedure_full_page, {
-                    procedure_name: entityName,
-                    location_name: locationName,
-                    location_country: location.country,
-                    distance_km: distance,
-                    parking_info: location.parking_info ? `Parking: ${location.parking_info}` : '',
-                    transport_info: location.public_transport_info
-                        ? `Transport: ${location.public_transport_info}`
-                        : '',
-                    accommodation_info: location.accommodation_info
-                        ? `Accommodation: ${location.accommodation_info}`
-                        : '',
-                });
+                generatedContent = buildPrompt(
+                    PROMPT_TEMPLATES.procedure_full_page,
+                    templateVariables
+                );
                 // In production, this would be replaced with actual AI output
                 generatedContent =
                     `## ${entityName} w Art Medical Center - dla pacjentów z ${locationName}\n\n` +

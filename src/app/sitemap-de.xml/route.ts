@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { buildLocaleSitemapXml } from '../sitemap-shared';
+import { loadCustomSitemapXml } from '@/lib/globalSeoConfig.server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-    const xml = await buildLocaleSitemapXml('de');
+    const custom = await loadCustomSitemapXml('de');
+    const xml = custom?.xml ?? await buildLocaleSitemapXml('de');
 
     return new NextResponse(xml, {
         headers: {

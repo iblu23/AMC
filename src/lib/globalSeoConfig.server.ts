@@ -166,3 +166,41 @@ export async function saveSitemapConfig(config: SitemapConfig): Promise<SitemapC
     revalidateTag('sitemap-config', { expire: 0 });
     return normalized;
 }
+
+// ─── Custom sitemap XML overrides ────────────────────────────────────────────
+
+const SITEMAP_CUSTOM_PREFIX = 'sitemap_custom_xml_';
+
+function customSitemapKey(segment: string): string {
+    return `${SITEMAP_CUSTOM_PREFIX}${segment.replace(/[^a-z0-9_-]/gi, '_')}`;
+}
+
+export async function loadCustomSitemapXml(
+    segment: string
+): Promise<{ xml: string; updatedAt: string | null } | null> {
+    const row = await readSiteSettingUncached(customSitemapKey(segment));
+    if (!row?.value) return null;
+    return {
+        xml: row.value,
+        updatedAt: row.updatedAt?.toISOString() ?? null,
+    };
+}
+
+export async function saveCustomSitemapXml(
+    segment: string,
+    xml: string
+): Promise<{ updatedAt: string }> {
+    const now = await writeSiteSetting(customSitemapKey(segment), xml);
+    revalidateTag('sitemap-config', { expire: 0 });
+    return { updatedAt: now.toISOString() };
+}
+
+export async function deleteCustomSitemapXml(segment: string): Promise<void> {
+    const key = customSitemapKey(segment);
+    try {
+        await db.delete(siteSettings).where(eq(siteSettings.key, key));
+        revalidateTag('sitemap-config', { expire: 0 });
+    } catch (error) {
+        log.error('Failed to delete custom sitemap XML', { segment, error });
+    }
+}
