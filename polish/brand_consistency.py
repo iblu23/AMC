@@ -28,8 +28,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from core.design_token_registry import load_design_token_registry
-
 logger = logging.getLogger("polish.brand_consistency")
 
 # ---------------------------------------------------------------------------
@@ -70,18 +68,29 @@ GLASS_LAYER_RE = re.compile(
 )
 """Detects GlassPanel usage or manual glass-layer references."""
 
-_DESIGN_TOKEN_REGISTRY = load_design_token_registry()
-DESIGN_TOKEN_SOURCE = "DESIGN.md#canonical-token-registry"
-REFERENCE_COMPONENTS: List[str] = _DESIGN_TOKEN_REGISTRY["REFERENCE_COMPONENTS"]
-RUNTIME_COMPONENT_ALIASES: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["RUNTIME_COMPONENT_ALIASES"]
-
 
 # ---------------------------------------------------------------------------
 # System 16 — Design Token Library
 # ---------------------------------------------------------------------------
 
-# -- Canonical tokens loaded from DESIGN.md --
-AMC_BRAND_COLOURS: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["AMC_BRAND_COLOURS"]
+# -- Colour tokens (AMC palette from DESIGN.md) --
+AMC_BRAND_COLOURS: Dict[str, str] = {
+    "brand-plum-deep": "#775262",
+    "brand-plum-dark": "#5B3B4A",
+    "brand-plum-darker": "#3F212E",
+    "brand-plum-light": "#977C89",
+    "brand-plum-soft": "#AE919D",
+    "surface-warm-1": "#FFFDFA",
+    "surface-warm-2": "#FCF8F2",
+    "surface-warm-3": "#FAF5EE",
+    "brand-champagne": "#CEA378",
+    "text-primary": "#2E192B",
+    "text-secondary": "rgba(46,25,43,0.82)",
+    "text-muted": "rgba(46,25,43,0.55)",
+    "glass-white-10": "rgba(255,255,255,0.1)",
+    "glass-white-20": "rgba(255,255,255,0.2)",
+    "border-glass": "rgba(206,163,120,0.18)",
+}
 
 # -- Typography scale (rem-based, matching tailwind config) --
 TYPOGRAPHY_SCALE: Dict[str, float] = {
@@ -99,14 +108,6 @@ TYPOGRAPHY_SCALE: Dict[str, float] = {
     "text-8xl": 6.0,
     "text-9xl": 8.0,
 }
-
-HERO_TYPOGRAPHY: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["HERO_TYPOGRAPHY"]
-
-GRADIENT_DEFINITIONS: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["GRADIENT_DEFINITIONS"]
-
-ANIMATION_TOKENS: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["ANIMATION_TOKENS"]
-
-LAYOUT_TOKENS: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["LAYOUT_TOKENS"]
 
 # -- Valid border radius tokens --
 VALID_BORDER_RADII_PX: Set[int] = {0, 2, 4, 6, 8, 12, 16, 24, 9999}
@@ -1012,21 +1013,14 @@ the AMC design system token library.
 Capabilities:
   - Colour token compliance: detect hard-coded hex values outside the
     brand palette and suggest the closest token replacement.
-        The canonical registry lives in DESIGN.md; implementation references stay
-        aligned through the hero/intro component aliases defined there.
   - WCAG AA contrast ratio validation for text-on-background pairs.
   - Typographic hierarchy adherence: verify scale usage and heading
     order (no h1→h3 skips).
   - Spacing system compliance (4px/8px grid).
-  - Border-radius token compliance (2rem panels, rounded-full CTAs).
+  - Border-radius token compliance.
   - Icon library consistency: flag mixed icon library imports.
-  - GlassPanel layer-model integrity (L0–L5).
+  - GlassPanel layer-model integrity.
   - Microinteraction presence (transition / duration classes).
-  - Gradient compliance: verify decorative-line, border-stroke,
-        panel-background, panel-background-fallback, and glass-shimmer gradients use
-        the canonical DESIGN.md registry.
-    - Animation compliance: hero-ease, glass-shimmer, and panel-mount tokens use
-        the canonical DESIGN.md registry.
   - Auto-correction preset suggestions.
 """
 
@@ -1042,20 +1036,8 @@ _BRAND_CONSISTENCY_OUTPUT_SCHEMA: Dict[str, Any] = {
         "icon_consistency": 1,
         "missing_transitions": 2,
         "glass_layer": 0,
-        "gradient_compliance": 0,
-        "animation_compliance": 0,
     },
-    "design_tokens": {
-        "source": DESIGN_TOKEN_SOURCE,
-        "colours": dict(AMC_BRAND_COLOURS),
-        "typography": dict(HERO_TYPOGRAPHY),
-        "gradients": dict(GRADIENT_DEFINITIONS),
-        "layout": dict(LAYOUT_TOKENS),
-        "animation": dict(ANIMATION_TOKENS),
-        "reference_components": list(REFERENCE_COMPONENTS),
-        "runtime_component_aliases": dict(RUNTIME_COMPONENT_ALIASES),
-    },
-    "corrections_applied": [
+        "corrections_applied": [
         "Replace rgba(206,163,120,0.24) with brand-champagne",
     ],
     "checked_files": 48,
@@ -1067,74 +1049,7 @@ _BRAND_CONSISTENCY_SUB_AGENTS = [
     "TypographyAuditor",        # Type scale & hierarchy verification
     "SpacingGridAuditor",       # 4px/8px grid compliance
     "IconStyleAuditor",         # Icon library & style consistency
-    "GradientComplianceAuditor", # Gradient token compliance
-    "AnimationComplianceAuditor", # Animation/easing token compliance
 ]
-
-# -- Sub-agent capability details --
-SUB_AGENT_CAPABILITIES: Dict[str, Dict[str, Any]] = {
-    "ColourTokenAuditor": {
-        "description": "Detect hard-coded hex/rgba values outside the brand palette",
-        "brand_colours": list(AMC_BRAND_COLOURS.keys()),
-        "checks": [
-            "Tailwind arbitrary colours (bg-[#xxx], text-[#xxx])",
-            "Inline style colours",
-            "rgba()/rgb() function colours",
-            "Gradient colour stops",
-            "WCAG AA contrast validation",
-        ],
-    },
-    "TypographyAuditor": {
-        "description": "Verify typography scale usage and heading hierarchy",
-        "scale": list(TYPOGRAPHY_SCALE.keys()),
-        "hero_typography": list(HERO_TYPOGRAPHY.keys()),
-        "checks": [
-            "Arbitrary font sizes outside scale",
-            "Heading hierarchy (h1→h2→h3, no skips)",
-            "Font family consistency (font-heading vs font-body)",
-            "Letter-spacing token compliance",
-        ],
-    },
-    "SpacingGridAuditor": {
-        "description": "Validate spacing values conform to 4px/8px grid",
-        "valid_spacing_px": sorted(VALID_SPACING_PX),
-        "tailwind_named_spacings": TAILWIND_NAMED_SPACINGS,
-        "checks": [
-            "Arbitrary Tailwind spacing (p-[13px], gap-[5px])",
-            "Named spacing tokens off-grid",
-            "4px/8px grid compliance",
-        ],
-    },
-    "IconStyleAuditor": {
-        "description": "Flag mixed icon library imports",
-        "supported_libraries": ["lucide-react"],
-        "checks": [
-            "Mixed icon library imports",
-            "Icon size consistency",
-        ],
-    },
-    "GradientComplianceAuditor": {
-        "description": "Verify gradients use token library definitions",
-        "gradient_tokens": list(GRADIENT_DEFINITIONS.keys()),
-        "checks": [
-            "Decorative line gradient compliance",
-            "Border stroke gradient compliance",
-            "Panel background gradient compliance",
-            "Glass shimmer gradient compliance",
-            "Hero background gradient compliance",
-        ],
-    },
-    "AnimationComplianceAuditor": {
-        "description": "Verify animations use token library easing/duration",
-        "animation_tokens": ANIMATION_TOKENS,
-        "checks": [
-            "Hero ease cubic-bezier compliance",
-            "Glass shimmer animation compliance",
-            "Panel mount duration compliance",
-            "Reveal stagger timing compliance",
-        ],
-    },
-}
 
 
 def verify_brand_consistency(
