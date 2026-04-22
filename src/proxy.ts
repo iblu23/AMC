@@ -9,7 +9,7 @@ import {
     EDGE_HEADER_NETWORK_SPEED,
 } from './lib/performance/edgeDetection';
 import { getMarketFromGeoCountry, isCountryMarketPath } from './lib/internationalMarkets';
-import { rateLimitMiddlewareAsync } from './middleware/rateLimiting';
+import { rateLimitDocumentRequestAsync, rateLimitMiddlewareAsync } from './middleware/rateLimiting';
 import { evaluateWafRequest } from './server/security/waf';
 import {
     emitWafBlockSecurityEvent,
@@ -708,6 +708,11 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         }
 
         return finalizeResponse(passthrough, request, requestId, startedAt, cspNonce);
+    }
+
+    const documentRateLimitResponse = await rateLimitDocumentRequestAsync(request);
+    if (documentRateLimitResponse) {
+        return finalizeResponse(documentRateLimitResponse, request, requestId, startedAt, cspNonce);
     }
 
     const wafDecision = evaluateWafRequest(request, { requestId, geoCountry });

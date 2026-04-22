@@ -23,6 +23,20 @@ type RateLimitConfig = {
 type RequestTier = 'public' | 'authenticated';
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const STATIC_FILE_PATTERN =
+    /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|mp4|mp3|pdf|js|css|map|txt|xml|json)$/i;
+const SITEMAP_FILE_PATTERN = /^\/sitemap(?:-[a-z]{2}|-international)?\.xml$/i;
+
+const DOCUMENT_ROUTE_LIMIT: RateLimitConfig = {
+    // Allows normal browsing while damping obvious single-IP miss floods.
+    readLimit: 180,
+    writeLimit: 0,
+    authenticatedReadLimit: 300,
+    authenticatedWriteLimit: 0,
+    windowMs: 60_000,
+    readBurstAllowance: 60,
+    authenticatedReadBurstAllowance: 90,
+};
 
 // ---------------------------------------------------------------------------
 // Tiered rate limit configurations
@@ -243,6 +257,67 @@ export async function rateLimitMiddlewareAsync(request: NextRequest): Promise<Ne
     return null;
 }
 
+/**
+ * Distributed limiter for non-API document routes.
+ *
+ * Runs in proxy before WAF to reduce CPU spent on repetitive invalid-path traffic.
+ */
+export async function rateLimitDocumentRequestAsync(
+    request: NextRequest
+): Promise<NextResponse | null> {
+    const pathname = request.nextUrl.pathname;
+
+    if (!shouldRateLimitDocumentPath(pathname)) {
+        return null;
+    }
+
+    const requestMethod = (request.method || 'GET').toUpperCase();
+    if (!READ_METHODS.has(requestMethod)) {
+        return null;
+    }
+
+    const clientIdentifier = getClientIdentifier(request);
+    const requestTier = getRequestTier(request);
+    const limit = resolveLimit(DOCUMENT_ROUTE_LIMIT, true, requestTier);
+    const windowSeconds = Math.max(1, Math.floor(DOCUMENT_ROUTE_LIMIT.windowMs / 1000));
+
+    const distributedKey = `doc:${requestMethod}:${requestTier}:${clientIdentifier}`;
+
+    try {
+        const result = await checkDistributedRateLimit(distributedKey, {
+            maxRequests: limit,
+            windowSeconds,
+        });
+
+        if (!result.allowed) {
+            emitRateLimitTelemetry({
+                pathname,
+                method: requestMethod,
+                tier: requestTier,
+                clientIdentifier,
+                limit,
+                remaining: result.remaining,
+                source: result.source,
+                retryAfterSeconds: result.retryAfterSeconds,
+                geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
+            });
+
+            return buildRateLimitResponse({
+                retryAfterSeconds: result.retryAfterSeconds,
+                limit,
+                remaining: result.remaining,
+                tier: requestTier,
+                isRead: true,
+                source: result.source,
+            });
+        }
+    } catch {
+        // Fall back to in-memory limiter if distributed checks fail.
+    }
+
+    return rateLimitDocumentRequest(request);
+}
+
 // ---------------------------------------------------------------------------
 // Synchronous fallback (backward-compatible, in-memory only)
 // ---------------------------------------------------------------------------
@@ -300,6 +375,61 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
             remaining: 0,
             tier: requestTier,
             isRead: isReadRequest,
+            source: 'memory',
+        });
+    }
+
+    return null;
+}
+
+export function rateLimitDocumentRequest(request: NextRequest): NextResponse | null {
+    const pathname = request.nextUrl.pathname;
+
+    if (!shouldRateLimitDocumentPath(pathname)) {
+        return null;
+    }
+
+    const requestMethod = (request.method || 'GET').toUpperCase();
+    if (!READ_METHODS.has(requestMethod)) {
+        return null;
+    }
+
+    const clientIdentifier = getClientIdentifier(request);
+    const requestTier = getRequestTier(request);
+    const limit = resolveLimit(DOCUMENT_ROUTE_LIMIT, true, requestTier);
+    const burstAllowance =
+        requestTier === 'authenticated'
+            ? (DOCUMENT_ROUTE_LIMIT.authenticatedReadBurstAllowance ?? 0)
+            : (DOCUMENT_ROUTE_LIMIT.readBurstAllowance ?? 0);
+
+    const result = safeCheckRateLimit({
+        key: `rl:doc:${requestMethod}:${requestTier}:${clientIdentifier}`,
+        limit,
+        windowMs: DOCUMENT_ROUTE_LIMIT.windowMs,
+        burstAllowance,
+    });
+
+    if (!result) return null;
+
+    if (!result.allowed) {
+        emitRateLimitTelemetry({
+            pathname,
+            method: requestMethod,
+            tier: requestTier,
+            clientIdentifier,
+            limit,
+            remaining: 0,
+            source: 'memory',
+            retryAfterSeconds: result.retryAfterSeconds,
+            geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
+        });
+
+        return buildRateLimitResponse({
+            retryAfterSeconds: result.retryAfterSeconds,
+            limit,
+            remaining: 0,
+            tier: requestTier,
+            isRead: true,
             source: 'memory',
         });
     }
@@ -507,6 +637,36 @@ function isPublicRoute(pathname: string): boolean {
     return publicPrefixes.some(
         (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     );
+}
+
+function shouldRateLimitDocumentPath(pathname: string): boolean {
+    if (!pathname || pathname === '/') {
+        return false;
+    }
+
+    if (
+        pathname.startsWith('/api') ||
+        pathname.startsWith('/_next') ||
+        pathname.startsWith('/_vercel') ||
+        pathname.startsWith('/static') ||
+        pathname.startsWith('/workbox-')
+    ) {
+        return false;
+    }
+
+    if (
+        pathname === '/favicon.ico' ||
+        pathname === '/favicon.png' ||
+        pathname === '/robots.txt' ||
+        pathname === '/manifest.json' ||
+        pathname === '/sw.js' ||
+        SITEMAP_FILE_PATTERN.test(pathname) ||
+        STATIC_FILE_PATTERN.test(pathname)
+    ) {
+        return false;
+    }
+
+    return true;
 }
 
 function getRequestTier(request: NextRequest): RequestTier {

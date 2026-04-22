@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Save, Trash2, RefreshCcw } from 'lucide-react';
+import { Loader2, Save, Trash2, RefreshCcw, Sparkles } from 'lucide-react';
 
+import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
+import { logger } from '@/lib/client-logger';
 import { adminApi } from '@/services/adminApi';
 import {
     META_ROBOTS_OPTIONS,
@@ -9,11 +11,12 @@ import {
     createEmptyPageSeoOverride,
     normalizePageSeoOverride,
     parsePageSchemaMarkup,
-    scorePageSeoOverride,
     type PageSeoKey,
     type PageSeoLocale,
     type PageSeoOverride,
 } from '@/lib/pageSeoOverrides';
+
+import { buildPageSeoOverrideBreakdown, generatePageSeoWithAi } from '../pageSeoAiHelpers';
 
 export type PageSeoEditorSection =
     | 'basic'
@@ -55,6 +58,7 @@ export default function PageSeoEditor({
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [aiBusy, setAiBusy] = useState(false);
     const [schemaError, setSchemaError] = useState<string | null>(null);
 
     const setStatus = useCallback(
@@ -170,13 +174,55 @@ export default function PageSeoEditor({
         }
     }, [canManage, pageKey, locale, setStatus, setError]);
 
-    const score = useMemo(() => scorePageSeoOverride(draft), [draft]);
+    const breakdown = useMemo(() => buildPageSeoOverrideBreakdown(draft), [draft]);
+    const score = breakdown.overall;
     const titleLen = draft.titleTag.length;
     const descLen = draft.metaDescription.length;
     const schemaParsed = useMemo(
         () => parsePageSchemaMarkup(draft.schemaMarkup),
         [draft.schemaMarkup]
     );
+
+    /**
+     * Generates first-draft SEO copy (title / meta description / focus
+     * keywords) for the current `pageKey` + `locale` by reusing the
+     * existing local-SEO AI endpoint (`POST /api/ai/local-seo-assist`,
+     * `mode: 'generate'`) — the same proven pipeline that powers the
+     * `/cennik` PriceListSeoConfig "Generuj z AI" action.
+     *
+     * The response is mapped back into the in-memory draft only — the
+     * admin still has to click "Save override" to persist it. Schema
+     * markup and hreflang overrides are merged only when the AI returns
+     * them and the current draft values are empty, so any hand-tuned
+     * JSON is never silently overwritten.
+     */
+    const handleGenerateWithAi = useCallback(async () => {
+        if (!canManage) return;
+        setAiBusy(true);
+        setError(null);
+        setStatus(`Generating SEO with AI for ${pageKey} (${locale})…`);
+        try {
+            const { patch } = await generatePageSeoWithAi({
+                pageKey,
+                locale,
+                current: draft,
+            });
+            setDraft((prev) => ({ ...prev, ...patch }));
+            setStatus(
+                `AI draft applied for ${pageKey} (${locale}). Review and click Save override to persist.`
+            );
+        } catch (err) {
+            logger.error('AI generation failed for page SEO override', {
+                err,
+                pageKey,
+                locale,
+            });
+            setError(err instanceof Error ? err.message : 'AI generation failed');
+            setStatus(null);
+        } finally {
+            setAiBusy(false);
+        }
+    }, [canManage, pageKey, locale, draft, setStatus, setError]);
 
     const inputClass =
         'w-full rounded-md border border-[#E2E6EA] bg-white px-3 py-2 text-sm text-[#1D1F26] focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 focus:outline-none disabled:bg-[#F4F6F8]';
@@ -221,6 +267,21 @@ export default function PageSeoEditor({
                 <div className="flex-1" />
                 <button
                     type="button"
+                    onClick={() => void handleGenerateWithAi()}
+                    disabled={!canManage || aiBusy || saving || loading}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#CFE0F5] bg-[#EAF1FB] px-3 py-1.5 text-sm font-medium text-[#1D5394] hover:bg-[#DAE7F5] disabled:opacity-50"
+                    aria-label={`Generate SEO content with AI for ${pageKey} (${locale})`}
+                    title="Generate title, description, keywords and schema with AI"
+                >
+                    {aiBusy ? (
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                    ) : (
+                        <Sparkles className="w-4 h-4" aria-hidden />
+                    )}
+                    {aiBusy ? 'Generuję z AI…' : 'Generuj z AI'}
+                </button>
+                <button
+                    type="button"
                     onClick={() => void load()}
                     className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] bg-white px-3 py-1.5 text-sm hover:bg-[#F4F6F8]"
                     disabled={loading}
@@ -255,6 +316,22 @@ export default function PageSeoEditor({
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Loading override…
                 </div>
             ) : null}
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
+                <div className="order-2 lg:order-1 text-xs text-[#5A6A7E] space-y-2">
+                    <p className="font-medium text-[#1D1F26]">Jak działa miernik SEO?</p>
+                    <p>
+                        Każdy element (title, meta description, canonical, Open Graph, słowa
+                        kluczowe, JSON-LD) ma ustaloną wagę. Suma 100 pkt odpowiada rekomendacjom
+                        Google &amp; schema.org. Przycisk <span className="font-semibold">Generuj z AI</span>{' '}
+                        wypełnia brakujące pola propozycjami w wybranym języku — zachowane
+                        wartości ręczne nie są nadpisywane.
+                    </p>
+                </div>
+                <div className="order-1 lg:order-2">
+                    <SeoScorePanel score={breakdown} />
+                </div>
+            </div>
 
             {show('basic') ? (
                 <fieldset className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-4">

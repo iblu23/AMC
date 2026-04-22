@@ -15,7 +15,6 @@ import {
     Lock,
 } from 'lucide-react';
 
-import { ADMIN_STICKY_TOP_CLASS } from '@/components/admin/sharedClasses';
 import { adminApi } from '@/services/adminApi';
 import type {
     GlobalSeoConfigResponse,
@@ -321,111 +320,115 @@ export default function SeoCommandCenter({ userRole = null }: SeoCommandCenterPr
     ]);
 
     return (
-        <div className="min-h-[calc(100vh-64px)] bg-[#F4F6F8] text-[#1D1F26]">
-            <header
-                className={`${ADMIN_STICKY_TOP_CLASS} bg-white/95 backdrop-blur border-b border-[#E2E6EA] px-6 py-4 flex flex-wrap items-center gap-4`}
-            >
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#1D5394] text-white flex items-center justify-center">
-                        <Globe className="w-5 h-5" aria-hidden />
+        <div className="space-y-6 text-[#1D1F26]">
+            <div className="flex flex-col gap-4 rounded-2xl border border-[#E2E6EA] bg-white p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)] lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#1D5394] text-white">
+                        <Globe className="h-5 w-5" aria-hidden />
                     </div>
                     <div>
-                        <h1 className="text-lg font-semibold text-[#1D1F26]">
+                        <h2 className="text-xl font-semibold tracking-tight text-[#2D202C]">
                             SEO Command Center
-                        </h1>
-                        <p className="text-xs text-[#5A6A7E]">
-                            {activeDefinition.description}
+                        </h2>
+                        <p className="mt-1 text-sm text-[#5A6A7E]">
+                            Single source of truth for titles, meta descriptions, robots.txt,
+                            sitemaps, schema markup and global defaults across the entire site.
+                        </p>
+                        <p className="mt-1 text-xs text-[#8FA0B4]">
+                            {activeDefinition.label} — {activeDefinition.description}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex-1" />
+                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                    <div className={`rounded-full px-3 py-1 text-xs font-semibold ${scoreTone}`}>
+                        Health score: {loading ? '…' : `${averageScore}/100`}
+                    </div>
 
-                <div className={`rounded-full px-3 py-1 text-xs font-semibold ${scoreTone}`}>
-                    Health score: {loading ? '…' : `${averageScore}/100`}
-                </div>
-
-                <div className="flex items-center gap-1 rounded-full border border-[#E2E6EA] bg-white p-1">
-                    {(['pl', 'en', 'de'] as const).map((l) => (
-                        <button
-                            key={l}
-                            type="button"
-                            onClick={() => setLocale(l)}
-                            aria-pressed={locale === l}
-                            className={`text-xs font-semibold uppercase px-3 py-1 rounded-full transition ${
-                                locale === l
-                                    ? 'bg-[#1D5394] text-white'
-                                    : 'text-[#5A6A7E] hover:bg-[#F4F6F8]'
-                            }`}
-                        >
-                            {l}
-                        </button>
-                    ))}
-                </div>
-
-                {!canManage ? (
-                    <span
-                        className="inline-flex items-center gap-1.5 text-xs text-[#8FA0B4] bg-[#F4F6F8] border border-[#E2E6EA] rounded-full px-3 py-1"
-                        title="Superadmin access required to edit"
+                    <div
+                        className="flex items-center gap-1 rounded-full border border-[#E2E6EA] bg-white p-1"
+                        role="group"
+                        aria-label="Editor locale"
                     >
-                        <Lock className="w-3.5 h-3.5" aria-hidden /> Read-only
-                    </span>
-                ) : null}
+                        {(['pl', 'en', 'de'] as const).map((l) => (
+                            <button
+                                key={l}
+                                type="button"
+                                onClick={() => setLocale(l)}
+                                aria-pressed={locale === l}
+                                className={`rounded-full px-3 py-1 text-xs font-semibold uppercase transition ${
+                                    locale === l
+                                        ? 'bg-[#1D5394] text-white'
+                                        : 'text-[#5A6A7E] hover:bg-[#F4F6F8]'
+                                }`}
+                            >
+                                {l}
+                            </button>
+                        ))}
+                    </div>
 
-                <button
-                    type="button"
-                    onClick={handleExport}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] bg-white px-3 py-1.5 text-sm text-[#1D1F26] hover:bg-[#F4F6F8] transition"
-                    disabled={loading}
-                >
-                    <Download className="w-4 h-4" aria-hidden /> Export
-                </button>
-
-                <label
-                    className={`inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] px-3 py-1.5 text-sm text-[#1D1F26] transition ${
-                        canManage ? 'bg-white hover:bg-[#F4F6F8] cursor-pointer' : 'bg-[#F4F6F8] opacity-60'
-                    }`}
-                >
-                    <Upload className="w-4 h-4" aria-hidden /> Import
-                    <input
-                        type="file"
-                        accept="application/json"
-                        className="sr-only"
-                        disabled={!canManage}
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) void handleImport(file);
-                            e.target.value = '';
-                        }}
-                    />
-                </label>
-            </header>
-
-            {(statusMessage || errorMessage) ? (
-                <div className="px-6 pt-3">
-                    {statusMessage ? (
-                        <div
-                            role="status"
-                            className="rounded-md border border-[#C6E2C6] bg-[#E8F3E8] text-[#1D5A1D] px-3 py-2 text-sm"
+                    {!canManage ? (
+                        <span
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E6EA] bg-[#F4F6F8] px-3 py-1 text-xs text-[#5A6A7E]"
+                            title="Superadmin access required to edit"
                         >
-                            {statusMessage}
-                        </div>
+                            <Lock className="h-3.5 w-3.5" aria-hidden /> Read-only
+                        </span>
                     ) : null}
-                    {errorMessage ? (
-                        <div
-                            role="alert"
-                            className="rounded-md border border-[#F0C2C2] bg-[#FDECEC] text-[#7A1515] px-3 py-2 text-sm mt-2"
-                        >
-                            {errorMessage}
-                        </div>
-                    ) : null}
+
+                    <button
+                        type="button"
+                        onClick={handleExport}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] bg-white px-3 py-1.5 text-sm text-[#1D1F26] transition hover:bg-[#F4F6F8] disabled:opacity-50"
+                        disabled={loading}
+                    >
+                        <Download className="h-4 w-4" aria-hidden /> Export
+                    </button>
+
+                    <label
+                        className={`inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] px-3 py-1.5 text-sm text-[#1D1F26] transition ${
+                            canManage
+                                ? 'cursor-pointer bg-white hover:bg-[#F4F6F8]'
+                                : 'bg-[#F4F6F8] opacity-60'
+                        }`}
+                    >
+                        <Upload className="h-4 w-4" aria-hidden /> Import
+                        <input
+                            type="file"
+                            accept="application/json"
+                            className="sr-only"
+                            disabled={!canManage}
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) void handleImport(file);
+                                e.target.value = '';
+                            }}
+                        />
+                    </label>
+                </div>
+            </div>
+
+            {statusMessage ? (
+                <div
+                    role="status"
+                    className="rounded-lg border border-[#C6E2C6] bg-[#E8F3E8] px-4 py-2 text-sm text-[#1D5A1D]"
+                >
+                    {statusMessage}
+                </div>
+            ) : null}
+            {errorMessage ? (
+                <div
+                    role="alert"
+                    className="rounded-lg border border-[#F0C2C2] bg-[#FDECEC] px-4 py-2 text-sm text-[#7A1515]"
+                >
+                    {errorMessage}
                 </div>
             ) : null}
 
-            <div className="flex flex-col lg:flex-row gap-6 px-6 py-6">
+            <div className="flex flex-col gap-6 lg:flex-row">
                 <nav
                     aria-label="SEO Command Center sections"
-                    className="lg:w-64 flex-shrink-0 space-y-1"
+                    className="flex-shrink-0 space-y-1 lg:w-64 xl:w-72"
                 >
                     {PANELS.map((p) => {
                         const Icon = p.icon;
@@ -436,22 +439,22 @@ export default function SeoCommandCenter({ userRole = null }: SeoCommandCenterPr
                                 type="button"
                                 onClick={() => setActivePanel(p.id)}
                                 aria-current={active ? 'page' : undefined}
-                                className={`w-full flex items-start gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${
+                                className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2 text-left text-sm transition ${
                                     active
-                                        ? 'bg-[#1D5394] text-white shadow-sm'
-                                        : 'text-[#1D1F26] hover:bg-white'
+                                        ? 'border-transparent bg-[#1D5394] text-white shadow-sm'
+                                        : 'border-[#E2E6EA] bg-white text-[#1D1F26] hover:border-[#CBD2D9] hover:bg-[#F4F6F8]'
                                 }`}
                             >
                                 <Icon
-                                    className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
+                                    className={`mt-0.5 h-4 w-4 flex-shrink-0 ${
                                         active ? 'text-white' : 'text-[#1D5394]'
                                     }`}
                                     aria-hidden
                                 />
-                                <span className="flex-1">
+                                <span className="flex-1 min-w-0">
                                     <span className="block font-medium">{p.label}</span>
                                     <span
-                                        className={`block text-xs leading-snug mt-0.5 ${
+                                        className={`mt-0.5 block text-xs leading-snug ${
                                             active ? 'text-white/80' : 'text-[#5A6A7E]'
                                         }`}
                                     >
@@ -463,18 +466,21 @@ export default function SeoCommandCenter({ userRole = null }: SeoCommandCenterPr
                     })}
                 </nav>
 
-                <section className="flex-1 min-w-0" aria-live="polite">
-                    <div className="bg-white rounded-xl border border-[#E2E6EA] shadow-sm">
-                        <div className="px-6 py-5 border-b border-[#E2E6EA] flex items-center gap-3">
-                            <activeDefinition.icon className="w-5 h-5 text-[#1D5394]" aria-hidden />
-                            <h2 className="text-base font-semibold text-[#1D1F26]">
+                <section className="min-w-0 flex-1" aria-live="polite">
+                    <div className="rounded-2xl border border-[#E2E6EA] bg-white shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                        <div className="flex items-center gap-3 border-b border-[#E2E6EA] px-6 py-4">
+                            <activeDefinition.icon
+                                className="h-5 w-5 flex-shrink-0 text-[#1D5394]"
+                                aria-hidden
+                            />
+                            <h3 className="text-base font-semibold text-[#1D1F26]">
                                 {activeDefinition.label}
-                            </h2>
+                            </h3>
                         </div>
                         <div className="p-6">
                             {loading ? (
                                 <div className="flex flex-col items-center justify-center py-12 text-[#5A6A7E]">
-                                    <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+                                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E2E6EA] border-t-[#1D5394]" />
                                     <p className="mt-3 text-sm">Loading SEO configuration…</p>
                                 </div>
                             ) : (

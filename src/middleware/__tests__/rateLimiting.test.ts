@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { rateLimitMiddleware } from '../rateLimiting';
+import { rateLimitDocumentRequest, rateLimitMiddleware } from '../rateLimiting';
 
 // Mock the rate limit store to be empty before each test
 vi.mock('@/server/utils/rateLimit', async (importOriginal) => {
@@ -73,6 +73,36 @@ describe('rateLimitMiddleware', () => {
         const req = new NextRequest(new URL('http://localhost/about'));
         const response = rateLimitMiddleware(req);
         expect(response).toBeNull();
+    });
+
+    it('document limiter should allow normal non-api requests within limit', () => {
+        const req = new NextRequest(new URL('http://localhost/non-existent-path'));
+        req.headers.set('x-forwarded-for', '10.10.10.10');
+
+        const response = rateLimitDocumentRequest(req);
+        expect(response).toBeNull();
+    });
+
+    it('document limiter should block repeated non-api flood from one IP', () => {
+        const req = new NextRequest(new URL('http://localhost/pl/this-route-does-not-exist'));
+        req.headers.set('x-forwarded-for', '11.11.11.11');
+
+        // Public document limit is 180 with +60 burst allowance = 240.
+        for (let i = 0; i < 240; i++) {
+            rateLimitDocumentRequest(req);
+        }
+
+        const blockedResponse = rateLimitDocumentRequest(req);
+        expect(blockedResponse).not.toBeNull();
+        expect(blockedResponse?.status).toBe(429);
+    });
+
+    it('document limiter should ignore API and static routes', () => {
+        const apiReq = new NextRequest(new URL('http://localhost/api/news'));
+        const staticReq = new NextRequest(new URL('http://localhost/favicon.ico'));
+
+        expect(rateLimitDocumentRequest(apiReq)).toBeNull();
+        expect(rateLimitDocumentRequest(staticReq)).toBeNull();
     });
 
     it('applies authenticated tier for public read routes', () => {

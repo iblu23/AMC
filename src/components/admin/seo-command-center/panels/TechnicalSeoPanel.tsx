@@ -7,10 +7,12 @@ import {
     createDefaultRobotsTxtConfig,
     normalizeRobotsTxtConfig,
 } from '@/lib/globalSeoConfig';
+import PageSeoAiAssistant from '../PageSeoAiAssistant';
 import type { PanelProps } from './types';
 
 export default function TechnicalSeoPanel({
     canManage,
+    locale,
     robots: robotsFromProps,
     refreshAll,
     setStatusMessage,
@@ -96,6 +98,15 @@ export default function TechnicalSeoPanel({
 
     return (
         <div className="space-y-6">
+            <PageSeoAiAssistant
+                canManage={canManage}
+                locale={locale}
+                title="AI SEO Assistant — szybka korekta strony"
+                description="Wybierz stronę, wygeneruj draft z AI (title, meta description, JSON-LD) i zapisz bez opuszczania zakładki Technical SEO."
+                onStatus={setStatusMessage}
+                onError={setErrorMessage}
+            />
+
             <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
                 <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-[#1D1F26]">robots.txt rules</h3>
