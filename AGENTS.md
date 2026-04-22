@@ -29,17 +29,17 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. This
 
 ## Stack Snapshot
 
-| Layer    | Technology                                                                       |
-| -------- | -------------------------------------------------------------------------------- |
-| Frontend | Next.js 16.2.1 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
-| Runtime  | React 19.2.4                                                                     |
-| State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
-| 3D       | three 0.183.2 + @react-three/fiber 9.5.0 + @react-three/drei 10.7.7              |
-| Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
-| Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
-| i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
+| Layer    | Technology                                                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend | Next.js 16.2.1 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19                                                                  |
+| Runtime  | React 19.2.4                                                                                                                              |
+| State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                                                                                    |
+| 3D       | three 0.183.2 + @react-three/fiber 9.5.0 + @react-three/drei 10.7.7                                                                       |
+| Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories                                                          |
+| Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                                                                                      |
+| i18n     | next-intl 4.8.3 (locales: pl, en, de)                                                                                                     |
 | Agents   | `amc-agents/` (core + specialists + subagents + ParallelExecutionEngine), `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/` |
-| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry; page-lifecycle RUM (`pagehide` / `visibilitychange`) |
+| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry; page-lifecycle RUM (`pagehide` / `visibilitychange`)                                              |
 
 ---
 

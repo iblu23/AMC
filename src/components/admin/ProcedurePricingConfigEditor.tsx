@@ -88,18 +88,18 @@ function normalizeSimplifiedPricingConfig(config: ProcedurePricingConfig): Proce
     };
 }
 
-function createDefaultPromotion() {
-    const id = buildEditorId('promo');
-    return {
-        id,
-        label: createLocalizedText('Nowa promocja', 'New promotion', 'Neue Aktion'),
-        discountType: 'percentage' as const,
-        value: 0,
-        appliesTo: 'grand_total' as const,
-        stackable: true,
-    };
-}
-
+export function createDefaultPricingConfig(
+    price: number,
+    priceText: string
+): ProcedurePricingConfig {
+    return normalizeSimplifiedPricingConfig({
+        version: 1,
+        baseCurrency: 'PLN',
+        displayMode: 'from',
+        notes: priceText ? createLocalizedText(priceText, '', '') : undefined,
+        groups: [
+            {
+                id: 'base-group',
                 key: 'base-group',
                 label: createLocalizedText('Cena podstawowa', 'Base price', 'Grundpreis'),
                 selectionMode: 'multiple',
