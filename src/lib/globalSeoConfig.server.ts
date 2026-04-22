@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { eq } from 'drizzle-orm';
-import { unstable_cache } from 'next/cache';
+import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 
 import { db } from '@/db/drizzle';
 import { siteSettings } from '@/db/schema';
@@ -92,6 +92,7 @@ export async function saveGlobalSeoConfig(
     const serialized = JSON.stringify(normalized, null, 2);
     const now = await writeSiteSetting(GLOBAL_SEO_CONFIG_KEY, serialized);
     normalized.updatedAt = now.toISOString();
+    revalidateTag(GLOBAL_SEO_CACHE_TAG, { expire: 0 });
     return normalized;
 }
 
@@ -126,6 +127,9 @@ export async function saveRobotsTxtConfig(
     const serialized = JSON.stringify(normalized, null, 2);
     const now = await writeSiteSetting(ROBOTS_TXT_CONFIG_KEY, serialized);
     normalized.updatedAt = now.toISOString();
+    revalidateTag(GLOBAL_SEO_CACHE_TAG, { expire: 0 });
+    revalidateTag('robots-txt', { expire: 0 });
+    try { revalidatePath('/robots.txt'); } catch { /* noop */ }
     return normalized;
 }
 
@@ -158,5 +162,7 @@ export async function saveSitemapConfig(config: SitemapConfig): Promise<SitemapC
     const serialized = JSON.stringify(normalized, null, 2);
     const now = await writeSiteSetting(SITEMAP_CONFIG_KEY, serialized);
     normalized.updatedAt = now.toISOString();
+    revalidateTag(GLOBAL_SEO_CACHE_TAG, { expire: 0 });
+    revalidateTag('sitemap-config', { expire: 0 });
     return normalized;
 }

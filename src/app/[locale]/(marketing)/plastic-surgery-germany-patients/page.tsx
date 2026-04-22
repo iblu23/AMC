@@ -2,14 +2,21 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import SatellitePageClient from '@/components/international/SatellitePageClient';
 import { GERMANY_FAQS } from '@/components/international/internationalData';
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-    const { locale } = params;
-    return generatePageMetadata({
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
+    const override = await loadPageSeoOverride('plastic-surgery-germany-patients', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Plastische Chirurgie Polen für deutsche Patienten — Art Medical Center',
         description:
             'Plastische Chirurgie in Szczecin, nur 150 km von Berlin. Sparen Sie 50–70% bei Nasenkorrekturen, Brustvergrößerungen und mehr. Deutschsprachiges Team. EU-Standards.',
@@ -28,7 +35,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
             'plastische Chirurgie Berlin nahe',
         ],
         locale,
-    });
+    }, override));
 }
 
 const clinicSchema = buildMedicalClinicSchema();

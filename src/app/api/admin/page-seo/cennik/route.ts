@@ -81,7 +81,7 @@ async function PUTHandler(request: NextRequest) {
     }
 
     try {
-        const saved = await savePriceListSeoConfig(normalized);
+        const saved = await savePriceListSeoConfig(normalized, auth.user.id ?? null);
         log.info('Price list SEO config saved', {
             route: ROUTE,
             adminId: auth.user.id,

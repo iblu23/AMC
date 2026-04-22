@@ -6,6 +6,8 @@ import SectionIntroBackground from '@/components/SectionIntroBackground';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { SectionSkeleton } from '@/components/SkeletonLoader';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 export async function generateMetadata({
     params,
@@ -13,7 +15,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
+    const override = await loadPageSeoOverride('booking', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Book an Appointment – Online Reservation',
         description:
             'Book your plastic surgery or aesthetic medicine appointment online at Art Medical Center AMC. Secure, fast reservation with our board-certified specialists.',
@@ -26,7 +29,7 @@ export async function generateMetadata({
             'umów wizytę',
         ],
         locale,
-    });
+    }, override));
 }
 
 export default function BookingPage() {

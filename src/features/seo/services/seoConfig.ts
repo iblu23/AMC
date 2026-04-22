@@ -39,6 +39,8 @@ export interface DoctorProfile {
     medicalLicense?: string;
     image?: string;
     externalUrl?: string;
+    /** Languages spoken by the doctor - critical for medical-travel SEO */
+    languages?: string[];
 }
 
 export interface ProcedureDefinition {

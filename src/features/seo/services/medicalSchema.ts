@@ -148,6 +148,8 @@ export function buildMedicalClinicSchema(): JsonLd {
             '@type': 'MedicalTherapy',
             name: specialty,
         })),
+        // availableLanguage is critical for medical-travel SEO
+        availableLanguage: ['Polish', 'English', 'German'],
     };
 }
 
@@ -248,6 +250,11 @@ export function buildPhysicianSchema(doctor: DoctorProfile): JsonLd {
         };
     }
 
+    // availableLanguage is critical for medical-travel SEO
+    if (doctor.languages?.length) {
+        schema.availableLanguage = doctor.languages;
+    }
+
     return schema;
 }
 
@@ -310,6 +317,144 @@ export function buildMedicalProcedureSchema(
 
     if (procedure.image) {
         schema.image = buildImageUrl(procedure.image);
+    }
+
+    return schema;
+}
+
+// ─── HowTo Schema (for Pre-Op Preparation Instructions) ───────────────────────
+
+export interface HowToStep {
+    name: string;
+    text: string;
+    url?: string;
+    image?: string;
+}
+
+export interface HowToSupply {
+    name: string;
+    description?: string;
+}
+
+export interface HowToTool {
+    name: string;
+    description?: string;
+}
+
+export interface ProcedurePreparationData {
+    procedureName: string;
+    procedureSlug: string;
+    description?: string;
+    totalTime?: string; // ISO 8601 duration, e.g., "P2W" for 2 weeks
+    estimatedCost?: {
+        currency: string;
+        value: string;
+    };
+    steps: HowToStep[];
+    supplies?: HowToSupply[];
+    tools?: HowToTool[];
+    image?: string;
+    video?: string;
+}
+
+/**
+ * Build HowTo schema for procedure preparation instructions.
+ * Critical for medical-travel SEO - helps international patients
+ * understand what they need to do before traveling for surgery.
+ *
+ * @see https://schema.org/HowTo
+ */
+export function buildProcedurePreparationHowTo(
+    data: ProcedurePreparationData,
+    options?: { locale?: string }
+): JsonLd {
+    const locale = options?.locale ?? 'pl';
+    const origin = getSiteUrlForLocale(locale);
+    const pageUrl = buildLocalizedAbsoluteUrl(`/procedures/${data.procedureSlug}/preparation`, locale);
+
+    const schema: JsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        '@id': `${pageUrl}#howto-preparation`,
+        identifier: `howto-preparation-${data.procedureSlug}`,
+        name: `How to Prepare for ${data.procedureName}`,
+        headline: `Pre-Operative Preparation Guide: ${data.procedureName}`,
+        description:
+            data.description ||
+            `Step-by-step preparation instructions for ${data.procedureName} at Art Medical Center. Essential guide for medical travel patients.`,
+        url: pageUrl,
+        image: data.image ? buildImageUrl(data.image) : undefined,
+        video: data.video
+            ? {
+                  '@type': 'VideoObject',
+                  contentUrl: data.video,
+              }
+            : undefined,
+        totalTime: data.totalTime,
+        estimatedCost: data.estimatedCost
+            ? {
+                  '@type': 'MonetaryAmount',
+                  currency: data.estimatedCost.currency,
+                  value: data.estimatedCost.value,
+              }
+            : undefined,
+        step: data.steps.map((step, index) => ({
+            '@type': 'HowToStep',
+            position: index + 1,
+            name: step.name,
+            text: step.text,
+            url: step.url || `${pageUrl}#step-${index + 1}`,
+            ...(step.image
+                ? {
+                      image: {
+                          '@type': 'ImageObject',
+                          url: buildImageUrl(step.image),
+                      },
+                  }
+                : {}),
+        })),
+        // Medical context
+        about: {
+            '@type': 'MedicalProcedure',
+            name: data.procedureName,
+            '@id': `${origin}/procedures/${data.procedureSlug}#medical-procedure`,
+        },
+        // Reference the performing clinic
+        provider: {
+            '@type': 'MedicalClinic',
+            '@id': `${origin}/#medical-clinic`,
+            name: SEO_CONFIG.clinic.name,
+        },
+        // Audience - medical travelers
+        audience: {
+            '@type': 'MedicalAudience',
+            audienceType: 'Patient',
+            geographicArea: {
+                '@type': 'Country',
+                name: 'International',
+            },
+        },
+        // Medical travel specific
+        educationalLevel: 'Patient',
+        inLanguage: ['pl-PL', 'en-US', 'de-DE'],
+    };
+
+    // Add supplies if provided
+    if (data.supplies?.length) {
+        schema.supply = data.supplies.map((supply) => ({
+            '@type': 'HowToSupply',
+            name: supply.name,
+            ...(supply.description ? { description: supply.description } : {}),
+        }));
+    }
+
+    // Add tools if provided
+    if (data.tools?.length) {
+        schema.tool = data.tools.map((tool) => ({
+            '@type': 'HowToTool',
+            name: tool.name,
+            ...(tool.description ? { description: tool.description } : {}),
+        }));
     }
 
     return schema;

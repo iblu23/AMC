@@ -41,8 +41,31 @@ export interface SeoCommandCenterOverview {
         duplicateTitleCount: number;
         totalMissingTitles: number;
         totalMissingDescriptions: number;
+        brokenLinks: number;
+        orphanPages: number;
+        openLinkIssues: number;
+        hreflangIssueCount: number;
+        hreflangSourcesWithIssues: number;
         globalsConfigured: boolean;
         robotsRulesCount: number;
+    };
+    hreflangAudit?: {
+        auditedSources: number;
+        issueCount: number;
+        errorCount: number;
+        warningCount: number;
+        sourcesWithIssues: number;
+        issues: {
+            sourceType: string;
+            sourceKey: string;
+            sourceLabel: string;
+            code: string;
+            severity: 'warning' | 'error';
+            locale: string | null;
+            targetLocale: string | null;
+            url: string | null;
+            message: string;
+        }[];
     };
     entityHealth: {
         entity: string;
@@ -114,6 +137,36 @@ export interface SitemapSummaryResponse {
     total: number;
 }
 
+export interface HreflangAuditIssue {
+    sourceType: string;
+    sourceKey: string;
+    sourceLabel: string;
+    code: string;
+    severity: 'warning' | 'error';
+    locale: string | null;
+    targetLocale: string | null;
+    url: string | null;
+    message: string;
+}
+
+export interface HreflangAuditResponse {
+    summary: {
+        auditedSources: number;
+        issueCount: number;
+        errorCount: number;
+        warningCount: number;
+        sourcesWithIssues: number;
+    };
+    issues: HreflangAuditIssue[];
+    sources: Array<{
+        sourceType: string;
+        sourceKey: string;
+        sourceLabel: string;
+        canonicalUrl: string | null;
+        hreflang: Record<string, string>;
+    }>;
+}
+
 export type SeoBulkAction =
     | { action: 'find_replace_titles'; entity: 'procedures' | 'staff'; find: string; replace: string; dryRun?: boolean }
     | { action: 'find_replace_descriptions'; entity: 'procedures' | 'staff'; find: string; replace: string; dryRun?: boolean }
@@ -126,6 +179,80 @@ export interface SeoBulkActionResponse {
     affectedCount?: number;
     dryRun?: boolean;
     ok?: boolean;
+}
+
+// ─── Link Health + Weekly Digest ─────────────────────────────────────────────
+
+export interface LinkIssueRow {
+    id: number;
+    sourceEntity: string;
+    sourceId: number;
+    sourceSlug: string | null;
+    sourceTitle: string | null;
+    issueType: 'broken_internal_link' | 'soft_404' | 'orphan_page';
+    href: string | null;
+    httpStatus: number | null;
+    isResolved: number;
+    resolvedAt: string | null;
+    firstSeenAt: string;
+    lastSeenAt: string;
+    lastScanAt: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface LinkHealthSummary {
+    brokenLinks: number;
+    orphanPages: number;
+    byEntity: Record<string, number>;
+}
+
+export interface LinkHealthResponse {
+    issues: LinkIssueRow[];
+    total: number;
+    offset: number;
+    limit: number;
+    summary: LinkHealthSummary;
+}
+
+export interface LinkScanResult {
+    scannedAt: string;
+    durationMs: number;
+    brokenLinks: number;
+    orphanPages: number;
+    totalIssues: number;
+    newIssues: number;
+    resolvedIssues: number;
+}
+
+export interface DigestRow {
+    id: number;
+    digestPeriodStart: string;
+    digestPeriodEnd: string;
+    totalIssues: number;
+    newIssues: number;
+    resolvedIssues: number;
+    brokenLinks: number;
+    soft404s: number;
+    orphanPages: number;
+    topAffectedEntities: { entity: string; count: number }[] | null;
+    triggeredBy: string;
+    createdAt: string;
+}
+
+export interface WeeklyDigestResponse {
+    current: {
+        periodStart: string;
+        periodEnd: string;
+        total: number;
+        newCount: number;
+        resolvedCount: number;
+        brokenLinks: number;
+        soft404s: number;
+        orphanPages: number;
+        topAffectedEntities: { entity: string; count: number }[];
+    };
+    history: DigestRow[];
 }
 
 export const createSeoModule = (
@@ -397,6 +524,10 @@ export const createSeoModule = (
         return client.request<SitemapSummaryResponse>('/admin/seo-command-center/sitemap');
     },
 
+    getHreflangAudit() {
+        return client.request<HreflangAuditResponse>('/admin/seo-command-center/hreflang');
+    },
+
     updateSitemapConfig(config: SitemapConfig) {
         return client.request<{ config: SitemapConfig }>('/admin/seo-command-center/sitemap', {
             method: 'PUT',
@@ -431,5 +562,66 @@ export const createSeoModule = (
             method: 'POST',
             body: JSON.stringify(payload),
         });
+    },
+
+    // ─── Link Health ──────────────────────────────────────────────────────────
+
+    getLinkHealth(opts?: {
+        issueType?: string;
+        entity?: string;
+        resolved?: boolean;
+        limit?: number;
+        offset?: number;
+    }) {
+        const params = new URLSearchParams();
+        if (opts?.issueType) params.set('issueType', opts.issueType);
+        if (opts?.entity) params.set('entity', opts.entity);
+        if (opts?.resolved) params.set('resolved', '1');
+        if (opts?.limit) params.set('limit', String(opts.limit));
+        if (opts?.offset) params.set('offset', String(opts.offset));
+        const qs = params.toString();
+        return client.request<LinkHealthResponse>(
+            `/admin/seo-command-center/link-health${qs ? `?${qs}` : ''}`
+        );
+    },
+
+    runLinkScan() {
+        return client.request<LinkScanResult>('/admin/seo-command-center/link-health', {
+            method: 'POST',
+            body: JSON.stringify({}),
+        });
+    },
+
+    resolveLinkIssue(issueId: number) {
+        return client.request<{ resolved: boolean; issueId: number }>(
+            '/admin/seo-command-center/link-health',
+            {
+                method: 'POST',
+                body: JSON.stringify({ action: 'resolve', issueId }),
+            }
+        );
+    },
+
+    resolveAllLinkIssues() {
+        return client.request<{ resolved: boolean }>(
+            '/admin/seo-command-center/link-health',
+            {
+                method: 'POST',
+                body: JSON.stringify({ action: 'resolve_all' }),
+            }
+        );
+    },
+
+    // ─── Weekly Digest ────────────────────────────────────────────────────────
+
+    getWeeklyDigest() {
+        return client.request<WeeklyDigestResponse>('/admin/seo-command-center/weekly-digest');
+    },
+
+    triggerWeeklyDigest() {
+        return client.request<{ digest: DigestRow; scan: LinkScanResult }>(
+            '/admin/seo-command-center/weekly-digest',
+            { method: 'POST' }
+        );
     },
 });

@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, AlertTriangle, Map as MapIcon, Globe, Activity } from 'lucide-react';
+import { ArrowRight, CheckCircle2, AlertTriangle, Map as MapIcon, Globe, Activity, Link2Off, FileQuestion, Languages } from 'lucide-react';
 import type { PanelProps } from './types';
 
 interface OverviewCardProps {
@@ -86,6 +86,27 @@ export default function OverviewPanel({ overview, sitemap }: PanelProps) {
                     hint={`${s.robotsRulesCount} robots.txt rule group${s.robotsRulesCount === 1 ? '' : 's'}`}
                     icon={MapIcon}
                 />
+                <OverviewCard
+                    label="Broken internal links"
+                    value={String(s.brokenLinks ?? 0)}
+                    tone={(s.brokenLinks ?? 0) === 0 ? 'positive' : 'critical'}
+                    hint="Run a link scan to refresh"
+                    icon={Link2Off}
+                />
+                <OverviewCard
+                    label="Orphan pages"
+                    value={String(s.orphanPages ?? 0)}
+                    tone={(s.orphanPages ?? 0) === 0 ? 'positive' : 'warning'}
+                    hint="content_locations with no inbound links"
+                    icon={FileQuestion}
+                />
+                <OverviewCard
+                    label="Hreflang issues"
+                    value={String(s.hreflangIssueCount ?? 0)}
+                    tone={(s.hreflangIssueCount ?? 0) === 0 ? 'positive' : 'critical'}
+                    hint={`${s.hreflangSourcesWithIssues ?? 0} source${(s.hreflangSourcesWithIssues ?? 0) === 1 ? '' : 's'} with alternates problems`}
+                    icon={Languages}
+                />
             </div>
 
             <div>
@@ -163,6 +184,22 @@ export default function OverviewPanel({ overview, sitemap }: PanelProps) {
                                 <div className="text-xs text-[#5A6A7E] mt-0.5">
                                     {d.pages.join(', ')}
                                 </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ) : null}
+
+            {overview.hreflangAudit && overview.hreflangAudit.issues.length > 0 ? (
+                <div>
+                    <h3 className="text-sm font-semibold text-[#1D1F26] mb-2">
+                        Hreflang validator findings
+                    </h3>
+                    <ul className="rounded-lg border border-[#F0C2C2] bg-[#FDF4F4] divide-y divide-[#F0C2C2]">
+                        {overview.hreflangAudit.issues.map((issue, index) => (
+                            <li key={`${issue.sourceType}-${issue.sourceKey}-${issue.code}-${index}`} className="px-4 py-2 text-sm">
+                                <div className="font-medium text-[#7A1515] break-words">{issue.sourceLabel}</div>
+                                <div className="text-xs text-[#5A6A7E] mt-0.5">{issue.message}</div>
                             </li>
                         ))}
                     </ul>

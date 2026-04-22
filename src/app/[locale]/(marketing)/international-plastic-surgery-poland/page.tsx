@@ -2,6 +2,8 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import PillarPageClient from '@/components/international/PillarPageClient';
@@ -13,7 +15,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
+    const override = await loadPageSeoOverride('international-plastic-surgery-poland', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'International Plastic Surgery Poland — Medical Tourism Szczecin',
         description:
             'World-class plastic surgery in Szczecin, Poland. Save 50–70% on rhinoplasty, breast augmentation, facelift & more. EU-certified, multilingual team. Book your online consultation today.',
@@ -34,7 +37,7 @@ export async function generateMetadata({
             'Schönheitschirurgie Polen',
         ],
         locale,
-    });
+    }, override));
 }
 
 const clinicSchema = buildMedicalClinicSchema();

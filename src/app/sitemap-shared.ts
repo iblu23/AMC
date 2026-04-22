@@ -25,16 +25,32 @@ interface ProcedureItemRow extends BaseItemRow {
 interface NewsItemRow extends BaseItemRow {
     excerpt: string | null;
     content: string | null;
+    title?: string | null;
+    published_at?: string | null;
+    image_url?: string | null;
 }
 
 interface PatientItemRow extends BaseItemRow {
     summary: string | null;
     content: string | null;
+    image_url?: string | null;
 }
 
 interface StaffItemRow extends BaseItemRow {
     canonical_url: string | null;
     bio: string | null;
+    image_url?: string | null;
+    name?: string | null;
+}
+
+interface ProcedureImageRow extends BaseItemRow {
+    image_url: string | null;
+    name: string | null;
+}
+
+interface PatientImageRow extends BaseItemRow {
+    image_url: string | null;
+    title: string | null;
 }
 
 interface TranslationRow {
@@ -141,7 +157,7 @@ async function loadProcedures(locale: Locale) {
 
 async function loadNews(locale: Locale) {
     const { rows } = await query<NewsItemRow>(
-        `SELECT id, slug, updated_at, excerpt, content
+        `SELECT id, slug, updated_at, excerpt, content, title, published_at, image_url
          FROM news
          WHERE is_published = 1
            AND slug IS NOT NULL
@@ -160,7 +176,7 @@ async function loadNews(locale: Locale) {
 
 async function loadPatients(locale: Locale) {
     const { rows } = await query<PatientItemRow>(
-        `SELECT id, slug, updated_at, summary, content
+        `SELECT id, slug, updated_at, summary, content, image_url
          FROM patient_content
          WHERE is_published = 1
            AND slug IS NOT NULL
@@ -179,7 +195,7 @@ async function loadPatients(locale: Locale) {
 
 async function loadStaff(locale: Locale) {
     const { rows } = await query<StaffItemRow>(
-        `SELECT id, slug, updated_at, canonical_url, bio
+        `SELECT id, slug, updated_at, canonical_url, bio, image_url, name
          FROM staff
          WHERE is_active = 1
            AND slug IS NOT NULL
@@ -209,6 +225,15 @@ function urlTag(
 ): string {
     const links = hreflangXml && hreflangXml.length > 0 ? `\n${hreflangXml}` : '';
     return `  <url>\n    <loc>${siteUrl}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${links}\n  </url>`;
+}
+
+function xmlEscape(value: string): string {
+    return value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&apos;');
 }
 
 export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
@@ -322,4 +347,112 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     }
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`;
+}
+
+export async function countRecentNewsForNewsSitemap(): Promise<number> {
+    const { rows } = await query<{ count: string }>(
+        `SELECT COUNT(*)::text AS count
+         FROM news
+         WHERE is_published = 1
+           AND published_at IS NOT NULL
+           AND published_at >= NOW() - INTERVAL '48 hours'`
+    );
+    return Number(rows[0]?.count ?? 0);
+}
+
+export async function countImageSitemapEntries(): Promise<number> {
+    const { rows } = await query<{ count: string }>(
+        `SELECT (
+            (SELECT COUNT(*) FROM procedures WHERE is_active = 1 AND image_url IS NOT NULL AND TRIM(image_url) <> '') +
+            (SELECT COUNT(*) FROM news WHERE is_published = 1 AND image_url IS NOT NULL AND TRIM(image_url) <> '') +
+            (SELECT COUNT(*) FROM staff WHERE is_active = 1 AND image_url IS NOT NULL AND TRIM(image_url) <> '') +
+            (SELECT COUNT(*) FROM patient_content WHERE is_published = 1 AND image_url IS NOT NULL AND TRIM(image_url) <> '')
+         )::text AS count`
+    );
+    return Number(rows[0]?.count ?? 0);
+}
+
+export async function buildNewsSitemapXml(): Promise<string> {
+    const recentWindow = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+    const publicationName = 'Art Medical Center';
+    const urls: string[] = [];
+
+    for (const locale of ['pl', 'en', 'de'] as const) {
+        const { rows } = await query<NewsItemRow>(
+            `SELECT id, slug, updated_at, title, published_at, excerpt, content, image_url
+             FROM news
+             WHERE is_published = 1
+               AND published_at IS NOT NULL
+               AND published_at >= $1
+               AND slug IS NOT NULL
+               AND TRIM(slug) <> ''
+             ORDER BY published_at DESC, updated_at DESC`,
+            [recentWindow]
+        );
+
+        const translated = await applySlugTranslations(rows, locale, 'news');
+        for (const item of dedupeBySlug(translated as NewsItemRow[])) {
+            const loc = `${getSiteUrlForLocale(locale)}${toLocalePrefixedPath(`/news/${item.slug}`, locale)}`;
+            const publishedAt = new Date(item.published_at || item.updated_at).toISOString();
+            urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <news:news>\n      <news:publication>\n        <news:name>${xmlEscape(publicationName)}</news:name>\n        <news:language>${locale}</news:language>\n      </news:publication>\n      <news:publication_date>${publishedAt}</news:publication_date>\n      <news:title>${xmlEscape(String(item.title || item.slug))}</news:title>\n    </news:news>\n    <lastmod>${publishedAt}</lastmod>\n  </url>`);
+        }
+    }
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join('\n')}\n</urlset>`;
+}
+
+export async function buildImageSitemapXml(): Promise<string> {
+    const procedureRowsPromise = query<ProcedureImageRow>(
+        `SELECT id, slug, updated_at, image_url, name
+         FROM procedures
+         WHERE is_active = 1
+           AND image_url IS NOT NULL
+           AND TRIM(image_url) <> ''`
+    );
+    const newsRowsPromise = query<NewsItemRow>(
+        `SELECT id, slug, updated_at, image_url, title, excerpt, content
+         FROM news
+         WHERE is_published = 1
+           AND image_url IS NOT NULL
+           AND TRIM(image_url) <> ''`
+    );
+    const staffRowsPromise = query<StaffItemRow>(
+        `SELECT id, slug, updated_at, image_url, name, canonical_url, bio
+         FROM staff
+         WHERE is_active = 1
+           AND image_url IS NOT NULL
+           AND TRIM(image_url) <> ''`
+    );
+    const patientRowsPromise = query<PatientImageRow>(
+        `SELECT id, slug, updated_at, image_url, title
+         FROM patient_content
+         WHERE is_published = 1
+           AND image_url IS NOT NULL
+           AND TRIM(image_url) <> ''`
+    );
+
+    const [procedureRows, newsRows, staffRows, patientRows] = await Promise.all([
+        procedureRowsPromise,
+        newsRowsPromise,
+        staffRowsPromise,
+        patientRowsPromise,
+    ]);
+
+    const urls: string[] = [];
+    const plSiteUrl = getSiteUrlForLocale('pl');
+
+    for (const item of procedureRows.rows) {
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/procedures/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+    }
+    for (const item of newsRows.rows) {
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/news/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String((item as NewsItemRow & { image_url?: string | null }).image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+    }
+    for (const item of staffRows.rows) {
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/team/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+    }
+    for (const item of patientRows.rows) {
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/patients/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+    }
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>`;
 }

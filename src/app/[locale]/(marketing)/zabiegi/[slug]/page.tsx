@@ -8,6 +8,8 @@ import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import StructuredData from '@/components/StructuredData';
 import DetailedProcedures from '@/components/DetailedProcedures';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import EatByline from '@/components/EatByline';
+import { parseEatCitations, buildEatMedicalWebPageJsonLd, type EatFields } from '@/lib/eatFields';
 
 export const revalidate = 300;
 
@@ -24,6 +26,13 @@ interface ProcedureDetailRow {
     seo_keywords: string | null;
     canonical_url: string | null;
     schema_markup: unknown;
+    medically_reviewed_at: string | null;
+    last_updated_at: string | null;
+    citations: unknown;
+    reviewer_id: number | null;
+    reviewer_name: string | null;
+    reviewer_title: string | null;
+    reviewer_slug: string | null;
 }
 
 interface ProcedureLookupResult {
@@ -44,10 +53,17 @@ async function getProcedureBySlug(slug: string): Promise<ProcedureLookupResult> 
                 COALESCE(psm.meta_description, p.seo_description) as seo_description,
                 COALESCE(psm.seo_keywords, p.seo_keywords) as seo_keywords,
                 COALESCE(psm.canonical_url, p.canonical_url) as canonical_url,
-                p.schema_markup
-         FROM procedures
-         p
+                p.schema_markup,
+                p.medically_reviewed_at,
+                p.last_updated_at,
+                p.citations,
+                s.id   as reviewer_id,
+                s.name as reviewer_name,
+                s.title as reviewer_title,
+                s.slug as reviewer_slug
+         FROM procedures p
          LEFT JOIN procedure_seo_metadata psm ON psm.procedure_id = p.id
+         LEFT JOIN staff s ON s.id = p.medically_reviewed_by
          WHERE p.is_active = 1 AND p.slug = $1
          LIMIT 1`,
         [slug]
@@ -110,7 +126,7 @@ export async function generateMetadata({
         imageAlt: procedure.image_alt || procedure.name,
         medical: {
             contentType: 'MedicalProcedure',
-            reviewedBy: 'Art Medical Center',
+            reviewedBy: procedure.reviewer_name ?? 'Art Medical Center',
         },
         locale,
     });
@@ -136,6 +152,28 @@ export default async function ProcedureDetailPage({
 
     const procedureJsonLd = parseJsonLdSchemaMarkup(procedure.schema_markup);
 
+    const eat: EatFields = {
+        reviewedBy:
+            procedure.reviewer_id != null
+                ? {
+                      id: procedure.reviewer_id,
+                      name: procedure.reviewer_name!,
+                      title: procedure.reviewer_title ?? '',
+                      slug: procedure.reviewer_slug,
+                  }
+                : null,
+        reviewedAt: procedure.medically_reviewed_at,
+        lastUpdatedAt: procedure.last_updated_at,
+        citations: parseEatCitations(procedure.citations),
+    };
+
+    const eatJsonLd = buildEatMedicalWebPageJsonLd({
+        name: procedure.seo_title || procedure.name,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl'}${toLocalePrefixedPath(`/zabiegi/${procedure.slug}`, locale)}`,
+        description: (procedure.seo_description || procedure.description) ?? undefined,
+        eat,
+    });
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             {procedureJsonLd ? (
@@ -144,7 +182,11 @@ export default async function ProcedureDetailPage({
                     scriptId="procedure-detail-jsonld"
                 />
             ) : null}
+            <StructuredData data={eatJsonLd} scriptId="procedure-eat-jsonld" />
             <PageIntroBackground />
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <EatByline eat={eat} locale={locale} />
+            </div>
             <DetailedProcedures initialProcedureSlug={procedure.slug} />
         </div>
     );

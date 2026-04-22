@@ -2,14 +2,21 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import SatellitePageClient from '@/components/international/SatellitePageClient';
 import { UK_FAQS } from '@/components/international/internationalData';
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-    const { locale } = params;
-    return generatePageMetadata({
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
+    const override = await loadPageSeoOverride('plastic-surgery-uk-patients', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Plastic Surgery in Poland for UK Patients — Art Medical Center Szczecin',
         description:
             'Premium plastic surgery in Szczecin, Poland for UK patients. Save 50–70% on rhinoplasty, breast augmentation, facelift & more. English-speaking team. EU medical standards.',
@@ -27,7 +34,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
             'plastic surgery near Berlin UK flights',
         ],
         locale,
-    });
+    }, override));
 }
 
 const clinicSchema = buildMedicalClinicSchema();

@@ -1,17 +1,12 @@
 import { NextRequest } from 'next/server';
-import { revalidateTag } from 'next/cache';
 
 import { requireAdminRole, requireSuperAdminOnly } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
-import { db } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { sql } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 import { normalizeSitemapConfig } from '@/lib/globalSeoConfig';
-import {
-    GLOBAL_SEO_CACHE_TAG,
-    loadSitemapConfig,
-    saveSitemapConfig,
-} from '@/lib/globalSeoConfig.server';
+import { loadSitemapConfig, saveSitemapConfig } from '@/lib/globalSeoConfig.server';
+import { countImageSitemapEntries, countRecentNewsForNewsSitemap } from '@/app/sitemap-shared';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -69,6 +64,16 @@ async function getSegmentCounts(): Promise<Record<string, number>> {
     } catch {
         counts.contentLocations = 0;
     }
+    try {
+        counts['image-sitemap'] = await countImageSitemapEntries();
+    } catch {
+        counts['image-sitemap'] = 0;
+    }
+    try {
+        counts['news-sitemap'] = await countRecentNewsForNewsSitemap();
+    } catch {
+        counts['news-sitemap'] = 0;
+    }
     return counts;
 }
 
@@ -109,8 +114,6 @@ async function PUTHandler(request: NextRequest) {
 
     try {
         const saved = await saveSitemapConfig(normalized);
-        revalidateTag(GLOBAL_SEO_CACHE_TAG, { expire: 0 });
-        revalidateTag('sitemap-config', { expire: 0 });
         log.info('Sitemap config saved', {
             route: ROUTE,
             adminId: auth.user.id,

@@ -10,7 +10,6 @@ import {
     buildOrganizationSchema,
     buildLocalBusinessSchema,
     buildPhysicianSchema,
-    buildLocationAggregateRatingSchema,
 } from '@/lib/medicalSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -146,7 +145,12 @@ const schemas = [
         medicalSpecialty: ['Plastic Surgery', 'Aesthetic Medicine'],
     },
     buildPhysicianSchema(DOCTORS[0]),
-    buildLocationAggregateRatingSchema(4.9, 248),
+    // NOTE: AggregateRating + Review rich results MUST only emit when:
+    //   1. Real patient reviews are visible on the page (matching the schema emission)
+    //   2. itemReviewed is set to a specific entity (#medical-clinic for homepage)
+    //   3. reviewCount is ≥ 1 and backed by getLocationTestimonials() or equivalent
+    // Currently, homepage does not display global testimonials, so no AggregateRating is emitted.
+    // When homepage testimonials carousel is implemented, fetch visible reviews and emit here.
 ];
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

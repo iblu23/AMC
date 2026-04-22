@@ -9,6 +9,8 @@ import { SectionSkeleton } from '@/components/SkeletonLoader';
 import StructuredData from '@/components/StructuredData';
 import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 const Services = dynamic(() => import('@/components/Services'));
 const Testimonials = dynamic(() => import('@/components/Testimonials'));
@@ -20,7 +22,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
+    const override = await loadPageSeoOverride('nasze-centrum', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'About Art Medical Center – Our Clinic & Mission',
         description:
             'Discover Art Medical Center AMC in Szczecin, a plastic surgery and aesthetic medicine clinic founded by Dr. Artur Śliwiński with modern facilities and expert care.',
@@ -35,7 +38,7 @@ export async function generateMetadata({
             contentType: 'MedicalClinicPage',
         },
         locale,
-    });
+    }, override));
 }
 
 const schemas = [buildMedicalClinicSchema(), buildOrganizationSchema()];

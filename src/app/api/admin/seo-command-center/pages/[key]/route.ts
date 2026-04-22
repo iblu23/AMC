@@ -1,5 +1,4 @@
 import { NextRequest } from 'next/server';
-import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { requireAdminRole, requireSuperAdminOnly } from '@/app/api/_lib/adminAuth';
 import { success, error } from '@/db/drizzle';
@@ -17,7 +16,6 @@ import {
     type PageSeoOverride,
 } from '@/lib/pageSeoOverrides';
 import {
-    PAGE_SEO_CACHE_TAG,
     deletePageSeoOverride,
     loadPageSeoOverride,
     savePageSeoOverride,
@@ -135,17 +133,6 @@ async function PUTHandler(request: NextRequest, ctx: Params) {
         saved.push({ ...normalized, seoScore: scorePageSeoOverride(normalized) });
     }
 
-    // Invalidate SSR caches
-    revalidateTag(PAGE_SEO_CACHE_TAG, { expire: 0 });
-    revalidateTag(`${PAGE_SEO_CACHE_TAG}:${key}`, { expire: 0 });
-    for (const locale of PAGE_SEO_LOCALES) {
-        try {
-            revalidatePath(`/${locale}/${key === 'home' ? '' : key}`, 'page');
-        } catch {
-            /* noop — revalidatePath throws for dynamic unknown routes */
-        }
-    }
-
     log.info('Page SEO overrides saved', {
         route: ROUTE,
         pageKey: key,
@@ -171,9 +158,6 @@ async function DELETEHandler(request: NextRequest, ctx: Params) {
         await Promise.all(
             locales.map((locale) => deletePageSeoOverride(key as PageSeoKey, locale))
         );
-        revalidateTag(PAGE_SEO_CACHE_TAG, { expire: 0 });
-        revalidateTag(`${PAGE_SEO_CACHE_TAG}:${key}`, { expire: 0 });
-
         log.info('Page SEO overrides deleted', {
             route: ROUTE,
             pageKey: key,

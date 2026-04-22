@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { loadSitemapConfig } from '@/lib/globalSeoConfig.server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,45 +10,31 @@ export async function GET() {
     const plSiteUrl = getSiteUrlForLocale('pl');
     const enSiteUrl = getSiteUrlForLocale('en');
     const deSiteUrl = getSiteUrlForLocale('de');
+    const config = await loadSitemapConfig();
+    const enabled = new Set(config.enabledSegments);
+
+    const entries: string[] = [];
+    const add = (segment: string, loc: string) => {
+        if (enabled.has(segment as never)) {
+            entries.push(`  <sitemap>\n    <loc>${loc}</loc>\n    <lastmod>${now}</lastmod>\n  </sitemap>`);
+        }
+    };
+
+    add('international', `${plSiteUrl}/sitemap-international.xml`);
+    add('en', `${enSiteUrl}/sitemap-en.xml`);
+    add('pl', `${plSiteUrl}/sitemap-pl.xml`);
+    add('de', `${deSiteUrl}/sitemap-de.xml`);
+    add('root', `${plSiteUrl}/api/sitemap/index`);
+    add('procedures', `${plSiteUrl}/api/sitemap/procedures`);
+    add('staff', `${plSiteUrl}/api/sitemap/staff`);
+    add('news', `${plSiteUrl}/api/sitemap/news`);
+    add('patients', `${plSiteUrl}/api/sitemap/patients`);
+    add('image-sitemap', `${plSiteUrl}/image-sitemap.xml`);
+    add('news-sitemap', `${plSiteUrl}/news-sitemap.xml`);
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${plSiteUrl}/sitemap-international.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${enSiteUrl}/sitemap-en.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${plSiteUrl}/sitemap-pl.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${deSiteUrl}/sitemap-de.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${plSiteUrl}/api/sitemap/index</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${plSiteUrl}/api/sitemap/procedures</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${plSiteUrl}/api/sitemap/staff</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${plSiteUrl}/api/sitemap/news</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${plSiteUrl}/api/sitemap/patients</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
+${entries.join('\n')}
 </sitemapindex>`;
 
     return new NextResponse(xml, {

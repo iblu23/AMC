@@ -1,11 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { MedicalTravelWidget } from '@/components/medical-travel/MedicalTravelWidget';
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-    const { locale } = params;
-    return generatePageMetadata({
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
+    const override = await loadPageSeoOverride('medical-travel', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'International Medical Travel Concierge',
         description:
             'Premium AI-powered medical travel orchestration for international patients. White-glove healthcare coordination with luxury accommodation, VIP transport, and personalized recovery planning.',
@@ -21,7 +28,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
             'patient travel planning',
         ],
         locale,
-    });
+    }, override));
 }
 
 export default function MedicalTravelPage() {

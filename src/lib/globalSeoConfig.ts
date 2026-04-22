@@ -221,7 +221,9 @@ export type SitemapSegment =
     | 'procedures'
     | 'staff'
     | 'news'
-    | 'patients';
+    | 'patients'
+    | 'image-sitemap'
+    | 'news-sitemap';
 
 export const SITEMAP_SEGMENTS: readonly SitemapSegment[] = [
     'root',
@@ -233,6 +235,8 @@ export const SITEMAP_SEGMENTS: readonly SitemapSegment[] = [
     'staff',
     'news',
     'patients',
+    'image-sitemap',
+    'news-sitemap',
 ];
 
 export type LastmodStrategy = 'updatedAt' | 'publishedAt' | 'now';

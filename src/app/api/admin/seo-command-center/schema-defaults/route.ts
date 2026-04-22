@@ -1,15 +1,10 @@
 import { NextRequest } from 'next/server';
-import { revalidateTag } from 'next/cache';
 
 import { requireAdminRole, requireSuperAdminOnly } from '@/app/api/_lib/adminAuth';
 import { success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { parseGlobalSchemaJsonLd } from '@/lib/globalSeoConfig';
-import {
-    GLOBAL_SEO_CACHE_TAG,
-    loadGlobalSeoConfig,
-    saveGlobalSeoConfig,
-} from '@/lib/globalSeoConfig.server';
+import { loadGlobalSeoConfig, saveGlobalSeoConfig } from '@/lib/globalSeoConfig.server';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -69,8 +64,6 @@ async function PUTHandler(request: NextRequest) {
                     : current.defaultBreadcrumbsEnabled,
         };
         const saved = await saveGlobalSeoConfig(next);
-        revalidateTag(GLOBAL_SEO_CACHE_TAG, { expire: 0 });
-
         log.info('Schema defaults saved', {
             route: ROUTE,
             adminId: auth.user.id,

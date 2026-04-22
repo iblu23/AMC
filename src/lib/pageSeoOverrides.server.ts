@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { and, eq } from 'drizzle-orm';
-import { unstable_cache } from 'next/cache';
+import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 
 import { db } from '@/db/drizzle';
 import { pageSeoOverrides } from '@/db/schema';
@@ -12,16 +12,30 @@ import {
     isPageSeoKey,
     isPageSeoLocale,
     normalizePageSeoOverride,
+    PAGE_SEO_LOCALES,
     type PageSeoKey,
     type PageSeoLocale,
     type PageSeoOverride,
 } from './pageSeoOverrides';
 
 /**
- * Shared cache tag — callers who mutate `page_seo_overrides` must
- * `revalidateTag(PAGE_SEO_CACHE_TAG)` to invalidate SSR reads.
+ * Shared cache tag used by `unstable_cache` entries keyed to page SEO data.
+ * Mutators (`savePageSeoOverride`, `deletePageSeoOverride`) revalidate this
+ * tag automatically — callers do not need to revalidate manually.
  */
 export const PAGE_SEO_CACHE_TAG = 'page-seo-overrides';
+
+function invalidatePageSeoCache(pageKey: PageSeoKey): void {
+    revalidateTag(PAGE_SEO_CACHE_TAG, { expire: 0 });
+    revalidateTag(`${PAGE_SEO_CACHE_TAG}:${pageKey}`, { expire: 0 });
+    for (const locale of PAGE_SEO_LOCALES) {
+        try {
+            revalidatePath(`/${locale}/${pageKey === 'home' ? '' : pageKey}`, 'page');
+        } catch {
+            /* noop — revalidatePath throws for unresolvable dynamic routes */
+        }
+    }
+}
 
 function rowToOverride(
     row: typeof pageSeoOverrides.$inferSelect,
@@ -153,6 +167,7 @@ export async function savePageSeoOverride(
 
     normalized.updatedAt = now.toISOString();
     normalized.updatedBy = updatedBy;
+    invalidatePageSeoCache(pageKey);
     return normalized;
 }
 
@@ -166,6 +181,7 @@ export async function deletePageSeoOverride(
     await db
         .delete(pageSeoOverrides)
         .where(and(eq(pageSeoOverrides.pageKey, pageKey), eq(pageSeoOverrides.locale, locale)));
+    invalidatePageSeoCache(pageKey);
 }
 
 /**

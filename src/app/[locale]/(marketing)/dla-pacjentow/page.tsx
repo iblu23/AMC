@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import ForPatientsSection from '@/components/ForPatients';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 export async function generateMetadata({
     params,
@@ -10,7 +12,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
+    const override = await loadPageSeoOverride('dla-pacjentow', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Patient Information – Prepare for Your Visit',
         description:
             'Everything you need to know before your visit to Art Medical Center AMC. Pre-operative instructions, post-operative care, recovery guidelines, and patient resources.',
@@ -27,7 +30,7 @@ export async function generateMetadata({
             reviewedBy: 'dr n. med. Artur Śliwiński',
         },
         locale,
-    });
+    }, override));
 }
 
 export default async function ForPatientsPage({ params }: { params: Promise<{ locale: string }> }) {

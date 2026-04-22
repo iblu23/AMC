@@ -7,6 +7,8 @@ import StructuredData from '@/components/StructuredData';
 import { PROCEDURES } from '@/lib/seoConfig';
 import { buildMedicalProcedureSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 export async function generateMetadata({
     params,
@@ -14,7 +16,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
+    const override = await loadPageSeoOverride('zabiegi', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Plastic Surgery & Aesthetic Procedures',
         description:
             'Explore our full range of plastic surgery and aesthetic medicine procedures at Art Medical Center AMC. Rhinoplasty, breast augmentation, facelift, and more.',
@@ -33,7 +36,7 @@ export async function generateMetadata({
             reviewedBy: 'dr n. med. Artur Śliwiński',
         },
         locale,
-    });
+    }, override));
 }
 
 export default async function ProceduresPage({ params }: { params: Promise<{ locale: string }> }) {

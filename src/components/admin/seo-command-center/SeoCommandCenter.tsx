@@ -34,6 +34,7 @@ import AdvancedPanel from './panels/AdvancedPanel';
 import SitemapPanel from './panels/SitemapPanel';
 import GlobalsPanel from './panels/GlobalsPanel';
 import BulkActionsPanel from './panels/BulkActionsPanel';
+import LinkHealthPanel from './panels/LinkHealthPanel';
 
 export interface SeoCommandCenterProps {
     userRole?: string | null;
@@ -50,7 +51,8 @@ type PanelId =
     | 'advanced'
     | 'sitemap'
     | 'globals'
-    | 'bulk';
+    | 'bulk'
+    | 'link-health';
 
 interface PanelDefinition {
     id: PanelId;
@@ -125,6 +127,12 @@ const PANELS: readonly PanelDefinition[] = [
         label: 'Bulk Actions',
         description: 'Find & replace, bulk noindex, cache revalidation.',
         icon: Sparkles,
+    },
+    {
+        id: 'link-health',
+        label: 'Link Health',
+        description: '404/soft-404 monitor, broken internal links and orphan pages.',
+        icon: Link2,
     },
 ];
 
@@ -305,6 +313,8 @@ export default function SeoCommandCenter({ userRole = null }: SeoCommandCenterPr
                 return <GlobalsPanel {...commonProps} />;
             case 'bulk':
                 return <BulkActionsPanel {...commonProps} />;
+            case 'link-health':
+                return <LinkHealthPanel {...commonProps} />;
             default:
                 return null;
         }

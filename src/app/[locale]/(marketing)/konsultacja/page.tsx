@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import ConsultationPage from '@/components/ConsultationPage';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 export async function generateMetadata({
     params,
@@ -10,9 +12,12 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    const t = await getTranslations({ locale, namespace: 'seo.consultation' });
+    const [t, override] = await Promise.all([
+        getTranslations({ locale, namespace: 'seo.consultation' }),
+        loadPageSeoOverride('konsultacja', locale),
+    ]);
 
-    return generatePageMetadata({
+    return generatePageMetadata(applyPageSeoOverride({
         title: t('title'),
         description: t('description'),
         canonical: '/konsultacja',
@@ -24,7 +29,7 @@ export async function generateMetadata({
             'konsultacja chirurgia plastyczna',
         ],
         locale,
-    });
+    }, override));
 }
 
 export default function KonsultacjaPage() {

@@ -17,3 +17,28 @@ export {
     monitorLocationCannibalization,
     detectDuplicateContent,
 } from '../services/seoQuality';
+
+// Schema.org medical vocabulary validators
+export {
+    zMedicalProcedureSchema,
+    zMedicalTherapySchema,
+    zPhysicianSchema,
+    zMedicalClinicSchema,
+    zMedicalBusinessSchema,
+    zMedicalWebPageSchema,
+    validateSchemaMarkupForEntity,
+    coerceSchemaMarkupForEntity,
+    detectEntityType,
+    MedicalSchemaValidators,
+} from './schemaMarkupVocabulary';
+export type {
+    ValidatedMedicalProcedureSchema,
+    ValidatedMedicalTherapySchema,
+    ValidatedPhysicianSchema,
+    ValidatedMedicalClinicSchema,
+    ValidatedMedicalBusinessSchema,
+    ValidatedMedicalWebPageSchema,
+    SchemaValidationResult,
+    SchemaValidationSuccess,
+    SchemaValidationFailure,
+} from './schemaMarkupVocabulary';

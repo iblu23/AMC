@@ -197,6 +197,7 @@ async function runProcedureReadWithLegacyFallback<T extends QueryResultRow>(inpu
     legacyParams?: unknown[];
     context:
         | 'listProcedures'
+        | 'listFeaturedProcedures'
         | 'findProcedureById'
         | 'findProcedureBySlugOrId'
         | 'findProcedureBySlug';
@@ -1413,19 +1414,35 @@ export async function bulkDeleteProcedures(ids: number[]) {
 }
 
 export async function listFeaturedProcedures(limit?: number) {
-    const q = db
-        .select({
-            ...getTableColumns(procedures),
-            price: sql<number>`${procedures.price}::float8`.as('price'),
-            serviceName: services.name,
-        })
-        .from(procedures)
-        .leftJoin(services, eq(procedures.serviceId, services.id))
-        .where(eq(procedures.isFeatured, 1))
-        .orderBy(asc(procedures.orderIndex), asc(procedures.name));
+    const hasLimit = typeof limit === 'number' && limit > 0;
+    const params = hasLimit ? [limit] : [];
+    const limitClause = hasLimit ? 'LIMIT $1' : '';
 
-    const rows = typeof limit === 'number' && limit > 0 ? await q.limit(limit) : await q;
-    return rows;
+    return runProcedureReadWithLegacyFallback({
+        context: 'listFeaturedProcedures',
+        modernSql: `
+            SELECT
+                ${MODERN_PROCEDURE_SELECT_COLUMNS},
+                s.name AS service_name
+            FROM procedures p
+            LEFT JOIN services s ON s.id = p.service_id
+            WHERE p.is_featured = 1
+            ORDER BY p.order_index ASC, p.name ASC
+            ${limitClause}
+        `,
+        modernParams: params,
+        legacySql: `
+            SELECT
+                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
+                s.name AS service_name
+            FROM procedures p
+            LEFT JOIN services s ON s.id = p.service_id
+            WHERE p.is_featured = 1
+            ORDER BY p.order_index ASC, p.name ASC
+            ${limitClause}
+        `,
+        legacyParams: params,
+    });
 }
 
 export async function listProcedureCategories() {

@@ -759,6 +759,8 @@ const FeaturedProcedures = () => {
                                                 <OptimizedImage
                                                     src={
                                                         procedure.image_url ||
+                                                        (procedure as Procedure & { imageUrl?: string })
+                                                            .imageUrl ||
                                                         '/images/procedures/general.png'
                                                     }
                                                     alt={procedure.name}

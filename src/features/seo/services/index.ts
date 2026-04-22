@@ -10,3 +10,4 @@ export * from './seoSentinel';
 export * from './seoQuality';
 export * from './medicalSchema';
 export * from './seoConfig';
+export * from './schemaVocabularyHelpers';

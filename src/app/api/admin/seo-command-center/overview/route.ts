@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { db, success, error } from '@/db/drizzle';
+import { seoLinkIssues } from '@/db/schema';
 import { log } from '@/lib/logger';
 import { listPageSeoOverrides } from '@/lib/pageSeoOverrides.server';
 import {
@@ -13,6 +14,7 @@ import {
 } from '@/lib/pageSeoOverrides';
 import { loadGlobalSeoConfig, loadRobotsTxtConfig } from '@/lib/globalSeoConfig.server';
 import { parseGlobalSchemaJsonLd } from '@/lib/globalSeoConfig';
+import { buildHreflangAuditReport } from '@/lib/hreflangAudit';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -129,12 +131,36 @@ async function GETHandler(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        const [overrides, globals, robots, entityHealth] = await Promise.all([
+        const [overrides, globals, robots, entityHealth, linkIssueCounts, hreflangAudit] = await Promise.all([
             listPageSeoOverrides(),
             loadGlobalSeoConfig(),
             loadRobotsTxtConfig(),
             collectEntityHealth(),
+            db
+                .select({
+                    issueType: seoLinkIssues.issueType,
+                    count: sql<number>`count(*)::int`,
+                })
+                .from(seoLinkIssues)
+                .where(sql`${seoLinkIssues.isResolved} = 0`)
+                .groupBy(seoLinkIssues.issueType)
+                .catch(() => [] as { issueType: string; count: number }[]),
+            buildHreflangAuditReport().catch(() => ({
+                summary: {
+                    auditedSources: 0,
+                    issueCount: 0,
+                    errorCount: 0,
+                    warningCount: 0,
+                    sourcesWithIssues: 0,
+                },
+                issues: [],
+                sources: [],
+            })),
         ]);
+
+        const brokenLinks = linkIssueCounts.filter((r) => r.issueType === 'broken_internal_link').reduce((a, r) => a + r.count, 0);
+        const orphanPages = linkIssueCounts.filter((r) => r.issueType === 'orphan_page').reduce((a, r) => a + r.count, 0);
+        const openLinkIssues = linkIssueCounts.reduce((a, r) => a + r.count, 0);
 
         const expectedRows = PAGE_SEO_KEYS.length * PAGE_SEO_LOCALES.length;
         const totalScore = overrides.reduce(
@@ -179,11 +205,20 @@ async function GETHandler(request: NextRequest) {
                 duplicateTitleCount: duplicateTitles.length,
                 totalMissingTitles,
                 totalMissingDescriptions,
+                brokenLinks,
+                orphanPages,
+                openLinkIssues,
+                hreflangIssueCount: hreflangAudit.summary.issueCount,
+                hreflangSourcesWithIssues: hreflangAudit.summary.sourcesWithIssues,
                 globalsConfigured:
                     globals.defaultOgImageUrl.length > 0 ||
                     globals.titleTemplate.length > 0 ||
                     parseGlobalSchemaJsonLd(globals.organizationSchemaJsonLd) !== null,
                 robotsRulesCount: robots.rules.length,
+            },
+            hreflangAudit: {
+                ...hreflangAudit.summary,
+                issues: hreflangAudit.issues.slice(0, 8),
             },
             entityHealth,
             schemaCoverageByEntity,

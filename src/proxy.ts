@@ -10,6 +10,7 @@ import {
 } from './lib/performance/edgeDetection';
 import { getMarketFromGeoCountry, isCountryMarketPath } from './lib/internationalMarkets';
 import { rateLimitDocumentRequestAsync, rateLimitMiddlewareAsync } from './middleware/rateLimiting';
+import { checkRedirect } from './middleware/redirects';
 import { evaluateWafRequest } from './server/security/waf';
 import {
     emitWafBlockSecurityEvent,
@@ -708,6 +709,12 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         }
 
         return finalizeResponse(passthrough, request, requestId, startedAt, cspNonce);
+    }
+
+    // Check for URL redirects (before rate limiting and WAF to avoid unnecessary processing)
+    const redirectResponse = await checkRedirect(request);
+    if (redirectResponse) {
+        return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
     }
 
     const documentRateLimitResponse = await rateLimitDocumentRequestAsync(request);

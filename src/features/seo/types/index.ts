@@ -56,14 +56,27 @@ export type {
     LocationPageData,
 } from '../services/medicalSchema';
 
-// SEO Config types
+// Schema.org medical vocabulary types
 export type {
-    ClinicAddress,
-    GeoCoordinates,
-    OpeningHours,
-    DoctorProfile,
-    ProcedureDefinition,
-    ProcedureCategory,
-    SocialLink,
-    SEOConfig,
-} from '../services/seoConfig';
+    Iso8601Date,
+    SchemaOrgContext,
+    SchemaOrgRef,
+    PostalAddressSchemaObject,
+    GeoCoordinatesSchemaObject,
+    OpeningHoursSpecSchemaObject,
+    MedicalProcedureSchemaObject,
+    MedicalTherapySchemaObject,
+    PhysicianSchemaObject,
+    MedicalClinicSchemaObject,
+    MedicalBusinessSchemaObject,
+    MedicalWebPageSchemaObject,
+    AnyMedicalSchemaObject,
+    MedicalSchemaEntityType,
+    ProcedureSchemaInput,
+    TherapySchemaInput,
+    PhysicianSchemaInput,
+    LocationSchemaInput,
+    PatientContentSchemaInput,
+} from './schemaVocabulary';
+export { MEDICAL_SCHEMA_TYPE_MAP } from './schemaVocabulary';
+

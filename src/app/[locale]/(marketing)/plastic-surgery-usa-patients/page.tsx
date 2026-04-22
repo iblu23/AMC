@@ -2,14 +2,21 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import SatellitePageClient from '@/components/international/SatellitePageClient';
 import { USA_FAQS } from '@/components/international/internationalData';
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-    const { locale } = params;
-    return generatePageMetadata({
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
+    const override = await loadPageSeoOverride('plastic-surgery-usa-patients', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Plastic Surgery in Poland for American Patients — Art Medical Center',
         description:
             'Premium plastic surgery in Szczecin, Poland for US patients. Save 60–75% on rhinoplasty, breast augmentation, facelift & more. English-speaking team. EU medical standards.',
@@ -27,7 +34,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
             'board certified plastic surgeon Poland',
         ],
         locale,
-    });
+    }, override));
 }
 
 const clinicSchema = buildMedicalClinicSchema();

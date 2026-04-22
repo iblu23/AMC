@@ -1232,18 +1232,14 @@ export async function listProcedurePriceList(request: NextRequest) {
                             new Set(
                                 procedures
                                     .map((procedure) => getLinkedProcedureId(procedure))
-                                    .filter(
-                                        (id): id is number => id !== null && Number.isInteger(id) && id > 0
-                                    )
+                                    .filter((id): id is number => id !== null && Number.isInteger(id) && id > 0)
                             )
                         );
                         const scopedCatalogEntryIds = Array.from(
                             new Set(
                                 procedures
                                     .map((procedure) => getCatalogEntryId(procedure))
-                                    .filter(
-                                        (id): id is number => id !== null && Number.isInteger(id) && id > 0
-                                    )
+                                    .filter((id): id is number => id !== null && Number.isInteger(id) && id > 0)
                             )
                         );
                         if (!staffId) {

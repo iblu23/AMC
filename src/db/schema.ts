@@ -276,11 +276,18 @@ export const procedures = pgTable(
         seoData: json('seo_data'),
         schemaMarkup: json('schema_markup'),
         isArchived: integer('is_archived').default(0).notNull(),
+        medicallyReviewedBy: integer('medically_reviewed_by').references(() => staff.id, {
+            onDelete: 'set null',
+        }),
+        medicallyReviewedAt: timestamp('medically_reviewed_at'),
+        lastUpdatedAt: timestamp('last_updated_at'),
+        citations: json('citations'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
         slugIdx: uniqueIndex('procedures_slug_idx').on(table.slug),
+        medicallyReviewedByIdx: index('procedures_medically_reviewed_by_idx').on(table.medicallyReviewedBy),
         categoryIdx: index('procedures_category_idx').on(table.category),
         categoryIdIdx: index('procedures_category_id_idx').on(table.categoryId),
         featuredIdx: index('procedures_featured_idx').on(table.isFeatured),
@@ -338,6 +345,32 @@ export const procedureSlugRedirects = pgTable(
         ),
         procedureIdx: index('procedure_slug_redirects_procedure_idx').on(table.procedureId),
         newSlugIdx: index('procedure_slug_redirects_new_slug_idx').on(table.newSlug),
+    })
+);
+
+// General Redirects Table (comprehensive URL redirect management)
+export const redirectTypeEnum = pgEnum('redirect_type', ['permanent', 'temporary', 'permanent_repost']);
+
+export const redirects = pgTable(
+    'redirects',
+    {
+        id: serial('id').primaryKey(),
+        sourcePath: text('source_path').notNull(), // e.g., "/old-procedure-name"
+        destinationPath: text('destination_path').notNull(), // e.g., "/zabiegi/new-procedure-name"
+        type: redirectTypeEnum('type').default('permanent').notNull(), // 301=permanent, 302=temporary, 308=permanent_repost
+        isActive: integer('is_active').default(1).notNull(),
+        hitCount: integer('hit_count').default(0).notNull(), // Track usage
+        lastHitAt: timestamp('last_hit_at'), // When last accessed
+        notes: text('notes'), // Admin notes about why redirect exists
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        sourcePathUniqueIdx: uniqueIndex('redirects_source_path_unique_idx').on(table.sourcePath),
+        sourcePathIdx: index('redirects_source_path_idx').on(table.sourcePath),
+        destinationIdx: index('redirects_destination_idx').on(table.destinationPath),
+        activeIdx: index('redirects_active_idx').on(table.isActive),
+        lastHitIdx: index('redirects_last_hit_idx').on(table.lastHitAt),
     })
 );
 
@@ -1899,11 +1932,18 @@ export const patientContent = pgTable(
         orderIndex: integer('order_index').default(0).notNull(),
         isPublished: integer('is_published').default(0).notNull(),
         publishedAt: timestamp('published_at'),
+        medicallyReviewedBy: integer('medically_reviewed_by').references(() => staff.id, {
+            onDelete: 'set null',
+        }),
+        medicallyReviewedAt: timestamp('medically_reviewed_at'),
+        lastUpdatedAt: timestamp('last_updated_at'),
+        citations: json('citations'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
         slugIdx: uniqueIndex('patient_content_slug_idx').on(table.slug),
+        medicallyReviewedByIdx: index('patient_content_medically_reviewed_by_idx').on(table.medicallyReviewedBy),
         typeIdx: index('patient_content_type_idx').on(table.contentType),
         categoryIdx: index('patient_content_category_idx').on(table.category),
         publishedIdx: index('patient_content_published_idx').on(table.isPublished),
@@ -2692,6 +2732,13 @@ export const servicesRelations = relations(services, ({ many }) => ({
     bookings: many(bookings),
 }));
 
+export const patientContentRelations = relations(patientContent, ({ one }) => ({
+    reviewer: one(staff, {
+        fields: [patientContent.medicallyReviewedBy],
+        references: [staff.id],
+    }),
+}));
+
 export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     service: one(services, {
         fields: [procedures.serviceId],
@@ -2715,6 +2762,10 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     treatmentAuditLogs: many(procedureTreatmentAuditLogs),
     patientBookings: many(patientBookings),
     priceHistory: many(priceHistory),
+    reviewer: one(staff, {
+        fields: [procedures.medicallyReviewedBy],
+        references: [staff.id],
+    }),
 }));
 
 export const procedureSeoMetadataRelations = relations(procedureSeoMetadata, ({ one }) => ({
@@ -3270,5 +3321,59 @@ export const pageSeoOverrides = pgTable(
             table.locale
         ),
         pageIdx: index('page_seo_overrides_page_idx').on(table.pageKey),
+    })
+);
+
+// SEO Link Issues Table — broken internal links, soft-404s, orphan pages
+export const seoLinkIssues = pgTable(
+    'seo_link_issues',
+    {
+        id: serial('id').primaryKey(),
+        sourceEntity: text('source_entity').notNull(),
+        sourceId: integer('source_id').notNull(),
+        sourceSlug: text('source_slug'),
+        sourceTitle: text('source_title'),
+        issueType: text('issue_type').notNull(),
+        href: text('href'),
+        httpStatus: integer('http_status'),
+        isResolved: integer('is_resolved').default(0).notNull(),
+        resolvedAt: timestamp('resolved_at'),
+        resolvedBy: integer('resolved_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        firstSeenAt: timestamp('first_seen_at').defaultNow().notNull(),
+        lastSeenAt: timestamp('last_seen_at').defaultNow().notNull(),
+        lastScanAt: timestamp('last_scan_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('seo_link_issues_entity_idx').on(table.sourceEntity),
+        issueTypeIdx: index('seo_link_issues_issue_type_idx').on(table.issueType),
+        resolvedIdx: index('seo_link_issues_resolved_idx').on(table.isResolved),
+        lastScanIdx: index('seo_link_issues_last_scan_idx').on(table.lastScanAt),
+    })
+);
+
+// SEO Digest Log Table — weekly digest history
+export const seoDigestLog = pgTable(
+    'seo_digest_log',
+    {
+        id: serial('id').primaryKey(),
+        digestPeriodStart: timestamp('digest_period_start').notNull(),
+        digestPeriodEnd: timestamp('digest_period_end').notNull(),
+        totalIssues: integer('total_issues').default(0).notNull(),
+        newIssues: integer('new_issues').default(0).notNull(),
+        resolvedIssues: integer('resolved_issues').default(0).notNull(),
+        brokenLinks: integer('broken_links').default(0).notNull(),
+        soft404s: integer('soft_404s').default(0).notNull(),
+        orphanPages: integer('orphan_pages').default(0).notNull(),
+        topAffectedEntities: json('top_affected_entities'),
+        triggeredBy: text('triggered_by').default('manual').notNull(),
+        triggeredByAdminId: integer('triggered_by_admin_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        periodIdx: index('seo_digest_log_period_idx').on(table.digestPeriodStart),
     })
 );

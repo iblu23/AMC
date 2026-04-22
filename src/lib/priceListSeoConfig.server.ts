@@ -1,90 +1,107 @@
 import 'server-only';
 
-import { eq } from 'drizzle-orm';
-
-import { db } from '@/db/drizzle';
-import { siteSettings } from '@/db/schema';
 import { log } from '@/lib/logger';
+import { type PageSeoLocale } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride, savePageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 import {
     createEmptyPriceListSeoConfig,
-    normalizePriceListSeoConfig,
-    PRICE_LIST_SEO_CONFIG_KEY,
+    PRICE_LIST_SEO_LOCALES,
     type PriceListSeoConfig,
 } from './priceListSeoConfig';
 
+const CENNIK_KEY = 'cennik' as const;
+
 /**
- * Server-only loader for the `/cennik` SEO configuration.
+ * Load the `/cennik` SEO configuration from `page_seo_overrides` (one row per
+ * locale). This is now the single source of truth — the legacy
+ * `site_settings['price_list_seo_config']` key is no longer written or read.
  *
- * Reads directly from the `site_settings` table so the public price list page
- * can pick up admin edits during SSR without round-tripping through an
- * authenticated REST endpoint. Returns a well-formed (normalised) config in
- * all cases — even when the row is missing or the stored value is corrupt —
- * so callers never have to guard against `null`.
+ * Per-locale fields (title, description, keywords) come from each row's
+ * `title_tag`, `meta_description`, and `focus_keywords` columns.
+ *
+ * The page-global fields (`jsonLd`, `hreflangOverrides`) are stored identically
+ * on every locale row (`schema_markup` / `hreflang_overrides`). On read the `pl`
+ * row is preferred; the first non-empty row is used as fallback.
  */
 export async function loadPriceListSeoConfig(): Promise<PriceListSeoConfig> {
     try {
-        const rows = await db
-            .select({ value: siteSettings.value, updatedAt: siteSettings.updatedAt })
-            .from(siteSettings)
-            .where(eq(siteSettings.key, PRICE_LIST_SEO_CONFIG_KEY))
-            .limit(1);
+        const overrides = await Promise.all(
+            PRICE_LIST_SEO_LOCALES.map((locale) =>
+                loadPageSeoOverride(CENNIK_KEY, locale as PageSeoLocale)
+            )
+        );
 
-        const row = rows[0];
-        if (!row?.value) return createEmptyPriceListSeoConfig();
+        const config = createEmptyPriceListSeoConfig();
+        let latestUpdatedAt: string | null = null;
 
-        let parsed: unknown;
-        try {
-            parsed = JSON.parse(row.value);
-        } catch (parseError) {
-            log.warn('Stored price list SEO config is not valid JSON', {
-                key: PRICE_LIST_SEO_CONFIG_KEY,
-                error: parseError,
-            });
-            return createEmptyPriceListSeoConfig();
+        for (const override of overrides) {
+            config.perLocale[override.locale] = {
+                title: override.titleTag,
+                description: override.metaDescription,
+                keywords: override.focusKeywords,
+            };
+            if (override.updatedAt != null) {
+                if (latestUpdatedAt === null || override.updatedAt > latestUpdatedAt) {
+                    latestUpdatedAt = override.updatedAt;
+                }
+            }
         }
 
-        const normalized = normalizePriceListSeoConfig(parsed);
-        if (row.updatedAt instanceof Date) {
-            normalized.updatedAt = row.updatedAt.toISOString();
+        const primary =
+            overrides.find((o) => o.locale === 'pl' && o.schemaMarkup.trim().length > 0) ??
+            overrides.find((o) => o.schemaMarkup.trim().length > 0) ??
+            overrides.find((o) => o.locale === 'pl') ??
+            overrides[0];
+
+        if (primary) {
+            config.jsonLd = primary.schemaMarkup;
+            config.hreflangOverrides = primary.hreflangOverrides;
         }
-        return normalized;
+
+        config.updatedAt = latestUpdatedAt;
+        return config;
     } catch (e) {
-        log.error('Failed to load price list SEO config', {
-            key: PRICE_LIST_SEO_CONFIG_KEY,
-            error: e,
-        });
+        log.error('Failed to load cennik SEO config from page_seo_overrides', { error: e });
         return createEmptyPriceListSeoConfig();
     }
 }
 
 /**
- * Upsert the `/cennik` SEO configuration. Always stored as a pretty-printed
- * JSON string so `site_settings.value` is human-browsable in psql.
+ * Persist the `/cennik` SEO configuration as per-locale rows in
+ * `page_seo_overrides`. Cache invalidation for the `cennik` page key is
+ * handled automatically by `savePageSeoOverride`.
+ *
+ * Per-locale fields map to `title_tag`, `meta_description`, `focus_keywords`.
+ * Page-global fields (`jsonLd`, `hreflangOverrides`) are written identically
+ * to every locale row so any row can serve as the canonical source on read.
  */
-export async function savePriceListSeoConfig(config: PriceListSeoConfig): Promise<PriceListSeoConfig> {
-    const normalized = normalizePriceListSeoConfig(config);
-    const serialized = JSON.stringify(normalized, null, 2);
-
-    const existing = await db
-        .select({ id: siteSettings.id })
-        .from(siteSettings)
-        .where(eq(siteSettings.key, PRICE_LIST_SEO_CONFIG_KEY))
-        .limit(1);
-
-    const now = new Date();
-    if (existing[0]) {
-        await db
-            .update(siteSettings)
-            .set({ value: serialized, updatedAt: now })
-            .where(eq(siteSettings.key, PRICE_LIST_SEO_CONFIG_KEY));
-    } else {
-        await db.insert(siteSettings).values({
-            key: PRICE_LIST_SEO_CONFIG_KEY,
-            value: serialized,
-        });
-    }
-
-    normalized.updatedAt = now.toISOString();
-    return normalized;
+export async function savePriceListSeoConfig(
+    config: PriceListSeoConfig,
+    updatedBy: number | null = null
+): Promise<PriceListSeoConfig> {
+    await Promise.all(
+        PRICE_LIST_SEO_LOCALES.map((locale) => {
+            const localeData = config.perLocale[locale] ?? {
+                title: '',
+                description: '',
+                keywords: '',
+            };
+            return savePageSeoOverride(
+                CENNIK_KEY,
+                locale as PageSeoLocale,
+                {
+                    pageKey: CENNIK_KEY,
+                    locale: locale as PageSeoLocale,
+                    titleTag: localeData.title,
+                    metaDescription: localeData.description,
+                    focusKeywords: localeData.keywords,
+                    schemaMarkup: config.jsonLd,
+                    hreflangOverrides: config.hreflangOverrides,
+                },
+                updatedBy
+            );
+        })
+    );
+    return loadPriceListSeoConfig();
 }
