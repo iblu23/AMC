@@ -1,19 +1,22 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { loadRobotsTxtConfig } from '@/lib/globalSeoConfig.server';
 
-export default function robots(): MetadataRoute.Robots {
+/**
+ * Dynamic robots.txt handler.
+ *
+ * Reads the admin-authored `robots_txt_config` blob from `site_settings`
+ * (via `loadRobotsTxtConfig`). If the admin has configured rules, they
+ * take priority. The hardcoded fallback below kicks in when the DB row
+ * is missing so deploys never render an empty robots.txt.
+ */
+export default async function robots(): Promise<MetadataRoute.Robots> {
     const primarySiteUrl = getSiteUrlForLocale('pl');
     const germanSiteUrl = getSiteUrlForLocale('de');
     const enSiteUrl = getSiteUrlForLocale('en');
 
-    /**
-     * Build sitemap references for all configured origins.
-     * When ccTLDs are active, each domain gets its own sitemap entry.
-     * Deduplicates when all domains resolve to the same origin.
-     */
     const sitemapUrls: string[] = [];
     const seenSitemaps = new Set<string>();
-
     for (const entry of [
         `${primarySiteUrl}/sitemap.xml`,
         `${primarySiteUrl}/sitemap-international.xml`,
@@ -27,6 +30,29 @@ export default function robots(): MetadataRoute.Robots {
         }
     }
 
+    // Try admin-authored overrides first — they always win when valid.
+    try {
+        const adminConfig = await loadRobotsTxtConfig();
+        const adminHasRules = adminConfig.rules.length > 0;
+        const adminHasSitemaps = adminConfig.sitemaps.length > 0;
+
+        if (adminHasRules) {
+            return {
+                rules: adminConfig.rules.map((r) => ({
+                    userAgent: r.userAgent,
+                    allow: r.allow.length > 0 ? r.allow : undefined,
+                    disallow: r.disallow.length > 0 ? r.disallow : undefined,
+                    ...(r.crawlDelay != null ? { crawlDelay: r.crawlDelay } : {}),
+                })),
+                sitemap: adminHasSitemaps ? adminConfig.sitemaps : sitemapUrls,
+                host: adminConfig.host || primarySiteUrl,
+            };
+        }
+    } catch {
+        /* fall through to hardcoded defaults */
+    }
+
+    // Hardcoded fallback — mirrors the previous static implementation.
     return {
         rules: [
             {

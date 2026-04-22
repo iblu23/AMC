@@ -4,6 +4,7 @@ import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO_CONFIG } from '@/lib/seoConfig';
+import { loadGlobalSeoConfig } from '@/lib/globalSeoConfig.server';
 import {
     headingFont,
     bodyFont,
@@ -228,58 +229,88 @@ img[width][height]{height:auto}
 .text-safe-reveal{animation:textSafeReveal .65s .45s cubic-bezier(.22,.61,.36,1) both}
 `;
 
-export const metadata: Metadata = {
-    metadataBase: new URL(SEO_CONFIG.siteUrl),
-    icons: {
-        icon: [
-            { url: '/favicon.ico', sizes: 'any' },
-            { url: '/Kwiatek.png', sizes: '222x205', type: 'image/png' },
-            { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-            { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-            { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-        ],
-        shortcut: '/favicon.ico',
-        apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-    },
-    title: {
-        default: 'Art Medical Center – Plastic Surgery & Aesthetic Medicine Szczecin',
-        template: '%s | Art Medical Center',
-    },
-    description:
-        'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.',
-    manifest: '/manifest.json',
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
+/**
+ * Root-layout metadata. Now async so admin-authored `global_seo_defaults`
+ * can be merged over the hardcoded defaults (title template, OG image,
+ * verification tokens, default Twitter card type). Result is cached via
+ * `unstable_cache` inside `loadGlobalSeoConfig` so the DB hit is cheap.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+    const globals = await loadGlobalSeoConfig().catch(() => null);
+
+    const ogImage = globals?.defaultOgImageUrl
+        ? { url: globals.defaultOgImageUrl, width: 1200, height: 630, alt: 'Art Medical Center' }
+        : ROOT_SOCIAL_IMAGE;
+
+    const titleTemplate =
+        globals?.titleTemplate && globals.titleTemplate.includes('%s')
+            ? globals.titleTemplate
+            : '%s | Art Medical Center';
+
+    const twitterCard =
+        (globals?.defaultTwitterCard as 'summary' | 'summary_large_image' | 'app' | 'player') ??
+        'summary_large_image';
+
+    return {
+        metadataBase: new URL(SEO_CONFIG.siteUrl),
+        icons: {
+            icon: [
+                { url: '/favicon.ico', sizes: 'any' },
+                { url: '/Kwiatek.png', sizes: '222x205', type: 'image/png' },
+                { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+                { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+                { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+            ],
+            shortcut: '/favicon.ico',
+            apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+        },
+        title: {
+            default: 'Art Medical Center – Plastic Surgery & Aesthetic Medicine Szczecin',
+            template: titleTemplate,
+        },
+        description:
+            'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.',
+        ...(globals?.defaultKeywords ? { keywords: globals.defaultKeywords } : {}),
+        manifest: '/manifest.json',
+        robots: {
             index: true,
             follow: true,
-            'max-image-preview': 'large',
-            'max-snippet': -1,
-            'max-video-preview': -1,
+            googleBot: {
+                index: true,
+                follow: true,
+                'max-image-preview': 'large',
+                'max-snippet': -1,
+                'max-video-preview': -1,
+            },
         },
-    },
-    openGraph: {
-        type: 'website',
-        siteName: 'Art Medical Center',
-        locale: 'pl_PL',
-        alternateLocale: ['en_US', 'de_DE'],
-        title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
-        description:
-            'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie. Korekcja nosa, powiększanie piersi, liposukcja – zapraszamy.',
-        images: [ROOT_SOCIAL_IMAGE, ROOT_CHAT_ICON],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
-        description:
-            'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie.',
-        images: [ROOT_SOCIAL_IMAGE.url, ROOT_CHAT_ICON.url],
-    },
-    verification: {
-        google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    },
-};
+        openGraph: {
+            type: 'website',
+            siteName: 'Art Medical Center',
+            locale: 'pl_PL',
+            alternateLocale: ['en_US', 'de_DE'],
+            title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
+            description:
+                'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie. Korekcja nosa, powiększanie piersi, liposukcja – zapraszamy.',
+            images: [ogImage, ROOT_CHAT_ICON],
+        },
+        twitter: {
+            card: twitterCard,
+            title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
+            description:
+                'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie.',
+            images: [ogImage.url, ROOT_CHAT_ICON.url],
+            ...(globals?.twitterSite ? { site: globals.twitterSite } : {}),
+        },
+        verification: {
+            google:
+                globals?.googleSiteVerification ||
+                process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+            ...(globals?.bingSiteVerification ? { other: { 'msvalidate.01': globals.bingSiteVerification } } : {}),
+            ...(globals?.yandexSiteVerification ? { yandex: globals.yandexSiteVerification } : {}),
+        },
+    };
+}
+
 
 export const viewport: Viewport = {
     themeColor: SEO_CONFIG.themeColor,

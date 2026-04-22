@@ -49,6 +49,7 @@ const AgentPlatformManager = lazy(() => import('./AgentPlatformManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 const PatientContentManager = lazy(() => import('./PatientContentManager'));
 const LocalSeoManager = lazy(() => import('./LocalSeoManager'));
+const SeoCommandCenter = lazy(() => import('./seo-command-center/SeoCommandCenter'));
 
 type TabType =
     | 'dashboard'
@@ -61,6 +62,7 @@ type TabType =
     | 'procedures'
     | 'patient-content'
     | 'local-seo'
+    | 'seo-command-center'
     | 'gallery-sections'
     | 'admin-users'
     | 'chatbot'
@@ -87,6 +89,7 @@ const VALID_TABS: readonly TabType[] = [
     'procedures',
     'patient-content',
     'local-seo',
+    'seo-command-center',
     'gallery-sections',
     'admin-users',
     'chatbot',
@@ -109,7 +112,17 @@ function parseTabFromHash(hashValue: string): TabType | null {
         return null;
     }
 
-    return (VALID_TABS as readonly string[]).includes(normalized) ? (normalized as TabType) : null;
+    // Support sub-hashes like `#seo-command-center/pages/home` — the base
+    // segment determines the active tab, the rest is consumed by the panel.
+    const baseSegment = normalized.split('/')[0] ?? normalized;
+
+    if ((VALID_TABS as readonly string[]).includes(normalized)) {
+        return normalized as TabType;
+    }
+    if ((VALID_TABS as readonly string[]).includes(baseSegment)) {
+        return baseSegment as TabType;
+    }
+    return null;
 }
 
 const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFocus: boolean }> = {
@@ -161,6 +174,12 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     'local-seo': {
         name: 'Local SEO',
         description: 'Local SEO implementation settings, schema markup and QA dashboard.',
+        seoFocus: true,
+    },
+    'seo-command-center': {
+        name: 'SEO Command Center',
+        description:
+            'Superadmin single-source-of-truth for global SEO defaults, per-page overrides, robots.txt, sitemap summary and cross-entity SEO audits.',
         seoFocus: true,
     },
     'gallery-sections': {
@@ -635,6 +654,12 @@ export default function AdminDashboard() {
             section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
         },
         {
+            id: 'seo-command-center' as TabType,
+            label: t('admin.nav.seoCommandCenter', { defaultValue: 'SEO Command Center' }),
+            icon: Globe,
+            section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
+        },
+        {
             id: 'settings' as TabType,
             label: t('admin.nav.account'),
             icon: Lock,
@@ -890,6 +915,9 @@ export default function AdminDashboard() {
                         {activeTab === 'patient-content' && <PatientContentManager />}
                         {activeTab === 'local-seo' && (
                             <LocalSeoManager userRole={user?.role ?? null} />
+                        )}
+                        {activeTab === 'seo-command-center' && (
+                            <SeoCommandCenter userRole={user?.role ?? null} />
                         )}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>

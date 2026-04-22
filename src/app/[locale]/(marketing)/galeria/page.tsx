@@ -5,6 +5,8 @@ import { headers } from 'next/headers';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildImageGallerySchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 
 const GallerySection = dynamic(() => import('@/components/Gallery3D'));
@@ -15,19 +17,25 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
-        title: 'Before & After Gallery – Plastic Surgery Results',
-        description:
-            'View before and after photos of plastic surgery and aesthetic medicine procedures at Art Medical Center AMC in Szczecin. Real results from real patients.',
-        canonical: '/galeria',
-        keywords: [
-            'before after plastic surgery',
-            'rhinoplasty results',
-            'breast augmentation photos',
-            'galeria zdjęć chirurgia plastyczna',
-        ],
-        locale,
-    });
+    const override = await loadPageSeoOverride('galeria', locale);
+    return generatePageMetadata(
+        applyPageSeoOverride(
+            {
+                title: 'Before & After Gallery – Plastic Surgery Results',
+                description:
+                    'View before and after photos of plastic surgery and aesthetic medicine procedures at Art Medical Center AMC in Szczecin. Real results from real patients.',
+                canonical: '/galeria',
+                keywords: [
+                    'before after plastic surgery',
+                    'rhinoplasty results',
+                    'breast augmentation photos',
+                    'galeria zdjęć chirurgia plastyczna',
+                ],
+                locale,
+            },
+            override
+        )
+    );
 }
 
 const gallerySchema = buildImageGallerySchema([]);

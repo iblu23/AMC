@@ -53,6 +53,7 @@ import {
     ProcedureAdditionalFields,
     extractProcedureSupplementaryFields,
 } from './pricing/ProcedureAdditionalFields';
+import { getAllDecisionProblems, isProcedureMatchForProblem } from './pricing/decisionHelperConfig';
 import { localizeSupplementaryContent } from './pricing/supplementaryLocalization';
 import {
     trackPriceListConsultationCta,
@@ -141,6 +142,32 @@ const procedureDisplayFontFamily = procedureAndCategoryNameFontFamily;
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;
     return 'PLN';
+}
+
+function normalizeSearchText(value: string | null | undefined): string {
+    if (!value) return '';
+    return value
+        .toLocaleLowerCase('pl-PL')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function buildSearchTokens(query: string): string[] {
+    const normalized = normalizeSearchText(query);
+    return normalized.length > 0 ? normalized.split(' ') : [];
+}
+
+function matchesNormalizedTokens(tokens: string[], candidates: Iterable<string>): boolean {
+    if (tokens.length === 0) return true;
+    const haystack = Array.from(candidates)
+        .map((candidate) => normalizeSearchText(candidate))
+        .filter((candidate) => candidate.length > 0)
+        .join(' ');
+    if (haystack.length === 0) return false;
+    return tokens.every((token) => haystack.includes(token));
 }
 
 function stripFromPrefix(
@@ -949,6 +976,11 @@ export function UnifiedPriceListClientIsland({
         );
     }, [doctorFilteredCategories, selectedCategoryKey]);
 
+    const deferredSearchTokens = useMemo(
+        () => buildSearchTokens(deferredSearchQuery),
+        [deferredSearchQuery]
+    );
+
     const filteredCategories = useMemo<UnifiedCategory[]>(() => {
         if (!selectedSubcategoryKey) return categoryFilteredCategories;
         const fallbackLabel = t('pricing.otherProcedures', 'Other procedures');
@@ -982,11 +1014,96 @@ export function UnifiedPriceListClientIsland({
         resolveSubcategoryLabel,
     ]);
 
+    const searchFilteredCategories = useMemo<UnifiedCategory[]>(() => {
+        if (deferredSearchTokens.length === 0) return filteredCategories;
+
+        const fallbackSubcategoryLabel = t('pricing.otherProcedures', 'Other procedures');
+        const decisionProblems = getAllDecisionProblems();
+
+        return filteredCategories
+            .map((category) => {
+                const localizedCategoryLabel = resolveCategoryLabel(category.category);
+
+                return {
+                    ...category,
+                    procedures: category.procedures.filter((procedure) => {
+                        const localizedProcedureLabel = resolveProcedureLabel(procedure);
+                        const rawSubcategoryLabel =
+                            procedure.subcategoryCanonical?.trim() ||
+                            procedure.subcategory?.trim() ||
+                            fallbackSubcategoryLabel;
+                        const localizedSubcategoryLabel = resolveSubcategoryLabel(
+                            procedure,
+                            fallbackSubcategoryLabel
+                        );
+
+                        const matchedDoctors = procedure.doctorPrices
+                            .map((doctorPrice) => {
+                                if (doctorPrice.staffId == null) return null;
+                                return pricingDoctors.find((doctor) => doctor.id === doctorPrice.staffId) ?? null;
+                            })
+                            .filter((doctor): doctor is PricingDoctor => doctor != null);
+
+                        const searchableFields = [
+                            procedure.name,
+                            localizedProcedureLabel,
+                            procedure.slug ?? '',
+                            category.category,
+                            localizedCategoryLabel,
+                            rawSubcategoryLabel,
+                            localizedSubcategoryLabel,
+                            procedure.description ?? '',
+                            procedure.shortDescription ?? '',
+                            ...matchedDoctors.flatMap((doctor) => [
+                                doctor.name,
+                                doctor.title ?? '',
+                                doctor.specialization ?? '',
+                            ]),
+                            ...procedure.doctorPrices.flatMap((doctorPrice) => [
+                                doctorPrice.staffName,
+                                doctorPrice.description ?? '',
+                            ]),
+                        ];
+
+                        if (matchesNormalizedTokens(deferredSearchTokens, searchableFields)) {
+                            return true;
+                        }
+
+                        return decisionProblems.some((problem) =>
+                            isProcedureMatchForProblem(problem, {
+                                id: procedure.id,
+                                name: procedure.name,
+                                slug: procedure.slug,
+                            }) &&
+                            matchesNormalizedTokens(deferredSearchTokens, [
+                                problem.id,
+                                problem.label,
+                                problem.hint ?? '',
+                                problem.searchQuery,
+                                ...(problem.keywords ?? []),
+                                ...(problem.procedureSlugs ?? []),
+                                ...(problem.categoryHints ?? []),
+                            ])
+                        );
+                    }),
+                };
+            })
+            .filter((category) => category.procedures.length > 0);
+    }, [
+        deferredSearchTokens,
+        filteredCategories,
+        pricingDoctors,
+        resolveCategoryLabel,
+        resolveProcedureLabel,
+        resolveSubcategoryLabel,
+        t,
+    ]);
+
     /*
      * Preserve backend curation order from price manager drag-and-drop.
      * Backend already returns categories + entries sorted by managed order_index/display_order.
      */
-    const sortedFilteredCategories = filteredCategories;
+    const sortedFilteredCategories = searchFilteredCategories;
 
     /**
      * List view: preserve the same category + subcategory ordering pipeline
@@ -1111,7 +1228,7 @@ export function UnifiedPriceListClientIsland({
         [sortedFilteredCategories]
     );
 
-    const isSearchActive = deferredSearchQuery.trim().length > 0;
+    const isSearchActive = deferredSearchTokens.length > 0;
 
     const flatSearchResults = useMemo(() => {
         if (!isSearchActive) return [];

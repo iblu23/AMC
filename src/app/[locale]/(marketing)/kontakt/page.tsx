@@ -5,6 +5,8 @@ import { headers } from 'next/headers';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildMedicalClinicSchema, buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 const ContactComponent = dynamic(() => import('@/components/Contact'));
 
@@ -14,19 +16,25 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
-        title: 'Contact Art Medical Center – Book Your Consultation',
-        description:
-            'Get in touch with Art Medical Center AMC in Szczecin, Poland. Book a consultation for plastic surgery or aesthetic medicine. Phone: +48 797 702 401.',
-        canonical: '/kontakt',
-        keywords: [
-            'contact plastic surgeon',
-            'book consultation',
-            'Art Medical Center contact',
-            'konsultacja chirurgia plastyczna Szczecin',
-        ],
-        locale,
-    });
+    const override = await loadPageSeoOverride('kontakt', locale);
+    return generatePageMetadata(
+        applyPageSeoOverride(
+            {
+                title: 'Contact Art Medical Center – Book Your Consultation',
+                description:
+                    'Get in touch with Art Medical Center AMC in Szczecin, Poland. Book a consultation for plastic surgery or aesthetic medicine. Phone: +48 797 702 401.',
+                canonical: '/kontakt',
+                keywords: [
+                    'contact plastic surgeon',
+                    'book consultation',
+                    'Art Medical Center contact',
+                    'konsultacja chirurgia plastyczna Szczecin',
+                ],
+                locale,
+            },
+            override
+        )
+    );
 }
 
 const schemas = [buildMedicalClinicSchema(), buildLocalBusinessSchema()];

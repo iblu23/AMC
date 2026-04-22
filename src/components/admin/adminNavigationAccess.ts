@@ -39,6 +39,7 @@ export const SUPERADMIN_ONLY_NAV_IDS = new Set([
     'admin-users',
     'chatbot',
     'agent-platform',
+    'seo-command-center',
 ] as const);
 
 export function getAllowedRolesForNavItem(item: AdminNavItemConfig): readonly string[] {

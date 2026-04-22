@@ -286,6 +286,20 @@ globalForDb._drizzlePool = pool;
 // Query performance monitoring — Step 2A from STABILITY_QUALITY_GUIDE
 instrumentPool(pool, POOL_MAX_CONNECTIONS);
 
+// Keepalive — prevents Neon serverless compute from pausing during development.
+// Sends a lightweight SELECT 1 every 4 minutes so cold-start latency is avoided.
+if (!isVercel && process.env.NODE_ENV !== 'test') {
+    const globalForKeepalive = globalThis as unknown as { _poolKeepaliveTimer?: ReturnType<typeof setInterval> };
+    if (!globalForKeepalive._poolKeepaliveTimer) {
+        globalForKeepalive._poolKeepaliveTimer = setInterval(() => {
+            pool.query('SELECT 1').catch(() => { /* ignore keepalive failures */ });
+        }, 4 * 60 * 1000);
+        if (globalForKeepalive._poolKeepaliveTimer.unref) {
+            globalForKeepalive._poolKeepaliveTimer.unref();
+        }
+    }
+}
+
 // Create Drizzle instance with schema for relations and type safety
 // Cast needed: pnpm may hoist different @types/pg versions causing Pool type conflicts
 export const db = drizzle(pool as unknown as NodePgClient, {

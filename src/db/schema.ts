@@ -3216,3 +3216,59 @@ export const roleModuleAccessRelations = relations(roleModuleAccess, ({ one }) =
         references: [appModules.slug],
     }),
 }));
+
+// ─── SEO Command Center — Page-Level Overrides ──────────────────────────────────
+/**
+ * Per-page, per-locale SEO overrides. Authored from the superadmin-only
+ * "SEO Command Center" hub. Consumed at SSR by each pillar page's
+ * `generateMetadata` via `loadPageSeoOverride(pageKey, locale)` and merged
+ * *over* the hardcoded fallback defined in the page file.
+ *
+ * A missing row (or all-null fields) means "no override" — the hardcoded
+ * fallback in `page.tsx` is used verbatim. This mirrors the existing
+ * `price_list_seo_config` pattern but is strongly typed and indexed instead
+ * of stuffed into a single `site_settings` JSON blob.
+ */
+export const pageSeoOverrides = pgTable(
+    'page_seo_overrides',
+    {
+        id: serial('id').primaryKey(),
+        /** Stable key for the page (e.g. 'home', 'kontakt', 'zespol'). */
+        pageKey: text('page_key').notNull(),
+        /** BCP-47 language code: 'pl' | 'en' | 'de'. */
+        locale: text('locale').notNull(),
+        // Basic on-page
+        titleTag: text('title_tag'),
+        metaDescription: text('meta_description'),
+        canonicalUrl: text('canonical_url'),
+        h1Override: text('h1_override'),
+        focusKeywords: text('focus_keywords'),
+        // Indexing
+        metaRobots: text('meta_robots'), // e.g. 'index, follow'
+        noindex: integer('noindex').default(0).notNull(),
+        // Social
+        ogTitle: text('og_title'),
+        ogDescription: text('og_description'),
+        ogImageUrl: text('og_image_url'),
+        ogImageAlt: text('og_image_alt'),
+        twitterCard: text('twitter_card'),
+        twitterTitle: text('twitter_title'),
+        twitterDescription: text('twitter_description'),
+        // Structured data + alternates
+        hreflangOverrides: json('hreflang_overrides'),
+        schemaMarkup: json('schema_markup'),
+        breadcrumbsEnabled: integer('breadcrumbs_enabled').default(1).notNull(),
+        // Scoring / provenance
+        seoScore: integer('seo_score'),
+        updatedBy: integer('updated_by'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pageLocaleIdx: uniqueIndex('page_seo_overrides_page_locale_idx').on(
+            table.pageKey,
+            table.locale
+        ),
+        pageIdx: index('page_seo_overrides_page_idx').on(table.pageKey),
+    })
+);

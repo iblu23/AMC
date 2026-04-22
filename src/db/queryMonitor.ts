@@ -5,7 +5,7 @@ import { log } from '@/lib/logger';
 // Configuration — thresholds from STABILITY_QUALITY_GUIDE.md Step 2A
 // ---------------------------------------------------------------------------
 const SLOW_QUERY_WARN_MS = 200;
-const SLOW_QUERY_ERROR_MS = 1000;
+const SLOW_QUERY_ERROR_MS = process.env.NODE_ENV === 'production' ? 1000 : 3000;
 const POOL_STATS_INTERVAL_MS = 30_000;
 const TOP_SLOW_QUERIES_COUNT = 10;
 const MAX_LATENCY_SAMPLES = 10_000;

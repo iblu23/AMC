@@ -14,6 +14,8 @@ import {
 } from '@/lib/medicalSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
 
 export const experimental_ppr = true;
@@ -98,24 +100,30 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
-        title: 'Plastic Surgery Poland | Luxury Plastic Surgery Europe | Szczecin',
-        description:
-            'Plastic surgery Poland authority page for international and domestic patients. Luxury plastic surgery Europe pathways in Szczecin with breast augmentation, facelift, rhinoplasty, and body contouring planning.',
-        canonical: '/',
-        keywords: [
-            'plastic surgery poland',
-            'luxury plastic surgery europe',
-            'plastic surgery szczecin',
-            'luxury plastic surgery poland',
-            'aesthetic medicine',
-            'rhinoplasty Europe',
-            'breast augmentation Poland',
-            'chirurgia plastyczna',
-            'medycyna estetyczna Szczecin',
-        ],
-        locale,
-    });
+    const override = await loadPageSeoOverride('home', locale);
+    return generatePageMetadata(
+        applyPageSeoOverride(
+            {
+                title: 'Plastic Surgery Poland | Luxury Plastic Surgery Europe | Szczecin',
+                description:
+                    'Plastic surgery Poland authority page for international and domestic patients. Luxury plastic surgery Europe pathways in Szczecin with breast augmentation, facelift, rhinoplasty, and body contouring planning.',
+                canonical: '/',
+                keywords: [
+                    'plastic surgery poland',
+                    'luxury plastic surgery europe',
+                    'plastic surgery szczecin',
+                    'luxury plastic surgery poland',
+                    'aesthetic medicine',
+                    'rhinoplasty Europe',
+                    'breast augmentation Poland',
+                    'chirurgia plastyczna',
+                    'medycyna estetyczna Szczecin',
+                ],
+                locale,
+            },
+            override
+        )
+    );
 }
 
 const schemas = [

@@ -179,6 +179,12 @@ export default function LocalSeoManagerContainer({
                         Manage dynamically generated location landing pages, metadata, and schema
                         markup
                     </p>
+                    <a
+                        href="#seo-command-center"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1D5394] hover:underline"
+                    >
+                        Open global SEO Command Center →
+                    </a>
                 </div>
                 <div className="flex items-center gap-2">
                     <button

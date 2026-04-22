@@ -6,6 +6,8 @@ import { buildMedicalClinicSchema } from '@/lib/medicalSchema';
 import { buildStaffJsonLd, generateSeoSlug } from '@/lib/staffSeo';
 import { listStaffInService } from '@/server/services/staffService';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
+import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import StaffPageClient from './_client';
 
@@ -17,7 +19,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    return generatePageMetadata({
+    const override = await loadPageSeoOverride('zespol', locale);
+    return generatePageMetadata(applyPageSeoOverride({
         title: 'Our Medical Team – Board-Certified Specialists',
         description:
             'Meet the expert team at Art Medical Center AMC in Szczecin. Led by Dr. Artur Śliwiński, a board-certified plastic surgeon with 15+ years of experience.',
@@ -33,7 +36,7 @@ export async function generateMetadata({
             contentType: 'MedicalTeamPage',
         },
         locale,
-    });
+    }, override));
 }
 
 export default async function StaffPage({ params }: { params: Promise<{ locale: string }> }) {
