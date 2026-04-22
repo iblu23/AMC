@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { adminApi } from '@/services/adminApi';
+import { AdminApiError, adminApi } from '@/services/adminApi';
 
 interface AdminSessionManagerProps {
     locale: string;
@@ -98,6 +98,10 @@ function resolveLoginRedirectReason(
         default:
             return 'expired';
     }
+}
+
+function isAuthorizationError(error: unknown): boolean {
+    return error instanceof AdminApiError && (error.status === 401 || error.status === 403);
 }
 
 export default function AdminSessionManager({ locale, children }: AdminSessionManagerProps) {
@@ -295,8 +299,17 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
             setSecondsRemaining(Math.floor(warningMs / 1000));
             markActivity(false);
             broadcastEvent({ type: 'extend' });
-        } catch {
-            await logoutWithReason('session-error');
+        } catch (error) {
+            if (isAuthorizationError(error)) {
+                await logoutWithReason('unauthorized');
+                return;
+            }
+
+            // Treat transient refresh failures as recoverable; user stays signed in until
+            // a confirmed unauthorized response or inactivity timeout.
+            setIsWarningOpen(false);
+            setSecondsRemaining(Math.floor(warningMs / 1000));
+            markActivity(false);
         }
     }, [broadcastEvent, logoutWithReason, markActivity, warningMs]);
 
@@ -323,8 +336,20 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
                 setIsAuthenticating(false);
                 lastActivityAtRef.current = Date.now();
                 scheduleTimers();
-            } catch {
-                await logoutWithReason('session-error', { broadcast: false });
+            } catch (error) {
+                if (isAuthorizationError(error)) {
+                    await logoutWithReason('unauthorized', { broadcast: false });
+                    return;
+                }
+
+                if (!isMounted) {
+                    return;
+                }
+
+                // Network/server failures can be temporary; don't terminate a valid session.
+                setIsAuthenticating(false);
+                lastActivityAtRef.current = Date.now();
+                scheduleTimers();
             }
         };
 
@@ -356,29 +381,6 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
             }
 
             markActivity(false);
-        };
-
-        const handlePageHide = (event: PageTransitionEvent) => {
-            if (event.persisted) {
-                return;
-            }
-
-            clearSessionClientData();
-            broadcastEvent({ type: 'logout', reason: 'tab-close' });
-
-            try {
-                if (
-                    typeof navigator !== 'undefined' &&
-                    typeof navigator.sendBeacon === 'function'
-                ) {
-                    navigator.sendBeacon(
-                        '/api/auth/logout',
-                        new Blob(['{}'], { type: 'application/json' })
-                    );
-                }
-            } catch {
-                // no-op
-            }
         };
 
         const handleChannelMessage = (event: MessageEvent<SessionSyncEvent>) => {
@@ -437,7 +439,6 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
         });
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
-        window.addEventListener('pagehide', handlePageHide);
         window.addEventListener('storage', handleStorageMessage);
 
         return () => {
@@ -448,7 +449,6 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
             });
 
             document.removeEventListener('visibilitychange', handleVisibilityChange);
-            window.removeEventListener('pagehide', handlePageHide);
             window.removeEventListener('storage', handleStorageMessage);
 
             if (channelRef.current) {
