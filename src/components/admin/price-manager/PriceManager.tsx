@@ -30,6 +30,7 @@ import TranslationTabs from '@/components/admin/TranslationTabs';
 import PriceFilters from './PriceFilters';
 import PriceEntryList from './PriceEntryList';
 import PriceBulkSelectionMenu from './PriceBulkSelectionMenu';
+import PriceListSeoConfig from './PriceListSeoConfig';
 import SubcategoryPanel from './SubcategoryPanel';
 import PriceEntryForm, {
     createEmptyForm,
@@ -1465,6 +1466,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     Zaznaczono: {selectedIds.size}
                 </div>
             )}
+
+            {/* Marketing price list page SEO configuration (JSON-LD + hreflang) */}
+            <PriceListSeoConfig canManage={canManage} />
 
             {/* Editor (create or edit) */}
             {editor.mode !== 'closed' && (

@@ -7,6 +7,15 @@ import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import {
+    mergeHreflangOverrides,
+    parseHreflangOverrides,
+    parseJsonLdOverride,
+    PRICE_LIST_CANONICAL_PATH,
+    type PriceListSeoConfig,
+    type PriceListSeoLocaleOverride,
+} from '@/lib/priceListSeoConfig';
+import { loadPriceListSeoConfig } from '@/lib/priceListSeoConfig.server';
 import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
 import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonShell';
 import { PriceListWebVitals } from '@/components/performance/PriceListWebVitals';
@@ -70,24 +79,77 @@ const PRICE_LIST_METADATA: Record<
     },
 };
 
+function parseKeywordOverride(keywords: string): string[] | null {
+    const trimmed = keywords.trim();
+    if (!trimmed) return null;
+    const parts = trimmed
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+    return parts.length > 0 ? parts : null;
+}
+
+function applyMetaOverrides(
+    base: { title: string; description: string; keywords: string[] },
+    override: PriceListSeoLocaleOverride | undefined
+): { title: string; description: string; keywords: string[] } {
+    if (!override) return base;
+    const keywordsOverride = parseKeywordOverride(override.keywords);
+    return {
+        title: override.title.trim() || base.title,
+        description: override.description.trim() || base.description,
+        keywords: keywordsOverride ?? base.keywords,
+    };
+}
+
+function applyHreflangOverridesToMetadata(
+    metadata: Metadata,
+    adminConfig: PriceListSeoConfig
+): Metadata {
+    const overrides = parseHreflangOverrides(adminConfig.hreflangOverrides);
+    if (!overrides || !metadata.alternates?.languages) return metadata;
+
+    const currentLanguages = metadata.alternates.languages as Record<string, string | URL>;
+    const normalized: Record<string, string> = {};
+    for (const [key, value] of Object.entries(currentLanguages)) {
+        if (typeof value === 'string') normalized[key] = value;
+        else if (value instanceof URL) normalized[key] = value.toString();
+    }
+
+    const merged = mergeHreflangOverrides(normalized, overrides);
+
+    return {
+        ...metadata,
+        alternates: {
+            ...metadata.alternates,
+            languages: merged,
+        },
+    };
+}
+
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    const metadata = PRICE_LIST_METADATA[locale] ?? PRICE_LIST_METADATA.en;
+    const baseMeta = PRICE_LIST_METADATA[locale] ?? PRICE_LIST_METADATA.en;
 
-    return generatePageMetadata({
-        title: metadata.title,
-        description: metadata.description,
-        canonical: '/cennik',
-        keywords: metadata.keywords,
+    const adminConfig = await loadPriceListSeoConfig();
+    const effective = applyMetaOverrides(baseMeta, adminConfig.perLocale[locale]);
+
+    const baseMetadata = generatePageMetadata({
+        title: effective.title,
+        description: effective.description,
+        canonical: PRICE_LIST_CANONICAL_PATH,
+        keywords: effective.keywords,
         locale,
     });
+
+    return applyHreflangOverridesToMetadata(baseMetadata, adminConfig);
 }
 
-const schema = buildLocalBusinessSchema();
+const defaultSchema = buildLocalBusinessSchema();
 
 /**
  * Resolve base URL for API calls
@@ -328,6 +390,10 @@ export default async function PriceListPage({
     const resolvedSearchParams = (await searchParams) ?? {};
     const baseUrl = resolveBaseUrl(headerStore);
 
+    const adminSeoConfig = await loadPriceListSeoConfig();
+    const adminJsonLd = parseJsonLdOverride(adminSeoConfig.jsonLd);
+    const schemaPayload = adminJsonLd ?? defaultSchema;
+
     // Phase 6: rollout flag selects orchestrator vs. legacy code path.
     // Both paths produce the same payload shape so the page component
     // stays agnostic; the chosen code path is emitted as telemetry and
@@ -350,7 +416,7 @@ export default async function PriceListPage({
                 nonce={cspNonce}
                 suppressHydrationWarning
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(schemaPayload) }}
             />
             <LandingPreloadHints nonce={cspNonce} />
             <IntentPrefetchManager />

@@ -238,7 +238,9 @@ export async function listPriceListInService(lang?: string) {
                 ? applyTranslations(procedureTranslated, priceEntryTranslations)
                 : procedureTranslated;
 
-        return mapPricingConfig(applyTranslatedAdditionalCostLabels(merged));
+        return mapPricingConfig(
+            applyTranslatedSupplementaryFields(applyTranslatedAdditionalCostLabels(merged))
+        );
     }
     return mapPricingConfig(rows);
 }
@@ -708,6 +710,46 @@ function applyTranslatedAdditionalCostLabels<T extends Record<string, unknown>>(
         return {
             ...row,
             additional_costs: normalizedAdditionalCosts,
+        };
+    });
+}
+
+function applyTranslatedSupplementaryFields<T extends Record<string, unknown>>(rows: T[]): T[] {
+    return rows.map((row) => {
+        const additionalFieldsSource =
+            row.additional_fields && typeof row.additional_fields === 'object'
+                ? (row.additional_fields as Record<string, unknown>)
+                : null;
+        const additionalFields: Record<string, string> = additionalFieldsSource
+            ? Object.fromEntries(
+                  Object.entries(additionalFieldsSource).map(([key, value]) => [
+                      key,
+                      typeof value === 'string' ? value : String(value ?? ''),
+                  ])
+              )
+            : {};
+
+        let changed = false;
+
+        const translatedPriceIncludes =
+            typeof row.price_includes === 'string' ? row.price_includes.trim() : '';
+        if (translatedPriceIncludes.length > 0) {
+            additionalFields.price_includes = translatedPriceIncludes;
+            changed = true;
+        }
+
+        const translatedAdditionalCostNote =
+            typeof row.additional_cost_note === 'string' ? row.additional_cost_note.trim() : '';
+        if (translatedAdditionalCostNote.length > 0) {
+            additionalFields.additional_cost_note = translatedAdditionalCostNote;
+            changed = true;
+        }
+
+        if (!changed) return row;
+
+        return {
+            ...row,
+            additional_fields: additionalFields,
         };
     });
 }

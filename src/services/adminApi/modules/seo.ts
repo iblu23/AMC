@@ -1,3 +1,5 @@
+import type { PriceListSeoConfig } from '@/lib/priceListSeoConfig';
+
 import type { AdminApiRequestClient } from '../core/types';
 import type {
     ContentLocationItem,
@@ -13,6 +15,14 @@ import type {
     LocationEntityType,
     SeoQaData,
 } from '../types';
+
+export interface PriceListSeoConfigResponse {
+    config: PriceListSeoConfig;
+    validation: {
+        jsonLdValid: boolean;
+        hreflangValid: boolean;
+    };
+}
 
 export const createSeoModule = (
     client: Pick<AdminApiRequestClient, 'request' | 'requestWithSWRCache'>
@@ -198,6 +208,17 @@ export const createSeoModule = (
                 mode: 'insights',
                 ...payload,
             }),
+        });
+    },
+
+    getPriceListSeoConfig() {
+        return client.request<PriceListSeoConfigResponse>('/admin/page-seo/cennik');
+    },
+
+    updatePriceListSeoConfig(config: PriceListSeoConfig) {
+        return client.request<PriceListSeoConfigResponse>('/admin/page-seo/cennik', {
+            method: 'PUT',
+            body: JSON.stringify({ config }),
         });
     },
 });
