@@ -1233,7 +1233,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                                 procedures
                                     .map((procedure) => getLinkedProcedureId(procedure))
                                     .filter(
-                                        (id): id is number => Number.isInteger(id) && id > 0
+                                        (id): id is number => id !== null && Number.isInteger(id) && id > 0
                                     )
                             )
                         );
@@ -1242,7 +1242,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                                 procedures
                                     .map((procedure) => getCatalogEntryId(procedure))
                                     .filter(
-                                        (id): id is number => Number.isInteger(id) && id > 0
+                                        (id): id is number => id !== null && Number.isInteger(id) && id > 0
                                     )
                             )
                         );
