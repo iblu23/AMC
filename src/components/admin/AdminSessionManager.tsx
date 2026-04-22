@@ -4,6 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { AdminApiError, adminApi } from '@/services/adminApi';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import {
+    AdminAccessProvider,
+    hasAllPermissionsAccess,
+    hasAnyPermissionAccess,
+    hasPermissionAccess,
+    hasRoleAccess,
+} from '@/features/auth/components/AdminAccessContext';
+import type { AuthStatus, AuthUser } from '@/features/auth/types';
 
 interface AdminSessionManagerProps {
     locale: string;
@@ -118,11 +127,14 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
     const warningMinutes = useMemo(() => getWarningMinutes(timeoutMinutes), [timeoutMinutes]);
     const warningMs = warningMinutes * 60_000;
 
-    const isLoginRoute = pathname?.endsWith('/admin/login') ?? false;
+    const isPublicAdminRoute =
+        pathname?.endsWith('/admin/login') === true ||
+        pathname?.endsWith('/admin/no-access') === true;
     const [isWarningOpen, setIsWarningOpen] = useState(false);
     const [secondsRemaining, setSecondsRemaining] = useState(Math.floor(warningMs / 1000));
-    const [isAuthenticating, setIsAuthenticating] = useState(!isLoginRoute);
+    const [isAuthenticating, setIsAuthenticating] = useState(!isPublicAdminRoute);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
     const logoutTimerRef = useRef<number | null>(null);
     const warningTimerRef = useRef<number | null>(null);
@@ -197,6 +209,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
             setIsLoggingOut(true);
             clearTimers();
             clearSessionClientData();
+            setCurrentUser(null);
 
             const shouldBroadcast = options?.broadcast !== false;
             if (shouldBroadcast) {
@@ -295,6 +308,10 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
     const extendSession = useCallback(async () => {
         try {
             await adminApi.extendSession();
+            const refreshedUser = await adminApi.getCurrentUser({ bypassCache: true });
+            if (refreshedUser.data) {
+                setCurrentUser(refreshedUser.data);
+            }
             setIsWarningOpen(false);
             setSecondsRemaining(Math.floor(warningMs / 1000));
             markActivity(false);
@@ -314,7 +331,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
     }, [broadcastEvent, logoutWithReason, markActivity, warningMs]);
 
     useEffect(() => {
-        if (isLoginRoute) {
+        if (isPublicAdminRoute) {
             setIsAuthenticating(false);
             return;
         }
@@ -323,8 +340,9 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
 
         const verifySession = async () => {
             try {
-                const response = await adminApi.getCurrentUser();
+                const response = await adminApi.getCurrentUser({ bypassCache: true });
                 if (!response.data) {
+                    setCurrentUser(null);
                     await logoutWithReason('unauthorized', { broadcast: false });
                     return;
                 }
@@ -333,11 +351,13 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
                     return;
                 }
 
+                setCurrentUser(response.data);
                 setIsAuthenticating(false);
                 lastActivityAtRef.current = Date.now();
                 scheduleTimers();
             } catch (error) {
                 if (isAuthorizationError(error)) {
+                    setCurrentUser(null);
                     await logoutWithReason('unauthorized', { broadcast: false });
                     return;
                 }
@@ -358,10 +378,10 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
         return () => {
             isMounted = false;
         };
-    }, [isLoginRoute, logoutWithReason, scheduleTimers]);
+    }, [isPublicAdminRoute, logoutWithReason, scheduleTimers]);
 
     useEffect(() => {
-        if (isLoginRoute || isAuthenticating) {
+        if (isPublicAdminRoute || isAuthenticating) {
             return;
         }
 
@@ -461,7 +481,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
         broadcastEvent,
         clearTimers,
         isAuthenticating,
-        isLoginRoute,
+        isPublicAdminRoute,
         logoutWithReason,
         markActivity,
         redirectToLogin,
@@ -469,7 +489,58 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
         timeoutMs,
     ]);
 
-    if (isLoginRoute) {
+    const authStatus: AuthStatus = isAuthenticating
+        ? 'loading'
+        : currentUser
+          ? 'authenticated'
+          : 'unauthenticated';
+
+    const adminAccessValue = useMemo(
+        () => ({
+            user: currentUser,
+            status: authStatus,
+            refreshSession: async () => {
+                try {
+                    const response = await adminApi.getCurrentUser({ bypassCache: true });
+                    if (!response.data) {
+                        setCurrentUser(null);
+                        return false;
+                    }
+
+                    setCurrentUser(response.data);
+                    return true;
+                } catch {
+                    setCurrentUser(null);
+                    return false;
+                }
+            },
+            silentRenew: async () => {
+                try {
+                    await adminApi.extendSession();
+                    const response = await adminApi.getCurrentUser({ bypassCache: true });
+                    if (!response.data) {
+                        setCurrentUser(null);
+                        return false;
+                    }
+
+                    setCurrentUser(response.data);
+                    return true;
+                } catch {
+                    return false;
+                }
+            },
+            hasRole: (roles: readonly string[]) => hasRoleAccess(currentUser?.role, roles),
+            hasPermission: (permission: string) =>
+                hasPermissionAccess(currentUser?.permissions, permission),
+            hasAnyPermission: (permissions: readonly string[]) =>
+                hasAnyPermissionAccess(currentUser?.permissions, permissions),
+            hasAllPermissions: (permissions: readonly string[]) =>
+                hasAllPermissionsAccess(currentUser?.permissions, permissions),
+        }),
+        [authStatus, currentUser]
+    );
+
+    if (isPublicAdminRoute) {
         return <>{children}</>;
     }
 
@@ -487,7 +558,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
     }
 
     return (
-        <>
+        <AdminAccessProvider value={adminAccessValue}>
             <button
                 type="button"
                 onClick={() => void logoutWithReason('manual')}
@@ -497,7 +568,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
                 {t('admin.nav.logout', { defaultValue: 'Logout' })}
             </button>
 
-            {children}
+            <ProtectedRoute>{children}</ProtectedRoute>
 
             {isWarningOpen && (
                 <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1A2332]/45 p-4">
@@ -539,6 +610,6 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
                     </div>
                 </div>
             )}
-        </>
+        </AdminAccessProvider>
     );
 }

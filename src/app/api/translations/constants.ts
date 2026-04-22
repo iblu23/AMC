@@ -55,6 +55,9 @@ export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
         'short_description',
         'description',
         'price_text',
+        'price_includes',
+        'additional_cost_note',
+        'additional_cost_labels',
     ],
     content_locations: ['title_variant', 'description_variant', 'content_variant'],
 };

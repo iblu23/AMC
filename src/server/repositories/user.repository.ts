@@ -87,6 +87,7 @@ export type AdminUserMe = {
     email: string;
     name: string;
     role: string;
+    permissions: string[];
     is_email_verified: number;
     email_verified_at: string | null;
     last_login: string | null;
@@ -221,6 +222,7 @@ export async function findAdminUserById(userId: number): Promise<AdminUserMe | n
                 email: adminUsers.email,
                 name: adminUsers.name,
                 role: adminUsers.role,
+                permissions: adminUsers.permissions,
                 is_email_verified: sql<number>`COALESCE(${adminUsers.isEmailVerified}, CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END)`,
                 email_verified_at: adminUsers.emailVerifiedAt,
                 last_login: adminUsers.lastLogin,
@@ -250,6 +252,7 @@ export async function findAdminUserById(userId: number): Promise<AdminUserMe | n
                 email: adminUsers.email,
                 name: adminUsers.name,
                 role: adminUsers.role,
+                permissions: sql<string[]>`'[]'::json`,
                 is_email_verified: sql<number>`CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END`,
                 email_verified_at: sql<string | null>`NULL::timestamp`,
                 last_login: adminUsers.lastLogin,

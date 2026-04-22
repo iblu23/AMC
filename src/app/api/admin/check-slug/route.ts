@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
+    const auth = await requireAdminRole(request);
+    if (!auth.allowed) return auth.response;
+
     const url = new URL(request.url);
     const slug = url.searchParams.get('slug')?.trim();
     const type = url.searchParams.get('type') || 'procedure';

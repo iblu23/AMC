@@ -80,6 +80,7 @@ import {
     PASSWORD_HISTORY_DEPTH,
 } from '@/server/security/passwordPolicy';
 import { sanitizeAuditDetail } from '@/server/security/auditSanitizer';
+import { getPermissionsForRole } from '@/server/security/rbac';
 import { checkProgressiveRateLimit } from '@/server/utils/rateLimit';
 import type {
     AuditLogQuery,
@@ -1180,11 +1181,17 @@ export async function getCurrentUserInService(token: string, jwtSecret: string) 
     if (!user) {
         throw new AuthDomainError('User not found', 404);
     }
+
+    const rolePermissions = getPermissionsForRole(user.role);
+    const dbPermissions = Array.isArray(user.permissions) ? user.permissions : [];
+    const permissions = [...new Set([...rolePermissions, ...dbPermissions])].sort();
+
     return {
         id: user.id,
         email: user.email,
         name: user.name,
         role: user.role,
+        permissions,
         lastLogin: user.last_login,
         isEmailVerified: isEmailVerifiedUser(user),
         emailVerifiedAt: user.email_verified_at,

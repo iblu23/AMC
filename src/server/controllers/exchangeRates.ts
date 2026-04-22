@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { log } from '@/lib/logger';
 import {
     getCurrentExchangeRates,
     updateExchangeRatesManually,
@@ -17,17 +18,28 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
 export async function getExchangeRates(request: NextRequest) {
     try {
         const refresh = request.nextUrl.searchParams.get('refresh') === 'true';
+        if (refresh) {
+            log.warn('security_event:public_exchange_rates_refresh_attempt', {
+                route: '/api/exchange-rates',
+                method: request.method,
+                requestId: request.headers.get('x-request-id') ?? 'unknown',
+                ipCountry: request.headers.get('x-vercel-ip-country') ?? 'unknown',
+            });
+
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Public exchange-rate refresh is disabled. Use the admin refresh route.',
+                },
+                { status: 400 }
+            );
+        }
+
         const data = await getCurrentExchangeRates({
-            forceExternalRefresh: refresh,
             allowExternalRefresh: true,
         });
 
-        const warning =
-            refresh && data.stale
-                ? 'Refresh was requested but rates remain stale — check server logs for DB errors'
-                : undefined;
-
-        return NextResponse.json({ success: true, data, warning });
+        return NextResponse.json({ success: true, data });
     } catch (error) {
         return handleError(error, 'Failed to fetch exchange rates');
     }

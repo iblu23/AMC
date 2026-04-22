@@ -21,6 +21,9 @@ export const bookingStatusEnum = pgEnum('booking_status', [
     'cancelled',
     'no-show',
 ]);
+
+/** RBAC role hierarchy: superadmin > admin > user (deny-by-default). */
+export const adminUserRoleEnum = pgEnum('admin_user_role', ['superadmin', 'admin', 'user']);
 export const paymentStatusEnum = pgEnum('payment_status', ['unpaid', 'paid', 'refunded', 'failed']);
 export const consultationStatusEnum = pgEnum('consultation_status', [
     'available',
@@ -796,6 +799,7 @@ export const adminUsers = pgTable(
         email: text('email').notNull(),
         passwordHash: text('password_hash').notNull(),
         role: text('role').default('admin').notNull(),
+        permissions: json('permissions').$type<string[]>().default([]).notNull(),
         isActive: integer('is_active').default(1).notNull(),
         failedLoginAttempts: integer('failed_login_attempts').default(0).notNull(),
         lastFailedLoginAt: timestamp('last_failed_login_at'),
@@ -3091,5 +3095,87 @@ export const founderPhotosRelations = relations(founderPhotos, ({ one }) => ({
     staff: one(staff, {
         fields: [founderPhotos.staffId],
         references: [staff.id],
+    }),
+}));
+
+// ── Module Registry ───────────────────────────────────────────────────────────
+//
+// Centralised catalogue of all application modules (admin panel pages/sections).
+// Acts as the single source of truth for navigation, permission checks, and
+// the access-control mapping layer.
+//
+
+export const appModules = pgTable(
+    'app_modules',
+    {
+        id: serial('id').primaryKey(),
+        /** URL-safe identifier — used as the foreign key in role_module_access. */
+        slug: text('slug').notNull(),
+        /** Human-readable display name (may be localised at the UI layer). */
+        label: text('label').notNull(),
+        /** Optional description of what the module covers. */
+        description: text('description'),
+        /** Icon identifier (e.g. Lucide icon name or custom token). */
+        icon: text('icon'),
+        /** Next.js route path for the module's primary page. */
+        route: text('route'),
+        /** Controls display order in navigation / listings. */
+        sortOrder: integer('sort_order').default(0).notNull(),
+        /** Soft-disable a module without removing it from the registry. */
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('app_modules_slug_idx').on(table.slug),
+        sortIdx: index('app_modules_sort_idx').on(table.sortOrder),
+        activeIdx: index('app_modules_active_idx').on(table.isActive),
+    })
+);
+
+/**
+ * Maps a role to the set of actions it may perform on an app module.
+ *
+ * allowedActions stores a JSON string array:
+ *   ["*"]                     — superadmin wildcard (all actions)
+ *   ["read"]                  — read-only
+ *   ["read","write"]          — read + write
+ *   ["read","write","delete"] — full CRUD
+ *   []                        — explicitly denied (no access)
+ */
+export const roleModuleAccess = pgTable(
+    'role_module_access',
+    {
+        id: serial('id').primaryKey(),
+        /** Role string — must match one of the values in adminUserRoleEnum. */
+        role: text('role').notNull(),
+        /** Foreign key referencing app_modules.slug for human-readable joins. */
+        moduleSlug: text('module_slug').notNull(),
+        /**
+         * JSON array of permitted actions.
+         * Use ["*"] for superadmin full access, or explicit strings for scoped roles.
+         */
+        allowedActions: json('allowed_actions').$type<string[]>().notNull().default([]),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        roleModuleIdx: uniqueIndex('role_module_access_role_slug_idx').on(
+            table.role,
+            table.moduleSlug
+        ),
+        roleIdx: index('role_module_access_role_idx').on(table.role),
+        slugIdx: index('role_module_access_slug_idx').on(table.moduleSlug),
+    })
+);
+
+export const appModulesRelations = relations(appModules, ({ many }) => ({
+    roleAccess: many(roleModuleAccess),
+}));
+
+export const roleModuleAccessRelations = relations(roleModuleAccess, ({ one }) => ({
+    module: one(appModules, {
+        fields: [roleModuleAccess.moduleSlug],
+        references: [appModules.slug],
     }),
 }));

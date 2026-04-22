@@ -8,4 +8,10 @@ export interface AuthUser {
     email: string;
     name: string;
     role: string;
+    permissions: string[];
+    lastLogin?: string | null;
+    isEmailVerified?: boolean;
+    emailVerifiedAt?: string | null;
 }
+
+export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';

@@ -28,25 +28,6 @@ function createBasePricingComponent(price: number): ProcedurePriceComponent {
     };
 }
 
-function createPricingComponent(
-    type: ProcedurePriceComponent['type'] = 'addon'
-): ProcedurePriceComponent {
-    const id = buildEditorId('component');
-    return {
-        id,
-        key: id,
-        type,
-        label: createLocalizedText('', '', ''),
-        amountPln: 0,
-        chargeType: type === 'base' ? 'included' : 'additional',
-        recurrence: 'one_time',
-        defaultSelected: false,
-        required: false,
-        quantity: null,
-        sortOrder: 0,
-    };
-}
-
 function normalizeSimplifiedPricingConfig(config: ProcedurePricingConfig): ProcedurePricingConfig {
     const existingGroup = config.groups[0];
     const fallbackGroup: ProcedurePriceGroup = {

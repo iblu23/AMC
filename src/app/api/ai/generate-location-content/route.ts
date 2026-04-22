@@ -18,6 +18,7 @@ import {
     sanitizeMultilineText,
 } from '@/server/validators/security';
 import { validationErrorResponse } from '@/server/utils/validationResponses';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -217,6 +218,9 @@ async function fetchLocationData(locationId: number): Promise<LocationRow | null
 // POST /api/ai/generate-location-content
 export const POST = withErrorHandling(
     async (request: NextRequest) => {
+        const auth = await requireAdminRole(request);
+        if (!auth.allowed) return auth.response;
+
         const parsedBody = generateRequestSchema.safeParse(
             (await request.json()) as GenerateRequest
         );

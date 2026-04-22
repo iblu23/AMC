@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { getSecurityMetrics, getWeeklyReport } from '@/server/security/securityEventAggregator';
+import { requireRbacPermission, PERMISSIONS } from '@/app/api/_lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
+    // Requires security:events_read – granted to admin and superadmin
+    const auth = await requireRbacPermission(request, PERMISSIONS.SECURITY_EVENTS_READ);
+    if (!auth.allowed) return auth.response;
+
     const url = new URL(request.url);
     const view = url.searchParams.get('view') ?? 'metrics';
 

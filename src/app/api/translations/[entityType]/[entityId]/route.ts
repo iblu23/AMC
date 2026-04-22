@@ -31,6 +31,18 @@ interface TranslationInputMetadata {
     verifiedBy?: number;
 }
 
+function isAllowedTranslatableField(entityType: string, allowedFields: string[], field: string): boolean {
+    if (allowedFields.includes(field)) {
+        return true;
+    }
+
+    if (entityType === 'price_catalog_entries' && /^additional_cost_label_\d+$/.test(field)) {
+        return true;
+    }
+
+    return false;
+}
+
 function parseTranslationValue(rawValue: unknown): TranslationInputMetadata | null {
     if (rawValue == null) return null;
 
@@ -100,6 +112,78 @@ function parseIssues(value: string | null): string[] {
         return Array.isArray(parsed) ? parsed.map((item) => String(item)) : [];
     } catch {
         return [];
+    }
+}
+
+function splitAdditionalCostLabels(value: string): string[] {
+    return value
+        .split(/\r?\n|[|;,]+/g)
+        .map((item) => item.trim())
+        .filter(Boolean);
+}
+
+async function fetchPriceCatalogAdditionalCostLabels(entryId: number): Promise<string[]> {
+    const { rows } = await query<{ additional_costs: unknown }>(
+        `SELECT additional_costs
+         FROM price_catalog_entries
+         WHERE id = $1
+         LIMIT 1`,
+        [entryId]
+    );
+
+    const additionalCosts = rows[0]?.additional_costs;
+    if (!Array.isArray(additionalCosts)) return [];
+
+    const labels: string[] = [];
+    for (const item of additionalCosts as Array<{ label?: unknown }>) {
+        if (typeof item?.label !== 'string') continue;
+        const normalized = item.label.trim();
+        if (!normalized) continue;
+        labels.push(normalized);
+    }
+
+    return labels;
+}
+
+async function upsertIndexedAdditionalCostLabelTranslations(input: {
+    entityId: number;
+    lang: string;
+    locale: string;
+    translatedLabelsRaw: string;
+    sourceLabelsRaw?: string;
+    sourceLang: string | null;
+    sourceLocale: string | null;
+    provider: string | null;
+    engine: string | null;
+}) {
+    const translatedLabels = splitAdditionalCostLabels(input.translatedLabelsRaw);
+    if (translatedLabels.length === 0) return;
+
+    const sourceLabels = splitAdditionalCostLabels(input.sourceLabelsRaw ?? '');
+    const canonicalLabels = await fetchPriceCatalogAdditionalCostLabels(input.entityId);
+    const maxItems = canonicalLabels.length > 0 ? canonicalLabels.length : translatedLabels.length;
+    const labelsToPersist = translatedLabels.slice(0, maxItems);
+
+    for (let index = 0; index < labelsToPersist.length; index += 1) {
+        const fieldName = `additional_cost_label_${index + 1}`;
+        const value = labelsToPersist[index];
+        const sourceValue = sourceLabels[index] ?? canonicalLabels[index] ?? null;
+
+        await upsertContentTranslation({
+            entity_type: 'price_catalog_entries',
+            entity_id: input.entityId,
+            field_name: fieldName,
+            lang: input.lang,
+            locale: input.locale,
+            value,
+            auto_translated: 1,
+            human_verified: 0,
+            source_lang: input.sourceLang,
+            source_locale: input.sourceLocale,
+            source_value: sourceValue,
+            translation_provider: input.provider,
+            translation_engine: input.engine,
+        });
     }
 }
 
@@ -288,7 +372,7 @@ async function PUTHandler(
             }
 
             for (const [fieldName, value] of Object.entries(fields || {})) {
-                if (!allowedFields.includes(fieldName)) continue;
+                if (!isAllowedTranslatableField(entityType, allowedFields, fieldName)) continue;
 
                 const parsedValue = parseTranslationValue(value);
                 if (!parsedValue) {
@@ -363,6 +447,20 @@ async function PUTHandler(
                     verified_by: parsedValue.verifiedBy || null,
                 });
                 savedCount += 1;
+
+                if (entityType === 'price_catalog_entries' && fieldName === 'additional_cost_labels') {
+                    await upsertIndexedAdditionalCostLabelTranslations({
+                        entityId: parsedEntityId,
+                        lang: localeMeta.lang,
+                        locale: parsedValue.locale || localeMeta.locale,
+                        translatedLabelsRaw: parsedValue.value,
+                        sourceLabelsRaw: parsedValue.sourceValue,
+                        sourceLang,
+                        sourceLocale,
+                        provider: parsedValue.provider || null,
+                        engine: parsedValue.engine || null,
+                    });
+                }
             }
         }
 
@@ -514,7 +612,9 @@ async function PATCHHandler(
 
         if (!body.verifyAllAutoTranslated) {
             const fields = Array.isArray(body.fields)
-                ? body.fields.filter((field) => allowedFields.includes(field))
+                ? body.fields.filter((field) =>
+                      isAllowedTranslatableField(entityType, allowedFields, field)
+                  )
                 : [];
 
             if (fields.length === 0) {

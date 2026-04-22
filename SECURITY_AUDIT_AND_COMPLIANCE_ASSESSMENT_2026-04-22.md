@@ -467,7 +467,7 @@ export async function POST(request: NextRequest) {
 // PUT/DELETE similarly
 ```
 
-3. **Permission model** — Ensure only users with `news:write` or `admin` role can mutate content; audit all existing admin user roles.
+3. **Permission model** — Ensure only users with `news:write` or `admin` or `superadmin` role can mutate content; audit all existing admin user roles.
 
 **Validation Test:**
 

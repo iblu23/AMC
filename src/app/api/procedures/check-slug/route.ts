@@ -4,11 +4,15 @@ import { news, procedures, services, staff } from '@/db/schema';
 import { and, eq, ne } from 'drizzle-orm';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { buildSlugAlternatives } from '@/features/procedures/validation/seoValidation';
+import { requireProceduresManage } from '../auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
+    const auth = await requireProceduresManage(request);
+    if (!auth.allowed) return auth.response;
+
     const url = new URL(request.url);
     const slug = url.searchParams.get('slug');
     const excludeId = url.searchParams.get('exclude_id');

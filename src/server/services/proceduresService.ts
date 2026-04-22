@@ -233,7 +233,7 @@ export async function listPriceListInService(lang?: string) {
                 ? applyTranslations(procedureTranslated, priceEntryTranslations)
                 : procedureTranslated;
 
-        return mapPricingConfig(merged);
+        return mapPricingConfig(applyTranslatedAdditionalCostLabels(merged));
     }
     return mapPricingConfig(rows);
 }
@@ -664,6 +664,46 @@ function applyTranslations<T extends Record<string, unknown>>(
         }
 
         return { ...row, ...translated };
+    });
+}
+
+function applyTranslatedAdditionalCostLabels<T extends Record<string, unknown>>(rows: T[]): T[] {
+    return rows.map((row) => {
+        const additionalCostsRaw = row.additional_costs;
+        if (!Array.isArray(additionalCostsRaw) || additionalCostsRaw.length === 0) {
+            return row;
+        }
+
+        const indexedLabels = additionalCostsRaw.map((_, index) => {
+            const key = `additional_cost_label_${index + 1}`;
+            const value = row[key];
+            return typeof value === 'string' ? value.trim() : '';
+        });
+        const hasIndexedLabels = indexedLabels.some((label) => label.length > 0);
+        const fallbackLabels =
+            typeof row.additional_cost_labels === 'string'
+                ? row.additional_cost_labels
+                      .split(/\r?\n|[|;,]+/g)
+                      .map((item) => item.trim())
+                      .filter(Boolean)
+                : [];
+
+        if (!hasIndexedLabels && fallbackLabels.length === 0) {
+            return row;
+        }
+
+        const normalizedAdditionalCosts = additionalCostsRaw.map((item, index) => {
+            if (!item || typeof item !== 'object') return item;
+            const source = item as Record<string, unknown>;
+            const translatedLabel = hasIndexedLabels ? indexedLabels[index] : fallbackLabels[index];
+            if (!translatedLabel) return item;
+            return { ...source, label: translatedLabel };
+        });
+
+        return {
+            ...row,
+            additional_costs: normalizedAdditionalCosts,
+        };
     });
 }
 

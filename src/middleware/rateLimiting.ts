@@ -70,6 +70,20 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         readBurstAllowance: 80,
         authenticatedReadBurstAllowance: 120,
     },
+    '/api/admin/exchange-rates/refresh': {
+        readLimit: 2,
+        writeLimit: 2,
+        authenticatedReadLimit: 4,
+        authenticatedWriteLimit: 4,
+        windowMs: 60_000,
+    },
+    '/api/cron/exchange-rates': {
+        readLimit: 2,
+        writeLimit: 2,
+        authenticatedReadLimit: 4,
+        authenticatedWriteLimit: 4,
+        windowMs: 60_000,
+    },
 
     // ── Contact/booking forms — 5 req/min per IP ──────────────────────
     '/api/contact': {
@@ -422,6 +436,23 @@ function hashIp(identifier: string): string {
 
 function emitRateLimitTelemetry(event: RateLimitTelemetryEvent): void {
     const hashedClient = hashIp(event.clientIdentifier);
+
+    if (
+        event.pathname === '/api/admin/exchange-rates/refresh' ||
+        event.pathname === '/api/cron/exchange-rates'
+    ) {
+        log.warn('security_event:exchange_rate_refresh_rate_limited', {
+            route: event.pathname,
+            method: event.method,
+            tier: event.tier,
+            client: hashedClient,
+            limit: event.limit,
+            remaining: event.remaining,
+            source: event.source,
+            retryAfterSeconds: event.retryAfterSeconds,
+            geoCountry: event.geoCountry ?? 'unknown',
+        });
+    }
 
     log.warn('rate_limit_exceeded', {
         route: 'rateLimit/telemetry',

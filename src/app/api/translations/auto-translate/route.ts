@@ -13,7 +13,13 @@ import {
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
 import { getChatbotConfig } from '@/server/services/chatbot';
-import { collectHuggingFaceApiKeys } from '@/ai/huggingface';
+import {
+    DEFAULT_HUGGINGFACE_MODEL,
+    callHuggingFaceChat,
+    collectHuggingFaceApiKeys,
+    extractJsonPayload,
+    resolveHuggingFaceModel,
+} from '@/ai/huggingface';
 import { upsertContentTranslation } from '../_lib/upsertContentTranslation';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
@@ -30,6 +36,18 @@ class HuggingFaceTranslationError extends Error {
         this.status = status;
         this.retryAfterSeconds = retryAfterSeconds;
     }
+}
+
+function isAllowedTranslatableField(entityType: string, allowedFields: string[], field: string): boolean {
+    if (allowedFields.includes(field)) {
+        return true;
+    }
+
+    if (entityType === 'price_catalog_entries' && /^additional_cost_label_\d+$/.test(field)) {
+        return true;
+    }
+
+    return false;
 }
 
 async function POSTHandler(request: NextRequest) {
@@ -75,7 +93,11 @@ async function POSTHandler(request: NextRequest) {
 
         const fieldsToTranslate: Record<string, string> = {};
         for (const [field, value] of Object.entries(body.fields)) {
-            if (allowedFields.includes(field) && value && String(value).trim()) {
+            if (
+                isAllowedTranslatableField(body.entityType, allowedFields, field) &&
+                value &&
+                String(value).trim()
+            ) {
                 fieldsToTranslate[field] = String(value).trim();
             }
         }
@@ -322,59 +344,41 @@ ${JSON.stringify(fields, null, 2)}`;
 
     const maxRetriesPerKey = 2;
     let lastRateLimitError: HuggingFaceTranslationError | null = null;
+    const chatbotConfig = await getChatbotConfig().catch(() => null);
+    const model = resolveHuggingFaceModel(chatbotConfig?.model, DEFAULT_HUGGINGFACE_MODEL);
 
     for (let keyIndex = 0; keyIndex < apiKeys.length; keyIndex += 1) {
         for (let attempt = 0; attempt <= maxRetriesPerKey; attempt += 1) {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 45000);
             try {
-                const response = await fetch('https://router.huggingface.co/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${apiKeys[keyIndex]}`,
-                    },
-                    body: JSON.stringify({
-                        model: 'Qwen/Qwen2.5-7B-Instruct',
-                        messages: [{ role: 'user', content: prompt }],
-                        temperature: 0.2,
-                        max_tokens: 4096,
-                        response_format: { type: 'json_object' },
-                    }),
-                    signal: controller.signal,
-                });
+                const text = await callHuggingFaceChat(
+                    apiKeys[keyIndex],
+                    model,
+                    [{ role: 'user', content: prompt }],
+                    0.2,
+                    4096,
+                    controller.signal
+                );
                 clearTimeout(timeoutId);
-
-                if (!response.ok) {
-                    const payload = (await response.json().catch(() => ({}))) as {
-                        error?: unknown;
-                    };
-
-                    const retryAfterRaw = response.headers.get('retry-after');
-                    const retryAfterSeconds = retryAfterRaw ? Number(retryAfterRaw) : undefined;
-                    const errorMessage =
-                        typeof payload.error === 'string'
-                            ? payload.error
-                            : JSON.stringify(payload.error ?? response.statusText);
-
-                    throw new HuggingFaceTranslationError(
-                        `Hugging Face API error (${response.status}): ${errorMessage}`,
-                        response.status,
-                        Number.isFinite(retryAfterSeconds) ? retryAfterSeconds : undefined
-                    );
+                if (!text) throw new Error('Empty response from Hugging Face');
+                const parsed = extractJsonPayload(text);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    throw new Error('Invalid JSON object in Hugging Face translation response');
                 }
 
-                const payload = (await response.json()) as {
-                    choices?: Array<{ message?: { content?: string } }>;
-                };
-                const text = payload.choices?.[0]?.message?.content?.trim();
-                if (!text) throw new Error('Empty response from Hugging Face');
+                const normalized: Record<string, string> = {};
+                for (const [fieldName, value] of Object.entries(parsed as Record<string, unknown>)) {
+                    if (typeof value === 'string') {
+                        normalized[fieldName] = value.trim();
+                        continue;
+                    }
+                    if (value != null) {
+                        normalized[fieldName] = String(value).trim();
+                    }
+                }
 
-                const cleanText = text
-                    .replace(/```json\s*/g, '')
-                    .replace(/```\s*/g, '')
-                    .trim();
-                return JSON.parse(cleanText) as Record<string, string>;
+                return normalized;
             } catch (error) {
                 clearTimeout(timeoutId);
 
@@ -384,6 +388,40 @@ ${JSON.stringify(fields, null, 2)}`;
                         continue;
                     }
                     throw new Error('Hugging Face request timeout while translating content');
+                }
+
+                if (
+                    error &&
+                    typeof error === 'object' &&
+                    'status' in error &&
+                    typeof (error as { status?: unknown }).status === 'number'
+                ) {
+                    const status = (error as { status: number }).status;
+                    if (status === 429) {
+                        const apiError = new HuggingFaceTranslationError(
+                            error instanceof Error
+                                ? error.message
+                                : 'Hugging Face rate limit reached',
+                            status
+                        );
+                        lastRateLimitError = apiError;
+
+                        if (attempt < maxRetriesPerKey) {
+                            await sleep(getRetryDelayMs(attempt, apiError.retryAfterSeconds));
+                            continue;
+                        }
+
+                        if (keyIndex < apiKeys.length - 1) {
+                            log.warn('Hugging Face translation quota reached, switching API key', {
+                                route: '/api/translations/auto-translate',
+                                keyIndex,
+                                totalKeys: apiKeys.length,
+                                sourceLang,
+                                targetLang,
+                            });
+                            break;
+                        }
+                    }
                 }
 
                 if (error instanceof HuggingFaceTranslationError && error.status === 429) {

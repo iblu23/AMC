@@ -26,6 +26,20 @@ function validateRateLimitingConfiguration(): void {
     }
 }
 
+function validateCronSecretConfiguration(): void {
+    const cronSecret = process.env.CRON_SECRET?.trim() ?? '';
+
+    if (process.env.NODE_ENV === 'production' && cronSecret.length === 0) {
+        throw new Error('CRON_SECRET must be configured in production');
+    }
+
+    if (cronSecret.length === 0) {
+        log.warn('CRON_SECRET is not configured; cron exchange-rate refresh will fail closed', {
+            route: 'startup',
+        });
+    }
+}
+
 export function validateSecurityStartupConfiguration(): void {
     const startupGlobal = globalThis as GlobalStartupState;
     if (startupGlobal.__amcStartupConfigValidated) {
@@ -39,6 +53,7 @@ export function validateSecurityStartupConfiguration(): void {
     });
 
     validateRateLimitingConfiguration();
+    validateCronSecretConfiguration();
 
     startupGlobal.__amcStartupConfigValidated = true;
 }

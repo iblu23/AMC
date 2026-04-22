@@ -1345,6 +1345,52 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     );
 
     const ConfigEditor = PricingConfigEditor ?? DefaultPricingConfigEditor;
+    const additionalCostLabelFields = form.additionalCosts
+        .map((cost, index) => ({
+            key: `additional_cost_label_${index + 1}`,
+            label: `Koszt dodatkowy #${index + 1}`,
+            sourceValue: cost.label.trim(),
+        }))
+        .filter((item) => item.sourceValue.length > 0);
+
+    const translationFields = [
+        { key: 'name', label: 'Nazwa', type: 'text' as const },
+        { key: 'category', label: 'Kategoria', type: 'text' as const },
+        { key: 'subcategory', label: 'Podkategoria', type: 'text' as const },
+        {
+            key: 'price_includes',
+            label: 'Cena zawiera',
+            type: 'textarea' as const,
+        },
+        {
+            key: 'additional_cost_note',
+            label: 'Notatka kosztów dodatkowych',
+            type: 'textarea' as const,
+        },
+        ...additionalCostLabelFields.map((item) => ({
+            key: item.key,
+            label: item.label,
+            type: 'text' as const,
+        })),
+    ];
+    const translationSourceValues: Record<string, string> = {
+        name: form.name,
+        category: form.category,
+        subcategory: form.subcategory,
+        price_includes:
+            form.priceIncludes ||
+            (editor.mode === 'edit' ? editor.entry.additional_fields?.[PRICE_INCLUDES_FIELD_KEY] : '') ||
+            '',
+        additional_cost_note:
+            form.additionalCostNote ||
+            (editor.mode === 'edit'
+                ? editor.entry.additional_fields?.[ADDITIONAL_COST_NOTE_FIELD_KEY]
+                : '') ||
+            '',
+    };
+    for (const item of additionalCostLabelFields) {
+        translationSourceValues[item.key] = item.sourceValue;
+    }
 
     return (
         <div className="space-y-4">
@@ -1475,34 +1521,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         <TranslationTabs
                             entityType="price_catalog_entries"
                             entityId={editor.entry.id}
-                            fields={[
-                                { key: 'name', label: 'Nazwa', type: 'text' },
-                                { key: 'category', label: 'Kategoria', type: 'text' },
-                                { key: 'subcategory', label: 'Podkategoria', type: 'text' },
-                                {
-                                    key: 'price_text',
-                                    label: 'Cena wyświetlana',
-                                    type: 'text',
-                                },
-                                {
-                                    key: 'short_description',
-                                    label: 'Krótki opis',
-                                    type: 'text',
-                                },
-                                {
-                                    key: 'description',
-                                    label: 'Opis',
-                                    type: 'textarea',
-                                },
-                            ]}
-                            sourceValues={{
-                                name: form.name,
-                                category: form.category,
-                                subcategory: form.subcategory,
-                                price_text: form.priceText,
-                                short_description: editor.entry.short_description ?? '',
-                                description: editor.entry.description ?? '',
-                            }}
+                            fields={translationFields}
+                            sourceValues={translationSourceValues}
                         />
                     )}
                 </div>

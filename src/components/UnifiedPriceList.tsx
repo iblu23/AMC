@@ -72,18 +72,12 @@ import {
 } from '@/stores/cennikViewPreferencesStore';
 import { useCennikLiveStore, cennikLiveSelectors } from '@/stores/cennikLiveStore';
 import { useCennikUiStore, cennikUiSelectors } from '@/stores/cennikUiStore';
+import { PriceListFootnotes } from './pricing/PriceListFootnotes';
 
 const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'), {
     ssr: false,
     loading: () => null,
 });
-
-const PriceListFootnotes = dynamic(
-    () => import('./pricing/PriceListFootnotes').then((module) => module.PriceListFootnotes),
-    {
-        loading: () => null,
-    }
-);
 
 function DeferredPriceListFootnotes(props: {
     isLoading: boolean;

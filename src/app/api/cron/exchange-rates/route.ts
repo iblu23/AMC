@@ -16,8 +16,18 @@ export const maxDuration = 30;
  * via `automaticVercelMonitors: true` in next.config.ts.
  */
 async function handler(request: NextRequest): Promise<Response> {
+    const cronSecret = process.env.CRON_SECRET?.trim();
+    if (!cronSecret) {
+        log.error('security_event:missing_cron_secret_exchange_rates', {
+            route: '/api/cron/exchange-rates',
+            method: request.method,
+        });
+
+        return NextResponse.json({ error: 'Service unavailable' }, { status: 503 });
+    }
+
     const authHeader = request.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (authHeader !== `Bearer ${cronSecret}`) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

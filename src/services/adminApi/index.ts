@@ -629,12 +629,22 @@ class AdminApiService {
         });
     }
 
-    async getCurrentUser() {
-        return this.requestWithSWRCache<{ id: number; email: string; name: string; role: string }>(
+    async getCurrentUser(options?: { bypassCache?: boolean }) {
+        return this.requestWithSWRCache<{
+            id: number;
+            email: string;
+            name: string;
+            role: string;
+            permissions: string[];
+            lastLogin: string | null;
+            isEmailVerified: boolean;
+            emailVerifiedAt: string | null;
+        }>(
             'auth:me',
             '/auth/me',
             {},
-            { ttlMs: 60_000, swrMs: 240_000 }
+            { ttlMs: 60_000, swrMs: 240_000 },
+            options?.bypassCache ?? false
         );
     }
 

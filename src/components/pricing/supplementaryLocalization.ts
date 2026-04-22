@@ -40,7 +40,7 @@ export function localizeSupplementaryContent(value: string, t: TranslateFn): str
     const lines = value.split('\n');
     return lines
         .map((line) => {
-            const match = line.match(/^(\s*[•❖*\-]\s*)?(.*)$/);
+            const match = line.match(/^(\s*[•❖*-]\s*)?(.*)$/);
             if (!match) return line;
             const prefix = match[1] ?? '';
             const body = match[2] ?? '';

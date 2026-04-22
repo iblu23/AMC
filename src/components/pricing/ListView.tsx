@@ -586,6 +586,7 @@ function ListViewImpl({
                                                                                 scopeBadge={
                                                                                     resolvedBadge
                                                                                 }
+                                                                                hideContextLabels
                                                                             />
                                                                         );
                                                                     }
@@ -657,6 +658,7 @@ interface PriceListRowItemProps {
     onActivate?: (row: PriceListRow) => void;
     t: ListViewProps['t'];
     scopeBadge: ScopeBadgeVariant | null;
+    hideContextLabels?: boolean;
 }
 
 const ROW_BG_BASE = 'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(250,248,245,0.52) 100%)';
@@ -671,8 +673,8 @@ function PriceListRowItem({
     onActivate,
     t,
     scopeBadge,
+    hideContextLabels = false,
 }: PriceListRowItemProps) {
-    const categoryLabel = row.category;
     const displayPriceText =
         typeof row.priceRangeMin === 'number' &&
         typeof row.priceRangeMax === 'number' &&
@@ -944,6 +946,7 @@ function PriceListRowItem({
                                 </span>
                                 {scopeBadge && <ScopeBadge variant={scopeBadge} size="sm" t={t} />}
                             </div>
+                            {!hideContextLabels && (
                             <span
                                 className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[9px] font-semibold uppercase tracking-[0.12em] sm:gap-1.5 sm:text-[10px]"
                                 style={{ color: color.textMuted }}
@@ -961,6 +964,7 @@ function PriceListRowItem({
                                     </>
                                 ) : null}
                             </span>
+                            )}
                             {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
                             <div className="mt-1.5 sm:hidden">
                                 <PriceTag

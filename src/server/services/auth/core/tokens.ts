@@ -4,6 +4,9 @@ import { parseAuthPositiveIntEnv } from '@/server/security/authEnv';
 import { getJwtSecret as resolveJwtSecret } from '@/server/security/jwtSecret';
 import { AuthDomainError } from './legacy';
 
+const ACCESS_COOKIE_NAME = 'admin_access_token';
+const LEGACY_ACCESS_COOKIE_NAME = 'admin_token';
+
 export type { JwtPayload } from './legacy';
 export { AuthDomainError };
 
@@ -60,11 +63,39 @@ const tokenCapability = createTokenCapability({
     },
     verifyTokenFromRequest: (request: NextRequest) => {
         const header = request.headers.get('authorization');
-        if (!header || !header.startsWith('Bearer ')) {
+        if (header?.startsWith('Bearer ')) {
+            const token = header.split(' ')[1];
+
+            const jwtSecret = resolveJwtSecret({
+                context: 'auth-service',
+                allowDevelopmentFallback: true,
+                throwOnMissingInProduction: false,
+            });
+
+            if (!jwtSecret || !token) {
+                return null;
+            }
+
+            try {
+                const decoded = jwt.verify(token, jwtSecret) as TokenJwtPayload;
+                if (decoded.tokenType && decoded.tokenType !== 'access') {
+                    return null;
+                }
+                return decoded;
+            } catch {
+                return null;
+            }
+        }
+
+        const cookieToken =
+            request.cookies.get(ACCESS_COOKIE_NAME)?.value?.trim() ??
+            request.cookies.get(LEGACY_ACCESS_COOKIE_NAME)?.value?.trim() ??
+            null;
+
+        if (!cookieToken) {
             return null;
         }
 
-        const token = header.split(' ')[1];
         const jwtSecret = resolveJwtSecret({
             context: 'auth-service',
             allowDevelopmentFallback: true,
@@ -76,7 +107,11 @@ const tokenCapability = createTokenCapability({
         }
 
         try {
-            return jwt.verify(token, jwtSecret) as TokenJwtPayload;
+            const decoded = jwt.verify(cookieToken, jwtSecret) as TokenJwtPayload;
+            if (decoded.tokenType && decoded.tokenType !== 'access') {
+                return null;
+            }
+            return decoded;
         } catch {
             return null;
         }

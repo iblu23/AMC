@@ -1,11 +1,12 @@
 'use client';
 
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect, lazy, Suspense, useCallback, useRef } from 'react';
+import { useState, useEffect, lazy, Suspense, useCallback, useMemo, useRef } from 'react';
 import NextImage from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { adminApi } from '../../services/adminApi';
 import { useTranslation } from 'react-i18next';
+import { useAdminAccess } from '@/features/auth/components';
 import _logo from '../../../icons/logo.png';
 const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 import {
@@ -29,6 +30,7 @@ import {
 
 // Shell always loaded
 import AdminLayout from '../../components/AdminLayout';
+import { ADMIN_NAV_SECTION_IDS, groupAdminNavItems } from './adminNavigationAccess';
 
 // Lazy load all admin tabs — only the active tab's chunk is loaded
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -65,6 +67,14 @@ type TabType =
     | 'agent-platform'
     | 'testimonials'
     | 'settings';
+
+type NavSectionId =
+    | 'admin-core'
+    | 'content-management'
+    | 'business-operations'
+    | 'communication'
+    | 'advanced-tools'
+    | 'user-management';
 
 const VALID_TABS: readonly TabType[] = [
     'dashboard',
@@ -219,6 +229,7 @@ function LazyTabFallback() {
 
 export default function AdminDashboard() {
     const { t, i18n } = useTranslation();
+    const { user: accessUser } = useAdminAccess();
     const router = useRouter();
     const pathname = usePathname();
     const mainContentRef = useRef<HTMLElement | null>(null);
@@ -513,52 +524,144 @@ export default function AdminDashboard() {
         router.replace(buildLocalizedPath(nextLocale), { scroll: false });
     };
 
-    const navItems = [
-        { id: 'dashboard' as TabType, label: t('admin.nav.dashboard'), icon: LayoutDashboard },
+    const sectionLabels: Record<NavSectionId, string> = {
+        'admin-core': t('admin.nav.section.adminCore', { defaultValue: 'Admin Core' }),
+        'content-management': t('admin.nav.section.contentManagement', {
+            defaultValue: 'Content Management',
+        }),
+        'business-operations': t('admin.nav.section.businessOperations', {
+            defaultValue: 'Business / Operations',
+        }),
+        communication: t('admin.nav.section.communication', {
+            defaultValue: 'Communication',
+        }),
+        'advanced-tools': t('admin.nav.section.advancedTools', {
+            defaultValue: 'Advanced Tools',
+        }),
+        'user-management': t('admin.nav.section.userManagement', {
+            defaultValue: 'User Management',
+        }),
+    };
+
+    const allItems = [
+        {
+            id: 'dashboard' as TabType,
+            label: t('admin.nav.dashboard'),
+            icon: LayoutDashboard,
+            section: ADMIN_NAV_SECTION_IDS.ADMIN_CORE,
+        },
         {
             id: 'analytics' as TabType,
             label: t('admin.nav.analytics', { defaultValue: 'Analytics' }),
             icon: BarChart3,
+            section: ADMIN_NAV_SECTION_IDS.ADMIN_CORE,
         },
         {
             id: 'client-messages' as TabType,
             label: t('admin.nav.clientMessages', { defaultValue: 'Wiadomości klientów' }),
             icon: Mail,
+            section: ADMIN_NAV_SECTION_IDS.COMMUNICATION,
         },
-        { id: 'staff' as TabType, label: t('admin.nav.staff'), icon: Users },
-        { id: 'procedures' as TabType, label: t('admin.nav.procedures'), icon: Stethoscope },
-        { id: 'prices' as TabType, label: t('admin.nav.prices'), icon: DollarSign },
-        { id: 'news' as TabType, label: t('admin.nav.news'), icon: Newspaper },
-        { id: 'images' as TabType, label: t('admin.nav.gallery'), icon: Image },
+        {
+            id: 'staff' as TabType,
+            label: t('admin.nav.staff'),
+            icon: Users,
+            section: ADMIN_NAV_SECTION_IDS.BUSINESS_OPERATIONS,
+        },
+        {
+            id: 'procedures' as TabType,
+            label: t('admin.nav.procedures'),
+            icon: Stethoscope,
+            section: ADMIN_NAV_SECTION_IDS.BUSINESS_OPERATIONS,
+        },
+        {
+            id: 'prices' as TabType,
+            label: t('admin.nav.prices'),
+            icon: DollarSign,
+            section: ADMIN_NAV_SECTION_IDS.BUSINESS_OPERATIONS,
+        },
+        {
+            id: 'news' as TabType,
+            label: t('admin.nav.news'),
+            icon: Newspaper,
+            section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
+        },
+        {
+            id: 'images' as TabType,
+            label: t('admin.nav.gallery'),
+            icon: Image,
+            section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
+        },
         {
             id: 'gallery-sections' as TabType,
             label: t('admin.nav.gallerySections'),
             icon: Image,
+            section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
         },
         {
             id: 'admin-users' as TabType,
             label: t('admin.nav.adminUsers', { defaultValue: 'Użytkownicy admin' }),
             icon: Shield,
+            section: ADMIN_NAV_SECTION_IDS.USER_MANAGEMENT,
         },
-        { id: 'chatbot' as TabType, label: t('admin.nav.chatbot'), icon: Bot },
+        {
+            id: 'chatbot' as TabType,
+            label: t('admin.nav.chatbot'),
+            icon: Bot,
+            section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
+        },
         {
             id: 'agent-platform' as TabType,
             label: t('admin.nav.agentPlatform', { defaultValue: 'Agent Platform' }),
             icon: Bot,
+            section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
         },
-        { id: 'testimonials' as TabType, label: t('admin.nav.testimonials'), icon: Star },
+        {
+            id: 'testimonials' as TabType,
+            label: t('admin.nav.testimonials'),
+            icon: Star,
+            section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
+        },
         {
             id: 'patient-content' as TabType,
             label: t('admin.nav.patientContent', { defaultValue: 'Treści pacjentów' }),
             icon: FileText,
+            section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
         },
         {
             id: 'local-seo' as TabType,
             label: t('admin.nav.localSeo', { defaultValue: 'Local SEO' }),
             icon: Globe,
+            section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
         },
-        { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
+        {
+            id: 'settings' as TabType,
+            label: t('admin.nav.account'),
+            icon: Lock,
+            section: ADMIN_NAV_SECTION_IDS.ADMIN_CORE,
+        },
     ];
+
+    const menuSections = useMemo(() => {
+        const currentRole = accessUser?.role ?? user?.role ?? null;
+        return groupAdminNavItems(currentRole, allItems);
+    }, [accessUser?.role, allItems, user?.role]);
+
+    const menuItems = useMemo(
+        () => menuSections.flatMap((section) => section.items),
+        [menuSections]
+    );
+
+    useEffect(() => {
+        if (menuItems.length === 0) {
+            return;
+        }
+
+        const hasActiveTabAccess = menuItems.some((item) => item.id === activeTab);
+        if (!hasActiveTabAccess) {
+            setActiveTab(menuItems[0].id);
+        }
+    }, [activeTab, menuItems]);
 
     const handleNavClick = (tabId: TabType) => {
         setActiveTab(tabId);
@@ -656,28 +759,40 @@ export default function AdminDashboard() {
                         </button>
                     </div>
 
-                    <nav className="flex-1 p-3 space-y-0.5 pt-3 lg:pt-4 overflow-y-auto">
-                        {navItems.map((item) => (
-                            <button
-                                key={item.id}
-                                onClick={() => handleNavClick(item.id)}
-                                className={`w-full flex items-center gap-3 px-8 py-4 rounded-full bg-transparent text-sm font-medium text-foreground shadow-lg border border-primary/20 group transition-all duration-300 overflow-hidden ${
-                                    activeTab === item.id
-                                        ? 'bg-primary/10 text-primary font-semibold border-primary/40'
-                                        : 'hover:border-primary/40 hover:bg-primary/5'
-                                }`}
-                            >
-                                <item.icon size={18} className="flex-shrink-0" />
-                                <span className="truncate">{item.label}</span>
-                                {item.id === 'client-messages' && clientMessagesUnreadCount > 0 && (
-                                    <span className="ml-auto inline-flex min-w-6 justify-center rounded-full bg-[#1D5394] px-2 py-0.5 text-[11px] font-semibold text-white">
-                                        {clientMessagesUnreadCount > 99
-                                            ? '99+'
-                                            : clientMessagesUnreadCount}
-                                    </span>
-                                )}
-                            </button>
-                        ))}
+                    <nav className="flex-1 overflow-y-auto px-3 pb-3 pt-3 lg:pt-4">
+                        <div className="space-y-5">
+                            {menuSections.map((section) => (
+                                <div key={section.id} className="space-y-2">
+                                    <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8FA0B4]">
+                                        {sectionLabels[section.id]}
+                                    </p>
+                                    <div className="space-y-0.5">
+                                        {section.items.map((item) => (
+                                            <button
+                                                key={item.id}
+                                                onClick={() => handleNavClick(item.id)}
+                                                className={`w-full flex items-center gap-3 px-8 py-4 rounded-full bg-transparent text-sm font-medium text-foreground shadow-lg border border-primary/20 group transition-all duration-300 overflow-hidden ${
+                                                    activeTab === item.id
+                                                        ? 'bg-primary/10 text-primary font-semibold border-primary/40'
+                                                        : 'hover:border-primary/40 hover:bg-primary/5'
+                                                }`}
+                                            >
+                                                <item.icon size={18} className="flex-shrink-0" />
+                                                <span className="truncate">{item.label}</span>
+                                                {item.id === 'client-messages' &&
+                                                    clientMessagesUnreadCount > 0 && (
+                                                        <span className="ml-auto inline-flex min-w-6 justify-center rounded-full bg-[#1D5394] px-2 py-0.5 text-[11px] font-semibold text-white">
+                                                            {clientMessagesUnreadCount > 99
+                                                                ? '99+'
+                                                                : clientMessagesUnreadCount}
+                                                        </span>
+                                                    )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </nav>
 
                     <div className="p-4 border-t border-[#E2E6EA]">
