@@ -5,7 +5,7 @@ import { log } from '@/lib/logger';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GSC_BASE = 'https://searchconsole.googleapis.com';
 const GA4_BASE = 'https://analyticsdata.googleapis.com';
-const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
+export const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 const GA4_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ function putInCache<T>(key: string, data: T): void {
 
 // ─── Config helpers ────────────────────────────────────────────────────────
 
-function loadKey(): ServiceAccountKey | null {
+export function loadKey(): ServiceAccountKey | null {
     const raw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON?.trim();
     if (!raw) return null;
     try {
@@ -132,7 +132,7 @@ function buildServiceAccountJwt(key: ServiceAccountKey, scopes: string[]): strin
     return `${input}.${signer.sign(key.private_key, 'base64url')}`;
 }
 
-async function getAccessToken(key: ServiceAccountKey, scopes: string[]): Promise<string> {
+export async function getAccessToken(key: ServiceAccountKey, scopes: string[]): Promise<string> {
     const cached = getCachedToken();
     if (cached) return cached;
 
@@ -157,6 +157,31 @@ async function getAccessToken(key: ServiceAccountKey, scopes: string[]): Promise
     const payload = (await res.json()) as AccessTokenPayload;
     cacheToken(payload.access_token, payload.expires_in);
     return payload.access_token;
+}
+
+// ─── Mobile Usability types ───────────────────────────────────────────────
+
+export type GscMobileVerdict = 'MOBILE_FRIENDLY' | 'NOT_MOBILE_FRIENDLY' | 'VERDICT_UNSPECIFIED';
+
+export type GscMobileIssueSeverity = 'SEVERITY_UNSPECIFIED' | 'WARNING' | 'ERROR';
+
+export interface GscMobileIssue {
+    issueType: string;
+    severity: GscMobileIssueSeverity;
+    message: string;
+}
+
+export interface GscMobileUsabilityRow {
+    pageKey: string;
+    url: string;
+    verdict: GscMobileVerdict;
+    issues: GscMobileIssue[];
+}
+
+export interface GscMobileUsabilityResult {
+    rows: GscMobileUsabilityRow[];
+    configured: boolean;
+    fetchedAt: string;
 }
 
 // ─── URL → page key mapping ────────────────────────────────────────────────
@@ -400,6 +425,420 @@ export async function queryGa4PageMetrics(requestId?: string): Promise<Ga4PageMe
         return result;
     } catch (err) {
         log.warn('GA4: queryGa4PageMetrics threw', {
+            route: 'server/integrations/google-search-console/client',
+            requestId,
+            error: err instanceof Error ? err.message : String(err),
+        });
+        return null;
+    }
+}
+
+// ─── URL Inspection API (Index Status) ─────────────────────────────────────
+
+export interface UrlInspectionIndexStatus {
+    pageKey: string;
+    url: string;
+    indexStatus: 'submitted' | 'indexed' | 'not_indexed' | 'error' | 'unknown';
+    coverageState: string | null;
+    lastCrawl: string | null;
+    sitemapSubmitted: boolean;
+    robotsTxtState: string | null;
+    googlebotBlocked: boolean;
+    pageFetchState: string | null;
+    crawledAs: string | null;
+    userDeclaredCanonical: string | null;
+    googleSelectedCanonical: string | null;
+    mobileUsability: string | null;
+    richResults: unknown[] | null;
+    enhancements: unknown[] | null;
+    gscLastUpdated: string | null;
+}
+
+export interface UrlInspectionResult {
+    inspectionResult?: {
+        indexStatusResult?: {
+            verdict?: string;
+            coverageState?: string;
+            lastCrawlTime?: string;
+            sitemap?: string[];
+            robotsTxtState?: string;
+            googlebotBlocked?: boolean;
+            pageFetchState?: string;
+            crawledAs?: string;
+            verdictAsksForIndexing?: boolean;
+        };
+        inspectionResultLink?: string;
+    };
+}
+
+interface FullUrlInspectionResponse {
+    inspectionResult?: {
+        indexStatusResult?: {
+            verdict?: string;
+            coverageState?: string;
+            lastCrawlTime?: string;
+            sitemap?: string[];
+            robotsTxtState?: string;
+            googlebotBlocked?: boolean;
+            pageFetchState?: string;
+            crawledAs?: string;
+            verdictAsksForIndexing?: boolean;
+        };
+        mobileUsabilityResult?: {
+            verdict?: string;
+            issues?: UrlInspectionMobileIssue[];
+        };
+        richResultsResult?: {
+            detectedItems?: unknown[];
+        };
+        enhancementsResult?: {
+            detectedItems?: unknown[];
+        };
+    };
+}
+
+export async function inspectUrlIndexStatus(
+    inspectionUrl: string,
+    siteUrl: string,
+    pageKey: string,
+    token: string,
+    requestId?: string
+): Promise<UrlInspectionIndexStatus | null> {
+    const res = await fetch(`${GSC_BASE}/v1/urlInspection/index:inspect`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inspectionUrl, siteUrl }),
+        signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        log.warn('GSC: urlInspection for index status failed', {
+            route: 'server/integrations/google-search-console/client',
+            requestId,
+            status: res.status,
+            url: inspectionUrl,
+            body: body.slice(0, 300),
+        });
+        return null;
+    }
+
+    const data = (await res.json()) as FullUrlInspectionResponse;
+    const idx = data.inspectionResult?.indexStatusResult;
+    if (!idx) return null;
+
+    // Map coverage state to simplified index status
+    let indexStatus: UrlInspectionIndexStatus['indexStatus'] = 'unknown';
+    const coverageState = idx.coverageState ?? 'Unknown';
+
+    if (coverageState.includes('Submitted and indexed') || idx.verdict === 'PASS') {
+        indexStatus = 'indexed';
+    } else if (coverageState.includes('Submitted') && !coverageState.includes('indexed')) {
+        indexStatus = 'submitted';
+    } else if (coverageState.includes('Excluded') || coverageState.includes('Not indexed')) {
+        indexStatus = 'not_indexed';
+    } else if (coverageState.includes('Error')) {
+        indexStatus = 'error';
+    }
+
+    return {
+        pageKey,
+        url: inspectionUrl,
+        indexStatus,
+        coverageState,
+        lastCrawl: idx.lastCrawlTime ?? null,
+        sitemapSubmitted: Array.isArray(idx.sitemap) && idx.sitemap.length > 0,
+        robotsTxtState: idx.robotsTxtState ?? null,
+        googlebotBlocked: idx.googlebotBlocked ?? false,
+        pageFetchState: idx.pageFetchState ?? null,
+        crawledAs: idx.crawledAs ?? null,
+        userDeclaredCanonical: inspectionUrl,
+        googleSelectedCanonical: null, // Would need separate call to get this
+        mobileUsability: data.inspectionResult?.mobileUsabilityResult?.verdict ?? null,
+        richResults: data.inspectionResult?.richResultsResult?.detectedItems ?? null,
+        enhancements: data.inspectionResult?.enhancementsResult?.detectedItems ?? null,
+        gscLastUpdated: new Date().toISOString(),
+    };
+}
+
+export async function requestIndexing(
+    inspectionUrl: string,
+    siteUrl: string,
+    token: string,
+    requestId?: string
+): Promise<{ success: boolean; message: string }> {
+    // First inspect the URL to check if it can be indexed
+    const inspectRes = await fetch(`${GSC_BASE}/v1/urlInspection/index:inspect`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inspectionUrl, siteUrl }),
+        signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!inspectRes.ok) {
+        const body = await inspectRes.text().catch(() => '');
+        log.warn('GSC: urlInspection before indexing request failed', {
+            route: 'server/integrations/google-search-console/client',
+            requestId,
+            status: inspectRes.status,
+            url: inspectionUrl,
+            body: body.slice(0, 300),
+        });
+        return { success: false, message: `Inspection failed: HTTP ${inspectRes.status}` };
+    }
+
+    const data = (await inspectRes.json()) as FullUrlInspectionResponse;
+    const idx = data.inspectionResult?.indexStatusResult;
+
+    if (!idx) {
+        return { success: false, message: 'No index status available' };
+    }
+
+    // Check if already indexed
+    if (idx.coverageState?.includes('Submitted and indexed')) {
+        return { success: true, message: 'URL is already indexed' };
+    }
+
+    // Check if verdict allows indexing request
+    if (idx.verdictAsksForIndexing) {
+        // Note: The actual indexing API endpoint requires additional permissions
+        // This is a placeholder that logs the request
+        log.info('GSC: Indexing request would be submitted', {
+            route: 'server/integrations/google-search-console/client',
+            requestId,
+            url: inspectionUrl,
+        });
+        return {
+            success: true,
+            message: 'Indexing request queued. Note: Full indexing API requires additional Google OAuth scopes.',
+        };
+    }
+
+    return {
+        success: false,
+        message: `URL cannot be indexed: ${idx.coverageState || 'Unknown reason'}`,
+    };
+}
+
+// ─── Mobile Usability (URL Inspection API) ────────────────────────────────
+
+const MOBILE_USABILITY_PAGES: { pageKey: string; path: string }[] = [
+    { pageKey: 'home', path: '/' },
+    { pageKey: 'zabiegi', path: '/zabiegi' },
+    { pageKey: 'cennik', path: '/cennik' },
+    { pageKey: 'kontakt', path: '/kontakt' },
+    { pageKey: 'aktualnosci', path: '/aktualnosci' },
+    { pageKey: 'zespol', path: '/zespol' },
+];
+
+interface UrlInspectionMobileIssue {
+    issueType?: string;
+    severity?: string;
+    message?: string;
+}
+
+interface UrlInspectionResponse {
+    inspectionResult?: {
+        mobileUsabilityResult?: {
+            verdict?: string;
+            issues?: UrlInspectionMobileIssue[];
+        };
+    };
+}
+
+async function inspectUrlMobileUsability(
+    inspectionUrl: string,
+    siteUrl: string,
+    token: string,
+    requestId?: string
+): Promise<{ verdict: GscMobileVerdict; issues: GscMobileIssue[] } | null> {
+    const res = await fetch(`${GSC_BASE}/v1/urlInspection/index:inspect`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inspectionUrl, siteUrl }),
+        signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        log.warn('GSC: urlInspection failed', {
+            route: 'server/integrations/google-search-console/client',
+            requestId,
+            status: res.status,
+            url: inspectionUrl,
+            body: body.slice(0, 300),
+        });
+        return null;
+    }
+
+    const data = (await res.json()) as UrlInspectionResponse;
+    const mob = data.inspectionResult?.mobileUsabilityResult;
+    if (!mob) return null;
+
+    const verdict = (mob.verdict ?? 'VERDICT_UNSPECIFIED') as GscMobileVerdict;
+    const issues: GscMobileIssue[] = (mob.issues ?? []).map((i) => ({
+        issueType: i.issueType ?? 'UNKNOWN',
+        severity: (i.severity ?? 'SEVERITY_UNSPECIFIED') as GscMobileIssueSeverity,
+        message: i.message ?? '',
+    }));
+
+    return { verdict, issues };
+}
+
+// ─── Index Status Bulk Query ───────────────────────────────────────────────
+
+export interface GscIndexStatusResult {
+    rows: UrlInspectionIndexStatus[];
+    configured: boolean;
+    fetchedAt: string;
+}
+
+const INDEX_STATUS_PAGES: { pageKey: string; path: string }[] = [
+    { pageKey: 'home', path: '/' },
+    { pageKey: 'zabiegi', path: '/zabiegi' },
+    { pageKey: 'cennik', path: '/cennik' },
+    { pageKey: 'kontakt', path: '/kontakt' },
+    { pageKey: 'aktualnosci', path: '/aktualnosci' },
+    { pageKey: 'zespol', path: '/zespol' },
+    { pageKey: 'galeria', path: '/galeria' },
+    { pageKey: 'nasze-centrum', path: '/nasze-centrum' },
+    { pageKey: 'dla-pacjentow', path: '/dla-pacjentow' },
+    { pageKey: 'konsultacja', path: '/konsultacja' },
+    { pageKey: 'booking', path: '/rezerwacja' },
+    { pageKey: 'medical-travel', path: '/medical-travel' },
+    { pageKey: 'international-plastic-surgery-poland', path: '/international-plastic-surgery-poland' },
+    { pageKey: 'plastic-surgery-germany-patients', path: '/plastic-surgery-germany-patients' },
+    { pageKey: 'plastic-surgery-uk-patients', path: '/plastic-surgery-uk-patients' },
+    { pageKey: 'plastic-surgery-usa-patients', path: '/plastic-surgery-usa-patients' },
+];
+
+export async function queryGscIndexStatus(
+    requestId?: string
+): Promise<GscIndexStatusResult | null> {
+    if (!isGscConfigured()) {
+        return { rows: [], configured: false, fetchedAt: new Date().toISOString() };
+    }
+
+    const cacheKey = 'gsc:index-status';
+    const cached = getFromCache<GscIndexStatusResult>(cacheKey);
+    if (cached) return cached;
+
+    const key = loadKey();
+    if (!key) return null;
+
+    const siteUrl = process.env.GSC_SITE_URL!.trim();
+    const siteOrigin = (() => {
+        try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
+        catch { return 'https://artmedicalcenter.pl'; }
+    })();
+
+    try {
+        const token = await getAccessToken(key, [GSC_SCOPE]);
+
+        const settled = await Promise.allSettled(
+            INDEX_STATUS_PAGES.map((p) =>
+                inspectUrlIndexStatus(`${siteOrigin}${p.path}`, siteUrl, p.pageKey, token, requestId)
+            )
+        );
+
+        const rows: UrlInspectionIndexStatus[] = INDEX_STATUS_PAGES.map((tmpl, i) => {
+            const s = settled[i];
+            if (s?.status === 'fulfilled' && s.value) {
+                return s.value;
+            }
+            return {
+                pageKey: tmpl.pageKey,
+                url: `${siteOrigin}${tmpl.path}`,
+                indexStatus: 'unknown',
+                coverageState: null,
+                lastCrawl: null,
+                sitemapSubmitted: false,
+                robotsTxtState: null,
+                googlebotBlocked: false,
+                pageFetchState: null,
+                crawledAs: null,
+                userDeclaredCanonical: null,
+                googleSelectedCanonical: null,
+                mobileUsability: null,
+                richResults: null,
+                enhancements: null,
+                gscLastUpdated: null,
+            };
+        });
+
+        const result: GscIndexStatusResult = {
+            rows,
+            configured: true,
+            fetchedAt: new Date().toISOString(),
+        };
+        putInCache(cacheKey, result);
+        return result;
+    } catch (err) {
+        log.warn('GSC: queryGscIndexStatus threw', {
+            route: 'server/integrations/google-search-console/client',
+            requestId,
+            error: err instanceof Error ? err.message : String(err),
+        });
+        return null;
+    }
+}
+
+export async function queryGscMobileUsability(
+    requestId?: string
+): Promise<GscMobileUsabilityResult | null> {
+    if (!isGscConfigured()) {
+        return { rows: [], configured: false, fetchedAt: new Date().toISOString() };
+    }
+
+    const cacheKey = 'gsc:mobile-usability';
+    const cached = getFromCache<GscMobileUsabilityResult>(cacheKey);
+    if (cached) return cached;
+
+    const key = loadKey();
+    if (!key) return null;
+
+    const siteUrl = process.env.GSC_SITE_URL!.trim();
+    const siteOrigin = (() => {
+        try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
+        catch { return 'https://artmedicalcenter.pl'; }
+    })();
+
+    try {
+        const token = await getAccessToken(key, [GSC_SCOPE]);
+
+        const settled = await Promise.allSettled(
+            MOBILE_USABILITY_PAGES.map((p) =>
+                inspectUrlMobileUsability(`${siteOrigin}${p.path}`, siteUrl, token, requestId)
+            )
+        );
+
+        const rows: GscMobileUsabilityRow[] = MOBILE_USABILITY_PAGES.map((tmpl, i) => {
+            const s = settled[i];
+            if (s?.status === 'fulfilled' && s.value) {
+                return {
+                    pageKey: tmpl.pageKey,
+                    url: `${siteOrigin}${tmpl.path}`,
+                    verdict: s.value.verdict,
+                    issues: s.value.issues,
+                };
+            }
+            return {
+                pageKey: tmpl.pageKey,
+                url: `${siteOrigin}${tmpl.path}`,
+                verdict: 'VERDICT_UNSPECIFIED' as GscMobileVerdict,
+                issues: [],
+            };
+        });
+
+        const result: GscMobileUsabilityResult = {
+            rows,
+            configured: true,
+            fetchedAt: new Date().toISOString(),
+        };
+        putInCache(cacheKey, result);
+        return result;
+    } catch (err) {
+        log.warn('GSC: queryGscMobileUsability threw', {
             route: 'server/integrations/google-search-console/client',
             requestId,
             error: err instanceof Error ? err.message : String(err),

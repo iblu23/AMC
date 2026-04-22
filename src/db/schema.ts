@@ -3377,3 +3377,36 @@ export const seoDigestLog = pgTable(
         periodIdx: index('seo_digest_log_period_idx').on(table.digestPeriodStart),
     })
 );
+
+// Page Index Status Table — GSC URL Inspection cache
+export const pageIndexStatus = pgTable(
+    'page_index_status',
+    {
+        id: serial('id').primaryKey(),
+        pageKey: text('page_key').notNull(),
+        locale: text('locale').notNull().default('pl'),
+        url: text('url').notNull(),
+        indexStatus: text('index_status').notNull().default('unknown'),
+        coverageState: text('coverage_state'),
+        lastCrawl: timestamp('last_crawl'),
+        sitemapSubmitted: integer('sitemap_submitted').default(0).notNull(),
+        robotsTxtState: text('robots_txt_state'),
+        googlebotBlocked: integer('googlebot_blocked').default(0).notNull(),
+        pageFetchState: text('page_fetch_state'),
+        crawledAs: text('crawled_as'),
+        userDeclaredCanonical: text('user_declared_canonical'),
+        googleSelectedCanonical: text('google_selected_canonical'),
+        mobileUsability: text('mobile_usability'),
+        richResults: json('rich_results'),
+        enhancements: json('enhancements'),
+        gscLastUpdated: timestamp('gsc_last_updated'),
+        syncedAt: timestamp('synced_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pageLocaleIdx: uniqueIndex('page_index_status_page_locale_idx').on(table.pageKey, table.locale),
+        statusIdx: index('page_index_status_status_idx').on(table.indexStatus),
+        syncedIdx: index('page_index_status_synced_idx').on(table.syncedAt),
+    })
+);

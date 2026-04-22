@@ -77,7 +77,7 @@ const PANELS: readonly PanelDefinition[] = [
     {
         id: 'technical',
         label: 'Technical SEO',
-        description: 'Robots.txt, canonical, HTTPS and page-speed checks.',
+        description: 'Robots.txt, canonical, HTTP status, hreflang, PSI, schema, redirects, SSL.',
         icon: Settings2,
     },
     {

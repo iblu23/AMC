@@ -3,11 +3,16 @@ import { Plus, Trash2, Save, RefreshCcw, Loader2 } from 'lucide-react';
 
 import { adminApi } from '@/services/adminApi';
 import type { RobotsTxtConfig, RobotsUserAgentRule } from '@/lib/globalSeoConfig';
-import {
-    createDefaultRobotsTxtConfig,
-    normalizeRobotsTxtConfig,
-} from '@/lib/globalSeoConfig';
+import { createDefaultRobotsTxtConfig, normalizeRobotsTxtConfig } from '@/lib/globalSeoConfig';
 import PageSeoAiAssistant from '../PageSeoAiAssistant';
+import RobotsValidator from '../components/RobotsValidator';
+import CanonicalPresetsEditor from '../components/CanonicalPresetsEditor';
+import HreflangMatrixViewer from '../components/HreflangMatrixViewer';
+import RedirectAuditPanel from '../components/RedirectAuditPanel';
+import HttpStatusAuditPanel from '../components/HttpStatusAuditPanel';
+import StructuredDataValidatorPanel from '../components/StructuredDataValidatorPanel';
+import SslAuditPanel from '../components/SslAuditPanel';
+import PageSpeedLivePanel from '../components/PageSpeedLivePanel';
 import type { PanelProps } from './types';
 
 export default function TechnicalSeoPanel({
@@ -52,10 +57,7 @@ export default function TechnicalSeoPanel({
     const addRule = () => {
         setConfig((prev) => ({
             ...prev,
-            rules: [
-                ...prev.rules,
-                { userAgent: '*', allow: [], disallow: [], crawlDelay: null },
-            ],
+            rules: [...prev.rules, { userAgent: '*', allow: [], disallow: [], crawlDelay: null }],
         }));
     };
 
@@ -107,6 +109,7 @@ export default function TechnicalSeoPanel({
                 onError={setErrorMessage}
             />
 
+            {/* ─── Robots.txt Editor ──────────────────────────────────────────── */}
             <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
                 <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-[#1D1F26]">robots.txt rules</h3>
@@ -224,7 +227,9 @@ export default function TechnicalSeoPanel({
                 </div>
 
                 <label className="flex flex-col gap-1 text-xs">
-                    <span className="font-semibold text-[#5A6A7E]">Sitemaps (one URL per line)</span>
+                    <span className="font-semibold text-[#5A6A7E]">
+                        Sitemaps (one URL per line)
+                    </span>
                     <textarea
                         rows={2}
                         value={config.sitemaps.join('\n')}
@@ -248,9 +253,7 @@ export default function TechnicalSeoPanel({
                     <input
                         type="text"
                         value={config.host}
-                        onChange={(e) =>
-                            setConfig((prev) => ({ ...prev, host: e.target.value }))
-                        }
+                        onChange={(e) => setConfig((prev) => ({ ...prev, host: e.target.value }))}
                         className={inputClass}
                         disabled={!canManage}
                         placeholder="advanced.com.pl"
@@ -289,6 +292,7 @@ export default function TechnicalSeoPanel({
                 </div>
             </div>
 
+            {/* ─── Robots.txt Preview ─────────────────────────────────────────── */}
             <div className="rounded-lg border border-[#E2E6EA] bg-[#F9FAFB] p-4">
                 <h3 className="text-sm font-semibold text-[#1D1F26] mb-2">
                     Rendered robots.txt preview
@@ -298,6 +302,45 @@ export default function TechnicalSeoPanel({
                 </pre>
             </div>
 
+            {/* ─── Robots.txt Validator & URL Tester ──────────────────────────── */}
+            <RobotsValidator config={config} />
+
+            {/* ─── Canonical URL Presets ───────────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <CanonicalPresetsEditor />
+            </div>
+
+            {/* ─── HTTP Status Audit ──────────────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <HttpStatusAuditPanel onError={setErrorMessage} />
+            </div>
+
+            {/* ─── Hreflang Matrix Validator ───────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <HreflangMatrixViewer onError={setErrorMessage} />
+            </div>
+
+            {/* ─── PageSpeed Insights — Live ───────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <PageSpeedLivePanel onError={setErrorMessage} />
+            </div>
+
+            {/* ─── Structured-Data Validator ───────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <StructuredDataValidatorPanel onError={setErrorMessage} />
+            </div>
+
+            {/* ─── Redirect Manager ───────────────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <RedirectAuditPanel onError={setErrorMessage} />
+            </div>
+
+            {/* ─── SSL Certificate & HSTS ─────────────────────────────────────── */}
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
+                <SslAuditPanel onError={setErrorMessage} />
+            </div>
+
+            {/* ─── HTTPS & Canonical Status ───────────────────────────────────── */}
             <div className="rounded-lg border border-[#E2E6EA] bg-white p-4">
                 <h3 className="text-sm font-semibold text-[#1D1F26] mb-2">
                     Canonical & HTTPS status
@@ -311,8 +354,8 @@ export default function TechnicalSeoPanel({
                     </li>
                     <li>
                         Canonical tags: Generated automatically by{' '}
-                        <span className="font-mono">generatePageMetadata()</span>; override per
-                        page in <strong>Basic On-Page</strong>.
+                        <span className="font-mono">generatePageMetadata()</span>; override per page
+                        in <strong>Basic On-Page</strong>.
                     </li>
                     <li>
                         Page speed: Use the{' '}
@@ -324,7 +367,7 @@ export default function TechnicalSeoPanel({
                         >
                             Google PageSpeed Insights
                         </a>{' '}
-                        to run per-page tests.
+                        to run per-page tests, or use the live panel above.
                     </li>
                 </ul>
             </div>

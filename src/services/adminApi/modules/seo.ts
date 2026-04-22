@@ -5,6 +5,10 @@ import type {
 } from '@/lib/globalSeoConfig';
 import type { PageSeoKey, PageSeoLocale, PageSeoOverride } from '@/lib/pageSeoOverrides';
 import type { PriceListSeoConfig } from '@/lib/priceListSeoConfig';
+import type { HttpStatusAuditResult } from '@/lib/httpStatusAudit';
+import type { StructuredDataAuditResult } from '@/lib/structuredDataValidator';
+import type { SslAuditResult } from '@/lib/sslAudit';
+import type { RedirectAuditResult } from '@/lib/redirectAudit';
 
 import type { AdminApiRequestClient } from '../core/types';
 import type {
@@ -318,6 +322,285 @@ export interface CoreWebVitalsResponse {
     origin: CruxOriginRecord | null;
     pages: CruxPageRecord[];
     configured: boolean;
+    fetchedAt: string;
+}
+
+// ─── Mobile Usability (GSC URL Inspection) ──────────────────────────────────
+
+export type GscMobileVerdict = 'MOBILE_FRIENDLY' | 'NOT_MOBILE_FRIENDLY' | 'VERDICT_UNSPECIFIED';
+
+export type GscMobileIssueSeverity = 'SEVERITY_UNSPECIFIED' | 'WARNING' | 'ERROR';
+
+export interface GscMobileIssue {
+    issueType: string;
+    severity: GscMobileIssueSeverity;
+    message: string;
+}
+
+export interface GscMobileUsabilityRow {
+    pageKey: string;
+    url: string;
+    verdict: GscMobileVerdict;
+    issues: GscMobileIssue[];
+}
+
+export interface MobileUsabilityResponse {
+    rows: GscMobileUsabilityRow[];
+    configured: boolean;
+    fetchedAt: string;
+}
+
+// ─── Index Status (GSC URL Inspection) ─────────────────────────────────────
+
+export interface IndexStatusRow {
+    pageKey: string;
+    url: string;
+    indexStatus: 'submitted' | 'indexed' | 'not_indexed' | 'error' | 'unknown';
+    coverageState: string | null;
+    lastCrawl: string | null;
+    sitemapSubmitted: boolean;
+    robotsTxtState: string | null;
+    googlebotBlocked: boolean;
+    pageFetchState: string | null;
+    crawledAs: string | null;
+    userDeclaredCanonical: string | null;
+    googleSelectedCanonical: string | null;
+    mobileUsability: string | null;
+    richResults: unknown[] | null;
+    enhancements: unknown[] | null;
+    gscLastUpdated: string | null;
+    syncedAt: string;
+}
+
+export interface IndexStatusStats {
+    total: number;
+    indexed: number;
+    submitted: number;
+    notIndexed: number;
+    error: number;
+    unknown: number;
+}
+
+export interface IndexStatusResponse {
+    rows: IndexStatusRow[];
+    row?: IndexStatusRow;
+    stats?: IndexStatusStats;
+    source?: 'cache' | 'gsc' | 'none';
+    configured: boolean;
+    fetchedAt: string;
+}
+
+export interface IndexingRequestResponse {
+    pageKey: string;
+    url: string;
+    requested: boolean;
+    message: string;
+}
+
+// ─── CWV Budget Report ────────────────────────────────────────────────────────
+
+export interface CwvBudgetThresholds {
+    lcpMs: number;
+    inpMs: number;
+    cls: number;
+    fcpMs: number;
+    tbtMs: number;
+    ttfbMs: number | null;
+}
+
+export interface CwvBudgetActual {
+    auditId: string;
+    auditTitle: string;
+    expected: number;
+    actual: number;
+    passed: boolean;
+    level: string;
+    url: string;
+}
+
+export interface CwvBudgetReport {
+    budgets: CwvBudgetThresholds | null;
+    lastRun: CwvBudgetActual[];
+    hasLastRun: boolean;
+    fetchedAt: string;
+}
+
+// ─── Mobile UX Config ─────────────────────────────────────────────────────────
+
+export type LazyLoadPolicy = 'eager' | 'lazy' | 'auto';
+
+export interface MobileUxBreakpointFontSizes {
+    sm: number;
+    md: number;
+    lg: number;
+}
+
+export interface MobileUxLazyLoadConfig {
+    aboveFold: LazyLoadPolicy;
+    belowFold: LazyLoadPolicy;
+    hero: LazyLoadPolicy;
+}
+
+export interface MobileUxConfig {
+    viewportContent: string;
+    baseFontSizes: MobileUxBreakpointFontSizes;
+    lazyLoad: MobileUxLazyLoadConfig;
+    updatedAt?: string;
+}
+
+export interface MobileUxConfigResponse {
+    config: MobileUxConfig;
+}
+
+// ─── Keyword Cannibalization ───────────────────────────────────────────────────
+
+export interface CannibalizationPage {
+    entityType: string;
+    entityId: number | string;
+    label: string;
+    path: string;
+}
+
+export interface CannibalizationGroup {
+    keyword: string;
+    pages: CannibalizationPage[];
+}
+
+export interface CannibalizationReport {
+    groups: CannibalizationGroup[];
+    totalKeywords: number;
+    fetchedAt: string;
+}
+
+// ─── Image Alts ───────────────────────────────────────────────────────────────
+
+export type ImageAltTable = 'images' | 'news' | 'procedures' | 'gallery_section_photos';
+
+export interface ImageAltRow {
+    table: ImageAltTable;
+    id: number;
+    imageUrl: string;
+    altText: string | null;
+    label: string;
+    missingAlt: boolean;
+}
+
+export interface ImageAltsResponse {
+    rows: ImageAltRow[];
+    missingCount: number;
+    fetchedAt: string;
+}
+
+export interface AltSavePayload {
+    table: ImageAltTable;
+    id: number;
+    altText: string;
+}
+
+export interface AltSuggestPayload {
+    imageUrl: string;
+    context?: string;
+}
+
+export interface AltSuggestResponse {
+    altText: string;
+    provider: 'gemini' | 'hf';
+}
+
+// ─── Content Freshness ────────────────────────────────────────────────────────
+
+export interface FreshnessRow {
+    entityType: 'procedure' | 'news' | 'page_override';
+    entityId: number | string;
+    label: string;
+    path: string;
+    updatedAt: string;
+    daysSinceUpdate: number;
+    stale: boolean;
+}
+
+export interface ContentFreshnessResponse {
+    rows: FreshnessRow[];
+    staleCount: number;
+    thresholdDays: number;
+    fetchedAt: string;
+}
+
+// ─── Readability ──────────────────────────────────────────────────────────────
+
+export interface ReadabilityRow {
+    entityType: 'procedure' | 'news';
+    entityId: number;
+    label: string;
+    path: string;
+    score: number;
+    grade: string;
+    wordCount: number;
+    sentenceCount: number;
+    avgWordsPerSentence: number;
+}
+
+export interface ReadabilityResponse {
+    rows: ReadabilityRow[];
+    fetchedAt: string;
+}
+
+// ─── Link Suggestions ─────────────────────────────────────────────────────────
+
+export interface LinkSuggestion {
+    anchor: string;
+    targetPath: string;
+    targetLabel: string;
+    reason: string;
+}
+
+export interface LinkSuggestionsResponse {
+    suggestions: LinkSuggestion[];
+    provider: 'gemini' | 'hf';
+    fetchedAt: string;
+}
+
+export interface LinkSuggestPayload {
+    entityType: 'procedure' | 'news';
+    entityId: number;
+    locale?: string;
+}
+
+// ─── Content SEO Config ───────────────────────────────────────────────────────
+
+export interface ContentSeoConfig {
+    freshnessThresholdDays: number;
+    updatedAt?: string;
+}
+
+export interface ContentSeoConfigResponse {
+    config: ContentSeoConfig;
+}
+
+// ─── PageSpeed Live (PSI proxy) ──────────────────────────────────────────────
+
+export interface PsiLighthouseAudit {
+    id: string;
+    title: string;
+    score: number | null;
+    displayValue?: string;
+}
+
+export interface PsiPageResult {
+    url: string;
+    strategy: 'mobile' | 'desktop';
+    performanceScore: number;
+    lcpMs: number | null;
+    fcpMs: number | null;
+    clsValue: number | null;
+    tbtMs: number | null;
+    siMs: number | null;
+    audits: PsiLighthouseAudit[];
+    fetchedAt: string;
+}
+
+export interface PageSpeedLiveResponse {
+    results: PsiPageResult[];
     fetchedAt: string;
 }
 
@@ -726,6 +1009,171 @@ export const createSeoModule = (
     getCoreWebVitals() {
         return client.request<CoreWebVitalsResponse>(
             '/admin/seo-command-center/core-web-vitals'
+        );
+    },
+
+    // ─── Mobile Usability (GSC) ───────────────────────────────────────────────
+
+    getMobileUsability() {
+        return client.request<MobileUsabilityResponse>(
+            '/admin/seo-command-center/mobile-usability'
+        );
+    },
+
+    // ─── Index Status (GSC URL Inspection) ────────────────────────────────────
+
+    getIndexStatus(opts?: { refresh?: boolean; pageKey?: string }) {
+        const params = new URLSearchParams();
+        if (opts?.refresh) params.set('refresh', '1');
+        if (opts?.pageKey) params.set('pageKey', opts.pageKey);
+        const qs = params.toString();
+        return client.request<IndexStatusResponse>(
+            `/admin/seo-command-center/index-status${qs ? `?${qs}` : ''}`
+        );
+    },
+
+    requestIndexing(pageKey: string, url: string) {
+        return client.request<IndexingRequestResponse>(
+            '/admin/seo-command-center/index-status',
+            {
+                method: 'POST',
+                body: JSON.stringify({ pageKey, url }),
+            }
+        );
+    },
+
+    // ─── CWV Budget Report ────────────────────────────────────────────────────
+
+    getCwvBudgets() {
+        return client.request<CwvBudgetReport>(
+            '/admin/seo-command-center/cwv-budgets'
+        );
+    },
+
+    // ─── Mobile UX Config ─────────────────────────────────────────────────────
+
+    getMobileUxConfig() {
+        return client.request<MobileUxConfigResponse>(
+            '/admin/seo-command-center/mobile-ux-config'
+        );
+    },
+
+    saveMobileUxConfig(config: MobileUxConfig) {
+        return client.request<MobileUxConfigResponse>(
+            '/admin/seo-command-center/mobile-ux-config',
+            { method: 'PUT', body: JSON.stringify({ config }) }
+        );
+    },
+
+    // ─── Keyword Cannibalization ────────────────────────────────────────────
+
+    getCannibalizationReport() {
+        return client.request<CannibalizationReport>(
+            '/admin/seo-command-center/keyword-cannibalization'
+        );
+    },
+
+    // ─── Image Alts ─────────────────────────────────────────────────────────
+
+    getImageAlts(missingOnly = false) {
+        const q = missingOnly ? '?missing=1' : '';
+        return client.request<ImageAltsResponse>(
+            `/admin/seo-command-center/image-alts${q}`
+        );
+    },
+
+    saveImageAlt(payload: AltSavePayload) {
+        return client.request<{ saved: boolean }>(
+            '/admin/seo-command-center/image-alts',
+            { method: 'POST', body: JSON.stringify(payload) }
+        );
+    },
+
+    suggestImageAlt(payload: AltSuggestPayload) {
+        return client.request<AltSuggestResponse>(
+            '/admin/seo-command-center/image-alts/suggest',
+            { method: 'POST', body: JSON.stringify(payload) }
+        );
+    },
+
+    // ─── Content Freshness ──────────────────────────────────────────────────
+
+    getContentFreshness() {
+        return client.request<ContentFreshnessResponse>(
+            '/admin/seo-command-center/content-freshness'
+        );
+    },
+
+    // ─── Readability ────────────────────────────────────────────────────────
+
+    getReadabilityReport() {
+        return client.request<ReadabilityResponse>(
+            '/admin/seo-command-center/readability'
+        );
+    },
+
+    // ─── Internal Link Suggestions ──────────────────────────────────────────
+
+    getLinkSuggestions(payload: LinkSuggestPayload) {
+        return client.request<LinkSuggestionsResponse>(
+            '/admin/seo-command-center/link-suggestions',
+            { method: 'POST', body: JSON.stringify(payload) }
+        );
+    },
+
+    // ─── Content SEO Config ─────────────────────────────────────────────────
+
+    getContentSeoConfig() {
+        return client.request<ContentSeoConfigResponse>(
+            '/admin/seo-command-center/content-seo-config'
+        );
+    },
+
+    saveContentSeoConfig(config: ContentSeoConfig) {
+        return client.request<ContentSeoConfigResponse>(
+            '/admin/seo-command-center/content-seo-config',
+            { method: 'PUT', body: JSON.stringify({ config }) }
+        );
+    },
+
+    // ─── HTTP Status Audit ────────────────────────────────────────────────────
+
+    getHttpStatusAudit() {
+        return client.request<HttpStatusAuditResult>(
+            '/admin/seo-command-center/http-status-audit'
+        );
+    },
+
+    // ─── Redirect Audit ──────────────────────────────────────────────────────
+
+    getRedirectAudit() {
+        return client.request<RedirectAuditResult>(
+            '/admin/seo-command-center/redirect-audit'
+        );
+    },
+
+    // ─── Structured Data Validator ───────────────────────────────────────────
+
+    getStructuredDataAudit() {
+        return client.request<StructuredDataAuditResult>(
+            '/admin/seo-command-center/structured-data'
+        );
+    },
+
+    // ─── SSL/HSTS Audit ──────────────────────────────────────────────────────
+
+    getSslAudit() {
+        return client.request<SslAuditResult>(
+            '/admin/seo-command-center/ssl-audit'
+        );
+    },
+
+    // ─── PageSpeed Insights Live ─────────────────────────────────────────────
+
+    getPageSpeedLive(url: string, strategy: 'mobile' | 'desktop' = 'mobile') {
+        const params = new URLSearchParams({ url, strategy });
+        return client.request<PsiPageResult>(
+            `/admin/seo-command-center/pagespeed-live?${params}`
         );
     },
 });
