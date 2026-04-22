@@ -1,4 +1,9 @@
-import { ArrowRight, CheckCircle2, AlertTriangle, Map as MapIcon, Globe, Activity, Link2Off, FileQuestion, Languages } from 'lucide-react';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { ArrowRight, CheckCircle2, AlertTriangle, Map as MapIcon, Globe, Activity, Link2Off, FileQuestion, Languages, TrendingUp } from 'lucide-react';
+import { adminApi } from '@/services/adminApi';
+import type { SearchPerformanceResponse } from '@/services/adminApi/modules/seo';
 import type { PanelProps } from './types';
 
 interface OverviewCardProps {
@@ -29,6 +34,18 @@ function OverviewCard({ label, value, tone = 'neutral', hint, icon: Icon }: Over
 }
 
 export default function OverviewPanel({ overview, sitemap }: PanelProps) {
+    const [searchPerf, setSearchPerf] = useState<SearchPerformanceResponse | null>(null);
+    const [searchPerfLoading, setSearchPerfLoading] = useState(true);
+
+    useEffect(() => {
+        setSearchPerfLoading(true);
+        adminApi
+            .getSearchPerformance()
+            .then((r) => { if (r.success && r.data) setSearchPerf(r.data); })
+            .catch(() => {})
+            .finally(() => setSearchPerfLoading(false));
+    }, []);
+
     if (!overview) {
         return (
             <p className="text-sm text-[#5A6A7E]">
@@ -190,6 +207,8 @@ export default function OverviewPanel({ overview, sitemap }: PanelProps) {
                 </div>
             ) : null}
 
+            <SearchConsoleSection data={searchPerf} loading={searchPerfLoading} />
+
             {overview.hreflangAudit && overview.hreflangAudit.issues.length > 0 ? (
                 <div>
                     <h3 className="text-sm font-semibold text-[#1D1F26] mb-2">
@@ -205,6 +224,117 @@ export default function OverviewPanel({ overview, sitemap }: PanelProps) {
                     </ul>
                 </div>
             ) : null}
+        </div>
+    );
+}
+
+// ─── Search Console / GA4 performance section ───────────────────────────────
+
+function fmtCtr(ctr: number): string {
+    return `${(ctr * 100).toFixed(1)}%`;
+}
+
+function fmtPos(pos: number): string {
+    return pos > 0 ? pos.toFixed(1) : '—';
+}
+
+function fmtNum(n: number): string {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+    return String(n);
+}
+
+function positionTone(pos: number): string {
+    if (pos <= 0) return 'text-[#8FA0B4]';
+    if (pos <= 3) return 'text-[#2A7D2A] font-semibold';
+    if (pos <= 10) return 'text-[#7A5100]';
+    return 'text-[#A91F1F]';
+}
+
+function SearchConsoleSection({
+    data,
+    loading,
+}: {
+    data: SearchPerformanceResponse | null;
+    loading: boolean;
+}) {
+    const isConfigured = data?.configured.gsc || data?.configured.ga4;
+
+    return (
+        <div>
+            <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className="w-4 h-4 text-[#1D5394]" aria-hidden />
+                <h3 className="text-sm font-semibold text-[#1D1F26]">
+                    Search Console performance
+                    {data?.dateRange ? (
+                        <span className="ml-2 text-xs font-normal text-[#8FA0B4]">
+                            {data.dateRange.startDate} – {data.dateRange.endDate}
+                        </span>
+                    ) : null}
+                </h3>
+                {!loading && !isConfigured ? (
+                    <span className="ml-auto text-xs text-[#8FA0B4] italic">
+                        Not configured — set GOOGLE_SERVICE_ACCOUNT_KEY_JSON + GSC_SITE_URL in env
+                    </span>
+                ) : null}
+            </div>
+
+            {loading ? (
+                <div className="h-10 flex items-center gap-2 text-sm text-[#8FA0B4]">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+                    Fetching Search Console data…
+                </div>
+            ) : !isConfigured || !data || data.rows.length === 0 ? (
+                <p className="text-xs text-[#8FA0B4] italic">
+                    {isConfigured
+                        ? 'No Search Console data available for the configured property.'
+                        : 'Connect Google Search Console to see real impressions, CTR and position per page.'}
+                </p>
+            ) : (
+                <div className="overflow-x-auto rounded-lg border border-[#E2E6EA]">
+                    <table className="w-full text-sm">
+                        <thead className="bg-[#F4F6F8] text-[#5A6A7E] text-xs uppercase tracking-wide">
+                            <tr>
+                                <th className="text-left px-3 py-2">Page</th>
+                                <th className="text-right px-3 py-2">Impressions</th>
+                                <th className="text-right px-3 py-2">Clicks</th>
+                                <th className="text-right px-3 py-2">CTR</th>
+                                <th className="text-right px-3 py-2">Avg position</th>
+                                {data.configured.ga4 ? (
+                                    <th className="text-right px-3 py-2">Sessions</th>
+                                ) : null}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data.rows.slice(0, 15).map((row) => (
+                                <tr
+                                    key={row.pageKey}
+                                    className="border-t border-[#E2E6EA] hover:bg-[#F9FAFB]"
+                                >
+                                    <td className="px-3 py-2 font-medium">{formatEntity(row.pageKey)}</td>
+                                    <td className="px-3 py-2 text-right tabular-nums">
+                                        {fmtNum(row.impressions)}
+                                    </td>
+                                    <td className="px-3 py-2 text-right tabular-nums">
+                                        {fmtNum(row.clicks)}
+                                    </td>
+                                    <td className="px-3 py-2 text-right tabular-nums">
+                                        {fmtCtr(row.ctr)}
+                                    </td>
+                                    <td className={`px-3 py-2 text-right tabular-nums ${positionTone(row.avgPosition)}`}>
+                                        {fmtPos(row.avgPosition)}
+                                    </td>
+                                    {data.configured.ga4 ? (
+                                        <td className="px-3 py-2 text-right tabular-nums text-[#5A6A7E]">
+                                            {row.sessions !== null ? fmtNum(row.sessions) : '—'}
+                                        </td>
+                                    ) : null}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
         </div>
     );
 }

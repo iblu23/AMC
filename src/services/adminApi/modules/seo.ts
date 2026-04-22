@@ -255,6 +255,66 @@ export interface WeeklyDigestResponse {
     history: DigestRow[];
 }
 
+// ─── Search Console + GA4 Performance ────────────────────────────────────────
+
+export interface SearchPerformanceRow {
+    pageKey: string;
+    url: string;
+    impressions: number;
+    clicks: number;
+    ctr: number;
+    avgPosition: number;
+    sessions: number | null;
+    bounceRate: number | null;
+}
+
+export interface SearchPerformanceResponse {
+    rows: SearchPerformanceRow[];
+    dateRange: { startDate: string; endDate: string } | null;
+    siteUrl: string | null;
+    configured: { gsc: boolean; ga4: boolean };
+    fetchedAt: string;
+}
+
+// ─── Core Web Vitals (CrUX) ───────────────────────────────────────────────────
+
+export type CruxRating = 'good' | 'needs_improvement' | 'poor';
+
+export interface CruxMetricValue {
+    p75: number;
+    rating: CruxRating;
+    histogram: { start: number; end?: number; density: number }[];
+}
+
+export interface CruxPageRecord {
+    pageKey: string;
+    url: string;
+    lcp: CruxMetricValue | null;
+    inp: CruxMetricValue | null;
+    cls: CruxMetricValue | null;
+    fcp: CruxMetricValue | null;
+    formFactor: string;
+    dataAvailable: boolean;
+}
+
+export interface CruxOriginRecord {
+    origin: string;
+    lcp: CruxMetricValue | null;
+    inp: CruxMetricValue | null;
+    cls: CruxMetricValue | null;
+    fcp: CruxMetricValue | null;
+    dataAvailable: boolean;
+}
+
+export interface CoreWebVitalsResponse {
+    origin: CruxOriginRecord | null;
+    pages: CruxPageRecord[];
+    configured: boolean;
+    fetchedAt: string;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 export const createSeoModule = (
     client: Pick<AdminApiRequestClient, 'request' | 'requestWithSWRCache'>
 ) => ({
@@ -622,6 +682,22 @@ export const createSeoModule = (
         return client.request<{ digest: DigestRow; scan: LinkScanResult }>(
             '/admin/seo-command-center/weekly-digest',
             { method: 'POST' }
+        );
+    },
+
+    // ─── Search Console + GA4 Performance ────────────────────────────────────
+
+    getSearchPerformance() {
+        return client.request<SearchPerformanceResponse>(
+            '/admin/seo-command-center/search-performance'
+        );
+    },
+
+    // ─── Core Web Vitals (CrUX) ───────────────────────────────────────────────
+
+    getCoreWebVitals() {
+        return client.request<CoreWebVitalsResponse>(
+            '/admin/seo-command-center/core-web-vitals'
         );
     },
 });
