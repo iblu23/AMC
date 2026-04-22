@@ -59,6 +59,10 @@ import {
     trackPriceListFilterChange,
     trackPriceListSearch,
 } from '@/lib/analytics/priceListTracking';
+import {
+    shouldRscRefreshOnCurrencyParamSnapshotChange,
+    snapshotCurrencySearchParam,
+} from '@/lib/cennikCurrencySync';
 import { useCennikFiltersStore, cennikFiltersSelectors } from '@/stores/cennikFiltersStore';
 import {
     useCennikViewPreferencesStore,
@@ -650,6 +654,12 @@ export function UnifiedPriceListClientIsland({
     const [, startListTransition] = useTransition();
     const [isRefreshing, startRefreshTransition] = useTransition();
     const deferredSearchQuery = useDeferredValue(searchQuery);
+    const currencySearchParam = useMemo(
+        () => searchParams?.get('currency') ?? null,
+        [searchParams]
+    );
+    const didInitialCurrencySeedRef = useRef(false);
+    const currencyParamSnapshotForRefreshRef = useRef<string | undefined>(undefined);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const procedureCategories: DbProcedureCategory[] = initialProcedureCategories;
 
@@ -683,22 +693,97 @@ export function UnifiedPriceListClientIsland({
     const pricingDoctors: PricingDoctor[] = initialPricingDoctors ?? [];
     const doctorsFetching = false;
 
+    /**
+     * One-time client seed: URL > localStorage > browser locale.
+     * Intentionally not tied to `searchParams` in the dependency array — re-running
+     * on every query change re-merged `url|localStorage|browser` and reverted
+     * in-flight currency changes (race with `router.refresh()` + RSC).
+     */
     useEffect(() => {
+        if (didInitialCurrencySeedRef.current) return;
+        didInitialCurrencySeedRef.current = true;
+
         setHasHydrated(true);
-        const urlCurrency = normalizeDisplayCurrency(searchParams?.get('currency'));
+        const urlCurrency = normalizeDisplayCurrency(searchParams.get('currency'));
         const storedCurrency = normalizeDisplayCurrency(
-            window.localStorage.getItem(PREFERRED_CURRENCY_KEY)
+            typeof window !== 'undefined'
+                ? window.localStorage.getItem(PREFERRED_CURRENCY_KEY)
+                : null
         );
         const nextCurrency = toValidCurrency(
             urlCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
         );
         setSelectedCurrency(nextCurrency);
-        window.localStorage.setItem(PREFERRED_CURRENCY_KEY, nextCurrency);
+        try {
+            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, nextCurrency);
+        } catch {
+            /* ignore quota / private mode */
+        }
         injectStyles();
-        // Schedule the heavy below-fold list render as a low-priority transition so
-        // the browser can paint the above-fold header and filters first, reducing TBT.
         startListTransition(() => setListReady(true));
-    }, [searchParams, setHasHydrated, setListReady, startListTransition]);
+        // Mount-only: use `searchParams` from first client render; dep array `[]` avoids
+        // re-seeding on `q` / `doctor` changes. (StrictMode: `didInitialCurrencySeedRef` prevents double work.)
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- one-time /cennik client seed
+    }, []);
+
+    /**
+     * When the URL `currency` param changes after load (back/forward, manual URL edit),
+     * keep React state and localStorage aligned. URL wins over any stale client state.
+     */
+    useEffect(() => {
+        if (!hasHydrated) return;
+        const fromUrl = normalizeDisplayCurrency(currencySearchParam);
+        if (fromUrl == null) return;
+        setSelectedCurrency((prev) => (fromUrl !== prev ? toValidCurrency(fromUrl) : prev));
+        try {
+            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, fromUrl);
+        } catch {
+            /* ignore */
+        }
+    }, [currencySearchParam, hasHydrated]);
+
+    /**
+     * RSC payload for /cennik is built from `searchParams.currency` on the server.
+     * Refresh only when the currency *search param* snapshot changes — not on every
+     * filter tweak — and never on the first client read (bootstrap).
+     * `usePriceListFilterUrlSync` is the single writer for `?currency=`; avoid a
+     * second `router.replace`+`router.refresh` in the currency handler (race + stale RSC).
+     */
+    useEffect(() => {
+        if (!hasHydrated) return;
+        const nextSnapshot = snapshotCurrencySearchParam(currencySearchParam);
+        const previous = currencyParamSnapshotForRefreshRef.current;
+        if (shouldRscRefreshOnCurrencyParamSnapshotChange(previous, nextSnapshot)) {
+            startRefreshTransition(() => {
+                router.refresh();
+            });
+        }
+        currencyParamSnapshotForRefreshRef.current = nextSnapshot;
+    }, [currencySearchParam, hasHydrated, router, startRefreshTransition]);
+
+    useEffect(() => {
+        if (!hasHydrated || !currencySwitchInFlight) return;
+        const fromUrl = normalizeDisplayCurrency(currencySearchParam);
+        if (fromUrl != null && fromUrl === selectedCurrency) {
+            setCurrencySwitchInFlight(false);
+        }
+    }, [
+        currencySearchParam,
+        hasHydrated,
+        currencySwitchInFlight,
+        selectedCurrency,
+        setCurrencySwitchInFlight,
+    ]);
+
+    useEffect(() => {
+        if (!currencySwitchInFlight) return;
+        const id = window.setTimeout(() => {
+            setCurrencySwitchInFlight(false);
+        }, 4000);
+        return () => {
+            clearTimeout(id);
+        };
+    }, [currencySwitchInFlight, setCurrencySwitchInFlight]);
 
     const handleLivePriceListUpdate = useCallback(async () => {
         showLiveUpdateNotice();
@@ -739,7 +824,11 @@ export function UnifiedPriceListClientIsland({
             const normalized = toValidCurrency(currency);
             setCurrencySwitchInFlight(true);
             if (typeof window !== 'undefined') {
-                window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+                try {
+                    window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+                } catch {
+                    /* ignore */
+                }
             }
             updateCurrencyPreferenceAction(normalized).catch((err) => {
                 logger.warn('Failed to persist currency preference via server action', {
@@ -748,24 +837,8 @@ export function UnifiedPriceListClientIsland({
                 });
             });
             setSelectedCurrency(normalized);
-            const nextParams = new URLSearchParams(searchParams?.toString() ?? '');
-            nextParams.set('currency', normalized);
-            const nextQuery = nextParams.toString();
-            startRefreshTransition(() => {
-                router.replace(nextQuery ? `?${nextQuery}` : '?', { scroll: false });
-                router.refresh();
-            });
-            window.setTimeout(() => {
-                setCurrencySwitchInFlight(false);
-            }, 150);
         },
-        [
-            router,
-            searchParams,
-            setCurrencySwitchInFlight,
-            setSelectedCurrency,
-            startRefreshTransition,
-        ]
+        [setCurrencySwitchInFlight, setSelectedCurrency]
     );
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
@@ -1090,12 +1163,42 @@ export function UnifiedPriceListClientIsland({
 
     const rateSourceLabel = useMemo(() => {
         if (selectedCurrency === 'PLN') return null;
-        if (!priceListMeta?.rateSource) return t('pricing.rateSourceUnavailable');
+        if (!priceListMeta) {
+            return t('pricing.rateSourceUnavailable');
+        }
+        if (priceListMeta.effectiveCurrency && priceListMeta.effectiveCurrency !== selectedCurrency) {
+            return t('pricing.servedInCurrency', {
+                defaultValue: 'Indicative prices in {{currency}}; conversion unavailable for selection.',
+                currency: priceListMeta.effectiveCurrency,
+            });
+        }
+        if (priceListMeta.ratesStale) {
+            return t('pricing.ratesMayBeStale', {
+                defaultValue: 'Exchange rates may be from a previous business day.',
+            });
+        }
+        if (!priceListMeta.rateSource) {
+            return t('pricing.rateSourceUnavailable');
+        }
         const dateSuffix = priceListMeta.ratesFetchedAt
             ? ` ${priceListMeta.ratesFetchedAt.slice(0, 10)}`
             : '';
         return `${priceListMeta.rateSource}${dateSuffix}`;
     }, [selectedCurrency, priceListMeta, t]);
+
+    useEffect(() => {
+        if (!hasHydrated || !priceListMeta) return;
+        if (
+            selectedCurrency !== 'PLN' &&
+            priceListMeta.effectiveCurrency &&
+            priceListMeta.effectiveCurrency !== selectedCurrency
+        ) {
+            logger.warn('Price list RSC data uses different currency than requested', {
+                requestedCurrency: selectedCurrency,
+                effectiveCurrency: priceListMeta.effectiveCurrency,
+            });
+        }
+    }, [hasHydrated, priceListMeta, selectedCurrency]);
     const effectiveDisplayCurrency = selectedCurrency;
 
     const error = priceListError
