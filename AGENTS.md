@@ -23,6 +23,7 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. This
 ## Mirror Scope
 
 - See `.github/copilot-instructions.md` for the authoritative Systems 6-21 contract used by Copilot, Cursor governance, and Kilocode. Regenerate `.kilocode/rules/*.md` with `npm run rules:materialize` whenever Copilot policy or Cursor mode rules change.
+- Single source-of-truth runtime rule: every prompt routes through `main.py` -> `AMC_LangChain.py` -> `run_amc_task()` and is governed by the full 21-system orchestrator contract.
 - Keep `AMC_LangChain.py` aligned with that contract when subsystem behavior, routing, or compliance rules change.
 - Treat this file as a repository map and sync guide rather than a second copy of the subsystem policy.
 

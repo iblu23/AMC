@@ -773,7 +773,11 @@ def _load_completion_artifacts(path: Optional[str]) -> Optional[Dict[int, Dict[s
 
 
 def _delegate_to_langchain(langchain_args: List[str]) -> int:
-    """Delegate standalone orchestration to AMC_LangChain.py."""
+    """Delegate standalone orchestration to AMC_LangChain.py.
+
+    Single-source contract: every prompt is enforced in AMC_LangChain.run_amc_task()
+    to route through the full 21-system orchestrator mesh.
+    """
     from AMC_LangChain import main as langchain_main
 
     original_argv = sys.argv[:]

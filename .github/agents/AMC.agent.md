@@ -124,6 +124,7 @@ ai-docs/skill-map/
 ### Constraints
 
 - Skill and agent routing is always on for every prompt.
+- Single source-of-truth: every prompt must be routed through the 21-system orchestrator contract (Systems 1-21; System 21 final arbitration) via `run_amc_task()`.
 - No duplication.
 - Only use registered skills and sub-agents.
 - Do NOT ask the user to activate a skill or provide routing syntax.

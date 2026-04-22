@@ -126,6 +126,8 @@ The `AMC_LangChain.py` orchestrator mirrors this registry identically. Changes t
 
 Intent routing in `AMC_LangChain.py` is semantic and always on. This file must never drift back to keyword-only or manually activated routing.
 
+Single source-of-truth rule: after every prompt, route execution through the 21-system orchestrator contract (Systems 1-21, with System 21 as final arbitration) via `main.py` -> `AMC_LangChain.py` -> `run_amc_task()`.
+
 Orchestrator capabilities synced from `AMC_LangChain.py`:
 
 - **Skill definitions**: `skills/skills.json` (33 skills, 100% embedding coverage)

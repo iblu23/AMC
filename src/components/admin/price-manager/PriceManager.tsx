@@ -4,6 +4,7 @@ import { logger } from '@/lib/client-logger';
 import {
     useState,
     useEffect,
+    useRef,
     useDeferredValue,
     useCallback,
     useMemo,
@@ -280,6 +281,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [editor, setEditor] = useState<EditorState>({ mode: 'closed' });
     const [form, setForm] = useState<PriceFormData>(() => createEmptyForm(null));
     const [saving, setSaving] = useState(false);
+    const editorPanelRef = useRef<HTMLDivElement>(null);
 
     // Row actions
     const [pendingRowId, setPendingRowId] = useState<number | null>(null);
@@ -586,6 +588,17 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     useEffect(() => {
         setEntriesPage(1);
     }, [deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder, entriesLimit]);
+
+    useEffect(() => {
+        if (editor.mode === 'closed' || !editorPanelRef.current) {
+            return;
+        }
+
+        editorPanelRef.current.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    }, [editor.mode]);
 
     // ─── Editor Actions ─────────────
 
@@ -1411,7 +1424,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
             {/* Editor (create or edit) */}
             {editor.mode !== 'closed' && (
-                <div className="space-y-3">
+                <div ref={editorPanelRef} className="space-y-3">
                     <PriceEntryForm
                         mode={editor.mode}
                         form={form}

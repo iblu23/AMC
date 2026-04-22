@@ -7065,6 +7065,34 @@ def make_amc_agent(
 # Task runner
 # ---------------------------------------------------------------------------
 
+_SINGLE_SOURCE_ORCHESTRATOR_CONTRACT = (
+    "Single source of truth: every prompt must be routed through the AMC "
+    "21-system orchestrator contract (Systems 1-21, with System 21 as the "
+    "final arbitration layer). Always run semantic skill routing and "
+    "sub-agent delegation automatically."
+)
+
+
+def _apply_orchestrator_contract(
+    task_description: str,
+    constraints: Optional[List[str]],
+) -> Tuple[str, List[str]]:
+    """Inject the mandatory 21-system orchestrator contract into each prompt."""
+    normalized_task = task_description.strip()
+    contract_block = (
+        "[Mandatory 21-System Orchestrator Contract]\n"
+        f"{_SINGLE_SOURCE_ORCHESTRATOR_CONTRACT}"
+    )
+
+    if contract_block not in normalized_task:
+        normalized_task = f"{normalized_task}\n\n{contract_block}".strip()
+
+    normalized_constraints = list(constraints or [])
+    if _SINGLE_SOURCE_ORCHESTRATOR_CONTRACT not in normalized_constraints:
+        normalized_constraints.append(_SINGLE_SOURCE_ORCHESTRATOR_CONTRACT)
+
+    return normalized_task, normalized_constraints
+
 def run_amc_task(
     agent: Any,
     task_description: str,
@@ -7092,11 +7120,24 @@ def run_amc_task(
         compliance_class=resolved_compliance_class,
     )
     _set_current_oplog(oplog)
+    routed_task_description, routed_constraints = _apply_orchestrator_contract(
+        task_description,
+        constraints,
+    )
+    oplog.record_policy_decision(
+        PolicyDecisionRecord(
+            decision="allow",
+            rule="single_source_21_system_orchestrator",
+            subject="prompt",
+            category="orchestration",
+            details="Applied mandatory Systems 1-21 orchestration contract to prompt.",
+        )
+    )
 
     # Retrieve relevant past context (subsystem 7)
     history_context = ""
     if task_history is not None:
-        past = task_history_retriever(task_history, task_description)
+        past = task_history_retriever(task_history, routed_task_description)
         if past:
             history_lines = [f"- {p.get('intent', p.get('content', ''))[:150]}" for p in past[:3]]
             history_context = "Previous related tasks:\n" + "\n".join(history_lines)
@@ -7107,9 +7148,9 @@ def run_amc_task(
         full_context = f"{context}\n\n{history_context}".strip() if context else history_context
 
     template = build_prompt_template(
-        intent=task_description,
+        intent=routed_task_description,
         context=full_context,
-        constraints=constraints,
+        constraints=routed_constraints,
         tools=tools,
         output_format=output_format,
     )
