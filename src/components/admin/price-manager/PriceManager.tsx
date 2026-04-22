@@ -976,6 +976,33 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         assignments: DoctorPriceAssignment[]
     ) => {
         const effectiveProcedureId = procedureId ?? entryId;
+        const desiredDoctorIds = new Set(assignments.map((assignment) => assignment.doctorId));
+        const retainedOverrideIds = new Set(
+            assignments
+                .map((assignment) => assignment.overrideId)
+                .filter((overrideId): overrideId is number => overrideId != null)
+        );
+
+        let existingOverrides: ProcedureDoctorPriceOverride[] = [];
+        try {
+            const existing = await adminApi.getProcedureDoctorPrices({
+                procedureId: effectiveProcedureId,
+            });
+            existingOverrides = existing.data ?? [];
+        } catch {
+            existingOverrides = [];
+        }
+
+        for (const existingOverride of existingOverrides) {
+            const shouldDelete =
+                !retainedOverrideIds.has(existingOverride.id) &&
+                !desiredDoctorIds.has(existingOverride.staff_id);
+            if (!shouldDelete) {
+                continue;
+            }
+
+            await adminApi.deleteProcedureDoctorPrice(existingOverride.id);
+        }
 
         for (const da of assignments) {
             const effectiveText = da.priceText.trim() || null;

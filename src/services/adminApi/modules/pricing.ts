@@ -76,6 +76,12 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
+    deleteProcedureDoctorPrice(id: number) {
+        return client.request<{ success: true }>(`/procedures/doctor-prices/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
     getProcedurePricing(
         slugOrId: string | number,
         params?: {

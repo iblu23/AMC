@@ -409,6 +409,10 @@ describe('PriceManagerUnified', () => {
                     return jsonResponse({ success: true, data: { id: 202 } });
                 }
 
+                if (url.includes('/api/procedures/doctor-prices/101') && method === 'DELETE') {
+                    return jsonResponse({ success: true, data: { success: true } });
+                }
+
                 // Generic doctor prices GET
                 if (url.includes('/api/procedures/doctor-prices') && method === 'GET') {
                     return jsonResponse({ success: true, data: [] });
@@ -664,6 +668,36 @@ describe('PriceManagerUnified', () => {
                     (fetchInit as RequestInit | undefined)?.method === 'POST'
             );
             expect(createCalls.length).toBe(0);
+        });
+    });
+
+    it('deletes removed doctor override when saving edited entry', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Plastyka powiek')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getAllByTitle('Edytuj')[0]);
+
+        await waitFor(() => {
+            expect(screen.getByLabelText('Usuń lekarza 1')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getByLabelText('Usuń lekarza 1'));
+        await user.click(screen.getByText('Zapisz zmiany'));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const deleteCall = calls.find(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).includes('/api/procedures/doctor-prices/101') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'DELETE'
+            );
+            expect(deleteCall).toBeTruthy();
         });
     });
 

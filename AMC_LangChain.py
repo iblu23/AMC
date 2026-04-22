@@ -2743,8 +2743,10 @@ class LoggedErrorCategory(str, Enum):
     CAPABILITY_MISS   = "agent_missing_capability"
     RETRY_EXHAUSTED   = "retry_exhausted"
     UPSTREAM_ERROR    = "upstream_error"
-    SCHEMA_VIOLATION  = "schema_validation_failed"
-    UNKNOWN           = "unknown"
+    SCHEMA_VIOLATION    = "schema_validation_failed"
+    VALIDATION_FAILURE  = "validation_step_failed"
+    INFRASTRUCTURE      = "infrastructure_error"
+    UNKNOWN             = "unknown"
 
 
 _ERROR_CATEGORY_HINTS: List[Tuple[str, LoggedErrorCategory]] = [
@@ -3771,8 +3773,8 @@ class HotConfig:
 # 1. Secure Tool Action Wrapping
 # ---------------------------------------------------------------------------
 
-class SafeToolError(ExtractedSafeToolError):
-    """Raised by any safe_* wrapper when a policy or safety check blocks work."""
+SafeToolError = ExtractedSafeToolError
+"""Raised by any safe_* wrapper when a policy or safety check blocks work."""
 
 
 # --- Path safety ---
@@ -4739,7 +4741,12 @@ _VALIDATION_COMMANDS: List[Tuple[str, str]] = [
 
 @dataclass
 class ValidationStepResult:
-    """Result of a single validation command."""
+    """Result of a single validation command.
+
+    Enhancements (aligned with System 1 hardening):
+      - ``error_category`` uses the canonical LoggedErrorCategory taxonomy
+      - stdout/stderr are UTF-8 safe-truncated at 64 KB before storage
+    """
     name: str
     command: str
     passed: bool
@@ -4747,6 +4754,7 @@ class ValidationStepResult:
     stdout: str
     stderr: str
     elapsed_seconds: float
+    error_category: Optional[str] = None
 
 
 @dataclass
@@ -4769,6 +4777,7 @@ class ValidationResult:
                     "stdout": _truncate(s.stdout, 4000),
                     "stderr": _truncate(s.stderr, 4000),
                     "elapsed_seconds": round(s.elapsed_seconds, 3),
+                    **({"error_category": s.error_category} if s.error_category else {}),
                 }
                 for s in self.steps
             ],
@@ -4811,6 +4820,7 @@ def validate_codebase(
 
     for cmd, name in steps_to_run:
         step_start = time.monotonic()
+        error_cat: Optional[str] = None
         try:
             proc = subprocess.run(
                 cmd,
@@ -4829,11 +4839,25 @@ def validate_codebase(
             stderr_raw = f"Timed out after {timeout_per_step}s"
             passed = False
             exit_code = -1
+            error_cat = LoggedErrorCategory.TIMEOUT.value
         except OSError as exc:
             stdout_raw = ""
             stderr_raw = str(exc)
             passed = False
             exit_code = -1
+            error_cat = LoggedErrorCategory.INFRASTRUCTURE.value
+
+        if passed:
+            error_cat = None
+        elif exit_code not in (-1,):
+            error_cat = LoggedErrorCategory.VALIDATION_FAILURE.value
+
+        stdout_enc = stdout_raw.encode("utf-8", errors="replace")
+        stderr_enc = stderr_raw.encode("utf-8", errors="replace")
+        if len(stdout_enc) > _MAX_OUTPUT_BYTES:
+            stdout_raw = stdout_enc[:_MAX_OUTPUT_BYTES].decode("utf-8", errors="ignore") + "\n... [truncated]"
+        if len(stderr_enc) > _MAX_OUTPUT_BYTES:
+            stderr_raw = stderr_enc[:_MAX_OUTPUT_BYTES].decode("utf-8", errors="ignore") + "\n... [truncated]"
 
         elapsed = time.monotonic() - step_start
         step_result = ValidationStepResult(
@@ -4844,11 +4868,13 @@ def validate_codebase(
             stdout=stdout_raw,
             stderr=stderr_raw,
             elapsed_seconds=round(elapsed, 3),
+            error_category=error_cat,
         )
         step_results.append(step_result)
         logger.info(
-            "[%s] validate_codebase: %s %s (exit=%d, %.1fs)",
+            "[%s] validate_codebase: %s %s (exit=%d, %.1fs, cat=%s)",
             cid, name, "PASS" if passed else "FAIL", exit_code, elapsed,
+            error_cat,
         )
 
     total_elapsed = time.monotonic() - total_start
@@ -4860,16 +4886,26 @@ def validate_codebase(
         total_elapsed_seconds=round(total_elapsed, 3),
     )
 
-    # Record in operation log
     oplog = _get_current_oplog()
     if oplog is not None:
+        failed_names = [s.name for s in step_results if not s.passed]
         _record_tool_call_if_active(
             oplog, "ValidateCodebase",
-            {"commands": [c for c, _ in steps_to_run]},
+            {"commands": [c for c, _ in steps_to_run], "step_count": len(step_results)},
             success=overall,
-            error=None if overall else f"Failed: {', '.join(s.name for s in step_results if not s.passed)}",
+            error=None if overall else f"Failed: {', '.join(failed_names)}",
             duration_ms=total_elapsed * 1000,
         )
+        for s in step_results:
+            if not s.passed:
+                record_policy_decision_if_active(
+                    oplog,
+                    decision="block",
+                    rule="validation_step_failed",
+                    subject=s.name,
+                    category="validation",
+                    details=f"exit={s.exit_code} cat={s.error_category}",
+                )
 
     logger.info(
         "[%s] validate_codebase: %s in %.1fs",
@@ -4938,6 +4974,10 @@ class PromptTemplate:
     Captures intent, context, constraints, tool descriptions, and output
     format.  Enforces Chain-of-Thought / ReACT formatting with explicit
     THOUGHT, ACTION, OBSERVATION, and FINAL sections.
+
+    Enhancements (aligned with System 1 hardening):
+      - ``__post_init__`` validates required fields at construction
+      - ``compliance_class`` propagates retention tier to downstream logs
     """
     intent: str
     context: str = ""
@@ -4948,9 +4988,19 @@ class PromptTemplate:
         "AMC luxury medical clinic: calm, discreet, clinically credible, and "
         "premium without hype"
     )
+    compliance_class: str = "standard"
 
-    # CoT / ReACT section markers
     _SECTION_MARKERS = ("THOUGHT", "ACTION", "OBSERVATION", "FINAL")
+    _VALID_OUTPUT_FORMATS = frozenset({"markdown", "json", "both"})
+
+    def __post_init__(self) -> None:
+        if not self.intent or not self.intent.strip():
+            raise ValueError("PromptTemplate.intent must be a non-empty string")
+        if self.output_format not in self._VALID_OUTPUT_FORMATS:
+            raise ValueError(
+                f"PromptTemplate.output_format must be one of "
+                f"{sorted(self._VALID_OUTPUT_FORMATS)}, got '{self.output_format}'"
+            )
 
     def render(self, agent_tag: str = "AMC") -> str:
         """Build the full prompt string with CoT/ReACT scaffolding."""
@@ -5037,25 +5087,34 @@ def build_prompt_template(
     constraints: Optional[List[str]] = None,
     tools: Optional[List[Any]] = None,
     output_format: str = "markdown",
+    compliance_class: str = "standard",
 ) -> PromptTemplate:
     """
     Factory for building a ``PromptTemplate`` from raw inputs.
 
     Automatically populates ``tool_descriptions`` from LangChain ``Tool``
-    instances when provided.
+    instances when provided. Logs the template construction with the
+    active correlation ID for traceability.
     """
+    cid = _get_correlation_id()
     tool_descs: Dict[str, str] = {}
     if tools:
         for t in tools:
             tool_descs[t.name] = t.description or ""
 
-    return PromptTemplate(
+    tpl = PromptTemplate(
         intent=intent,
         context=context,
         constraints=constraints or [],
         tool_descriptions=tool_descs,
         output_format=output_format,
+        compliance_class=compliance_class,
     )
+    logger.info(
+        "[%s] build_prompt_template: intent='%s' tools=%d compliance=%s",
+        cid, intent[:80], len(tool_descs), compliance_class,
+    )
+    return tpl
 
 
 # ---------------------------------------------------------------------------
@@ -5064,27 +5123,45 @@ def build_prompt_template(
 
 _TASK_HISTORY_PATH = Path(__file__).parent / "db" / "task_history.json"
 _MAX_HISTORY_ENTRIES = 500
+_MAX_HISTORY_FILE_BYTES = 10 * 1024 * 1024  # 10 MB cap to prevent OOM on corrupt files
 
 
 @dataclass
 class TaskHistoryEntry:
-    """Single completed task record for memory/context retrieval."""
+    """Single completed task record for memory/context retrieval.
+
+    Enhancements (aligned with System 1 hardening):
+      - ``__post_init__`` validates required fields at construction
+      - ``error_categories`` and ``policy_block_count`` capture audit data
+      - Intent and summary are PII-scrubbed before persistence
+    """
     task_id: str
     intent: str
     summary: str
-    skills_used: List[str]
-    subagents_used: List[str]
-    context_tags: List[str]
-    constraints_applied: List[str]
-    tool_calls_count: int
-    success: bool
-    timestamp: str
-    duration_seconds: float
+    skills_used: List[str] = field(default_factory=list)
+    subagents_used: List[str] = field(default_factory=list)
+    context_tags: List[str] = field(default_factory=list)
+    constraints_applied: List[str] = field(default_factory=list)
+    tool_calls_count: int = 0
+    success: bool = False
+    timestamp: str = ""
+    duration_seconds: float = 0.0
     correlation_id: str = ""
     compliance_class: str = "standard"
+    error_categories: List[str] = field(default_factory=list)
+    policy_block_count: int = 0
+    policy_redaction_count: int = 0
+
+    def __post_init__(self) -> None:
+        if not self.task_id or not self.task_id.strip():
+            raise ValueError("TaskHistoryEntry.task_id must be a non-empty string")
+        if not isinstance(self.duration_seconds, (int, float)) or self.duration_seconds < 0:
+            self.duration_seconds = 0.0
+        self.intent = scrub_pii(self.intent)
+        self.summary = scrub_pii(self.summary)
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        d: Dict[str, Any] = {
             "task_id": self.task_id,
             "intent": self.intent,
             "summary": self.summary,
@@ -5099,6 +5176,13 @@ class TaskHistoryEntry:
             "correlation_id": self.correlation_id,
             "compliance_class": self.compliance_class,
         }
+        if self.error_categories:
+            d["error_categories"] = self.error_categories
+        if self.policy_block_count:
+            d["policy_block_count"] = self.policy_block_count
+        if self.policy_redaction_count:
+            d["policy_redaction_count"] = self.policy_redaction_count
+        return d
 
 
 class TaskHistory:
@@ -5123,28 +5207,53 @@ class TaskHistory:
         self._load()
 
     def _load(self) -> None:
-        """Load existing history from disk."""
+        """Load existing history from disk.
+
+        Hardened: file size is capped at _MAX_HISTORY_FILE_BYTES to
+        prevent OOM on corrupt or adversarially large history files.
+        """
         if not self._path.exists():
             return
         try:
+            file_size = self._path.stat().st_size
+            if file_size > _MAX_HISTORY_FILE_BYTES:
+                logger.error(
+                    "Task history file exceeds size cap (%d > %d), skipping load",
+                    file_size, _MAX_HISTORY_FILE_BYTES,
+                )
+                return
             raw = self._path.read_text(encoding="utf-8")
             data = json.loads(raw)
+            skipped = 0
             for item in data.get("entries", []):
-                self._entries.append(TaskHistoryEntry(
-                    task_id=item.get("task_id", ""),
-                    intent=item.get("intent", ""),
-                    summary=item.get("summary", ""),
-                    skills_used=item.get("skills_used", []),
-                    subagents_used=item.get("subagents_used", []),
-                    context_tags=item.get("context_tags", []),
-                    constraints_applied=item.get("constraints_applied", []),
-                    tool_calls_count=item.get("tool_calls_count", 0),
-                    success=item.get("success", False),
-                    timestamp=item.get("timestamp", ""),
-                    duration_seconds=item.get("duration_seconds", 0),
-                    correlation_id=item.get("correlation_id", ""),
-                    compliance_class=item.get("compliance_class", "standard"),
-                ))
+                tid = item.get("task_id", "")
+                if not tid or not tid.strip():
+                    skipped += 1
+                    continue
+                try:
+                    self._entries.append(TaskHistoryEntry(
+                        task_id=tid,
+                        intent=item.get("intent", ""),
+                        summary=item.get("summary", ""),
+                        skills_used=item.get("skills_used", []),
+                        subagents_used=item.get("subagents_used", []),
+                        context_tags=item.get("context_tags", []),
+                        constraints_applied=item.get("constraints_applied", []),
+                        tool_calls_count=item.get("tool_calls_count", 0),
+                        success=item.get("success", False),
+                        timestamp=item.get("timestamp", ""),
+                        duration_seconds=item.get("duration_seconds", 0),
+                        correlation_id=item.get("correlation_id", ""),
+                        compliance_class=item.get("compliance_class", "standard"),
+                        error_categories=item.get("error_categories", []),
+                        policy_block_count=item.get("policy_block_count", 0),
+                        policy_redaction_count=item.get("policy_redaction_count", 0),
+                    ))
+                except (ValueError, TypeError) as exc:
+                    skipped += 1
+                    logger.warning("Skipped corrupt history entry %s: %s", tid, exc)
+            if skipped:
+                logger.warning("Skipped %d corrupt task history entries", skipped)
             logger.info("Loaded %d task history entries", len(self._entries))
         except (json.JSONDecodeError, OSError) as exc:
             logger.warning("Failed to load task history: %s", exc)
@@ -5308,8 +5417,20 @@ def task_summary(oplog: OperationLog) -> TaskHistoryEntry:
         "privacy-first",
     ]
 
+    summary_block = j.get("summary", {})
+    error_cats = sorted(summary_block.get("error_categories", []))
+    policy_blocks = summary_block.get("policy_blocks", 0)
+    policy_redactions = summary_block.get("policy_redactions", 0)
+
+    if policy_blocks:
+        summary_parts.append(f"{policy_blocks} policy block(s)")
+    if error_cats:
+        summary_parts.append(f"errors: {', '.join(error_cats)}")
+
+    task_id = j.get("task_id", "") or f"unknown_{uuid.uuid4().hex[:8]}"
+
     return TaskHistoryEntry(
-        task_id=j.get("task_id", ""),
+        task_id=task_id,
         intent=_truncate(j.get("intent", ""), 300),
         summary="; ".join(summary_parts),
         skills_used=skill_ids,
@@ -5321,7 +5442,10 @@ def task_summary(oplog: OperationLog) -> TaskHistoryEntry:
         timestamp=j.get("finished_at", _iso_now()),
         duration_seconds=j.get("duration_seconds", 0),
         correlation_id=j.get("correlation_id", ""),
-        compliance_class=j.get("compliance_class", "standard"),
+        compliance_class=j.get("retention", {}).get("compliance_class", "standard"),
+        error_categories=error_cats,
+        policy_block_count=policy_blocks,
+        policy_redaction_count=policy_redactions,
     )
 
 
@@ -5484,9 +5608,13 @@ def check_dangerous_command(cmd: str) -> Optional[str]:
     """
     Check if *cmd* matches any dangerous command pattern.
     Returns a reason string if dangerous, None if safe.
+
+    Policy decision recording happens at the caller layer
+    (safe_terminal, ComplianceGuard) so this stays a pure predicate.
     """
     for pattern, desc in _COMPILED_DANGEROUS_COMMANDS:
         if pattern.search(cmd):
+            logger.debug("Dangerous command matched: %s -> %s", cmd[:80], desc)
             return desc
     return None
 
@@ -5497,9 +5625,9 @@ def check_network_restriction(cmd: str) -> Optional[str]:
     Returns a reason string if restricted, None if allowed.
 
     Commands in ``_NETWORK_ALLOWLIST`` are permitted even if they
-    match a network pattern.
+    match a network pattern. Policy decision recording happens at
+    the caller layer.
     """
-    # Check if the command starts with an allowed prefix
     cmd_stripped = cmd.strip()
     for allowed in _NETWORK_ALLOWLIST:
         if cmd_stripped == allowed or cmd_stripped.startswith(allowed + " "):
@@ -5507,19 +5635,25 @@ def check_network_restriction(cmd: str) -> Optional[str]:
 
     for pattern, desc in _COMPILED_NETWORK_COMMANDS:
         if pattern.search(cmd):
+            logger.debug("Network restriction matched: %s -> %s", cmd[:80], desc)
             return f"Network access restricted: {desc}"
     return None
 
 
-class ComplianceGuard:
+class _LocalComplianceGuard:
     """
-    Unified security & compliance enforcement layer.
+    Local compliance enforcement layer with OperationLog integration.
 
-    Provides:
-      - PII scrubbing for all generated replies
-      - Secret/API key exfiltration prevention
-      - Dangerous command blocking
-      - Network access restriction
+    This class is the local definition used for standalone guard
+    operations. It is overridden at module level by ``TieredComplianceGuard``
+    from ``infrastructure.compliance`` which provides tiered policy
+    enforcement. The standalone utility functions above (scrub_pii,
+    scrub_secrets, check_dangerous_command, check_network_restriction)
+    remain authoritative and are used by both implementations.
+
+    Enhancements (aligned with System 1 hardening):
+      - Correlation ID in all log lines
+      - Policy decision recording into the active OperationLog
     """
 
     def __init__(self) -> None:
@@ -5529,13 +5663,22 @@ class ComplianceGuard:
 
     def scrub_output(self, text: str) -> str:
         """Scrub PII and secrets from agent output before returning to user."""
+        cid = _get_correlation_id()
         original = text
         text = scrub_pii(text)
         text = scrub_secrets(text)
         if text != original:
             with self._lock:
                 self._scrubbed_count += 1
-            logger.info("ComplianceGuard: scrubbed PII/secrets from output")
+            logger.info("[%s] ComplianceGuard: scrubbed PII/secrets from output", cid)
+            oplog = _get_current_oplog()
+            record_policy_decision_if_active(
+                oplog,
+                decision="redact",
+                rule="pii_or_secret_scrub",
+                subject="agent_output",
+                category="pii_protection",
+            )
         return text
 
     def check_command(self, cmd: str) -> None:
@@ -5543,20 +5686,37 @@ class ComplianceGuard:
         Validate a command against dangerous and network restriction rules.
         Raises ``SafeToolError`` if the command is blocked.
         """
-        # Dangerous command check
+        cid = _get_correlation_id()
+        oplog = _get_current_oplog()
+
         danger = check_dangerous_command(cmd)
         if danger:
             with self._lock:
                 self._blocked_count += 1
-            logger.warning("ComplianceGuard blocked dangerous command: %s — %s", cmd, danger)
+            logger.warning("[%s] ComplianceGuard blocked dangerous command: %s — %s", cid, cmd, danger)
+            record_policy_decision_if_active(
+                oplog,
+                decision="block",
+                rule="dangerous_command",
+                subject="command",
+                category="dangerous_command",
+                details=danger,
+            )
             raise SafeToolError(f"Blocked: {danger}")
 
-        # Network restriction check
         net = check_network_restriction(cmd)
         if net:
             with self._lock:
                 self._blocked_count += 1
-            logger.warning("ComplianceGuard blocked network command: %s — %s", cmd, net)
+            logger.warning("[%s] ComplianceGuard blocked network command: %s — %s", cid, cmd, net)
+            record_policy_decision_if_active(
+                oplog,
+                decision="block",
+                rule="network_restriction",
+                subject="command",
+                category="network_restriction",
+                details=net,
+            )
             raise SafeToolError(f"Blocked: {net}")
 
     def check_output_for_secrets(self, text: str) -> str:
@@ -5564,11 +5724,21 @@ class ComplianceGuard:
         Check agent output for accidental secret exposure.
         Returns scrubbed text and logs a warning if secrets were found.
         """
+        cid = _get_correlation_id()
         warning = check_secret_exfiltration(text)
         if warning:
             with self._lock:
                 self._blocked_count += 1
-            logger.warning("ComplianceGuard: %s", warning)
+            logger.warning("[%s] ComplianceGuard: %s", cid, warning)
+            oplog = _get_current_oplog()
+            record_policy_decision_if_active(
+                oplog,
+                decision="redact",
+                rule="secret_exfiltration_guard",
+                subject="agent_output",
+                category="secret_protection",
+                details=warning,
+            )
             return scrub_secrets(text)
         return text
 
@@ -5584,6 +5754,10 @@ class ComplianceGuard:
             }
 
 
+# TieredComplianceGuard from infrastructure.compliance provides the
+# production implementation with full tiered policy enforcement. The
+# _LocalComplianceGuard above serves as the reference implementation
+# and fallback.
 ComplianceGuard = TieredComplianceGuard
 
 

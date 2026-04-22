@@ -1,5 +1,6 @@
 import {
     createProcedureDoctorPrice,
+    deleteProcedureDoctorPrice,
     findProcedureDoctorPriceById,
     findProcedureDoctorPriceForStaffAndProcedure,
     listPricingDoctors,
@@ -8,8 +9,8 @@ import {
     type ProcedureDoctorPriceRecord,
 } from '@/server/repositories/procedureDoctorPrices.repository';
 import { db } from '@/db/drizzle';
-import { priceCatalogEntries, procedures } from '@/db/schema';
-import { eq, or, sql } from 'drizzle-orm';
+import { priceCatalogEntries, procedures, priceCatalogEntryStaff } from '@/db/schema';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { findStaffById } from '@/server/repositories/staff.repository';
 import {
     resolveProcedurePricingConfig,
@@ -589,4 +590,54 @@ export async function updateProcedureDoctorPriceInService(
             pricing_config: updated.default_pricing_config,
         }),
     };
+}
+
+export async function deleteProcedureDoctorPriceInService(id: number, auditContext?: PriceAuditActor) {
+    const existing = await findProcedureDoctorPriceById(id);
+    if (!existing) {
+        throw new ProcedureDoctorPricesDomainError('Doctor price not found', 404);
+    }
+
+    const linkedProcedureId = existing.linked_procedure_id ?? null;
+    const oldPrice = existing.price;
+    const oldPriceText = normalizeOptionalText(existing.price_text);
+    const oldPricingConfig = existing.pricing_config;
+
+    await deleteProcedureDoctorPrice(id);
+
+    await recordPriceAuditEntry({
+        procedureId: linkedProcedureId,
+        staffId: existing.staff_id,
+        changeType: 'doctor_override_delete',
+        oldPrice,
+        newPrice: null,
+        oldPriceText,
+        newPriceText: null,
+        oldPricingConfig,
+        newPricingConfig: null,
+        changedBy: auditContext?.changedBy ?? null,
+        changedByName: auditContext?.changedByName ?? null,
+        ipAddress: auditContext?.ipAddress ?? null,
+        userAgent: auditContext?.userAgent ?? null,
+        metadata: {
+            path: 'doctor-override.delete',
+            overrideId: id,
+        },
+    });
+
+    if (linkedProcedureId != null) {
+        await syncBasePriceFromDoctorOverrides(linkedProcedureId);
+    }
+
+    await db
+        .delete(priceCatalogEntryStaff)
+        .where(
+            and(
+                eq(priceCatalogEntryStaff.priceCatalogEntryId, existing.price_catalog_entry_id),
+                eq(priceCatalogEntryStaff.staffId, existing.staff_id)
+            )
+        );
+    void syncEntryStaffToProcedure(existing.price_catalog_entry_id).catch(() => {});
+
+    return { success: true };
 }

@@ -623,3 +623,8 @@ export async function updateProcedureDoctorPrice(
         })
         .where(eq(priceCatalogDoctorOverrides.id, id));
 }
+
+export async function deleteProcedureDoctorPrice(id: number) {
+    await assertProcedureDoctorPricingSchemaReady();
+    await db.delete(priceCatalogDoctorOverrides).where(eq(priceCatalogDoctorOverrides.id, id));
+}
