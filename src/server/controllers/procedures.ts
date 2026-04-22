@@ -1151,10 +1151,13 @@ export async function listProcedurePriceList(request: NextRequest) {
                         return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
                     };
 
-                    const getProcedureLookupId = (
+                    const getLinkedProcedureId = (
                         procedure: Record<string, unknown>
-                    ): number | null =>
-                        parsePositiveId(procedure.procedure_id) ?? parsePositiveId(procedure.id);
+                    ): number | null => parsePositiveId(procedure.procedure_id);
+                    const getCatalogEntryId = (procedure: Record<string, unknown>): number | null =>
+                        parsePositiveId(procedure.id);
+                    const toLinkedProcedureKey = (value: number): string => `linked:${value}`;
+                    const toCatalogEntryKey = (value: number): string => `entry:${value}`;
                     type DoctorOverride = Awaited<
                         ReturnType<typeof listProcedureDoctorPricesInService>
                     >[number];
@@ -1174,7 +1177,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                         Record<string, unknown>
                     >;
                     span.setAttribute('amc.procedures.total', procedures.length);
-                    const doctorOverrideMap = new Map<number, DoctorOverride>();
+                    const doctorOverrideMap = new Map<string, DoctorOverride>();
                     let selectedDoctorOverrides: DoctorOverride[] = [];
                     try {
                         selectedDoctorOverrides = staffId
@@ -1187,17 +1190,20 @@ export async function listProcedurePriceList(request: NextRequest) {
                     }
 
                     for (const override of selectedDoctorOverrides) {
-                        const overrideProcedureId = parsePositiveId(override.procedure_id);
+                        const overrideLinkedProcedureId = parsePositiveId(override.linked_procedure_id);
                         const overrideCatalogEntryId = parsePositiveId(
                             override.price_catalog_entry_id
                         );
 
-                        if (overrideProcedureId != null) {
-                            doctorOverrideMap.set(overrideProcedureId, override);
+                        if (overrideLinkedProcedureId != null) {
+                            doctorOverrideMap.set(
+                                toLinkedProcedureKey(overrideLinkedProcedureId),
+                                override
+                            );
                         }
 
                         if (overrideCatalogEntryId != null) {
-                            doctorOverrideMap.set(overrideCatalogEntryId, override);
+                            doctorOverrideMap.set(toCatalogEntryKey(overrideCatalogEntryId), override);
                         }
                     }
 
@@ -1209,14 +1215,24 @@ export async function listProcedurePriceList(request: NextRequest) {
                     } catch {
                         // Gracefully degrade – show base prices without doctor overrides
                     }
-                    const doctorOverridesByProcedure = new Map<number, DoctorOverride[]>();
+                    const doctorOverridesByProcedure = new Map<string, DoctorOverride[]>();
 
                     if (!staffId) {
                         for (const override of allDoctorOverrides) {
-                            const procedureKeys = [
-                                parsePositiveId(override.procedure_id),
-                                parsePositiveId(override.price_catalog_entry_id),
-                            ].filter((value): value is number => value != null);
+                            const procedureKeys: string[] = [];
+                            const overrideLinkedProcedureId = parsePositiveId(
+                                override.linked_procedure_id
+                            );
+                            const overrideCatalogEntryId = parsePositiveId(
+                                override.price_catalog_entry_id
+                            );
+
+                            if (overrideLinkedProcedureId != null) {
+                                procedureKeys.push(toLinkedProcedureKey(overrideLinkedProcedureId));
+                            }
+                            if (overrideCatalogEntryId != null) {
+                                procedureKeys.push(toCatalogEntryKey(overrideCatalogEntryId));
+                            }
 
                             for (const procedureKey of procedureKeys) {
                                 const procedureOverrides =
@@ -1257,12 +1273,15 @@ export async function listProcedurePriceList(request: NextRequest) {
                             .map((value) => Number(value))
                             .filter((value) => Number.isInteger(value) && value > 0);
 
-                        const procedureLookupId = getProcedureLookupId(procedure);
+                        const linkedProcedureId = getLinkedProcedureId(procedure);
+                        const catalogEntryId = getCatalogEntryId(procedure);
+                        const hasDoctorOverride =
+                            (linkedProcedureId != null &&
+                                doctorOverrideMap.has(toLinkedProcedureKey(linkedProcedureId))) ||
+                            (catalogEntryId != null &&
+                                doctorOverrideMap.has(toCatalogEntryKey(catalogEntryId)));
 
-                        return (
-                            assignedStaffIds.includes(staffId) ||
-                            (procedureLookupId != null && doctorOverrideMap.has(procedureLookupId))
-                        );
+                        return assignedStaffIds.includes(staffId) || hasDoctorOverride;
                     });
 
                     const grouped: Record<
@@ -1327,10 +1346,23 @@ export async function listProcedurePriceList(request: NextRequest) {
                         }
                     > = {};
                     for (const proc of visibleProcedures) {
-                        const linkedProcedureId = getProcedureLookupId(proc);
+                        const linkedProcedureId = getLinkedProcedureId(proc);
+                        const catalogEntryId = getCatalogEntryId(proc);
+                        const procedureOverrideKeys = [
+                            ...(linkedProcedureId != null
+                                ? [toLinkedProcedureKey(linkedProcedureId)]
+                                : []),
+                            ...(catalogEntryId != null ? [toCatalogEntryKey(catalogEntryId)] : []),
+                        ];
                         const procedureDoctorOverrides =
-                            !staffId && linkedProcedureId != null
-                                ? (doctorOverridesByProcedure.get(linkedProcedureId) ?? [])
+                            !staffId
+                                ? procedureOverrideKeys
+                                      .flatMap((key) => doctorOverridesByProcedure.get(key) ?? [])
+                                      .filter(
+                                          (override, index, all) =>
+                                              all.findIndex((candidate) => candidate.id === override.id) ===
+                                              index
+                                      )
                                 : [];
                         const deduplicatedDoctorPrices = new Map<
                             string,
@@ -1393,11 +1425,19 @@ export async function listProcedurePriceList(request: NextRequest) {
                             deduplicatedDoctorPrices.values()
                         ).sort((left, right) => left.minPricePln - right.minPricePln);
                         const selectedLowestDoctorPrice = deduplicatedDoctorPriceList[0] ?? null;
+                        const selectedOverrideForProcedure =
+                            (linkedProcedureId != null
+                                ? doctorOverrideMap.get(toLinkedProcedureKey(linkedProcedureId))
+                                : null) ??
+                            (catalogEntryId != null
+                                ? doctorOverrideMap.get(toCatalogEntryKey(catalogEntryId))
+                                : null) ??
+                            null;
                         const resolvedProcedure =
-                            staffId != null && linkedProcedureId != null
+                            staffId != null
                                 ? applyProcedureDoctorPriceOverride(
                                       proc,
-                                      doctorOverrideMap.get(linkedProcedureId) ?? null
+                                      selectedOverrideForProcedure
                                   )
                                 : selectedLowestDoctorPrice
                                   ? applyProcedureDoctorPriceOverride(

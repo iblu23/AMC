@@ -77,6 +77,7 @@ from growth.cro_system import (
     _CRO_SUB_AGENTS,
     _EEAT_SUB_AGENTS,
     _TRUST_SIGNAL_SUB_AGENTS,
+    _REPUTATION_TRUST_ENGINE_SUB_AGENTS,
 )
 from growth.personalization import (
     PersonalizationEngine,
@@ -273,6 +274,29 @@ _DEPLOYMENT_RELEASE_SUB_AGENTS: List[str] = [
     "FeatureFlagOrchestrator",
     "PerformanceRegressionSentinel",
 ]
+# System 21 — Final Polish Orchestrator: single conductor sub-agent.
+_FINAL_POLISH_SUB_AGENTS: List[str] = [
+    "PremiumPolishConductor",   # Post-validation premium-finish coordinator
+]
+
+# Canonical 12 orchestration-level performance sub-agents for System 10.
+# Replaces the 4-agent internal-monitor list from infrastructure/performance.py
+# (WebVitalsMonitor, CacheStrategyOptimizer, LatencyProfiler, BundleSizeAnalyzer)
+# to align with AMC_LangChain._register_default_subagents().
+_AMC_PERFORMANCE_SUB_AGENTS: List[str] = [
+    "CriticalRenderPathAnalyzer",    # Critical CSS, JS deferral, code-splitting
+    "AssetCompressor",               # WebP/AVIF, Brotli/Zstd, CDN, srcset
+    "LazyLoadController",            # fetchpriority, decoding hints, CLS prevention
+    "CacheStrategyManager",          # cache-control, service worker, edge SWR
+    "ResourceHintOrchestrator",      # preconnect, preload, modulepreload, 103 hints
+    "FontStrategyTuner",             # Font subsetting, size-adjust, display:optional
+    "ThirdPartyFacadeBroker",        # Static facades, interaction hydration
+    "SpeculationRulesPlanner",       # prerender/prefetch, consultation route prerender
+    "LongTaskBudgeter",              # scheduler.yield(), LoAF audit, worker offload
+    "BFCacheEligibilityAuditor",     # bfcache eligibility, unload listener audit
+    "RUMTelemetryCorrelator",        # Web Vitals attribution, CrUX, p75/p95 analysis
+    "ViewTransitionChoreographer",   # View Transitions API, same-origin navigation
+]
 
 
 # --- Cognitive Cluster (Systems 1, 2, 3, 6, 7) ---
@@ -295,18 +319,25 @@ _register_subagents(12, "ConversionRateOptimizationSystem",   _CRO_SUB_AGENTS,  
 _register_subagents(13, "ContentQualityAndEEAT",              _EEAT_SUB_AGENTS,           {})
 _register_subagents(14, "StructuredDataAndRichSnippetEngine", _STRUCTURED_DATA_SUB_AGENTS,{})
 _register_subagents(15, "InternalLinkingGraphOptimizer",      _INTERNAL_LINKING_SUB_AGENTS,{})
-_register_subagents(20, "ReputationAndTrustSignalEngine",     _TRUST_SIGNAL_SUB_AGENTS,   {})
+# System 20: Use the 4 canonical reputation/trust agents (TestimonialFormatter
+# etc.) not the combined CRO+E-E-A-T blend from _TRUST_SIGNAL_SUB_AGENTS.
+_register_subagents(20, "ReputationAndTrustSignalEngine",     _REPUTATION_TRUST_ENGINE_SUB_AGENTS, {})
 
 # --- Polish Cluster (Systems 11, 16, 17) ---
 _register_subagents(11, "UXPolishAndMicrointeractionEngine",  _UX_POLISH_SUB_AGENTS,                  {})
 _register_subagents(16, "VisualAndBrandConsistencyEngine",    _BRAND_CONSISTENCY_SUB_AGENTS,          {})
 _register_subagents(17, "AccessibilityEnforcementEngine",     _ACCESSIBILITY_ENFORCEMENT_SUB_AGENTS,  {})
 
+# --- Orchestrator (System 21) ---
+_register_subagents(21, "FinalPolishOrchestrator",            _FINAL_POLISH_SUB_AGENTS,   {})
+
 # --- Operational Cluster (Systems 4, 5, 8, 10, 18, 19) ---
 _register_subagents(4,  "StructuredOperationLogging",              _ANALYTICS_SUB_AGENTS,          ANALYTICS_CAPABILITIES)
 _register_subagents(5,  "ValidationPipeline",                      _DEPLOYMENT_SUB_AGENTS,         DEPLOYMENT_CAPABILITIES)
 _register_subagents(8,  "SecurityAndComplianceEnforcement",        _SECURITY_SUB_AGENTS,           SECURITY_CAPABILITIES)
-_register_subagents(10, "CoreWebVitalsAndPerformanceOptimizer",    _PERFORMANCE_SUB_AGENTS,        PERF_CAPABILITIES)
+# System 10 uses the orchestration-level agent list (_AMC_PERFORMANCE_SUB_AGENTS)
+# so that `python main.py summary` matches AMC_LangChain.py runtime dispatch.
+_register_subagents(10, "CoreWebVitalsAndPerformanceOptimizer",    _AMC_PERFORMANCE_SUB_AGENTS,    {})
 _register_subagents(18, "AnalyticsAndFeedbackIntelligenceLayer",   _ANALYTICS_FEEDBACK_SUB_AGENTS, {})
 _register_subagents(19, "DeploymentAndReleaseIntelligenceSystem",  _DEPLOYMENT_RELEASE_SUB_AGENTS, {})
 

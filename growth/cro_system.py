@@ -153,3 +153,18 @@ Encompasses:
 """
 
 _TRUST_SIGNAL_SUB_AGENTS = _CRO_SUB_AGENTS + _EEAT_SUB_AGENTS
+
+# ---------------------------------------------------------------------------
+# 20. Reputation & Trust Signal Engine — canonical System-20 sub-agent list
+# ---------------------------------------------------------------------------
+# These 4 agents are the orchestration-level identities for System 20,
+# matching AMC_LangChain._register_default_subagents() and the documented
+# AMC sub-agent army.  _TRUST_SIGNAL_SUB_AGENTS above is the combined
+# CRO+E-E-A-T blend used internally by the Trust Signal handler; they are
+# intentionally separate concepts.
+_REPUTATION_TRUST_ENGINE_SUB_AGENTS: list = [
+    "TestimonialFormatter",   # Medically safe testimonial formatting
+    "TrustBadgeStrategist",   # Verified trust badge placement
+    "SocialProofOptimizer",   # Conservative social proof optimisation
+    "ReviewSchemaManager",    # Review + aggregate-rating schema governance
+]
