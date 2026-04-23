@@ -21,7 +21,6 @@ import {
     X,
     Bot,
     Star,
-    BarChart3,
     FileText,
     Globe,
     Shield,
@@ -34,7 +33,6 @@ import { ADMIN_NAV_SECTION_IDS, groupAdminNavItems } from './adminNavigationAcce
 
 // Lazy load all admin tabs — only the active tab's chunk is loaded
 const Dashboard = lazy(() => import('./Dashboard'));
-const WebAnalyticsDashboard = lazy(() => import('./WebAnalyticsDashboard'));
 const StaffManager = lazy(() => import('./StaffManager'));
 const NewsManager = lazy(() => import('./NewsManager'));
 const ImageManager = lazy(() => import('./ImageManager'));
@@ -53,7 +51,6 @@ const SeoCommandCenter = lazy(() => import('./seo-command-center/SeoCommandCente
 
 type TabType =
     | 'dashboard'
-    | 'analytics'
     | 'staff'
     | 'news'
     | 'images'
@@ -80,7 +77,6 @@ type NavSectionId =
 
 const VALID_TABS: readonly TabType[] = [
     'dashboard',
-    'analytics',
     'staff',
     'news',
     'images',
@@ -129,11 +125,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     dashboard: {
         name: 'Dashboard Overview',
         description: 'Operational overview with booking and performance summaries.',
-        seoFocus: false,
-    },
-    analytics: {
-        name: 'Analytics',
-        description: 'Website and conversion analytics monitoring module.',
         seoFocus: false,
     },
     staff: {
@@ -291,7 +282,6 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         const prefetchTabs = () => {
-            void import('./WebAnalyticsDashboard');
             void import('./LocalSeoManager');
             void import('./NewsManager');
         };
@@ -567,12 +557,6 @@ export default function AdminDashboard() {
             id: 'dashboard' as TabType,
             label: t('admin.nav.dashboard'),
             icon: LayoutDashboard,
-            section: ADMIN_NAV_SECTION_IDS.ADMIN_CORE,
-        },
-        {
-            id: 'analytics' as TabType,
-            label: t('admin.nav.analytics', { defaultValue: 'Analytics' }),
-            icon: BarChart3,
             section: ADMIN_NAV_SECTION_IDS.ADMIN_CORE,
         },
         {
@@ -896,7 +880,6 @@ export default function AdminDashboard() {
                         {activeTab === 'dashboard' && (
                             <Dashboard stats={stats} revenueReport={revenueReport} />
                         )}
-                        {activeTab === 'analytics' && <WebAnalyticsDashboard />}
                         {activeTab === 'staff' && <StaffManager />}
                         {activeTab === 'news' && <NewsManager />}
                         {activeTab === 'images' && <ImageManager />}

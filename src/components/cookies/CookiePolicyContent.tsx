@@ -104,10 +104,6 @@ export function CookiePolicyContent() {
                 </p>
                 <ul className="mt-3 list-disc pl-5 text-sm text-[var(--dark-plum,#2d202c)]/70 space-y-1">
                     <li>Google Analytics (Google LLC)</li>
-                    <li>PostHog (PostHog Inc.)</li>
-                    <li>Mixpanel (Mixpanel Inc.)</li>
-                    <li>Hotjar (Hotjar Ltd.)</li>
-                    <li>ContentSquare (ContentSquare SAS)</li>
                     <li>Vercel Analytics (Vercel Inc.)</li>
                 </ul>
             </section>

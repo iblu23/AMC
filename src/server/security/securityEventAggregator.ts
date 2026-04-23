@@ -3,7 +3,7 @@
  *
  * In-memory sliding-window aggregation for rate-limit (429) and WAF block
  * events. Provides real-time metrics for the admin security dashboard and
- * structured log emission for external aggregation (PostHog / log queries).
+ * structured log emission for external aggregation (log queries).
  *
  * Because Vercel serverless functions are ephemeral, in-memory counters reset
  * on cold starts. The *primary* observability path is the structured log

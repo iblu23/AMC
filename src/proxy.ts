@@ -194,12 +194,6 @@ const CSP_SCRIPT_SOURCES = [
     'https://va.vercel-scripts.com',
     'https://vercel.live',
     'https://www.googletagmanager.com',
-    'https://static.hotjar.com',
-    'https://script.hotjar.com',
-    'https://cdn.mxpnl.com',
-    'https://t.contentsquare.net',
-    'https://us-assets.i.posthog.com',
-    'https://eu-assets.i.posthog.com',
     'https://embedsocial.com',
 ];
 
@@ -217,15 +211,12 @@ function buildContentSecurityPolicy(cspNonce: string): string {
         'https://newassets.hcaptcha.com',
         'https://va.vercel-scripts.com',
         'https://vitals.vercel-insights.com',
-        'https://us.i.posthog.com',
-        'https://eu.i.posthog.com',
         'https://*.sentry.io',
         'https://*.ingest.sentry.io',
     ];
 
     if (process.env.NODE_ENV === 'development') {
         scriptSources.push("'unsafe-eval'");
-        // Allow local analytics proxy/toolbar (e.g. PostHog toolbar on 127.0.0.1)
         connectSources.push('http://127.0.0.1:*');
     }
 

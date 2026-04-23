@@ -234,12 +234,12 @@ const Footer = memo(({ year }: FooterProps) => {
                 <div className="relative z-10 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28">
                     {/* ── Five-column grid ────────────────────────── */}
                     <motion.div
-                        className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-8 lg:gap-10 mb-12 lg:mb-14"
+                        className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8 lg:gap-10 mb-12 lg:mb-14"
                         {...stagger}
                     >
                         {/* Brand */}
                         <motion.div {...anim}>
-                            <TransitionLink to="/" className="inline-flex items-center mb-5">
+                            <TransitionLink to="/" className="inline-flex items-center mb-6 lg:mb-7">
                                 <SharedElement layoutId="brand-mark-footer">
                                     <Image
                                         src="/Kwiatek.png"
@@ -259,7 +259,7 @@ const Footer = memo(({ year }: FooterProps) => {
                         {/* Navigation */}
                         <motion.div {...anim}>
                             <FooterHeading>{t('footer.navigationTitle')}</FooterHeading>
-                            <ul className="space-y-2.5">
+                            <ul className="space-y-2">
                                 {navigationLinks.map((item) => (
                                     <FooterLink key={item.to} to={item.to}>
                                         {t(item.labelKey)}
@@ -271,7 +271,7 @@ const Footer = memo(({ year }: FooterProps) => {
                         {/* Procedures */}
                         <motion.div {...anim}>
                             <FooterHeading>{t('footer.proceduresTitle')}</FooterHeading>
-                            <ul className="space-y-2.5">
+                            <ul className="space-y-2">
                                 {popularProcedures.map((key) => (
                                     <FooterLink key={key} to="/zabiegi">
                                         {t(`home.recommended.procedures.${key}.title`)}
@@ -283,7 +283,7 @@ const Footer = memo(({ year }: FooterProps) => {
                         {/* Contact */}
                         <motion.div {...anim}>
                             <FooterHeading>{t('footer.contactTitle')}</FooterHeading>
-                            <ul className="space-y-3.5">
+                            <ul className="space-y-3">
                                 <li className="flex items-start gap-3">
                                     <MapPin
                                         size={15}
@@ -335,7 +335,7 @@ const Footer = memo(({ year }: FooterProps) => {
                         {/* Hours & Social */}
                         <motion.div {...anim}>
                             <FooterHeading>{t('footer.hoursTitle')}</FooterHeading>
-                            <ul className="space-y-2.5 mb-6">
+                            <ul className="space-y-2 mb-6">
                                 <li className="flex items-center gap-3">
                                     <Clock
                                         size={15}
@@ -356,7 +356,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                 </li>
                             </ul>
 
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2">
                                 <SocialIcon
                                     href="https://www.facebook.com/AmcArtMedicalCenter"
                                     label="Facebook"

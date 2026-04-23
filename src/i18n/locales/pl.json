@@ -1190,12 +1190,12 @@
             "analytics": {
                 "title": "Analityczne pliki cookie",
                 "description": "Te pliki cookie pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają z naszej strony, zbierając i raportując informacje anonimowo.",
-                "examples": "Przykłady: Google Analytics, PostHog"
+                "examples": "Przykłady: Google Analytics, Vercel Analytics"
             },
             "marketing": {
                 "title": "Marketingowe pliki cookie",
                 "description": "Te pliki cookie służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania.",
-                "examples": "Przykłady: Hotjar, Mixpanel, ContentSquare"
+                "examples": "Przykłady: atrybucja reklam i optymalizacja kampanii"
             }
         },
         "manageConsent": {

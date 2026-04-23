@@ -1190,12 +1190,12 @@
             "analytics": {
                 "title": "Analytische Cookies",
                 "description": "Diese Cookies helfen uns zu verstehen, wie Besucher mit unserer Website interagieren, indem sie Informationen anonym sammeln und melden.",
-                "examples": "Beispiele: Google Analytics, PostHog"
+                "examples": "Beispiele: Google Analytics, Vercel Analytics"
             },
             "marketing": {
                 "title": "Marketing-Cookies",
                 "description": "Diese Cookies werden verwendet, um Besucher websiteübergreifend zu verfolgen und relevante Werbung und Engagement-Tools anzuzeigen.",
-                "examples": "Beispiele: Hotjar, Mixpanel, ContentSquare"
+                "examples": "Beispiele: Anzeigen-Attribution und Kampagnenoptimierung"
             }
         },
         "manageConsent": {

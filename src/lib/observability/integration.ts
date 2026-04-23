@@ -108,7 +108,7 @@ export function useNavigationTracking() {
             return;
         }
 
-        // Track navigation via reportEvent (requires AnalyticsTracker or similar to integrate)
+        // Track navigation via reportEvent (analytics removed 2026-04-23)
         const handleNavigationStart = () => {
             startNavigation();
             reportEvent('navigation', {

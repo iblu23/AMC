@@ -24,6 +24,19 @@ export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
              * (the browser only sees the /_next/image URL) and would produce a
              * "preloaded but not used" browser warning.
              */}
+            {/* LCP preload — Hero team carousel first image (1600px optimized WebP).
+             *  imagesrcset/imagesizes mirror the <img> element in Hero.tsx TeamPhotosCarousel.
+             *  The browser uses this as a hint while it parses the full srcset. */}
+            {/* eslint-disable-next-line react/no-unknown-property */}
+            <link
+                rel="preload"
+                as="image"
+                href="https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev/home-team-001-w1600.webp"
+                imageSrcSet="https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev/home-team-001-w640.webp 640w, https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev/home-team-001-w960.webp 960w, https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev/home-team-001-w1280.webp 1280w, https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev/home-team-001-w1600.webp 1600w"
+                // eslint-disable-next-line react/no-unknown-property
+                imageSizes="(max-width: 767px) 100vw, (max-width: 1279px) 92vw, 1320px"
+                fetchPriority="high"
+            />
             {/* Preload the header logo SVG */}
             <link rel="preload" href="/Napis.svg" as="image" type="image/svg+xml" />
             {/* Preconnect to critical origins */}

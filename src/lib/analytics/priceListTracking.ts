@@ -109,7 +109,7 @@ export function trackPriceListFilterChange(filterType: 'doctor' | 'currency', va
 export function trackPriceListConsultationCta(placement: string) {
     if (typeof window !== 'undefined') {
         window.dispatchEvent(
-            new CustomEvent('amc:analytics:enable-posthog-advanced', {
+            new CustomEvent('amc:analytics:enable-advanced', {
                 detail: {
                     reason: 'cennik_consultation_cta',
                     allowOnCennik: true,
