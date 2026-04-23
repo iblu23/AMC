@@ -312,6 +312,7 @@ Cache policies defined in `src/lib/cache/policies.ts`.
 - **22 performance modules** in `src/lib/performance/` totaling ~5,700 LOC.
 - **4-tier caching**: HTTP, Distributed (Redis/Upstash), Session, Client Memory.
 - **Quality modes**: Premium (55fps), Balanced (45fps), Efficient (30fps), Survival.
+- **Server-side data fetching**: Optimized hooks for price list without TanStack Query runtime, deferred rendering, database-integrated caching.
 
 ## SEO Architecture
 

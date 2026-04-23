@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.04.19  
-**Last Updated:** 2026-04-19
+**Version:** 2026.04.23  
+**Last Updated:** 2026-04-23
 
 ---
 
@@ -54,7 +54,7 @@
 | [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)           | GDPR/HIPAA/ISO compliance gaps    |
 | [COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md](../COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md) | Compliance remediation plan       |
 
-### 🆕 Added 2026-03-29 → 2026-04-19
+### 🆕 Added 2026-03-29 → 2026-04-23
 
 | Document                                                                                                 | Purpose                                                                   |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -68,6 +68,9 @@
 | [observability/unified-performance-observability.md](observability/unified-performance-observability.md) | Unified performance + RUM observability contract                          |
 | [design-system-refactor/](design-system-refactor/)                                                       | Design-system refactor multi-step artifacts (steps 1–12)                  |
 | [skill-map/](skill-map/)                                                                                 | Skill manifests: `assistant.json`, `conversion.json`, `medical.json`      |
+| **SEO Command Center v2** (2026-04-23)                                                              | 11-panel shell, Google Search Console + GA4 + CrUX, E-A-T signals, sitemap XML, bulk actions |
+| **Performance Orchestrator** (2026-04-23)                                                          | Server-side data fetching, no TanStack Query runtime, deferred rendering               |
+| **LLM Rate Limiting** (2026-04-23)                                                                    | Circuit breaker pattern for API calls                                         |
 
 ### Core platform systems
 
@@ -90,6 +93,7 @@
 | `amc-context/changelog.md`                                                 | Context-shard changelog               |
 | `amc-infrastructure/validation/README.md`                                  | Validation pipeline contract          |
 | `amc-memory/README.md`                                                     | Encrypted memory subsystem            |
+| `amc-systems/` (16 files)                                                    | 21-system mesh implementations      |
 
 ---
 
@@ -210,6 +214,23 @@
 - **Doctor overrides**: Individual doctor pricing
 - **Currency support**: PLN base with EUR, USD, GBP display
 - **Exchange rates**: Commercial margins with configurable rounding
+- **Updates (2026-04-23)**: `showFromIndicator`, `showFromLabelDoctor`/`showFromLabelGeneral`, subcategory reordering, Performance Orchestrator
+
+### SEO Command Center v2
+
+- **Dynamic robots.txt**: Generated from database settings
+- **Google Search Console API**: Index status monitoring
+- **GA4 + CrUX API**: Performance data integration
+- **E-A-T signals**: Expert author markup
+- **Link health monitoring**: Broken link detection
+- **Custom sitemap XML**: Per-entity sitemaps
+- **Bulk actions**: Mass edit + changelog
+
+### LLM Rate Limiting
+
+- **Circuit breaker**: Prevents cascade failures
+- **Per-endpoint limits**: Configurable rate caps
+- **SSE/analytics exemption**: Higher limits for streaming + analytics
 
 ---
 

@@ -32,15 +32,41 @@ Do NOT handle tasks inline when a specialised sub-agent exists. Detect intent on
 | **EngineeringAgent**        | Backend, API routes, DB, migrations, SSR/ISR    |
 | **DesignAgent**             | UI, glassmorphism, animations, theme tokens     |
 | **MedicalAgent**            | Patient content, compliance, medical UX         |
-| **SecurityAgent**           | WAF, auth, RBAC, PII, GDPR, threat modeling     |
+| **SecurityAgent**           | WAF, auth, RBAC, PII, GDPR, threat modeling       |
 | **PerformanceAgent**        | LCP, INP, bundle, caching, Lighthouse           |
 | **I18nAgent**               | Translation, locale routing, next-intl          |
 | **UIFigmaAgent**            | Figma sync, token normalization, Stitch MCP     |
 | **AntigravityOrchestrator** | Complex multi-step tasks, visual validation     |
 | **PlannerAgent**            | Task decomposition, workflow graphs             |
 | **ReviewerAgent**           | Code review, quality gates, compliance sign-off |
-| **MemoryAgent**             | Task history, long-running context persistence  |
+| **MemoryAgent**             | Task history, long-running context persistence   |
 | **MonitorAgent**            | Performance monitoring, anomaly tracking        |
+
+## Skill Registry (Auto-Selected)
+
+| Skill | Scope |
+|-------|-------|
+| `amc-engineering` | Next.js App Router, Drizzle ORM, SSR/ISR, API routes |
+| `amc-design` | Glassmorphism, Tailwind, three.js, animations |
+| `amc-security` | WAF, JWT, Argon2, TOTP, RBAC, GDPR/HIPAA |
+| `amc-performance` | LCP ≤2s, INP ≤150ms, CLS ≤0.05, Lighthouse ≥90 |
+| `amc-medical` | Patient content, YMYL E-E-A-T, GDPR/HIPAA |
+| `ui-figma-pipeline` | Extract → normalize → snapshot → sync → enhance |
+| `antigravity-orchestrator` | Multi-step tasks, visual validation |
+| `graphify` | Code/docs → knowledge graph → HTML + JSON |
+
+## Mode Rules (.kilocode/)
+
+| Rule | Purpose |
+|------|----------|
+| `code.md` | Code mode: minimal edits, strict typing |
+| `architect.md` | Architect mode: planning, backward compatibility |
+| `performance.md` | Performance mode: CWV protection, lazy loading |
+| `design.md` | Design mode: token reuse, glassmorphism |
+| `security.md` | Security mode: validation, PII safety |
+| `review.md` | Review mode: severity-ordered findings |
+| `debug.md` | Debug mode: reproduce, isolate, minimal fix |
+| `amc.md` | 21-System Mesh Orchestrator (authoritative)
 
 Run sub-agents in parallel when tasks are independent (max 4 concurrent). Always validate via the Validation Pipeline after code changes.
 

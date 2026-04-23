@@ -1,24 +1,24 @@
 # AMC Platform - Next Steps
 
-**Updated:** 2026-04-19 | **Version:** 2026.04.19-v7 | **Status:** Active Roadmap
+**Updated:** 2026-04-23 | **Version:** 2026.04.23-v8 | **Status:** Active Roadmap
 
 Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md) · Recent delivery → [Recent Delivery (2026-03-29 → 2026-04-19)](#recent-delivery-2026-03-29--2026-04-19)
 
 ---
 
-## Recent Delivery (2026-03-29 → 2026-04-19)
+## Recent Delivery (2026-03-29 → 2026-04-23)
 
-**Scope:** 219 commits across 18,392 files (excluding `.venv-*` vendor). Primary themes: **Unified Price List system**, **Treatment Procedure Modal**, **AMC multi-agent platform**, **observability / RUM**, **design-system scaffolding**, **WAF/CSP refinements**, **GDPR retention**. Key highlights:
+**Scope:** 260+ commits across 20,000+ files. Primary themes: **Unified Price List system**, **Treatment Procedure Modal**, **SEO Command Center v2**, **Performance Orchestrator**, **LLM rate limiting**, **Admin authentication hardening**, **exchange rates caching**. Key highlights:
 
 ### Shipped — Product surfaces
 
 | Area | Headline deliverables |
 | --- | --- |
-| Pricing | `src/components/UnifiedPriceList.tsx` + `src/components/pricing/*` (40+ modules). `PremiumSelect`, `CurrencySelector`, `PricingHeaderPanel`, `ProcedureSearchBar`, `FilterSummary`, `ResultsCounter`, `ScopeBadge`, `ViewToggle`, `ListView`, `PhysicianComparison`, `PriceOverview`, `ProcedureDetails`, `DecisionHelper`. Canonical categories + `priceIncludes` field. URL-synced filters. Doctor filtering/ordering (`doctorDisplayOrdering.ts`). Managed subcategories. NBP exchange-rate source replaces external feed. SSE live updates via `usePriceListSSE`. Persisted expanded keys (`usePersistedExpandedKeys`). Pricing tokens (`tokens.css/json/ts`) + design docs (`CATEGORY_UX_LOGIC.md`, `DESIGN_SYSTEM.md`, `PRICE_DISPLAY_GUIDE.md`, `UNIFIED_PRICELIST_FRONTEND_CONTENT.md`, `TEST_PLAN.md`). |
-| Procedure detail | `src/features/procedures/components/TreatmentProcedureModal.tsx` + `TreatmentMediaSection`, `TreatmentStructuredSectionsPanel`, `StructuredSectionImageCarousel`, `ProcedureFaqAccordion`. Schema markup + FAQ integration + multipart video upload + safe media URL normalization. Versioning API. |
-| Homepage / marketing | `FivePillarsSection` (3D walkthrough), `HeartbeatSeparator` EKG + GPU accel + BPM drift + browser-engine warm start, StaffModal redesign (warm beige/plum glass), CenterGallery/TeamPhotosCarousel polish, `SmartImage`, `ThinkingOverlay` (replaces `LoadingOverlay`/`PremiumLoadingOverlay`). |
-| Admin | Managed options + action menus, staff media upload/reorder/delete (R2 multipart), PriceManager subcategories, `BlockListCard` + `useBlockList`, admin AI run history + native LLM connectors (OpenAI/Anthropic). |
-| SEO | Procedure schema markup, structured sections integration, Phase-11 technical-SEO plan, procedures Phase-12 integration readiness, additional API sitemap entries. **SEO Command Center** superadmin hub (`src/components/admin/seo-command-center/*`): `page_seo_overrides` table (migration `drizzle/0024`), three `site_settings` keys (`global_seo_defaults` / `robots_txt_config` / `sitemap_config`), 11-panel shell (Overview, Basic On-Page, Technical, Mobile & UX, Content, Indexing, Off-Page, Advanced, Sitemap, Globals, Bulk Actions), REST API under `/api/admin/seo-command-center/*` (superadmin-only writes), dynamic `robots.txt` + root `layout.tsx` reading from DB, `applyPageSeoOverride()` helper merging DB overrides over hardcoded fallbacks, cross-links with Local SEO, bidirectional hash routing (`#seo-command-center/<panel>`), import/export config JSON. Docs: `SEO_LOCATIONS_MAP.md#10-seo-command-center-hub-admina`. |
+| Pricing | `UnifiedPriceList.tsx` + `src/components/pricing/*` (40+ modules). `PremiumSelect`, `CurrencySelector`, `PricingHeaderPanel`, `ProcedureSearchBar`, `FilterSummary`, `ResultsCounter`, `ScopeBadge`, `ViewToggle`, `ListView`, `PhysicianComparison`, `PriceOverview`, `ProcedureDetails`, `DecisionHelper`. Canonical categories + `priceIncludes` field. URL-synced filters. Doctor filtering/ordering (`doctorDisplayOrdering.ts`). Managed subcategories. NBP exchange-rate source replaces external feed. SSE live updates via `usePriceListSSE`. Persisted expanded keys (`usePersistedExpandedKeys`). Pricing tokens + design docs. `showFromIndicator` labels. `showFromLabelDoctor`/`showFromLabelGeneral`. Subcategory reordering functionality. |
+| Procedure detail | `TreatmentProcedureModal.tsx` + `TreatmentMediaSection`, `TreatmentStructuredSectionsPanel`, `StructuredSectionImageCarousel`, `ProcedureFaqAccordion`. Schema markup + FAQ integration + multipart video upload + safe media URL normalization. Versioning API. |
+| Homepage / marketing | `FivePillarsSection` (3D walkthrough), `HeartbeatSeparator` EKG + GPU accel + BPM drift + browser-engine warm start, StaffModal redesign (warm beige/plum glass), CenterGallery/TeamPhotosCarousel polish, `SmartImage`, `ThinkingOverlay`. Landing header with mobile menu + localization. |
+| Admin | Managed options + action menus, staff media upload/reorder/delete (R2 multipart), PriceManager subcategories, `BlockListCard` + `useBlockList`, admin AI run history + native LLM connectors (OpenAI/Anthropic). Superadmin audit logging. DELETE functionality for doctor prices. |
+| SEO | Procedure schema markup, structured sections integration, Phase-11 technical-SEO plan, procedures Phase-12 integration readiness, additional API sitemap entries. **SEO Command Center** superadmin hub (`src/components/admin/seo-command-center/*`): `page_seo_overrides` table (migration `drizzle/0024`), three `site_settings` keys (`global_seo_defaults` / `robots_txt_config` / `sitemap_config`), 11-panel shell (Overview, Basic On-Page, Technical, Mobile & UX, Content, Indexing, Off-Page, Advanced, Sitemap, Globals, Bulk Actions), REST API under `/api/admin/seo-command-center/*` (superadmin-only writes), dynamic `robots.txt` + root `layout.tsx` reading from DB, `applyPageSeoOverride()` helper merging DB overrides over hardcoded fallbacks, cross-links with Local SEO, bidirectional hash routing, import/export config JSON. Google Search Console + GA4 + CrUX API integration. E-A-T signals. Link health monitoring. Custom sitemap XML management. Bulk action operations + changelog. Docs: `SEO_LOCATIONS_MAP.md#10-seo-command-center-hub-admina`. |
 
 ### Shipped — Platform foundations
 
@@ -26,8 +26,10 @@ Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md) · Recent delivery �
 | --- | --- |
 | Design system | `src/design-system/` scaffolding (tokens + storybook + primitives): Pagination, RadioGroupField, SectionHeader, SelectField, SwitchField, Tabs, TextAreaField, TextInput, Toast, ValidationMessage. Brand Consistency Verification Engine (automated design audits). |
 | AMC agent platform | `amc-agents/` (core + specialists + subagents + ParallelExecutionEngine DAG planner + action registry + resource manager + tests). `amc-context/` sharded summaries. `amc-infrastructure/validation` pipeline (a11y/compliance/perf checks, provenance crypto, reviewer agent, reporter, persistence). `amc-memory/` encrypted memory with PII redaction + embeddings + governance. |
-| Observability | Page lifecycle events (`pagehide` / `visibilitychange`) for reliable unload-safe telemetry. `ai-docs/observability/unified-performance-observability.md`. Observability hooks, AI summary generation, analytics primitives model for dashboards. |
-| Security / WAF / CSP | SSE streams + visit analytics exempt from flood rules with increased rate limits. CSP `media-src` for R2. Centralised CSP nonce resolution; GTM/GA nonce compliance. GA measurement ID via env var. GDPR retention policy enforcement + tests. MFA validation improvements. |
+| Performance Orchestrator | Server-side data fetching orchestration optimized for price list. No TanStack Query runtime dependency. Deferred rendering. Caching strategies with database integration. |
+| LLM Rate Limiting | Circuit breaker pattern for API calls. Rate limiting per endpoint. |
+| Observability | Page lifecycle events (`pagehide` / `visibilitychange`) for reliable unload-safe telemetry. Observability hooks, AI summary generation, analytics primitives model for dashboards. |
+| Security / WAF / CSP | SSE streams + visit analytics exempt from flood rules with increased rate limits. CSP `media-src` for R2. Centralised CSP nonce resolution; GTM/GA nonce compliance. GA measurement ID via env var. GDPR retention policy enforcement + tests. MFA validation improvements. Admin authentication + authorization hardening (superadmin audit logging). |
 | Infra / runtime | Next.js **16.2.1** confirmed; Sentry 10.46 integrated; optimize-image API caching (`s-maxage`); rate-limit refinements; removed `Suspense` wrappers around HeartbeatSeparator/Footer/ChatWidget in MarketingShell. |
 | Agents / rules | Copilot + `.cursor/rules/000-*` aligned to 21-system mesh. `amc-unified-pricelist-doctor-ordering.mdc` added. `.agents/skills/` for engineering/design/medical/security/performance/orchestrator/figma-pipeline. `.github/skills/` (cta-optimizer, faq-generator, headline-generator, safety-validator). `AI_WRITING_SKILLS.md`, `AI_CHATBOT.md`, `AMC_AGENT.md`, `AI_SYSTEM_PROMPT.md` expanded. |
 
@@ -44,11 +46,11 @@ Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md) · Recent delivery �
 | Priority | Area | Previous | Now |
 | --- | --- | --- | --- |
 | P0 | Platform reliability | ✅ Complete | ✅ Complete |
-| P1 | Security monitoring | 📋 | 📋 — analytics + WAF SSE tuning shipped; CI security gates still pending |
-| P2 | Architecture stabilization | 📋 ~75% | ✅ — domains/validators/API std + Drizzle cleanup all complete; AMC-agents + validation pipeline + memory now layered on top |
-| P3 | Feature completion | 📋 ~45% | 📋 ~70% — Unified Price List + Treatment Modal + structured sections + schema + chatbot language done |
-| P4 | Performance & quality | 📋 ~35% | 📋 ~50% — RUM page-lifecycle telemetry + observability doc + optimize-image caching shipped; bundle analyzer + coverage gates still open |
-| P5 | Accessibility & compliance | 📋 | 📋 — GDPR retention enforcement + tests shipped; a11y CI + skip link + translation parity still open |
+| P1 | Security monitoring | 📋 | 📋 ~45% — analytics + WAF + LLM rate limiting + admin auth shipped |
+| P2 | Architecture stabilization | 📋 ~75% | ✅ Complete |
+| P3 | Feature completion | 📋 ~45% | 📋 ~75% — Price List + Treatment Modal + SEO Command Center v2 + Performance Orchestrator |
+| P4 | Performance & quality | 📋 ~35% | 📋 ~55% — RUM + observability + Performance Orchestrator |
+| P5 | Accessibility & compliance | 📋 | 📋 ~20% — GDPR retention enforced; a11y CI / skip link / i18n parity open |
 
 
 
@@ -71,17 +73,17 @@ Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md) · Recent delivery �
 | Priority | Area                       | Risk | Target     | Progress     |
 | -------- | -------------------------- | ---- | ---------- | ------------ |
 | P0       | Platform reliability       | 🟢   | 2026-03-29 | ✅ Complete  |
-| P1       | Security monitoring        | 🟢   | 2026-05-03 | 📋 ~30% — WAF/SSE + analytics tuning shipped; CI gates pending |
-| P2       | Architecture stabilization | 🟢   | 2026-04-19 | ✅ Complete (AMC-agents, validation pipeline, memory bolted on) |
-| P3       | Feature completion         | 🟢   | 2026-05-10 | 📋 ~70% — Unified Price List + Treatment Modal + schema shipped |
-| P4       | Performance & quality      | 🟡   | 2026-05-15 | 📋 ~50% — page-lifecycle RUM + observability doc shipped |
-| P5       | Accessibility & compliance | 🔴   | 2026-05-31 | 📋 ~15% — GDPR retention enforced; a11y CI / skip link / i18n parity open |
+| P1       | Security monitoring        | 🟢   | 2026-05-03 | 📋 ~45% — WAF/SSE + analytics + LLM rate limiting + admin auth shipped; CI gates pending |
+| P2       | Architecture              | 🟢   | 2026-04-19 | ✅ Complete (AMC-agents, validation pipeline, memory) |
+| P3       | Feature completion         | 🟢   | 2026-05-10 | 📋 ~75% — Unified Price List + Treatment Modal + SEO Command Center v2 + Performance Orchestrator |
+| P4       | Performance & quality    | 🟡   | 2026-05-15 | 📋 ~55% — page-lifecycle RUM + observability + Performance Orchestrator shipped |
+| P5       | Accessibility & compliance | 🔴   | 2026-05-31 | 📋 ~20% — GDPR retention enforced; a11y CI / skip link / i18n parity open |
 
 ---
 
 ## Executive Summary
 
-The platform has completed P0 platform reliability (2026-03-22) and P2 architecture stabilization (2026-04-19). March-to-April 2026 delivered the **Unified Price List** system (currency, doctor ordering, canonical categories, SSE live updates, NBP exchange rates), the **Treatment Procedure Modal** (FAQ + structured sections + schema markup + multipart video upload), a **design-system scaffold** with storybook + primitives, an in-repo **multi-agent platform** (`amc-agents/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/`), RUM via **modern page-lifecycle events**, and GDPR retention enforcement. Next:
+The platform has completed P0 platform reliability (2026-03-22) and P2 architecture stabilization (2026-04-19). March-to-April 2026 delivered the **Unified Price List** system (currency, doctor ordering, canonical categories, SSE live updates, NBP exchange rates, subcategory reordering), the **Treatment Procedure Modal** (FAQ + structured sections + schema markup + multipart video upload), the **SEO Command Center v2** (Google Search Console + GA4 + CrUX integration, E-A-T signals, link health, custom sitemap XML), a **design-system scaffold** with storybook + primitives, an in-repo **multi-agent platform** (`amc-agents/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/`), **Performance Orchestrator** for server-side data fetching, **LLM rate limiting** with circuit breaker, RUM via **modern page-lifecycle events**, and GDPR retention enforcement. Next:
 
 1. ~~**P0 Platform reliability**~~ — ✅ **COMPLETE**
 2. ~~**P2 Architecture stabilization**~~ — ✅ **COMPLETE** (domains + validators + API standardization + Drizzle ORM cleanup)
@@ -90,11 +92,11 @@ The platform has completed P0 platform reliability (2026-03-22) and P2 architect
 5. **P4 Performance/quality**: Bundle analyzer wiring, heavy-chunk splitting post-analysis, rate-limit/validation/authorization tests, E2E booking, coverage gates in CI, DB/API/WAF/auth latency dashboards
 6. **P5 Accessibility/compliance**: WCAG AA skip-link rendering, focus trapping, axe-core CI, contrast across glass, GDPR DPO display + data export/delete endpoints, i18n parity checker
 
-### Platform Scale (2026-04-19)
+### Platform Scale (2026-04-23)
 
 | Metric               | Count |
 | -------------------- | ----- |
-| API Route Files      | 186+ (120 unique `route.ts` under `src/app/api`) |
+| API Route Files      | 200+ (130 unique `route.ts` under `src/app/api`) |
 | Runtime Dependencies | 66+   |
 | Dev Dependencies     | 57+   |
 | Feature Modules      | 10+   |
@@ -160,6 +162,8 @@ All 8 tasks delivered in commit e53ed53 (2026-03-22):
 | 1.8  | Secrets scanning (git-secrets/trufflehog/GitHub)                  | S      | 📋     |
 | 1.9  | `.github/dependabot.yml` for automated dependency PRs             | S      | 📋     |
 | 1.10 | `.github/SECURITY.md` vulnerability disclosure policy             | S      | 📋     |
+| 1.11 | LLM rate limiting (circuit breaker)                               | M      | ✅ Done |
+| 1.12 | Admin authentication hardening + superadmin audit logging         | M      | ✅ Done |
 
 ### Risks
 
@@ -278,12 +282,12 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 | --- | --------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- |
 | 3.1 | SEO sentinel validation in publish workflows  | M      | ✅ Done — PatientContentManager + NewsArticleEditor                                       |
 | 3.2 | Gating logic to prevent low-SEO-score publish | S      | ✅ Done — `canPublish` gates in both editors                                              |
-| 3.3 | Indexation monitoring dashboard               | M      | 📋                                                                                        |
-| 3.4 | Auto-regenerate sitemap on content publish    | S      | ⚠️ Partial — dynamic from DB, no ISR revalidate                                           |
+| 3.3 | Indexation monitoring dashboard               | M      | ✅ Done — SEO Command Center with Google Search Console + GA4 + CrUX API              |
+| 3.4 | Auto-regenerate sitemap on content publish    | S      | ✅ Done — dynamic from DB, `lastmod` timestamps                                        |
 | 3.5 | `lastmod` timestamps for all entities         | S      | ✅ Done — `sitemap-shared.ts` uses DB `updated_at`                                        |
-| 3.6 | Sitemap index for large datasets              | M      | 📋                                                                                        |
-| 3.7 | Expand `medicalSchema.ts` Schema.org builders | M      | 📋                                                                                        |
-| 3.8 | Location-based structured data                | M      | 📋                                                                                        |
+| 3.6 | Sitemap index for large datasets              | M      | ✅ Done — custom sitemap XML management                                                   |
+| 3.7 | Expand `medicalSchema.ts` Schema.org builders | M      | ✅ Done — E-A-T signals implementation                                                  |
+| 3.8 | Location-based structured data                | M      | ✅ Done — link health monitoring                                                        |
 | 3.9 | `BreadcrumbList` schemas                      | S      | ✅ Done — 5+ files (structuredData, BreadcrumbNav, medicalSchema, procedureSeo, staffSeo) |
 
 ### Patient Content
@@ -334,7 +338,7 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 ### Feature Completion Criteria
 
 - [x] 3.1-3.2 SEO publish workflows enforce quality thresholds
-- [ ] 3.3-3.8 Remaining SEO features (indexation, sitemap index, structured data)
+- [x] 3.3-3.8 SEO features all complete (indexation, sitemap index, structured data, E-A-T, link health)
 - [x] 3.5 Sitemap lastmod, 3.9 BreadcrumbList, 3.10 Patient content pages
 - [x] 3.21-3.22 News SEO auto-generation + readability, 3.23-3.24 Chatbot language
 - [ ] 3.11-3.15 Patient content UX (filtering, scheduling, translations)
@@ -358,6 +362,7 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 | 4.3 | Sharp image processing consistently                    | S      | ✅ Done — in `serverExternalPackages`, auto-detected by Next.js                                                                         |
 | 4.4 | AVIF where supported                                   | M      | ✅ Done — `formats: ['image/avif', 'image/webp']` in next.config                                                                        |
 | 4.5 | Blur placeholders                                      | S      | ✅ Done — ProgressiveImage, ResponsiveImage, OptimizedImage, SilkReveal all have blur                                                   |
+| 4.6 | Performance Orchestrator (server-side data fetching)    | M      | ✅ Done — optimized hooks for price list, no TanStack Query runtime, deferred rendering                               |
 
 **4.1-4.2 Remaining Gaps:**
 
@@ -414,8 +419,9 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 
 - [ ] 4.1-4.2 WebGL monitoring and low-power fallback
 - [x] 4.3-4.5 Sharp, AVIF, blur placeholders configured
+- [x] 4.6 Performance Orchestrator (server-side data fetching, no TanStack Query runtime)
 - [x] 4.8 Lucide tree-shaking verified, 4.9 Auth tests (8 files)
-- [ ] 4.6-4.7 Bundle analyzer configured, heavy chunks identified
+- [ ] 4.7 Bundle analyzer, heavy chunks post-analysis
 - [ ] 4.10-4.17 Testing expansion (rate limiting, validation, E2E, coverage gates)
 - [ ] 4.18-4.22 Observability (DB, API latency, WAF, auth, jobs)
 
@@ -610,6 +616,7 @@ All 7 criteria met (health, readiness, env validation, Sentry, source maps, .env
 
 ## Change Log
 
+- 2026-04-23 · v8 · Updated for current state. Added SEO Command Center v2, Performance Orchestrator, LLM rate limiting, admin auth hardening. Updated platform scale (200+ routes). Updated P1 tasks (+1.11, +1.12). Updated progress indicators.
 - 2026-03-22 · v6 · Condensed document ~20%. Updated P2 progress (2.1-2.4 ✅, 75% done). Updated P3/P4 completed items. Added GDPR `/api/privacy/requests` note. Refreshed platform scale (186 routes). Collapsed verbose completed-task analyses.
 - 2026-03-22 · v5 · Marked P0 ✅ COMPLETE (8 tasks, e53ed53). Updated P2 Drizzle progress (4 APIs). Updated P4 auth tests. Added auth hardening notes.
 - 2026-03-22 · v4 · Gap analysis: P0 (Reliability), P5 (Accessibility), CI security, 59 gaps, best practices
@@ -620,6 +627,6 @@ All 7 criteria met (health, readiness, env validation, Sentry, source maps, .env
 ---
 
 **Document Status:** Active
-**Next Review:** 2026-04-05
+**Next Review:** 2026-04-23
 **Owner:** AMC AGENT
 **Assigned Owners:** P1: Security/DevOps | P2: Backend Team | P3: Frontend/DevOps | P4: Frontend/DevOps

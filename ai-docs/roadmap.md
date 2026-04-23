@@ -307,7 +307,7 @@ When starting a new task:
 
 ---
 
-## Current Focus (2026-04-19)
+## Current Focus (2026-04-23)
 
 Since 2026-03-29 the repository has gained sizeable new surfaces. Read these when working in the affected areas:
 
@@ -320,6 +320,7 @@ Since 2026-03-29 the repository has gained sizeable new surfaces. Read these whe
 - Currency: `src/components/pricing/CurrencySelector.tsx`, `src/server/services/currency/*` (NBP source)
 - Docs: `src/components/pricing/{CATEGORY_UX_LOGIC,DESIGN_SYSTEM,PRICE_DISPLAY_GUIDE,UNIFIED_PRICELIST_FRONTEND_CONTENT,TEST_PLAN}.md`
 - Cursor rule: `.cursor/rules/amc-unified-pricelist-doctor-ordering.mdc`
+- **Updates since 2026-04-19**: `showFromIndicator`, `showFromLabelDoctor`/`showFromLabelGeneral`, subcategory reordering, Performance Orchestrator integration, DELETE API for doctor prices
 
 ### Treatment Procedure Modal
 
@@ -327,6 +328,19 @@ Since 2026-03-29 the repository has gained sizeable new surfaces. Read these whe
 - Supporting: `TreatmentMediaSection.tsx`, `TreatmentStructuredSectionsPanel.tsx`, `StructuredSectionImageCarousel.tsx`, `ProcedureFaqAccordion.tsx`
 - Acceptance: `src/features/procedures/components/TreatmentProcedureModal.acceptance.md`
 - Schema markup + multipart video upload support live here.
+
+### SEO Command Center v2 (superadmin hub)
+
+- Entry: `src/components/admin/seo-command-center/*`
+- Features: 11-panel shell, dynamic `robots.txt` from DB, Google Search Console + GA4 + CrUX API integration
+- E-A-T signals, link health monitoring, custom sitemap XML management, bulk actions + changelog
+- Docs: `ai-docs/SEO_LOCATIONS_MAP.md#10-seo-command-center-hub-admina`
+
+### Performance Orchestrator
+
+- Entry: `src/lib/performance/PerformanceOrchestrator.ts`
+- Features: server-side data fetching orchestration, no TanStack Query runtime, deferred rendering
+- Caching strategies with database integration, optimized hooks for price list
 
 ### Design-system scaffolding
 
@@ -341,6 +355,11 @@ Since 2026-03-29 the repository has gained sizeable new surfaces. Read these whe
 - Runtime: page-lifecycle unload-safe telemetry (`pagehide` / `visibilitychange`) wired in RealUserMonitoring
 - WAF/Rate-limit tuning: SSE streams and visit analytics exempt from flood rules
 
+### LLM Rate Limiting
+
+- Entry: `src/server/security/rateLimiting.ts` (circuit breaker pattern)
+- Rate limiting per endpoint with increased limits for SSE/analytics
+
 ### AMC agent platform (in-repo)
 
 - Core: `amc-agents/core/{EngineeringAgent, PlannerAgent, PerformanceAgent, RAGKnowledgeAgent, ReviewerAgent, ParallelExecutionEngine}`
@@ -348,8 +367,9 @@ Since 2026-03-29 the repository has gained sizeable new surfaces. Read these whe
 - Subagents: `amc-agents/subagents/{Explore, Memory, Monitor, Researcher}Agent/`
 - Contracts & schemas: `amc-agents/contracts/`
 - Validation pipeline: `amc-infrastructure/validation/` (a11y/compliance/perf checks + reviewer + reporter + provenance crypto)
-- Context shards: `amc-context/` (architecture / file-map / next-steps / roadmap / pipeline / security / performance summaries)
+- Context shards: `amc-context/` (5 shards: governance/pipeline/security/performance/delivery)
 - Encrypted memory: `amc-memory/` (PII redaction + embeddings + governance)
+- **21-System Mesh** (System 1-21): 7-phase pipeline from analyze to growth
 - Doc: `ai-docs/agent-platform.md`
 
 ### Removed / superseded
