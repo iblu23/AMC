@@ -1,25 +1,10 @@
-// This file configures the initialization of Sentry on the client.
-// The added config here will be used whenever a users loads a page in their browser.
-// https://docs.sentry.io/platforms/javascript/guides/nextjs/
-//
-// PERFORMANCE NOTE: Sentry.init() is deferred behind requestIdleCallback (with a
-// 3-second timeout fallback). The previous eager call ran synchronously during
-// script evaluation and contributed to the 20 s Script Evaluation main-thread
-// category. Errors that occur before Sentry initialises are buffered by the SDK
-// automatically and flushed once init() resolves.
+// Client instrumentation: deferred Sentry init (when NEXT_PUBLIC_SENTRY_DSN is set).
+// Web Vitals RUM uses dynamic `import('@sentry/nextjs')` in WebVitalsMonitor.
 
-// NOTE: onRouterTransitionStart must be exported at module scope for Next.js
-// instrumentation. We use a forwarding stub so the full Sentry bundle is NOT
-// imported eagerly here — the async initSentry() call below handles the real
-// import. If a navigation occurs before Sentry is ready, the call is a no-op
-// (acceptable: the span for the very first navigation is not critical).
+let captureRouterTransition: ((href: string, navigationType: string) => void) | null = null;
+
 export function onRouterTransitionStart(href: string, navigationType: string): void {
-    // Forward to Sentry once it has loaded. window.__sentryInitialized is set
-    // inside initSentry() after Sentry.init() resolves.
-    const g = window as Window & {
-        __sentry_router_transition?: (href: string, nav: string) => void;
-    };
-    g.__sentry_router_transition?.(href, navigationType);
+    captureRouterTransition?.(href, navigationType);
 }
 
 // ─── Deferred Sentry initialisation ──────────────────────────────────────────
@@ -132,19 +117,18 @@ async function initSentry(): Promise<void> {
     scope.setTag('geoRegion', deriveGeoRegion(lang));
     scope.setTag('currency', deriveCurrency(lang));
 
-    // Wire up the router transition forwarder now that Sentry is ready.
-    const g = window as Window & {
-        __sentry_router_transition?: (href: string, nav: string) => void;
-    };
-    g.__sentry_router_transition = Sentry.captureRouterTransitionStart;
+    captureRouterTransition = Sentry.captureRouterTransitionStart;
 }
 
 // Schedule Sentry init after the browser is idle (or at most 3 s after load).
 // This moves ~8-12 ms of synchronous SDK evaluation out of the critical path.
 if (typeof window !== 'undefined') {
     if ('requestIdleCallback' in window) {
-        (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
-            .requestIdleCallback(() => void initSentry(), { timeout: 3000 });
+        (
+            window as Window & {
+                requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void;
+            }
+        ).requestIdleCallback(() => void initSentry(), { timeout: 3000 });
     } else {
         // Safari fallback
         setTimeout(() => void initSentry(), 300);

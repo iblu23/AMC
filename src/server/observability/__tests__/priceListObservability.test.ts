@@ -1,14 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { logInfoMock, logWarnMock, logErrorMock, logDebugMock, sentryBreadcrumbMock } = vi.hoisted(
-    () => ({
-        logInfoMock: vi.fn(),
-        logWarnMock: vi.fn(),
-        logErrorMock: vi.fn(),
-        logDebugMock: vi.fn(),
-        sentryBreadcrumbMock: vi.fn(),
-    })
-);
+const { logInfoMock, logWarnMock, logErrorMock, logDebugMock } = vi.hoisted(() => ({
+    logInfoMock: vi.fn(),
+    logWarnMock: vi.fn(),
+    logErrorMock: vi.fn(),
+    logDebugMock: vi.fn(),
+}));
 
 vi.mock('@/lib/logger', () => ({
     log: {
@@ -17,10 +14,6 @@ vi.mock('@/lib/logger', () => ({
         error: logErrorMock,
         debug: logDebugMock,
     },
-}));
-
-vi.mock('@sentry/nextjs', () => ({
-    addBreadcrumb: sentryBreadcrumbMock,
 }));
 
 import {
@@ -120,21 +113,10 @@ describe('priceListObservability', () => {
             );
         });
 
-        it('attaches a Sentry breadcrumb on every invocation', () => {
-            recordTierOutcome({
-                tier: 'section-backgrounds',
-                status: 'ok',
-                durationMs: 12,
-            });
-
-            expect(sentryBreadcrumbMock).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    category: 'cennik.tier',
-                    level: 'info',
-                    message: 'section-backgrounds:ok',
-                })
-            );
-        });
+        /**
+         * Note: Sentry breadcrumb check was removed when Sentry was removed.
+         * The addBreadcrumb call was removed from recordTierOutcome.
+         */
 
         it('aggregates mean and max duration across multiple invocations', () => {
             recordTierOutcome({

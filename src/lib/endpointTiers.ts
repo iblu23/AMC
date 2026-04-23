@@ -46,7 +46,7 @@ const TIER_PREFIXES: ReadonlyArray<readonly [string, EndpointTier]> = [
     ['/api/dashboard/', 'internal'],
     ['/api/admin/', 'internal'],
     ['/api/sitemap/', 'internal'],
-    ['/api/sentry-example-api', 'internal'],
+    ['/api/admin/', 'internal'],
     ['/api/security/', 'internal'],
 ];
 

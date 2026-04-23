@@ -1,7 +1,6 @@
 'use client';
 
 import { memo, useEffect, useMemo, useState } from 'react';
-import * as Sentry from '@sentry/nextjs';
 import type { ObservabilityMetric } from '../../../../lib/observability/schema';
 import { getOrCreateObservabilityStore } from '../../../../lib/observability/store';
 import { TraceViewer } from './TraceViewer';
@@ -60,28 +59,12 @@ function buildRows(traces: TraceMetric[]): TraceRow[] {
         .sort((a, b) => b.latest - a.latest);
 }
 
+/**
+ * NOTE: Sentry trace hint removed when Sentry was removed.
+ * Previously returned Sentry trace context for correlation.
+ */
 function sentryTraceHint(): TraceRow[] {
-    try {
-        const traceData = (Sentry.getTraceData?.() || {}) as Record<string, string>;
-        const sentryTraceHeader = traceData['sentry-trace'];
-        if (!sentryTraceHeader) return [];
-
-        const traceId = sentryTraceHeader.split('-')[0];
-        if (!traceId) return [];
-
-        return [
-            {
-                traceId,
-                route: typeof window !== 'undefined' ? window.location.pathname : 'unknown',
-                duration: 0,
-                spanCount: 0,
-                hasError: false,
-                latest: Date.now(),
-            },
-        ];
-    } catch {
-        return [];
-    }
+    return [];
 }
 
 const TraceList = memo(function TraceList({
@@ -157,17 +140,7 @@ export default function ObservabilityTracesDashboard() {
     }, []);
 
     const rows = useMemo(() => {
-        const fromStore = buildRows(traceMetrics);
-        const sentryRows = sentryTraceHint();
-        const merged = [...fromStore];
-
-        sentryRows.forEach((row) => {
-            if (!merged.some((existing) => existing.traceId === row.traceId)) {
-                merged.push(row);
-            }
-        });
-
-        return merged
+        return buildRows(traceMetrics)
             .filter((row) => row.duration >= minDuration)
             .filter((row) => (errorsOnly ? row.hasError : true))
             .sort((a, b) => b.latest - a.latest);

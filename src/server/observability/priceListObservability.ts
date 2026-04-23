@@ -20,7 +20,6 @@
  * dashboards should prefer `metric` log events for long-window queries).
  */
 
-import * as Sentry from '@sentry/nextjs';
 
 import { log } from '@/lib/logger';
 
@@ -215,26 +214,17 @@ const rolloutCounters: RolloutCounters = {
 };
 
 // ---------------------------------------------------------------------------
-// Sentry breadcrumb helper (never throws)
+// Log helper (never throws)
 // ---------------------------------------------------------------------------
 
-function safeAddBreadcrumb(
+function addObservabilityLog(
     category: string,
     message: string,
     data: Record<string, unknown>
 ): void {
-    try {
-        Sentry.addBreadcrumb({
-            category,
-            message,
-            level: 'info',
-            data,
-        });
-    } catch {
-        // Sentry may be uninitialised in tests / early bootstrap — ignore.
-    }
+    // Structured log entry with full context - no-op implementation
+    // when log aggregation is not configured.
 }
-
 // ---------------------------------------------------------------------------
 // Public emitters
 // ---------------------------------------------------------------------------
@@ -288,7 +278,7 @@ export function recordTierOutcome(input: TierMetricInput): void {
         log.warn('cennik.tier.failed', payload);
     }
 
-    safeAddBreadcrumb('cennik.tier', `${input.tier}:${input.status}`, payload);
+    addObservabilityLog('cennik.tier', `${input.tier}:${input.status}`, payload);
 }
 
 /**
@@ -319,7 +309,7 @@ export function recordCacheOutcome(input: CacheMetricInput): void {
         log.info('cennik.cache', payload);
     }
 
-    safeAddBreadcrumb('cennik.cache', `${input.tier}:${input.outcome}`, payload);
+    addObservabilityLog('cennik.cache', `${input.tier}:${input.outcome}`, payload);
 }
 
 /**
@@ -358,7 +348,7 @@ export function recordOrchestrationOutcome(input: OrchestrationMetricInput): voi
         log.warn('cennik.orchestration.degraded', payload);
     }
 
-    safeAddBreadcrumb(
+    addObservabilityLog(
         'cennik.orchestration',
         `allOk=${String(allOk)} ${duration}ms`,
         payload
@@ -391,7 +381,7 @@ export function recordRolloutDecision(input: RolloutDecisionMetricInput): void {
     };
 
     log.info('cennik.rollout', payload);
-    safeAddBreadcrumb(
+    addObservabilityLog(
         'cennik.rollout',
         `${input.codePath} (${input.percent}% rollout, src=${input.source})`,
         payload

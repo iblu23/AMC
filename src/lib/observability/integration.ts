@@ -2,42 +2,13 @@
  * Observability Integration Module
  *
  * Wires unified observability components together:
- * - Sentry enrichment (adds trace context to error events)
- * - React Query integration (reports query timings)
- * - Next.js navigation tracking (starts new spans on route change)
+ * - Navigation tracking
+ * - React Query integration
  */
 
 import { useEffect } from 'react';
-import * as Sentry from '@sentry/nextjs';
-import { getTraceContext, startNavigation } from './trace-context';
+import { startNavigation } from './trace-context';
 import { reportEvent } from './reporter';
-
-/**
- * Enrich Sentry events with trace context from the unified observability system.
- * Call once during app initialization. Uses addEventProcessor — never re-calls Sentry.init().
- */
-export function initSentryTraceEnrichment() {
-    if (typeof window === 'undefined') return;
-
-    Sentry.addEventProcessor((event) => {
-        const traceContext = getTraceContext();
-        if (traceContext.traceId) {
-            event.contexts = {
-                ...event.contexts,
-                trace: {
-                    trace_id: traceContext.traceId,
-                    span_id: traceContext.spanId,
-                },
-            };
-            event.tags = {
-                ...event.tags,
-                session_id: traceContext.sessionId,
-                navigation_id: traceContext.navigationId,
-            };
-        }
-        return event;
-    });
-}
 
 /**
  * Hook to report React Query timing metrics.
@@ -91,7 +62,15 @@ export function useLongTaskObservability() {
             }
         });
 
-        observer.observe({ type: 'longtask', buffered: true });
+        // Check if buffered option is supported (it may not be in all browsers)
+        const observeOptions = { type: 'longtask' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            observer.observe({ ...observeOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            observer.observe(observeOptions);
+        }
 
         return () => {
             observer.disconnect();
@@ -134,7 +113,6 @@ export function initializeObservability() {
 
     // Initialize in this order:
     // 1. Trace context (must come first)
-    // 2. Sentry enrichment (depends on trace context)
-    // 3. Hooks can be called independently
-    initSentryTraceEnrichment();
+    // 2. Observable hooks can be called independently
+    // Note: Sentry enrichment was removed when Sentry was removed
 }

@@ -1,5 +1,16 @@
 # AMC Agent Configuration
 
+## Mandatory Reading Order
+
+For any code change, read **in order**:
+
+1. `ECC-AMC-MASTER-DOCS.md` — Single-file context reduction layer. Load this instead of scanning both repos individually.
+2. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` — Graph audit snapshot; read **before** reading AMC application source files.
+3. `ai-docs/architecture.md` — System overview
+4. `ai-docs/file-map.md` — File locations
+5. `ai-docs/roadmap.md` -> The "Why" and "Where we are going"
+6. `ai-docs/NEXT_STEPS.md` -> The immediate priority (Prevents scope creep)
+
 ## Developer Commands
 
 ```bash
@@ -40,18 +51,19 @@ npm run analyze                 # Bundle analysis (ANALYZE=true)
 
 ## Key Files
 
-| File | Purpose |
-| ---- |---------|
-| `src/app/layout.tsx` | Root layout |
-| `src/app/[locale]/layout.tsx` | Locale layout |
-| `next.config.ts` | Build + security + Sentry + cache headers |
-| `src/db/schema.ts` | Database schema |
-| `src/server/config/env.ts` | Zod env validation |
-| `DESIGN.md` | Canonical visual token registry |
+| File                          | Purpose                                   |
+| ----------------------------- | ----------------------------------------- |
+| `src/app/layout.tsx`          | Root layout                               |
+| `src/app/[locale]/layout.tsx` | Locale layout                             |
+| `next.config.ts`              | Build + security + Sentry + cache headers |
+| `src/db/schema.ts`            | Database schema                           |
+| `src/server/config/env.ts`    | Zod env validation                        |
+| `DESIGN.md`                   | Canonical visual token registry           |
 
 ## Mandatory Reading Order
 
 For any code change, read **in order**:
+
 1. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` — Graph audit snapshot of the repo; read **before** opening application source files.
 2. `ai-docs/architecture.md` — System overview
 3. `ai-docs/file-map.md` — File locations
@@ -61,13 +73,13 @@ When **starting** substantive work or the Python orchestrator stack (after the g
 
 ## Task-Specific
 
-| Task | Read First |
-|------|------------|
-| New feature | `ai-docs/NEXT_STEPS.md` + `ai-docs/agent-rules.md` |
-| Bug fix | `ai-docs/flows.md` + relevant section in `ai-docs/api-map.md` |
-| Security | `ai-docs/SECURITY_REMEDIATION_GUIDE.md` |
-| Architecture | `ai-docs/ARCHITECTURE_REFERENCE.md` |
-| UI/Design | `DESIGN.md` + `ai-docs/components.md` |
+| Task         | Read First                                                    |
+| ------------ | ------------------------------------------------------------- |
+| New feature  | `ai-docs/NEXT_STEPS.md` + `ai-docs/agent-rules.md`            |
+| Bug fix      | `ai-docs/flows.md` + relevant section in `ai-docs/api-map.md` |
+| Security     | `ai-docs/SECURITY_REMEDIATION_GUIDE.md`                       |
+| Architecture | `ai-docs/ARCHITECTURE_REFERENCE.md`                           |
+| UI/Design    | `DESIGN.md` + `ai-docs/components.md`                         |
 
 ## Code Rules
 
@@ -96,16 +108,16 @@ Do not silently rewrite these. Read module docs first.
 
 Invoke with `@skill-name` (e.g. `@amc-engineering`):
 
-| Skill | Focus |
-|-------|-------|
-| `amc-engineering` | SSR/ISR, Drizzle ORM, API routes |
-| `amc-design` | Glassmorphism, DESIGN.md tokens, Tailwind |
-| `amc-security` | WAF, JWT/Argon2/TOTP, RBAC, GDPR/HIPAA |
-| `amc-performance` | LCP/INP/CLS, WebGL quality modes, bundle |
-| `amc-medical` | YMYL E-E-A-T, patient content, GDPR |
-| `amc-performance` | Core Web Vitals, bundle analysis |
-| `antigravity-orchestrator` | Multi-step tasks, visual validation |
-| `ui-figma-pipeline` | Figma sync, design token normalization |
+| Skill                      | Focus                                     |
+| -------------------------- | ----------------------------------------- |
+| `amc-engineering`          | SSR/ISR, Drizzle ORM, API routes          |
+| `amc-design`               | Glassmorphism, DESIGN.md tokens, Tailwind |
+| `amc-security`             | WAF, JWT/Argon2/TOTP, RBAC, GDPR/HIPAA    |
+| `amc-performance`          | LCP/INP/CLS, WebGL quality modes, bundle  |
+| `amc-medical`              | YMYL E-E-A-T, patient content, GDPR       |
+| `amc-performance`          | Core Web Vitals, bundle analysis          |
+| `antigravity-orchestrator` | Multi-step tasks, visual validation       |
+| `ui-figma-pipeline`        | Figma sync, design token normalization    |
 
 ## Graphify
 

@@ -4,21 +4,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { TeamPhotosCarousel } from '@/components/Hero';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
 import { FEATURED_GALLERY_FRAME_ASPECT_RATIO } from '@/utils/featuredGallerySettings';
 
-const AboutSection = dynamic(() => import('@/components/AboutSection'), {
+const GalleryAboutLazy = dynamic(() => import('./GalleryAboutLazy'), {
     ssr: false,
     loading: () => (
-        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
-    ),
-});
-
-const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'), {
-    ssr: false,
-    loading: () => (
-        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+        <div className="flex flex-col gap-8 lg:gap-10 items-stretch">
+            <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse max-w-5xl mx-auto w-full" />
+            <div
+                aria-hidden="true"
+                className="w-full max-w-5xl mx-auto rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse min-h-[120px]"
+            />
+            <div
+                className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse max-w-5xl mx-auto w-full"
+                style={{ aspectRatio: `${FEATURED_GALLERY_FRAME_ASPECT_RATIO}` }}
+            />
+        </div>
     ),
 });
 
@@ -63,7 +65,6 @@ export default function GalleryAboutSection() {
 
         observer.observe(el);
 
-        // Fallback: load after idle period even if not scrolled into view
         let cancelIdle: (() => void) | undefined;
         if ('requestIdleCallback' in window) {
             const win = window as Window & {
@@ -100,20 +101,7 @@ export default function GalleryAboutSection() {
                         }}
                     >
                         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                            <div className="flex flex-col gap-8 lg:gap-10 items-stretch">
-                                <div className="h-full max-w-5xl mx-auto w-full">
-                                    <AboutSection />
-                                </div>
-                                <div
-                                    data-bp="about-team-carousel"
-                                    className="w-full max-w-5xl mx-auto"
-                                >
-                                    <TeamPhotosCarousel localizeHref={localizeHref} />
-                                </div>
-                                <div className="w-full max-w-5xl mx-auto aspect-[16/11] max-h-[78vh]">
-                                    <FeaturedGallery />
-                                </div>
-                            </div>
+                            <GalleryAboutLazy localizeHref={localizeHref} />
                         </div>
                     </section>
                 </ScrollNarrativeSection>

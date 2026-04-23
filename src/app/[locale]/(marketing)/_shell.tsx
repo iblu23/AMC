@@ -2,20 +2,18 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
-import ChatWidget from '@/components/ChatWidget';
 import HeartbeatSeparator from '@/components/HeartbeatSeparator';
+
+const MarketingShellDeferred = dynamic(() => import('./MarketingShellDeferred'), {
+    ssr: false,
+    loading: () => <div className="min-h-[200px]" aria-hidden="true" />,
+});
 
 interface MarketingShellProps {
     year?: number;
 }
 
-const Footer = dynamic(() => import('@/components/Footer'), {
-    ssr: false,
-    loading: () => <div className="min-h-[200px]" aria-hidden="true" />,
-});
-
 export default function MarketingShell({ year }: MarketingShellProps) {
-    // Defer ChatWidget to idle time — it is never above the fold
     const [showChat, setShowChat] = useState(false);
 
     useEffect(() => {
@@ -38,8 +36,7 @@ export default function MarketingShell({ year }: MarketingShellProps) {
         <>
             <div className="mt-10" />
             <HeartbeatSeparator />
-            <Footer year={year} />
-            {showChat ? <ChatWidget /> : null}
+            <MarketingShellDeferred year={year} showChat={showChat} />
         </>
     );
 }

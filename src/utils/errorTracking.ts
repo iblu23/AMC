@@ -4,16 +4,6 @@ import { sanitizeSensitiveString, sanitizeSensitiveValue } from '@/lib/sanitizeS
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-/** Lazily resolve Sentry — returns null when the SDK is not loaded. */
-function getSentry(): typeof import('@sentry/nextjs') | null {
-    try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        return require('@sentry/nextjs') as typeof import('@sentry/nextjs');
-    } catch {
-        return null;
-    }
-}
-
 interface ErrorContext {
     tags?: Record<string, string>;
     extra?: Record<string, unknown>;
@@ -52,14 +42,7 @@ class ErrorTracker {
             this.errors.shift();
         }
 
-        // Forward to Sentry when available
-        const sentry = getSentry();
-        if (sentry) {
-            sentry.captureException(error, {
-                tags: context?.tags,
-                extra: context?.extra,
-            });
-        }
+        // Previously forwarded to Sentry; now uses logger only
 
         if (!isProduction) {
             logger.error('[Error Tracker]', { error: errorLog });

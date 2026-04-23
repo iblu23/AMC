@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-import { withSentryConfig } from '@sentry/nextjs';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { createRequire } from 'node:module';
 
@@ -8,6 +7,7 @@ const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
 const analyzeReportsDir = process.env.ANALYZE_REPORT_DIR || '.next/analyze';
 const enableDeepAnalyzeSourceMaps = process.env.ANALYZE_DEEP === 'true';
 const enableSentrySourceMapUpload = process.env.SENTRY_UPLOAD_SOURCE_MAPS === 'true';
+const THIRD_PARTY_DYNAMIC_CACHE = 'public, max-age=300, stale-while-revalidate=600';
 
 /* Optional bundle analyzer — activated via ANALYZE=true */
 type NextConfigEnhancer = (config: NextConfig) => NextConfig;
@@ -39,11 +39,6 @@ const withBundleAnalyzer: NextConfigEnhancer = (() => {
     }
 })();
 
-const THIRD_PARTY_STATIC_CACHE =
-    'public, max-age=604800, s-maxage=604800, stale-while-revalidate=2592000';
-const THIRD_PARTY_DYNAMIC_CACHE =
-    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
-
 export const ROUTE_PERFORMANCE_BUDGETS = {
     '/': { lcpMs: 1400, inpMs: 150, cls: 0.05 },
     '/services': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
@@ -56,7 +51,7 @@ export const ROUTE_PERFORMANCE_BUDGETS = {
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
-    productionBrowserSourceMaps: enableDeepAnalyzeSourceMaps || enableSentrySourceMapUpload,
+    productionBrowserSourceMaps: enableDeepAnalyzeSourceMaps,
     turbopack: {
         resolveAlias: {
             'react-i18next': './src/lib/i18n-compat.ts',
@@ -425,11 +420,7 @@ const nextConfig: NextConfig = {
             '@dnd-kit/sortable',
             '@dnd-kit/utilities',
             'date-fns',
-            '@sentry/nextjs',
-            '@sentry/browser',
-            '@sentry/react',
-            '@sentry-internal/browser-utils',
-            '@sentry-internal/replay',
+
             'react-i18next',
             'i18next',
             'uuid',
@@ -602,17 +593,6 @@ const nextConfig: NextConfig = {
                         enforce: true,
                     },
 
-
-                    // ─ UPDATED: Sentry moved to async (deferrable via deferredVendorInit)
-                    sentry: {
-                        test: /[\\/]node_modules[\\/]@sentry[\\/]/,
-                        name: 'sentry-vendor',
-                        chunks: 'async' as const,
-                        priority: 28,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
-
                     dndKit: {
                         test: /[\\/]node_modules[\\/]@dnd-kit[\\/]/,
                         name: 'dndkit-vendor',
@@ -627,7 +607,8 @@ const nextConfig: NextConfig = {
             // Only enable usedExports if we're NOT using experimental.optimizePackageEs
             // (they conflict — both try to analyze export usage globally).
             // Note: usedExports conflicts with cacheUnaffected (Turbopack) — skip on turbopack.
-            const usingTurbopack = process.argv.includes('--turbopack') || process.env.TURBOPACK === 'true';
+            const usingTurbopack =
+                process.argv.includes('--turbopack') || process.env.TURBOPACK === 'true';
             if (!usingTurbopack) {
                 config.optimization.usedExports = true;
                 config.optimization.concatenateModules = true;
@@ -639,45 +620,4 @@ const nextConfig: NextConfig = {
     },
 };
 
-export default withSentryConfig(withBundleAnalyzer(withNextIntl(nextConfig)), {
-    // For all available options, see:
-    // https://www.npmjs.com/package/@sentry/webpack-plugin#options
-
-    org: 'amc-art-medical-center',
-
-    project: 'javascript-nextjs',
-
-    // Only print logs for uploading source maps in CI
-    silent: !process.env.CI,
-
-    // For all available options, see:
-    // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
-
-    // Upload a larger set of source maps for prettier stack traces (increases build time)
-    widenClientFileUpload: false,
-    sourcemaps: {
-        // Prevent warning flood when browser sourcemaps are intentionally disabled.
-        // Enable only in environments where Sentry upload is expected.
-        disable: !enableSentrySourceMapUpload,
-    },
-
-    // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
-    // This can increase your server load as well as your hosting bill.
-    // Note: Check that the configured route will not match with your Next.js middleware, otherwise reporting of client-
-    // side errors will fail.
-    tunnelRoute: '/monitoring',
-
-    webpack: {
-        // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
-        // See the following for more information:
-        // https://docs.sentry.io/product/crons/
-        // https://vercel.com/docs/cron-jobs
-        automaticVercelMonitors: true,
-
-        // Tree-shaking options for reducing bundle size
-        treeshake: {
-            // Automatically tree-shake Sentry logger statements to reduce bundle size
-            removeDebugLogging: true,
-        },
-    },
-});
+export default withBundleAnalyzer(withNextIntl(nextConfig));

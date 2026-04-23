@@ -1,27 +1,7 @@
 import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Hero from '../Hero';
-
-const performanceModeState: {
-    prefersReducedMotion: boolean;
-    isMobile: boolean;
-    isLowPower: boolean;
-    animationLevel: 'full' | 'reduced' | 'minimal';
-    shouldReduceAnimations: boolean;
-    shouldDisable3D: boolean;
-    shouldUseSimpleEffects: boolean;
-    isMobilePremium: boolean;
-} = {
-    prefersReducedMotion: false,
-    isMobile: false,
-    isLowPower: false,
-    animationLevel: 'full',
-    shouldReduceAnimations: false,
-    shouldDisable3D: false,
-    shouldUseSimpleEffects: false,
-    isMobilePremium: false,
-};
+import { TeamPhotosCarousel } from '../TeamPhotosCarousel';
 
 const teamPhotosMock = [
     {
@@ -54,8 +34,29 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 
-vi.mock('../../hooks/useReducedMotion', () => ({
-    usePerformanceMode: () => performanceModeState,
+const responsiveState = { isMobile: false };
+
+vi.mock('../../hooks/useResponsive', () => ({
+    useResponsive: () => ({
+        isMobile: responsiveState.isMobile,
+        isDesktop: true,
+        width: 1280,
+        height: 800,
+    }),
+}));
+
+vi.mock('../../hooks/useGalleryPerformance', () => ({
+    useGalleryPerformance: () => ({
+        shouldShowCarousel: true,
+        maxVisibleImages: 6,
+        animationDurationScale: 1,
+        useGlassmorphism: true,
+        loadingStrategy: responsiveState.isMobile ? 'lazy' : 'eager',
+        useCssAnimations: false,
+        imageQualityScale: 1,
+        enableParallax: true,
+        gridColumns: { mobile: 1, tablet: 2, desktop: 3 },
+    }),
 }));
 
 vi.mock('../../hooks/useGallerySections', () => ({
@@ -65,14 +66,6 @@ vi.mock('../../hooks/useGallerySections', () => ({
         error: null,
         retry: vi.fn(),
     }),
-}));
-
-vi.mock('../FuturisticHeroPanel', () => ({
-    default: () => <div data-testid="hero-panel">Hero Panel</div>,
-}));
-
-vi.mock('../FacialSilhouette', () => ({
-    default: () => <div data-testid="hero-silhouette" />,
 }));
 
 vi.mock('../../utils/responsiveImageUrl', () => ({
@@ -89,43 +82,6 @@ vi.mock('../../utils/responsiveImageUrl', () => ({
         },
     }),
 }));
-
-vi.mock('../../utils/browserDetection', () => ({
-    isAndroid: () => false,
-    isIOS: () => false,
-    isTablet: () => false,
-    isIPad: () => false,
-    isHighDPI: () => false,
-    TABLET_BREAKPOINT: 1024,
-    BREAKPOINTS: {
-        SM: 640,
-        MD: 768,
-        LG: 1024,
-        XL: 1280,
-        XXL: 1536,
-    },
-}));
-
-vi.mock('framer-motion', () => {
-    const MotionDiv = ({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
-        const { initial, animate, exit, transition, whileInView, viewport, ...domProps } =
-            props as Record<string, unknown>;
-        void initial;
-        void animate;
-        void exit;
-        void transition;
-        void whileInView;
-        void viewport;
-        return <div {...(domProps as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>;
-    };
-
-    return {
-        motion: {
-            div: MotionDiv,
-        },
-        AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-    };
-});
 
 class IntersectionObserverMock {
     private readonly callback: IntersectionObserverCallback;
@@ -158,7 +114,9 @@ class IntersectionObserverMock {
     }
 }
 
-describe('Hero team carousel mobile and desktop rendering', () => {
+describe('TeamPhotosCarousel mobile and desktop rendering', () => {
+    const localizeHref = (href: string) => `/en${href}`;
+
     beforeEach(() => {
         vi.useFakeTimers();
         vi.stubGlobal('IntersectionObserver', IntersectionObserverMock);
@@ -167,20 +125,16 @@ describe('Hero team carousel mobile and desktop rendering', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.useRealTimers();
-        performanceModeState.isMobile = false;
-        performanceModeState.isLowPower = false;
-        performanceModeState.shouldReduceAnimations = false;
-        performanceModeState.animationLevel = 'full';
+        responsiveState.isMobile = false;
         vi.clearAllMocks();
     });
 
-    it('renders desktop team carousel after deferred reveal window', async () => {
-        render(<Hero />);
-
-        expect(screen.queryByText('home.team.label')).toBeNull();
+    it('renders desktop team carousel with priority image loading', async () => {
+        responsiveState.isMobile = false;
+        render(<TeamPhotosCarousel localizeHref={localizeHref} />);
 
         await act(async () => {
-            vi.advanceTimersByTime(2600);
+            vi.advanceTimersByTime(0);
         });
 
         expect(screen.getByText('home.team.label')).toBeTruthy();
@@ -190,17 +144,13 @@ describe('Hero team carousel mobile and desktop rendering', () => {
         expect(image.getAttribute('fetchpriority')).toBe('high');
     });
 
-    it('renders mobile team carousel after mobile defer window with non-priority image loading', async () => {
-        performanceModeState.isMobile = true;
-        performanceModeState.animationLevel = 'reduced';
-        performanceModeState.shouldReduceAnimations = true;
+    it('renders mobile team carousel with non-priority image loading', async () => {
+        responsiveState.isMobile = true;
 
-        render(<Hero />);
-
-        expect(screen.queryByText('home.team.label')).toBeNull();
+        render(<TeamPhotosCarousel localizeHref={localizeHref} />);
 
         await act(async () => {
-            vi.advanceTimersByTime(4300);
+            vi.advanceTimersByTime(0);
         });
 
         expect(screen.getByText('home.team.label')).toBeTruthy();

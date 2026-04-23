@@ -1,5 +1,4 @@
 import { db } from '@/db/drizzle';
-import * as Sentry from '@sentry/nextjs';
 import { log } from '@/lib/logger';
 import {
     procedures,
@@ -1473,13 +1472,7 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
 }
 
 export async function listPriceList() {
-    return await Sentry.startSpan(
-        {
-            name: 'repository.listPriceList',
-            op: 'db.query',
-        },
-        async () =>
-            tracer.startActiveSpan('repository.listPriceList', async (span) => {
+    return tracer.startActiveSpan('repository.listPriceList', async (span) => {
                 try {
                     await assertSchemaReady();
 
@@ -1658,8 +1651,7 @@ export async function listPriceList() {
                 } finally {
                     span.end();
                 }
-            })
-    );
+            });
 }
 
 export async function listPriceHistoryForProcedure(procedureId: number) {

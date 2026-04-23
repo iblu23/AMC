@@ -5,7 +5,6 @@
  * - Trace context management
  * - Event reporting and batching
  * - Web Vitals collection
- * - Sentry/provider integration
  */
 
 // Trace context
@@ -46,7 +45,6 @@ export { useUnifiedWebVitals } from './web-vitals';
 
 // Integration helpers
 export {
-    initSentryTraceEnrichment,
     useNavigationTracking,
     useReactQueryObservability,
     useLongTaskObservability,

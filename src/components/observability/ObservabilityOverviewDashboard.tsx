@@ -71,7 +71,7 @@ export default function ObservabilityOverviewDashboard() {
 
     const rangedEvents = useMemo(() => {
         if (!selectedRange) return events;
-        return events.filter((event) => {
+        return events.filter((event: Event) => {
             const perfTime = Number(event.metadata?.perfTime ?? event.timestamp);
             return perfTime >= selectedRange.start && perfTime <= selectedRange.end;
         });
@@ -80,7 +80,7 @@ export default function ObservabilityOverviewDashboard() {
     const { graph, rootCauses } = useCorrelation(rangedEvents);
 
     const selectedEvent = useMemo(
-        () => rangedEvents.find((event) => event.id === selectedEventId) || null,
+        () => rangedEvents.find((event: Event) => event.id === selectedEventId) || null,
         [rangedEvents, selectedEventId]
     );
 
@@ -172,7 +172,7 @@ export default function ObservabilityOverviewDashboard() {
             };
         }
 
-        const timestamps = rangedEvents.map((event) => Number(event.timestamp));
+        const timestamps = rangedEvents.map((event: Event) => Number(event.timestamp));
         const minTs = Math.min(...timestamps);
         const maxTs = Math.max(...timestamps);
 

@@ -103,13 +103,28 @@ function trackLCP(): void {
         }
     });
 
+    const observeOptions = { entryTypes: ['largest-contentful-paint'] };
     try {
-        observer.observe({ entryTypes: ['largest-contentful-paint'], buffered: true });
+        observer.observe({ ...observeOptions, buffered: true });
 
         // Disconnect on page hide to preserve the final LCP value.
-        disconnectObserverOnPageHide(observer);
-    } catch (error) {
-        logger.debug('LCP tracking unavailable', { error });
+        const hideHandler = () => {
+            observer.disconnect();
+        };
+        window.addEventListener('pagehide', hideHandler, { once: true });
+    } catch (e) {
+        // Fallback to unbuffered if buffered is not supported
+        try {
+            observer.observe(observeOptions);
+
+            // Disconnect on page hide to preserve the final LCP value.
+            const hideHandler = () => {
+                observer.disconnect();
+            };
+            window.addEventListener('pagehide', hideHandler, { once: true });
+        } catch (e2) {
+            console.warn('[Perf] Failed to observe LCP:', e2);
+        }
     }
 }
 
@@ -196,11 +211,19 @@ function trackFCP(): void {
         }
     });
 
+    // Check if buffered option is supported (it may not be in all browsers)
+    const fcpObserveOptions = { entryTypes: ['paint'] };
     try {
-        observer.observe({ entryTypes: ['paint'], buffered: true });
+        observer.observe({ ...fcpObserveOptions, buffered: true });
         disconnectObserverOnPageHide(observer);
     } catch (error) {
-        logger.debug('FCP tracking unavailable', { error });
+        // Fallback to unbuffered if buffered is not supported
+        try {
+            observer.observe(fcpObserveOptions);
+            disconnectObserverOnPageHide(observer);
+        } catch (e2) {
+            logger.debug('FCP tracking unavailable', { error: e2 });
+        }
     }
 }
 

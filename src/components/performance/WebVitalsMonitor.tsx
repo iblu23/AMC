@@ -1,8 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import * as Sentry from '@sentry/nextjs';
 import { reportWebVital } from '@/lib/observability';
+
+let sentryClientPromise: Promise<typeof import('@sentry/nextjs')> | null = null;
+
+function loadSentryClient(): Promise<typeof import('@sentry/nextjs')> | null {
+    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return null;
+    sentryClientPromise ??= import('@sentry/nextjs');
+    return sentryClientPromise;
+}
 
 interface WebVitalsMetric {
     name: 'LCP' | 'FID' | 'CLS' | 'FCP' | 'TTFB' | 'INP';
@@ -52,7 +59,16 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
             const entries = list.getEntries();
             lastLCP = entries[entries.length - 1] ?? null;
         });
-        lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
+
+        // Check if buffered option is supported (it may not be in all browsers)
+        const lcpObserveOptions = { type: 'largest-contentful-paint' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            lcpObserver.observe({ ...lcpObserveOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            lcpObserver.observe(lcpObserveOptions);
+        }
 
         const reportLCP = () => {
             if (lastLCP) {
@@ -108,7 +124,16 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
                 }
             }
         });
-        fcpObserver.observe({ type: 'paint', buffered: true });
+
+        // Check if buffered option is supported (it may not be in all browsers)
+        const fcpObserveOptions = { type: 'paint' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            fcpObserver.observe({ ...fcpObserveOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            fcpObserver.observe(fcpObserveOptions);
+        }
         cleanups.push(() => fcpObserver.disconnect());
     }
 
@@ -150,7 +175,16 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
                 }
             }
         });
-        clsObserver.observe({ type: 'layout-shift', buffered: true });
+
+        // Check if buffered option is supported (it may not be in all browsers)
+        const clsObserveOptions = { type: 'layout-shift' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            clsObserver.observe({ ...clsObserveOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            clsObserver.observe(clsObserveOptions);
+        }
 
         const reportCLS = () => {
             onMetric({
@@ -196,7 +230,16 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
                 }
             }
         });
-        inpObserver.observe({ type: 'event', buffered: true });
+
+        // Check if buffered option is supported (it may not be in all browsers)
+        const inpObserveOptions = { type: 'event' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            inpObserver.observe({ ...inpObserveOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            inpObserver.observe(inpObserveOptions);
+        }
 
         const reportINP = () => {
             if (inpValue > 0) {
@@ -239,7 +282,16 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
                 ttfbObserver.disconnect();
             }
         });
-        ttfbObserver.observe({ type: 'navigation', buffered: true });
+
+        // Check if buffered option is supported (it may not be in all browsers)
+        const ttfbObserveOptions = { type: 'navigation' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            ttfbObserver.observe({ ...ttfbObserveOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            ttfbObserver.observe(ttfbObserveOptions);
+        }
         cleanups.push(() => ttfbObserver.disconnect());
     }
 
@@ -286,9 +338,9 @@ function getConnectionSpeed(): string {
 
 /**
  * Client component that observes Core Web Vitals (LCP, FCP, CLS, INP, TTFB)
- * using raw PerformanceObserver API. Zero external dependencies beyond Sentry.
+ * using raw PerformanceObserver API. Sentry is loaded on demand so this module
+ * stays out of the main Sentry SDK graph until RUM reporting is needed.
  *
- * Sends geo-segmented metrics to Sentry for RUM dashboarding.
  * Reports metrics via unified observability reporter.
  */
 export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorProps) {
@@ -311,22 +363,32 @@ export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorP
                 reportWebVital(metric.name, metric.value, metric.rating);
             }
 
-            // Also send to Sentry for RUM dashboarding
-            Sentry.setMeasurement(
-                `web_vital.${metric.name}`,
-                metric.value,
-                metric.name === 'CLS' ? '' : 'millisecond'
-            );
-            Sentry.getCurrentScope().setContext('webVitals', {
-                geoRegion,
-                deviceType,
-                connectionSpeed,
-                locale,
-                page,
-                [`${metric.name}_rating`]: metric.rating,
-                [`${metric.name}_value`]: metric.value,
-                ...(metric.surface ? { [`${metric.name}_surface`]: metric.surface } : {}),
-            });
+            const sentryLoad = loadSentryClient();
+            if (sentryLoad) {
+                void sentryLoad.then((Sentry) => {
+                    try {
+                        Sentry.setMeasurement(
+                            `web_vital.${metric.name}`,
+                            metric.value,
+                            metric.name === 'CLS' ? '' : 'millisecond'
+                        );
+                        Sentry.getCurrentScope().setContext('webVitals', {
+                            geoRegion,
+                            deviceType,
+                            connectionSpeed,
+                            locale,
+                            page,
+                            [`${metric.name}_rating`]: metric.rating,
+                            [`${metric.name}_value`]: metric.value,
+                            ...(metric.surface
+                                ? { [`${metric.name}_surface`]: metric.surface }
+                                : {}),
+                        });
+                    } catch {
+                        /* Sentry not initialised yet or API unavailable */
+                    }
+                });
+            }
 
             if (reportEndpoint) {
                 const payload = JSON.stringify({

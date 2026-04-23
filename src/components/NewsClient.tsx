@@ -1,7 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import { lazy, Suspense, useState, useRef, useCallback, useEffect } from 'react';
 import { LayoutGroup, motion, useInView } from 'framer-motion';
 import { Calendar, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +10,7 @@ import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useRedu
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
 
-const NewsModal = dynamic(() => import('./NewsModal').then((mod) => mod.NewsModal), {
-    ssr: false,
-    loading: () => null,
-});
+const NewsModal = lazy(() => import('./NewsModal').then((mod) => ({ default: mod.NewsModal })));
 
 const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 
@@ -729,11 +725,13 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                     )}
 
                     {selectedItem && (
-                        <NewsModal
-                            article={selectedItem}
-                            sharedLayoutKey={getNewsLayoutKey(selectedItem)}
-                            onClose={() => setSelectedItem(null)}
-                        />
+                        <Suspense fallback={null}>
+                            <NewsModal
+                                article={selectedItem}
+                                sharedLayoutKey={getNewsLayoutKey(selectedItem)}
+                                onClose={() => setSelectedItem(null)}
+                            />
+                        </Suspense>
                     )}
                 </LayoutGroup>
             </div>

@@ -3,7 +3,6 @@ import { getMessages } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { routing } from '../i18n/routing';
-import { Providers } from '../providers';
 import { CookieConsentWrapper } from '../components/CookieConsentWrapper';
 import { WebVitalsMonitorLoader } from '@/components/performance/WebVitalsMonitorLoader';
 
@@ -26,12 +25,10 @@ export default async function LocaleLayout({
 
     return (
         <NextIntlClientProvider messages={messages}>
-            <Providers>
-                <CookieConsentWrapper geoCountry={geoCountry}>
-                    {children}
-                    <WebVitalsMonitorLoader />
-                </CookieConsentWrapper>
-            </Providers>
+            <CookieConsentWrapper geoCountry={geoCountry}>
+                {children}
+                <WebVitalsMonitorLoader />
+            </CookieConsentWrapper>
         </NextIntlClientProvider>
     );
 }

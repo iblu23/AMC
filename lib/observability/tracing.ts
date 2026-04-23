@@ -1,6 +1,5 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
 import { pushMetric, getOrCreateObservabilityStore } from './store';
 
 interface SpanRecord {
@@ -37,9 +36,16 @@ export function toTraceParent(traceId: string, spanId: string, sampled: boolean)
 }
 
 export function attachTraceIdToSentry(traceId: string): void {
+    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
     try {
-        Sentry.setTag('trace_id', traceId);
-        Sentry.getCurrentScope().setTag('trace_id', traceId);
+        void import('@sentry/nextjs').then((Sentry) => {
+            try {
+                Sentry.setTag('trace_id', traceId);
+                Sentry.getCurrentScope().setTag('trace_id', traceId);
+            } catch {
+                // Never throw from observability integration.
+            }
+        });
     } catch {
         // Never throw from observability integration.
     }

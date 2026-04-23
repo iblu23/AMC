@@ -123,11 +123,12 @@ export function waitForFirstContentfulPaint(): Promise<void> {
                         finish();
                     }
                 });
-                observer.observe({ type: 'paint', buffered: true });
-                return true;
-            } catch {
+            } catch (e) {
+                console.warn('[Perf] PerformanceObserver not supported:', e);
                 return false;
             }
+
+            return true;
         };
 
         const observerStarted = setupObserver();
@@ -174,4 +175,3 @@ export function waitForRouteSettled(settleDelayMs = 180): Promise<void> {
         firstFrame();
     });
 }
-

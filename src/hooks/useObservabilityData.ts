@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import * as Sentry from '@sentry/nextjs';
 import type { Event } from '@/lib/observability/correlation';
 import { normalizeBaseline, type BaselineFile } from '@/lib/observability/performanceBudgetLogic';
 import { getOrCreateObservabilityStore } from '../../lib/observability/store';
@@ -232,55 +231,31 @@ function normalizeStoreMetrics(state: ObsStoreState, baseline: BaselineFile): Ev
 }
 
 function getTraceHints(): Event[] {
-    const sentryEvent: Event[] = [];
-
-    try {
-        const traceData = (Sentry.getTraceData?.() || {}) as Record<string, string>;
-        const sentryTrace = traceData['sentry-trace'];
-        if (sentryTrace) {
-            const traceId = sentryTrace.split('-')[0];
-            sentryEvent.push({
-                id: `sentry-${Date.now()}`,
-                trace_id: traceId,
-                timestamp: Date.now(),
-                type: 'span',
-                name: 'Sentry Transaction',
-                duration: 0,
-                metadata: {
-                    provider: 'sentry',
-                    status: 'ok',
-                    span_kind: 'app',
-                },
-            });
-        }
-    } catch {
-        // Ignore Sentry trace read issues.
-    }
-
     try {
         const traceparent =
             (window as Window & { __OBS_TRACEPARENT__?: string }).__OBS_TRACEPARENT__ || '';
         const traceId = parseTraceIdFromTraceparent(traceparent);
         if (traceId) {
-            sentryEvent.push({
-                id: `otel-${Date.now()}`,
-                trace_id: traceId,
-                timestamp: Date.now(),
-                type: 'span',
-                name: 'OpenTelemetry Context',
-                duration: 0,
-                metadata: {
-                    provider: 'opentelemetry',
-                    status: 'ok',
-                    span_kind: 'app',
+            return [
+                {
+                    id: `otel-${Date.now()}`,
+                    trace_id: traceId,
+                    timestamp: Date.now(),
+                    type: 'span',
+                    name: 'OpenTelemetry Context',
+                    duration: 0,
+                    metadata: {
+                        provider: 'opentelemetry',
+                        status: 'ok',
+                        span_kind: 'app',
+                    },
                 },
-            });
+            ];
         }
     } catch {
         // Ignore OTel hint issues.
     }
-
-    return sentryEvent;
+    return [];
 }
 
 export function useObservabilityData() {
@@ -370,7 +345,7 @@ export function useObservabilityData() {
 
     const alignedEvents = useMemo(
         () =>
-            events.map((event) => ({
+            events.map((event: Event) => ({
                 ...event,
                 metadata: {
                     ...(event.metadata || {}),

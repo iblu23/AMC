@@ -1,10 +1,8 @@
-'use client';
-
 /**
- * Client-side error deduplication for Sentry.
+ * Client-side error deduplication for unified observability.
  *
  * Groups errors by a fast message hash and reports each unique error
- * type only once per browser session.  The single report carries an
+ * type only once per browser session. The single report carries an
  * `occurrenceCount` so volume can still be estimated server-side.
  *
  * Also enriches every report with lightweight client session context
@@ -35,7 +33,7 @@ interface ErrorEntry {
     firstSeen: number;
     /** Timestamp of the most recent occurrence */
     lastSeen: number;
-    /** Whether the initial report has already been sent to Sentry */
+    /** Whether the initial report has already been sent */
     reported: boolean;
 }
 
@@ -63,7 +61,7 @@ export function errorFingerprint(error: Error): string {
 }
 
 /**
- * Returns `true` when the error should be **forwarded** to Sentry.
+ * Returns `true` when the error should be **forwarded**.
  * Returns `false` when it is a duplicate that has already been reported
  * this session — its occurrence count is silently incremented instead.
  */
@@ -85,7 +83,7 @@ export function shouldReportError(error: Error): boolean {
 
 /**
  * Return the current occurrence count for an error fingerprint (for embedding
- * in the Sentry extra context of the first report).
+ * in the extra context of the first report).
  */
 export function getOccurrenceCount(error: Error): number {
     return seen.get(errorFingerprint(error))?.count ?? 1;
@@ -93,16 +91,27 @@ export function getOccurrenceCount(error: Error): number {
 
 /**
  * Returns a snapshot of accumulated counts for errors that have been seen
- * more than once since the last flush.  Useful for attaching as a Sentry
- * breadcrumb so on-call engineers can see the true volume.
+ * more than once since the last flush. Useful for attaching as breadcrumb
+ * so engineers can see the true volume.
  */
 export function flushAccumulatedCounts(): Record<string, { count: number; lastSeen: number }> {
     const result: Record<string, { count: number; lastSeen: number }> = {};
-    for (const [fp, entry] of seen) {
+    seen.forEach((entry, fp) => {
         if (entry.count > 1) {
             result[fp] = { count: entry.count, lastSeen: entry.lastSeen };
         }
-    }
+    });
+    return result;
+}
+
+/**
+ * Returns a snapshot of all seen errors.
+ */
+export function getAllAccumulatedErrors(): Record<string, ErrorEntry> {
+    const result: Record<string, ErrorEntry> = {};
+    seen.forEach((entry, fp) => {
+        result[fp] = { ...entry };
+    });
     return result;
 }
 
@@ -153,35 +162,21 @@ function ensureFlushTimer(): void {
     if (typeof window === 'undefined') return;
 
     flushTimer = setInterval(() => {
-        // Lazily load Sentry to add breadcrumbs with accumulated counts
-        try {
-            // eslint-disable-next-line @typescript-eslint/no-require-imports
-            const Sentry = require('@sentry/nextjs') as typeof import('@sentry/nextjs');
-            const accumulated = flushAccumulatedCounts();
-            if (Object.keys(accumulated).length > 0) {
-                Sentry.addBreadcrumb({
-                    category: 'error-dedup',
-                    message: 'Accumulated error counts since last flush',
-                    data: accumulated,
-                    level: 'info',
-                });
-            }
-        } catch {
-            // Sentry not available — no-op
+        const accumulated = flushAccumulatedCounts();
+        if (Object.keys(accumulated).length > 0) {
+            // Log accumulated error counts to console for visibility
+            console.info('[Error Dedup] Accumulated error counts:', accumulated);
         }
     }, FLUSH_INTERVAL_MS);
 
-    // Allow the timer to be garbage-collected when the page is hidden or unloaded.
-    if (typeof window !== 'undefined') {
-        window.addEventListener(
-            'pagehide',
-            () => {
-                if (flushTimer !== null) {
-                    clearInterval(flushTimer);
-                    flushTimer = null;
-                }
-            },
-            { once: true }
-        );
-    }
+    window.addEventListener(
+        'pagehide',
+        () => {
+            if (flushTimer !== null) {
+                clearInterval(flushTimer);
+                flushTimer = null;
+            }
+        },
+        { once: true }
+    );
 }

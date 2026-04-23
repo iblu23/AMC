@@ -104,9 +104,7 @@ export const SpanTimelineRenderer = memo(function SpanTimelineRenderer({
                       ? 'bg-amber-500'
                       : span.provider === 'opentelemetry'
                         ? 'bg-[#1D5394]'
-                        : span.provider === 'sentry'
-                          ? 'bg-violet-600'
-                          : 'bg-[#CEA277]';
+                        : 'bg-[#CEA277]';
 
                 return (
                     <div key={`${span.id}-${span.start}`} className="space-y-1">

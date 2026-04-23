@@ -184,7 +184,15 @@ export class InteractionMonitor {
             }
         });
 
-        this.observer.observe({ type: 'event', buffered: true } as PerformanceObserverInit);
+        // Check if buffered option is supported (it may not be in all browsers)
+        const observeOptions = { type: 'event' } as PerformanceObserverInit;
+        // Try to use buffered if supported, otherwise fall back to unbuffered
+        try {
+            this.observer.observe({ ...observeOptions, buffered: true });
+        } catch (e) {
+            // Buffered not supported, observe without it
+            this.observer.observe(observeOptions);
+        }
 
         this.evaluationTimer = setInterval(() => {
             this.evaluateAndNotify();

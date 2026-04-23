@@ -60,17 +60,4 @@ export const runtimeEnv = {
         process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
         process.env.VITE_GOOGLE_SITE_VERIFICATION,
     gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.VITE_GA_TRACKING_ID,
-    sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.VITE_SENTRY_DSN,
-    sentryEnvironment:
-        process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
-        process.env.VITE_SENTRY_ENVIRONMENT ||
-        'production',
-    enableErrorTracking:
-        (process.env.NEXT_PUBLIC_ENABLE_ERROR_TRACKING ||
-            process.env.VITE_ENABLE_ERROR_TRACKING ||
-            'true') === 'true',
-    hcaptchaSiteKey:
-        process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ||
-        process.env.VITE_HCAPTCHA_SITE_KEY ||
-        '3cbe27fc-9d7c-4ed2-96c8-6e5a41e8e03c',
 } as const;

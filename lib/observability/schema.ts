@@ -5,7 +5,7 @@ export type ObservabilityMetricType =
     | 'gpu'
     | 'asset';
 
-export type TraceProvider = 'sentry' | 'opentelemetry' | 'internal';
+export type TraceProvider = 'opentelemetry' | 'internal';
 
 export interface DeviceInfo {
     user_agent: string;

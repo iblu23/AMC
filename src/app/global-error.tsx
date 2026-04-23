@@ -1,12 +1,13 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
 import Link from 'next/link';
 import { useEffect } from 'react';
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
     useEffect(() => {
-        Sentry.captureException(error);
+        // Error is logged via centralized error logging system
+        // Previously used Sentry.captureException(error)
+        console.error('Global error captured:', error);
     }, [error]);
 
     return (

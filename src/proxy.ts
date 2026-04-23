@@ -211,8 +211,6 @@ function buildContentSecurityPolicy(cspNonce: string): string {
         'https://newassets.hcaptcha.com',
         'https://va.vercel-scripts.com',
         'https://vitals.vercel-insights.com',
-        'https://*.sentry.io',
-        'https://*.ingest.sentry.io',
     ];
 
     if (process.env.NODE_ENV === 'development') {
@@ -331,12 +329,7 @@ function isThirdPartyProxyPath(pathname: string): boolean {
 }
 
 function isLocaleAgnosticAppRoute(pathname: string): boolean {
-    return (
-        pathname === '/media-proxy' ||
-        pathname.startsWith('/media-proxy/') ||
-        pathname === '/sentry-example-page' ||
-        pathname.startsWith('/sentry-example-page/')
-    );
+    return pathname === '/media-proxy' || pathname.startsWith('/media-proxy/');
 }
 
 function isAdminPage(pathname: string): boolean {
