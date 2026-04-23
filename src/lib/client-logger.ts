@@ -98,10 +98,17 @@ export const logger = {
     // The cross-browser compat layer (crossBrowserCompat.ts) suppresses known
     // benign errors at the console level. Genuine errors are captured by the
     // ErrorBoundary and sent to the server-side logger.
-    error: (message: string, context?: LogContext): void => {
-        const entry = buildLogEntry('error', message, context);
+error: (message: string, context?: LogContext): void => {
         if (isDev) {
-            console.error(JSON.stringify(entry));
+            try {
+                const entry = buildLogEntry('error', message, context);
+                // eslint-disable-next-line no-console
+                console.error(JSON.stringify(entry));
+            } catch {
+                // Fallback if serialization fails — avoid triggering ErrorBoundary loop.
+                // eslint-disable-next-line no-console
+                console.error('[logger] Error:', message);
+            }
         }
         // In production, errors are handled by ErrorBoundary + server logger.
         // No console.error output to achieve zero-error console deployment.

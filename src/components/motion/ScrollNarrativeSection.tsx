@@ -1,14 +1,8 @@
 'use client';
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import {
-    motion,
-    useInView,
-    useReducedMotion,
-    useScroll,
-    useSpring,
-    useTransform,
-} from 'framer-motion';
+import { motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { MOTION_EASING, MOTION_SPRINGS } from '@/motion/tokens';
 
 type DepthPlane = 'background' | 'midground' | 'foreground';

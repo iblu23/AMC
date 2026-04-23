@@ -559,7 +559,7 @@ const nextConfig: NextConfig = {
                     framerMotion: {
                         test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
                         name: 'framer-motion-vendor',
-                        chunks: 'all' as const,
+                        chunks: 'async' as const,
                         priority: 35,
                         reuseExistingChunk: true,
                         enforce: true,

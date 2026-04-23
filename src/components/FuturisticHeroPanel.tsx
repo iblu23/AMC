@@ -413,7 +413,7 @@ export const FuturisticHeroPanel = memo(
                         >
                             <Link
                                 href={localizeHref('/konsultacja')}
-                                className="group relative z-30 flex w-full max-w-[22rem] items-center justify-center overflow-hidden rounded-full px-6 py-4 sm:px-8 sm:py-4 md:px-10 md:py-[1.125rem] pointer-events-auto transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.88)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.96)] motion-reduce:transform-none"
+                                className="group relative z-30 flex w-full max-w-[22rem] items-center justify-center overflow-hidden rounded-full px-8 py-4 pointer-events-auto transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.88)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.96)] motion-reduce:transform-none"
                                 style={{
                                     background: `linear-gradient(
                                         160deg,
@@ -459,7 +459,7 @@ export const FuturisticHeroPanel = memo(
                                     }}
                                 />
                                 <span
-                                    className="relative z-10 flex items-center gap-2.5 text-center font-medium text-[0.72rem] uppercase sm:text-sm"
+                                    className="relative z-10 flex items-center gap-2.5 text-center font-medium text-sm uppercase"
                                     style={{
                                         letterSpacing: '0.14em',
                                         color: 'rgba(46,25,43,0.88)',
@@ -476,7 +476,7 @@ export const FuturisticHeroPanel = memo(
                             </Link>
                             <Link
                                 href={localizeHref('/nasze-centrum')}
-                                className="group relative z-30 flex w-full max-w-[22rem] items-center justify-between rounded-full px-5 py-3.5 sm:px-6 sm:py-4 pointer-events-auto transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(93,58,93,0.42)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.96)] motion-reduce:transform-none"
+                                className="group relative z-30 flex w-full max-w-[22rem] items-center justify-center gap-2 rounded-full px-6 py-3.5 pointer-events-auto transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(93,58,93,0.42)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.96)] motion-reduce:transform-none"
                                 style={{
                                     background:
                                         'linear-gradient(135deg, rgba(255,253,250,0.72) 0%, rgba(174,145,157,0.08) 100%)',
@@ -504,7 +504,7 @@ export const FuturisticHeroPanel = memo(
                                 }}
                             >
                                 <span
-                                    className="relative z-10 text-left font-medium text-[0.72rem] uppercase sm:text-sm"
+                                    className="relative z-10 text-center font-medium text-sm uppercase"
                                     style={{
                                         letterSpacing: '0.12em',
                                         color: 'rgba(46,25,43,0.82)',

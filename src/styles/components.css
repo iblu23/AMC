@@ -239,3 +239,129 @@
 /* .luxury-loader-* (entire block incl. keyframes, @media max-width, reduced-motion,
  * forced-colors variants) moved to components.deferred.css.
  * This surface is the ThinkingOverlay route-transition chrome — post-navigation only. */
+
+/* ─── Hero Panel (FuturisticHeroPanel) ──────────────────────────────────────────
+   All @keyframes and CSS classes formerly injected via document.createElement('style')
+   at module-load time — moved here so they are available before any JS executes.   */
+
+@keyframes hprFadeScale {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+}
+@keyframes hprFadeY8 {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes hprFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes hprY22 {
+    from { transform: translateY(22px); }
+    to   { transform: translateY(0); }
+}
+@keyframes hprY14 {
+    from { transform: translateY(14px); }
+    to   { transform: translateY(0); }
+}
+
+/* Glass shimmer sweep — used by FuturisticHeroPanel GlassShimmer */
+@keyframes glassShimmer {
+    0%, 100% { background-position: 200% center; }
+    50%       { background-position: -200% center; }
+}
+.amc-glass-shimmer {
+    animation: glassShimmer 6s ease-in-out infinite;
+}
+
+/* Team gallery shimmer — used by TeamPhotosCarousel in Hero */
+@keyframes teamGalleryShimmer {
+    0%, 100% { background-position: 200% center; }
+    50%       { background-position: -200% center; }
+}
+.amc-team-shimmer {
+    animation: teamGalleryShimmer 7s ease-in-out infinite;
+}
+
+/* Glass panel surface — opaque fallback for browsers without backdrop-filter.
+   @supports gates the translucent variant; no JavaScript detection needed.   */
+.amc-hero-panel-surface {
+    background: linear-gradient(
+        160deg,
+        rgba(255, 253, 250, 0.94) 0%,
+        rgba(252, 248, 242, 0.92) 45%,
+        rgba(250, 245, 238, 0.90) 100%
+    );
+}
+@supports (backdrop-filter: blur(12px)) {
+    .amc-hero-panel-surface {
+        background: linear-gradient(
+            160deg,
+            rgba(255, 253, 250, 0.76) 0%,
+            rgba(252, 248, 242, 0.72) 45%,
+            rgba(250, 245, 238, 0.68) 100%
+        );
+        backdrop-filter: blur(20px) saturate(1.45) brightness(1.01);
+        -webkit-backdrop-filter: blur(20px) saturate(1.45) brightness(1.01);
+    }
+}
+
+/* Hero CTA hover — CSS replaces onMouseEnter/onMouseLeave JS style mutations.
+   Scoped to pointer-capable devices so touch devices never trigger hover.    */
+@media (hover: hover) and (pointer: fine) {
+    .amc-hero-cta-primary {
+        transition:
+            box-shadow 0.3s ease-out,
+            border-color 0.3s ease-out,
+            transform 0.3s ease-out;
+    }
+    .amc-hero-cta-primary:hover {
+        box-shadow: 0 14px 30px rgba(46, 25, 43, 0.12), 0 1px 0 rgba(255, 255, 255, 0.96) inset !important;
+        border-color: rgba(93, 58, 93, 0.32) !important;
+        transform: translateY(-1px);
+    }
+    .amc-hero-cta-secondary {
+        transition:
+            background 0.3s ease-out,
+            border-color 0.3s ease-out,
+            box-shadow 0.3s ease-out;
+    }
+    .amc-hero-cta-secondary:hover {
+        background: linear-gradient(135deg, rgba(255, 253, 250, 0.84) 0%, rgba(174, 145, 157, 0.12) 100%) !important;
+        border-color: rgba(93, 58, 93, 0.5) !important;
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.92) inset,
+            0 12px 26px rgba(46, 25, 43, 0.10) !important;
+    }
+}
+
+/* TeamPhotosCarousel entry animation — replaces framer-motion whileInView */
+@keyframes amcCarouselFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.amc-carousel-fadein {
+    animation: amcCarouselFadeIn 0.8s ease-out 0.5s both;
+}
+
+/* Per-slide fade transition — replaces AnimatePresence + motion.div */
+@keyframes amcSlideFadeIn {
+    from { opacity: 0; transform: scale(1.02); }
+    to   { opacity: 1; transform: scale(1); }
+}
+.amc-slide-fadein {
+    animation: amcSlideFadeIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Reduced-motion master override */
+@media (prefers-reduced-motion: reduce) {
+    [data-hero-reveal],
+    .amc-glass-shimmer,
+    .amc-team-shimmer,
+    .amc-carousel-fadein,
+    .amc-slide-fadein {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

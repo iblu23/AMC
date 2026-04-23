@@ -1,11 +1,13 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { memo, useState, useEffect, useCallback, useRef, useMemo } from 'react';
+// framer-motion intentionally removed from this module.
+// All entry animations (TeamPhotosCarousel, slide transitions) are driven by
+// CSS keyframes defined in src/styles/components.css — zero hydration overhead.
+
+import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import { useGalleryPerformance } from '../hooks/useGalleryPerformance';
 import { useResponsive } from '../hooks/useResponsive';
@@ -24,21 +26,10 @@ import {
     FEATURED_GALLERY_TRANSFORM,
 } from '../utils/featuredGallerySettings';
 
-// ─── Team gallery shimmer keyframe — injected once at module load ────────────
-// Placing @keyframes inside a React component causes a new <style> node to be
-// parsed and attached on every render cycle, which registers in the
-// "Style & Layout" main-thread Lighthouse category.
-if (typeof document !== 'undefined') {
-    const TEAM_SHIMMER_STYLE_ID = 'amc-team-gallery-shimmer-kf';
-    if (!document.getElementById(TEAM_SHIMMER_STYLE_ID)) {
-        const s = document.createElement('style');
-        s.id = TEAM_SHIMMER_STYLE_ID;
-        s.textContent = '@keyframes teamGalleryShimmer{0%,100%{background-position:200% center}50%{background-position:-200% center}}';
-        document.head.appendChild(s);
-    }
-}
+// All @keyframes (teamGalleryShimmer, amcCarouselFadeIn, amcSlideFadeIn) live in
+// src/styles/components.css — no runtime document.createElement('style') needed.
 
-/* ─── Team Gallery design tokens (aligned with FuturisticHeroPanel / AboutSection) ─── */
+/* ─── Team Gallery design tokens ──────────────────────────────────────────── */
 const TEAM_GALLERY_BORDER_GRAD =
     'linear-gradient(148deg, rgba(91,59,74,0.5) 0%, rgba(119,82,98,0.5) 18%, rgba(151,124,137,0.5) 38%, rgba(174,145,157,0.5) 52%, rgba(151,124,137,0.5) 66%, rgba(119,82,98,0.5) 82%, rgba(63,33,46,0.5) 100%)';
 const TEAM_GALLERY_LINE_GRAD =
@@ -48,28 +39,15 @@ interface TeamPhotosCarouselProps {
     localizeHref: (href: string) => string;
 }
 
-const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
+export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const { t } = useTranslation();
-    const { photos, loading, error } = useSectionPhotos('home_team');
+    const { photos, loading } = useSectionPhotos('home_team');
     const galleryConfig = useGalleryPerformance();
-    const { isMobile, isTablet } = useResponsive();
+    const { isMobile } = useResponsive();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isInteracting, setIsInteracting] = useState(false);
-    
-    // Limit visible photos based on performance configuration
-    const visiblePhotos = photos.slice(0, galleryConfig.maxVisibleImages);
 
-    // Debug logging
-    useEffect(() => {
-        console.log('[TeamPhotosCarousel] Debug:', {
-            loading,
-            error,
-            photosCount: photos.length,
-            visiblePhotosCount: visiblePhotos.length,
-            shouldShowCarousel: galleryConfig.shouldShowCarousel,
-            qualityMode: galleryConfig,
-        });
-    }, [loading, error, photos.length, visiblePhotos.length, galleryConfig]);
+    const visiblePhotos = photos.slice(0, galleryConfig.maxVisibleImages);
 
     const showNext = useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % photos.length);
@@ -79,8 +57,10 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
         setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
     }, [photos.length]);
 
+    // On low-power devices (useCssAnimations=true) auto-advance is skipped to
+    // preserve battery; the user can still navigate manually via arrows/dots.
     useEffect(() => {
-        if (galleryConfig.useCssAnimations) return; // Skip auto-advance if using CSS animations
+        if (galleryConfig.useCssAnimations) return;
         if (visiblePhotos.length <= 1) return;
         if (isInteracting) return;
         const interval = setInterval(showNext, isMobile ? 6500 : 5000);
@@ -88,11 +68,13 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     }, [visiblePhotos.length, galleryConfig.useCssAnimations, showNext, isInteracting, isMobile]);
 
     if (loading || !galleryConfig.shouldShowCarousel || visiblePhotos.length === 0) {
-        console.log('[TeamPhotosCarousel] Returning null:', { loading, shouldShowCarousel: galleryConfig.shouldShowCarousel, visiblePhotosCount: visiblePhotos.length });
         return null;
     }
 
-    const activePhoto = visiblePhotos[currentIndex];
+    const safeIndex = Math.min(currentIndex, visiblePhotos.length - 1);
+    const activePhoto = visiblePhotos[safeIndex];
+    if (!activePhoto) return null;
+
     const activeSource = normalizeImageSource(activePhoto.url);
     const activeAlt = activePhoto.alt_text || t('home.team.altText');
     const activeWidth = activePhoto.width ?? 1200;
@@ -101,6 +83,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const imageLoadingMode: 'eager' | 'lazy' = shouldPrioritizeImage ? 'eager' : 'lazy';
     const imageFetchPriority: 'high' | 'auto' = shouldPrioritizeImage ? 'high' : 'auto';
     const galleryImageWidths = [...FEATURED_GALLERY_IMAGE_WIDTHS];
+
     const backgroundImageSrc = buildOptimizedImageUrl(
         activeSource,
         960,
@@ -109,22 +92,14 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
         FEATURED_GALLERY_BACKGROUND_TRANSFORM
     );
 
+    // On high-power devices apply the CSS slide-fade; on low-power devices omit
+    // the animation class for an instant switch (preserves battery/CPU budget).
+    const slideAnimClass = galleryConfig.useCssAnimations ? '' : 'amc-slide-fadein';
+
     return (
-        <motion.div
-            initial={galleryConfig.useCssAnimations ? false : { opacity: 0, y: 30 }}
-            whileInView={galleryConfig.useCssAnimations ? undefined : { opacity: 1, y: 0 }}
-            viewport={galleryConfig.useCssAnimations ? undefined : { once: true }}
-            transition={
-                galleryConfig.useCssAnimations 
-                    ? undefined 
-                    : { 
-                        duration: 0.8 * galleryConfig.animationDurationScale, 
-                        delay: 0.5, 
-                        ease: 'easeOut' 
-                    }
-            }
-            className="mt-10 sm:mt-12 w-full"
-        >
+        // amc-carousel-fadein: fade + translateY entry defined in components.css.
+        // Replaces the previous framer-motion whileInView motion.div.
+        <div className="mt-10 sm:mt-12 w-full amc-carousel-fadein">
             {/* Section label with flanking plum decorative lines */}
             <div className="flex items-center justify-center gap-3 mb-5 sm:mb-6">
                 <div
@@ -143,7 +118,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                 />
             </div>
 
-            {/* Outer frame with ambient glow and gradient border */}
+            {/* Outer frame */}
             <div
                 className="relative"
                 onMouseEnter={() => setIsInteracting(true)}
@@ -156,19 +131,14 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                 {/* Layer 0: Ambient halo */}
                 <div
                     aria-hidden
-                    className="absolute -inset-8 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] blur-3xl pointer-events-none transition-all duration-700"
+                    className="absolute -inset-8 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] blur-3xl pointer-events-none opacity-40"
                     style={{
                         background:
                             'radial-gradient(120% 95% at 6% 12%, rgba(174,145,157,0.24) 0%, rgba(206,163,120,0.14) 44%, rgba(255,255,255,0.06) 100%)',
-                        opacity: isInteracting ? 0.52 : 0.4,
                     }}
                 />
 
                 {/* Layer 1: Brand border stroke */}
-                <div
-                    aria-hidden
-                    className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] -z-10 pointer-events-none"
-                />
                 <div className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] -z-10 pointer-events-none p-px">
                     <div
                         className="h-full w-full rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem]"
@@ -178,15 +148,10 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
 
                 {/* Layer 2: Main glass panel */}
                 <div
-                    className="relative w-full overflow-hidden rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-[linear-gradient(160deg,rgba(255,253,250,0.78)_0%,rgba(252,248,242,0.72)_45%,rgba(250,245,238,0.66)_100%)] backdrop-blur-[22px] shadow-[0_24px_72px_rgba(46,25,43,0.16)] border border-[rgba(206,163,120,0.24)] transition-all duration-500"
-                    style={{
-                        aspectRatio: FEATURED_GALLERY_FRAME_ASPECT_RATIO.toString(),
-                        boxShadow: isInteracting
-                            ? '0 28px 86px rgba(46,25,43,0.22)'
-                            : '0 24px 72px rgba(46,25,43,0.16)',
-                        transition: 'box-shadow 0.5s ease',
-                    }}
+                    className="relative w-full overflow-hidden rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-[linear-gradient(160deg,rgba(255,253,250,0.78)_0%,rgba(252,248,242,0.72)_45%,rgba(250,245,238,0.66)_100%)] backdrop-blur-[22px] shadow-[0_24px_72px_rgba(46,25,43,0.16)] border border-[rgba(206,163,120,0.24)]"
+                    style={{ aspectRatio: FEATURED_GALLERY_FRAME_ASPECT_RATIO.toString() }}
                 >
+                    {/* Blurred background fill */}
                     <div
                         aria-hidden="true"
                         className="absolute inset-0 scale-[1.08] opacity-45"
@@ -199,21 +164,18 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                         }}
                     />
 
-                    {/* Glass shimmer */}
+                    {/* Glass shimmer — animation via .amc-team-shimmer in components.css */}
                     <div
                         aria-hidden
                         className="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[2rem]"
                     >
                         <div
-                            className="absolute inset-0 opacity-[0.03]"
+                            className="amc-team-shimmer absolute inset-0"
                             style={{
                                 background:
                                     'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.2) 38%, rgba(255,253,250,0.44) 44%, rgba(206,163,120,0.24) 50%, transparent 64%)',
                                 backgroundSize: '200% 100%',
                                 opacity: 0.28,
-                                animation: galleryConfig.useCssAnimations
-                                    ? 'none'
-                                    : `teamGalleryShimmer ${7 * galleryConfig.animationDurationScale}s ease-in-out infinite`,
                             }}
                         />
                     </div>
@@ -223,106 +185,62 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
 
                     {/* Image content */}
                     <div className="absolute inset-0 z-[1] flex items-center justify-center p-2.5 sm:p-3.5 lg:p-4">
-                        <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)] transition-transform duration-300">
+                        <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)]">
                             <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
-                            {galleryConfig.useCssAnimations ? (
-                                <div className="w-full h-full absolute inset-0">
-                                    <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
-                                        <source
-                                            type="image/avif"
-                                            srcSet={buildOptimizedSrcSet(
-                                                activeSource,
-                                                galleryImageWidths,
-                                                'avif',
-                                                undefined,
-                                                FEATURED_GALLERY_TRANSFORM
-                                            )}
-                                            sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                        />
-                                        <source
-                                            type="image/webp"
-                                            srcSet={buildOptimizedSrcSet(
-                                                activeSource,
-                                                galleryImageWidths,
-                                                'webp',
-                                                undefined,
-                                                FEATURED_GALLERY_TRANSFORM
-                                            )}
-                                            sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                        />
-                                        <img
-                                            src={buildOptimizedImageUrl(
-                                                activeSource,
-                                                1600,
-                                                'jpeg',
-                                                82,
-                                                FEATURED_GALLERY_TRANSFORM
-                                            )}
-                                            alt={activeAlt}
-                                            className="w-full h-full object-cover absolute inset-0"
-                                            loading={imageLoadingMode}
-                                            fetchPriority={imageFetchPriority}
-                                            decoding="async"
-                                            width={activeWidth}
-                                            height={activeHeight}
-                                            style={{ objectPosition: 'center center' }}
-                                        />
-                                    </picture>
-                                </div>
-                            ) : (
-                                <AnimatePresence>
-                                    <motion.div
-                                        key={currentIndex}
-                                        className="w-full h-full absolute inset-0"
-                                        initial={{ opacity: 0, scale: 1.02 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.985 }}
-                                        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-                                    >
-                                        <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
-                                            <source
-                                                type="image/avif"
-                                                srcSet={buildOptimizedSrcSet(
-                                                    activeSource,
-                                                    galleryImageWidths,
-                                                    'avif',
-                                                    undefined,
-                                                    FEATURED_GALLERY_TRANSFORM
-                                                )}
-                                                sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                            />
-                                            <source
-                                                type="image/webp"
-                                                srcSet={buildOptimizedSrcSet(
-                                                    activeSource,
-                                                    galleryImageWidths,
-                                                    'webp',
-                                                    undefined,
-                                                    FEATURED_GALLERY_TRANSFORM
-                                                )}
-                                                sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                            />
-                                            <img
-                                                src={buildOptimizedImageUrl(
-                                                    activeSource,
-                                                    1600,
-                                                    'jpeg',
-                                                    82,
-                                                    FEATURED_GALLERY_TRANSFORM
-                                                )}
-                                                alt={activeAlt}
-                                                className="w-full h-full object-cover absolute inset-0"
-                                                loading={imageLoadingMode}
-                                                fetchPriority={imageFetchPriority}
-                                                decoding="async"
-                                                width={activeWidth}
-                                                height={activeHeight}
-                                                style={{ objectPosition: 'center center' }}
-                                            />
-                                        </picture>
-                                    </motion.div>
-                                </AnimatePresence>
-                            )}
+
+                            {/*
+                              Slide transition — pure CSS.
+                              key={currentIndex} causes React to remount the div on each
+                              slide change, re-triggering the CSS entry animation.
+                              amc-slide-fadein → amcSlideFadeIn keyframe in components.css.
+                              Replaces the previous AnimatePresence + motion.div approach.
+                            */}
+                            <div
+                                key={currentIndex}
+                                className={`w-full h-full absolute inset-0 ${slideAnimClass}`}
+                            >
+                                <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
+                                    <source
+                                        type="image/avif"
+                                        srcSet={buildOptimizedSrcSet(
+                                            activeSource,
+                                            galleryImageWidths,
+                                            'avif',
+                                            undefined,
+                                            FEATURED_GALLERY_TRANSFORM
+                                        )}
+                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                    />
+                                    <source
+                                        type="image/webp"
+                                        srcSet={buildOptimizedSrcSet(
+                                            activeSource,
+                                            galleryImageWidths,
+                                            'webp',
+                                            undefined,
+                                            FEATURED_GALLERY_TRANSFORM
+                                        )}
+                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                    />
+                                    <img
+                                        src={buildOptimizedImageUrl(
+                                            activeSource,
+                                            1600,
+                                            'jpeg',
+                                            82,
+                                            FEATURED_GALLERY_TRANSFORM
+                                        )}
+                                        alt={activeAlt}
+                                        className="w-full h-full object-cover absolute inset-0"
+                                        loading={imageLoadingMode}
+                                        fetchPriority={imageFetchPriority}
+                                        decoding="async"
+                                        width={activeWidth}
+                                        height={activeHeight}
+                                        style={{ objectPosition: 'center center' }}
+                                    />
+                                </picture>
+                            </div>
 
                             <div
                                 aria-hidden
@@ -332,7 +250,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                         </div>
                     </div>
 
-                    {/* Navigation — left / right arrows, vertically centred */}
+                    {/* Navigation arrows */}
                     {photos.length > 1 && (
                         <div className="absolute inset-0 z-40 pointer-events-none">
                             <div className="absolute left-4 sm:left-5 inset-y-0 flex items-center">
@@ -358,7 +276,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                         </div>
                     )}
 
-                    {/* Bottom bar: centred slide indicators + right-aligned CTA */}
+                    {/* Bottom bar: slide indicators + CTA */}
                     <div className="absolute inset-x-0 bottom-0 z-40 px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between">
                         <div className="w-20 sm:w-28" aria-hidden />
                         {photos.length > 1 && photos.length <= 10 ? (
@@ -407,11 +325,12 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                     </div>
                 </div>
             </div>
-        </motion.div>
+        </div>
     );
 });
 TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 
+// ─── Hero ─────────────────────────────────────────────────────────────────────
 const Hero = memo(() => {
     const { t, i18n } = useTranslation();
     const pathname = usePathname() ?? '/';
@@ -425,55 +344,18 @@ const Hero = memo(() => {
           : 'pl';
     const localePrefix = `/${activeLocale}`;
     const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
+
     const headlineLine2 = t('hero.headline.line2', '').trim();
-    const { isMobile } = useResponsive();
-    const [showTeamCarousel, setShowTeamCarousel] = useState(false);
-    const [teamCarouselNearViewport, setTeamCarouselNearViewport] = useState(false);
-    const teamCarouselHostRef = useRef<HTMLDivElement>(null);
 
+    // ── FacialSilhouette deferral ─────────────────────────────────────────────
+    // Mount the decorative overlay only after the first paint so it never
+    // competes with LCP rendering. requestAnimationFrame fires after the browser
+    // has committed the current frame to screen.
+    const [showFacialSilhouette, setShowFacialSilhouette] = useState(false);
     useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        const host = teamCarouselHostRef.current;
-        if (!host) return;
-
-        if (!('IntersectionObserver' in window)) {
-            setTeamCarouselNearViewport(true);
-            return;
-        }
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        setTeamCarouselNearViewport(true);
-                        observer.disconnect();
-                        return;
-                    }
-                }
-            },
-            {
-                threshold: 0.01,
-                rootMargin: isMobile ? '320px 0px 320px 0px' : '160px 0px 160px 0px',
-            }
-        );
-
-        observer.observe(host);
-        return () => observer.disconnect();
-    }, [isMobile]);
-
-    useEffect(() => {
-        if (!teamCarouselNearViewport) return;
-
-        // Keep the carousel out of the initial LCP window, especially on mobile.
-        // NOTE: useGalleryPerformance cannot be called here — hooks must be called
-        // at the top level of the component, not inside callbacks or effects.
-        // Use a conservative fixed delay; the GalleryPerformance config is read
-        // inside TeamPhotosCarousel itself once it mounts.
-        const revealDelayMs = isMobile ? 4200 : 2500;
-        const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), revealDelayMs);
-        return () => globalThis.clearTimeout(timeoutId);
-    }, [isMobile, teamCarouselNearViewport]);
+        const rafId = requestAnimationFrame(() => setShowFacialSilhouette(true));
+        return () => cancelAnimationFrame(rafId);
+    }, []);
 
     return (
         <section
@@ -489,21 +371,21 @@ const Hero = memo(() => {
                     WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
                 }}
             >
-                {/* 1. Base Gradient - Soft purple and warm beige */}
+                {/* Base gradient */}
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/40 via-transparent to-transparent dark:from-purple-900/20" />
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/50 via-transparent to-transparent dark:from-amber-900/10" />
 
-                {/* 3. Facial Silhouette Overlay */}
-                <FacialSilhouette className="z-10" />
+                {/* Facial Silhouette — deferred behind rAF to avoid competing with LCP.
+                    Already lazy-loads its SVG internally via React.lazy + Suspense.     */}
+                {showFacialSilhouette && <FacialSilhouette className="z-10" />}
 
-                {/* 4. Vignette & Atmosphere for depth */}
+                {/* Vignette & atmosphere */}
                 <div className="absolute inset-0 bg-gradient-to-b from-white/42 via-transparent to-white/48 dark:from-black/52 dark:to-black/56 pointer-events-none" />
             </div>
 
             {/* Content Layer - Z-20 */}
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20 pointer-events-auto">
                 <div className="text-center">
-                    {/* Futuristic 3D Glass Hero Panel */}
                     <FuturisticHeroPanel
                         headlineLine1Start={t('hero.headline.line1Start')}
                         headlineHighlight={t('hero.headline.highlight')}
@@ -514,19 +396,6 @@ const Hero = memo(() => {
                         localizeHref={localizeHref}
                     />
 
-                    {/* Team Photos Carousel */}
-                    <div
-                        ref={teamCarouselHostRef}
-                        data-bp="hero-team-carousel"
-                        className="relative z-30 w-full pointer-events-auto min-h-[100px]"
-                    >
-                        {showTeamCarousel ? (
-                            <TeamPhotosCarousel localizeHref={localizeHref} />
-                        ) : (
-                            /* Placeholder to ensure IntersectionObserver can detect this area */
-                            <div aria-hidden="true" className="w-full h-[100px]" />
-                        )}
-                    </div>
                 </div>
             </div>
         </section>

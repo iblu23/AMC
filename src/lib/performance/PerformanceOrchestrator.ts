@@ -677,7 +677,7 @@ export class PerformanceOrchestrator {
             this.setupLongTaskObserver();
 
             const duration = performance.now() - startTime;
-            console.log(`[Perf] Phase 1 CRITICAL complete: ${duration.toFixed(1)}ms`);
+            if (process.env.NODE_ENV !== 'production') console.log(`[Perf] Phase 1 CRITICAL complete: ${duration.toFixed(1)}ms`);
         } catch (error) {
             console.error('[Perf] Phase 1 critical init failed:', error);
         }
@@ -727,7 +727,7 @@ export class PerformanceOrchestrator {
             setTimeout(() => this.initIdle(), 1000);
 
             const duration = performance.now() - startTime;
-            console.log(`[Perf] Phase 2 POST-FCP complete: ${duration.toFixed(1)}ms`);
+            if (process.env.NODE_ENV !== 'production') console.log(`[Perf] Phase 2 POST-FCP complete: ${duration.toFixed(1)}ms`);
         } catch (error) {
             console.error('[Perf] Phase 2 post-FCP init failed:', error);
         }
@@ -746,7 +746,7 @@ export class PerformanceOrchestrator {
             if (typeof requestIdleCallback !== 'undefined') {
                 requestIdleCallback(
                     () => {
-                        console.log('[Perf] Phase 3 IDLE starting');
+                        if (process.env.NODE_ENV !== 'production') console.log('[Perf] Phase 3 IDLE starting');
                         const startTime = performance.now();
 
                         // Heavy operations that don't affect perceived performance
@@ -755,14 +755,14 @@ export class PerformanceOrchestrator {
                         this.warmUpPrefetchCache();
 
                         const duration = performance.now() - startTime;
-                        console.log(`[Perf] Phase 3 IDLE complete: ${duration.toFixed(1)}ms`);
+                        if (process.env.NODE_ENV !== 'production') console.log(`[Perf] Phase 3 IDLE complete: ${duration.toFixed(1)}ms`);
                     },
                     { timeout: 10000 }
                 );
             } else {
                 // Fallback for browsers without requestIdleCallback
                 setTimeout(() => {
-                    console.log('[Perf] Phase 3 IDLE starting (fallback)');
+                    if (process.env.NODE_ENV !== 'production') console.log('[Perf] Phase 3 IDLE starting (fallback)');
                     this.initWebGLContext();
                     this.setupDetailedTelemetry();
                     this.warmUpPrefetchCache();
@@ -791,7 +791,7 @@ export class PerformanceOrchestrator {
 
                 if (fcpEntry) {
                     observer.disconnect();
-                    console.log(`[Perf] FCP detected at ${fcpEntry.startTime.toFixed(0)}ms`);
+                    if (process.env.NODE_ENV !== 'production') console.log(`[Perf] FCP detected at ${fcpEntry.startTime.toFixed(0)}ms`);
                     this.initPostFCP().catch((e) =>
                         console.error('[Perf] Post-FCP init failed:', e)
                     );
@@ -828,7 +828,7 @@ export class PerformanceOrchestrator {
             localStorage.setItem('device-tier', tier);
         }
 
-        console.log(
+        if (process.env.NODE_ENV !== 'production') console.log(
             `[Perf] Device: ${tier} (RAM: ${memory}GB, Network: ${connection}, Cores: ${cores})`
         );
     }
@@ -849,38 +849,31 @@ export class PerformanceOrchestrator {
 
             observer.observe({ entryTypes: ['longtask'] });
         } catch {
-            console.debug('[Perf] LongTaskObserver not available');
+            if (process.env.NODE_ENV !== 'production') console.debug('[Perf] LongTaskObserver not available');
         }
     }
 
     private detectFullHardwareCapabilities(): void {
-        // Full capability detection deferred to post-FCP
-        console.log('[Perf] Detecting full hardware capabilities...');
-        // This can include: GPU detection, WebGL capabilities, media codec support, etc.
+        // Stub: GPU detection, WebGL capabilities, media codec support deferred to post-FCP
     }
 
     private restoreSessionIntelligence(): void {
-        console.log('[Perf] Restoring session intelligence from IndexedDB...');
-        // This would restore previous device tier, animation budget, etc.
+        // Stub: restore previous device tier, animation budget from IndexedDB
     }
 
     private calculateAnimationBudgetFromDevice(): void {
-        console.log('[Perf] Calculating animation budget from device...');
-        // This computes the final animation budget based on deviceMemory, FPS, network
+        // Stub: compute final animation budget based on deviceMemory, FPS, network
     }
 
     private initWebGLContext(): void {
-        console.log('[Perf] Initializing WebGL context (idle phase)...');
-        // Heavy WebGL context creation deferred to idle
+        // Stub: heavy WebGL context creation deferred to idle
     }
 
     private setupDetailedTelemetry(): void {
-        console.log('[Perf] Setting up detailed telemetry (idle phase)...');
-        // Detailed telemetry collectors that are not time-critical
+        // Stub: detailed telemetry collectors deferred to idle
     }
 
     private warmUpPrefetchCache(): void {
-        console.log('[Perf] Warming up prefetch cache (idle phase)...');
-        // Prefetch common routes and assets in background
+        // Stub: prefetch common routes and assets in background
     }
 }
