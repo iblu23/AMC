@@ -26,9 +26,11 @@ from AMC_LangChain import (
     ComplianceGuard,
     HealthAggregator,
     HotConfig,
+    MultiProviderLLM,
     OperationLog,
     Orchestrator,
     PromptTemplate,
+    RateLimiter,
     RiskLevel,
     SafeToolError,
     SkillEntry,
@@ -296,11 +298,18 @@ class TestSafeDelegate:
     def test_capacity_exceeded(self, subagent_registry: SubAgentRegistry):
         agent = subagent_registry.get("TestAgent")
         assert agent is not None
-        agent.active_tasks = agent.max_concurrent  # saturate
+        # Saturate the semaphore (drain all permits)
+        for _ in range(agent.max_concurrent):
+            agent.semaphore.acquire()
 
-        work = WorkItem(task_id="t1", description="Test", skill_ids=["code_analysis"])
-        with pytest.raises(SafeToolError, match="at capacity"):
-            safe_delegate("TestAgent", work, registry=subagent_registry)
+        try:
+            work = WorkItem(task_id="t1", description="Test", skill_ids=["code_analysis"])
+            with pytest.raises(SafeToolError, match="at capacity"):
+                safe_delegate("TestAgent", work, registry=subagent_registry)
+        finally:
+            # Restore semaphore permits so other tests are not affected
+            for _ in range(agent.max_concurrent):
+                agent.semaphore.release()
 
     def test_empty_task_id_rejected(self, subagent_registry: SubAgentRegistry):
         with pytest.raises(SafeToolError, match="task_id must be a non-empty"):
@@ -575,6 +584,196 @@ class TestOrchestrator:
     def test_health(self, orchestrator: Orchestrator):
         h = orchestrator.health()
         assert h["max_parallel"] == 2
+
+    def test_active_tasks_accounting_symmetry(self):
+        """Verify active_tasks and semaphore permits are symmetric after completion."""
+        agent = SubAgentEntry(
+            name="AccountingAgent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=lambda w: "done",
+        )
+        work1 = WorkItem(task_id="a1", description="Task 1", skill_ids=["testing"])
+        work2 = WorkItem(task_id="a2", description="Task 2", skill_ids=["testing"])
+
+        # Initial state
+        assert agent.active_tasks == 0
+        assert agent.semaphore._value == 4  # type: ignore[attr-defined]
+
+        # Run tasks
+        orch = Orchestrator(max_parallel=2, max_retries=1)
+        results = orch.parallelize([(agent, work1), (agent, work2)])
+
+        # After completion, counter and semaphore should return to initial state
+        assert len(results) == 2
+        assert all(r.success for r in results)
+        assert agent.active_tasks == 0
+        assert agent.semaphore._value == 4  # type: ignore[attr-defined]
+
+    def test_active_tasks_accounting_with_failures(self):
+        """Verify active_tasks and semaphore permits are restored even when tasks fail."""
+        call_count = 0
+
+        def always_fail(w: WorkItem) -> str:
+            nonlocal call_count
+            call_count += 1
+            raise RuntimeError("permanent failure")
+
+        agent = SubAgentEntry(
+            name="FailAgent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=always_fail,
+        )
+        work = WorkItem(task_id="fail1", description="Failing task")
+
+        assert agent.active_tasks == 0
+        assert agent.semaphore._value == 4  # type: ignore[attr-defined]
+
+        orch = Orchestrator(max_parallel=1, max_retries=2)
+        results = orch.parallelize([(agent, work)])
+
+        # Should have retried and eventually failed
+        assert len(results) == 1
+        assert not results[0].success
+        assert agent.active_tasks == 0  # Counter must return to zero
+        assert agent.semaphore._value == 4  # type: ignore[attr-defined]  # Permits fully restored
+
+    def test_capacity_guard_prevents_overload(self):
+        """Verify dispatch wrapper prevents exceeding max_concurrent via semaphore."""
+        from AMC_LangChain import _dispatch_task_wrapper
+
+        agent = SubAgentEntry(
+            name="LimitedAgent",
+            capabilities=["testing"],
+            max_concurrent=2,
+            handler=lambda w: "done",
+        )
+        work = WorkItem(task_id="overload", description="Test")
+
+        # Saturate the semaphore (drain all permits)
+        for _ in range(agent.max_concurrent):
+            agent.semaphore.acquire()
+
+        try:
+            # Attempting to dispatch should raise RuntimeError
+            with pytest.raises(RuntimeError, match="overloaded"):
+                _dispatch_task_wrapper(agent, work, max_retries=1)
+
+            # active_tasks unchanged (wrapper never incremented it)
+            assert agent.active_tasks == 0
+        finally:
+            # Restore permits
+            for _ in range(agent.max_concurrent):
+                agent.semaphore.release()
+
+
+# ---------------------------------------------------------------------------
+# Jitter Backoff
+# ---------------------------------------------------------------------------
+
+
+class TestJitterBackoff:
+    """Verify decorrelated jitter backoff in _run_subagent_task."""
+
+    def test_delay_is_within_bounds(self):
+        """Each retry delay must be in [1.0, min(30, prev*3)] range."""
+        import random as _random
+        from AMC_LangChain import _run_subagent_task
+
+        delays: list = []
+        original_sleep = __import__("time").sleep
+
+        def capture_sleep(secs):
+            delays.append(secs)
+
+        call_count = 0
+
+        def fail_twice(w):
+            nonlocal call_count
+            call_count += 1
+            if call_count <= 2:
+                raise RuntimeError("transient")
+            return "ok"
+
+        agent = SubAgentEntry(
+            name="JitterAgent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=fail_twice,
+        )
+        work = WorkItem(task_id="jitter1", description="Jitter test")
+
+        import unittest.mock as _mock
+        with _mock.patch("time.sleep", side_effect=capture_sleep):
+            result = _run_subagent_task(agent, work, max_retries=3)
+
+        assert result.success
+        assert len(delays) == 2  # two failures → two sleeps
+        for i, d in enumerate(delays):
+            prev = 2 ** i  # base reference: 1, 2
+            assert d >= 1.0, f"delay[{i}]={d} below minimum 1.0"
+            assert d <= min(30.0, prev * 3), f"delay[{i}]={d} exceeds min(30, {prev}*3)"
+
+    def test_delays_are_not_all_identical(self):
+        """Jitter must produce non-deterministic delays across independent runs."""
+        import random as _random
+        from AMC_LangChain import _run_subagent_task
+
+        collected = []
+
+        def fail_once(w):
+            if not collected or len(collected) % 2 == 0:
+                raise RuntimeError("fail")
+            return "ok"
+
+        agent = SubAgentEntry(
+            name="JitterAgent2",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=fail_once,
+        )
+
+        import unittest.mock as _mock
+
+        runs = 10
+        for _ in range(runs):
+            delays: list = []
+            agent2 = SubAgentEntry(
+                name="JitterAgent2",
+                capabilities=["testing"],
+                max_concurrent=4,
+                handler=lambda w: (_ for _ in ()).throw(RuntimeError("x")),
+            )
+            work = WorkItem(task_id="jitter2", description="Jitter spread test")
+            with _mock.patch("time.sleep", side_effect=lambda s: delays.append(s)):
+                _run_subagent_task(agent2, work, max_retries=1)
+            if delays:
+                collected.append(delays[0])
+
+        # With 10 runs, at least 2 distinct values expected (probability of all equal ≈ 0)
+        assert len(set(round(d, 6) for d in collected)) > 1, "All delays identical — jitter not working"
+
+    def test_max_delay_cap_respected(self):
+        """Delay must never exceed 30 seconds regardless of retry count."""
+        from AMC_LangChain import _run_subagent_task
+        import unittest.mock as _mock
+
+        delays: list = []
+        agent = SubAgentEntry(
+            name="CapAgent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=lambda w: (_ for _ in ()).throw(RuntimeError("always fails")),
+        )
+        work = WorkItem(task_id="cap1", description="Cap test")
+
+        with _mock.patch("time.sleep", side_effect=lambda s: delays.append(s)):
+            result = _run_subagent_task(agent, work, max_retries=5)
+
+        assert not result.success
+        for d in delays:
+            assert d <= 30.0, f"Delay {d} exceeds 30s cap"
 
 
 # ---------------------------------------------------------------------------
@@ -1454,3 +1653,515 @@ class TestComplianceGuard:
         assert h["pii_patterns"] > 0
         assert h["secret_patterns"] > 0
         assert h["dangerous_patterns"] > 0
+
+
+
+# ---------------------------------------------------------------------------
+# RateLimiter — Token Bucket
+# ---------------------------------------------------------------------------
+
+
+class TestRateLimiter:
+    def test_initial_token_consumed(self):
+        """First acquire should succeed immediately (bucket starts full)."""
+        rl = RateLimiter(rate_per_sec=10.0)
+        start = time.monotonic()
+        rl.acquire()
+        elapsed = time.monotonic() - start
+        assert elapsed < 0.5, "First acquire should not block"
+
+    def test_tokens_depleted_causes_sleep(self):
+        """After draining the bucket, next acquire must wait ~1/rate seconds."""
+        rl = RateLimiter(rate_per_sec=10.0)
+        # Drain the single token
+        rl.acquire()
+        # Force tokens to 0 so next acquire must sleep
+        with rl.lock:
+            rl.tokens = 0.0
+            rl.last = time.time()
+        start = time.monotonic()
+        rl.acquire()
+        elapsed = time.monotonic() - start
+        # Should have slept ~0.1s (1/10 rate); allow generous tolerance
+        assert elapsed >= 0.05
+
+    def test_tokens_capped_at_rate(self):
+        """Tokens must never exceed rate (bucket capacity = rate)."""
+        rl = RateLimiter(rate_per_sec=5.0)
+        # Simulate a long idle period
+        with rl.lock:
+            rl.last = time.time() - 100  # 100 seconds ago
+        rl.acquire()
+        with rl.lock:
+            assert rl.tokens <= rl.rate
+
+    def test_health_returns_dict(self):
+        rl = RateLimiter(rate_per_sec=3.0)
+        h = rl.health()
+        assert h["rate_per_sec"] == 3.0
+        assert "available_tokens" in h
+
+    def test_thread_safety(self):
+        """Concurrent acquires must not raise or corrupt state."""
+        import threading
+        rl = RateLimiter(rate_per_sec=100.0)
+        errors = []
+
+        def worker():
+            try:
+                rl.acquire()
+            except Exception as exc:
+                errors.append(exc)
+
+        threads = [threading.Thread(target=worker) for _ in range(20)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=5)
+        assert errors == [], f"Thread safety errors: {errors}"
+
+
+# ---------------------------------------------------------------------------
+# MultiProviderLLM
+# ---------------------------------------------------------------------------
+
+
+class TestMultiProviderLLM:
+    def test_uses_first_configured_provider(self):
+        """Should invoke the first provider whose adapter succeeds."""
+        llm = MultiProviderLLM(providers=["openai"], rate_limiter=RateLimiter(rate_per_sec=1000))
+
+        mock_provider = MagicMock()
+        mock_provider.invoke.return_value = "hello"
+
+        with patch.object(llm, "_build_provider", return_value=mock_provider):
+            result = llm.invoke("test prompt")
+
+        assert result == "hello"
+        assert llm._active_provider == "openai"
+
+    def test_falls_back_to_next_provider_on_failure(self):
+        """If first provider raises, should try the next one."""
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(providers=["copilot", "openai"], rate_limiter=rl)
+
+        failing = MagicMock()
+        failing.invoke.side_effect = RuntimeError("copilot down")
+        succeeding = MagicMock()
+        succeeding.invoke.return_value = "fallback response"
+
+        call_order = iter([failing, succeeding])
+        with patch.object(llm, "_build_provider", side_effect=lambda _: next(call_order)):
+            result = llm.invoke("prompt")
+
+        assert result == "fallback response"
+        assert llm._active_provider == "openai"
+
+    def test_raises_when_all_providers_fail(self):
+        """Should raise RuntimeError when every provider fails or is unconfigured."""
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(providers=["copilot"], rate_limiter=rl)
+
+        with patch.object(llm, "_build_provider", return_value=None):
+            with pytest.raises(RuntimeError, match="All LLM providers exhausted"):
+                llm.invoke("prompt")
+
+    def test_skips_unconfigured_providers(self):
+        """Providers returning None from _build_provider are silently skipped."""
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(providers=["junie", "cursor"], rate_limiter=rl)
+
+        good = MagicMock()
+        good.invoke.return_value = "ok"
+
+        def _build(name):
+            return None if name == "junie" else good
+
+        with patch.object(llm, "_build_provider", side_effect=_build):
+            result = llm.invoke("hi")
+
+        assert result == "ok"
+        assert llm._active_provider == "cursor"
+
+    def test_callable_interface(self):
+        """__call__ with a string should delegate to invoke."""
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(providers=["openai"], rate_limiter=rl)
+        with patch.object(llm, "invoke", return_value="called") as mock_invoke:
+            result = llm("some prompt")
+        mock_invoke.assert_called_once_with("some prompt")
+        assert result == "called"
+
+    def test_callable_with_dict_extracts_input(self):
+        """__call__ with a dict should extract 'input' key."""
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(providers=["openai"], rate_limiter=rl)
+        with patch.object(llm, "invoke", return_value="dict-called") as mock_invoke:
+            result = llm({"input": "dict prompt"})
+        mock_invoke.assert_called_once_with("dict prompt")
+        assert result == "dict-called"
+
+    def test_health_returns_structure(self):
+        rl = RateLimiter(rate_per_sec=5.0)
+        llm = MultiProviderLLM(providers=["copilot", "openai"], rate_limiter=rl)
+        h = llm.health()
+        assert "providers_priority" in h
+        assert "providers_configured" in h
+        assert "rate_limiter" in h
+        assert h["rate_limiter"]["rate_per_sec"] == 5.0
+
+    def test_env_var_provider_override(self, monkeypatch):
+        """AMC_LLM_PROVIDERS env var should override default provider list."""
+        monkeypatch.setenv("AMC_LLM_PROVIDERS", "cursor,kilocode")
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(rate_limiter=rl)
+        assert llm._providers == ["cursor", "kilocode"]
+
+    def test_rate_limiter_called_on_invoke(self):
+        """acquire() must be called exactly once per invoke."""
+        rl = RateLimiter(rate_per_sec=1000)
+        llm = MultiProviderLLM(providers=["openai"], rate_limiter=rl)
+
+        good = MagicMock()
+        good.invoke.return_value = "ok"
+
+        with patch.object(rl, "acquire", wraps=rl.acquire) as mock_acquire, \
+             patch.object(llm, "_build_provider", return_value=good):
+            llm.invoke("test")
+
+        mock_acquire.assert_called_once()
+
+
+class TestBackpressureQueue:
+    """Tests for the bounded backpressure queue in Orchestrator."""
+
+    def _make_agent(self, name="test-agent"):
+        return SubAgentEntry(
+            name=name,
+            capabilities=["testing"],
+            max_concurrent=4,
+        )
+
+    def _make_work(self, task_id="task-1"):
+        return WorkItem(task_id=task_id, description="do something")
+
+    def test_admitted_tasks_execute(self):
+        """Tasks within queue capacity are admitted and dispatched."""
+        orch = Orchestrator(max_workers=2, queue_maxsize=10)
+        agent = SubAgentEntry(
+            name="test-agent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=lambda w: "ok",
+        )
+        assignments = [(agent, self._make_work(f"t{i}")) for i in range(3)]
+        results = orch.parallelize(assignments)
+
+        assert len(results) == 3
+        assert all(r.success for r in results)
+
+    def test_reject_when_full_non_blocking(self):
+        """With block_on_full=False, tasks beyond maxsize are rejected immediately."""
+        orch = Orchestrator(max_workers=1, queue_maxsize=2, block_on_full=False)
+        agent = SubAgentEntry(
+            name="test-agent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=lambda w: "ok",
+        )
+        assignments = [(agent, self._make_work(f"t{i}")) for i in range(5)]
+        results = orch.parallelize(assignments)
+
+        rejected = [r for r in results if not r.success and "rejected" in r.output]
+        admitted = [r for r in results if r.success]
+        assert len(rejected) == 3
+        assert len(admitted) == 2
+
+    def test_rejected_progress_status(self):
+        """Rejected tasks appear in progress with status 'rejected'."""
+        orch = Orchestrator(max_workers=1, queue_maxsize=1, block_on_full=False)
+        agent = SubAgentEntry(
+            name="test-agent",
+            capabilities=["testing"],
+            max_concurrent=4,
+            handler=lambda w: "ok",
+        )
+        assignments = [(agent, self._make_work(f"t{i}")) for i in range(3)]
+        orch.parallelize(assignments)
+
+        progress = orch.get_progress()
+        rejected_count = sum(1 for v in progress.values() if v == "rejected")
+        assert rejected_count == 2
+
+    def test_health_reports_queue_stats(self):
+        """health() must include queue_maxsize, queue_size, and block_on_full."""
+        orch = Orchestrator(max_workers=2, queue_maxsize=50, block_on_full=False)
+        h = orch.health()
+        assert h["queue_maxsize"] == 50
+        assert h["queue_size"] == 0
+        assert h["block_on_full"] is False
+
+    def test_queue_maxsize_env_var(self, monkeypatch):
+        """AMC_TASK_QUEUE_MAXSIZE env var controls default queue size."""
+        monkeypatch.setenv("AMC_TASK_QUEUE_MAXSIZE", "42")
+        import importlib
+        import AMC_LangChain as amc_mod
+        importlib.reload(amc_mod)
+        orch = amc_mod.Orchestrator()
+        assert orch._task_queue.maxsize == 42
+
+
+class TestLLMCircuitBreaker:
+    """Tests for LLMCircuitBreaker — open/close/reset behaviour."""
+
+    def _make_cb(self, threshold: int = 3, reset_time: float = 30.0):
+        from AMC_LangChain import LLMCircuitBreaker
+        return LLMCircuitBreaker(failure_threshold=threshold, reset_time=reset_time)
+
+    # ------------------------------------------------------------------
+    # Closed-circuit (normal) behaviour
+    # ------------------------------------------------------------------
+
+    def test_success_passes_through(self):
+        """A successful call returns the function's result and keeps circuit closed."""
+        cb = self._make_cb()
+        result = cb.call(lambda: "hello")
+        assert result == "hello"
+        assert cb.health()["open"] is False
+        assert cb.health()["failures"] == 0
+
+    def test_failure_increments_counter(self):
+        """Each failing call increments the failure counter."""
+        cb = self._make_cb(threshold=5)
+        for i in range(3):
+            with pytest.raises(ValueError):
+                cb.call(lambda: (_ for _ in ()).throw(ValueError("boom")))
+        assert cb.health()["failures"] == 3
+        assert cb.health()["open"] is False  # threshold not yet reached
+
+    def test_success_resets_failure_counter(self):
+        """A successful call after failures resets the counter to zero."""
+        cb = self._make_cb(threshold=5)
+        for _ in range(2):
+            with pytest.raises(RuntimeError):
+                cb.call(lambda: (_ for _ in ()).throw(RuntimeError("err")))
+        cb.call(lambda: "ok")
+        assert cb.health()["failures"] == 0
+
+    # ------------------------------------------------------------------
+    # Open-circuit behaviour
+    # ------------------------------------------------------------------
+
+    def test_circuit_opens_at_threshold(self):
+        """Circuit opens after failure_threshold consecutive failures."""
+        cb = self._make_cb(threshold=3, reset_time=60.0)
+        for _ in range(3):
+            with pytest.raises(Exception):
+                cb.call(lambda: (_ for _ in ()).throw(IOError("fail")))
+        assert cb.health()["open"] is True
+
+    def test_open_circuit_rejects_immediately(self):
+        """Once open, calls raise RuntimeError without invoking fn."""
+        cb = self._make_cb(threshold=2, reset_time=60.0)
+        for _ in range(2):
+            with pytest.raises(Exception):
+                cb.call(lambda: (_ for _ in ()).throw(IOError("fail")))
+        called = []
+        with pytest.raises(RuntimeError, match="circuit open"):
+            cb.call(lambda: called.append(1) or "x")
+        assert called == [], "fn must not be called when circuit is open"
+
+    def test_circuit_auto_resets_after_timeout(self):
+        """Circuit closes again once reset_time has elapsed."""
+        cb = self._make_cb(threshold=2, reset_time=0.05)
+        for _ in range(2):
+            with pytest.raises(Exception):
+                cb.call(lambda: (_ for _ in ()).throw(IOError("fail")))
+        assert cb.health()["open"] is True
+        import time as _time
+        _time.sleep(0.1)
+        # After timeout the circuit should allow a call through
+        result = cb.call(lambda: "recovered")
+        assert result == "recovered"
+        assert cb.health()["failures"] == 0
+
+    # ------------------------------------------------------------------
+    # Manual reset & health
+    # ------------------------------------------------------------------
+
+    def test_manual_reset(self):
+        """reset() clears failures and closes the circuit immediately."""
+        cb = self._make_cb(threshold=2, reset_time=60.0)
+        for _ in range(2):
+            with pytest.raises(Exception):
+                cb.call(lambda: (_ for _ in ()).throw(IOError("fail")))
+        assert cb.health()["open"] is True
+        cb.reset()
+        assert cb.health()["open"] is False
+        assert cb.health()["failures"] == 0
+
+    def test_health_seconds_until_reset(self):
+        """health() reports a positive seconds_until_reset when circuit is open."""
+        cb = self._make_cb(threshold=1, reset_time=30.0)
+        with pytest.raises(Exception):
+            cb.call(lambda: (_ for _ in ()).throw(IOError("fail")))
+        h = cb.health()
+        assert h["open"] is True
+        assert h["seconds_until_reset"] > 0
+
+    # ------------------------------------------------------------------
+    # Integration with MultiProviderLLM
+    # ------------------------------------------------------------------
+
+    def test_multi_provider_llm_uses_circuit_breaker(self):
+        """MultiProviderLLM.invoke() propagates circuit-open error immediately."""
+        from AMC_LangChain import LLMCircuitBreaker, MultiProviderLLM, RateLimiter
+        cb = LLMCircuitBreaker(failure_threshold=1, reset_time=60.0)
+        # Trip the circuit
+        with pytest.raises(Exception):
+            cb.call(lambda: (_ for _ in ()).throw(IOError("trip")))
+        rl = RateLimiter(rate_per_sec=100.0)
+        llm = MultiProviderLLM(
+            providers=["openai"],
+            rate_limiter=rl,
+            circuit_breaker=cb,
+        )
+        with pytest.raises(RuntimeError, match="circuit open|LLM circuit"):
+            llm.invoke("hello")
+
+    def test_multi_provider_llm_health_includes_circuit_breaker(self):
+        """MultiProviderLLM.health() must include circuit_breaker sub-dict."""
+        from AMC_LangChain import LLMCircuitBreaker, MultiProviderLLM, RateLimiter
+        cb = LLMCircuitBreaker(failure_threshold=5, reset_time=30.0)
+        rl = RateLimiter(rate_per_sec=100.0)
+        llm = MultiProviderLLM(providers=["openai"], rate_limiter=rl, circuit_breaker=cb)
+        h = llm.health()
+        assert "circuit_breaker" in h
+        assert h["circuit_breaker"]["threshold"] == 5
+        assert h["circuit_breaker"]["open"] is False
+
+    def test_env_var_overrides_defaults(self, monkeypatch):
+        """AMC_CB_FAILURE_THRESHOLD and AMC_CB_RESET_TIME env vars are respected."""
+        monkeypatch.setenv("AMC_CB_FAILURE_THRESHOLD", "2")
+        monkeypatch.setenv("AMC_CB_RESET_TIME", "10.0")
+        import importlib
+        import AMC_LangChain as amc_mod
+        importlib.reload(amc_mod)
+        cb = amc_mod._llm_circuit_breaker
+        assert cb.failure_threshold == 2
+        assert cb.reset_time == 10.0
+
+
+# ===========================================================================
+# 8. LLM Request Queue
+# ===========================================================================
+
+class TestLLMRequestQueue:
+    """Tests for LLMRequestQueue — central serialized LLM call path."""
+
+    def _make_queue(self, responses=None, raise_exc=None, maxsize=50, block_on_full=False):
+        """Return an LLMRequestQueue backed by a fake LLM."""
+        from AMC_LangChain import LLMRequestQueue
+        from unittest.mock import MagicMock
+
+        fake_llm = MagicMock()
+        if raise_exc is not None:
+            fake_llm.invoke.side_effect = raise_exc
+        else:
+            responses = responses or ["ok"]
+            fake_llm.invoke.side_effect = responses
+            fake_llm.health.return_value = {"providers_priority": [], "providers_configured": [],
+                                            "active_provider": None, "rate_limiter": {},
+                                            "circuit_breaker": {}}
+        return LLMRequestQueue(llm=fake_llm, queue_maxsize=maxsize, block_on_full=block_on_full)
+
+    def test_invoke_returns_result(self):
+        """submit() future resolves to the LLM response."""
+        q = self._make_queue(responses=["hello world"])
+        result = q.invoke("test prompt")
+        assert result == "hello world"
+        q.stop()
+
+    def test_multiple_requests_serialized(self):
+        """Multiple sequential submits all resolve correctly."""
+        responses = [f"resp{i}" for i in range(5)]
+        q = self._make_queue(responses=responses)
+        futures = [q.submit(f"prompt{i}") for i in range(5)]
+        results = [f.result(timeout=5) for f in futures]
+        assert results == responses
+        q.stop()
+
+    def test_exception_propagates_via_future(self):
+        """LLM errors are captured in the Future and re-raised on .result()."""
+        from AMC_LangChain import LLMRequestQueue
+        from unittest.mock import MagicMock
+        import pytest
+
+        fake_llm = MagicMock()
+        fake_llm.invoke.side_effect = RuntimeError("provider down")
+        q = LLMRequestQueue(llm=fake_llm, queue_maxsize=10, block_on_full=False)
+        fut = q.submit("bad prompt")
+        with pytest.raises(RuntimeError, match="provider down"):
+            fut.result(timeout=5)
+        q.stop()
+
+    def test_queue_full_raises_when_non_blocking(self):
+        """submit() raises Full immediately when queue is full and block_on_full=False."""
+        from AMC_LangChain import LLMRequestQueue
+        from unittest.mock import MagicMock
+        from queue import Full
+        import threading
+
+        # Use a barrier to freeze the worker so the queue fills up
+        barrier = threading.Event()
+        fake_llm = MagicMock()
+        fake_llm.invoke.side_effect = lambda p: barrier.wait() or "ok"
+
+        q = LLMRequestQueue(llm=fake_llm, queue_maxsize=1, block_on_full=False)
+        # Fill the queue (worker is blocked)
+        q.submit("first")
+        import time; time.sleep(0.05)  # let worker pick up first item
+        q.submit("second")  # fills the queue slot
+        with pytest.raises(Full):
+            q.submit("overflow")
+        barrier.set()
+        q.stop()
+
+    def test_stopped_queue_raises(self):
+        """submit() raises RuntimeError after stop() is called."""
+        q = self._make_queue(responses=["x"])
+        q.stop()
+        with pytest.raises(RuntimeError, match="stopped"):
+            q.submit("late prompt")
+
+    def test_health_reports_worker_alive(self):
+        """health() reports worker_alive=True while running."""
+        q = self._make_queue(responses=["x"] * 10)
+        h = q.health()
+        assert h["worker_alive"] is True
+        assert h["stopped"] is False
+        assert "queue_size" in h
+        assert "queue_maxsize" in h
+        q.stop()
+
+    def test_health_after_stop(self):
+        """health() reports stopped=True after stop()."""
+        q = self._make_queue(responses=["x"])
+        q.stop(timeout=2.0)
+        h = q.health()
+        assert h["stopped"] is True
+
+    def test_get_llm_request_queue_singleton(self):
+        """get_llm_request_queue() returns the same instance on repeated calls."""
+        from AMC_LangChain import get_llm_request_queue
+        q1 = get_llm_request_queue()
+        q2 = get_llm_request_queue()
+        assert q1 is q2
+
+    def test_env_var_queue_maxsize(self, monkeypatch):
+        """AMC_LLM_QUEUE_MAXSIZE env var controls the default queue size."""
+        monkeypatch.setenv("AMC_LLM_QUEUE_MAXSIZE", "77")
+        import importlib
+        import AMC_LangChain as amc_mod
+        importlib.reload(amc_mod)
+        assert amc_mod._LLM_QUEUE_MAXSIZE == 77

@@ -575,7 +575,7 @@ const nextConfig: NextConfig = {
                     three: {
                         test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
                         name: 'three-vendor',
-                        chunks: 'async' as const,
+                        chunks: 'all' as const,
                         priority: 40,
                         reuseExistingChunk: true,
                         enforce: true,
@@ -585,7 +585,7 @@ const nextConfig: NextConfig = {
                     framerMotion: {
                         test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
                         name: 'framer-motion-vendor',
-                        chunks: 'async' as const,
+                        chunks: 'all' as const,
                         priority: 35,
                         reuseExistingChunk: true,
                         enforce: true,

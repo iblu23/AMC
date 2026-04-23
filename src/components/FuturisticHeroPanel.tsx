@@ -79,7 +79,7 @@ export const FuturisticHeroPanel = memo(
         secondaryCta,
         localizeHref,
     }: FuturisticHeroPanelProps) => {
-        const [mounted, setMounted] = useState(false);
+        const mounted = true;
         const [isPhaseTwo, setIsPhaseTwo] = useState(false);
         const [allowPostIdleEffects, setAllowPostIdleEffects] = useState(false);
         const [lockCompositing, setLockCompositing] = useState(true);
@@ -90,7 +90,6 @@ export const FuturisticHeroPanel = memo(
         const [isIphoneLike, setIsIphoneLike] = useState(false);
 
         useEffect(() => {
-            const startId = window.setTimeout(() => setMounted(true), 60);
             const phaseTwoId = window.setTimeout(() => setIsPhaseTwo(true), 1200);
             const compositingUnlockId = window.setTimeout(() => setLockCompositing(false), 2000);
 
@@ -119,7 +118,6 @@ export const FuturisticHeroPanel = memo(
             }
 
             return () => {
-                window.clearTimeout(startId);
                 window.clearTimeout(phaseTwoId);
                 window.clearTimeout(compositingUnlockId);
                 window.clearTimeout(idleFallbackId);

@@ -134,7 +134,9 @@
         "testimonialsRegion": "Patient testimonials",
         "skipToMain": "Skip to main content",
         "openMenu": "Open menu",
-        "closeMenu": "Close menu"
+        "closeMenu": "Close menu",
+        "primaryNav": "Primary navigation",
+        "logoLink": "Art Medical Center — home"
     },
     "chatbot": {
         "title": "AMC Assistant",

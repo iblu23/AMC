@@ -5,6 +5,7 @@
  * Import individual effects or use the barrel export.
  */
 
+import { SilkReveal } from './SilkReveal';
 export { MagneticTilt3D } from './MagneticTilt3D';
 export { SilkReveal } from './SilkReveal';
 export { OrchidBloom } from './OrchidBloom';
@@ -16,7 +17,4 @@ export { GlassElevation } from './GlassElevation';
 export type { PhotoEffectProps } from './shared';
 export { LUXE } from './shared';
 
-export const getPhotoEffect = () => {
-    // Dynamically import SilkReveal — the default gallery effect
-    return import('./SilkReveal').then(m => m.SilkReveal);
-};
+export const getPhotoEffect = () => SilkReveal;

@@ -29,6 +29,17 @@ from polish.brand_consistency import (
     verify_brand_consistency,
 )
 
+# Observability: Import metrics from AMC_LangChain if available
+try:
+    from AMC_LangChain import get_metrics_report, print_metrics_summary
+    _METRICS_AVAILABLE = True
+except ImportError:
+    _METRICS_AVAILABLE = False
+    def get_metrics_report() -> Dict[str, Any]:
+        return {"error": "metrics not available"}
+    def print_metrics_summary() -> None:
+        pass
+
 # ---------------------------------------------------------------------------
 # Task type classification
 # ---------------------------------------------------------------------------
@@ -253,6 +264,21 @@ class FinalPolishOrchestrator:
             "[%s] validate_completion PASSED — task_type=%s (%.3fs)",
             cid, task_type.value, elapsed,
         )
+
+        # Log observability metrics if available
+        if _METRICS_AVAILABLE:
+            try:
+                metrics = get_metrics_report()
+                self._logger.info(
+                    "[%s] System metrics: queue_depth=%d, requests=%d, success_rate=%.1f%%",
+                    cid,
+                    metrics.get("metrics", {}).get("queue_depth", 0),
+                    metrics.get("metrics", {}).get("global", {}).get("total_requests", 0),
+                    metrics.get("metrics", {}).get("global", {}).get("success_rate_pct", 0),
+                )
+            except Exception as exc:
+                self._logger.debug("[%s] Failed to log metrics: %s", cid, exc)
+
         return True, diagnostic
 
     # ------------------------------------------------------------------
@@ -372,3 +398,45 @@ class FinalPolishOrchestrator:
             detail="enforce_spacing_scale PASSED — all spacing values are grid-compliant.",
         ))
         return True
+
+
+# ---------------------------------------------------------------------------
+# CLI: Observability metrics command
+# ---------------------------------------------------------------------------
+
+def main_metrics() -> None:
+    """CLI command to display current system observability metrics.
+
+    Usage:
+        python main.py metrics
+    """
+    import json
+    import sys
+
+    if not _METRICS_AVAILABLE:
+        print("Error: Metrics not available. Ensure AMC_LangChain.py is in the path.", file=sys.stderr)
+        sys.exit(1)
+
+    print("="*70)
+    print("AMC System Observability Report")
+    print("="*70)
+    print()
+    print_metrics_summary()
+    print()
+    print("="*70)
+    print("Detailed JSON Report:")
+    print("="*70)
+    report = get_metrics_report()
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "metrics":
+        main_metrics()
+    else:
+        # Run tests or examples
+        print("FinalPolishOrchestrator loaded successfully.")
+        print("Usage:")
+        print("  python main.py metrics          — Display observability metrics")
+        print("  python main.py                  — Run tests (if implemented)")

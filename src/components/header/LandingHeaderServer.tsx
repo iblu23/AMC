@@ -32,8 +32,8 @@ export default async function LandingHeaderServer() {
             openMenu: t('a11y.openMenu'),
             closeMenu: t('a11y.closeMenu'),
             switcher: t('language.switcherLabel', { language: '' }).trim(),
-            primaryNav: 'Primary',
-            logoLink: 'Art Medical Center — Home',
+            primaryNav: t('a11y.primaryNav'),
+            logoLink: t('a11y.logoLink'),
         },
     };
 

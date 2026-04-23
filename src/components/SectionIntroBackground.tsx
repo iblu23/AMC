@@ -9,10 +9,10 @@ interface SectionIntroBackgroundProps {
     initialBackgroundUrl?: string | null;
 }
 
-const CennikIntroScene = dynamic(() => import('@/components/3d/CennikIntroScene'), {
-    ssr: false,
-    loading: () => null,
-});
+const CennikIntroScene = dynamic(
+    () => import('@/components/3d/CennikIntroScene'),
+    { ssr: false, loading: () => null }
+);
 
 const SectionIntroBackground = ({ pageKey, initialBackgroundUrl }: SectionIntroBackgroundProps) => {
     const { backgroundUrl } = useSectionBackground(pageKey);

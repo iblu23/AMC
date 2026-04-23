@@ -28,7 +28,7 @@ const GallerySection = dynamic(() => import('@/components/Gallery'), {
 
 export default function Gallery3D() {
     return (
-        <div className="min-h-[1800px]">
+        <div className="min-h-screen">
             <GallerySection />
         </div>
     );

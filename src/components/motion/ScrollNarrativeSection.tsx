@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
     motion,
     useInView,
@@ -28,17 +28,17 @@ const DEPTH_CONFIG: Record<DepthPlane, { velocity: number; z: number; opacityTo:
     foreground: { velocity: 0.24, z: 22, opacityTo: 1 },
 };
 
-export function ScrollNarrativeSection({
+/* Inner component — only mounted when the outer wrapper is near the viewport.
+   Keeps useScroll / useSpring / useTransform off the main thread at page load. */
+function ScrollNarrativeInner({
     children,
-    className = '',
+    className,
     narrativeId,
-    pin = false,
-    revealOffset = 40,
-    depthPlane = 'midground',
-}: ScrollNarrativeSectionProps) {
+    pin,
+    revealOffset,
+    depthPlane,
+}: Required<Omit<ScrollNarrativeSectionProps, 'children'>> & { children: ReactNode }) {
     const sectionRef = useRef<HTMLDivElement>(null);
-    const prefersReducedMotion = useReducedMotion();
-    const inView = useInView(sectionRef, { amount: 0.25, once: true, margin: '-10% 0px -10% 0px' });
     const depth = DEPTH_CONFIG[depthPlane];
 
     const { scrollYProgress } = useScroll({
@@ -48,29 +48,20 @@ export function ScrollNarrativeSection({
 
     const scrubY = useSpring(
         useTransform(scrollYProgress, [0, 1], [revealOffset, -revealOffset * depth.velocity * 6]),
-        {
-            ...MOTION_SPRINGS.gentle,
-        }
+        { ...MOTION_SPRINGS.gentle }
     );
 
     const scrubOpacity = useSpring(
         useTransform(scrollYProgress, [0, 0.25, 1], [0.2, 1, depth.opacityTo]),
-        {
-            ...MOTION_SPRINGS.gentle,
-        }
+        { ...MOTION_SPRINGS.gentle }
     );
 
-    const scrubZ = useSpring(useTransform(scrollYProgress, [0, 1], [depth.z * 0.5, depth.z]), {
-        ...MOTION_SPRINGS.responsive,
-    });
+    const scrubZ = useSpring(
+        useTransform(scrollYProgress, [0, 1], [depth.z * 0.5, depth.z]),
+        { ...MOTION_SPRINGS.responsive }
+    );
 
-    if (prefersReducedMotion) {
-        return (
-            <section ref={sectionRef} data-scroll-narrative={narrativeId} className={className}>
-                {children}
-            </section>
-        );
-    }
+    const inView = useInView(sectionRef, { amount: 0.25, once: true, margin: '-10% 0px -10% 0px' });
 
     return (
         <section
@@ -89,18 +80,76 @@ export function ScrollNarrativeSection({
                 initial={{ opacity: 0, y: revealOffset }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{
-                    opacity: {
-                        duration: 0.5,
-                        ease: MOTION_EASING.standard,
-                    },
-                    y: {
-                        duration: 0.6,
-                        ease: MOTION_EASING.entrance,
-                    },
+                    opacity: { duration: 0.5, ease: MOTION_EASING.standard },
+                    y: { duration: 0.6, ease: MOTION_EASING.entrance },
                 }}
             >
                 {children}
             </motion.div>
         </section>
+    );
+}
+
+export function ScrollNarrativeSection({
+    children,
+    className = '',
+    narrativeId,
+    pin = false,
+    revealOffset = 40,
+    depthPlane = 'midground',
+}: ScrollNarrativeSectionProps) {
+    const outerRef = useRef<HTMLDivElement>(null);
+    const prefersReducedMotion = useReducedMotion();
+
+    /* Activate scroll machinery only once the section is near the viewport.
+       rootMargin of 200px gives a generous lead-time so content is ready
+       before the user reaches it, without paying the scroll-subscription cost
+       for every off-screen section at page load. */
+    const [activated, setActivated] = useState(false);
+    useEffect(() => {
+        const el = outerRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') {
+            setActivated(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    setActivated(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '200px 0px 200px 0px', threshold: 0 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    if (prefersReducedMotion) {
+        return (
+            <section ref={outerRef} data-scroll-narrative={narrativeId} className={className}>
+                {children}
+            </section>
+        );
+    }
+
+    if (!activated) {
+        return (
+            <div ref={outerRef} data-scroll-narrative={narrativeId} className={className}>
+                {children}
+            </div>
+        );
+    }
+
+    return (
+        <ScrollNarrativeInner
+            className={className}
+            narrativeId={narrativeId ?? ''}
+            pin={pin}
+            revealOffset={revealOffset}
+            depthPlane={depthPlane}
+        >
+            {children}
+        </ScrollNarrativeInner>
     );
 }

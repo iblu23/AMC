@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
-import { WebGLRenderer } from 'three';
 
 export type RenderTier = 'high' | 'mid' | 'low';
 
@@ -72,12 +71,13 @@ const scoreTier = (score: number): RenderTier => {
     return 'low';
 };
 
-const detectTierFromRenderer = (): { supported: boolean; tier: RenderTier } => {
+const detectTierFromRenderer = async (): Promise<{ supported: boolean; tier: RenderTier }> => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
         return { supported: false, tier: 'low' };
     }
 
-    let renderer: WebGLRenderer | null = null;
+    const { WebGLRenderer } = await import('three');
+    let renderer: InstanceType<typeof WebGLRenderer> | null = null;
     const canvas = document.createElement('canvas');
 
     try {
@@ -123,10 +123,11 @@ export function useAdaptive3DQuality(maxTier?: RenderTier): AdaptiveQualityState
     const [effectiveTier, setEffectiveTier] = useState<RenderTier>('mid');
 
     useEffect(() => {
-        const result = detectTierFromRenderer();
-        setWebglSupported(result.supported);
-        setBaseTier(result.tier);
-        setEffectiveTier(result.tier);
+        void detectTierFromRenderer().then((result) => {
+            setWebglSupported(result.supported);
+            setBaseTier(result.tier);
+            setEffectiveTier(result.tier);
+        });
     }, []);
 
     const degradeQuality = useCallback(() => {

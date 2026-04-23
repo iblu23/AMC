@@ -221,7 +221,7 @@ const GallerySectionBlock = memo(
                                     {Array.from({ length: 8 }).map((_, skeletonIndex) => (
                                         <div
                                             key={`gallery-skeleton-${sectionKey}-${skeletonIndex}`}
-                                            className="rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse"
+                                            className="rounded-2xl aspect-[3/4] w-full bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse"
                                         />
                                     ))}
                                 </div>
@@ -244,7 +244,7 @@ const GallerySectionBlock = memo(
                                             return (
                                                 <motion.div
                                                     key={photo.id}
-                                                    className="relative h-full gallery-diffusion-shadow rounded-2xl"
+                                                    className="relative gallery-diffusion-shadow rounded-2xl overflow-hidden"
                                                     initial={{
                                                         opacity: 0,
                                                         scale: 0.88,
@@ -269,32 +269,34 @@ const GallerySectionBlock = memo(
                                                     }}
                                                     layout
                                                 >
-                                                    <SharedElement
-                                                        layoutId={`gallery-image-${sectionKey}-${i}`}
-                                                        className="h-full"
-                                                    >
-                                                        <PhotoEffect
-                                                            src={
-                                                                galleryUrls[i] ||
-                                                                resolveMediaUrl(photo.url)
-                                                            }
-                                                            alt={
-                                                                photo.alt_text ||
-                                                                photo.original_name
-                                                            }
-                                                            index={i}
-                                                            priority={index === 0 && i === 0}
-                                                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                                            blurDataURL={getBlurDataURL(
-                                                                photo.alt_text ||
+                                                    <div className="relative aspect-[3/4] w-full">
+                                                        <SharedElement
+                                                            layoutId={`gallery-image-${sectionKey}-${i}`}
+                                                            className="absolute inset-0"
+                                                        >
+                                                            <PhotoEffect
+                                                                src={
+                                                                    galleryUrls[i] ||
+                                                                    resolveMediaUrl(photo.url)
+                                                                }
+                                                                alt={
+                                                                    photo.alt_text ||
                                                                     photo.original_name
-                                                            )}
-                                                            width={photo.width}
-                                                            height={photo.height}
-                                                            onClick={() => setSelectedIndex(i)}
-                                                            className="h-full"
-                                                        />
-                                                    </SharedElement>
+                                                                }
+                                                                index={i}
+                                                                priority={index === 0 && i === 0}
+                                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                                blurDataURL={getBlurDataURL(
+                                                                    photo.alt_text ||
+                                                                        photo.original_name
+                                                                )}
+                                                                width={photo.width}
+                                                                height={photo.height}
+                                                                onClick={() => setSelectedIndex(i)}
+                                                                className="absolute inset-0 w-full h-full"
+                                                            />
+                                                        </SharedElement>
+                                                    </div>
                                                 </motion.div>
                                             );
                                         })}

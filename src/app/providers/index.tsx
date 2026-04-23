@@ -16,7 +16,7 @@ const LazyPostFcpProvider = dynamic(
             default: mod.PostFcpProvidersContent,
         })),
     {
-        ssr: true, // Still server-render for consistency, but lazy-split the bundle
+        ssr: false, // Client-side only to avoid nested chunk loading issues with i18n locales
         loading: () => null, // No visible loading state for context providers
     }
 );

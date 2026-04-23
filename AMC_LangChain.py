@@ -51,7 +51,9 @@ import re
 import shutil
 import subprocess
 import sys
+import random
 import threading
+from queue import Queue, Full, Empty
 import time
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
@@ -132,6 +134,1005 @@ _KEYWORD_BOOST_WEIGHT = 0.3
 _MAX_SKILL_RESULTS = 6
 _SEMANTIC_MIN_SCORE = 0.11
 _SKILL_EMBEDDING_DIMENSIONS = 32
+
+
+# ---------------------------------------------------------------------------
+# Global LLM Rate Limiter (Token Bucket)
+# ---------------------------------------------------------------------------
+
+class RateLimiter:
+    """Thread-safe token-bucket rate limiter for LLM API calls.
+
+    Prevents OpenAI / provider throttling by enforcing a maximum request rate.
+    Tune ``rate_per_sec`` based on your tier:
+      - OpenAI free/tier-1: ~0.5 (30 req/min)
+      - OpenAI tier-2+:     ~3.3 (200 req/min)
+      - Copilot/Junie:      ~1.0 (conservative default)
+    """
+
+    def __init__(self, rate_per_sec: float = 1.0) -> None:
+        self.rate = rate_per_sec
+        self.tokens: float = rate_per_sec
+        self.last: float = time.time()
+        self.lock = threading.Lock()
+
+    def acquire(self) -> None:
+        """Block until a token is available, then consume one."""
+        with self.lock:
+            now = time.time()
+            self.tokens += (now - self.last) * self.rate
+            self.tokens = min(self.tokens, self.rate)
+            self.last = now
+
+            if self.tokens < 1:
+                sleep_time = (1 - self.tokens) / self.rate
+                time.sleep(sleep_time)
+                self.tokens = 0
+
+            self.tokens -= 1
+
+    def health(self) -> Dict[str, Any]:
+        with self.lock:
+            return {
+                "rate_per_sec": self.rate,
+                "available_tokens": round(self.tokens, 3),
+            }
+
+
+# Shared singleton — all LLM calls in this process go through this limiter.
+# Override rate_per_sec at startup via AMC_LLM_RATE_PER_SEC env var.
+_llm_rate_limiter = RateLimiter(
+    rate_per_sec=float(os.environ.get("AMC_LLM_RATE_PER_SEC", "1.0"))
+)
+
+
+# ---------------------------------------------------------------------------
+# LLM Circuit Breaker
+# ---------------------------------------------------------------------------
+
+class LLMCircuitBreaker:
+    """Thread-safe circuit breaker for LLM API calls.
+
+    Tracks consecutive failures per provider. When ``failure_threshold`` is
+    reached the circuit opens and all calls are rejected immediately (raising
+    ``RuntimeError``) until ``reset_time`` seconds have elapsed since the last
+    failure, at which point the circuit half-closes and the next call is
+    attempted.
+
+    Tune via env vars:
+      AMC_CB_FAILURE_THRESHOLD  — failures before opening  (default 5)
+      AMC_CB_RESET_TIME         — seconds before auto-reset (default 30)
+    """
+
+    def __init__(self, failure_threshold: int = 5, reset_time: float = 30.0) -> None:
+        self.failure_threshold = failure_threshold
+        self.reset_time = reset_time
+        self._failures: int = 0
+        self._last_failure: float = 0.0
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
+    def call(self, fn: Any) -> Any:
+        """Execute *fn()* under circuit-breaker protection.
+
+        Raises ``RuntimeError`` immediately when the circuit is open.
+        On success resets the failure counter; on any exception increments it.
+        """
+        with self._lock:
+            if self._is_open():
+                raise RuntimeError(
+                    f"LLM circuit open — {self._failures} consecutive failures; "
+                    f"retry in {self.reset_time - (time.time() - self._last_failure):.1f}s"
+                )
+
+        try:
+            result = fn()
+            with self._lock:
+                self._failures = 0
+            return result
+        except Exception:
+            with self._lock:
+                self._failures += 1
+                self._last_failure = time.time()
+            raise
+
+    def reset(self) -> None:
+        """Manually reset the circuit breaker (e.g. after a config change)."""
+        with self._lock:
+            self._failures = 0
+            self._last_failure = 0.0
+
+    def health(self) -> Dict[str, Any]:
+        with self._lock:
+            open_state = self._is_open()
+            return {
+                "failures": self._failures,
+                "threshold": self.failure_threshold,
+                "reset_time": self.reset_time,
+                "open": open_state,
+                "seconds_until_reset": max(
+                    0.0,
+                    round(self.reset_time - (time.time() - self._last_failure), 1)
+                ) if open_state else 0.0,
+            }
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _is_open(self) -> bool:
+        """Must be called with self._lock held."""
+        return (
+            self._failures >= self.failure_threshold
+            and time.time() - self._last_failure < self.reset_time
+        )
+
+
+# Shared singleton — wraps every LLM provider call in this process.
+# Override thresholds via AMC_CB_FAILURE_THRESHOLD / AMC_CB_RESET_TIME env vars.
+_llm_circuit_breaker = LLMCircuitBreaker(
+    failure_threshold=int(os.environ.get("AMC_CB_FAILURE_THRESHOLD", "5")),
+    reset_time=float(os.environ.get("AMC_CB_RESET_TIME", "30.0")),
+)
+
+
+# ---------------------------------------------------------------------------
+# Observability & Metrics Collection
+# ---------------------------------------------------------------------------
+
+class MetricsCollector:
+    """Thread-safe metrics collector for system observability.
+
+    Tracks:
+      - requests/sec (windowed moving average)
+      - 429 rate-limit errors per provider
+      - queue depth (current pending requests)
+      - active tasks per agent
+      - response latency (p50, p95, p99)
+      - success/failure rates
+
+    Usage:
+      metrics = MetricsCollector()
+      metrics.record_request("openai", success=True, latency_ms=245.3)
+      metrics.record_429("openai")
+      metrics.set_queue_depth(12)
+      metrics.increment_agent_tasks("seo_optimizer")
+      health = metrics.health()
+    """
+
+    def __init__(self, window_seconds: float = 60.0) -> None:
+        """Initialize metrics collector.
+
+        Args:
+            window_seconds: Time window for rate calculations (default: 60s)
+        """
+        self._window_seconds = window_seconds
+        self._lock = threading.Lock()
+
+        # Request counters per provider
+        self._requests: Dict[str, List[float]] = {}  # provider -> [timestamp, ...]
+        self._successes: Dict[str, int] = {}  # provider -> count
+        self._failures: Dict[str, int] = {}  # provider -> count
+        self._rate_limit_429: Dict[str, int] = {}  # provider -> count
+
+        # Latency tracking (milliseconds)
+        self._latencies: Dict[str, List[float]] = {}  # provider -> [latency_ms, ...]
+        self._max_latency_samples = 1000  # Keep last N samples per provider
+
+        # Queue & agent activity
+        self._queue_depth: int = 0
+        self._agent_tasks: Dict[str, int] = {}  # agent_name -> active_task_count
+
+        # Global counters
+        self._total_requests: int = 0
+        self._total_successes: int = 0
+        self._total_failures: int = 0
+        self._start_time: float = time.time()
+
+    # ------------------------------------------------------------------
+    # Recording methods
+    # ------------------------------------------------------------------
+
+    def record_request(
+        self,
+        provider: str,
+        success: bool,
+        latency_ms: float,
+        is_429: bool = False
+    ) -> None:
+        """Record an LLM request completion.
+
+        Args:
+            provider: Provider name (e.g., "openai", "copilot")
+            success: Whether request succeeded
+            latency_ms: Response time in milliseconds
+            is_429: Whether this was a rate-limit error
+        """
+        now = time.time()
+        with self._lock:
+            # Initialize provider if needed
+            if provider not in self._requests:
+                self._requests[provider] = []
+                self._successes[provider] = 0
+                self._failures[provider] = 0
+                self._rate_limit_429[provider] = 0
+                self._latencies[provider] = []
+
+            # Record timestamp
+            self._requests[provider].append(now)
+            self._prune_old_requests(provider, now)
+
+            # Update counters
+            self._total_requests += 1
+            if success:
+                self._successes[provider] += 1
+                self._total_successes += 1
+            else:
+                self._failures[provider] += 1
+                self._total_failures += 1
+
+            if is_429:
+                self._rate_limit_429[provider] += 1
+
+            # Record latency
+            self._latencies[provider].append(latency_ms)
+            if len(self._latencies[provider]) > self._max_latency_samples:
+                self._latencies[provider].pop(0)
+
+    def record_429(self, provider: str) -> None:
+        """Record a 429 rate-limit error.
+
+        Args:
+            provider: Provider name
+        """
+        with self._lock:
+            if provider not in self._rate_limit_429:
+                self._rate_limit_429[provider] = 0
+            self._rate_limit_429[provider] += 1
+
+    def set_queue_depth(self, depth: int) -> None:
+        """Update current queue depth.
+
+        Args:
+            depth: Number of pending requests in queue
+        """
+        with self._lock:
+            self._queue_depth = depth
+
+    def increment_agent_tasks(self, agent_name: str, delta: int = 1) -> None:
+        """Increment active task count for an agent.
+
+        Args:
+            agent_name: Agent identifier
+            delta: Change in task count (default: +1)
+        """
+        with self._lock:
+            self._agent_tasks[agent_name] = self._agent_tasks.get(agent_name, 0) + delta
+
+    def decrement_agent_tasks(self, agent_name: str, delta: int = 1) -> None:
+        """Decrement active task count for an agent.
+
+        Args:
+            agent_name: Agent identifier
+            delta: Change in task count (default: -1)
+        """
+        with self._lock:
+            current = self._agent_tasks.get(agent_name, 0)
+            self._agent_tasks[agent_name] = max(0, current - delta)
+
+    # ------------------------------------------------------------------
+    # Health & reporting
+    # ------------------------------------------------------------------
+
+    def health(self) -> Dict[str, Any]:
+        """Return comprehensive metrics snapshot.
+
+        Returns:
+            Dictionary containing:
+              - requests_per_sec: Current windowed rate per provider
+              - rate_limit_429_count: 429 errors per provider
+              - queue_depth: Current pending requests
+              - active_agent_tasks: Tasks per agent
+              - latency_percentiles: p50/p95/p99 per provider
+              - success_rate: Success percentage per provider
+              - uptime_seconds: Time since metrics collection started
+        """
+        now = time.time()
+        with self._lock:
+            # Prune all providers
+            for provider in list(self._requests.keys()):
+                self._prune_old_requests(provider, now)
+
+            # Calculate per-provider metrics
+            provider_metrics = {}
+            for provider in self._requests.keys():
+                req_count = len(self._requests[provider])
+                req_per_sec = req_count / self._window_seconds if self._window_seconds > 0 else 0
+
+                total = self._successes[provider] + self._failures[provider]
+                success_rate = (self._successes[provider] / total * 100) if total > 0 else 0
+
+                latencies = sorted(self._latencies[provider])
+                percentiles = self._calculate_percentiles(latencies)
+
+                provider_metrics[provider] = {
+                    "requests_per_sec": round(req_per_sec, 3),
+                    "success_count": self._successes[provider],
+                    "failure_count": self._failures[provider],
+                    "success_rate_pct": round(success_rate, 2),
+                    "rate_limit_429_count": self._rate_limit_429[provider],
+                    "latency_ms": percentiles,
+                }
+
+            # Global rates
+            global_req_per_sec = self._total_requests / (now - self._start_time) if now > self._start_time else 0
+            global_success_rate = (self._total_successes / self._total_requests * 100) if self._total_requests > 0 else 0
+
+            return {
+                "timestamp": time.time(),
+                "uptime_seconds": round(now - self._start_time, 1),
+                "global": {
+                    "total_requests": self._total_requests,
+                    "requests_per_sec": round(global_req_per_sec, 3),
+                    "success_rate_pct": round(global_success_rate, 2),
+                },
+                "providers": provider_metrics,
+                "queue_depth": self._queue_depth,
+                "active_agent_tasks": dict(self._agent_tasks),
+                "window_seconds": self._window_seconds,
+            }
+
+    def summary(self) -> str:
+        """Return human-readable metrics summary.
+
+        Returns:
+            Formatted string suitable for logging
+        """
+        health = self.health()
+        lines = [
+            "=== AMC Observability Metrics ===",
+            f"Uptime: {health['uptime_seconds']}s",
+            f"Global: {health['global']['total_requests']} reqs @ "
+            f"{health['global']['requests_per_sec']} req/s "
+            f"({health['global']['success_rate_pct']}% success)",
+            f"Queue depth: {health['queue_depth']}",
+        ]
+
+        if health["providers"]:
+            lines.append("\nProviders:")
+            for prov, metrics in health["providers"].items():
+                lines.append(
+                    f"  {prov}: {metrics['requests_per_sec']} req/s, "
+                    f"{metrics['success_rate_pct']}% success, "
+                    f"{metrics['rate_limit_429_count']} x 429, "
+                    f"p50={metrics['latency_ms']['p50']}ms"
+                )
+
+        if health["active_agent_tasks"]:
+            lines.append("\nActive agent tasks:")
+            for agent, count in health["active_agent_tasks"].items():
+                lines.append(f"  {agent}: {count}")
+
+        return "\n".join(lines)
+
+    def reset(self) -> None:
+        """Reset all metrics to initial state."""
+        with self._lock:
+            self._requests.clear()
+            self._successes.clear()
+            self._failures.clear()
+            self._rate_limit_429.clear()
+            self._latencies.clear()
+            self._agent_tasks.clear()
+            self._queue_depth = 0
+            self._total_requests = 0
+            self._total_successes = 0
+            self._total_failures = 0
+            self._start_time = time.time()
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _prune_old_requests(self, provider: str, now: float) -> None:
+        """Remove request timestamps outside the window.
+
+        Must be called with self._lock held.
+        """
+        cutoff = now - self._window_seconds
+        self._requests[provider] = [
+            ts for ts in self._requests[provider] if ts >= cutoff
+        ]
+
+    def _calculate_percentiles(self, sorted_values: List[float]) -> Dict[str, float]:
+        """Calculate p50, p95, p99 from sorted values.
+
+        Args:
+            sorted_values: Pre-sorted list of values
+
+        Returns:
+            Dictionary with p50, p95, p99 keys
+        """
+        if not sorted_values:
+            return {"p50": 0.0, "p95": 0.0, "p99": 0.0}
+
+        def percentile(values: List[float], p: float) -> float:
+            k = (len(values) - 1) * p
+            f = math.floor(k)
+            c = math.ceil(k)
+            if f == c:
+                return values[int(k)]
+            return values[int(f)] * (c - k) + values[int(c)] * (k - f)
+
+        return {
+            "p50": round(percentile(sorted_values, 0.5), 2),
+            "p95": round(percentile(sorted_values, 0.95), 2),
+            "p99": round(percentile(sorted_values, 0.99), 2),
+        }
+
+
+# Global singleton metrics collector
+_metrics_collector = MetricsCollector(
+    window_seconds=float(os.environ.get("AMC_METRICS_WINDOW_SECONDS", "60.0"))
+)
+
+
+# ---------------------------------------------------------------------------
+# Multi-Provider LLM Abstraction
+# ---------------------------------------------------------------------------
+
+# Provider priority order (first available wins).
+# Set AMC_LLM_PROVIDERS env var to a comma-separated list to override, e.g.:
+#   AMC_LLM_PROVIDERS=copilot,junie,windsurf,kilocode,cursor,openai
+_DEFAULT_LLM_PROVIDERS = ["copilot", "junie", "windsurf", "kilocode", "cursor", "openai"]
+
+
+class MultiProviderLLM:
+    """LLM wrapper that tries multiple AI assistant providers in priority order.
+
+    Each ``invoke`` call:
+      1. Acquires a rate-limiter token (shared across all providers).
+      2. Tries providers in order until one succeeds.
+      3. Falls back to the next provider on any exception.
+
+    Supported providers (resolved via environment / LangChain adapters):
+      - copilot   : GitHub Copilot Chat API (GITHUB_TOKEN)
+      - junie     : JetBrains Junie / AI Assistant (JUNIE_API_KEY)
+      - windsurf  : Windsurf / Codeium API (WINDSURF_API_KEY / CODEIUM_API_KEY)
+      - kilocode  : Kilocode orchestrator endpoint (KILOCODE_API_KEY)
+      - cursor    : Cursor AI API (CURSOR_API_KEY)
+      - openai    : OpenAI direct API (OPENAI_API_KEY) — legacy fallback
+    """
+
+    def __init__(
+        self,
+        providers: Optional[List[str]] = None,
+        rate_limiter: Optional["RateLimiter"] = None,
+        circuit_breaker: Optional["LLMCircuitBreaker"] = None,
+        metrics_collector: Optional["MetricsCollector"] = None,
+        model_name: str = "gpt-4o",
+        temperature: float = 0,
+    ) -> None:
+        self._providers = providers or [
+            p.strip()
+            for p in os.environ.get("AMC_LLM_PROVIDERS", ",".join(_DEFAULT_LLM_PROVIDERS)).split(",")
+            if p.strip()
+        ]
+        self._rate_limiter = rate_limiter or _llm_rate_limiter
+        self._circuit_breaker = circuit_breaker or _llm_circuit_breaker
+        self._metrics = metrics_collector or _metrics_collector
+        self._model_name = model_name
+        self._temperature = temperature
+        self._active_provider: Optional[str] = None
+
+    # ------------------------------------------------------------------
+    # Provider resolution helpers
+    # ------------------------------------------------------------------
+
+    def _build_provider(self, name: str) -> Any:
+        """Return a callable LLM object for *name*, or None if unavailable."""
+        if name == "openai":
+            if not os.environ.get("OPENAI_API_KEY"):
+                return None
+            if OpenAI is None:
+                return None
+            return OpenAI(model_name=self._model_name, temperature=self._temperature)
+
+        if name == "copilot":
+            token = os.environ.get("GITHUB_TOKEN") or os.environ.get("COPILOT_API_KEY")
+            if not token:
+                return None
+            return _CopilotLLMAdapter(token=token, model=self._model_name)
+
+        if name == "junie":
+            key = os.environ.get("JUNIE_API_KEY")
+            if not key:
+                return None
+            return _JunieLLMAdapter(api_key=key, model=self._model_name)
+
+        if name == "windsurf":
+            key = os.environ.get("WINDSURF_API_KEY") or os.environ.get("CODEIUM_API_KEY")
+            if not key:
+                return None
+            return _WindsurfLLMAdapter(api_key=key, model=self._model_name)
+
+        if name == "kilocode":
+            key = os.environ.get("KILOCODE_API_KEY")
+            if not key:
+                return None
+            return _KilocodeLLMAdapter(api_key=key, model=self._model_name)
+
+        if name == "cursor":
+            key = os.environ.get("CURSOR_API_KEY")
+            if not key:
+                return None
+            return _CursorLLMAdapter(api_key=key, model=self._model_name)
+
+        logger.warning("Unknown LLM provider: %s", name)
+        return None
+
+    # ------------------------------------------------------------------
+    # LangChain-compatible interface
+    # ------------------------------------------------------------------
+
+    def invoke(self, prompt: str) -> str:
+        """Rate-limited, circuit-broken, multi-provider LLM invocation with metrics.
+
+        Implements jittered retry backoff for retryable errors (429, timeouts).
+        Non-retryable errors (4xx except 429, circuit open) fail immediately.
+        """
+        self._rate_limiter.acquire()
+        # Check circuit before attempting any provider
+        if self._circuit_breaker.health()["open"]:
+            raise RuntimeError(
+                f"LLM circuit open — retry in "
+                f"{self._circuit_breaker.health()['seconds_until_reset']}s"
+            )
+        last_exc: Optional[Exception] = None
+        provider_attempt = 0
+
+        for name in self._providers:
+            provider = self._build_provider(name)
+            if provider is None:
+                logger.debug("Provider '%s' not configured, skipping.", name)
+                continue
+
+            # Retry with jittered backoff for this provider (up to 3 attempts per provider)
+            max_retries = 3
+            for retry in range(max_retries):
+                start_time = time.time()
+                is_429 = False
+                is_timeout = False
+                success = False
+
+                try:
+                    if retry > 0:
+                        logger.info("LLM invoke via provider '%s' (retry %d/%d)", name, retry, max_retries - 1)
+                    else:
+                        logger.info("LLM invoke via provider '%s'", name)
+
+                    def _call(p=provider, q=prompt) -> str:
+                        return p.invoke(q) if hasattr(p, "invoke") else p(q)
+                    result = self._circuit_breaker.call(_call)
+                    self._active_provider = name
+                    success = True
+                    latency_ms = (time.time() - start_time) * 1000
+                    self._metrics.record_request(name, success=True, latency_ms=latency_ms)
+                    return result
+
+                except RuntimeError as exc:
+                    latency_ms = (time.time() - start_time) * 1000
+                    exc_str = str(exc).lower()
+
+                    # Classify error type
+                    is_429 = "429" in str(exc) or "rate limit" in exc_str
+                    is_timeout = "timeout" in exc_str or "timed out" in exc_str
+                    is_circuit_open = "circuit open" in exc_str
+
+                    if is_429:
+                        self._metrics.record_429(name)
+                    self._metrics.record_request(name, success=False, latency_ms=latency_ms, is_429=is_429)
+
+                    # Circuit open — propagate immediately, do not retry or try next provider
+                    if is_circuit_open:
+                        raise
+
+                    # Non-retryable error (propagate after trying other providers)
+                    if not is_429 and not is_timeout:
+                        logger.warning("Provider '%s' non-retryable error: %s — trying next provider.", name, exc)
+                        last_exc = exc
+                        break  # exit retry loop, try next provider
+
+                    # Retryable error (429 or timeout)
+                    last_exc = exc
+                    if retry < max_retries - 1:
+                        # Decorrelated jitter backoff
+                        _max_delay = 30.0
+                        _base = 2 ** retry
+                        delay = min(_max_delay, random.uniform(1.0, _base * 3))
+                        logger.warning(
+                            "Provider '%s' retryable error (retry %d/%d, jitter_backoff=%.2fs): %s",
+                            name, retry + 1, max_retries - 1, delay, exc
+                        )
+                        time.sleep(delay)
+                    else:
+                        logger.warning("Provider '%s' max retries exhausted: %s — trying next provider.", name, exc)
+
+                except Exception as exc:
+                    latency_ms = (time.time() - start_time) * 1000
+                    exc_str = str(exc).lower()
+
+                    # Classify error type
+                    is_429 = "429" in str(exc) or "rate limit" in exc_str
+                    is_timeout = "timeout" in exc_str or "timed out" in exc_str
+
+                    if is_429:
+                        self._metrics.record_429(name)
+                    self._metrics.record_request(name, success=False, latency_ms=latency_ms, is_429=is_429)
+
+                    # Non-retryable error (propagate after trying other providers)
+                    if not is_429 and not is_timeout:
+                        logger.warning("Provider '%s' non-retryable error: %s — trying next provider.", name, exc)
+                        last_exc = exc
+                        break  # exit retry loop, try next provider
+
+                    # Retryable error (429 or timeout)
+                    last_exc = exc
+                    if retry < max_retries - 1:
+                        # Decorrelated jitter backoff
+                        _max_delay = 30.0
+                        _base = 2 ** retry
+                        delay = min(_max_delay, random.uniform(1.0, _base * 3))
+                        logger.warning(
+                            "Provider '%s' retryable error (retry %d/%d, jitter_backoff=%.2fs): %s",
+                            name, retry + 1, max_retries - 1, delay, exc
+                        )
+                        time.sleep(delay)
+                    else:
+                        logger.warning("Provider '%s' max retries exhausted: %s — trying next provider.", name, exc)
+
+        raise RuntimeError(
+            f"All LLM providers exhausted. Last error: {last_exc}"
+        )
+
+    # LangChain agents call __call__ with a dict or string
+    def __call__(self, prompt: Any) -> Any:
+        if isinstance(prompt, dict):
+            text = prompt.get("input") or prompt.get("prompt") or str(prompt)
+        else:
+            text = str(prompt)
+        return self.invoke(text)
+
+    # LangChain compatibility shim
+    def run(self, prompt: str) -> str:
+        return self.invoke(prompt)
+
+    def health(self) -> Dict[str, Any]:
+        configured = [p for p in self._providers if self._build_provider(p) is not None]
+        return {
+            "providers_priority": self._providers,
+            "providers_configured": configured,
+            "active_provider": self._active_provider,
+            "rate_limiter": self._rate_limiter.health(),
+            "circuit_breaker": self._circuit_breaker.health(),
+            "metrics": self._metrics.health(),
+        }
+
+
+# ---------------------------------------------------------------------------
+# Central LLM Request Queue — eliminates shared-instance contention
+# ---------------------------------------------------------------------------
+
+# Policy constant: max pending LLM requests before callers block/raise.
+# Override via AMC_LLM_QUEUE_MAXSIZE env var.
+_LLM_QUEUE_MAXSIZE: int = int(os.environ.get("AMC_LLM_QUEUE_MAXSIZE", "200"))
+
+
+@dataclass
+class _LLMRequest:
+    """A single queued LLM invocation."""
+    prompt: str
+    future: "Future[str]" = field(default_factory=Future)
+
+
+class LLMRequestQueue:
+    """Central request queue that serializes all LLM calls through one
+    ``MultiProviderLLM`` instance, eliminating per-caller contention and
+    shared rate-limit races.
+
+    Architecture
+    ------------
+    * A single ``MultiProviderLLM`` instance owns the rate-limiter and
+      circuit-breaker state.
+    * All callers submit an ``_LLMRequest`` (prompt + ``Future``) via
+      ``submit()``, which is non-blocking unless the queue is full.
+    * A dedicated daemon worker thread drains the queue sequentially,
+      invoking the LLM and resolving each ``Future``.
+    * Callers block on ``future.result(timeout=...)`` — they never touch
+      the LLM directly.
+
+    Configuration
+    -------------
+    * ``queue_maxsize`` — max pending requests (default: ``_LLM_QUEUE_MAXSIZE``).
+    * ``block_on_full`` — if ``True`` the caller blocks until space is
+      available; if ``False`` a ``Full`` exception is raised immediately.
+    * ``worker_timeout`` — seconds the worker waits for a new item before
+      looping (keeps the thread responsive to ``stop()``).
+    """
+
+    def __init__(
+        self,
+        llm: Optional["MultiProviderLLM"] = None,
+        metrics_collector: Optional["MetricsCollector"] = None,
+        queue_maxsize: int = _LLM_QUEUE_MAXSIZE,
+        block_on_full: bool = True,
+        worker_timeout: float = 1.0,
+    ) -> None:
+        self._llm = llm or MultiProviderLLM()
+        self._metrics = metrics_collector or _metrics_collector
+        self._queue: "Queue[Optional[_LLMRequest]]" = Queue(maxsize=queue_maxsize)
+        self._block_on_full = block_on_full
+        self._worker_timeout = worker_timeout
+        self._stopped = False
+        self._worker = threading.Thread(target=self._drain, daemon=True, name="llm-request-queue-worker")
+        self._worker.start()
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
+    def submit(self, prompt: str, block: Optional[bool] = None) -> "Future[str]":
+        """Enqueue *prompt* and return a ``Future`` that resolves to the LLM response.
+
+        Parameters
+        ----------
+        prompt:
+            The text prompt to send to the LLM.
+        block:
+            Override ``block_on_full`` for this call only.  Pass ``False``
+            to get an immediate ``Full`` exception when the queue is at
+            capacity.
+        """
+        if self._stopped:
+            raise RuntimeError("LLMRequestQueue has been stopped.")
+        req = _LLMRequest(prompt=prompt)
+        should_block = self._block_on_full if block is None else block
+        try:
+            self._queue.put(req, block=should_block)
+        except Full:
+            raise Full(
+                f"LLM request queue is full ({self._queue.maxsize} pending). "
+                "Retry later or increase AMC_LLM_QUEUE_MAXSIZE."
+            )
+        return req.future
+
+    def invoke(self, prompt: str) -> str:
+        """Synchronous helper: submit and block until the result is ready."""
+        return self.submit(prompt).result()
+
+    def stop(self, timeout: float = 5.0) -> None:
+        """Gracefully stop the worker thread."""
+        self._stopped = True
+        self._queue.put(None)  # sentinel
+        self._worker.join(timeout=timeout)
+
+    def health(self) -> Dict[str, Any]:
+        return {
+            "queue_size": self._queue.qsize(),
+            "queue_maxsize": self._queue.maxsize,
+            "block_on_full": self._block_on_full,
+            "worker_alive": self._worker.is_alive(),
+            "stopped": self._stopped,
+            "llm": self._llm.health(),
+        }
+
+    # ------------------------------------------------------------------
+    # Worker
+    # ------------------------------------------------------------------
+
+    def _drain(self) -> None:
+        """Worker loop: pull requests from the queue and invoke the LLM."""
+        while not self._stopped:
+            # Update queue depth metric
+            self._metrics.set_queue_depth(self._queue.qsize())
+
+            try:
+                req = self._queue.get(timeout=self._worker_timeout)
+            except Empty:
+                continue
+            if req is None:  # stop sentinel
+                break
+            try:
+                result = self._llm.invoke(req.prompt)
+                req.future.set_result(result)
+            except Exception as exc:  # noqa: BLE001
+                req.future.set_exception(exc)
+            finally:
+                self._queue.task_done()
+                # Update queue depth after processing
+                self._metrics.set_queue_depth(self._queue.qsize())
+
+
+# Shared singleton — all callers use this queue by default.
+# Override queue_maxsize via AMC_LLM_QUEUE_MAXSIZE env var.
+_llm_request_queue: Optional[LLMRequestQueue] = None
+_llm_request_queue_lock = threading.Lock()
+
+
+def get_llm_request_queue() -> LLMRequestQueue:
+    """Return (or lazily create) the global ``LLMRequestQueue`` singleton."""
+    global _llm_request_queue
+    if _llm_request_queue is None:
+        with _llm_request_queue_lock:
+            if _llm_request_queue is None:
+                _llm_request_queue = LLMRequestQueue(
+                    queue_maxsize=_LLM_QUEUE_MAXSIZE,
+                    block_on_full=True,
+                )
+    return _llm_request_queue
+
+
+# ---------------------------------------------------------------------------
+# Provider Adapters (thin wrappers — extend as APIs evolve)
+# ---------------------------------------------------------------------------
+
+class _BaseProviderAdapter:
+    """Minimal LangChain-compatible adapter base."""
+
+    def invoke(self, prompt: str) -> str:
+        raise NotImplementedError
+
+    def __call__(self, prompt: str) -> str:
+        return self.invoke(prompt)
+
+
+class _CopilotLLMAdapter(_BaseProviderAdapter):
+    """GitHub Copilot Chat completions via REST API."""
+
+    _ENDPOINT = "https://api.githubcopilot.com/chat/completions"
+
+    def __init__(self, token: str, model: str = "gpt-4o") -> None:
+        self._token = token
+        self._model = model
+
+    def invoke(self, prompt: str) -> str:
+        import urllib.request
+        payload = json.dumps({
+            "model": self._model,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode()
+        req = urllib.request.Request(
+            self._ENDPOINT,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {self._token}",
+                "Content-Type": "application/json",
+                "Copilot-Integration-Id": "amc-agent",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+        return data["choices"][0]["message"]["content"]
+
+
+class _JunieLLMAdapter(_BaseProviderAdapter):
+    """JetBrains Junie / AI Assistant completions."""
+
+    _ENDPOINT = "https://api.jetbrains.ai/v1/chat/completions"
+
+    def __init__(self, api_key: str, model: str = "gpt-4o") -> None:
+        self._api_key = api_key
+        self._model = model
+
+    def invoke(self, prompt: str) -> str:
+        import urllib.request
+        payload = json.dumps({
+            "model": self._model,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode()
+        req = urllib.request.Request(
+            self._ENDPOINT,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {self._api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+        return data["choices"][0]["message"]["content"]
+
+
+class _WindsurfLLMAdapter(_BaseProviderAdapter):
+    """Windsurf / Codeium completions."""
+
+    _ENDPOINT = "https://api.codeium.com/v1/chat/completions"
+
+    def __init__(self, api_key: str, model: str = "gpt-4o") -> None:
+        self._api_key = api_key
+        self._model = model
+
+    def invoke(self, prompt: str) -> str:
+        import urllib.request
+        payload = json.dumps({
+            "model": self._model,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode()
+        req = urllib.request.Request(
+            self._ENDPOINT,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {self._api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+        return data["choices"][0]["message"]["content"]
+
+
+class _KilocodeLLMAdapter(_BaseProviderAdapter):
+    """Kilocode orchestrator LLM endpoint."""
+
+    _ENDPOINT = "https://api.kilocode.ai/v1/chat/completions"
+
+    def __init__(self, api_key: str, model: str = "gpt-4o") -> None:
+        self._api_key = api_key
+        self._model = model
+
+    def invoke(self, prompt: str) -> str:
+        import urllib.request
+        payload = json.dumps({
+            "model": self._model,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode()
+        req = urllib.request.Request(
+            self._ENDPOINT,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {self._api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+        return data["choices"][0]["message"]["content"]
+
+
+class _CursorLLMAdapter(_BaseProviderAdapter):
+    """Cursor AI completions."""
+
+    _ENDPOINT = "https://api.cursor.sh/v1/chat/completions"
+
+    def __init__(self, api_key: str, model: str = "gpt-4o") -> None:
+        self._api_key = api_key
+        self._model = model
+
+    def invoke(self, prompt: str) -> str:
+        import urllib.request
+        payload = json.dumps({
+            "model": self._model,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode()
+        req = urllib.request.Request(
+            self._ENDPOINT,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {self._api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+        return data["choices"][0]["message"]["content"]
 
 
 def stable_text_embedding(text: str, dimensions: int = _SKILL_EMBEDDING_DIMENSIONS) -> List[float]:
@@ -1493,7 +2494,7 @@ def safe_delegate(sub_agent: str, work_item: WorkItem, *, registry: "SubAgentReg
         raise SafeToolError("WorkItem must have task_id and description")
 
     # Quota check
-    if agent_entry.active_tasks >= agent_entry.max_concurrent:
+    if agent_entry.semaphore._value <= 0:  # type: ignore[attr-defined]
         raise SafeToolError(
             f"Agent '{sub_agent}' at capacity ({agent_entry.max_concurrent} tasks)"
         )
@@ -1505,7 +2506,7 @@ def safe_delegate(sub_agent: str, work_item: WorkItem, *, registry: "SubAgentReg
                 f"Agent '{sub_agent}' lacks capability for skill '{sid}'"
             )
 
-    agent_entry.active_tasks += 1
+    # NOTE: active_tasks increment moved to dispatch/execution wrapper for symmetry
     logger.info("[%s] Delegated to %s (active=%d)", cid, sub_agent, agent_entry.active_tasks)
 
     oplog = _get_current_oplog()
@@ -1747,6 +2748,13 @@ class SubAgentEntry:
     max_concurrent: int = 4
     active_tasks: int = 0
     handler: Optional[Callable[[WorkItem], str]] = None
+    # Semaphore is initialised in __post_init__ from max_concurrent.
+    # It is the authoritative concurrency gate; active_tasks is a
+    # read-only observability counter kept in sync inside the wrapper.
+    semaphore: threading.Semaphore = field(default=None, init=False)  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        self.semaphore = threading.Semaphore(self.max_concurrent)
 
     def health(self) -> Dict[str, Any]:
         return {
@@ -1754,7 +2762,7 @@ class SubAgentEntry:
             "capabilities": self.capabilities,
             "active_tasks": self.active_tasks,
             "max_concurrent": self.max_concurrent,
-            "available": self.active_tasks < self.max_concurrent,
+            "available": self.semaphore._value > 0,  # type: ignore[attr-defined]
         }
 
 
@@ -1800,19 +2808,43 @@ def assign_sub_agents(
 
     Returns ordered list of (agent, work_item) tuples sorted by risk priority
     (high risk first).
+
+    SAFETY: Uses semaphore availability check WITHOUT acquiring. The actual
+    semaphore acquisition happens in _dispatch_task_wrapper. This creates a
+    race window but is acceptable because:
+    1. Assignment happens synchronously in the orchestrator
+    2. Dispatch happens immediately after assignment in the same thread
+    3. The semaphore.acquire(blocking=False) in _dispatch_task_wrapper
+       provides the final authoritative check
+    4. Any TOCTOU race results in a logged overload error, not silent failure
+
+    For multi-threaded assignment (not currently used), wrap this function
+    in a lock or use optimistic reservation with rollback.
     """
     cid = _get_correlation_id()
     assignments: List[Tuple[SubAgentEntry, WorkItem, int]] = []
 
     for skill_id, confidence in skill_list:
         candidates = registry.find_for_skill(skill_id)
-        available = [c for c in candidates if c.active_tasks < c.max_concurrent]
+        # Check semaphore availability (not acquiring yet)
+        # Actual acquisition happens in _dispatch_task_wrapper
+        available = [c for c in candidates if c.semaphore._value > 0]  # type: ignore[attr-defined]
 
         if not available:
-            logger.warning("[%s] No available agent for skill '%s'", cid, skill_id)
+            logger.warning(
+                "[%s] No available agent for skill '%s' (all at capacity)",
+                cid, skill_id
+            )
+            # Log current capacity for observability
+            for c in candidates:
+                logger.debug(
+                    "[%s] Agent '%s': %d/%d active tasks, semaphore=%d",
+                    cid, c.name, c.active_tasks, c.max_concurrent,
+                    c.semaphore._value  # type: ignore[attr-defined]
+                )
             continue
 
-        # Pick agent with fewest active tasks
+        # Pick agent with fewest active tasks (load balancing)
         agent = min(available, key=lambda a: a.active_tasks)
         work = WorkItem(
             task_id=f"{skill_id}_{uuid.uuid4().hex[:8]}",
@@ -1823,11 +2855,18 @@ def assign_sub_agents(
         # Priority from risk (higher risk = higher priority number)
         priority = work.risk_level.priority
         assignments.append((agent, work, priority))
+        logger.debug(
+            "[%s] Assigned skill '%s' to agent '%s' (%d/%d active)",
+            cid, skill_id, agent.name, agent.active_tasks, agent.max_concurrent
+        )
 
     # Sort: high risk first
     assignments.sort(key=lambda t: t[2], reverse=True)
     result = [(a, w) for a, w, _ in assignments]
-    logger.info("[%s] Assigned %d sub-agent tasks", cid, len(result))
+    logger.info(
+        "[%s] Assigned %d sub-agent tasks (sorted by priority)",
+        cid, len(result)
+    )
     return result
 
 
@@ -1846,7 +2885,10 @@ def _run_subagent_task(
     work: WorkItem,
     max_retries: int = 3,
 ) -> SubAgentResult:
-    """Execute a single sub-agent task with exponential backoff retry."""
+    """Execute a single sub-agent task with exponential backoff retry.
+
+    NOTE: Caller is responsible for active_tasks increment/decrement symmetry.
+    """
     cid = _get_correlation_id()
     retries = 0
 
@@ -1859,7 +2901,6 @@ def _run_subagent_task(
                 output = f"[dry-run] {agent.name} handled {work.task_id}: {work.description}"
 
             elapsed = time.monotonic() - start
-            agent.active_tasks = max(0, agent.active_tasks - 1)
             logger.info(
                 "[%s] Agent %s completed %s in %.2fs",
                 cid, agent.name, work.task_id, elapsed,
@@ -1876,7 +2917,6 @@ def _run_subagent_task(
             elapsed = time.monotonic() - start
             retries += 1
             if retries > max_retries:
-                agent.active_tasks = max(0, agent.active_tasks - 1)
                 logger.error(
                     "[%s] Agent %s failed %s after %d retries: %s",
                     cid, agent.name, work.task_id, retries, exc,
@@ -1889,16 +2929,19 @@ def _run_subagent_task(
                     elapsed_seconds=round(elapsed, 3),
                     retries=retries,
                 )
-            # Exponential backoff: 1s, 2s, 4s
-            delay = 2 ** (retries - 1)
+            # Decorrelated jitter backoff (avoids synchronized retry waves)
+            # Formula: delay = min(max_delay, uniform(1, prev_delay * 3))
+            # First retry: uniform(1, 3), second: up to 9s, third: up to 27s, capped at 30s
+            _max_delay = 30.0
+            _prev_delay = 2 ** (retries - 1)  # base reference only
+            delay = min(_max_delay, random.uniform(1.0, _prev_delay * 3))
             logger.warning(
-                "[%s] Agent %s retry %d/%d for %s (backoff=%.1fs): %s",
+                "[%s] Agent %s retry %d/%d for %s (jitter_backoff=%.2fs): %s",
                 cid, agent.name, retries, max_retries, work.task_id, delay, exc,
             )
             time.sleep(delay)
 
     # Unreachable, satisfies type checker
-    agent.active_tasks = max(0, agent.active_tasks - 1)
     return SubAgentResult(
         agent_name=agent.name,
         task_id=work.task_id,
@@ -1909,21 +2952,57 @@ def _run_subagent_task(
     )
 
 
+def _dispatch_task_wrapper(agent: SubAgentEntry, work: WorkItem, max_retries: int = 3) -> SubAgentResult:
+    """
+    Wrapper for _run_subagent_task that enforces per-agent concurrency via a
+    Semaphore.  The semaphore is the authoritative gate — no race conditions,
+    no negative counters.  active_tasks is kept as a read-only observability
+    counter inside the same critical section.
+
+    This is the ONLY entry point for task execution; direct calls to
+    _run_subagent_task bypass concurrency accounting and MUST be avoided.
+    """
+    acquired = agent.semaphore.acquire(blocking=False)
+    if not acquired:
+        raise RuntimeError(
+            f"Agent '{agent.name}' overloaded: {agent.active_tasks}/{agent.max_concurrent}"
+        )
+
+    agent.active_tasks += 1
+    _metrics_collector.increment_agent_tasks(agent.name)
+    try:
+        return _run_subagent_task(agent, work, max_retries)
+    finally:
+        agent.active_tasks -= 1
+        _metrics_collector.decrement_agent_tasks(agent.name)
+        agent.semaphore.release()
+
+
+# ---------------------------------------------------------------------------
+# Concurrency policy constants (align implementation with policy: max 4)
+# ---------------------------------------------------------------------------
+
+_MAX_GLOBAL_WORKERS: int = int(os.environ.get("AMC_MAX_GLOBAL_WORKERS", "4"))
+_MAX_AGENT_CONCURRENCY: int = int(os.environ.get("AMC_MAX_AGENT_CONCURRENCY", "4"))
+_TASK_QUEUE_MAXSIZE: int = int(os.environ.get("AMC_TASK_QUEUE_MAXSIZE", "100"))
+
+
 def _detect_optimal_workers(explicit: Optional[int] = None) -> int:
     """Auto-detect optimal thread pool size based on system capacity.
 
-    For I/O-bound workload (the orchestrator case), we use:
-        cpu_count * 2  (capped at 32 for oversubscription protection)
+    Policy: capped at ``_MAX_GLOBAL_WORKERS`` (default 4, override via
+    ``AMC_MAX_GLOBAL_WORKERS`` env var) to align with the documented contract.
 
-    If an explicit value is provided, it is respected (backwards compatibility).
+    If an explicit value is provided it is still capped by the policy ceiling.
     """
     if explicit is not None:
-        logger.info("Using explicit worker count: %d", explicit)
-        return max(1, explicit)
+        capped = min(max(1, explicit), _MAX_GLOBAL_WORKERS)
+        logger.info("Using explicit worker count: %d (policy cap=%d)", capped, _MAX_GLOBAL_WORKERS)
+        return capped
 
     cpu = os.cpu_count() or 4
-    optimal = min(cpu * 2, 32)
-    logger.info("Auto-detected orchestrator workers: %d (cpu=%d)", optimal, cpu)
+    optimal = min(cpu, _MAX_GLOBAL_WORKERS)
+    logger.info("Auto-detected orchestrator workers: %d (cpu=%d, cap=%d)", optimal, cpu, _MAX_GLOBAL_WORKERS)
     return optimal
 
 
@@ -1943,11 +3022,16 @@ class Orchestrator:
         max_workers: Optional[int] = None,
         max_parallel: Optional[int] = None,  # backwards-compat alias
         max_retries: int = 3,
+        queue_maxsize: Optional[int] = None,
+        block_on_full: bool = True,
     ):
         # Resolve worker count: explicit max_workers > max_parallel (legacy) > auto-detect
         resolved = max_workers if max_workers is not None else max_parallel
         self._max_workers = _detect_optimal_workers(resolved)
         self._max_retries = max_retries
+        self._block_on_full = block_on_full
+        _qsize = queue_maxsize if queue_maxsize is not None else _TASK_QUEUE_MAXSIZE
+        self._task_queue: Queue[Tuple[SubAgentEntry, WorkItem]] = Queue(maxsize=_qsize)
         self._progress: Dict[str, str] = {}
         self._lock = threading.Lock()
         self._override_queue: List[Tuple[SubAgentEntry, WorkItem]] = []
@@ -1960,6 +3044,23 @@ class Orchestrator:
             self._override_queue.append((agent, work))
             logger.info("Manual override queued: %s -> %s", agent.name, work.task_id)
 
+    def _enqueue(self, agent: SubAgentEntry, work: WorkItem) -> bool:
+        """Admit a task into the bounded queue.
+
+        Returns True if admitted (task placed in queue), False if rejected
+        (queue full and block_on_full=False).
+        """
+        try:
+            self._task_queue.put((agent, work), block=self._block_on_full, timeout=None)
+            return True
+        except Full:
+            logger.warning(
+                "Backpressure: task_queue full (maxsize=%d), rejecting task %s",
+                self._task_queue.maxsize,
+                work.task_id,
+            )
+            return False
+
     def parallelize(
         self,
         assignments: List[Tuple[SubAgentEntry, WorkItem]],
@@ -1967,8 +3068,16 @@ class Orchestrator:
         """
         Run sub-agent tasks in parallel using ThreadPoolExecutor with
         dynamically-sized worker pool.
+
+        Tasks are admitted through a bounded queue (backpressure gate) before
+        being dispatched to the thread pool.  If the queue is full and
+        ``block_on_full=False``, excess tasks are rejected and a failed
+        SubAgentResult is returned for each rejected task.
+
+        Uses _dispatch_task_wrapper to guarantee symmetric active_tasks accounting.
         """
         cid = _get_correlation_id()
+        start_time = time.monotonic()
 
         # Prepend overrides (they run first and are high-priority)
         with self._lock:
@@ -1976,18 +3085,56 @@ class Orchestrator:
             self._override_queue.clear()
 
         if not all_tasks:
+            logger.debug("[%s] No tasks to parallelize", cid)
             return []
 
-        results: List[SubAgentResult] = []
+        # Log initial state for observability
+        logger.info(
+            "[%s] Orchestrator.parallelize: %d tasks, max_workers=%d, queue_maxsize=%d",
+            cid, len(all_tasks), self._max_workers, self._task_queue.maxsize
+        )
+
+        # --- Backpressure gate: enqueue all tasks through the bounded queue ---
+        # Tasks are placed into the bounded queue first; if the queue is full
+        # and block_on_full=False, the task is rejected immediately.
+        rejected_results: List[SubAgentResult] = []
+        for agent, work in all_tasks:
+            if self._enqueue(agent, work):
+                with self._lock:
+                    self._progress[work.task_id] = "queued"
+            else:
+                with self._lock:
+                    self._progress[work.task_id] = "rejected"
+                logger.warning(
+                    "[%s] Task rejected due to backpressure: %s (agent=%s, queue_depth=%d)",
+                    cid, work.task_id, agent.name, self._task_queue.qsize()
+                )
+                rejected_results.append(
+                    SubAgentResult(
+                        agent_name=agent.name,
+                        task_id=work.task_id,
+                        success=False,
+                        output="Task rejected: backpressure queue full",
+                        elapsed_seconds=0,
+                    )
+                )
+
+        # Drain the queue into the admitted list for dispatch
+        admitted: List[Tuple[SubAgentEntry, WorkItem]] = []
+        while not self._task_queue.empty():
+            admitted.append(self._task_queue.get_nowait())
+
+        results: List[SubAgentResult] = list(rejected_results)
+
+        if not admitted:
+            return results
 
         with ThreadPoolExecutor(max_workers=self._max_workers) as pool:
             futures: Dict[Future[SubAgentResult], str] = {}
 
-            for agent, work in all_tasks:
-                with self._lock:
-                    self._progress[work.task_id] = "queued"
-
-                future = pool.submit(_run_subagent_task, agent, work, self._max_retries)
+            for agent, work in admitted:
+                # Use wrapper to ensure symmetric active_tasks increment/decrement
+                future = pool.submit(_dispatch_task_wrapper, agent, work, self._max_retries)
                 futures[future] = work.task_id
 
                 with self._lock:
@@ -2026,13 +3173,33 @@ class Orchestrator:
                     output=r.output,
                 )
 
+        # Log final metrics for observability
+        elapsed = time.monotonic() - start_time
+        success_count = sum(1 for r in results if r.success)
+        failure_count = len(results) - success_count
+        rejected_count = len(rejected_results)
+
         logger.info(
-            "[%s] Orchestrator finished: %d/%d succeeded (workers=%d)",
+            "[%s] Orchestrator finished: %d/%d succeeded, %d failed, %d rejected "
+            "(elapsed=%.2fs, workers=%d, queue_depth=%d)",
             cid,
-            sum(1 for r in results if r.success),
+            success_count,
             len(results),
+            failure_count,
+            rejected_count,
+            elapsed,
             self._max_workers,
+            self._task_queue.qsize(),
         )
+
+        # Log retry stats if any retries occurred
+        total_retries = sum(r.retries for r in results)
+        if total_retries > 0:
+            logger.info(
+                "[%s] Retry summary: %d total retries across %d tasks",
+                cid, total_retries, sum(1 for r in results if r.retries > 0)
+            )
+
         return results
 
     def get_progress(self) -> Dict[str, str]:
@@ -2045,6 +3212,9 @@ class Orchestrator:
                 "max_parallel": self._max_workers,  # renamed internally but preserve key for compatibility
                 "pending_overrides": len(self._override_queue),
                 "tracked_tasks": len(self._progress),
+                "queue_maxsize": self._task_queue.maxsize,
+                "queue_size": self._task_queue.qsize(),
+                "block_on_full": self._block_on_full,
                 "progress": dict(self._progress),
             }
 
@@ -3050,7 +4220,9 @@ def make_amc_agent(
     task_history: Optional[TaskHistory] = None,
 ) -> Any:
     _require_langchain_runtime()
-    llm = OpenAI(model_name="gpt-4o", temperature=0)
+    # Route all LLM calls through the central request queue so every agent
+    # shares one serialized path — no per-instance rate-limit contention.
+    llm = get_llm_request_queue()
     qa_chain = RetrievalQA.from_chain_type(
         llm=llm,
         retriever=vectorstore.as_retriever(),
@@ -4051,21 +5223,18 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
     based on system capacity to avoid artificial rate limiting.
     """
 
-    # Compute a high but safe default concurrency per agent.
-    # Agents are I/O-bound (LLM calls, file I/O) so oversubscription is fine.
-    cpu_count = os.cpu_count() or 4
-    # Base: 4x CPU with a cap of 128; ensures plenty of capacity
-    BASE_MAX_CONCURRENT = min(cpu_count * 4, 128)
-    # Specialized heavy agents get a more conservative limit
-    HEAVY_AGENT_LIMIT = max(32, cpu_count * 2)
-    # Very light agents (mostly pure compute) keep high but capped
-    LIGHT_AGENT_LIMIT = min(cpu_count * 6, 256)
+    # Concurrency limits aligned with policy contract (max 4 per agent).
+    # Override via AMC_MAX_AGENT_CONCURRENCY env var.
+    BASE_MAX_CONCURRENT = _MAX_AGENT_CONCURRENCY          # default 4
+    HEAVY_AGENT_LIMIT   = _MAX_AGENT_CONCURRENCY          # default 4
+    LIGHT_AGENT_LIMIT   = _MAX_AGENT_CONCURRENCY          # default 4
 
     logger.info(
-        "Registering subagents: base_concurrency=%d, heavy=%d, light=%d",
+        "Registering subagents: base_concurrency=%d, heavy=%d, light=%d (policy cap=%d)",
         BASE_MAX_CONCURRENT,
         HEAVY_AGENT_LIMIT,
         LIGHT_AGENT_LIMIT,
+        _MAX_AGENT_CONCURRENCY,
     )
 
     # --- Primary engineering agent (mirrors .github/agents/AMC.agent.md) ---
@@ -4739,6 +5908,43 @@ def main() -> None:
     # Cleanup
     skills_config.stop()
     cmd_config.stop()
+
+    # Print final metrics
+    print("\n" + "="*60)
+    print(_metrics_collector.summary())
+    print("="*60)
+
+
+def get_metrics_report() -> Dict[str, Any]:
+    """Get comprehensive system observability metrics.
+
+    Returns:
+        Dictionary containing:
+          - requests_per_sec: Current windowed rate
+          - rate_limit_429_count: 429 errors per provider
+          - queue_depth: Current pending requests
+          - active_agent_tasks: Tasks per agent
+          - latency_percentiles: p50/p95/p99 per provider
+          - success_rates: Success percentage per provider
+          - llm_health: Full LLM system health
+          - circuit_breaker: Circuit breaker status
+
+    Usage:
+        >>> report = get_metrics_report()
+        >>> print(json.dumps(report, indent=2))
+    """
+    queue = get_llm_request_queue()
+    return {
+        "metrics": _metrics_collector.health(),
+        "llm_queue": queue.health(),
+        "rate_limiter": _llm_rate_limiter.health(),
+        "circuit_breaker": _llm_circuit_breaker.health(),
+    }
+
+
+def print_metrics_summary() -> None:
+    """Print human-readable metrics summary to stdout."""
+    print(_metrics_collector.summary())
 
 
 if __name__ == "__main__":

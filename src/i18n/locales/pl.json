@@ -131,7 +131,9 @@
         "testimonialsRegion": "Rekomendacje pacjentów",
         "skipToMain": "Przejdź do treści głównej",
         "openMenu": "Otwórz menu",
-        "closeMenu": "Zamknij menu"
+        "closeMenu": "Zamknij menu",
+        "primaryNav": "Nawigacja główna",
+        "logoLink": "Art Medical Center — strona główna"
     },
     "chatbot": {
         "title": "Asystent AMC",
