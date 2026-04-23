@@ -1,0 +1,20 @@
+[
+    {
+        "name": "First-load JS — shared app chunk",
+        "path": ".next/static/chunks/main-app-*.js",
+        "limit": "150 KB",
+        "gzip": true
+    },
+    {
+        "name": "First-load JS — framework chunk",
+        "path": ".next/static/chunks/framework-*.js",
+        "limit": "60 KB",
+        "gzip": true
+    },
+    {
+        "name": "All initial chunks (headroom budget)",
+        "path": ".next/static/chunks/*.js",
+        "limit": "420 KB",
+        "gzip": true
+    }
+]

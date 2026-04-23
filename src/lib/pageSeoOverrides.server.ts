@@ -18,6 +18,59 @@ import {
     type PageSeoOverride,
 } from './pageSeoOverrides';
 
+let hasWarnedAboutSeoOverrideSchemaCompatibility = false;
+
+function getErrorCode(candidate: unknown): string {
+    if (!candidate || typeof candidate !== 'object') return '';
+    if ('code' in candidate) {
+        return String((candidate as { code?: unknown }).code ?? '');
+    }
+    return '';
+}
+
+function getErrorMessage(candidate: unknown): string {
+    if (candidate instanceof Error) return candidate.message;
+    if (!candidate || typeof candidate !== 'object') return '';
+    if ('message' in candidate) {
+        return String((candidate as { message?: unknown }).message ?? '');
+    }
+    return '';
+}
+
+function isSchemaCompatibilityError(error: unknown): boolean {
+    const stack = [error];
+
+    while (stack.length > 0) {
+        const current = stack.pop();
+        if (!current) continue;
+
+        const code = getErrorCode(current);
+        if (code === '42P01' || code === '42703') {
+            return true;
+        }
+
+        const message = getErrorMessage(current).toLowerCase();
+        if (
+            message.includes('relation') &&
+            message.includes('does not exist') &&
+            message.includes('page_seo_overrides')
+        ) {
+            return true;
+        }
+
+        if (
+            current &&
+            typeof current === 'object' &&
+            'cause' in current &&
+            (current as { cause?: unknown }).cause
+        ) {
+            stack.push((current as { cause?: unknown }).cause);
+        }
+    }
+
+    return false;
+}
+
 /**
  * Shared cache tag used by `unstable_cache` entries keyed to page SEO data.
  * Mutators (`savePageSeoOverride`, `deletePageSeoOverride`) revalidate this
@@ -53,14 +106,24 @@ async function loadPageSeoOverrideUncached(
         const rows = await db
             .select()
             .from(pageSeoOverrides)
-            .where(
-                and(eq(pageSeoOverrides.pageKey, pageKey), eq(pageSeoOverrides.locale, locale))
-            )
+            .where(and(eq(pageSeoOverrides.pageKey, pageKey), eq(pageSeoOverrides.locale, locale)))
             .limit(1);
 
         if (!rows[0]) return createEmptyPageSeoOverride(pageKey, locale);
         return rowToOverride(rows[0], pageKey, locale);
     } catch (error) {
+        if (isSchemaCompatibilityError(error)) {
+            if (!hasWarnedAboutSeoOverrideSchemaCompatibility) {
+                hasWarnedAboutSeoOverrideSchemaCompatibility = true;
+                log.warn('Page SEO override table is unavailable; using fallback metadata', {
+                    pageKey,
+                    locale,
+                    error,
+                });
+            }
+            return createEmptyPageSeoOverride(pageKey, locale);
+        }
+
         log.error('Failed to load page SEO override', { pageKey, locale, error });
         return createEmptyPageSeoOverride(pageKey, locale);
     }
@@ -100,9 +163,7 @@ export async function listPageSeoOverrides(): Promise<PageSeoOverride[]> {
         const rows = await db.select().from(pageSeoOverrides);
         return rows
             .filter((r) => isPageSeoKey(r.pageKey) && isPageSeoLocale(r.locale))
-            .map((r) =>
-                rowToOverride(r, r.pageKey as PageSeoKey, r.locale as PageSeoLocale)
-            );
+            .map((r) => rowToOverride(r, r.pageKey as PageSeoKey, r.locale as PageSeoLocale));
     } catch (error) {
         log.error('Failed to list page SEO overrides', { error });
         return [];

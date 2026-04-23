@@ -1,4 +1,4 @@
-import LandingHeader from '@/components/LandingHeader';
+import LandingHeader from '@/components/header/LandingHeaderServer';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
 import { BrowserEngineGlassManager } from '@/components/performance/BrowserEngineGlassManager';
 import { DeferredStylesLoader } from '@/components/performance/DeferredStyles';

@@ -9,6 +9,8 @@ interface WebVitalsMetric {
     value: number;
     rating: 'good' | 'needs-improvement' | 'poor';
     delta: number;
+    /** Surface attribution for INP — derived from PerformanceEventTiming.target. */
+    surface?: string;
 }
 
 type VitalsCallback = (metric: WebVitalsMetric) => void;
@@ -174,12 +176,23 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
     // INP (Interaction to Next Paint)
     if (supported.includes('event')) {
         let inpValue = 0;
+        let inpSurface: string | undefined;
+
+        const resolveSurface = (target: EventTarget | null): string | undefined => {
+            if (!(target instanceof Element)) return undefined;
+            const host = target.closest('[data-surface]');
+            return host?.getAttribute('data-surface') ?? undefined;
+        };
 
         const inpObserver = new PerformanceObserver((list) => {
             for (const entry of list.getEntries()) {
                 const duration = entry.duration;
                 if (duration > inpValue) {
                     inpValue = duration;
+                    // `target` is part of PerformanceEventTiming; may be null
+                    // for cross-origin / detached targets.
+                    const eventEntry = entry as PerformanceEventTiming;
+                    inpSurface = resolveSurface(eventEntry.target ?? null);
                 }
             }
         });
@@ -192,6 +205,7 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
                     value: inpValue,
                     rating: getRating('INP', inpValue),
                     delta: inpValue,
+                    surface: inpSurface,
                 });
             }
             inpObserver.disconnect();
@@ -311,6 +325,7 @@ export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorP
                 page,
                 [`${metric.name}_rating`]: metric.rating,
                 [`${metric.name}_value`]: metric.value,
+                ...(metric.surface ? { [`${metric.name}_surface`]: metric.surface } : {}),
             });
 
             if (reportEndpoint) {
@@ -318,6 +333,7 @@ export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorP
                     name: metric.name,
                     value: metric.value,
                     rating: metric.rating,
+                    surface: metric.surface,
                     page,
                     geoRegion,
                     deviceType,

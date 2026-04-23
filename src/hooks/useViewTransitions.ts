@@ -158,22 +158,40 @@ export const useTransitionLink = (
         transitionType?: TransitionType;
     }
 ) => {
-    const { navigate } = useViewTransitions();
+    const { navigate, supportsTransitions } = useViewTransitions();
     const localTransitioningRef = useRef(false);
 
     const handleClick = useCallback(
         (event: React.MouseEvent<HTMLAnchorElement>) => {
-            event.preventDefault();
+            /* Browsers without View Transitions (Safari < 18, Firefox) get no
+               benefit from intercepting the click — yielding control back to
+               Next's native <Link> is materially faster for INP (saves the
+               50-150ms React scheduler round-trip + the 100ms debounce gate). */
+            if (!supportsTransitions) {
+                return;
+            }
 
+            // Honour modifier clicks / non-primary buttons the native way.
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            event.preventDefault();
             if (localTransitioningRef.current) return;
 
             localTransitioningRef.current = true;
-            // Fire navigation without awaiting — page responds immediately
             navigate(to, { replace: options?.replace }).finally(() => {
                 localTransitioningRef.current = false;
             });
         },
-        [navigate, to, options]
+        [navigate, to, options, supportsTransitions]
     );
 
     return {
