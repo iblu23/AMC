@@ -49,23 +49,26 @@ export const startViewTransition = async (
     const transition = pageTransitions[transitionType];
 
     try {
+        document.documentElement.style.setProperty(
+            '--transition-duration',
+            `${transition.duration}ms`
+        );
+        document.documentElement.style.setProperty('--transition-easing', transition.easing);
+        document.documentElement.setAttribute('data-transition', transition.name);
+
         const viewTransition = (document as any).startViewTransition(async () => {
             await callback();
         });
 
-        // Set custom properties for CSS transitions
-        if (viewTransition) {
-            document.documentElement.style.setProperty(
-                '--transition-duration',
-                `${transition.duration}ms`
-            );
-            document.documentElement.style.setProperty('--transition-easing', transition.easing);
-            document.documentElement.setAttribute('data-transition', transition.name);
-
-            await viewTransition.finished;
-
-            // Clean up
-            document.documentElement.removeAttribute('data-transition');
+        // Clean up after animation — fire-and-forget, don't block navigation
+        if (viewTransition?.finished) {
+            viewTransition.finished
+                .then(() => {
+                    document.documentElement.removeAttribute('data-transition');
+                })
+                .catch(() => {
+                    document.documentElement.removeAttribute('data-transition');
+                });
         }
     } catch (error) {
         logger.warn('View transition failed, falling back to instant navigation:', { error: error });

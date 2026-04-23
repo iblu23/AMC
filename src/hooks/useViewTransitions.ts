@@ -158,25 +158,28 @@ export const useTransitionLink = (
         transitionType?: TransitionType;
     }
 ) => {
-    const { navigate, isTransitioning } = useViewTransitions();
+    const { navigate } = useViewTransitions();
+    const localTransitioningRef = useRef(false);
 
     const handleClick = useCallback(
-        async (event: React.MouseEvent<HTMLAnchorElement>) => {
+        (event: React.MouseEvent<HTMLAnchorElement>) => {
             event.preventDefault();
 
-            if (isTransitioning) return;
+            if (localTransitioningRef.current) return;
 
-            await navigate(to, {
-                replace: options?.replace,
+            localTransitioningRef.current = true;
+            // Fire navigation without awaiting — page responds immediately
+            navigate(to, { replace: options?.replace }).finally(() => {
+                localTransitioningRef.current = false;
             });
         },
-        [navigate, to, options, isTransitioning]
+        [navigate, to, options]
     );
 
     return {
         href: to,
         onClick: handleClick,
-        'aria-disabled': isTransitioning,
-        'data-transitioning': isTransitioning,
+        'aria-disabled': false,
+        'data-transitioning': false,
     };
 };
