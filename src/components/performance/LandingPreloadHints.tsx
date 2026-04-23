@@ -26,6 +26,9 @@ export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
              */}
             {/* Preload the header logo SVG */}
             <link rel="preload" href="/Napis.svg" as="image" type="image/svg+xml" />
+            {/* Preconnect to critical origins */}
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
             {/* DNS prefetch for image CDN */}
             <link rel="dns-prefetch" href="//pub-565505291ace4bbfb86082c8367bf66c.r2.dev" />
             <link

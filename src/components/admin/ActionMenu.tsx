@@ -67,12 +67,12 @@ export default function ActionMenu({
 
         document.addEventListener('mousedown', handlePointerDown);
         document.addEventListener('keydown', handleEscape);
-        window.addEventListener('scroll', handleScroll, true);
+        window.addEventListener('scroll', handleScroll, { passive: true });
 
         return () => {
             document.removeEventListener('mousedown', handlePointerDown);
             document.removeEventListener('keydown', handleEscape);
-            window.removeEventListener('scroll', handleScroll, true);
+            window.removeEventListener('scroll', handleScroll);
         };
     }, [open, updatePosition]);
 

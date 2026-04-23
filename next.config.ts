@@ -413,8 +413,12 @@ const nextConfig: NextConfig = {
             '@react-three/fiber',
             '@react-three/drei',
             '@tanstack/react-query',
+            '@hookform/resolvers',
+            'react-hook-form',
             'zod',
             'zustand',
+            'clsx',
+            'class-variance-authority',
             'colord',
             'oklch',
             '@dnd-kit/core',
@@ -426,6 +430,9 @@ const nextConfig: NextConfig = {
             '@sentry/react',
             '@sentry-internal/browser-utils',
             '@sentry-internal/replay',
+            'react-i18next',
+            'i18next',
+            'uuid',
         ],
     },
 
@@ -516,6 +523,36 @@ const nextConfig: NextConfig = {
                         priority: 90,
                         reuseExistingChunk: true,
                         minChunks: 2,
+                    },
+
+                    // ─ NEW: i18n utilities — loaded after initial render
+                    i18n: {
+                        test: /[\\/]node_modules[\\/](react-i18next|i18next)[\\/]/,
+                        name: 'i18n-vendor',
+                        chunks: 'async' as const,
+                        priority: 42,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
+                    // ─ NEW: Analytics — loaded post-FCP only
+                    analytics: {
+                        test: /[\\/]src[\\/]lib[\\/]analytics[\\/]/,
+                        name: 'analytics-vendor',
+                        chunks: 'async' as const,
+                        priority: 41,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+
+                    // ─ NEW: Performance orchestrator — loaded after first interaction
+                    performanceOrchestrator: {
+                        test: /[\\/]src[\\/]lib[\\/]performance[\\/]/,
+                        name: 'performance-orchestrator',
+                        chunks: 'async' as const,
+                        priority: 39,
+                        reuseExistingChunk: true,
+                        enforce: true,
                     },
 
                     // CSS Modules from the design-system primitives are not

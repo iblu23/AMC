@@ -67,22 +67,16 @@ function detectBrowserEngine(userAgent: string): BrowserEngine {
  * before external CSS files finish downloading (saves ~1.4s FCP).
  */
 /**
- * Google Tag Manager queuing stub.
+ * Critical CSS inlined in document head for above-the-fold content.
+ * 2. Base reset & typography (html, body, headings, paragraphs)
+ * 3. Above-fold layout primitives (flex, grid, positioning, z-index)
+ * 4. Hero section glassmorphism (rounded panels, backdrop-blur, gradients)
+ * 5. Header navigation skeleton (fixed, flex, glassmorphic pills)
+ * 6. Critical animations (reveal, pulse, gradient)
  *
- * Guarantees `window.gtag(...)` calls are safe to make before the real
- * `www.googletagmanager.com/gtag/js` bundle loads. Any queued commands are
- * replayed once the deferred loader in `AnalyticsTracker` attaches the real
- * container (after analytics consent + verified interaction + FCP + idle).
- *
- * This is the ENTIRE server-side GTM footprint — the heavy script is now
- * fetched at runtime via the same-origin `/third-party/gtag/js` rewrite.
+ * Goal: enable meaningful first paint from inline styles alone,
+ * before external CSS files finish downloading (saves ~1.4s FCP).
  */
-const GTAG_QUEUE_STUB =
-    'window.dataLayer=window.dataLayer||[];' +
-    'function gtag(){dataLayer.push(arguments);}' +
-    'window.gtag=gtag;' +
-    'gtag("js",new Date());';
-
 const CRITICAL_ABOVE_FOLD_CSS = `
 :root{
 --fluid-2xl:clamp(1.25rem,1.05rem + 1vw,1.5rem);
@@ -351,24 +345,6 @@ export default async function RootLayout({
             suppressHydrationWarning
         >
             <head>
-                {/*
-                 * GTM queuing stub only.
-                 *
-                 * The real `https://www.googletagmanager.com/gtag/js` loader is now
-                 * injected by `AnalyticsTracker` after analytics-consent + verified
-                 * first interaction + FCP + idle (and via the /third-party/gtag/js
-                 * same-origin rewrite so we avoid a pre-consent DNS/TLS hop).
-                 *
-                 * This stub guarantees `window.gtag(...)` calls made before GTM loads
-                 * are queued into `dataLayer` and replayed once the real container
-                 * arrives, preserving GA event fidelity while removing the ~202 s of
-                 * main-thread script evaluation that GTM cost when it was eager.
-                 */}
-                <script
-                    nonce={normalizedCspNonce}
-                    dangerouslySetInnerHTML={{ __html: GTAG_QUEUE_STUB }}
-                    suppressHydrationWarning
-                />
                 <style
                     nonce={normalizedCspNonce}
                     dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}

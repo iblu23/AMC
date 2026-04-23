@@ -36,16 +36,16 @@ function waitForUserReady(): Promise<void> {
         const onReadySignal = () => finish();
 
         const cleanup = () => {
-            window.removeEventListener('pointerdown', onReadySignal, true);
-            window.removeEventListener('keydown', onReadySignal, true);
-            window.removeEventListener('scroll', onReadySignal, true);
-            document.removeEventListener('visibilitychange', onReadySignal, true);
+            window.removeEventListener('pointerdown', onReadySignal);
+            window.removeEventListener('keydown', onReadySignal);
+            window.removeEventListener('scroll', onReadySignal);
+            document.removeEventListener('visibilitychange', onReadySignal);
         };
 
-        window.addEventListener('pointerdown', onReadySignal, true);
-        window.addEventListener('keydown', onReadySignal, true);
-        window.addEventListener('scroll', onReadySignal, true);
-        document.addEventListener('visibilitychange', onReadySignal, true);
+        window.addEventListener('pointerdown', onReadySignal);
+        window.addEventListener('keydown', onReadySignal);
+        window.addEventListener('scroll', onReadySignal, { passive: true });
+        document.addEventListener('visibilitychange', onReadySignal);
 
         if ('requestIdleCallback' in window) {
             window.requestIdleCallback(() => finish(), { timeout: 4000 });

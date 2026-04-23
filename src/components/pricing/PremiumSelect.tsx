@@ -226,10 +226,10 @@ function PremiumSelectImpl({
         if (!isOpen) return;
         const onScrollOrResize = () => recomputeLayout();
         window.addEventListener('resize', onScrollOrResize);
-        window.addEventListener('scroll', onScrollOrResize, true);
+        window.addEventListener('scroll', onScrollOrResize, { passive: true });
         return () => {
             window.removeEventListener('resize', onScrollOrResize);
-            window.removeEventListener('scroll', onScrollOrResize, true);
+            window.removeEventListener('scroll', onScrollOrResize);
         };
     }, [isOpen, recomputeLayout]);
 

@@ -3,7 +3,6 @@ import { SafePremiumBackground } from '@/components/SafePremiumBackground';
 import { BrowserEngineGlassManager } from '@/components/performance/BrowserEngineGlassManager';
 import { DeferredStylesLoader } from '@/components/performance/DeferredStyles';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
-import { RouteAnalyticsBootstrap } from '@/app/components/RouteAnalyticsBootstrap';
 import MarketingShell from './_shell';
 
 export default async function MarketingLayout({
@@ -28,7 +27,6 @@ export default async function MarketingLayout({
                 {modal}
                 <MarketingShell year={currentYear} />
             </div>
-            <RouteAnalyticsBootstrap routeGroup="marketing" />
             <DeferredStylesLoader />
         </div>
     );
