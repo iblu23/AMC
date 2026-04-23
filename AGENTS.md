@@ -52,9 +52,12 @@ npm run analyze                 # Bundle analysis (ANALYZE=true)
 ## Mandatory Reading Order
 
 For any code change, read **in order**:
-1. `ai-docs/architecture.md` — System overview
-2. `ai-docs/file-map.md` — File locations
-3. `ai-docs/NEXT_STEPS.md` — Current priorities
+1. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` — Graph audit snapshot of the repo; read **before** opening application source files.
+2. `ai-docs/architecture.md` — System overview
+3. `ai-docs/file-map.md` — File locations
+4. `ai-docs/NEXT_STEPS.md` — Current priorities
+
+When **starting** substantive work or the Python orchestrator stack (after the graph summary), use the repo launcher: `python AMC_LangChain.py /path/to/AMC` (see `AMC_LangChain.py` docstring). In Cursor-only sessions the in-editor agent follows the same policy via rules and tools unless you explicitly run that script.
 
 ## Task-Specific
 
@@ -106,7 +109,7 @@ Invoke with `@skill-name` (e.g. `@amc-engineering`):
 
 ## Graphify
 
-Before answering architecture questions, read `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md`. After modifying code, run `/graphify . --update`.
+The graph summary is mandatory in **Mandatory Reading Order** above (before source code). After modifying code, run `/graphify . --update` so the summary stays current.
 
 ## SEO Sentinel
 

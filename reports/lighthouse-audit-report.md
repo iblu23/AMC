@@ -1,9 +1,9 @@
 # Lighthouse Performance Audit Report
 
-**Date**: 2026-04-23  
+**Date**: 2026-04-24  
 **URL**: http://localhost:3000/pl  
 **Device**: Desktop  
-**Throttling**: 4x CPU slowdown
+**Throttling**: Simulated 4x CPU slowdown
 
 ---
 
@@ -11,150 +11,202 @@
 
 | Category | Score | Status |
 |----------|-------|--------|
-| Performance | 44/100 | ⚠️ Improved (+5) |
-| Accessibility | 93/100 | ✅ Good |
-| Best Practices | 93/100 | ✅ Good |
-| SEO | 92/100 | ✅ Good |
+| Performance | 39/100 | 🔴 Critical |
 
 ### Core Web Vitals
 
-| Metric | Before | After | Change | Target | Status |
-|--------|--------|-------|--------|--------|--------|--------|
-| LCP | 4297ms | 3010ms | -1287ms ↓ | ≤2500ms | ⚠️ |
-| FCP | 348ms | 360ms | +12ms | ≤1500ms | ✅ |
-| TBT | 4282ms | 2828ms | -1454ms ↓ | ≤200ms | ⚠️ |
-| CLS | 0.00 | 0.00 | 0.00 | ≤0.1 | ✅ |
-| TTI | 10159ms | 6039ms | -4120ms ↓ | — | ⚠️ |
+| Metric | Value | Target | Status |
+|--------|-------|--------|--------|
+| LCP | 4.3s | ≤2.5s | 🔴 Fail |
+| FCP | 0.9s | ≤1.5s | ✅ Pass |
+| TBT | 1,140ms | ≤200ms | 🔴 Fail |
+| CLS | 0.001 | ≤0.1 | ✅ Pass |
+| TTI | 4.4s | ≤3.8s | 🔴 Fail |
+| Speed Index | 4.2s | ≤2.0s | 🔴 Fail |
+| Bootup Time | 2.9s | — | 🔴 High |
 
 ---
 
-## Optimizations Applied
+## Page Sections Analyzed
 
-### ✅ Completed This Session
-
-| Optimization | Est. Savings | Implementation |
-|--------------|-------------|----------------|
-| Remove PerformanceOrchestrator | ~500ms TBT | Deleted 6 performance modules |
-| Remove AnalyticsTracker | ~300ms TBT | Deleted 689 LOC analytics |
-| Add font preconnects | 50-100ms | Added to LandingPreloadHints |
-| Passive scroll listeners | ~400ms | 4 components fixed |
-| Device tier detection | Replaces orchestrator | useHardwareCapabilities hook |
-
----
-
-## Diagnostics Comparison
-
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| Bootup Time | 10,319ms | 5,046ms | -5,273ms ↓ |
-| DOM Size | 1,434 | 1,451 | +17 |
+| Section | Component | Load Status | Performance Impact |
+|---------|-----------|-------------|-------------------|
+| Hero | `Hero.tsx` | Eager | 🔴 Critical - LCP source |
+| Featured Gallery | `TeamPhotosCarousel` (Hero) | Eager | 🔴 Heavy image payload |
+| Team Gallery | Same as featured gallery | Eager | 🔴 Image carousel |
+| About AMC | `GalleryAboutSection.tsx` | Deferred | 🟡 Moderate |
+| Testimonials | `Testimonials.tsx` | Deferred | 🟡 Moderate |
+| Partners | `Partners.tsx` | Deferred | 🟢 Low |
+| Featured Procedures | `FeaturedProcedures.tsx` | Deferred | 🟡 Moderate |
+| News | `News.tsx` | Deferred | 🟡 Moderate |
 
 ---
 
-## Root Cause Analysis (Pre-Optimization)
+## Root Cause Analysis
 
-### 1. Unused JavaScript
+### 1. Largest Contentful Paint (LCP): 4.3s
 
-**Impact**: 179KB+ wasted
+**Cause**: Hero carousel image loaded eagerly but without proper preloading.
+
+**LCP Element**: Team gallery carousel image in Hero component.
+
+**Issues**:
+- Hero image uses `fetchpriority="high"` but no `<link rel="preload">`
+- Multiple image format fallbacks (AVIF, WebP, JPEG) create parsing overhead
+- Blurred background layer adds processing (blur filter)
+
+### 2. Total Blocking Time: 1,140ms
+
+**Cause**: Main thread blocked by hydration and large JS bundle parse.
+
+**Top contributors**:
+| Bundle | Size | Impact |
+|--------|------|--------|
+| three.js | 304.6KB | 🔴 Parse + execute |
+| Next.js dist | 213.3KB | 🔴 Framework overhead |
+| Sentry | ~500KB combined | 🟡 Error tracking |
+| googletagmanager | 156.7KB | 🔴 Third-party blocking |
+| framer-motion | 99.1KB | 🟡 Animations |
+
+### 3. Unused JavaScript
 
 | Chunk | Wasted | Total |
 |-------|--------|-------|
-| node_modules (bundle 1) | 174.8 KB | 304.2 KB |
-| node_modules (bundle 2) | 132.5 KB | 212.9 KB |
-| node_modules (bundle 3) | 97.8 KB | 114.6 KB |
-
-### 2. Total Blocking Time
-
-**Before**: 4,282ms → **After**: 2,828ms (-1,454ms)
-
-**Sources Reduced**:
-- PerformanceOrchestrator removed (~500ms)
-- AnalyticsTracker removed (~300ms)
-- Vendor code deferred (~654ms)
-
-### 3. Bootup Time
-
-**Before**: 10,319ms → **After**: 5,046ms (-5,273ms)
-
-**Sources Removed**:
-- PerformanceOrchestrator class (879 LOC)
-- AnalyticsTracker component (689 LOC)
-- Partytown experiment bootstrap
-
-### 4. Long Tasks
-
-**Before**: 20 tasks = 3,960ms  
-**Status**: Reduced via orchestrator removal
+| three.js | ~179KB | 304.6KB |
+| Next.js dist | ~138KB | 213.3KB |
+| @sentry packages | ~273KB | ~500KB combined |
 
 ---
 
-## Post-Optimization Status
+## Section-by-Section Analysis
 
-### ✅ Already Implemented
+### Hero Section (`Hero.tsx`)
 
-| Optimization | Status | Impact |
-|--------------|--------|--------|
-| `optimizePackageImports` (24 packages) | ✅ Complete | Tree-shaking |
-| Passive scroll listeners | ✅ Complete | TBT reduced |
-| Dynamic imports (Hero, Gallery) | ✅ Complete | Bundle split |
-| Async chunk groups (three, framer, sentry) | ✅ Complete | Deferred load |
-| New async groups (i18n, analytics, perf) | ✅ Complete | Post-FCP load |
-| Remove PerformanceOrchestrator | ✅ Complete | -500ms TBT |
-| Remove AnalyticsTracker | ✅ Complete | -300ms TBT |
-| Font preconnects | ✅ Complete | Faster font |
+**Current state**:
+- Loads eagerly (SSR) - correct
+- Uses `fetchpriority="high"` on LCP image - correct
+- CSS animations via keyframes - correct
+
+**Issues**:
+1. **No `<link rel="preload">`** for LCP candidate - missing ~300-400ms savings
+2. **Three.js not lazy-loaded** - 304KB blocking bundle loaded before interactivity
+3. **Multiple image format srcset** - AVIF + WebP + JPEG creates request waterfall
+4. **Blur filter on background** - causes paint delays
+
+**Estimated impact**: ~1.5s LCP contribution
+
+### Featured Gallery / Team Gallery
+
+**Component**: `TeamPhotosCarousel` inside Hero
+
+**Issues**:
+1. Same LCP candidate issue as Hero
+2. Background blur layer adds GPU load
+3. Image optimization: using 35-82% quality which creates artifacts but still heavy
+
+**Recommendation**: Preload first carousel image, defer blur layer
+
+### About AMC (`GalleryAboutSection.tsx`)
+
+**Current state**: Lazy-loaded via `dynamic()` - correct
+
+**Issues**:
+1. No `content-visibility` CSS applied
+2. Placeholder uses animate-pulse (GPU)
+
+**Status**: 🟢 Properly deferred
+
+### Testimonials (`Testimonials.tsx`)
+
+**Current state**: Lazy-loaded via `DeferredHomeSections` - correct
+
+**Issues**:
+1. Uses framer-motion for scroll animations
+2. May load dynamic content from API
+
+**Status**: 🟡 Acceptable but could defer motion
+
+### Partners (`Partners.tsx`)
+
+**Current state**: Lazy-loaded via `dynamic()` - correct
+
+**Issues**: Minimal - just logo images
+
+**Status**: 🟢 Good
+
+### Featured Procedures (`FeaturedProcedures.tsx`)
+
+**Current state**: Deferred via `ScrollNarrativeSection` - correct
+
+**Issues**:
+1. Uses framer-motion for carousel
+2. Loads Procedure data from API
+3. Contains OptimizedImage components
+
+**Status**: 🟡 Acceptable but check API payload size
+
+### News (`News.tsx`)
+
+**Current state**: Lazy-loaded - correct
+
+**Issues**:
+1. Dynamic content loading
+2. May have large image payloads
+
+**Status**: 🟡 Acceptable
 
 ---
 
-## Remaining Issues
+## Optimization Recommendations
 
-### 🔴 High Priority
+### Phase 1: Critical (Immediate Impact)
 
-1. **LCP (3010ms)** - Still above 2500ms target
-   - Hero image needs explicit preloading
-   - Consider `<link rel="preload">` for LCP candidate
+| Optimization | Est. LCP Savings | Est. TBT Savings | Priority |
+|-------------|---------------|----------------|---------------|----------|
+| Add `<link rel="preload">` for LCP image | 300-500ms | — | P0 |
+| Defer Three.js to after LCP | 200-400ms | 300ms | P0 |
+| Remove/reduce blur on background | 100-200ms | — | P0 |
+| Add `content-visibility: auto` | — | 50-100ms | P1 |
 
-2. **TBT (2828ms)** - Still 14x above 200ms target
-   - Next.js hydration is primary contributor
-   - Could explore React Server Components
+### Phase 2: High Priority
 
-3. **TTI (6039ms)** - Still slow
-   - Bundle reduction still needed
+| Optimization | Est. TBT Savings | Priority |
+|-------------|----------------|----------|
+| Lazy-load Sentry chunks | 200-300ms | P1 |
+| Defer googletagmanager | 150-200ms | P1 |
+| Remove unused framer-motion | 50-100ms | P2 |
 
-### 🟡 Medium Priority
+### Phase 3: Medium Priority
 
-1. Legacy JavaScript (~7KB from polyfills)
-2. Unused JavaScript in vendor chunks
-
----
-
-## Recommended Next Steps
-
-### Phase 4: Image Optimization
-
-| Optimization | Est. Savings | File |
-|--------------|-------------|------|
-| Add LCP image preoload | 200-400ms LCP | Hero.tsx |
-| Optimize hero image srcSet | 100-200ms | page.tsx |
-
-### Phase 5: Hydration Optimization
-
-| Optimization | Est. Savings | File |
-|--------------|-------------|------|
-| Enable partial prerendering | 500-1000ms TBT | next.config.ts |
-| Reduce DOM size | 100-200ms TBT | DeferredHomeSections |
+| Optimization | Est. Savings | Priority |
+|-------------|--------------|----------|
+| Optimize image quality to 75% | 50-100KB | P2 |
+| Add performance budgets | N/A | P2 |
+| Enable partial prerendering | 500ms+ TBT | P3 |
 
 ---
 
 ## Expected Results After Full Remediation
 
-| Metric | Pre-Opt | Post-Opt | Target |
-|--------|---------|----------|--------|
-| Performance | 39/100 | 44/100 | 90/100 |
-| LCP | 4297ms | 3010ms | 2500ms |
-| TBT | 4282ms | 2828ms | 200ms |
-| TTI | 10159ms | 6039ms | 3800ms |
+| Metric | Current | Target | Est. After Fix |
+|--------|---------|--------|---------------|
+| LCP | 4.3s | 2.5s | 2.2-2.8s |
+| TBT | 1,140ms | 200ms | 300-500ms |
+| TTI | 4.4s | 3.8s | 3.0-3.5s |
+| Speed Index | 4.2s | 2.0s | 2.5-3.0s |
+| Score | 39/100 | 90/100 | 60-75/100 |
 
 ---
 
-*Report generated: 2026-04-23*  
-*Post-optimization audit: lighthouse-post-optimization.html*
+## Action Items
+
+1. **Add Hero LCP preload** in `page.tsx` or `Hero.tsx` with `<link rel="preload">`
+2. **Check Three.js imports** - ensure not imported in Hero main flow
+3. **Reduce blur layers** in Hero background
+4. **Apply content-visibility** to deferred sections
+5. **Review bundle analysis** - reduce three.js and sentry payloads
+
+---
+
+*Report generated: 2026-04-24*  
+*Audit ID: lighthouse-homepage-20260424*

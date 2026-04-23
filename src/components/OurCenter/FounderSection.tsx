@@ -205,7 +205,7 @@ const FounderSection = () => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                     {/* Left Column — Founder Gallery */}
-                    <div className="lg:col-span-7 flex flex-col">
+                    <div className="lg:col-span-7 flex flex-col order-2 lg:order-1">
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -347,7 +347,7 @@ const FounderSection = () => {
                     </div>
 
                     {/* Right Column — Founder Info Glass Panel */}
-                    <div className="lg:col-span-5 flex flex-col">
+                    <div className="lg:col-span-5 flex flex-col order-1 lg:order-2">
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}

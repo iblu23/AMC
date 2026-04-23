@@ -7,10 +7,13 @@ Before generating any code, you MUST ingest the following context files in order
 Load `/home/iblu/everything-claude-code/ECC-AMC-MASTER-DOCS.md` first as the single-file context reduction layer for the ECC and AMC repositories.
 
 1. `/home/iblu/everything-claude-code/ECC-AMC-MASTER-DOCS.md` -> Single-file context reduction layer. Load this instead of scanning both repos individually.
-2. `ai-docs/architecture.md` -> High-level 21-System Tiered Mesh.
-3. `ai-docs/file-map.md` -> Where logic lives (No monoliths).
-4. `ai-docs/roadmap.md` -> The "Why" and "Where we are going".
-5. `ai-docs/NEXT_STEPS.md` -> The immediate priority (Prevents scope creep).
+2. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` -> Graph audit snapshot; read **before** reading AMC application source files.
+3. `ai-docs/architecture.md` -> High-level 21-System Tiered Mesh.
+4. `ai-docs/file-map.md` -> Where logic lives (No monoliths).
+5. `ai-docs/roadmap.md` -> The "Why" and "Where we are going".
+6. `ai-docs/NEXT_STEPS.md` -> The immediate priority (Prevents scope creep).
+
+After ingesting the graph summary, when **starting** Python orchestration work, use `python AMC_LangChain.py <workspace_root>` (see `AMC_LangChain.py` at repo root).
 
 # MANDATORY: AGENT & SUB-AGENT DELEGATION
 

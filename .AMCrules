@@ -35,7 +35,9 @@ PRE_COMPUTATION_PROTOCOL:
 description: >
 Before generating any code the agent MUST ingest these context
 files in order. Skipping any file is a protocol violation.
-required_files: - ai-docs/architecture.md # High-level 21-System Tiered Mesh - ai-docs/file-map.md # Where logic lives (no monoliths) - ai-docs/roadmap.md # The "Why" and "Where we are going" - ai-docs/NEXT_STEPS.md # The immediate priority (prevents scope creep)
+After ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md, when starting Python orchestration work,
+run python AMC_LangChain.py at the repo root (see AMC_LangChain.py docstring).
+required_files: - ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md # Graph audit; read before application source - ai-docs/architecture.md # High-level 21-System Tiered Mesh - ai-docs/file-map.md # Where logic lives (no monoliths) - ai-docs/roadmap.md # The "Why" and "Where we are going" - ai-docs/NEXT_STEPS.md # The immediate priority (prevents scope creep)
 
 # ─────────────────────────────────────────────────────────────────────────────
 

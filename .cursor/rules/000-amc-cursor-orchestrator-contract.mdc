@@ -21,10 +21,13 @@ This file is the **Cursor-native** mirror of `.github/copilot-instructions.md`. 
 Before generating **non-trivial** code or multi-file edits, ingest the following **in order** (use the Read tool; skip only for trivial Q&A):
 
 1. **Optional ECC layer:** If `ECC-AMC-MASTER-DOCS.md` exists at the workspace root (or your team’s agreed path next to this repo), read it first as a single-file context reduction layer. If the file is missing, **skip** this step and continue.
-2. `ai-docs/architecture.md` — High-level 21-System Tiered Mesh.
-3. `ai-docs/file-map.md` — Where logic lives (no monoliths).
-4. `ai-docs/roadmap.md` — The “why” and direction.
-5. `ai-docs/NEXT_STEPS.md` — Immediate priority (scope control).
+2. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` — Graph audit snapshot; read **before** drilling into application source files.
+3. `ai-docs/architecture.md` — High-level 21-System Tiered Mesh.
+4. `ai-docs/file-map.md` — Where logic lives (no monoliths).
+5. `ai-docs/roadmap.md` — The “why” and direction.
+6. `ai-docs/NEXT_STEPS.md` — Immediate priority (scope control).
+
+**Python orchestrator:** After the graph summary, when **starting** work via the LangChain stack, run `python AMC_LangChain.py <workspace_root>` (repo root; see file docstring). Cursor Agent implements parallel policy in-editor unless the user runs that script.
 
 For broader routing: `ai-docs/INDEX.md`, `ai-docs/agent-rules.md`, `ai-docs/skill-routing.md`.
 

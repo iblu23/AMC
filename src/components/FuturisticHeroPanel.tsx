@@ -280,6 +280,7 @@ export const FuturisticHeroPanel = memo(
                                     sizes="56px"
                                     className="object-contain p-1"
                                     criticalVisual
+                                    priority
                                 />
                             </div>
                         </motion.div>

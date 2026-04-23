@@ -17,10 +17,13 @@ Apply [AI_SYSTEM_PROMPT.md](AI_SYSTEM_PROMPT.md) before any task-specific instru
 Before generating any code or content, ingest the following context files in order:
 
 1. `/home/iblu/everything-claude-code/ECC-AMC-MASTER-DOCS.md` — single-file context reduction layer for both repos.
-2. `ai-docs/architecture.md` — high-level 21-System Tiered Mesh.
-3. `ai-docs/file-map.md` — where logic lives (no monoliths).
-4. `ai-docs/roadmap.md` — strategic direction.
-5. `ai-docs/NEXT_STEPS.md` — immediate priorities (prevents scope creep).
+2. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` — graph audit snapshot; read **before** scanning AMC application source.
+3. `ai-docs/architecture.md` — high-level 21-System Tiered Mesh.
+4. `ai-docs/file-map.md` — where logic lives (no monoliths).
+5. `ai-docs/roadmap.md` — strategic direction.
+6. `ai-docs/NEXT_STEPS.md` — immediate priorities (prevents scope creep).
+
+After the graph summary, when **starting** Python orchestration work, run `python AMC_LangChain.py /home/iblu/AMC` (or pass your checkout path; see `AMC_LangChain.py` docstring).
 
 Canonical orchestration contract: [.github/copilot-instructions.md](.github/copilot-instructions.md).
 Workspace governance layer: `.AMCrules`.
