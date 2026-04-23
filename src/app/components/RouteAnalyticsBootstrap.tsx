@@ -32,15 +32,6 @@ export async function RouteAnalyticsBootstrap({ routeGroup }: RouteAnalyticsBoot
     const reqHeaders = await headers();
     const cspNonce = resolveCspNonceFromHeaders(reqHeaders);
 
-    const isContentSquareEnabled =
-        isEnabled(process.env.NEXT_PUBLIC_ENABLE_CONTENTSQUARE) ||
-        isEnabled(process.env.VITE_ENABLE_CONTENTSQUARE);
-
-    const contentSquareScriptSrc = isContentSquareEnabled
-        ? process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC ||
-          'https://t.contentsquare.net/uxa/59fe185985515.js'
-        : undefined;
-
     const partytownEnabled = isEnabled(
         process.env.NEXT_PUBLIC_ENABLE_ANALYTICS_PARTYTOWN_EXPERIMENT
     );
@@ -63,20 +54,6 @@ export async function RouteAnalyticsBootstrap({ routeGroup }: RouteAnalyticsBoot
                     process.env.VITE_GA_TRACKING_ID ||
                     'G-NZL169Y5WL'
                 }
-                posthogKey={process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.VITE_POSTHOG_KEY}
-                posthogHost={process.env.NEXT_PUBLIC_POSTHOG_HOST || process.env.VITE_POSTHOG_HOST}
-                hotjarSiteId={
-                    process.env.NEXT_PUBLIC_HOTJAR_SITE_ID || process.env.VITE_HOTJAR_SITE_ID
-                }
-                hotjarSnippetVersion={
-                    process.env.NEXT_PUBLIC_HOTJAR_SNIPPET_VERSION ||
-                    process.env.VITE_HOTJAR_SNIPPET_VERSION
-                }
-                mixpanelToken={
-                    process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN
-                }
-                mixpanelApiHost={process.env.NEXT_PUBLIC_MIXPANEL_API_HOST}
-                contentsquareScriptSrc={contentSquareScriptSrc}
                 routeGroup={routeGroup}
             />
         </>

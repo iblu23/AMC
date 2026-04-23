@@ -106,7 +106,7 @@ Invoke with `@skill-name` (e.g. `@amc-engineering`):
 
 ## Graphify
 
-Before answering architecture questions, read `graphify-out/GRAPH_REPORT.md`. After modifying code, run `graphify update .`.
+Before answering architecture questions, read `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md`. After modifying code, run `/graphify . --update`.
 
 ## SEO Sentinel
 

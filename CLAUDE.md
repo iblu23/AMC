@@ -179,6 +179,12 @@ Skills are auto-selected from intent — the user does not activate them manuall
 
 ---
 
+## Graphify
+
+Before answering architecture questions, read `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md`. After modifying code, run `/graphify . --update`.
+
+---
+
 ## 9. Current Delivery Focus (2026-04-19)
 
 Before non-trivial edits, consult the live-surface index in `AGENTS.md#Current Delivery Focus` and `.github/copilot-instructions.md#CURRENT DELIVERY FOCUS`. Active surfaces this cycle:

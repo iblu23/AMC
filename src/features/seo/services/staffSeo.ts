@@ -643,6 +643,11 @@ export function buildStaffJsonLd(
             reviewCount,
             bestRating,
             worstRating,
+            itemReviewed: {
+                '@type': 'Physician',
+                '@id': schema['@id'],
+                name: schema.name,
+            },
         };
     }
 

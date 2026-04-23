@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db, error, query } from '@/db/drizzle';
+import { db, error, query, success } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     ImageUploadValidationError,

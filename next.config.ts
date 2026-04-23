@@ -586,12 +586,16 @@ const nextConfig: NextConfig = {
                 },
             };
 
-            // ─ NEW: Module concatenation (shrink bundle via scope hoisting)
-            config.optimization.usedExports = true;
-            config.optimization.concatenateModules = true;
-
-            // ─ NEW: Side effects analysis for aggressive tree-shaking
-            config.optimization.sideEffects = true;
+            // ─ MODULE CONCATENATION GATE ───────────────────────────────────────────────
+            // Only enable usedExports if we're NOT using experimental.optimizePackageEs
+            // (they conflict — both try to analyze export usage globally).
+            // Note: usedExports conflicts with cacheUnaffected (Turbopack) — skip on turbopack.
+            const usingTurbopack = process.argv.includes('--turbopack') || process.env.TURBOPACK === 'true';
+            if (!usingTurbopack) {
+                config.optimization.usedExports = true;
+                config.optimization.concatenateModules = true;
+                config.optimization.sideEffects = true;
+            }
         }
 
         return config;
