@@ -3,25 +3,17 @@
  *
  * Handles lazy initialization of third-party scripts:
  * - Sentry (error reporting)
- * - PostHog (analytics & feature flags)
- * - RRweb (session replay)
- * - Mixpanel (conversion analytics)
- *
- * Goal: Move ~60s of main-thread blockage to post-FCP
  *
  * @module deferredVendorInit
  */
 
 import { useEffect } from 'react';
 
-type VendorKey = 'sentry' | 'posthog' | 'rrweb' | 'mixpanel';
+type VendorKey = 'sentry';
 
 class DeferredVendorInitializer {
     private initialized = {
         sentry: false,
-        posthog: false,
-        rrweb: false,
-        mixpanel: false,
     };
 
     private initPromises: Partial<Record<VendorKey, Promise<void>>> = {};
@@ -63,17 +55,6 @@ class DeferredVendorInitializer {
     private async initializePostFcp(): Promise<void> {
         // Priority 1: Sentry (error reporting critical early)
         this.initPromises.sentry = this.initSentryDeferred();
-
-        // Wait 50ms, then Priority 2: PostHog (feature flags)
-        setTimeout(() => {
-            this.initPromises.posthog = this.initPostHogDeferred();
-        }, 50);
-
-        // Wait 100ms, then Priority 3: Analytics (lower priority)
-        setTimeout(() => {
-            this.initPromises.rrweb = this.initRRWebDeferred();
-            this.initPromises.mixpanel = this.initMixpanelDeferred();
-        }, 100);
     }
 
     /**
@@ -106,107 +87,6 @@ class DeferredVendorInitializer {
             this.initialized.sentry = true;
         } catch (error) {
             console.error('Failed to initialize Sentry:', error);
-        }
-    }
-
-    /**
-     * Initialize PostHog (feature flags & analytics)
-     * - Waits for Sentry to initialize first
-     * - Uses cached feature flags if available
-     */
-    private async initPostHogDeferred(): Promise<void> {
-        if (this.initialized.posthog) return;
-
-        try {
-            // Wait for Sentry first
-            await this.initPromises.sentry;
-
-            const posthogModule = await import('posthog-js');
-            const posthog = posthogModule.default;
-            const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-            if (!posthogKey) return;
-
-            // Initialize with offline mode (cached flags from localStorage)
-            posthog.init(posthogKey, {
-                api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-                loaded: (sdk) => {
-                    // Minimizes network requests
-                    sdk.set_config({
-                        disable_persistence: !!localStorage.getItem('posthog_cached_flags'),
-                    });
-                },
-                // Reduce capture overhead
-                capture_pageview: false, // We capture manually
-                autocapture: false,
-            });
-
-            this.initialized.posthog = true;
-        } catch (error) {
-            console.error('Failed to initialize PostHog:', error);
-        }
-    }
-
-    /**
-     * Initialize RRweb (session replay)
-     * - Deferred until post-interaction (lazy initialization)
-     * - Only enabled for sampled users (5%)
-     */
-    private async initRRWebDeferred(): Promise<void> {
-        if (this.initialized.rrweb) return;
-
-        try {
-            // Only enable for 5% of users (sample rate)
-            const shouldEnable = Math.random() < 0.05;
-            if (!shouldEnable) {
-                this.initialized.rrweb = true;
-                return;
-            }
-
-            const { record } = await import('rrweb');
-
-            record({
-                emit: (event) => {
-                    // Send to backend (batched)
-                    navigator.sendBeacon('/api/replay', JSON.stringify(event));
-                },
-                recordCanvas: true,
-                // Reduce overhead
-                sampling: {
-                    input: 'last',
-                    media: 0,
-                },
-            });
-
-            this.initialized.rrweb = true;
-        } catch (error) {
-            console.error('Failed to initialize RRweb:', error);
-        }
-    }
-
-    /**
-     * Initialize Mixpanel (conversion analytics)
-     * - Lowest priority (non-critical)
-     * - Batches events in localStorage, ships on idle
-     */
-    private async initMixpanelDeferred(): Promise<void> {
-        if (this.initialized.mixpanel) return;
-
-        try {
-            const mixpanelModule = await import('mixpanel-browser');
-            const mixpanel = mixpanelModule.default;
-            const mixpanelToken = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
-            if (!mixpanelToken) return;
-
-            mixpanel.init(mixpanelToken, {
-                track_pageview: false,
-                // Reduce network calls
-                batch_size: 50,
-                batch_flush_interval_ms: 5000,
-            });
-
-            this.initialized.mixpanel = true;
-        } catch (error) {
-            console.error('Failed to initialize Mixpanel:', error);
         }
     }
 

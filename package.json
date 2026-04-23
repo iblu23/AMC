@@ -5,7 +5,12 @@
     "type": "module",
     "browserslist": {
         "production": [
-            "defaults"
+            "chrome >= 96",
+            "edge >= 96",
+            "firefox >= 94",
+            "safari >= 15.4",
+            "samsung >= 17",
+            "not dead"
         ],
         "development": [
             "last 1 chrome version",
@@ -173,7 +178,6 @@
         "jsonwebtoken": "^9.0.2",
         "lucide-react": "^1.7.0",
         "maath": "^0.10.8",
-        "mixpanel-browser": "^2.75.0",
         "next": "^16.2.1",
         "next-intl": "^4.8.3",
         "node-ssh": "^13.2.1",
@@ -181,7 +185,6 @@
         "oklch": "^0.0.2",
         "pdf-lib": "^1.17.1",
         "pg": "^8.18.0",
-        "posthog-js": "^1.356.1",
         "postprocessing": "^6.39.0",
         "qrcode": "^1.5.4",
         "react": "^19.2.4",

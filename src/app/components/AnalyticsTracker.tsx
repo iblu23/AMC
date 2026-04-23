@@ -3,15 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
-    initHotjar,
-    initMixpanel,
-    initPosthogSlim,
-    loadPosthogAdvanced,
-    loadContentSquare,
     scheduleIdleTask,
     scheduleOnFirstInteraction,
     waitForFirstContentfulPaint,
-    waitForRouteSettled,
 } from '@/lib/analytics/runtime';
 import { emitAnalyticsQaEvent } from '@/lib/analytics/qa';
 import { startLongTaskObserver } from '@/lib/performance/longTaskObserver';
@@ -20,24 +14,11 @@ import { reportEvent } from '@/lib/observability';
 type AnalyticsTrackerProps = {
     cspNonce?: string;
     gaMeasurementId?: string;
-    posthogKey?: string;
-    posthogHost?: string;
-    hotjarSiteId?: string;
-    hotjarSnippetVersion?: string;
-    mixpanelToken?: string;
-    mixpanelApiHost?: string;
-    contentsquareScriptSrc?: string;
     routeGroup: 'marketing' | 'booking';
-};
-
-type PosthogModule = {
-    init: (apiKey: string, options?: Record<string, unknown>) => void;
-    capture: (event: string, properties?: Record<string, unknown>) => void;
 };
 
 declare global {
     interface Window {
-        hj?: (...args: unknown[]) => void;
         __amcPartytownExperiment?: boolean;
     }
 }
@@ -50,18 +31,6 @@ const SESSION_ID_KEY = 'amc:visit:session-id';
 const TRACKED_PAGES_KEY = 'amc:visit:tracked-pages';
 const LANDING_PAGE_KEY = 'amc:visit:landing-page';
 const ATTRIBUTION_KEY = 'amc:visit:attribution';
-const ENABLE_ADVANCED_POSTHOG_EVENT = 'amc:analytics:enable-posthog-advanced';
-
-const POSTHOG_CRITICAL_ROUTE_ALLOWLIST = new Set([
-    '/',
-    '/pl',
-    '/en',
-    '/de',
-    '/cennik',
-    '/pl/cennik',
-    '/en/cennik',
-    '/de/cennik',
-]);
 
 type NavigatorConnection = {
     effectiveType?: string;
@@ -78,54 +47,36 @@ type StoredAttribution = {
     referrerDomain?: string;
 };
 
-type EnableAdvancedPosthogDetail = {
-    reason?: string;
-    enableAutocapture?: boolean;
-    enableSessionReplay?: boolean;
-    allowOnCennik?: boolean;
-    routePath?: string;
-};
-
 function shouldTrackVisit(pathname: string): boolean {
     if (!pathname || !pathname.startsWith('/')) return false;
     if (pathname.startsWith('/api') || pathname.startsWith('/_next')) return false;
     return !/^\/(pl|en|de)?\/?admin(\/|$)/.test(pathname);
 }
 
-function isCriticalPosthogRoute(pathname: string): boolean {
-    return POSTHOG_CRITICAL_ROUTE_ALLOWLIST.has(pathname);
+function isCriticalRoute(pathname: string): boolean {
+    const CRITICAL_ROUTE_ALLOWLIST = new Set([
+        '/',
+        '/pl',
+        '/en',
+        '/de',
+        '/cennik',
+        '/pl/cennik',
+        '/en/cennik',
+        '/de/cennik',
+    ]);
+    return CRITICAL_ROUTE_ALLOWLIST.has(pathname);
 }
 
 function isCennikRoute(pathname: string): boolean {
     return /^\/(pl|en|de)?\/?cennik(\/|$)/.test(pathname);
 }
 
-function shouldSuppressMarketingVendors(pathname: string | null): boolean {
-    return pathname ? isCennikRoute(pathname) : false;
-}
-
-export function AnalyticsTracker({
-    cspNonce,
-    gaMeasurementId,
-    posthogKey,
-    posthogHost,
-    hotjarSiteId,
-    hotjarSnippetVersion,
-    mixpanelToken,
-    mixpanelApiHost,
-    contentsquareScriptSrc,
-    routeGroup,
-}: AnalyticsTrackerProps) {
+export function AnalyticsTracker({ cspNonce, gaMeasurementId, routeGroup }: AnalyticsTrackerProps) {
     const pathname = usePathname();
-    const [deferredVendorsReady, setDeferredVendorsReady] = useState(false);
     const [hasFirstInteraction, setHasFirstInteraction] = useState(false);
     const [hasFirstContentfulPaint, setHasFirstContentfulPaint] = useState(false);
     const [hasCennikVerifiedInteraction, setHasCennikVerifiedInteraction] = useState(false);
-    const [posthogReadyStamp, setPosthogReadyStamp] = useState(0);
 
-    const hasInitializedRef = useRef(false);
-    const hasLoadedCennikAdvancedRef = useRef(false);
-    const posthogRef = useRef<PosthogModule | null>(null);
     const stableClientContextRef = useRef<{
         browser: string;
         operatingSystem: string;
@@ -138,10 +89,6 @@ export function AnalyticsTracker({
     } | null>(null);
 
     const pagePath = useMemo(() => pathname, [pathname]);
-    const suppressMarketingVendors = useMemo(
-        () => shouldSuppressMarketingVendors(pagePath),
-        [pagePath]
-    );
 
     const getExecutionMode = () => {
         if (typeof window === 'undefined') {
@@ -401,10 +348,6 @@ export function AnalyticsTracker({
     };
 
     useEffect(() => {
-        return scheduleOnFirstInteraction(() => setDeferredVendorsReady(true));
-    }, []);
-
-    useEffect(() => {
         return scheduleOnFirstInteraction(() => setHasFirstInteraction(true), {
             requireInteraction: true,
             events: ['pointerdown', 'keydown', 'touchstart', 'click'],
@@ -414,20 +357,8 @@ export function AnalyticsTracker({
     useEffect(() => {
         if (typeof window === 'undefined' || !pagePath || !isCennikRoute(pagePath)) {
             setHasCennikVerifiedInteraction(false);
-            hasLoadedCennikAdvancedRef.current = false;
             return;
         }
-
-        emitAnalyticsQaEvent({
-            routePath: pagePath,
-            routeGroup,
-            stage: 'awaiting_verified_interaction',
-            provider: 'posthog',
-            details: {
-                executionMode: getExecutionMode(),
-                cennikRoute: true,
-            },
-        });
 
         const verifyInteraction = (event: Event) => {
             const trustedEvent = event as Event & { isTrusted?: boolean };
@@ -436,17 +367,6 @@ export function AnalyticsTracker({
             }
 
             setHasCennikVerifiedInteraction(true);
-            emitAnalyticsQaEvent({
-                routePath: pagePath,
-                routeGroup,
-                stage: 'verified_interaction',
-                provider: 'posthog',
-                details: {
-                    executionMode: getExecutionMode(),
-                    cennikRoute: true,
-                    eventType: event.type,
-                },
-            });
             detachListeners();
         };
 
@@ -489,194 +409,8 @@ export function AnalyticsTracker({
         };
     }, []);
 
-    useEffect(() => {
-        if (hasInitializedRef.current) {
-            return;
-        }
-
-        if (!posthogKey || !pagePath || !hasFirstInteraction || !hasFirstContentfulPaint) {
-            return;
-        }
-
-        hasInitializedRef.current = true;
-
-        let cancelled = false;
-        let cancelIdle = () => {};
-
-        const initialize = async () => {
-            if (isCriticalPosthogRoute(pagePath)) {
-                await waitForRouteSettled(240);
-                if (cancelled) return;
-            }
-
-            cancelIdle = scheduleIdleTask(
-                () => {
-                    void initPosthogSlim(posthogKey, posthogHost, {
-                        enableAutocapture: false,
-                        enableSessionReplay: false,
-                    }).then((posthog) => {
-                        if (cancelled || !posthog) {
-                            return;
-                        }
-
-                        posthogRef.current = posthog;
-                        setPosthogReadyStamp((value) => value + 1);
-                        emitAnalyticsQaEvent({
-                            routePath: pagePath,
-                            routeGroup,
-                            stage: 'slim_init_complete',
-                            provider: 'posthog',
-                            details: {
-                                executionMode: getExecutionMode(),
-                                cennikRoute: isCennikRoute(pagePath),
-                            },
-                        });
-                    });
-                },
-                isCriticalPosthogRoute(pagePath) ? 2600 : 1800
-            );
-        };
-
-        void initialize();
-
-        return () => {
-            cancelled = true;
-            cancelIdle();
-        };
-    }, [hasFirstContentfulPaint, hasFirstInteraction, pagePath, posthogHost, posthogKey]);
-
-    useEffect(() => {
-        if (
-            typeof window === 'undefined' ||
-            !posthogKey ||
-            !hasFirstInteraction ||
-            !hasFirstContentfulPaint
-        ) {
-            return;
-        }
-
-        const onAdvancedPosthogRequested = (event: Event) => {
-            const detail = (event as CustomEvent<EnableAdvancedPosthogDetail>).detail;
-            const targetRoute = detail?.routePath || window.location.pathname || pagePath || '/';
-
-            if (isCennikRoute(targetRoute) && !detail?.allowOnCennik) {
-                return;
-            }
-
-            scheduleIdleTask(() => {
-                void loadPosthogAdvanced(posthogKey, posthogHost, {
-                    enableAutocapture: detail?.enableAutocapture ?? true,
-                    enableSessionReplay: detail?.enableSessionReplay ?? false,
-                }).then((posthog) => {
-                    if (!posthog) {
-                        return;
-                    }
-
-                    posthogRef.current = posthog;
-                    setPosthogReadyStamp((value) => value + 1);
-                    posthog.capture('analytics_advanced_enabled', {
-                        reason: detail?.reason || 'explicit_user_action',
-                        route: targetRoute,
-                        enableAutocapture: detail?.enableAutocapture ?? true,
-                        enableSessionReplay: detail?.enableSessionReplay ?? false,
-                    });
-                    emitAnalyticsQaEvent({
-                        routePath: targetRoute,
-                        routeGroup,
-                        stage: 'advanced_init_explicit',
-                        provider: 'posthog',
-                        details: {
-                            executionMode: getExecutionMode(),
-                            reason: detail?.reason || 'explicit_user_action',
-                            enableAutocapture: detail?.enableAutocapture ?? true,
-                            enableSessionReplay: detail?.enableSessionReplay ?? false,
-                        },
-                    });
-                });
-            }, 2200);
-        };
-
-        window.addEventListener(
-            ENABLE_ADVANCED_POSTHOG_EVENT,
-            onAdvancedPosthogRequested as EventListener,
-            { passive: true }
-        );
-
-        return () => {
-            window.removeEventListener(
-                ENABLE_ADVANCED_POSTHOG_EVENT,
-                onAdvancedPosthogRequested as EventListener
-            );
-        };
-    }, [hasFirstContentfulPaint, hasFirstInteraction, pagePath, posthogHost, posthogKey]);
-
-    useEffect(() => {
-        if (
-            typeof window === 'undefined' ||
-            !pagePath ||
-            !isCennikRoute(pagePath) ||
-            !hasCennikVerifiedInteraction ||
-            !posthogKey ||
-            hasLoadedCennikAdvancedRef.current
-        ) {
-            return;
-        }
-
-        hasLoadedCennikAdvancedRef.current = true;
-        const cancelIdle = scheduleIdleTask(() => {
-            void loadPosthogAdvanced(posthogKey, posthogHost, {
-                enableAutocapture: true,
-                enableSessionReplay: false,
-            }).then((posthog) => {
-                if (!posthog) {
-                    hasLoadedCennikAdvancedRef.current = false;
-                    return;
-                }
-
-                posthogRef.current = posthog;
-                setPosthogReadyStamp((value) => value + 1);
-                emitAnalyticsQaEvent({
-                    routePath: pagePath,
-                    routeGroup,
-                    stage: 'advanced_init_cennik_interaction',
-                    provider: 'posthog',
-                    details: {
-                        executionMode: getExecutionMode(),
-                        cennikRoute: true,
-                        enableAutocapture: true,
-                        enableSessionReplay: false,
-                    },
-                });
-            });
-        }, 2400);
-
-        return () => {
-            cancelIdle();
-        };
-    }, [hasCennikVerifiedInteraction, pagePath, posthogHost, posthogKey, routeGroup]);
-
     // ---------------------------------------------------------------------------
     // Deferred Google Tag Manager loader.
-    //
-    // GTM used to be injected eagerly in `src/app/layout.tsx` on every route,
-    // regardless of consent or interaction. That single `<script src="gtag/js">`
-    // was responsible for ~202.4 s of main-thread script evaluation in production
-    // audits, dwarfing every first-party reflow or hydration cost by ~60x.
-    //
-    // We now load it here under the exact same gating policy that protects
-    // PostHog/Hotjar/Mixpanel/ContentSquare:
-    //
-    //   1. Component only mounts when `hasConsented && preferences.analytics`
-    //      (enforced by `ConsentGatedAnalytics`).
-    //   2. Loader waits for a trusted first interaction + first contentful paint.
-    //   3. Loader runs inside `scheduleIdleTask` so GTM never contends with
-    //      hydration or the LCP candidate.
-    //   4. On `/cennik` we additionally require the verified-interaction gate
-    //      (matches the existing analytics-route-decoupling contract).
-    //   5. The script is fetched via the same-origin `/third-party/gtag/js`
-    //      rewrite so there is no 3p DNS/TLS hop before consent.
-    //   6. When the Partytown worker experiment is active the script type
-    //      becomes `text/partytown`, moving GTM off the main thread entirely.
     // ---------------------------------------------------------------------------
     useEffect(() => {
         if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -694,8 +428,6 @@ export function AnalyticsTracker({
             return;
         }
 
-        // On /cennik we wait for the same verified user interaction that gates
-        // advanced PostHog. No GTM on the price list until the user has engaged.
         if (pagePath && isCennikRoute(pagePath) && !hasCennikVerifiedInteraction) {
             return;
         }
@@ -724,8 +456,6 @@ export function AnalyticsTracker({
                     () => {
                         if (typeof window.gtag !== 'function') return;
 
-                        // We emit page_view events ourselves (see below) so GA's
-                        // auto page_view is disabled to avoid double counting.
                         window.gtag('config', gaMeasurementId, {
                             send_page_view: false,
                             transport_type: 'beacon',
@@ -749,7 +479,7 @@ export function AnalyticsTracker({
 
                 document.head.appendChild(script);
             },
-            isCriticalPosthogRoute(pagePath || '/') ? 2800 : 2000
+            isCriticalRoute(pagePath || '/') ? 2800 : 2000
         );
 
         return () => {
@@ -767,71 +497,6 @@ export function AnalyticsTracker({
     ]);
 
     useEffect(() => {
-        if (!deferredVendorsReady) {
-            return;
-        }
-
-        if (suppressMarketingVendors) {
-            return;
-        }
-
-        const cancelIdle = scheduleIdleTask(() => {
-            if (hotjarSiteId) {
-                initHotjar(hotjarSiteId, hotjarSnippetVersion || '6');
-                emitAnalyticsQaEvent({
-                    routePath: pagePath || '/',
-                    routeGroup,
-                    stage: 'vendor_init',
-                    provider: 'hotjar',
-                    details: {
-                        executionMode: getExecutionMode(),
-                    },
-                });
-            }
-
-            if (mixpanelToken) {
-                void initMixpanel(mixpanelToken, mixpanelApiHost);
-                emitAnalyticsQaEvent({
-                    routePath: pagePath || '/',
-                    routeGroup,
-                    stage: 'vendor_init',
-                    provider: 'mixpanel',
-                    details: {
-                        executionMode: getExecutionMode(),
-                    },
-                });
-            }
-
-            if (contentsquareScriptSrc) {
-                loadContentSquare(contentsquareScriptSrc);
-                emitAnalyticsQaEvent({
-                    routePath: pagePath || '/',
-                    routeGroup,
-                    stage: 'vendor_init',
-                    provider: 'contentsquare',
-                    details: {
-                        executionMode: getExecutionMode(),
-                    },
-                });
-            }
-        }, 2200);
-
-        return () => {
-            cancelIdle();
-        };
-    }, [
-        contentsquareScriptSrc,
-        deferredVendorsReady,
-        hotjarSiteId,
-        hotjarSnippetVersion,
-        mixpanelApiHost,
-        mixpanelToken,
-        pagePath,
-        routeGroup,
-        suppressMarketingVendors,
-    ]);
-
-    useEffect(() => {
         if (!pagePath || typeof window === 'undefined') {
             return;
         }
@@ -844,25 +509,6 @@ export function AnalyticsTracker({
                 page_location: window.location.href,
                 page_title: document.title,
             });
-        }
-
-        if (posthogRef.current) {
-            posthogRef.current.capture('$pageview', {
-                $current_url: window.location.href,
-                $pathname: fullPath,
-            });
-        }
-
-        if (window.mixpanel) {
-            window.mixpanel.track('Page Viewed', {
-                path: fullPath,
-                url: window.location.href,
-                title: document.title,
-            });
-        }
-
-        if (window.hj) {
-            window.hj('stateChange', fullPath);
         }
 
         if (!shouldTrackVisit(pagePath)) {
@@ -977,7 +623,7 @@ export function AnalyticsTracker({
         return () => {
             cancelIdle();
         };
-    }, [gaMeasurementId, pagePath, posthogReadyStamp]);
+    }, [gaMeasurementId, pagePath]);
 
     useEffect(() => {
         if (!pagePath || typeof window === 'undefined') {

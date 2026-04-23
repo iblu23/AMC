@@ -177,10 +177,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <Hero />
             </CriticalSection>
 
-            {/* Below-fold: intersection-observer triggered, deferred loading */}
-            <GalleryAboutSection />
+            {/* Below-fold: intersection-observer triggered, deferred loading.
+                content-visibility: auto (via .content-defer) lets the browser
+                skip layout + paint for off-screen sections entirely, which
+                directly reduces Style & Layout main-thread time. */}
+            <div className="content-defer">
+                <GalleryAboutSection />
+            </div>
             <DeferredHomeSections />
-            <Partners />
+            <div className="content-defer-sm">
+                <Partners />
+            </div>
         </div>
     );
 }

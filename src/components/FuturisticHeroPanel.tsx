@@ -25,6 +25,19 @@ const HERO_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.42)';
 const HERO_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.5) 12%, rgba(174, 145, 159, 0.5) 24%, rgba(151, 124, 137, 0.5) 36%, rgba(143, 116, 129, 0.5) 48%, rgba(134, 104, 119, 0.5) 60%, rgba(119, 82, 98, 0.5) 72%, rgba(91, 59, 74, 0.5) 84%, rgba(63, 33, 46, 0.5) 92%, transparent 100%)';
 
+// ─── Glass shimmer keyframe — injected once at module load, not per-render ──
+// Injecting <style> inside a component creates a new stylesheet node on every
+// render and contributes to the "Style & Layout" main-thread category.
+if (typeof document !== 'undefined') {
+    const SHIMMER_STYLE_ID = 'amc-glass-shimmer-kf';
+    if (!document.getElementById(SHIMMER_STYLE_ID)) {
+        const s = document.createElement('style');
+        s.id = SHIMMER_STYLE_ID;
+        s.textContent = `@keyframes glassShimmer{0%,100%{background-position:200% center}50%{background-position:-200% center}}`;
+        document.head.appendChild(s);
+    }
+}
+
 // ─── CSS Glass Shimmer (replaces 3-D canvas) ────────────────────────────────
 const GlassShimmer = memo(() => (
     <div
@@ -47,12 +60,6 @@ const GlassShimmer = memo(() => (
                 animation: 'glassShimmer 6s ease-in-out infinite',
             }}
         />
-        <style>{`
-            @keyframes glassShimmer {
-                0%, 100% { background-position: 200% center; }
-                50%      { background-position: -200% center; }
-            }
-        `}</style>
     </div>
 ));
 GlassShimmer.displayName = 'GlassShimmer';
@@ -91,7 +98,11 @@ export const FuturisticHeroPanel = memo(
 
         useEffect(() => {
             const phaseTwoId = window.setTimeout(() => setIsPhaseTwo(true), 1200);
-            const compositingUnlockId = window.setTimeout(() => setLockCompositing(false), 2000);
+            // Release will-change after the entry animation completes (800 ms covers
+            // all Framer Motion transitions in this panel). Holding will-change for
+            // 2 s kept the entire glassmorphism subtree on its own GPU layer and
+            // contributed to main-thread compositing pressure after initial paint.
+            const compositingUnlockId = window.setTimeout(() => setLockCompositing(false), 800);
 
             const caps = getGlassEffectCaps();
             const android = isAndroid();

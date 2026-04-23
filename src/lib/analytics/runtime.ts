@@ -1,28 +1,11 @@
-type MixpanelInstance = {
-    init: (token: string, config?: Record<string, unknown>) => void;
-    track: (eventName: string, properties?: Record<string, unknown>) => void;
-};
-
-type PosthogInstance = {
-    init: (apiKey: string, options?: Record<string, unknown>) => void;
-    capture: (event: string, properties?: Record<string, unknown>) => void;
-};
-
 type InteractionScheduleOptions = {
     fallbackMs?: number;
     requireInteraction?: boolean;
     events?: Array<keyof WindowEventMap>;
 };
 
-type PosthogAdvancedOptions = {
-    enableAutocapture?: boolean;
-    enableSessionReplay?: boolean;
-};
-
 declare global {
     interface Window {
-        hj?: (...args: unknown[]) => void;
-        mixpanel?: MixpanelInstance;
         __amcPartytownExperiment?: boolean;
     }
 }
@@ -192,108 +175,3 @@ export function waitForRouteSettled(settleDelayMs = 180): Promise<void> {
     });
 }
 
-export async function initPosthogSlim(
-    posthogKey: string,
-    posthogHost?: string,
-    options: PosthogAdvancedOptions = {}
-): Promise<PosthogInstance | null> {
-    try {
-        const posthogModule = await import('posthog-js/slim');
-        const posthog = posthogModule.default as unknown as PosthogInstance;
-        posthog.init(posthogKey, {
-            api_host: posthogHost || 'https://eu.i.posthog.com',
-            capture_pageview: false,
-            autocapture: options.enableAutocapture ?? false,
-            disable_session_recording: !(options.enableSessionReplay ?? false),
-        });
-        return posthog;
-    } catch {
-        return null;
-    }
-}
-
-export async function loadPosthogAdvanced(
-    posthogKey: string,
-    posthogHost?: string,
-    options: PosthogAdvancedOptions = {}
-): Promise<PosthogInstance | null> {
-    try {
-        const posthogModule = await import('posthog-js');
-        const posthog = posthogModule.default as unknown as PosthogInstance;
-        posthog.init(posthogKey, {
-            api_host: posthogHost || 'https://eu.i.posthog.com',
-            capture_pageview: false,
-            autocapture: options.enableAutocapture ?? false,
-            disable_session_recording: !(options.enableSessionReplay ?? false),
-        });
-        return posthog;
-    } catch {
-        return null;
-    }
-}
-
-export async function initMixpanel(token: string, apiHost?: string): Promise<void> {
-    try {
-        const mixpanelModule = await import('mixpanel-browser');
-        const mixpanel = mixpanelModule.default as unknown as MixpanelInstance;
-        mixpanel.init(token, {
-            autocapture: true,
-            record_sessions_percent: 100,
-            api_host: apiHost || 'https://api-eu.mixpanel.com',
-        });
-        if (typeof window !== 'undefined') {
-            window.mixpanel = mixpanel;
-        }
-    } catch {
-        // no-op
-    }
-}
-
-export function initHotjar(siteId: string, snippetVersion = '6'): void {
-    if (typeof window === 'undefined' || typeof document === 'undefined') {
-        return;
-    }
-
-    if (window.hj) {
-        return;
-    }
-
-    window.hj = function (...args: unknown[]) {
-        const queueHolder = window.hj as ((...params: unknown[]) => void) & { q?: unknown[][] };
-        queueHolder.q = queueHolder.q || [];
-        queueHolder.q.push(args);
-    };
-
-    const script = document.createElement('script');
-    if (isPartytownWorkerExperimentEnabled()) {
-        script.type = 'text/partytown';
-    }
-    script.async = true;
-    script.defer = true;
-    script.src = `https://static.hotjar.com/c/hotjar-${siteId}.js?sv=${snippetVersion}`;
-    script.setAttribute('data-hotjar', 'true');
-    document.head.appendChild(script);
-}
-
-export function loadContentSquare(scriptSrc: string): void {
-    if (typeof window === 'undefined' || typeof document === 'undefined') {
-        return;
-    }
-
-    const existing = document.querySelector<HTMLScriptElement>(
-        `script[data-contentsquare-src="${scriptSrc}"]`
-    );
-    if (existing) {
-        return;
-    }
-
-    const script = document.createElement('script');
-    if (isPartytownWorkerExperimentEnabled()) {
-        script.type = 'text/partytown';
-    }
-    script.async = true;
-    script.defer = true;
-    script.src = scriptSrc;
-    script.setAttribute('data-contentsquare-src', scriptSrc);
-    document.head.appendChild(script);
-}

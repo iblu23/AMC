@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { useGalleryPerformance, useGalleryImageOptimization } from '@/hooks/useGalleryPerformance';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
 import SmartImage from '@/components/images/SmartImage';
@@ -42,12 +43,18 @@ const PHOTO_GRID_IMAGE_LOADING: NonNullable<React.ImgHTMLAttributes<HTMLImageEle
 const PHOTO_GRID_TILE_ASPECT_RATIO = 4 / 3;
 const PHOTO_GRID_TILE_BORDER_RADIUS = 12;
 
-function getCarouselImageSource(image: PhotoGridImage, displayWidth: number, tileHeight: number) {
+function getCarouselImageSource(
+    image: PhotoGridImage, 
+    displayWidth: number, 
+    tileHeight: number, 
+    imageOptimization: ReturnType<typeof useGalleryImageOptimization>
+) {
     if (image.thumbnailSrc) {
         return image.thumbnailSrc;
     }
 
-    return buildOptimizedImageUrl(image.src, displayWidth * 2, 'webp', 68, {
+    const quality = imageOptimization.getQuality(68);
+    return buildOptimizedImageUrl(image.src, displayWidth * 2, 'webp', quality, {
         height: tileHeight * 2,
         fit: 'cover',
         position: 'attention',
@@ -61,6 +68,8 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
     const [rows, setRows] = useState<RowConfig[]>([]);
     const [loading, setLoading] = useState(true);
     const [isVisible, setIsVisible] = useState(true);
+    const galleryConfig = useGalleryPerformance();
+    const imageOptimization = useGalleryImageOptimization();
     const { shouldReduceAnimations } = usePerformanceMode();
 
     // Phase 2 image loading: defer actual <img> rendering briefly
@@ -113,7 +122,9 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                             };
                         }
                     )
-                    .filter((photo) => Boolean(photo.src));
+                    .filter((photo) => Boolean(photo.src))
+                    .slice(0, 12); // Limit to reasonable number for performance
+                
                 if (allImages.length > 0) {
                     setImages(allImages);
                 }
@@ -127,15 +138,23 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
         fetchAllImages();
     }, [activeSectionKeys]);
 
-    // Measure container
+    // Measure container — debounced to prevent per-pixel resize events from
+    // repeatedly spawning new Web Workers and triggering expensive re-renders.
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
         const measure = () => setDimensions({ w: el.clientWidth, h: el.clientHeight });
         measure();
-        const ro = new ResizeObserver(() => measure());
+        let debounceId: ReturnType<typeof setTimeout>;
+        const ro = new ResizeObserver(() => {
+            clearTimeout(debounceId);
+            debounceId = setTimeout(measure, 150);
+        });
         ro.observe(el);
-        return () => ro.disconnect();
+        return () => {
+            clearTimeout(debounceId);
+            ro.disconnect();
+        };
     }, []);
 
     useEffect(() => {
@@ -175,20 +194,27 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
             return;
         }
 
-        const worker = new Worker(new URL('../workers/photoGridRows.worker.ts', import.meta.url));
+        // Defer Worker creation to avoid spawning mid-resize. The ResizeObserver
+        // already debounces at 150 ms; this adds a small extra frame to let any
+        // final layout settle before allocating the Worker thread.
+        let worker: Worker | null = null;
+        const scheduleId = setTimeout(() => {
+            worker = new Worker(new URL('../workers/photoGridRows.worker.ts', import.meta.url));
 
-        worker.onmessage = (event: MessageEvent<RowConfig[]>) => {
-            setRows(event.data);
-        };
+            worker.onmessage = (event: MessageEvent<RowConfig[]>) => {
+                setRows(event.data);
+            };
 
-        worker.postMessage({
-            images,
-            width: dimensions.w,
-            height: dimensions.h,
-        });
+            worker.postMessage({
+                images,
+                width: dimensions.w,
+                height: dimensions.h,
+            });
+        }, 0);
 
         return () => {
-            worker.terminate();
+            clearTimeout(scheduleId);
+            worker?.terminate();
         };
     }, [images, dimensions.h, dimensions.w]);
 
@@ -230,6 +256,8 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                         gap={12}
                         reducedMotion={shouldReduceAnimations}
                         isActive={isVisible}
+                        galleryConfig={galleryConfig}
+                        imageOptimization={imageOptimization}
                         showImages={imagesReady}
                     />
                 ))
@@ -251,13 +279,15 @@ interface CarouselRowProps {
     gap: number;
     reducedMotion: boolean;
     isActive: boolean;
+    galleryConfig: ReturnType<typeof useGalleryPerformance>;
+    imageOptimization: ReturnType<typeof useGalleryImageOptimization>;
     /** When false, only CSS gradient tiles are rendered (no images).
      *  This prevents photo tiles from becoming the LCP element. */
     showImages: boolean;
 }
 
 const PhotoCarouselRow = memo(
-    ({ config, tileHeight, gap, reducedMotion, isActive, showImages }: CarouselRowProps) => {
+    ({ config, tileHeight, gap, reducedMotion, isActive, galleryConfig, imageOptimization, showImages }: CarouselRowProps) => {
         const { images, speed, direction, entryDelay, rowIndex } = config;
         const stripRef = useRef<HTMLDivElement>(null);
         const offsetRef = useRef(0);
@@ -400,7 +430,8 @@ const PhotoCarouselRow = memo(
                                         src={getCarouselImageSource(
                                             tile,
                                             tile.displayWidth,
-                                            tileHeight
+                                            tileHeight,
+                                            imageOptimization
                                         )}
                                         fallbackSrc={tile.src || '/images/procedures/general.webp'}
                                         alt=""
@@ -408,7 +439,7 @@ const PhotoCarouselRow = memo(
                                         fill
                                         sizes={`${tile.displayWidth}px`}
                                         className="photo-tile-image"
-                                        loading={PHOTO_GRID_IMAGE_LOADING}
+                                        loading={imageOptimization.getLoadingMode()}
                                         fetchPriority="low"
                                         decoding="async"
                                         style={{ filter: 'brightness(0.98) contrast(1.02)' }}

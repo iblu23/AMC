@@ -1,5 +1,5 @@
-import { NextRequest } from 'next/server';
-import { db, success, error, query } from '@/db/drizzle';
+import { NextRequest, NextResponse } from 'next/server';
+import { db, error, query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     ImageUploadValidationError,
@@ -13,6 +13,7 @@ import { gallerySectionPhotos, gallerySections } from '@/db/schema';
 import { asc, desc, eq, sql } from 'drizzle-orm';
 import { toGalleryPhotoApiRow } from '../../_lib';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { applySemiStaticContentCaching, determineGalleryCacheTier } from '@/lib/caching/tieredCaching';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -355,7 +356,27 @@ async function GETHandler(
         }
 
         if (photos.length > 0) {
-            return success(photos);
+            const cacheTier = determineGalleryCacheTier(sectionKey);
+            
+            // Build response directly (don't use success() helper which returns a Response object)
+            const nextResponse = NextResponse.json({ success: true, data: photos });
+            
+            // Apply appropriate caching based on content type
+            if (cacheTier === 'semi-static') {
+                return applySemiStaticContentCaching(nextResponse, {
+                    revalidateSeconds: 1800, // 30 minutes
+                    browserMaxAgeSeconds: 300, // 5 minutes
+                    staleWhileRevalidateSeconds: 600, // 10 minutes
+                });
+            } else if (cacheTier === 'static') {
+                return applySemiStaticContentCaching(nextResponse, {
+                    revalidateSeconds: 86400, // 24 hours
+                    browserMaxAgeSeconds: 3600, // 1 hour
+                    staleWhileRevalidateSeconds: 86400, // 24 hours
+                });
+            }
+            
+            return nextResponse;
         }
 
         try {
@@ -385,7 +406,27 @@ async function GETHandler(
             });
         }
 
-        return success(photos);
+        const cacheTier = determineGalleryCacheTier(sectionKey);
+        
+        // Build response directly (don't use success() helper which returns a Response object)
+        const nextResponse = NextResponse.json({ success: true, data: photos });
+        
+        // Apply appropriate caching even for empty responses
+        if (cacheTier === 'semi-static') {
+            return applySemiStaticContentCaching(nextResponse, {
+                revalidateSeconds: 1800, // 30 minutes
+                browserMaxAgeSeconds: 300, // 5 minutes
+                staleWhileRevalidateSeconds: 600, // 10 minutes
+            });
+        } else if (cacheTier === 'static') {
+            return applySemiStaticContentCaching(nextResponse, {
+                revalidateSeconds: 86400, // 24 hours
+                browserMaxAgeSeconds: 3600, // 1 hour
+                staleWhileRevalidateSeconds: 86400, // 24 hours
+            });
+        }
+        
+        return nextResponse;
     } catch (e) {
         const err = e instanceof Error ? e : new Error(String(e));
         log.error('Error fetching section photos', {

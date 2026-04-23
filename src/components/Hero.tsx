@@ -1,12 +1,14 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { memo, useState, useEffect, useCallback, useRef } from 'react';
+import { memo, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
+import { useGalleryPerformance } from '../hooks/useGalleryPerformance';
+import { useResponsive } from '../hooks/useResponsive';
 import FacialSilhouette from './FacialSilhouette';
 import FuturisticHeroPanel from './FuturisticHeroPanel';
 import {
@@ -22,6 +24,20 @@ import {
     FEATURED_GALLERY_TRANSFORM,
 } from '../utils/featuredGallerySettings';
 
+// ─── Team gallery shimmer keyframe — injected once at module load ────────────
+// Placing @keyframes inside a React component causes a new <style> node to be
+// parsed and attached on every render cycle, which registers in the
+// "Style & Layout" main-thread Lighthouse category.
+if (typeof document !== 'undefined') {
+    const TEAM_SHIMMER_STYLE_ID = 'amc-team-gallery-shimmer-kf';
+    if (!document.getElementById(TEAM_SHIMMER_STYLE_ID)) {
+        const s = document.createElement('style');
+        s.id = TEAM_SHIMMER_STYLE_ID;
+        s.textContent = '@keyframes teamGalleryShimmer{0%,100%{background-position:200% center}50%{background-position:-200% center}}';
+        document.head.appendChild(s);
+    }
+}
+
 /* ─── Team Gallery design tokens (aligned with FuturisticHeroPanel / AboutSection) ─── */
 const TEAM_GALLERY_BORDER_GRAD =
     'linear-gradient(148deg, rgba(91,59,74,0.5) 0%, rgba(119,82,98,0.5) 18%, rgba(151,124,137,0.5) 38%, rgba(174,145,157,0.5) 52%, rgba(151,124,137,0.5) 66%, rgba(119,82,98,0.5) 82%, rgba(63,33,46,0.5) 100%)';
@@ -34,10 +50,26 @@ interface TeamPhotosCarouselProps {
 
 const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const { t } = useTranslation();
-    const { photos, loading } = useSectionPhotos('home_team');
-    const { shouldReduceAnimations, isMobile, isLowPower } = usePerformanceMode();
+    const { photos, loading, error } = useSectionPhotos('home_team');
+    const galleryConfig = useGalleryPerformance();
+    const { isMobile, isTablet } = useResponsive();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isInteracting, setIsInteracting] = useState(false);
+    
+    // Limit visible photos based on performance configuration
+    const visiblePhotos = photos.slice(0, galleryConfig.maxVisibleImages);
+
+    // Debug logging
+    useEffect(() => {
+        console.log('[TeamPhotosCarousel] Debug:', {
+            loading,
+            error,
+            photosCount: photos.length,
+            visiblePhotosCount: visiblePhotos.length,
+            shouldShowCarousel: galleryConfig.shouldShowCarousel,
+            qualityMode: galleryConfig,
+        });
+    }, [loading, error, photos.length, visiblePhotos.length, galleryConfig]);
 
     const showNext = useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % photos.length);
@@ -48,22 +80,24 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     }, [photos.length]);
 
     useEffect(() => {
-        if (shouldReduceAnimations) return;
-        if (isLowPower) return;
-        if (photos.length <= 1) return;
+        if (galleryConfig.useCssAnimations) return; // Skip auto-advance if using CSS animations
+        if (visiblePhotos.length <= 1) return;
         if (isInteracting) return;
         const interval = setInterval(showNext, isMobile ? 6500 : 5000);
         return () => clearInterval(interval);
-    }, [photos.length, shouldReduceAnimations, showNext, isInteracting, isMobile, isLowPower]);
+    }, [visiblePhotos.length, galleryConfig.useCssAnimations, showNext, isInteracting, isMobile]);
 
-    if (loading || photos.length === 0) return null;
+    if (loading || !galleryConfig.shouldShowCarousel || visiblePhotos.length === 0) {
+        console.log('[TeamPhotosCarousel] Returning null:', { loading, shouldShowCarousel: galleryConfig.shouldShowCarousel, visiblePhotosCount: visiblePhotos.length });
+        return null;
+    }
 
-    const activePhoto = photos[currentIndex];
+    const activePhoto = visiblePhotos[currentIndex];
     const activeSource = normalizeImageSource(activePhoto.url);
     const activeAlt = activePhoto.alt_text || t('home.team.altText');
     const activeWidth = activePhoto.width ?? 1200;
     const activeHeight = activePhoto.height ?? 630;
-    const shouldPrioritizeImage = !isMobile && !isLowPower;
+    const shouldPrioritizeImage = galleryConfig.loadingStrategy === 'eager' && !isMobile;
     const imageLoadingMode: 'eager' | 'lazy' = shouldPrioritizeImage ? 'eager' : 'lazy';
     const imageFetchPriority: 'high' | 'auto' = shouldPrioritizeImage ? 'high' : 'auto';
     const galleryImageWidths = [...FEATURED_GALLERY_IMAGE_WIDTHS];
@@ -77,11 +111,17 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
 
     return (
         <motion.div
-            initial={shouldReduceAnimations ? false : { opacity: 0, y: 30 }}
-            whileInView={shouldReduceAnimations ? undefined : { opacity: 1, y: 0 }}
-            viewport={shouldReduceAnimations ? undefined : { once: true }}
+            initial={galleryConfig.useCssAnimations ? false : { opacity: 0, y: 30 }}
+            whileInView={galleryConfig.useCssAnimations ? undefined : { opacity: 1, y: 0 }}
+            viewport={galleryConfig.useCssAnimations ? undefined : { once: true }}
             transition={
-                shouldReduceAnimations ? undefined : { duration: 0.8, delay: 0.5, ease: 'easeOut' }
+                galleryConfig.useCssAnimations 
+                    ? undefined 
+                    : { 
+                        duration: 0.8 * galleryConfig.animationDurationScale, 
+                        delay: 0.5, 
+                        ease: 'easeOut' 
+                    }
             }
             className="mt-10 sm:mt-12 w-full"
         >
@@ -171,17 +211,11 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                                     'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.2) 38%, rgba(255,253,250,0.44) 44%, rgba(206,163,120,0.24) 50%, transparent 64%)',
                                 backgroundSize: '200% 100%',
                                 opacity: 0.28,
-                                animation: shouldReduceAnimations
+                                animation: galleryConfig.useCssAnimations
                                     ? 'none'
-                                    : 'teamGalleryShimmer 7s ease-in-out infinite',
+                                    : `teamGalleryShimmer ${7 * galleryConfig.animationDurationScale}s ease-in-out infinite`,
                             }}
                         />
-                        <style>{`
-                            @keyframes teamGalleryShimmer {
-                                0%, 100% { background-position: 200% center; }
-                                50%      { background-position: -200% center; }
-                            }
-                        `}</style>
                     </div>
 
                     <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/28 pointer-events-none z-10" />
@@ -191,7 +225,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                     <div className="absolute inset-0 z-[1] flex items-center justify-center p-2.5 sm:p-3.5 lg:p-4">
                         <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)] transition-transform duration-300">
                             <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
-                            {shouldReduceAnimations ? (
+                            {galleryConfig.useCssAnimations ? (
                                 <div className="w-full h-full absolute inset-0">
                                     <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
                                         <source
@@ -392,7 +426,7 @@ const Hero = memo(() => {
     const localePrefix = `/${activeLocale}`;
     const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
     const headlineLine2 = t('hero.headline.line2', '').trim();
-    const { isMobile, shouldReduceAnimations } = usePerformanceMode();
+    const { isMobile } = useResponsive();
     const [showTeamCarousel, setShowTeamCarousel] = useState(false);
     const [teamCarouselNearViewport, setTeamCarouselNearViewport] = useState(false);
     const teamCarouselHostRef = useRef<HTMLDivElement>(null);
@@ -432,10 +466,14 @@ const Hero = memo(() => {
         if (!teamCarouselNearViewport) return;
 
         // Keep the carousel out of the initial LCP window, especially on mobile.
-        const revealDelayMs = isMobile ? 4200 : shouldReduceAnimations ? 1200 : 2500;
+        // NOTE: useGalleryPerformance cannot be called here — hooks must be called
+        // at the top level of the component, not inside callbacks or effects.
+        // Use a conservative fixed delay; the GalleryPerformance config is read
+        // inside TeamPhotosCarousel itself once it mounts.
+        const revealDelayMs = isMobile ? 4200 : 2500;
         const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), revealDelayMs);
         return () => globalThis.clearTimeout(timeoutId);
-    }, [isMobile, shouldReduceAnimations, teamCarouselNearViewport]);
+    }, [isMobile, teamCarouselNearViewport]);
 
     return (
         <section
@@ -480,11 +518,14 @@ const Hero = memo(() => {
                     <div
                         ref={teamCarouselHostRef}
                         data-bp="hero-team-carousel"
-                        className="relative z-30 w-full pointer-events-auto"
+                        className="relative z-30 w-full pointer-events-auto min-h-[100px]"
                     >
                         {showTeamCarousel ? (
                             <TeamPhotosCarousel localizeHref={localizeHref} />
-                        ) : null}
+                        ) : (
+                            /* Placeholder to ensure IntersectionObserver can detect this area */
+                            <div aria-hidden="true" className="w-full h-[100px]" />
+                        )}
                     </div>
                 </div>
             </div>

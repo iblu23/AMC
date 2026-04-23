@@ -60,8 +60,8 @@ function CriticalProvidersContent({ children }: { children: ReactNode }) {
     // Initialize Phase 1 critical performance setup
     useCriticalPhaseInit();
 
-    // Defer vendor initialization (Sentry, PostHog, RRweb, Mixpanel)
-    // This prevents them from blocking the critical rendering path
+    // Defer vendor initialization (Sentry)
+    // This prevents it from blocking the critical rendering path
     useDeferredVendorInit();
 
     return (

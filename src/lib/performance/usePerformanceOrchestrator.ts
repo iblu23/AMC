@@ -133,13 +133,30 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
         [snapshot.browser, snapshot.css]
     );
 
+    // Keep a mutable ref to the latest snapshot so the orchestrator event
+    // handler always reads current values without being a dependency of the
+    // init effect. This prevents the entire orchestrator stack from tearing
+    // down and reinitialising on the second PerformanceContext update that
+    // arrives when the async Opera GX / battery detection resolves.
+    const snapshotRef = useRef(snapshot);
+    useEffect(() => {
+        snapshotRef.current = snapshot;
+    });
+
+    // Derive a stable hardware fingerprint. The orchestrator only needs to
+    // restart when the *synchronous* hardware / browser signals change — not
+    // on every PerformanceContext update (which includes async lowPowerMode /
+    // operaGXThrottled fields that arrive ~3 s after page load and should
+    // feed the *running* orchestrator, not restart it from scratch).
+    const hardwareKey = `${snapshot.hardwareTier}|${snapshot.cores}|${snapshot.deviceMemoryGB}|${snapshot.network.effectiveType}|${snapshot.reducedMotion}`;
+
     useEffect(() => {
         // ---- Orchestrator (brain) ----
         const orchestrator = new PerformanceOrchestrator();
         orchestratorRef.current = orchestrator;
 
         const sessionHint = getRecommendedInitialMode();
-        const premiumHint = getPremiumModeHint(snapshot);
+        const premiumHint = getPremiumModeHint(snapshotRef.current);
         const initialHint = premiumHint ?? sessionHint;
 
         if (initialHint) {
@@ -175,23 +192,24 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
         delightLayer.onStateChange(setDelight);
 
         // ---- Telemetry (§18) ----
+        const currentSnapshot = snapshotRef.current;
         const segment: DeviceSegment = {
-            browser: detectEngine(snapshot.browser),
-            browserName: snapshot.browser.isChrome
+            browser: detectEngine(currentSnapshot.browser),
+            browserName: currentSnapshot.browser.isChrome
                 ? 'Chrome'
-                : snapshot.browser.isSafari
+                : currentSnapshot.browser.isSafari
                   ? 'Safari'
-                  : snapshot.browser.isFirefox
+                  : currentSnapshot.browser.isFirefox
                     ? 'Firefox'
-                    : snapshot.browser.isEdge
+                    : currentSnapshot.browser.isEdge
                       ? 'Edge'
-                      : snapshot.browser.isBrave
+                      : currentSnapshot.browser.isBrave
                         ? 'Brave'
-                        : snapshot.browser.isOpera
+                        : currentSnapshot.browser.isOpera
                           ? 'Opera'
                           : 'Unknown',
-            deviceTier: snapshot.hardwareTier,
-            networkType: snapshot.network.effectiveType,
+            deviceTier: currentSnapshot.hardwareTier,
+            networkType: currentSnapshot.network.effectiveType,
         };
         const telemetry = new TelemetryCollector(segment);
         telemetryRef.current = telemetry;
@@ -206,12 +224,14 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
             business.recordFps(fps);
             telemetry.recordFps(fps);
 
-            // Update delight layer with current state
+            // Update delight layer with current state — always reads latest
+            // snapshot via ref so reducedMotion changes propagate without
+            // restarting the orchestrator.
             const delightState = delightLayer.update(
                 out.qualityMode,
                 out.animationBudget,
                 fps,
-                snapshot.reducedMotion
+                snapshotRef.current.reducedMotion
             );
             setDelight(delightState);
         });
@@ -225,7 +245,7 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
         orchestrator.start();
 
         // Initial evaluation
-        const initial = orchestrator.evaluate(snapshot);
+        const initial = orchestrator.evaluate(snapshotRef.current);
         setOutput(initial);
         updatePremiumCookie(initial.qualityMode);
 
@@ -246,7 +266,8 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
             thermal.stop();
             thermalRef.current = null;
         };
-    }, [snapshot]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hardwareKey]); // Stable key — only restarts on real hardware/network changes
 
     const adjustedOutput = useMemo(
         () => applyThermalDownshift(output, thermalState),

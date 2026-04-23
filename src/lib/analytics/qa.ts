@@ -4,14 +4,7 @@ type AnalyticsQaPayload = {
     routePath: string;
     routeGroup: string;
     stage: string;
-    provider:
-        | 'posthog'
-        | 'hotjar'
-        | 'mixpanel'
-        | 'contentsquare'
-        | 'partytown'
-        | 'route'
-        | 'googletagmanager';
+    provider: 'partytown' | 'route' | 'googletagmanager';
     details?: Record<string, unknown>;
 };
 

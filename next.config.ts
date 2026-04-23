@@ -343,42 +343,6 @@ const nextConfig: NextConfig = {
                 ],
             },
             {
-                source: '/third-party/posthog/surveys.js',
-                headers: [
-                    {
-                        key: 'Cache-Control',
-                        value: THIRD_PARTY_STATIC_CACHE,
-                    },
-                ],
-            },
-            {
-                source: '/third-party/posthog/dead-clicks-autocapture.js',
-                headers: [
-                    {
-                        key: 'Cache-Control',
-                        value: THIRD_PARTY_STATIC_CACHE,
-                    },
-                ],
-            },
-            {
-                source: '/third-party/posthog/web-vitals.js',
-                headers: [
-                    {
-                        key: 'Cache-Control',
-                        value: THIRD_PARTY_STATIC_CACHE,
-                    },
-                ],
-            },
-            {
-                source: '/third-party/posthog/config.js',
-                headers: [
-                    {
-                        key: 'Cache-Control',
-                        value: THIRD_PARTY_DYNAMIC_CACHE,
-                    },
-                ],
-            },
-            {
                 source: '/third-party/vercel/feedback.js',
                 headers: [
                     {
@@ -416,10 +380,6 @@ const nextConfig: NextConfig = {
             {
                 source: '/third-party/gtag/js/:path*',
                 destination: 'https://www.googletagmanager.com/gtag/js/:path*',
-            },
-            {
-                source: '/third-party/posthog/:path*',
-                destination: 'https://eu-assets.i.posthog.com/static/:path*',
             },
             {
                 source: '/third-party/vercel/:path*',
@@ -461,8 +421,6 @@ const nextConfig: NextConfig = {
             '@dnd-kit/sortable',
             '@dnd-kit/utilities',
             'date-fns',
-            'posthog-js',
-            'mixpanel-browser',
             '@sentry/nextjs',
             '@sentry/browser',
             '@sentry/react',
@@ -519,6 +477,7 @@ const nextConfig: NextConfig = {
             config.optimization.splitChunks = {
                 chunks: 'all' as const,
                 minSize: 20000,
+                maxSize: 200000, // Force any chunk >200KB to be split further, reducing per-chunk parse time
                 minRemainingSize: 0,
                 maxAsyncRequests: 30,
                 maxInitialRequests: 30,
@@ -526,6 +485,18 @@ const nextConfig: NextConfig = {
                     ...(typeof config.optimization.splitChunks === 'object'
                         ? config.optimization.splitChunks.cacheGroups
                         : {}),
+
+                    // ─ Admin isolation: must be declared BEFORE other groups (priority 95)
+                    // Prevents admin UI code (QA components, FAQ generators, SEO command
+                    // center) from leaking into shared vendor chunks used by marketing routes.
+                    adminBundle: {
+                        test: /[\\/]src[\\/](components[\\/]admin|app[\\/]\[locale\][\\/]\(admin\)|features[\\/]admin)[\\/]/,
+                        name: 'admin-bundle',
+                        chunks: 'async' as const,
+                        priority: 95,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
 
                     // ─ NEW: Isolate React core and hydration (highest priority)
                     reactCore: {
@@ -571,11 +542,14 @@ const nextConfig: NextConfig = {
                         enforce: true,
                     },
 
-                    // ─ UPDATED: three.js + Fiber (large, deferrable, force split further)
+                    // ─ UPDATED: three.js + Fiber — async only, never in initial preload chain.
+                    // SafePremiumBackground loads Three.js via dynamic import() inside useEffect,
+                    // so 'async' is correct: Three.js will never appear in the critical-path
+                    // preload waterfall for marketing pages.
                     three: {
                         test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
                         name: 'three-vendor',
-                        chunks: 'all' as const,
+                        chunks: 'async' as const,
                         priority: 40,
                         reuseExistingChunk: true,
                         enforce: true,
@@ -591,33 +565,6 @@ const nextConfig: NextConfig = {
                         enforce: true,
                     },
 
-                    analytics: {
-                        test: /[\\/]node_modules[\\/](rrweb)[\\/]/,
-                        name: 'rrweb-vendor',
-                        chunks: 'async' as const,
-                        priority: 30,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
-
-                    // ─ NEW: Isolate PostHog separately (deferrable)
-                    posthog: {
-                        test: /[\\/]node_modules[\\/]posthog-js[\\/]/,
-                        name: 'posthog-vendor',
-                        chunks: 'async' as const,
-                        priority: 27,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
-
-                    marketingAnalytics: {
-                        test: /[\\/]node_modules[\\/]mixpanel-browser[\\/]/,
-                        name: 'marketing-analytics-vendor',
-                        chunks: 'async' as const,
-                        priority: 29,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
 
                     // ─ UPDATED: Sentry moved to async (deferrable via deferredVendorInit)
                     sentry: {
