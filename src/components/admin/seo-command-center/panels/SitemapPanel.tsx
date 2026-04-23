@@ -10,26 +10,46 @@ import {
     RotateCcw,
     Download,
     AlertTriangle,
+    Info,
+    CheckCircle2,
+    XCircle,
+    Send,
+    Filter,
+    ShieldCheck,
 } from 'lucide-react';
 
 import { adminApi } from '@/services/adminApi';
+import type {
+    SitemapDryRunResponse,
+    SitemapValidateResponse,
+    SitemapPingResponse,
+} from '@/services/adminApi/modules/seo';
 import {
+    CHANGEFREQ_VALUES,
     LASTMOD_STRATEGIES,
     SITEMAP_SEGMENTS,
     createDefaultSitemapConfig,
     normalizeSitemapConfig,
+    type Changefreq,
     type SitemapConfig,
     type SitemapSegment,
 } from '@/lib/globalSeoConfig';
 
 import type { PanelProps } from './types';
 
-const PREVIEWABLE_SEGMENTS = ['pl', 'en', 'de', 'news-sitemap', 'image-sitemap'] as const;
+const PREVIEWABLE_SEGMENTS = ['pl', 'en', 'de', 'news-sitemap', 'image-sitemap', 'video-sitemap'] as const;
 type PreviewableSegment = (typeof PREVIEWABLE_SEGMENTS)[number];
 
 function isPreviewable(seg: string): seg is PreviewableSegment {
     return (PREVIEWABLE_SEGMENTS as readonly string[]).includes(seg);
 }
+
+const LASTMOD_HINTS: Record<string, string> = {
+    updatedAt: 'Uses the database updated_at timestamp. Most accurate when your CMS tracks real edits.',
+    publishedAt: 'Uses published_at date. Good for news/blog where publish date matters.',
+    now: 'Sets lastmod to the current date on every regeneration. Google distrusts this pattern.',
+    contentHash: 'Only updates lastmod when content actually changes (via updated_at). Most trustworthy signal for Google.',
+};
 
 export default function SitemapPanel({
     canManage,
@@ -44,9 +64,22 @@ export default function SitemapPanel({
     const [saving, setSaving] = useState(false);
     const [previewSegment, setPreviewSegment] = useState<PreviewableSegment | null>(null);
 
+    const [excludeDraft, setExcludeDraft] = useState('');
+    const [dryRunLoading, setDryRunLoading] = useState(false);
+    const [dryRunResult, setDryRunResult] = useState<SitemapDryRunResponse | null>(null);
+    const [dryRunSegment, setDryRunSegment] = useState('pl');
+
+    const [validating, setValidating] = useState(false);
+    const [validationResult, setValidationResult] = useState<SitemapValidateResponse | null>(null);
+
+    const [pinging, setPinging] = useState(false);
+    const [pingResult, setPingResult] = useState<SitemapPingResponse | null>(null);
+
     useEffect(() => {
         if (sitemap) {
-            setConfig(normalizeSitemapConfig(sitemap.config));
+            const normalized = normalizeSitemapConfig(sitemap.config);
+            setConfig(normalized);
+            setExcludeDraft(normalized.excludePatterns.join('\n'));
         }
     }, [sitemap]);
 
@@ -145,26 +178,319 @@ export default function SitemapPanel({
                 </div>
             </div>
 
+            {!config.priorityWarningDismissed ? (
+                <div className="flex items-start gap-3 rounded-lg border border-[#F5D6A0] bg-[#FFFAED] p-4">
+                    <Info className="w-5 h-5 text-[#B66E00] flex-shrink-0 mt-0.5" aria-hidden />
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-[#7A5100]">
+                            Priority is largely ignored by Google
+                        </p>
+                        <p className="text-xs text-[#9A7B3C] mt-1">
+                            Google has stated that <code className="bg-[#F5EDDA] px-1 rounded">{'<priority>'}</code> is
+                            not a ranking signal. Focus on <strong>lastmod accuracy</strong> and content quality instead.
+                            Priority overrides are still available below but carry minimal SEO weight.
+                        </p>
+                    </div>
+                    {canManage ? (
+                        <button
+                            type="button"
+                            onClick={() => setConfig((prev) => ({ ...prev, priorityWarningDismissed: true }))}
+                            className="flex-shrink-0 rounded p-1 text-[#B66E00] hover:bg-[#F5EDDA] transition"
+                            aria-label="Dismiss priority warning"
+                        >
+                            <X className="w-4 h-4" aria-hidden />
+                        </button>
+                    ) : null}
+                </div>
+            ) : null}
+
             <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
                 <h3 className="text-sm font-semibold text-[#1D1F26]">Last-mod strategy</h3>
                 <div className="flex flex-wrap gap-2">
                     {LASTMOD_STRATEGIES.map((strategy) => (
-                        <button
-                            key={strategy}
-                            type="button"
-                            onClick={() => setConfig((prev) => ({ ...prev, lastmodStrategy: strategy }))}
-                            disabled={!canManage}
-                            aria-pressed={config.lastmodStrategy === strategy}
-                            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                                config.lastmodStrategy === strategy
-                                    ? 'bg-[#1D5394] text-white border-[#1D5394]'
-                                    : 'bg-white text-[#1D5394] border-[#E2E6EA] hover:bg-[#F4F6F8]'
-                            }`}
-                        >
-                            {strategy}
-                        </button>
+                        <div key={strategy} className="group relative">
+                            <button
+                                type="button"
+                                onClick={() => setConfig((prev) => ({ ...prev, lastmodStrategy: strategy }))}
+                                disabled={!canManage}
+                                aria-pressed={config.lastmodStrategy === strategy}
+                                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                                    config.lastmodStrategy === strategy
+                                        ? 'bg-[#1D5394] text-white border-[#1D5394]'
+                                        : 'bg-white text-[#1D5394] border-[#E2E6EA] hover:bg-[#F4F6F8]'
+                                } ${strategy === 'now' ? 'ring-1 ring-amber-300' : ''}`}
+                            >
+                                {strategy}
+                            </button>
+                            <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-56 z-10">
+                                <div className="rounded-md bg-[#1D1F26] text-white text-xs px-3 py-2 shadow-lg">
+                                    {LASTMOD_HINTS[strategy] ?? ''}
+                                </div>
+                            </div>
+                        </div>
                     ))}
                 </div>
+                {config.lastmodStrategy === 'now' ? (
+                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                        Google stopped trusting lastmod when it is set to &ldquo;today&rdquo; for every URL.
+                        Consider <strong>updatedAt</strong> or <strong>contentHash</strong> for better crawl efficiency.
+                    </p>
+                ) : null}
+            </div>
+
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
+                <h3 className="text-sm font-semibold text-[#1D1F26]">Changefreq overrides</h3>
+                <p className="text-xs text-[#5A6A7E]">
+                    Set the change frequency hint per segment. Defaults to &ldquo;weekly&rdquo; for index pages and &ldquo;monthly&rdquo; for detail pages.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {SITEMAP_SEGMENTS.map((seg) => (
+                        <div key={seg} className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-[#1D1F26] w-28 truncate">{seg}</span>
+                            <select
+                                value={config.changefreqOverrides[seg] ?? ''}
+                                onChange={(e) => {
+                                    const val = e.target.value as Changefreq | '';
+                                    setConfig((prev) => {
+                                        const next = { ...prev.changefreqOverrides };
+                                        if (val) next[seg] = val as Changefreq;
+                                        else delete next[seg];
+                                        return { ...prev, changefreqOverrides: next };
+                                    });
+                                }}
+                                disabled={!canManage}
+                                className="flex-1 rounded-md border border-[#E2E6EA] bg-white px-2 py-1 text-xs text-[#1D1F26] focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 focus:outline-none"
+                            >
+                                <option value="">default</option>
+                                {CHANGEFREQ_VALUES.map((cf) => (
+                                    <option key={cf} value={cf}>{cf}</option>
+                                ))}
+                            </select>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                    <Filter className="w-4 h-4 text-[#1D5394]" aria-hidden />
+                    <h3 className="text-sm font-semibold text-[#1D1F26]">Exclude rules</h3>
+                </div>
+                <p className="text-xs text-[#5A6A7E]">
+                    Glob patterns (e.g. <code className="bg-[#F4F6F8] px-1 rounded">*/admin/*</code>) or regex
+                    (prefix <code className="bg-[#F4F6F8] px-1 rounded">/regex:</code>). One pattern per line.
+                </p>
+                <textarea
+                    value={excludeDraft}
+                    onChange={(e) => {
+                        setExcludeDraft(e.target.value);
+                        setConfig((prev) => ({
+                            ...prev,
+                            excludePatterns: e.target.value.split('\n').map((l) => l.trim()).filter(Boolean),
+                        }));
+                    }}
+                    disabled={!canManage}
+                    rows={4}
+                    spellCheck={false}
+                    placeholder="*/admin/*&#10;/regex:^https?://.*\.pdf$"
+                    className="w-full rounded-lg border border-[#E2E6EA] bg-[#FAFBFC] px-3 py-2 font-mono text-xs text-[#1D1F26] focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 focus:outline-none resize-none"
+                />
+                <div className="flex items-center gap-2">
+                    <select
+                        value={dryRunSegment}
+                        onChange={(e) => setDryRunSegment(e.target.value)}
+                        className="rounded-md border border-[#E2E6EA] bg-white px-2 py-1 text-xs"
+                    >
+                        {['pl', 'en', 'de', 'news-sitemap', 'image-sitemap', 'video-sitemap'].map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                        ))}
+                    </select>
+                    <button
+                        type="button"
+                        disabled={dryRunLoading}
+                        onClick={async () => {
+                            setDryRunLoading(true);
+                            setDryRunResult(null);
+                            try {
+                                const patterns = excludeDraft.split('\n').map((l) => l.trim()).filter(Boolean);
+                                const res = await adminApi.sitemapDryRun(dryRunSegment, patterns);
+                                if (res.success && res.data) setDryRunResult(res.data);
+                                else setErrorMessage(res.error ?? 'Dry-run failed');
+                            } catch (err) {
+                                setErrorMessage(err instanceof Error ? err.message : 'Dry-run failed');
+                            } finally {
+                                setDryRunLoading(false);
+                            }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] bg-white px-3 py-1.5 text-xs hover:bg-[#F4F6F8] disabled:opacity-50"
+                    >
+                        {dryRunLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <Eye className="w-3.5 h-3.5" aria-hidden />}
+                        Dry-run preview
+                    </button>
+                </div>
+                {dryRunResult ? (
+                    <div className="rounded-md border border-[#E2E6EA] bg-[#FAFBFC] p-3 space-y-2">
+                        <div className="flex gap-4 text-xs">
+                            <span>Total: <strong>{dryRunResult.total}</strong></span>
+                            <span>Remaining: <strong className="text-green-700">{dryRunResult.remaining}</strong></span>
+                            <span>Excluded: <strong className="text-red-700">{dryRunResult.excludedCount}</strong></span>
+                        </div>
+                        {dryRunResult.excludedUrls.length > 0 ? (
+                            <details className="text-xs">
+                                <summary className="cursor-pointer text-[#1D5394] font-medium">Excluded URLs ({dryRunResult.excludedUrls.length})</summary>
+                                <ul className="mt-1 max-h-40 overflow-y-auto space-y-0.5 font-mono text-[#5A6A7E]">
+                                    {dryRunResult.excludedUrls.map((u, i) => <li key={i} className="truncate">{u}</li>)}
+                                </ul>
+                            </details>
+                        ) : null}
+                    </div>
+                ) : null}
+            </div>
+
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#1D5394]" aria-hidden />
+                    <h3 className="text-sm font-semibold text-[#1D1F26]">Sitemap validation</h3>
+                </div>
+                <p className="text-xs text-[#5A6A7E]">
+                    Check XML well-formedness, URL count (max 50k), file size (max 50MB), HTTPS-only URLs, duplicates, and lastmod format.
+                </p>
+                <button
+                    type="button"
+                    disabled={validating}
+                    onClick={async () => {
+                        setValidating(true);
+                        setValidationResult(null);
+                        try {
+                            const res = await adminApi.validateSitemap({ all: true });
+                            if (res.success && res.data) setValidationResult(res.data);
+                            else setErrorMessage(res.error ?? 'Validation failed');
+                        } catch (err) {
+                            setErrorMessage(err instanceof Error ? err.message : 'Validation failed');
+                        } finally {
+                            setValidating(false);
+                        }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E6EA] bg-white px-3 py-1.5 text-xs hover:bg-[#F4F6F8] disabled:opacity-50"
+                >
+                    {validating ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <ShieldCheck className="w-3.5 h-3.5" aria-hidden />}
+                    Validate all segments
+                </button>
+                {validationResult?.segments ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {Object.entries(validationResult.segments).map(([seg, result]) => (
+                            <div
+                                key={seg}
+                                className={`rounded-md border p-3 text-xs ${
+                                    result.valid
+                                        ? 'border-green-200 bg-green-50'
+                                        : 'border-red-200 bg-red-50'
+                                }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    {result.valid
+                                        ? <CheckCircle2 className="w-4 h-4 text-green-600" aria-hidden />
+                                        : <XCircle className="w-4 h-4 text-red-600" aria-hidden />}
+                                    <span className="font-semibold">{seg}</span>
+                                    <span className="text-[#5A6A7E] ml-auto">{result.urlCount} URLs &middot; {(result.byteSize / 1024).toFixed(0)} KB</span>
+                                </div>
+                                {result.issues.length > 0 ? (
+                                    <ul className="mt-2 space-y-1">
+                                        {result.issues.map((issue, i) => (
+                                            <li key={i} className={issue.severity === 'error' ? 'text-red-800' : 'text-amber-800'}>
+                                                [{issue.severity}] {issue.code}: {issue.message}
+                                                {issue.detail ? <span className="block text-[10px] opacity-75 truncate">{issue.detail}</span> : null}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : null}
+                            </div>
+                        ))}
+                    </div>
+                ) : null}
+                {validationResult?.allValid !== undefined ? (
+                    <div className={`flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium ${
+                        validationResult.allValid
+                            ? 'bg-green-50 text-green-800 border border-green-200'
+                            : 'bg-red-50 text-red-800 border border-red-200'
+                    }`}>
+                        {validationResult.allValid
+                            ? <><CheckCircle2 className="w-4 h-4" aria-hidden /> All segments valid</>
+                            : <><XCircle className="w-4 h-4" aria-hidden /> Some segments have issues</>}
+                    </div>
+                ) : null}
+            </div>
+
+            <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                    <Send className="w-4 h-4 text-[#1D5394]" aria-hidden />
+                    <h3 className="text-sm font-semibold text-[#1D1F26]">Bing IndexNow</h3>
+                </div>
+                <p className="text-xs text-[#5A6A7E]">
+                    Submit your sitemap URLs to Bing/Yandex/etc. via IndexNow for faster indexing.
+                    Google deprecated their ping endpoint in 2023; only IndexNow is supported.
+                </p>
+                <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs">
+                        <input
+                            type="checkbox"
+                            checked={config.bingIndexNowEnabled}
+                            onChange={(e) => setConfig((prev) => ({ ...prev, bingIndexNowEnabled: e.target.checked }))}
+                            disabled={!canManage}
+                        />
+                        Enable IndexNow
+                    </label>
+                </div>
+                {config.bingIndexNowEnabled ? (
+                    <div className="space-y-2">
+                        <label className="block text-xs font-medium text-[#1D1F26]">
+                            API Key
+                            <input
+                                type="text"
+                                value={config.bingIndexNowApiKey}
+                                onChange={(e) => setConfig((prev) => ({ ...prev, bingIndexNowApiKey: e.target.value }))}
+                                disabled={!canManage}
+                                placeholder="Your IndexNow API key"
+                                className="mt-1 block w-full rounded-md border border-[#E2E6EA] bg-[#FAFBFC] px-3 py-1.5 text-xs font-mono focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 focus:outline-none"
+                            />
+                        </label>
+                        <button
+                            type="button"
+                            disabled={pinging || !config.bingIndexNowApiKey}
+                            onClick={async () => {
+                                setPinging(true);
+                                setPingResult(null);
+                                try {
+                                    const res = await adminApi.pingSitemapIndexNow();
+                                    if (res.success && res.data) {
+                                        setPingResult(res.data);
+                                        if (res.data.success) setStatusMessage(`IndexNow: ${res.data.message}`);
+                                        else setErrorMessage(`IndexNow: ${res.data.message}`);
+                                    } else {
+                                        setErrorMessage(res.error ?? 'IndexNow ping failed');
+                                    }
+                                } catch (err) {
+                                    setErrorMessage(err instanceof Error ? err.message : 'IndexNow ping failed');
+                                } finally {
+                                    setPinging(false);
+                                }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#1D5394] px-3 py-1.5 text-xs text-white hover:bg-[#174173] disabled:opacity-50"
+                        >
+                            {pinging ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <Send className="w-3.5 h-3.5" aria-hidden />}
+                            Ping now
+                        </button>
+                        {pingResult ? (
+                            <div className={`text-xs rounded-md px-3 py-2 ${
+                                pingResult.success
+                                    ? 'bg-green-50 border border-green-200 text-green-800'
+                                    : 'bg-red-50 border border-red-200 text-red-800'
+                            }`}>
+                                {pingResult.message} ({pingResult.urlCount} URLs, HTTP {pingResult.status})
+                            </div>
+                        ) : null}
+                    </div>
+                ) : null}
             </div>
 
             <div className="flex items-center justify-between gap-3">

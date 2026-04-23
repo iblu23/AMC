@@ -6,7 +6,7 @@ import { sql } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 import { normalizeSitemapConfig } from '@/lib/globalSeoConfig';
 import { loadSitemapConfig, saveSitemapConfig } from '@/lib/globalSeoConfig.server';
-import { countImageSitemapEntries, countRecentNewsForNewsSitemap } from '@/app/sitemap-shared';
+import { countImageSitemapEntries, countRecentNewsForNewsSitemap, countVideoSitemapEntries } from '@/app/sitemap-shared';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -73,6 +73,11 @@ async function getSegmentCounts(): Promise<Record<string, number>> {
         counts['news-sitemap'] = await countRecentNewsForNewsSitemap();
     } catch {
         counts['news-sitemap'] = 0;
+    }
+    try {
+        counts['video-sitemap'] = await countVideoSitemapEntries();
+    } catch {
+        counts['video-sitemap'] = 0;
     }
     return counts;
 }

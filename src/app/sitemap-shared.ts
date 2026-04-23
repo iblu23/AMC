@@ -401,6 +401,79 @@ export async function buildNewsSitemapXml(): Promise<string> {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join('\n')}\n</urlset>`;
 }
 
+export async function countVideoSitemapEntries(): Promise<number> {
+    const { rows } = await query<{ count: string }>(
+        `SELECT (
+            (SELECT COUNT(*) FROM procedure_media_assets WHERE media_type = 'video' AND status = 'active' AND url IS NOT NULL AND TRIM(url) <> '') +
+            (SELECT COUNT(*) FROM location_testimonials WHERE is_published = 1 AND video_url IS NOT NULL AND TRIM(video_url) <> '')
+         )::text AS count`
+    );
+    return Number(rows[0]?.count ?? 0);
+}
+
+interface VideoAssetRow {
+    procedure_slug: string;
+    procedure_name: string;
+    url: string;
+    poster_url: string | null;
+    duration_seconds: number | null;
+    original_name: string | null;
+    updated_at: string;
+}
+
+interface TestimonialVideoRow {
+    location_slug: string;
+    patient_name: string;
+    procedure_name: string | null;
+    video_url: string;
+    updated_at: string;
+}
+
+export async function buildVideoSitemapXml(): Promise<string> {
+    const [assetRows, testimonialRows] = await Promise.all([
+        query<VideoAssetRow>(
+            `SELECT p.slug AS procedure_slug, p.name AS procedure_name,
+                    pma.url, pma.poster_url, pma.duration_seconds, pma.original_name, pma.updated_at
+             FROM procedure_media_assets pma
+             JOIN procedures p ON p.id = pma.procedure_id
+             WHERE pma.media_type = 'video'
+               AND pma.status = 'active'
+               AND pma.url IS NOT NULL AND TRIM(pma.url) <> ''
+               AND p.is_active = 1
+             ORDER BY pma.updated_at DESC`
+        ),
+        query<TestimonialVideoRow>(
+            `SELECT l.slug AS location_slug, lt.patient_name, lt.procedure_name,
+                    lt.video_url, lt.updated_at
+             FROM location_testimonials lt
+             JOIN locations l ON l.id = lt.location_id
+             WHERE lt.is_published = 1
+               AND lt.video_url IS NOT NULL AND TRIM(lt.video_url) <> ''
+               AND l.is_active = 1
+             ORDER BY lt.updated_at DESC`
+        ),
+    ]);
+
+    const plSiteUrl = getSiteUrlForLocale('pl');
+    const urls: string[] = [];
+
+    for (const row of assetRows.rows) {
+        const loc = `${plSiteUrl}${toLocalePrefixedPath(`/procedures/${row.procedure_slug}`, 'pl')}`;
+        const title = xmlEscape(row.original_name || row.procedure_name || row.procedure_slug);
+        const thumbnail = row.poster_url ? `\n      <video:thumbnail_loc>${xmlEscape(row.poster_url)}</video:thumbnail_loc>` : '';
+        const duration = row.duration_seconds ? `\n      <video:duration>${row.duration_seconds}</video:duration>` : '';
+        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`${row.procedure_name} - Art Medical Center`)}</video:description>${thumbnail}${duration}\n    </video:video>\n  </url>`);
+    }
+
+    for (const row of testimonialRows.rows) {
+        const loc = `${plSiteUrl}${toLocalePrefixedPath(`/locations/${row.location_slug}`, 'pl')}`;
+        const title = xmlEscape(`${row.patient_name} - ${row.procedure_name || 'Testimonial'}`);
+        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.video_url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`Patient testimonial - Art Medical Center`)}</video:description>\n    </video:video>\n  </url>`);
+    }
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>`;
+}
+
 export async function buildImageSitemapXml(): Promise<string> {
     const procedureRowsPromise = query<ProcedureImageRow>(
         `SELECT id, slug, updated_at, image_url, name

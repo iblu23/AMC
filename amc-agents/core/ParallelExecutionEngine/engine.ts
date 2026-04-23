@@ -119,10 +119,33 @@ async function runNodeWithRetries(
 
 export async function executeParallel(
     dag: DagDefinition,
-    limit = 4,
+    limit?: number,
     options: ExecuteParallelOptions = {}
 ): Promise<ExecutionOutput> {
-    const effectiveLimit = Math.max(1, Math.min(4, limit));
+    // Determine effective parallelism: use provided limit or auto-detect based on hardware.
+    // This removes the previous hard-coded default of 4.
+    const SAFETY_MAX = 128;
+    const getDefaultParallelism = (): number => {
+        try {
+            // Node.js environment
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const os = require('os');
+            if (os && typeof os.cpus === 'function') {
+                const cpuCount = os.cpus().length;
+                // For I/O-bound agent work, oversubscribe: 2x CPU, cap at 32
+                return Math.min(cpuCount * 2, 32);
+            }
+        } catch {
+            // Fall through
+        }
+        // Browser or unknown runtime
+        return typeof navigator !== 'undefined' && navigator.hardwareConcurrency
+            ? Math.min(navigator.hardwareConcurrency * 2, 32)
+            : 8;
+    };
+
+    const DEFAULT_LIMIT = getDefaultParallelism();
+    const effectiveLimit = Math.max(1, Math.min(limit ?? DEFAULT_LIMIT, SAFETY_MAX));
     const validation = validateDag(dag);
     if (!validation.valid || !validation.normalized) {
         throw new Error(`Invalid DAG: ${validation.errors.join('; ')}`);

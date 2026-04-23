@@ -223,7 +223,8 @@ export type SitemapSegment =
     | 'news'
     | 'patients'
     | 'image-sitemap'
-    | 'news-sitemap';
+    | 'news-sitemap'
+    | 'video-sitemap';
 
 export const SITEMAP_SEGMENTS: readonly SitemapSegment[] = [
     'root',
@@ -237,16 +238,30 @@ export const SITEMAP_SEGMENTS: readonly SitemapSegment[] = [
     'patients',
     'image-sitemap',
     'news-sitemap',
+    'video-sitemap',
 ];
 
-export type LastmodStrategy = 'updatedAt' | 'publishedAt' | 'now';
-export const LASTMOD_STRATEGIES: readonly LastmodStrategy[] = ['updatedAt', 'publishedAt', 'now'];
+export type LastmodStrategy = 'updatedAt' | 'publishedAt' | 'now' | 'contentHash';
+export const LASTMOD_STRATEGIES: readonly LastmodStrategy[] = ['updatedAt', 'publishedAt', 'now', 'contentHash'];
+
+export type Changefreq = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+export const CHANGEFREQ_VALUES: readonly Changefreq[] = ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'];
 
 export interface SitemapConfig {
     enabledSegments: SitemapSegment[];
     lastmodStrategy: LastmodStrategy;
     /** Map of pageKey → priority (0.0-1.0). */
     priorityOverrides: Record<string, number>;
+    /** Map of segment → changefreq. */
+    changefreqOverrides: Record<string, Changefreq>;
+    /** Glob or regex patterns (prefix `/regex:/`) to exclude URLs from sitemaps. */
+    excludePatterns: string[];
+    /** Whether Bing IndexNow ping is enabled. */
+    bingIndexNowEnabled: boolean;
+    /** Bing IndexNow API key. */
+    bingIndexNowApiKey: string;
+    /** Whether the priority deprecation warning has been dismissed. */
+    priorityWarningDismissed: boolean;
     updatedAt: string | null;
 }
 
@@ -255,6 +270,11 @@ export function createDefaultSitemapConfig(): SitemapConfig {
         enabledSegments: [...SITEMAP_SEGMENTS],
         lastmodStrategy: 'updatedAt',
         priorityOverrides: {},
+        changefreqOverrides: {},
+        excludePatterns: [],
+        bingIndexNowEnabled: false,
+        bingIndexNowApiKey: '',
+        priorityWarningDismissed: false,
         updatedAt: null,
     };
 }
@@ -287,6 +307,30 @@ export function normalizeSitemapConfig(input: unknown): SitemapConfig {
             out[k] = Math.round(clamped * 10) / 10;
         }
         base.priorityOverrides = out;
+    }
+    if (s.changefreqOverrides && typeof s.changefreqOverrides === 'object') {
+        const out: Record<string, Changefreq> = {};
+        for (const [k, v] of Object.entries(s.changefreqOverrides as Record<string, unknown>)) {
+            if (typeof v === 'string' && (CHANGEFREQ_VALUES as readonly string[]).includes(v)) {
+                out[k] = v as Changefreq;
+            }
+        }
+        base.changefreqOverrides = out;
+    }
+    if (Array.isArray(s.excludePatterns)) {
+        base.excludePatterns = s.excludePatterns
+            .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+            .map((v) => v.trim())
+            .slice(0, 100);
+    }
+    if (typeof s.bingIndexNowEnabled === 'boolean') {
+        base.bingIndexNowEnabled = s.bingIndexNowEnabled;
+    }
+    if (typeof s.bingIndexNowApiKey === 'string') {
+        base.bingIndexNowApiKey = s.bingIndexNowApiKey.trim().slice(0, 200);
+    }
+    if (typeof s.priorityWarningDismissed === 'boolean') {
+        base.priorityWarningDismissed = s.priorityWarningDismissed;
     }
     if (typeof s.updatedAt === 'string' && s.updatedAt.trim()) {
         base.updatedAt = s.updatedAt.trim();

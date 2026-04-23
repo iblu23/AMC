@@ -3378,6 +3378,53 @@ export const seoDigestLog = pgTable(
     })
 );
 
+// Bulk Action Log — audit trail for all committed bulk SEO operations
+export const bulkActionLog = pgTable(
+    'bulk_action_log',
+    {
+        id: serial('id').primaryKey(),
+        action: text('action').notNull(),
+        entity: text('entity'),
+        params: json('params'),
+        affectedCount: integer('affected_count').default(0).notNull(),
+        dryRun: integer('dry_run').default(0).notNull(),
+        changeset: json('changeset'),
+        triggeredBy: integer('triggered_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        approvedBy: integer('approved_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        actionIdx: index('bulk_action_log_action_idx').on(table.action),
+        triggeredIdx: index('bulk_action_log_triggered_idx').on(table.triggeredBy),
+        createdIdx: index('bulk_action_log_created_idx').on(table.createdAt),
+    })
+);
+
+// Bulk Pending Approvals — ops touching >50 rows require a second superadmin
+export const bulkPendingApprovals = pgTable(
+    'bulk_pending_approvals',
+    {
+        id: serial('id').primaryKey(),
+        action: text('action').notNull(),
+        entity: text('entity'),
+        params: json('params').notNull(),
+        affectedCount: integer('affected_count').default(0).notNull(),
+        preview: json('preview'),
+        status: text('status').default('pending').notNull(),
+        requestedBy: integer('requested_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        reviewedBy: integer('reviewed_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        reviewNote: text('review_note'),
+        expiresAt: timestamp('expires_at').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        statusIdx: index('bulk_pending_approvals_status_idx').on(table.status),
+        reqIdx: index('bulk_pending_approvals_req_idx').on(table.requestedBy),
+        expIdx: index('bulk_pending_approvals_exp_idx').on(table.expiresAt),
+    })
+);
+
 // Page Index Status Table — GSC URL Inspection cache
 export const pageIndexStatus = pgTable(
     'page_index_status',

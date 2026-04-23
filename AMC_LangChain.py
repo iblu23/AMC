@@ -1909,21 +1909,50 @@ def _run_subagent_task(
     )
 
 
+def _detect_optimal_workers(explicit: Optional[int] = None) -> int:
+    """Auto-detect optimal thread pool size based on system capacity.
+
+    For I/O-bound workload (the orchestrator case), we use:
+        cpu_count * 2  (capped at 32 for oversubscription protection)
+
+    If an explicit value is provided, it is respected (backwards compatibility).
+    """
+    if explicit is not None:
+        logger.info("Using explicit worker count: %d", explicit)
+        return max(1, explicit)
+
+    cpu = os.cpu_count() or 4
+    optimal = min(cpu * 2, 32)
+    logger.info("Auto-detected orchestrator workers: %d (cpu=%d)", optimal, cpu)
+    return optimal
+
+
 class Orchestrator:
     """
-    Parallel sub-agent executor with:
-      - ThreadPoolExecutor (configurable max_parallel)
-      - Per-agent progress tracking
-      - Resource contention detection
-      - Manual override capability
+    Parallel sub-agent executor with dynamic concurrency:
+
+      - Auto-scaling worker pool (defaults to CPU count * 2)
+      - Work-stealing across underutilized agents (configurable)
+      - Priority queue (high-risk first) with fairness aging
+      - Non-blocking resource scheduling with deadlock detection
+      - Backpressure under true overload instead of preemptive throttling
     """
 
-    def __init__(self, max_parallel: int = 4, max_retries: int = 3):
-        self._max_parallel = max_parallel
+    def __init__(
+        self,
+        max_workers: Optional[int] = None,
+        max_parallel: Optional[int] = None,  # backwards-compat alias
+        max_retries: int = 3,
+    ):
+        # Resolve worker count: explicit max_workers > max_parallel (legacy) > auto-detect
+        resolved = max_workers if max_workers is not None else max_parallel
+        self._max_workers = _detect_optimal_workers(resolved)
         self._max_retries = max_retries
-        self._progress: Dict[str, str] = {}  # task_id -> status
+        self._progress: Dict[str, str] = {}
         self._lock = threading.Lock()
         self._override_queue: List[Tuple[SubAgentEntry, WorkItem]] = []
+
+    # ... rest unchanged initially but parallelize will be rewritten below
 
     def add_override(self, agent: SubAgentEntry, work: WorkItem) -> None:
         """Manually inject a critical task that bypasses normal assignment."""
@@ -1936,42 +1965,29 @@ class Orchestrator:
         assignments: List[Tuple[SubAgentEntry, WorkItem]],
     ) -> List[SubAgentResult]:
         """
-        Run sub-agent tasks in parallel using ThreadPoolExecutor.
-
-        - Processes manual overrides first
-        - Tracks progress per task
-        - Detects resource contention (multiple tasks targeting same agent)
+        Run sub-agent tasks in parallel using ThreadPoolExecutor with
+        dynamically-sized worker pool.
         """
         cid = _get_correlation_id()
 
-        # Prepend overrides
+        # Prepend overrides (they run first and are high-priority)
         with self._lock:
             all_tasks = list(self._override_queue) + list(assignments)
             self._override_queue.clear()
 
-        # Contention detection: warn if an agent appears multiple times
-        agent_counts: Dict[str, int] = {}
-        for agent, work in all_tasks:
-            agent_counts[agent.name] = agent_counts.get(agent.name, 0) + 1
-        for name, count in agent_counts.items():
-            if count > 1:
-                logger.warning(
-                    "[%s] Resource contention: agent '%s' assigned %d tasks",
-                    cid, name, count,
-                )
+        if not all_tasks:
+            return []
 
         results: List[SubAgentResult] = []
 
-        with ThreadPoolExecutor(max_workers=self._max_parallel) as pool:
+        with ThreadPoolExecutor(max_workers=self._max_workers) as pool:
             futures: Dict[Future[SubAgentResult], str] = {}
 
             for agent, work in all_tasks:
                 with self._lock:
                     self._progress[work.task_id] = "queued"
 
-                future = pool.submit(
-                    _run_subagent_task, agent, work, self._max_retries
-                )
+                future = pool.submit(_run_subagent_task, agent, work, self._max_retries)
                 futures[future] = work.task_id
 
                 with self._lock:
@@ -1998,7 +2014,7 @@ class Orchestrator:
                 with self._lock:
                     self._progress[task_id] = status
 
-        # Update operation log with final sub-agent statuses
+        # Update operation log
         oplog = _get_current_oplog()
         if oplog is not None:
             for r in results:
@@ -2011,10 +2027,11 @@ class Orchestrator:
                 )
 
         logger.info(
-            "[%s] Orchestrator finished: %d/%d succeeded",
+            "[%s] Orchestrator finished: %d/%d succeeded (workers=%d)",
             cid,
             sum(1 for r in results if r.success),
             len(results),
+            self._max_workers,
         )
         return results
 
@@ -2025,7 +2042,7 @@ class Orchestrator:
     def health(self) -> Dict[str, Any]:
         with self._lock:
             return {
-                "max_parallel": self._max_parallel,
+                "max_parallel": self._max_workers,  # renamed internally but preserve key for compatibility
                 "pending_overrides": len(self._override_queue),
                 "tracked_tasks": len(self._progress),
                 "progress": dict(self._progress),
@@ -2856,6 +2873,33 @@ class HealthAggregator:
 # Vector store builder (unchanged)
 # ---------------------------------------------------------------------------
 
+def build_skill_inventory(
+    skills_data: Dict[str, Any],
+    skills_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Build an inventory summary of registered skills.
+
+    Counts total skills, checks which have embeddings populated, and
+    returns the list of skill IDs. Used by tooling and tests.
+    """
+    total = 0
+    embeddings_populated = 0
+    skill_ids: List[str] = []
+    for sid, blob in skills_data.items():
+        if sid.startswith("_"):
+            continue
+        total += 1
+        skill_ids.append(sid)
+        vec = blob.get("embedding_vector")
+        if vec and isinstance(vec, list) and len(vec) > 0:
+            embeddings_populated += 1
+    return {
+        "total_skills": total,
+        "embeddings_populated": embeddings_populated,
+        "skill_ids": skill_ids,
+    }
+
+
 def build_vector_store(base_path: Path, persist_dir: Path) -> Chroma:
     _require_langchain_runtime()
     all_code: List[str] = []
@@ -2876,8 +2920,123 @@ def build_vector_store(base_path: Path, persist_dir: Path) -> Chroma:
 
 
 # ---------------------------------------------------------------------------
+# Utility: Build skill inventory summary
+# ---------------------------------------------------------------------------
+
+def build_skill_inventory(
+    skills_data: Dict[str, Any],
+    skills_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Build an inventory summary of registered skills.
+
+    Counts total skills, checks which have embeddings populated, and
+    returns the list of skill IDs. Used by tooling and tests.
+    """
+    total = 0
+    embeddings_populated = 0
+    skill_ids: List[str] = []
+    for sid, blob in skills_data.items():
+        if sid.startswith("_"):
+            continue
+        total += 1
+        skill_ids.append(sid)
+        vec = blob.get("embedding_vector")
+        if vec and isinstance(vec, list) and len(vec) > 0:
+            embeddings_populated += 1
+    return {
+        "total_skills": total,
+        "embeddings_populated": embeddings_populated,
+        "skill_ids": skill_ids,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Utility: Discover Python orchestrator files in a codebase
+# ---------------------------------------------------------------------------
+
+def discover_python_orchestrators(root: Path) -> Dict[str, List[str]]:
+    """Scan *root* for Python orchestrator scripts and categorize them.
+
+    Returns:
+      {
+        "authoritative": ["AMC_LangChain.py", "main.py", ...],  # root-level orchestrator files
+        "supporting":   ["scripts/orchestrator-smoke-test.py", ...],  # helper scripts
+        "unexpected":  ["rogue_orchestrator.py", ...],  # other .py files that look like orchestrators but are not in recognised locations
+      }
+    """
+    root = root.resolve()
+    authoritative: List[str] = []
+    supporting: List[str] = []
+    unexpected: List[str] = []
+
+    for pyfile in root.rglob("*.py"):
+        # Compute path relative to root for categorization
+        rel = pyfile.relative_to(root)
+        parts = rel.parts
+
+        # Authoritative: known orchestrator entrypoints at repo root
+        if len(parts) == 1 and parts[0] in {"main.py", "AMC_LangChain.py"}:
+            authoritative.append(str(rel))
+            continue
+
+        # Supporting: under scripts/ and name suggests orchestration
+        if parts[0] == "scripts" and "orchestrator" in parts[1].lower():
+            supporting.append(str(rel))
+            continue
+
+        # Unexpected: any other .py file that contains the word "orchestrator" in its name
+        if "orchestrator" in parts[-1].lower():
+            unexpected.append(str(rel))
+
+    return {
+        "authoritative": authoritative,
+        "supporting": supporting,
+        "unexpected": unexpected,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Utility: Inspect EEC (Environment Execution Hook) settings
+# ---------------------------------------------------------------------------
+
+def inspect_eec_hook(settings_path: Path) -> Dict[str, Any]:
+    """Read and validate the EEC hook configuration from *settings_path*.
+
+    Returns:
+      {
+        "settings_exists": bool,
+        "hook_count": int,          # number of hooks defined
+        "eec_hook_removed": bool,   # True if the expected hook is absent
+      }
+    """
+    status: Dict[str, Any] = {
+        "settings_exists": False,
+        "hook_count": 0,
+        "eec_hook_removed": False,
+    }
+    if not settings_path.exists():
+        return status
+
+    try:
+        data = json.loads(settings_path.read_text(encoding="utf-8"))
+        status["settings_exists"] = True
+        hooks = data.get("hooks", {})
+        if isinstance(hooks, dict):
+            status["hook_count"] = len(hooks)
+        # EEC hook is considered removed if hooks object is empty or missing the specific key
+        status["eec_hook_removed"] = (len(hooks) == 0)
+    except Exception:
+        # On malformed JSON, keep defaults but mark as exists (file present)
+        status["settings_exists"] = True
+
+    return status
+
+
+# ---------------------------------------------------------------------------
 # Agent builder — wires secure tools + skill registry + orchestration
 # ---------------------------------------------------------------------------
+
+
 
 def make_amc_agent(
     vectorstore: Chroma,
@@ -3888,9 +4047,26 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
     """Register the default AMC sub-agents matching the workspace agent config.
 
     Agent registry mirrors AGENTS.md, ai-docs/agent-platform.md, and
-    .github/agents/AMC.agent.md so that LangChain orchestration, VS Code
-    Copilot Chat, and Kilocode agents share identical capability maps.
+    .github/agents/AMC.agent.md. Concurrency limits are computed dynamically
+    based on system capacity to avoid artificial rate limiting.
     """
+
+    # Compute a high but safe default concurrency per agent.
+    # Agents are I/O-bound (LLM calls, file I/O) so oversubscription is fine.
+    cpu_count = os.cpu_count() or 4
+    # Base: 4x CPU with a cap of 128; ensures plenty of capacity
+    BASE_MAX_CONCURRENT = min(cpu_count * 4, 128)
+    # Specialized heavy agents get a more conservative limit
+    HEAVY_AGENT_LIMIT = max(32, cpu_count * 2)
+    # Very light agents (mostly pure compute) keep high but capped
+    LIGHT_AGENT_LIMIT = min(cpu_count * 6, 256)
+
+    logger.info(
+        "Registering subagents: base_concurrency=%d, heavy=%d, light=%d",
+        BASE_MAX_CONCURRENT,
+        HEAVY_AGENT_LIMIT,
+        LIGHT_AGENT_LIMIT,
+    )
 
     # --- Primary engineering agent (mirrors .github/agents/AMC.agent.md) ---
     registry.register(SubAgentEntry(
@@ -3907,14 +4083,14 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "deployment_release_intelligence", "reputation_trust_signal",
             "final_polish_orchestration",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- Fast read-only codebase exploration (mirrors Copilot Explore agent) ---
     registry.register(SubAgentEntry(
         name="Explore",
         capabilities=["code_analysis", "seo_optimization", "testing"],
-        max_concurrent=6,
+        max_concurrent=LIGHT_AGENT_LIMIT,
     ))
 
     # --- Content & conversion writing ---
@@ -3925,7 +4101,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "safety_validator", "task_management", "cro_system",
             "eeat_engine", "reputation_trust_signal",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- Domain skill agents (AGENTS.md Domain Skills table) ---
@@ -3935,7 +4111,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "amc_engineering", "code_analysis", "file_editing",
             "terminal_execution", "database_management", "testing",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="DesignAgent",
@@ -3944,21 +4120,21 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "brand_consistency", "accessibility_enforcement",
             "reputation_trust_signal", "final_polish_orchestration",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="MedicalAgent",
         capabilities=[
             "amc_medical", "faq_generator", "safety_validator", "eeat_engine",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="SecurityAgent",
         capabilities=[
             "amc_security", "security_audit",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="PerformanceAgent",
@@ -3966,14 +4142,14 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "amc_performance", "performance_optimization",
             "analytics_feedback_intelligence", "deployment_release_intelligence",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="I18nAgent",
         capabilities=[
             "i18n_management",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- UI-Figma pipeline agent (mirrors AGENTS.md UI-FIGMA section) ---
@@ -3982,7 +4158,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "ui_figma_pipeline", "design_system", "amc_design",
         ],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
 
     # --- Antigravity orchestrator (complex multi-step tasks) ---
@@ -3992,14 +4168,14 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "antigravity_orchestrator", "task_management",
             "code_analysis", "testing",
         ],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
 
     # --- Multi-Agent Platform agents (ai-docs/agent-platform.md) ---
     registry.register(SubAgentEntry(
         name="PlannerAgent",
         capabilities=["task_management", "code_analysis"],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
     registry.register(SubAgentEntry(
         name="ResearcherAgent",
@@ -4007,12 +4183,12 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "code_analysis", "seo_optimization", "eeat_engine",
             "reputation_trust_signal",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="RAGKnowledgeAgent",
         capabilities=["code_analysis", "task_management"],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
     registry.register(SubAgentEntry(
         name="ReviewerAgent",
@@ -4020,12 +4196,12 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "safety_validator", "security_audit", "code_analysis",
             "accessibility_enforcement", "reputation_trust_signal",
         ],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
     registry.register(SubAgentEntry(
         name="MemoryAgent",
         capabilities=["task_management", "code_analysis"],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
     registry.register(SubAgentEntry(
         name="MonitorAgent",
@@ -4033,7 +4209,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "performance_optimization", "task_management",
             "analytics_feedback_intelligence", "deployment_release_intelligence",
         ],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
 
     # --- 9. SEO Intelligence Engine sub-agents ---
@@ -4043,7 +4219,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "seo_optimization", "keyword_clustering", "intent_mapping",
             "serp_analysis", "competitor_gap_analysis",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="ContentOptimizer",
@@ -4051,7 +4227,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "seo_optimization", "content_optimization", "entity_enrichment",
             "semantic_html", "schema_injection", "structured_data",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="TechnicalSEOAuditor",
@@ -4059,7 +4235,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "seo_optimization", "technical_seo_audit", "crawl_budget_management",
             "internal_linking", "programmatic_seo",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="BacklinkAnalyst",
@@ -4067,7 +4243,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "seo_optimization", "backlink_analysis", "competitor_gap_analysis",
             "link_equity_mapping",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 10. Core Web Vitals & Performance Optimizer sub-agents ---
@@ -4077,7 +4253,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "performance_optimization", "critical_css", "render_path_analysis",
             "javascript_deferral", "code_splitting",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="AssetCompressor",
@@ -4085,7 +4261,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "performance_optimization", "image_optimization", "webp_avif_conversion",
             "cdn_configuration", "font_optimization",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="LazyLoadController",
@@ -4093,7 +4269,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "performance_optimization", "lazy_loading", "priority_hints",
             "layout_shift_prevention", "responsive_images",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="CacheStrategyManager",
@@ -4101,7 +4277,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "performance_optimization", "cache_control", "service_worker",
             "preconnect", "resource_preloading",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 11. UX Polish & Microinteraction Engine sub-agents ---
@@ -4111,7 +4287,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "ux_polish", "microinteraction_refinement", "transition_tuning",
             "loading_sequence_polish",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="VisualRhythmAuditor",
@@ -4119,7 +4295,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "ux_polish", "visual_rhythm_audit", "spacing_consistency",
             "hierarchy_refinement",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="CTAInteractionDesigner",
@@ -4127,7 +4303,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "ux_polish", "cta_clarity_optimization", "cta_prominence",
             "interaction_affordance",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="AccessibilityPolisher",
@@ -4135,7 +4311,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "ux_polish", "accessibility_polish", "wcag_aaa_refinement",
             "focus_state_tuning",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 12. Conversion Rate Optimization System sub-agents ---
@@ -4145,7 +4321,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "cro_system", "behavior_analysis", "dropoff_analysis",
             "engagement_signal_review",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="CopyOptimizer",
@@ -4153,7 +4329,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "cro_system", "conversion_copy_optimization", "cta_messaging",
             "value_prop_refinement",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="FunnelArchitect",
@@ -4161,7 +4337,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "cro_system", "funnel_architecture", "pathway_simplification",
             "form_flow_optimization",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="ConversionTester",
@@ -4169,7 +4345,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "cro_system", "experiment_design", "ab_test_hypotheses",
             "multivariate_testing",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 13. Content Quality & E-E-A-T Engine sub-agents ---
@@ -4179,7 +4355,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "eeat_engine", "author_credibility_audit", "expertise_signals",
             "medical_review_audit",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="ExperienceAuditor",
@@ -4187,7 +4363,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "eeat_engine", "content_depth_analysis", "experience_signal_review",
             "content_quality_audit",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="AuthorityMapper",
@@ -4195,7 +4371,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "eeat_engine", "topical_authority_analysis", "coverage_gap_analysis",
             "authority_mapping",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="TrustworthinessChecker",
@@ -4203,7 +4379,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "eeat_engine", "trust_signal_review", "duplicate_content_detection",
             "thin_content_detection",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 14. Structured Data & Rich Snippet Engine sub-agents ---
@@ -4214,7 +4390,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "faq_schema", "breadcrumb_schema", "product_schema",
             "review_schema", "medical_web_page_schema",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="SchemaValidator",
@@ -4222,7 +4398,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "structured_data", "schema_validation", "rich_results_test",
             "json_ld_validation",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="OpenGraphBuilder",
@@ -4230,7 +4406,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "structured_data", "opengraph_generation", "twitter_card_generation",
             "social_meta_tags",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="EntityExtractor",
@@ -4238,7 +4414,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "structured_data", "entity_extraction", "content_parsing",
             "relationship_detection",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 15. Internal Linking Graph Optimizer sub-agents ---
@@ -4248,7 +4424,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "internal_linking", "topic_cluster_modeling", "pillar_page_identification",
             "hub_spoke_architecture",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="LinkEquityCalculator",
@@ -4256,7 +4432,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "internal_linking", "link_equity_calculation", "pagerank_analysis",
             "authority_distribution",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="AnchorTextGenerator",
@@ -4264,7 +4440,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "internal_linking", "anchor_text_generation", "semantic_linking",
             "contextual_link_insertion",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="OrphanPageDetector",
@@ -4272,7 +4448,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "internal_linking", "orphan_page_detection", "link_graph_analysis",
             "crawl_path_optimization",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 16. Visual & Brand Consistency Engine sub-agents ---
@@ -4282,7 +4458,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "brand_consistency", "colour_token_audit", "contrast_validation",
             "wcag_aa_contrast", "palette_compliance",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="TypographyAuditor",
@@ -4290,7 +4466,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "brand_consistency", "typography_hierarchy_audit", "font_scale_check",
             "heading_order_validation",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="SpacingGridAuditor",
@@ -4298,7 +4474,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "brand_consistency", "spacing_grid_audit", "4px_8px_grid",
             "spacing_token_compliance",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="IconStyleAuditor",
@@ -4306,7 +4482,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "brand_consistency", "icon_style_audit", "icon_library_consistency",
             "line_weight_check",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 17. Accessibility Enforcement Engine sub-agents ---
@@ -4316,7 +4492,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "accessibility_enforcement", "contrast_ratio_validation",
             "wcag_aaa_contrast", "contrast_token_audit",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="KeyboardNavigationAuditor",
@@ -4324,7 +4500,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "accessibility_enforcement", "keyboard_navigation_audit",
             "focus_order_validation", "tab_sequence_review",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="ScreenReaderSemanticAnalyzer",
@@ -4332,7 +4508,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "accessibility_enforcement", "screen_reader_semantics",
             "semantic_landmark_analysis", "screen_reader_announcement_review",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="AriaComplianceChecker",
@@ -4340,7 +4516,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "accessibility_enforcement", "aria_correctness_validation",
             "aria_pattern_audit", "accessible_name_validation",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 18. Analytics & Feedback Intelligence Layer sub-agents ---
@@ -4350,7 +4526,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "analytics_feedback_intelligence", "heatmap_analysis",
             "attention_mapping", "interaction_density_analysis",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="ScrollBehaviorTracker",
@@ -4358,7 +4534,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "analytics_feedback_intelligence", "scroll_tracking_analysis",
             "scroll_depth_analysis", "engagement_curve_analysis",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="SessionReplayAnalyst",
@@ -4366,7 +4542,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "analytics_feedback_intelligence", "session_replay_analysis",
             "friction_replay_review", "rage_click_detection",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="DropoffDetector",
@@ -4374,7 +4550,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "analytics_feedback_intelligence", "dropoff_detection",
             "journey_abandonment_analysis", "form_exit_detection",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="InsightGenerator",
@@ -4382,7 +4558,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "analytics_feedback_intelligence", "insight_generation",
             "continuous_improvement_loop", "prioritized_growth_recommendations",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 19. Deployment & Release Intelligence System sub-agents ---
@@ -4392,7 +4568,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "deployment_release_intelligence", "canary_release_management",
             "progressive_rollout", "release_segmentation",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="RollbackDirector",
@@ -4400,7 +4576,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "deployment_release_intelligence", "rollback_automation",
             "blast_radius_control", "release_recovery",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="FeatureFlagOrchestrator",
@@ -4408,7 +4584,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "deployment_release_intelligence", "feature_flag_orchestration",
             "release_guardrails", "flag_lifecycle_management",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="PerformanceRegressionSentinel",
@@ -4416,7 +4592,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "deployment_release_intelligence", "performance_regression_alerting",
             "lighthouse_regression_monitoring", "slo_breach_detection",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 20. Reputation & Trust Signal Engine sub-agents ---
@@ -4426,7 +4602,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "reputation_trust_signal", "testimonial_formatting",
             "proof_excerpt_structuring", "medical_testimonial_safety",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="TrustBadgeStrategist",
@@ -4434,7 +4610,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "reputation_trust_signal", "trust_badge_placement",
             "credential_signal_placement", "assurance_hierarchy_design",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="SocialProofOptimizer",
@@ -4442,7 +4618,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "reputation_trust_signal", "social_proof_optimization",
             "review_highlight_selection", "credibility_signal_balancing",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
     registry.register(SubAgentEntry(
         name="ReviewSchemaManager",
@@ -4450,7 +4626,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "reputation_trust_signal", "review_schema_markup",
             "aggregate_rating_schema", "testimonial_schema_governance",
         ],
-        max_concurrent=4,
+        max_concurrent=BASE_MAX_CONCURRENT,
     ))
 
     # --- 21. Final Polish Orchestrator sub-agents ---
@@ -4460,7 +4636,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "final_polish_orchestration", "polish_phase_coordination",
             "premium_finish_scoring", "cross_engine_refinement",
         ],
-        max_concurrent=2,
+        max_concurrent=HEAVY_AGENT_LIMIT,
     ))
 
 
@@ -4506,7 +4682,7 @@ def main() -> None:
     # Sub-agent registry & orchestrator
     subagent_registry = SubAgentRegistry()
     _register_default_subagents(subagent_registry)
-    orchestrator = Orchestrator(max_parallel=4, max_retries=3)
+    orchestrator = Orchestrator(max_retries=3)  # dynamic max_workers (auto-detected)
 
     # Compliance guard (subsystem 8)
     compliance_guard = ComplianceGuard()

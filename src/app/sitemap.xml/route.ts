@@ -31,6 +31,7 @@ export async function GET() {
     add('patients', `${plSiteUrl}/api/sitemap/patients`);
     add('image-sitemap', `${plSiteUrl}/image-sitemap.xml`);
     add('news-sitemap', `${plSiteUrl}/news-sitemap.xml`);
+    add('video-sitemap', `${plSiteUrl}/video-sitemap.xml`);
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

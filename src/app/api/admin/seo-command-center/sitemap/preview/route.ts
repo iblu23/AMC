@@ -13,6 +13,7 @@ import {
     buildLocaleSitemapXml,
     buildNewsSitemapXml,
     buildImageSitemapXml,
+    buildVideoSitemapXml,
 } from '@/app/sitemap-shared';
 
 export const runtime = 'nodejs';
@@ -27,6 +28,7 @@ const ALLOWED_SEGMENTS = new Set([
     'de',
     'news-sitemap',
     'image-sitemap',
+    'video-sitemap',
 ]);
 
 async function generateXmlForSegment(segment: string): Promise<string> {
@@ -35,6 +37,7 @@ async function generateXmlForSegment(segment: string): Promise<string> {
     }
     if (segment === 'news-sitemap') return buildNewsSitemapXml();
     if (segment === 'image-sitemap') return buildImageSitemapXml();
+    if (segment === 'video-sitemap') return buildVideoSitemapXml();
     throw new Error(`Unsupported segment: ${segment}`);
 }
 

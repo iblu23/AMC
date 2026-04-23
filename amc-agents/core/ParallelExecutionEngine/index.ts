@@ -72,7 +72,38 @@ export const execute: StatelessExecute = async (
     registerActions(readActionsFromDependencies(context));
 
     const limitRaw = (context.payload as { limit?: unknown }).limit;
-    const limit = typeof limitRaw === 'number' ? limitRaw : 4;
+
+    // Determine effective parallelism: use provided limit or fall back to a sensible
+    // auto-detected default that scales with hardware. This removes the previous
+    // artificial hard-cap of 4.
+    const getDefaultParallelism = (): number => {
+        try {
+            // Node.js environment
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const os = require('os');
+            if (os && typeof os.cpus === 'function') {
+                const cpuCount = os.cpus().length;
+                // For I/O-bound agent work, oversubscribe: 2x CPU, cap at 32
+                return Math.min(cpuCount * 2, 32);
+            }
+        } catch {
+            // Fall through
+        }
+        // Browser or unknown runtime
+        return typeof navigator !== 'undefined' && navigator.hardwareConcurrency
+            ? Math.min(navigator.hardwareConcurrency * 2, 32)
+            : 8;
+    };
+
+    const DEFAULT_LIMIT = getDefaultParallelism();
+    const SAFETY_CAP = 128; // prevent runaway allocation on huge boxes
+
+    let limit: number;
+    if (typeof limitRaw === 'number' && limitRaw > 0) {
+        limit = Math.min(limitRaw, SAFETY_CAP);
+    } else {
+        limit = DEFAULT_LIMIT;
+    }
 
     const run = await executeParallel(dag, limit, {
         limit,

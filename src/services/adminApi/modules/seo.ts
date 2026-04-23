@@ -149,6 +149,46 @@ export interface SitemapPreviewResponse {
     hasCustomOverride: boolean;
 }
 
+export interface SitemapDryRunResponse {
+    segment: string;
+    total: number;
+    remaining: number;
+    excludedCount: number;
+    excludedUrls: string[];
+    patternsUsed: string[];
+}
+
+export interface SitemapValidationIssue {
+    severity: 'error' | 'warning';
+    code: string;
+    message: string;
+    detail?: string;
+}
+
+export interface SitemapSegmentValidation {
+    valid: boolean;
+    urlCount: number;
+    byteSize: number;
+    issues: SitemapValidationIssue[];
+}
+
+export interface SitemapValidateResponse {
+    allValid?: boolean;
+    segment?: string;
+    segments?: Record<string, SitemapSegmentValidation>;
+    valid?: boolean;
+    urlCount?: number;
+    byteSize?: number;
+    issues?: SitemapValidationIssue[];
+}
+
+export interface SitemapPingResponse {
+    success: boolean;
+    status: number;
+    urlCount: number;
+    message: string;
+}
+
 export interface HreflangAuditIssue {
     sourceType: string;
     sourceKey: string;
@@ -179,18 +219,69 @@ export interface HreflangAuditResponse {
     }>;
 }
 
+export type BulkEntity = 'procedures' | 'staff' | 'news' | 'patient_content';
+
 export type SeoBulkAction =
-    | { action: 'find_replace_titles'; entity: 'procedures' | 'staff'; find: string; replace: string; dryRun?: boolean }
-    | { action: 'find_replace_descriptions'; entity: 'procedures' | 'staff'; find: string; replace: string; dryRun?: boolean }
+    | { action: 'find_replace_titles'; entity: BulkEntity; find: string; replace: string; useRegex?: boolean; dryRun?: boolean }
+    | { action: 'find_replace_descriptions'; entity: BulkEntity; find: string; replace: string; useRegex?: boolean; dryRun?: boolean }
     | { action: 'set_noindex_draft_pages'; dryRun?: boolean }
     | { action: 'clear_all_overrides'; confirm: true }
-    | { action: 'revalidate_seo_caches' };
+    | { action: 'revalidate_seo_caches'; tags?: string[]; paths?: string[]; template?: 'procedures' | 'staff' | 'news' | 'patients' | 'all' }
+    | { action: 'hreflang_resync'; entity: 'procedures' | 'staff' | 'news'; dryRun?: boolean };
+
+export interface BulkPreviewRow {
+    id: number;
+    slug: string;
+    current_val: string;
+}
 
 export interface SeoBulkActionResponse {
     action: string;
     affectedCount?: number;
     dryRun?: boolean;
     ok?: boolean;
+    requiresApproval?: boolean;
+    approvalId?: number;
+    previewRows?: BulkPreviewRow[];
+    message?: string;
+}
+
+export interface BulkChangelogRow {
+    id: number;
+    action: string;
+    entity: string | null;
+    params: Record<string, unknown> | null;
+    affectedCount: number;
+    dryRun: number;
+    changeset: unknown;
+    triggeredBy: number | null;
+    approvedBy: number | null;
+    createdAt: string;
+}
+
+export interface BulkPreset {
+    id: string;
+    name: string;
+    description?: string;
+    action: Record<string, unknown>;
+    createdAt: string;
+    createdBy?: number;
+}
+
+export interface BulkApprovalRow {
+    id: number;
+    action: string;
+    entity: string | null;
+    params: Record<string, unknown>;
+    affectedCount: number;
+    preview: unknown;
+    status: string;
+    requestedBy: number | null;
+    reviewedBy: number | null;
+    reviewNote: string | null;
+    expiresAt: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 // ─── Link Health + Weekly Digest ─────────────────────────────────────────────
@@ -906,6 +997,30 @@ export const createSeoModule = (
         );
     },
 
+    sitemapDryRun(segment: string, patterns?: string[]) {
+        const params = new URLSearchParams({ segment });
+        if (patterns && patterns.length > 0) {
+            params.set('patterns', patterns.join('\n'));
+        }
+        return client.request<SitemapDryRunResponse>(
+            `/admin/seo-command-center/sitemap/dry-run?${params.toString()}`
+        );
+    },
+
+    validateSitemap(payload: { segment?: string; xml?: string; all?: boolean }) {
+        return client.request<SitemapValidateResponse>(
+            '/admin/seo-command-center/sitemap/validate',
+            { method: 'POST', body: JSON.stringify(payload) }
+        );
+    },
+
+    pingSitemapIndexNow() {
+        return client.request<SitemapPingResponse>(
+            '/admin/seo-command-center/sitemap/ping',
+            { method: 'POST', body: JSON.stringify({}) }
+        );
+    },
+
     getSchemaDefaults() {
         return client.request<{
             organizationSchemaJsonLd: string;
@@ -933,6 +1048,49 @@ export const createSeoModule = (
             method: 'POST',
             body: JSON.stringify(payload),
         });
+    },
+
+    getBulkChangelog(offset = 0) {
+        return client.request<{ rows: BulkChangelogRow[]; offset: number; pageSize: number }>(
+            `/admin/seo-command-center/bulk/changelog?offset=${offset}`
+        );
+    },
+
+    exportBulkChangelog() {
+        return `/api/admin/seo-command-center/bulk/changelog?format=json`;
+    },
+
+    getBulkPresets() {
+        return client.request<{ presets: BulkPreset[] }>(
+            '/admin/seo-command-center/bulk/presets'
+        );
+    },
+
+    saveBulkPreset(payload: { name: string; description?: string; action: Record<string, unknown> }) {
+        return client.request<{ preset: BulkPreset }>(
+            '/admin/seo-command-center/bulk/presets',
+            { method: 'POST', body: JSON.stringify(payload) }
+        );
+    },
+
+    deleteBulkPreset(id: string) {
+        return client.request<{ deleted: boolean; id: string }>(
+            `/admin/seo-command-center/bulk/presets?id=${encodeURIComponent(id)}`,
+            { method: 'DELETE' }
+        );
+    },
+
+    getBulkApprovals(status = 'pending') {
+        return client.request<{ approvals: BulkApprovalRow[] }>(
+            `/admin/seo-command-center/bulk/approvals?status=${status}`
+        );
+    },
+
+    decideBulkApproval(id: number, decision: 'approve' | 'reject', note?: string) {
+        return client.request<{ decision: string; id: number; affectedCount?: number }>(
+            '/admin/seo-command-center/bulk/approvals',
+            { method: 'POST', body: JSON.stringify({ id, decision, note }) }
+        );
     },
 
     // ─── Link Health ──────────────────────────────────────────────────────────
