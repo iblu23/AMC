@@ -15,9 +15,10 @@ import {
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { useHardwareCapabilities } from '@/hooks/useHardwareCapabilities';
 import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
+import type { PremiumQuality } from '@/components/3d/premiumBackgroundTypes';
 import { detectWebGLCapabilities } from '@/utils/webgl';
 
-export type PremiumQuality = 'auto' | 'low' | 'medium' | 'high';
+export type { PremiumQuality };
 
 interface PremiumBackgroundProps {
     quality?: PremiumQuality;

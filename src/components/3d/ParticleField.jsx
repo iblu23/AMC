@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
-import { usePerformanceMode } from '../../hooks/useReducedMotion';
-import { performanceOptimizer } from '../../utils/performanceOptimizer';
+import {
+    Color,
+    IcosahedronGeometry,
+    InstancedBufferAttribute,
+    Matrix4,
+    NormalBlending,
+    Object3D,
+} from 'three';
+import { usePerformanceMode } from '@/hooks/useReducedMotion';
+import { performanceOptimizer } from '@/utils/performanceOptimizer';
 import { useThreeQuality } from './AdaptiveQualityContext';
 
 const vertexShader = /* glsl */ `
@@ -51,11 +58,11 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     }, [count, instanceCount, tier]);
 
     const { geometry, matrices } = useMemo(() => {
-        const baseGeometry = new THREE.IcosahedronGeometry(isMobile ? 0.05 : 0.04, 0);
+        const baseGeometry = new IcosahedronGeometry(isMobile ? 0.05 : 0.04, 0);
         const seedArray = new Float32Array(optimizedCount);
         const matrixArray = new Float32Array(optimizedCount * 16);
 
-        const dummy = new THREE.Object3D();
+        const dummy = new Object3D();
         for (let i = 0; i < optimizedCount; i += 1) {
             const radius = 6 + Math.random() * 10;
             const theta = Math.random() * Math.PI * 2;
@@ -79,7 +86,7 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
             seedArray[i] = Math.random();
         }
 
-        baseGeometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seedArray, 1));
+        baseGeometry.setAttribute('aSeed', new InstancedBufferAttribute(seedArray, 1));
 
         return {
             geometry: baseGeometry,
@@ -89,7 +96,7 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     }, [optimizedCount, isMobile]);
 
     const uniforms = useMemo(() => {
-        const baseColor = new THREE.Color(color);
+        const baseColor = new Color(color);
         const shiftColor = baseColor.clone().offsetHSL(0.08, 0.05, 0.08);
         return {
             uTime: { value: 0 },
@@ -103,7 +110,7 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     useEffect(() => {
         if (!meshRef.current) return;
 
-        const matrix = new THREE.Matrix4();
+        const matrix = new Matrix4();
         for (let i = 0; i < optimizedCount; i += 1) {
             matrix.fromArray(matrices, i * 16);
             meshRef.current.setMatrixAt(i, matrix);
@@ -144,7 +151,7 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
                 uniforms={uniforms}
                 transparent
                 depthWrite={false}
-                blending={THREE.NormalBlending}
+                blending={NormalBlending}
             />
         </instancedMesh>
     );

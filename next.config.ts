@@ -584,6 +584,44 @@ const nextConfig: NextConfig = {
                         maxSize: 200000, // Force further splitting if exceeds 200KB
                     },
 
+                    // ─ Shared services: adminApi barrel (2 169 + 1 880 + 1 337 … ≈ 51 KB) is
+                    // pulled independently into HomeMarketingBelowHero (via FeaturedProcedures)
+                    // AND GalleryAboutLazy (via FeaturedGallery → useGallerySections).
+                    // Extracting it once eliminates the duplicate chunk.
+                    sharedServices: {
+                        test: /[\\/]src[\\/]services[\\/]/,
+                        name: 'shared-services',
+                        chunks: 'async' as const,
+                        priority: 38,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                        minChunks: 2,
+                    },
+
+                    // ─ Shared hooks: useReducedMotion (+ browserDetection via its
+                    // imports) is bundled into HomeMarketingBelowHero, GalleryAboutLazy,
+                    // and the PremiumBackground async chunk independently.
+                    sharedHooks: {
+                        test: /[\\/]src[\\/]hooks[\\/]/,
+                        name: 'shared-hooks',
+                        chunks: 'async' as const,
+                        priority: 37,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                        minChunks: 2,
+                    },
+
+                    /** Keeps scroll-narrative / motion helpers in one async chunk when pulled from multiple sections. */
+                    marketingMotionShared: {
+                        test: /[\\/]src[\\/]components[\\/]motion[\\/]/,
+                        name: 'marketing-motion-shared',
+                        chunks: 'async' as const,
+                        priority: 36,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                        minChunks: 2,
+                    },
+
                     framerMotion: {
                         test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
                         name: 'framer-motion-vendor',

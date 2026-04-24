@@ -2,6 +2,9 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { headers } from 'next/headers';
+import { getTranslations } from 'next-intl/server';
+import DeferredHomeSections from '@/components/DeferredHomeSections';
+import { PARTNER_LOGOS } from '@/components/home/partnerLogosData';
 import { CriticalSection, CriticalSectionStyles } from '@/components/performance/CriticalSection';
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import {
@@ -43,53 +46,42 @@ const Hero = dynamic(() => import('@/components/Hero'), {
 });
 
 /**
- * Below-fold client components — dynamic imports keep them out of
- * the initial page chunk. These 'use client' components handle their own
- * deferred/lazy loading internally via intersection observers and
- * requestIdleCallback. SSR is enabled (default) so they server-render
- * their placeholder states.
+ * One client async boundary for gallery + partners; featured/news/testimonials
+ * are server children to avoid pulling `next/headers` into the client bundle.
  */
-const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSections'), {
+const HomeMarketingBelowHero = dynamic(() => import('@/components/home/HomeMarketingBelowHero'), {
     loading: () => (
-        <section className="relative z-10 py-14" aria-label="Loading content sections">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+        <div aria-label="Loading page sections" aria-busy="true">
+            <section
+                className="bg-transparent relative z-10 contain-content min-h-[200px]"
+                style={{ paddingTop: 0 }}
+            >
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8">
+                        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    </div>
                 </div>
-            </div>
-        </section>
-    ),
-});
-
-const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
-    loading: () => (
-        <section
-            className="bg-transparent relative z-10 contain-content min-h-[200px]"
-            style={{ paddingTop: 0 }}
-        >
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8">
-                    <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                    <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+            </section>
+            <section className="relative z-10 py-14" aria-label="Loading content sections">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                        <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                    </div>
                 </div>
-            </div>
-        </section>
-    ),
-});
-
-const Partners = dynamic(() => import('@/components/Partners'), {
-    loading: () => (
-        <section className="relative z-10 py-12" aria-label="Loading partners section">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+            </section>
+            <section className="relative z-10 py-12" aria-label="Loading partners section">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
     ),
 });
 
@@ -156,6 +148,12 @@ const schemas = [
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale: _locale } = await params;
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const t = await getTranslations();
+    const partnerCopy = {
+        label: t('partners.label'),
+        title: t('partners.title'),
+        description: t('partners.description'),
+    };
 
     return (
         <div className="pt-0">
@@ -177,17 +175,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <Hero />
             </CriticalSection>
 
-            {/* Below-fold: intersection-observer triggered, deferred loading.
-                content-visibility: auto (via .content-defer) lets the browser
-                skip layout + paint for off-screen sections entirely, which
-                directly reduces Style & Layout main-thread time. */}
-            <div className="content-defer">
-                <GalleryAboutSection />
-            </div>
-            <DeferredHomeSections />
-            <div className="content-defer-sm">
-                <Partners />
-            </div>
+            {/* Below-fold: single async boundary — children still use IO / idle deferral.
+                content-visibility: auto (via .content-defer) skips off-screen work. */}
+            <HomeMarketingBelowHero partnerLogos={PARTNER_LOGOS} partnerCopy={partnerCopy}>
+                <DeferredHomeSections />
+            </HomeMarketingBelowHero>
         </div>
     );
 }

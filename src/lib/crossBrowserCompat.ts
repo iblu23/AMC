@@ -129,6 +129,9 @@ function suppressAbortRejections(): void {
 /**
  * Polyfill `crypto.randomUUID` for older browsers that lack it.
  * Uses crypto.getRandomValues as the entropy source.
+ * Production browserslist targets (Chrome/Edge/Firefox ≥ mid-90s, Safari ≥ 15.4)
+ * ship native `randomUUID`; this remains a no-op fast path for those and a
+ * safety net for embedded WebViews or misconfigured clients.
  */
 function polyfillCryptoRandomUUID(): void {
     if (typeof crypto === 'undefined') return;

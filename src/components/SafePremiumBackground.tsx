@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
 import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
 import { detectWebGLSupport } from '@/utils/webgl';
-import type { PremiumQuality } from '@/components/3d/PremiumBackground';
+import type { PremiumQuality } from '@/components/3d/premiumBackgroundTypes';
 
 type PremiumBackgroundComponent = React.ComponentType<{
     quality?: PremiumQuality;
@@ -74,6 +74,8 @@ export function SafePremiumBackground() {
         if (!isMounted || !isWebGLSupported) return;
 
         let cancelled = false;
+        let rafOuter = 0;
+        let rafInner = 0;
         setProgress((prev) => Math.max(prev, 10));
 
         const preloadModule = async () => {
@@ -110,36 +112,18 @@ export function SafePremiumBackground() {
             }
         };
 
-        const typedWindow = window as Window & {
-            requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-            cancelIdleCallback?: (id: number) => void;
-        };
-
-        const preloadDuringIdle = () => {
-            if (cancelled) return;
-            void import('@/components/3d/PremiumBackground').catch(() => undefined);
-        };
-
-        const loadPromise = preloadModule();
-
-        let idleId: number | undefined;
-        let timeoutId: number | undefined;
-
-        if (typeof typedWindow.requestIdleCallback === 'function') {
-            idleId = typedWindow.requestIdleCallback(preloadDuringIdle, { timeout: 900 });
-        } else {
-            timeoutId = window.setTimeout(preloadDuringIdle, 220);
-        }
+        // Defer the Three.js chunk until after the first paint so hydration and LCP
+        // are not competing with parsing a large async vendor bundle.
+        rafOuter = requestAnimationFrame(() => {
+            rafInner = requestAnimationFrame(() => {
+                if (!cancelled) void preloadModule();
+            });
+        });
 
         return () => {
             cancelled = true;
-            void loadPromise;
-            if (idleId !== undefined) {
-                typedWindow.cancelIdleCallback?.(idleId);
-            }
-            if (timeoutId !== undefined) {
-                window.clearTimeout(timeoutId);
-            }
+            cancelAnimationFrame(rafOuter);
+            cancelAnimationFrame(rafInner);
         };
     }, [isMounted, isWebGLSupported, handleRuntimeFailure, restartToken]);
 

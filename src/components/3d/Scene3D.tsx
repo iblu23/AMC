@@ -3,8 +3,8 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { usePerformanceMode } from '../../hooks/useReducedMotion';
-import { performanceOptimizer } from '../../utils/performanceOptimizer';
+import { usePerformanceMode } from '@/hooks/useReducedMotion';
+import { performanceOptimizer } from '@/utils/performanceOptimizer';
 import { useAdaptive3DQuality } from './adaptiveQuality';
 import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 import { ThreeQualityProvider } from './AdaptiveQualityContext';

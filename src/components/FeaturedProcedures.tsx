@@ -6,7 +6,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
-import { adminApi, type Procedure } from '../services/adminApi';
+import type { Procedure } from '@/services/adminApi/types';
+import { getFeaturedProcedures } from '@/services/publicApiClient';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
 import { domBatch, type DomBatchHandle } from '@/lib/performance/domBatch';
@@ -316,9 +317,7 @@ const FeaturedProcedures = () => {
         setLoadError(false);
         setLoading(true);
         try {
-            const response = await fetchWithRetry(() =>
-                adminApi.getFeaturedProcedures(undefined, currentLang)
-            );
+            const response = await fetchWithRetry(() => getFeaturedProcedures(currentLang));
             setProcedures(response.data || []);
         } catch (error) {
             logger.error('Failed to load featured procedures:', { error: error });

@@ -6,6 +6,7 @@ alwaysApply: true
 # AMC Governance
 
 - Apply authority in this order: `.AMCrules` -> `.github/copilot-instructions.md` -> `AGENTS.md` -> `AI_SYSTEM_PROMPT.md` -> `DESIGN.md`.
+- **Default reading:** For non-trivial work, follow the pre-computation order in `000-amc-cursor-orchestrator-contract.mdc` / `AGENTS.md`. In particular, read `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` before drilling into application source (`src/` and below); you may attach it in chat as `@ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` when useful.
 - Keep a calm, premium, medically safe tone; never guarantee outcomes, diagnose users, or use hype.
 - Preserve luxury trust positioning and consultation-led guidance over promotional urgency.
 - Use minimal, production-safe changes; avoid speculative rewrites and preserve backward compatibility.

@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Float } from '@react-three/drei';
-import * as THREE from 'three';
-import { usePerformanceMode } from '../../hooks/useReducedMotion';
-import { performanceOptimizer } from '../../utils/performanceOptimizer';
+import {
+    BoxGeometry,
+    Color,
+    IcosahedronGeometry,
+    LOD,
+    Mesh,
+    MeshStandardMaterial,
+    SphereGeometry,
+    TorusGeometry,
+    Vector3,
+} from 'three';
+import { usePerformanceMode } from '@/hooks/useReducedMotion';
+import { performanceOptimizer } from '@/utils/performanceOptimizer';
 import { useThreeQuality } from './AdaptiveQualityContext';
 
-const UNIT_SCALE = new THREE.Vector3(1, 1, 1);
+const UNIT_SCALE = new Vector3(1, 1, 1);
 
 function createMaterial(color, emissiveBoost = 0.18) {
-    const base = new THREE.Color(color);
-    return new THREE.MeshStandardMaterial({
+    const base = new Color(color);
+    return new MeshStandardMaterial({
         color: base,
         roughness: 0.2,
         metalness: 0.78,
@@ -20,38 +30,38 @@ function createMaterial(color, emissiveBoost = 0.18) {
 }
 
 function buildLOD(type, color, baseSegments, lodDistances) {
-    const lod = new THREE.LOD();
+    const lod = new LOD();
 
     let highGeometry;
     let midGeometry;
     let lowGeometry;
 
     if (type === 'box') {
-        highGeometry = new THREE.BoxGeometry(2, 2, 2, 10, 10, 10);
-        midGeometry = new THREE.BoxGeometry(2, 2, 2, 4, 4, 4);
-        lowGeometry = new THREE.BoxGeometry(2, 2, 2, 1, 1, 1);
+        highGeometry = new BoxGeometry(2, 2, 2, 10, 10, 10);
+        midGeometry = new BoxGeometry(2, 2, 2, 4, 4, 4);
+        lowGeometry = new BoxGeometry(2, 2, 2, 1, 1, 1);
     } else if (type === 'torus') {
-        highGeometry = new THREE.TorusGeometry(
+        highGeometry = new TorusGeometry(
             1.5,
             0.5,
             Math.max(16, Math.floor(baseSegments * 0.5)),
             Math.max(48, Math.floor(baseSegments * 2))
         );
-        midGeometry = new THREE.TorusGeometry(1.5, 0.5, 10, 22);
-        lowGeometry = new THREE.TorusGeometry(1.5, 0.5, 6, 12);
+        midGeometry = new TorusGeometry(1.5, 0.5, 10, 22);
+        lowGeometry = new TorusGeometry(1.5, 0.5, 6, 12);
     } else {
-        highGeometry = new THREE.SphereGeometry(1.5, baseSegments, baseSegments);
-        midGeometry = new THREE.SphereGeometry(
+        highGeometry = new SphereGeometry(1.5, baseSegments, baseSegments);
+        midGeometry = new SphereGeometry(
             1.5,
             Math.max(18, Math.floor(baseSegments * 0.55)),
             Math.max(18, Math.floor(baseSegments * 0.55))
         );
-        lowGeometry = new THREE.IcosahedronGeometry(1.5, 1);
+        lowGeometry = new IcosahedronGeometry(1.5, 1);
     }
 
-    const highMesh = new THREE.Mesh(highGeometry, createMaterial(color, 0.22));
-    const midMesh = new THREE.Mesh(midGeometry, createMaterial(color, 0.16));
-    const lowMesh = new THREE.Mesh(lowGeometry, createMaterial(color, 0.12));
+    const highMesh = new Mesh(highGeometry, createMaterial(color, 0.22));
+    const midMesh = new Mesh(midGeometry, createMaterial(color, 0.16));
+    const lowMesh = new Mesh(lowGeometry, createMaterial(color, 0.12));
 
     highMesh.castShadow = true;
     highMesh.receiveShadow = true;
