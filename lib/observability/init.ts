@@ -3,7 +3,6 @@
 import { getOrCreateObservabilityStore, pushMetric, type ObservabilityStore } from './store';
 import type { ObservabilitySession } from './schema';
 import {
-    attachTraceIdToSentry,
     endSpan,
     generateSpanId,
     generateTraceId,
@@ -101,8 +100,6 @@ export function initializeObservability(): void {
         const session = makeSession(sampleRate);
         store.setSession(session);
         store.setRoute(session.route);
-
-        attachTraceIdToSentry(session.trace_id);
 
         const bootstrapSpanId = generateSpanId();
         propagateOpenTelemetryContext(session.trace_id, bootstrapSpanId, session.sampled);

@@ -35,22 +35,6 @@ export function toTraceParent(traceId: string, spanId: string, sampled: boolean)
     return `00-${traceId}-${spanId}-${sampleFlag}`;
 }
 
-export function attachTraceIdToSentry(traceId: string): void {
-    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
-    try {
-        void import('@sentry/nextjs').then((Sentry) => {
-            try {
-                Sentry.setTag('trace_id', traceId);
-                Sentry.getCurrentScope().setTag('trace_id', traceId);
-            } catch {
-                // Never throw from observability integration.
-            }
-        });
-    } catch {
-        // Never throw from observability integration.
-    }
-}
-
 export function propagateOpenTelemetryContext(
     traceId: string,
     spanId: string,
