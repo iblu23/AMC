@@ -583,12 +583,14 @@ const nextConfig: NextConfig = {
                         maxSize: 200000, // Force further splitting if exceeds 200KB
                     },
 
-                    // ─ Shared services: adminApi barrel (2 169 + 1 880 + 1 337 … ≈ 51 KB) is
-                    // pulled independently into HomeMarketingBelowHero (via FeaturedProcedures)
-                    // AND GalleryAboutLazy (via FeaturedGallery → useGallerySections).
-                    // Extracting it once eliminates the duplicate chunk.
+                    // ─ Shared public services: publicApiClient and api.ts are used across
+                    // multiple marketing async chunks (HomeMarketingBelowHero, GalleryAboutLazy,
+                    // etc.). Extracting them once prevents duplicate copies.
+                    // IMPORTANT: adminApi and galleryApi are admin-only and must NOT be included
+                    // here — mixing them causes adminApi → AdminSessionManager to appear in
+                    // marketing RSC manifests (boundary leak caught by postbuild guard).
                     sharedServices: {
-                        test: /[\\/]src[\\/]services[\\/]/,
+                        test: /[\\/]src[\\/]services[\\/](publicApiClient|api)\.(ts|tsx|js|jsx)$/,
                         name: 'shared-services',
                         chunks: 'async' as const,
                         priority: 38,

@@ -87,6 +87,7 @@ db/vectorstore-local/
 # Temporary files
 check-*.js
 fix-*.js
+<<<<<<< Updated upstream
 debug-*.js
 test-*.html
 
@@ -116,3 +117,6 @@ pnpm-lock.yaml
 
 # Sentry Config File
 .env.sentry-build-plugin
+=======
+node_modules
+>>>>>>> Stashed changes
