@@ -59,14 +59,6 @@ function buildRows(traces: TraceMetric[]): TraceRow[] {
         .sort((a, b) => b.latest - a.latest);
 }
 
-/**
- * NOTE: Sentry trace hint removed when Sentry was removed.
- * Previously returned Sentry trace context for correlation.
- */
-function sentryTraceHint(): TraceRow[] {
-    return [];
-}
-
 const TraceList = memo(function TraceList({
     rows,
     selectedTraceId,

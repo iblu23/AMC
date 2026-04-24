@@ -52,13 +52,6 @@ vi.mock('@/lib/logger', () => ({
     },
 }));
 
-vi.mock('@sentry/nextjs', () => ({
-    startSpan: async (_opts: unknown, cb: () => Promise<unknown>) => cb(),
-    getCurrentScope: () => ({ setTag: vi.fn() }),
-    init: vi.fn(),
-    addBreadcrumb: vi.fn(),
-}));
-
 vi.mock('@opentelemetry/api', () => ({
     trace: {
         getTracer: () => ({

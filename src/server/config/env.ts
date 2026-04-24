@@ -113,9 +113,6 @@ const serverEnvSchema = z.object({
     // ── Google Maps ────────────────────────────────────────────────────
     GOOGLE_MAPS_API_KEY: optionalString,
 
-    // ── Sentry ─────────────────────────────────────────────────────────
-    SENTRY_DSN: optionalString,
-
     // ── Vercel ─────────────────────────────────────────────────────────
     VERCEL: optionalString,
     VERCEL_URL: optionalString,

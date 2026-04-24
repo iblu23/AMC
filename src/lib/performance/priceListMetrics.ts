@@ -36,10 +36,6 @@ type EventTimingLike = PerformanceEntry & {
     processingDuration?: number;
 };
 
-type WindowWithSentry = Window & {
-    __SENTRY__?: unknown;
-};
-
 export interface PriceListMetrics {
     lcp?: number; // Largest Contentful Paint (ms)
     cls?: number; // Cumulative Layout Shift (score 0-1)
@@ -269,17 +265,14 @@ export async function reportPriceListMetrics(): Promise<void> {
     try {
         const finalMetrics = getPriceListMetrics();
 
-        // Log to Sentry if available
-        if (typeof window !== 'undefined' && (window as WindowWithSentry).__SENTRY__) {
-            logger.info('📊 Price list Web Vitals report', {
-                lcp: finalMetrics.lcp,
-                cls: finalMetrics.cls,
-                inp: finalMetrics.inp,
-                ttfb: finalMetrics.ttfb,
-                fcp: finalMetrics.fcp,
-                pageLoadTime: finalMetrics.pageLoadTime,
-            });
-        }
+        logger.info('📊 Price list Web Vitals report', {
+            lcp: finalMetrics.lcp,
+            cls: finalMetrics.cls,
+            inp: finalMetrics.inp,
+            ttfb: finalMetrics.ttfb,
+            fcp: finalMetrics.fcp,
+            pageLoadTime: finalMetrics.pageLoadTime,
+        });
 
         // Forward through the unified telemetry reporter so the RUM
         // dashboard shares a single schema with server-side emissions.

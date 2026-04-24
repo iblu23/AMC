@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
-import * as Sentry from '@sentry/nextjs';
 import { trace } from '@opentelemetry/api';
 import { listProcedurePriceList } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -69,19 +68,7 @@ async function GETHandler(request: NextRequest) {
     const routeSpanName = `api.procedures.price-list.${url.searchParams.toString() ? 'with-query' : 'plain'}`;
     const locale = url.searchParams.get('lang') ?? 'pl';
 
-    return await Sentry.startSpan(
-        {
-            name: routeSpanName,
-            op: 'http.server',
-            attributes: {
-                'amc.route': '/api/procedures/price-list',
-                'amc.cache.key': cacheKey,
-                'amc.query.lang': url.searchParams.get('lang') ?? 'default',
-                'amc.query.currency': url.searchParams.get('currency') ?? 'PLN',
-            },
-        },
-        async () =>
-            tracer.startActiveSpan(routeSpanName, async (span) => {
+    return await tracer.startActiveSpan(routeSpanName, async (span) => {
                 try {
                     span.setAttribute('amc.route', '/api/procedures/price-list');
                     span.setAttribute('amc.cache.key', cacheKey);
@@ -210,8 +197,7 @@ async function GETHandler(request: NextRequest) {
                 } finally {
                     span.end();
                 }
-            })
-    );
+    });
 }
 
 export const GET = withErrorHandling(GETHandler, { route: '/api/procedures/price-list' });

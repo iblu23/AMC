@@ -3,14 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { reportWebVital } from '@/lib/observability';
 
-let sentryClientPromise: Promise<typeof import('@sentry/nextjs')> | null = null;
-
-function loadSentryClient(): Promise<typeof import('@sentry/nextjs')> | null {
-    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return null;
-    sentryClientPromise ??= import('@sentry/nextjs');
-    return sentryClientPromise;
-}
-
 interface WebVitalsMetric {
     name: 'LCP' | 'FID' | 'CLS' | 'FCP' | 'TTFB' | 'INP';
     value: number;
@@ -361,33 +353,6 @@ export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorP
             // Report via unified observability system
             if (metric.name !== 'FID') {
                 reportWebVital(metric.name, metric.value, metric.rating);
-            }
-
-            const sentryLoad = loadSentryClient();
-            if (sentryLoad) {
-                void sentryLoad.then((Sentry) => {
-                    try {
-                        Sentry.setMeasurement(
-                            `web_vital.${metric.name}`,
-                            metric.value,
-                            metric.name === 'CLS' ? '' : 'millisecond'
-                        );
-                        Sentry.getCurrentScope().setContext('webVitals', {
-                            geoRegion,
-                            deviceType,
-                            connectionSpeed,
-                            locale,
-                            page,
-                            [`${metric.name}_rating`]: metric.rating,
-                            [`${metric.name}_value`]: metric.value,
-                            ...(metric.surface
-                                ? { [`${metric.name}_surface`]: metric.surface }
-                                : {}),
-                        });
-                    } catch {
-                        /* Sentry not initialised yet or API unavailable */
-                    }
-                });
             }
 
             if (reportEndpoint) {

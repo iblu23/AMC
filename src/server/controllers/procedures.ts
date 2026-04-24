@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import * as Sentry from '@sentry/nextjs';
 import { trace } from '@opentelemetry/api';
 import { ZodError } from 'zod';
 import { requireServicesManage } from '@/app/api/procedures/auth';
@@ -1126,19 +1125,7 @@ export async function listFeaturedProcedures(request: NextRequest) {
 export async function listProcedurePriceList(request: NextRequest) {
     const url = new URL(request.url);
     const searchParam = url.searchParams.get('q') ?? url.searchParams.get('search');
-    return await Sentry.startSpan(
-        {
-            name: 'controller.listProcedurePriceList',
-            op: 'controller',
-            attributes: {
-                'amc.controller': 'listProcedurePriceList',
-                'amc.query.lang': url.searchParams.get('lang') ?? 'default',
-                'amc.query.search': searchParam ? 'present' : 'absent',
-                'amc.query.currency': url.searchParams.get('currency') ?? 'PLN',
-            },
-        },
-        async () =>
-            tracer.startActiveSpan('controller.listProcedurePriceList', async (span) => {
+    return await tracer.startActiveSpan('controller.listProcedurePriceList', async (span) => {
                 try {
                     const lang = url.searchParams.get('lang') ?? undefined;
                     const uncategorizedLabel =
@@ -1993,8 +1980,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 } finally {
                     span.end();
                 }
-            })
-    ).catch((error) => handleError(error, 'Failed to fetch price list'));
+    }).catch((error) => handleError(error, 'Failed to fetch price list'));
 }
 
 export async function getProcedurePricing(request: NextRequest, slugOrId: string) {

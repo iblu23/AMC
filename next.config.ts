@@ -6,7 +6,6 @@ const require = createRequire(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
 const analyzeReportsDir = process.env.ANALYZE_REPORT_DIR || '.next/analyze';
 const enableDeepAnalyzeSourceMaps = process.env.ANALYZE_DEEP === 'true';
-const enableSentrySourceMapUpload = process.env.SENTRY_UPLOAD_SOURCE_MAPS === 'true';
 const THIRD_PARTY_DYNAMIC_CACHE = 'public, max-age=300, stale-while-revalidate=600';
 
 /* Optional bundle analyzer — activated via ANALYZE=true */
