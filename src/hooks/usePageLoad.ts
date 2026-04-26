@@ -129,6 +129,41 @@ function waitForImage(img: HTMLImageElement, timeout: number): Promise<void> {
 }
 
 /**
+ * Uses IntersectionObserver to detect in-viewport images without forced layout reads.
+ */
+function detectVisibleImages(images: HTMLImageElement[], timeoutMs = 180): Promise<Set<HTMLImageElement>> {
+    return new Promise((resolve) => {
+        if (typeof window === 'undefined' || !('IntersectionObserver' in window) || images.length === 0) {
+            resolve(new Set());
+            return;
+        }
+
+        const visible = new Set<HTMLImageElement>();
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        visible.add(entry.target as HTMLImageElement);
+                    }
+                }
+            },
+            { root: null, rootMargin: '200px 0px', threshold: 0.01 }
+        );
+
+        for (const img of images) {
+            observer.observe(img);
+        }
+
+        const finish = () => {
+            observer.disconnect();
+            resolve(visible);
+        };
+
+        window.setTimeout(finish, timeoutMs);
+    });
+}
+
+/**
  * Waits for a specific element to appear in the DOM
  */
 function waitForElement(selector: string, timeout: number): Promise<Element> {
@@ -321,12 +356,16 @@ export function usePageLoad(options: UsePageLoadOptions = {}): PageLoadProgress 
                     const images = Array.from(
                         document.querySelectorAll('img')
                     ) as HTMLImageElement[];
+                    const lazyPendingImages = images.filter(
+                        (img) => img.loading === 'lazy' && !img.complete && img.fetchPriority !== 'high'
+                    );
+                    const visibleLazyImages = await detectVisibleImages(lazyPendingImages);
                     const trackableImages = images.filter((img) => {
                         const isLazy = img.loading === 'lazy';
-                        const isVisible = img.getBoundingClientRect().top < window.innerHeight;
                         const isHighPriority = img.fetchPriority === 'high';
+                        const isVisibleLazy = visibleLazyImages.has(img);
 
-                        return !isLazy || img.complete || isVisible || isHighPriority;
+                        return !isLazy || img.complete || isVisibleLazy || isHighPriority;
                     });
 
                     setTotalAssets((prev) => prev + trackableImages.length);

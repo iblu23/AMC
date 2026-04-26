@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { detectWebGLCapabilities } from '@/utils/webgl';
 
 /**
  * Hardware capability tiers for progressive enhancement.
@@ -31,28 +32,14 @@ export interface HardwareCapabilities {
     enableParallax: boolean;
 }
 
-/** Detect WebGL 2 support */
-function detectWebGL2(): boolean {
-    if (typeof document === 'undefined') return false;
-    try {
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl2');
-        const supported = !!gl;
-        if (gl) {
-            const ext = gl.getExtension('WEBGL_lose_context');
-            ext?.loseContext();
-        }
-        return supported;
-    } catch {
-        return false;
-    }
-}
-
 /** Detect WebGPU support */
 function detectWebGPU(): boolean {
     if (typeof navigator === 'undefined') return false;
     return 'gpu' in navigator;
 }
+
+let cachedRefreshRate: number | null = null;
+let refreshRatePromise: Promise<number> | null = null;
 
 /** Estimate display refresh rate via rAF timing */
 function estimateRefreshRate(): Promise<number> {
@@ -114,7 +101,7 @@ function classifyTier(
  * Runs detection once on mount; values are stable across re-renders.
  */
 export function useHardwareCapabilities(): HardwareCapabilities {
-    const [refreshRate, setRefreshRate] = useState(60);
+    const [refreshRate, setRefreshRate] = useState(cachedRefreshRate ?? 60);
 
     const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 2 : 2;
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
@@ -122,12 +109,26 @@ export function useHardwareCapabilities(): HardwareCapabilities {
         typeof navigator !== 'undefined'
             ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 4
             : 4;
-    const webGL2 = useMemo(() => detectWebGL2(), []);
+    const webGL2 = useMemo(() => detectWebGLCapabilities().webgl2, []);
     const webGPU = useMemo(() => detectWebGPU(), []);
 
     useEffect(() => {
         let cancelled = false;
-        estimateRefreshRate().then((hz) => {
+        if (cachedRefreshRate !== null) {
+            setRefreshRate(cachedRefreshRate);
+            return () => {
+                cancelled = true;
+            };
+        }
+
+        if (!refreshRatePromise) {
+            refreshRatePromise = estimateRefreshRate().then((hz) => {
+                cachedRefreshRate = hz;
+                return hz;
+            });
+        }
+
+        refreshRatePromise.then((hz) => {
             if (!cancelled) setRefreshRate(hz);
         });
         return () => {

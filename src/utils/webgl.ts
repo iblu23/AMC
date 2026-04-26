@@ -5,6 +5,8 @@ export interface WebGLCapabilities {
     maxTextureSize: number;
 }
 
+let cachedCapabilities: WebGLCapabilities | null = null;
+
 function tryGetContext(
     canvas: HTMLCanvasElement
 ): WebGLRenderingContext | WebGL2RenderingContext | null {
@@ -26,36 +28,43 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
         };
     }
 
+    if (cachedCapabilities) {
+        return cachedCapabilities;
+    }
+
     try {
         const canvas = document.createElement('canvas');
         const webgl2 = !!canvas.getContext('webgl2');
         const gl = tryGetContext(canvas);
 
         if (!gl) {
-            return {
+            cachedCapabilities = {
                 supported: false,
                 webgl2: false,
                 renderer: null,
                 maxTextureSize: 0,
             };
+            return cachedCapabilities;
         }
 
         const renderer = String(gl.getParameter(gl.RENDERER) ?? 'unknown');
         const maxTextureSize = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE) ?? 0);
 
-        return {
+        cachedCapabilities = {
             supported: true,
             webgl2,
             renderer,
             maxTextureSize,
         };
+        return cachedCapabilities;
     } catch {
-        return {
+        cachedCapabilities = {
             supported: false,
             webgl2: false,
             renderer: null,
             maxTextureSize: 0,
         };
+        return cachedCapabilities;
     }
 }
 

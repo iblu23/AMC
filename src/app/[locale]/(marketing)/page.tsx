@@ -176,7 +176,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     locale={_locale === 'en' || _locale === 'de' ? _locale : 'pl'}
                     headlineLine1Start={t('hero.headline.line1Start')}
                     headlineHighlight={t('hero.headline.highlight')}
-                    headlineLine2={t('hero.headline.line2', '').trim()}
+                    headlineLine2={t('hero.headline.line2').trim()}
                     description={t('hero.description')}
                     primaryCta={t('hero.primaryCta')}
                     secondaryCta={t('hero.secondaryCta')}

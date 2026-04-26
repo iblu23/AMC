@@ -103,6 +103,8 @@ export default function ChatWidget() {
     }, [isOpen]);
 
     useEffect(() => {
+        let frameId: number | null = null;
+
         const updateDragConstraints = () => {
             if (typeof window === 'undefined') return;
 
@@ -113,7 +115,11 @@ export default function ChatWidget() {
             const maxTravelLeft = Math.max(0, window.innerWidth - activeWidth - 48);
             const nextConstraints = { left: -maxTravelLeft, right: 0 };
 
-            setDragConstraints(nextConstraints);
+            setDragConstraints((prev) =>
+                prev.left === nextConstraints.left && prev.right === nextConstraints.right
+                    ? prev
+                    : nextConstraints
+            );
 
             const currentX = dragX.get();
             if (currentX < nextConstraints.left) {
@@ -123,10 +129,35 @@ export default function ChatWidget() {
             }
         };
 
-        updateDragConstraints();
-        window.addEventListener('resize', updateDragConstraints);
+        const scheduleUpdate = () => {
+            if (frameId !== null) return;
+            frameId = window.requestAnimationFrame(() => {
+                frameId = null;
+                updateDragConstraints();
+            });
+        };
 
-        return () => window.removeEventListener('resize', updateDragConstraints);
+        scheduleUpdate();
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+        const resizeObserver =
+            typeof ResizeObserver !== 'undefined'
+                ? new ResizeObserver(() => {
+                      scheduleUpdate();
+                  })
+                : null;
+        if (resizeObserver) {
+            if (panelRef.current) resizeObserver.observe(panelRef.current);
+            if (triggerRef.current) resizeObserver.observe(triggerRef.current);
+        }
+
+        return () => {
+            window.removeEventListener('resize', scheduleUpdate);
+            resizeObserver?.disconnect();
+            if (frameId !== null) {
+                window.cancelAnimationFrame(frameId);
+            }
+        };
     }, [dragX, isOpen]);
 
     const handleDragStart = useCallback(
