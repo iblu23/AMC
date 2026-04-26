@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { PremiumBackgroundFallback } from '@/features/three-d/components/PremiumBackgroundFallback';
 import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
 import { detectWebGLSupport } from '@/utils/webgl';
@@ -87,6 +88,7 @@ function schedulePremiumBackgroundLoad(callback: () => void): () => void {
 }
 
 export function SafePremiumBackground() {
+    const pathname = usePathname();
     const [hasError, setHasError] = useState(false);
     const [isWebGLSupported, setIsWebGLSupported] = useState(true);
     const [isMounted, setIsMounted] = useState(false);
@@ -98,6 +100,7 @@ export function SafePremiumBackground() {
         useState<PremiumBackgroundComponent | null>(null);
 
     const quality: PremiumQuality = 'auto';
+    const shouldSkipWebGLEnhancement = pathname?.endsWith('/cennik') ?? false;
 
     const handleRuntimeFailure = useCallback((error?: Error) => {
         const reason = error?.message ?? '';
@@ -143,7 +146,7 @@ export function SafePremiumBackground() {
     }, []);
 
     useEffect(() => {
-        if (!isMounted || !isWebGLSupported) return;
+        if (!isMounted || !isWebGLSupported || shouldSkipWebGLEnhancement) return;
 
         let cancelled = false;
         if (!shouldLoadPremiumBackground()) return;
@@ -198,7 +201,13 @@ export function SafePremiumBackground() {
             cancelled = true;
             cancelScheduledLoad?.();
         };
-    }, [isMounted, isWebGLSupported, handleRuntimeFailure, restartToken]);
+    }, [
+        isMounted,
+        isWebGLSupported,
+        shouldSkipWebGLEnhancement,
+        handleRuntimeFailure,
+        restartToken,
+    ]);
 
     const showFallback = !isMounted || hasError || !isWebGLSupported || !PremiumBackground3D;
 

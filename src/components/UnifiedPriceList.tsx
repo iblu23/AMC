@@ -62,11 +62,6 @@ import {
 } from './pricing/decisionHelperSearch';
 import { localizeSupplementaryContent } from './pricing/supplementaryLocalization';
 import {
-    trackPriceListConsultationCta,
-    trackPriceListFilterChange,
-    trackPriceListSearch,
-} from '@/lib/analytics/priceListTracking';
-import {
     shouldRscRefreshOnCurrencyParamSnapshotChange,
     snapshotCurrencySearchParam,
 } from '@/lib/cennikCurrencySync';
@@ -79,9 +74,13 @@ import {
 } from '@/stores/cennikViewPreferencesStore';
 import { useCennikLiveStore, cennikLiveSelectors } from '@/stores/cennikLiveStore';
 import { useCennikUiStore, cennikUiSelectors } from '@/stores/cennikUiStore';
-import { PriceListFootnotes } from './pricing/PriceListFootnotes';
 
 const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'), {
+    ssr: false,
+    loading: () => null,
+});
+
+const PriceListFootnotes = dynamic(() => import('./pricing/PriceListFootnotes'), {
     ssr: false,
     loading: () => null,
 });
@@ -140,6 +139,39 @@ function DeferredPriceListFootnotes(props: {
 
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
+
+type PriceListTrackingModule = typeof import('@/lib/analytics/priceListTracking');
+
+let priceListTrackingModulePromise: Promise<PriceListTrackingModule> | null = null;
+
+function loadPriceListTracking(): Promise<PriceListTrackingModule> {
+    priceListTrackingModulePromise ??= import('@/lib/analytics/priceListTracking');
+    return priceListTrackingModulePromise;
+}
+
+function trackPriceListSearchDeferred(query: string, totalProcedures: number): void {
+    void loadPriceListTracking()
+        .then(({ trackPriceListSearch }) => trackPriceListSearch(query, totalProcedures))
+        .catch(() => {
+            // Analytics must never block the price-list interaction path.
+        });
+}
+
+function trackPriceListFilterChangeDeferred(filterType: 'doctor' | 'currency', value: string): void {
+    void loadPriceListTracking()
+        .then(({ trackPriceListFilterChange }) => trackPriceListFilterChange(filterType, value))
+        .catch(() => {
+            // Analytics must never block the price-list interaction path.
+        });
+}
+
+function trackPriceListConsultationCtaDeferred(placement: string): void {
+    void loadPriceListTracking()
+        .then(({ trackPriceListConsultationCta }) => trackPriceListConsultationCta(placement))
+        .catch(() => {
+            // Analytics must never block the price-list interaction path.
+        });
+}
 
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
@@ -1427,7 +1459,7 @@ export function UnifiedPriceListClientIsland({
         if (!trimmed || !hasHydrated) {
             return;
         }
-        trackPriceListSearch(trimmed, totalProcedures);
+        trackPriceListSearchDeferred(trimmed, totalProcedures);
     }, [deferredSearchQuery, totalProcedures, hasHydrated]);
 
     useEffect(() => {
@@ -1438,7 +1470,7 @@ export function UnifiedPriceListClientIsland({
             didTrackInitialCurrencyRef.current = true;
             return;
         }
-        trackPriceListFilterChange('currency', selectedCurrency);
+        trackPriceListFilterChangeDeferred('currency', selectedCurrency);
     }, [selectedCurrency, hasHydrated]);
 
     useEffect(() => {
@@ -1449,14 +1481,14 @@ export function UnifiedPriceListClientIsland({
             didTrackInitialDoctorRef.current = true;
             return;
         }
-        trackPriceListFilterChange(
+        trackPriceListFilterChangeDeferred(
             'doctor',
             selectedDoctorId == null ? 'all' : String(selectedDoctorId)
         );
     }, [selectedDoctorId, hasHydrated]);
 
     const handleConsultationCtaClick = useCallback(() => {
-        trackPriceListConsultationCta('pricing-header');
+        trackPriceListConsultationCtaDeferred('pricing-header');
     }, []);
 
     /* ------------------------------------------------------------------ */

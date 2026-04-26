@@ -3,6 +3,10 @@
     "private": true,
     "version": "0.0.0",
     "type": "module",
+    "sideEffects": [
+        "*.css",
+        "**/*.css"
+    ],
     "browserslist": {
         "production": [
             "supports es6-module",
@@ -34,6 +38,7 @@
         "build:analyze": "ANALYZE=true ANALYZE_REPORT_DIR=.next/analyze NODE_OPTIONS='--max-old-space-size=6144' next build --webpack",
         "analyze": "npm run build:analyze",
         "analyze:deep": "ANALYZE=true ANALYZE_DEEP=true ANALYZE_REPORT_DIR=.next/analyze NODE_OPTIONS='--max-old-space-size=6144' next build --webpack --profile && if ls .next/static/chunks/*.js.map >/dev/null 2>&1; then npx --yes source-map-explorer '.next/static/chunks/*.js' --html .next/analyze/source-map-explorer.html && npx --yes source-map-explorer '.next/static/chunks/*.js' --json > .next/analyze/source-map-explorer.json; else echo 'Skipping source-map-explorer: no .js.map files emitted in .next/static/chunks'; fi",
+        "analyze:unused-js": "node scripts/perf/analyze-unused-js.mjs",
         "analyze:report": "node scripts/perf/summarize-runtime-metrics.mjs",
         "size-check": "node scripts/perf/size-check.mjs",
         "perf:check": "node scripts/perf/perf-check.mjs",
