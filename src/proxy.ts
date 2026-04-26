@@ -436,16 +436,19 @@ function finalizeResponse(
 
     applyNetworkAwarePrefetchHeaders(response, request);
     applySecurityHeaders(response, cspNonce);
-    // Keep API/admin protections intact, but avoid `no-store` on public documents
-    // so browser back/forward cache (bfcache) can restore navigations instantly.
-    if (request.method === 'GET' && !request.nextUrl.pathname.startsWith('/api')) {
-        const cacheControl = response.headers.get('cache-control');
-        if (
-            cacheControl?.toLowerCase().includes('no-store') &&
-            !shouldPreserveNoStoreDocumentPolicy(request.nextUrl.pathname)
-        ) {
-            response.headers.set('Cache-Control', BF_CACHE_FRIENDLY_DOCUMENT_CACHE_CONTROL);
-        }
+    // Keep API/admin protections intact, but force a bfcache-friendly policy on
+    // real HTML document navigations. This prevents dynamic route defaults
+    // (`no-store`) from disabling instant back/forward restoration.
+    const requestAccept = request.headers.get('accept')?.toLowerCase() ?? '';
+    const isHtmlDocumentNavigation =
+        request.method === 'GET' &&
+        !request.nextUrl.pathname.startsWith('/api') &&
+        requestAccept.includes('text/html');
+    if (
+        isHtmlDocumentNavigation &&
+        !shouldPreserveNoStoreDocumentPolicy(request.nextUrl.pathname)
+    ) {
+        response.headers.set('Cache-Control', BF_CACHE_FRIENDLY_DOCUMENT_CACHE_CONTROL);
     }
     response.headers.set('x-request-id', requestId);
     response.headers.set('x-amc-cache-policy', response.headers.get('cache-control') ?? 'unset');

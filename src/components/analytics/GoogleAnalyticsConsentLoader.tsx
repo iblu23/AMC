@@ -49,7 +49,6 @@ export function GoogleAnalyticsConsentLoader({
 
         window.addEventListener('pointerdown', reveal, { once: true, passive: true });
         window.addEventListener('keydown', reveal, { once: true });
-        window.addEventListener('scroll', reveal, { once: true, passive: true });
         window.addEventListener('focusin', reveal, { once: true });
 
         if ('requestIdleCallback' in window) {
@@ -57,9 +56,9 @@ export function GoogleAnalyticsConsentLoader({
                 window as Window & {
                     requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
                 }
-            ).requestIdleCallback(reveal, { timeout: 15000 });
+            ).requestIdleCallback(reveal, { timeout: 30000 });
         } else {
-            timerId = setTimeout(reveal, 15000);
+            timerId = setTimeout(reveal, 30000);
         }
 
         return cleanup;

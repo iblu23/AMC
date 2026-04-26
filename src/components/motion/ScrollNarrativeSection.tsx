@@ -31,11 +31,8 @@ export function ScrollNarrativeSection({
     const outerRef = useRef<HTMLDivElement>(null);
     const prefersReducedMotion = useReducedMotion();
 
-    /* Activate scroll machinery only once the section is near the viewport.
-       The framer-motion chunk is loaded by ScrollNarrativeInner after this gate.
-       rootMargin of 200px gives a generous lead-time so content is ready
-       before the user reaches it, without paying the scroll-subscription cost
-       for every off-screen section at page load. */
+    /* Activate motion machinery only once the section is near the viewport.
+       The framer-motion chunk is loaded by ScrollNarrativeInner after this gate. */
     const [activated, setActivated] = useState(false);
     useEffect(() => {
         const el = outerRef.current;
@@ -50,7 +47,7 @@ export function ScrollNarrativeSection({
                     observer.disconnect();
                 }
             },
-            { rootMargin: '200px 0px 200px 0px', threshold: 0 }
+            { rootMargin: '80px 0px 120px 0px', threshold: 0.01 }
         );
         observer.observe(el);
         return () => observer.disconnect();

@@ -9,6 +9,7 @@ import { buildMedicalProcedureSchema, buildFAQSchema } from '@/lib/medicalSchema
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
+import { QueryProviders } from '@/app/providers/QueryProviders';
 
 export async function generateMetadata({
     params,
@@ -59,7 +60,9 @@ export default async function ProceduresPage({ params }: { params: Promise<{ loc
                 testId="procedures-directory"
             />
             <PageIntroBackground />
-            <DetailedProcedures />
+            <QueryProviders>
+                <DetailedProcedures />
+            </QueryProviders>
         </div>
     );
 }

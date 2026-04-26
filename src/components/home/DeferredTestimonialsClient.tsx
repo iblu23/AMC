@@ -82,7 +82,7 @@ export function DeferredTestimonialsClient({
                     observer.disconnect();
                 }
             },
-            { rootMargin: '80px 0px 80px 0px', threshold: 0 }
+            { rootMargin: '0px 0px 120px 0px', threshold: 0.01 }
         );
 
         observer.observe(node);

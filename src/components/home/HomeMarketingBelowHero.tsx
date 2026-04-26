@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import type { PartnerLogoData } from '@/components/PartnersClient';
 
@@ -64,27 +64,63 @@ export default function HomeMarketingBelowHero({
     partnerCopy,
 }: HomeMarketingBelowHeroProps) {
     const [shouldMountDeferred, setShouldMountDeferred] = useState(false);
+    const mountTriggerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
-        const activate = () => setShouldMountDeferred(true);
+        let settled = false;
+        const activate = () => {
+            if (settled) return;
+            settled = true;
+            setShouldMountDeferred(true);
+            cleanup();
+        };
         const idleGlobal = globalThis as IdleCapableGlobal;
-        if (typeof idleGlobal.requestIdleCallback === 'function') {
-            const id = idleGlobal.requestIdleCallback(activate, { timeout: 1500 });
-            return () => {
-                if (typeof idleGlobal.cancelIdleCallback === 'function') {
-                    idleGlobal.cancelIdleCallback(id);
-                }
-            };
+        const triggerNode = mountTriggerRef.current;
+
+        let idleId: number | undefined;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
+        let observer: IntersectionObserver | undefined;
+
+        const cleanup = () => {
+            window.removeEventListener('pointerdown', activate);
+            window.removeEventListener('keydown', activate);
+            if (observer) observer.disconnect();
+            if (typeof idleId === 'number' && typeof idleGlobal.cancelIdleCallback === 'function') {
+                idleGlobal.cancelIdleCallback(idleId);
+            }
+            if (timeoutId) clearTimeout(timeoutId);
+        };
+
+        // Promote below-the-fold chunks only on explicit intent.
+        window.addEventListener('pointerdown', activate, { once: true, passive: true });
+        window.addEventListener('keydown', activate, { once: true });
+
+        // Or when the user is near this region.
+        if (triggerNode && typeof IntersectionObserver !== 'undefined') {
+            observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries[0]?.isIntersecting) {
+                        activate();
+                    }
+                },
+                { rootMargin: '140px 0px 140px 0px', threshold: 0.01 }
+            );
+            observer.observe(triggerNode);
+        } else if (typeof idleGlobal.requestIdleCallback === 'function') {
+            // Fallback for older browsers: don't compete with first-view rendering.
+            idleId = idleGlobal.requestIdleCallback(activate, { timeout: 12000 });
+        } else {
+            timeoutId = globalThis.setTimeout(activate, 12000);
         }
 
-        const timeoutId = globalThis.setTimeout(activate, 900);
-        return () => globalThis.clearTimeout(timeoutId);
+        return cleanup;
     }, []);
 
     return (
         <>
+            <div ref={mountTriggerRef} aria-hidden className="h-px w-full pointer-events-none" />
             <div className="content-defer">{shouldMountDeferred ? <GalleryAboutSection /> : null}</div>
             {children}
             <div className="content-defer-sm">

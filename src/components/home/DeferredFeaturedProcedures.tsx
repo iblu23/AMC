@@ -31,7 +31,7 @@ export function DeferredFeaturedProcedures() {
                     observer.disconnect();
                 }
             },
-            { rootMargin: '220px 0px 220px 0px', threshold: 0 }
+            { rootMargin: '0px 0px 120px 0px', threshold: 0.01 }
         );
 
         observer.observe(node);

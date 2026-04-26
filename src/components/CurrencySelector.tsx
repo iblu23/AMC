@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, ChevronDown, AlertCircle, Check, RefreshCw } from 'lucide-react';
@@ -197,14 +197,26 @@ export function CurrencySelector({
         items[focusedIndex]?.scrollIntoView?.({ block: 'nearest' });
     }, [focusedIndex]);
 
-    useLayoutEffect(() => {
+    useEffect(() => {
         if (!isOpen || !portalDropdown) {
             setPortalLayout(null);
             return;
         }
+        if (typeof window === 'undefined') return;
+
+        let rafId: number | null = null;
+
+        const scheduleMeasure = () => {
+            if (rafId != null) return;
+            rafId = window.requestAnimationFrame(() => {
+                rafId = null;
+                measure();
+            });
+        };
+
         const measure = () => {
             const el = containerRef.current;
-            if (!el || typeof window === 'undefined') return;
+            if (!el) return;
             const r = el.getBoundingClientRect();
             const visualViewport = window.visualViewport;
             const pad = 8;
@@ -224,19 +236,39 @@ export function CurrencySelector({
             );
             const scrollX = isMobileViewport ? window.scrollX : 0;
             const scrollY = isMobileViewport ? window.scrollY : 0;
-            setPortalLayout({
+            const nextLayout = {
                 top: r.bottom + 8 + viewportTop + scrollY,
                 left: left + scrollX,
                 width,
                 isMobileViewport,
+            };
+            setPortalLayout((prev) => {
+                if (
+                    prev &&
+                    Math.abs(prev.top - nextLayout.top) < 0.5 &&
+                    Math.abs(prev.left - nextLayout.left) < 0.5 &&
+                    Math.abs(prev.width - nextLayout.width) < 0.5 &&
+                    prev.isMobileViewport === nextLayout.isMobileViewport
+                ) {
+                    return prev;
+                }
+                return nextLayout;
             });
         };
         measure();
-        window.addEventListener('resize', measure);
-        window.addEventListener('scroll', measure, { passive: true });
+        window.addEventListener('resize', scheduleMeasure);
+        // Keep alignment on touch devices where the dropdown is absolute-positioned.
+        window.addEventListener('scroll', scheduleMeasure, { passive: true });
+        window.visualViewport?.addEventListener('resize', scheduleMeasure);
+        window.visualViewport?.addEventListener('scroll', scheduleMeasure);
         return () => {
-            window.removeEventListener('resize', measure);
-            window.removeEventListener('scroll', measure);
+            window.removeEventListener('resize', scheduleMeasure);
+            window.removeEventListener('scroll', scheduleMeasure);
+            window.visualViewport?.removeEventListener('resize', scheduleMeasure);
+            window.visualViewport?.removeEventListener('scroll', scheduleMeasure);
+            if (rafId != null) {
+                window.cancelAnimationFrame(rafId);
+            }
         };
     }, [isOpen, portalDropdown]);
 

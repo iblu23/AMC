@@ -9,9 +9,11 @@
     ],
     "browserslist": {
         "production": [
-            "supports es6-module",
-            "supports es6-module-dynamic-import",
-            "supports async-functions",
+            "chrome >= 99",
+            "edge >= 99",
+            "firefox >= 99",
+            "safari >= 15.4",
+            "ios_saf >= 15.4",
             "not dead",
             "not op_mini all"
         ],
