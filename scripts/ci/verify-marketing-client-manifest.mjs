@@ -5,21 +5,36 @@
  *
  * Run after `npm run build` (see package.json postbuild).
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import vm from 'node:vm';
 
 const ROOT = process.cwd();
 const MARKETING_MANIFEST_ROOT = join(ROOT, '.next/server/app/[locale]/(marketing)');
 const MANIFEST_SUFFIX = 'page_client-reference-manifest.js';
 
-/** Substrings that must not appear in marketing manifests (admin boundary leaks). */
-const FORBIDDEN_SUBSTRINGS = [
-    'AdminSessionManager',
-    '(admin)/layout',
-    '[locale]/(admin)/layout',
-    'components/admin/AdminSessionManager',
-    'app/[locale]/(admin)/layout',
-];
+const MARKETING_CHUNK_MARKERS = ['/(marketing)/', '%5Blocale%5D/(marketing)/'];
+
+function includesAny(value, needles) {
+    for (const needle of needles) {
+        if (value.includes(needle)) return true;
+    }
+    return false;
+}
+
+function parseManifestEntry(content) {
+    const context = { globalThis: { __RSC_MANIFEST: {} } };
+    vm.createContext(context);
+    vm.runInContext(content, context, { timeout: 1500 });
+
+    const manifest = context.globalThis?.__RSC_MANIFEST;
+    if (!manifest || typeof manifest !== 'object') return null;
+
+    const routeKey = Object.keys(manifest).find((key) => key.includes('/(marketing)/'));
+    if (!routeKey) return null;
+
+    return manifest[routeKey] ?? null;
+}
 
 function walkManifestFiles(dir) {
     /** @type {string[]} */
@@ -62,10 +77,56 @@ for (const abs of files) {
         continue;
     }
 
-    for (const needle of FORBIDDEN_SUBSTRINGS) {
-        if (content.includes(needle)) {
+    let entry;
+    try {
+        entry = parseManifestEntry(content);
+    } catch (error) {
+        console.error(
+            `[verify-marketing-client-manifest] Could not parse manifest payload in: ${rel}`
+        );
+        if (error instanceof Error && error.message) {
+            console.error(`[verify-marketing-client-manifest] ${error.message}`);
+        }
+        failed = true;
+        continue;
+    }
+
+    if (!entry || typeof entry !== 'object') {
+        console.error(
+            `[verify-marketing-client-manifest] Missing marketing manifest entry in: ${rel}`
+        );
+        failed = true;
+        continue;
+    }
+
+    const clientModules = entry.clientModules;
+    if (!clientModules || typeof clientModules !== 'object') {
+        console.error(`[verify-marketing-client-manifest] Missing clientModules in: ${rel}`);
+        failed = true;
+        continue;
+    }
+
+    for (const [modulePath, moduleMeta] of Object.entries(clientModules)) {
+        const modulePathText = String(modulePath);
+        const metaText = JSON.stringify(moduleMeta);
+        const hasMarketingChunk = includesAny(metaText, MARKETING_CHUNK_MARKERS);
+
+        const isAdminClientModule =
+            modulePathText.includes('/src/components/admin/') ||
+            modulePathText.includes('/src/app/[locale]/(admin)/') ||
+            modulePathText.includes('/src/app/[locale]/admin/');
+
+        if (isAdminClientModule && hasMarketingChunk) {
             console.error(
-                `[verify-marketing-client-manifest] Forbidden substring "${needle}" in:\n  ${rel}`
+                `[verify-marketing-client-manifest] Admin client module reachable from marketing chunk in:\n  ${rel}\n  module: ${modulePathText}`
+            );
+            failed = true;
+        }
+
+        const isMarketingModule = modulePathText.includes('/(marketing)/');
+        if (isMarketingModule && metaText.includes('/(admin)/')) {
+            console.error(
+                `[verify-marketing-client-manifest] Marketing module references admin chunk in:\n  ${rel}\n  module: ${modulePathText}`
             );
             failed = true;
         }
@@ -74,8 +135,8 @@ for (const abs of files) {
 
 if (failed) {
     console.error(
-        '\nMarketing client-reference manifests must not pull admin layout/session client modules.\n' +
-            'Keep Providers and admin-only imports under (admin) or src/app/[locale]/admin/ only.'
+        '\nMarketing client-reference manifests must not load admin client modules into marketing chunks.\n' +
+            'Keep admin-only modules isolated to admin route groups and avoid cross-boundary client imports.'
     );
     process.exit(1);
 }

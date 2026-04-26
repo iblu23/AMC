@@ -3,7 +3,7 @@ import { serializeJsonLd } from '@/lib/jsonLd';
 import { headers } from 'next/headers';
 import AdminSessionManager from '@/components/admin/AdminSessionManager';
 import { resolveCspNonceFromHeaders } from '@/lib/security/cspNonce';
-import { Providers } from '../../providers';
+import { AdminProviders } from '../adminProviders';
 
 export default async function AdminLayout({
     children,
@@ -24,7 +24,7 @@ export default async function AdminLayout({
     });
 
     return (
-        <Providers>
+        <AdminProviders>
             <div className="min-h-screen bg-gray-100">
                 <script
                     nonce={cspNonce}
@@ -34,6 +34,6 @@ export default async function AdminLayout({
                 />
                 <AdminSessionManager locale={locale}>{children}</AdminSessionManager>
             </div>
-        </Providers>
+        </AdminProviders>
     );
 }

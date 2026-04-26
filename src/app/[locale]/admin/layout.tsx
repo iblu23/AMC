@@ -1,4 +1,4 @@
-import { Providers } from '../../providers';
+import { AdminProviders } from '../adminProviders';
 
 /**
  * Locales `/[locale]/admin/*` (outside the `(admin)` route group) still need the
@@ -6,5 +6,5 @@ import { Providers } from '../../providers';
  * contexts off marketing routes.
  */
 export default function LocaleAdminSubtreeLayout({ children }: { children: React.ReactNode }) {
-    return <Providers>{children}</Providers>;
+    return <AdminProviders>{children}</AdminProviders>;
 }
