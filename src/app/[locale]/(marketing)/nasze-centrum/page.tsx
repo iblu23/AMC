@@ -13,8 +13,8 @@ import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
 const Services = dynamic(() => import('@/components/Services'));
-const Testimonials = dynamic(() => import('@/components/Testimonials'));
-const News = dynamic(() => import('@/components/News'));
+const Testimonials = dynamic(() => import('@/components/TestimonialsClient'));
+const News = dynamic(() => import('@/components/NewsClient'));
 
 export async function generateMetadata({
     params,
