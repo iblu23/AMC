@@ -21,6 +21,7 @@ interface MobileMenuModuleProps {
     localePrefix: string;
     isActive: (item: HeaderNavItem) => boolean;
     onClose: () => void;
+    onReady?: () => void;
 }
 
 const mobileMenuFallbackStyle: CSSProperties = {
@@ -28,13 +29,23 @@ const mobileMenuFallbackStyle: CSSProperties = {
     border: '1px solid rgba(var(--beige-plum-rgb), 0.25)',
 };
 
-const MobileMenuFallback = () => (
+const MobileMenuFallback = ({ labels }: { labels: HeaderLabels }) => (
     <div className="xl:hidden absolute top-full left-0 right-0 mx-4 sm:mx-6 mt-2">
-        <div className="rounded-2xl overflow-hidden px-4 py-5" style={mobileMenuFallbackStyle}>
+        <div className="rounded-2xl overflow-hidden px-2 py-6" style={mobileMenuFallbackStyle}>
             <div className="space-y-3" aria-hidden="true">
-                <div className="h-10 rounded-full bg-white/55" />
-                <div className="h-10 rounded-full bg-white/45" />
-                <div className="h-10 rounded-full bg-white/35" />
+                {labels.navItems.map((item, index) => (
+                    <div
+                        key={item.href}
+                        className="h-[52px] rounded-full bg-white/50"
+                        style={{
+                            opacity: Math.max(0.32, 0.62 - index * 0.04),
+                        }}
+                    />
+                ))}
+                <div className="mx-6 pt-4">
+                    <div className="h-px mb-5 bg-beige-richest/20" />
+                    <div className="h-[52px] rounded-full bg-white/45" />
+                </div>
             </div>
             <span className="sr-only">Loading navigation menu</span>
         </div>
@@ -47,7 +58,7 @@ const MobileMenu = dynamic(
     () => import('./MobileMenu') as Promise<{ default: ComponentType<MobileMenuModuleProps> }>,
     {
         ssr: false,
-        loading: MobileMenuFallback,
+        loading: () => null,
     }
 );
 
@@ -216,7 +227,7 @@ const DesktopNavLink = React.memo(function DesktopNavLink({ item }: DesktopNavLi
                 />
                 <span
                     data-testid="landing-header-nav-label"
-                    className={`relative z-10 inline-block text-center min-w-[7ch] text-[0.84rem] xl:text-[0.89rem] tracking-[0.22em] uppercase transition-[font-weight,color] duration-300 whitespace-nowrap ${
+                    className={`relative z-10 inline-block text-center min-w-[7ch] text-[0.84rem] xl:text-[0.89rem] tracking-[0.22em] uppercase transition-colors duration-300 whitespace-nowrap ${
                         item.isActive
                             ? 'font-black'
                             : 'font-bold group-hover:font-black group-focus-visible:font-black'
@@ -282,6 +293,7 @@ const LanguageMenuButton = React.memo(function LanguageMenuButton({
 const LandingHeaderClient = React.memo(({ labels }: LandingHeaderClientProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [langOpen, setLangOpen] = useState(false);
+    const [mobileMenuReady, setMobileMenuReady] = useState(false);
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
     const langButtonRef = useRef<HTMLButtonElement>(null);
@@ -452,6 +464,10 @@ const LandingHeaderClient = React.memo(({ labels }: LandingHeaderClientProps) =>
 
     const handleCloseMobileMenu = useCallback(() => {
         setIsMenuOpen((current) => (current ? false : current));
+    }, []);
+
+    const handleMobileMenuReady = useCallback(() => {
+        setMobileMenuReady(true);
     }, []);
 
     return (
@@ -653,13 +669,17 @@ const LandingHeaderClient = React.memo(({ labels }: LandingHeaderClientProps) =>
 
                 {/* Mobile menu — dynamically loaded, only rendered when open */}
                 {isMenuOpen && (
-                    <MobileMenu
-                        id={MOBILE_MENU_ID}
-                        labels={labels}
-                        localePrefix={localePrefix}
-                        isActive={isNavItemActive}
-                        onClose={handleCloseMobileMenu}
-                    />
+                    <>
+                        {!mobileMenuReady && <MobileMenuFallback labels={labels} />}
+                        <MobileMenu
+                            id={MOBILE_MENU_ID}
+                            labels={labels}
+                            localePrefix={localePrefix}
+                            isActive={isNavItemActive}
+                            onClose={handleCloseMobileMenu}
+                            onReady={handleMobileMenuReady}
+                        />
+                    </>
                 )}
             </header>
         </>

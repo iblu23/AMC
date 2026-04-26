@@ -8,7 +8,10 @@ import {
     useRef,
     useState,
     useTransition,
+    startTransition,
 } from 'react';
+import { usePriceWorker } from '@/hooks/usePriceWorker';
+import type { WorkerCategory } from '@/workers/priceCalculation.worker';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n-compat';
 import Image from 'next/image';
@@ -899,7 +902,38 @@ export function UnifiedPriceListClientIsland({
         [setCurrencySwitchInFlight, setSelectedCurrency]
     );
 
+    // ── Off-thread groupDuplicateProcedures via Web Worker ──────────────────────
+    const priceWorker = usePriceWorker();
+    const [workerUnified, setWorkerUnified] = useState<WorkerCategory[] | null>(null);
+
+    useEffect(() => {
+        if (!prices || prices.length === 0) return;
+        let cancelled = false;
+        priceWorker.buildUnified(prices, pricingDoctors).then((categories) => {
+            if (!cancelled && categories.length > 0) {
+                startTransition(() => setWorkerUnified(categories));
+            }
+        });
+        return () => {
+            cancelled = true;
+        };
+    // prices and pricingDoctors come from server props — stable between renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [prices, pricingDoctors]);
+
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
+        // Prefer worker result on subsequent renders (avoids main-thread groupDuplicateProcedures)
+        if (workerUnified && workerUnified.length > 0) {
+            return workerUnified.map((cat) => ({
+                category: cat.category,
+                iconUrl: findProcedureCategoryVisual(
+                    cat.categoryCanonical ?? cat.category,
+                    procedureCategories
+                )?.iconUrl,
+                procedures: cat.procedures,
+            }));
+        }
+        // Synchronous fallback for first render (before worker responds)
         if (!prices || prices.length === 0) return [];
         return prices.map((cat) => ({
             category: cat.category,
@@ -909,7 +943,7 @@ export function UnifiedPriceListClientIsland({
             )?.iconUrl,
             procedures: groupDuplicateProcedures(cat.items, pricingDoctors),
         }));
-    }, [prices, pricingDoctors, procedureCategories]);
+    }, [prices, pricingDoctors, procedureCategories, workerUnified]);
 
     const doctorFilteredCategories = useMemo<UnifiedCategory[]>(() => {
         if (selectedDoctorId === null) return unifiedCategories;

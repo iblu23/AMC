@@ -475,6 +475,9 @@ const nextConfig: NextConfig = {
             '@dnd-kit/sortable',
             '@dnd-kit/utilities',
             'date-fns',
+            '@react-three/drei',
+            '@tanstack/react-virtual',
+            'ajv',
 
             'react-i18next',
             'i18next',
@@ -494,6 +497,8 @@ const nextConfig: NextConfig = {
         '@neondatabase/serverless',
         '@node-rs/argon2',
         'drizzle-orm',
+        '@aws-sdk/client-s3',
+        '@aws-sdk/lib-storage',
     ],
 
     webpack(config, { isServer, dev, nextRuntime }) {

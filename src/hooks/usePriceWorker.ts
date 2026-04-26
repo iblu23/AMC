@@ -1,0 +1,92 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import type { WorkerCategory, PriceWorkerResponse } from '@/workers/priceCalculation.worker';
+
+type PendingResolve = (value: unknown) => void;
+
+export interface PriceWorkerHandle {
+    buildUnified(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        prices: any[],
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        doctors: any[]
+    ): Promise<WorkerCategory[]>;
+    search(indexEntries: Array<[number, string]>, tokens: string[]): Promise<number[]>;
+}
+
+export function usePriceWorker(): PriceWorkerHandle {
+    const workerRef = useRef<Worker | null>(null);
+    const pendingRef = useRef<Map<string, PendingResolve>>(new Map());
+    const counterRef = useRef(0);
+
+    useEffect(() => {
+        let worker: Worker;
+        try {
+            worker = new Worker(
+                new URL('../workers/priceCalculation.worker.ts', import.meta.url),
+                { type: 'module' }
+            );
+        } catch {
+            // Workers not supported in this environment (e.g. SSR fallback)
+            return;
+        }
+
+        worker.onmessage = (e: MessageEvent<PriceWorkerResponse>) => {
+            const { type, id } = e.data;
+            const resolve = pendingRef.current.get(id);
+            if (!resolve) return;
+            pendingRef.current.delete(id);
+
+            if (type === 'UNIFIED_READY') resolve(e.data.categories);
+            else if (type === 'SEARCH_RESULT') resolve(e.data.matchingIds);
+        };
+
+        worker.onerror = (err) => {
+            // Drain all pending promises on worker error so callers don't hang
+            for (const resolve of pendingRef.current.values()) {
+                resolve([]);
+            }
+            pendingRef.current.clear();
+            console.error('[PriceWorker] error', err);
+        };
+
+        workerRef.current = worker;
+
+        return () => {
+            worker.terminate();
+            workerRef.current = null;
+            for (const resolve of pendingRef.current.values()) {
+                resolve([]);
+            }
+            pendingRef.current.clear();
+        };
+    }, []);
+
+    const buildUnified = (prices: unknown[], doctors: unknown[]): Promise<WorkerCategory[]> => {
+        const worker = workerRef.current;
+        if (!worker) return Promise.resolve([]);
+
+        return new Promise<WorkerCategory[]>((resolve) => {
+            const id = String(++counterRef.current);
+            pendingRef.current.set(id, resolve as PendingResolve);
+            worker.postMessage({ type: 'BUILD_UNIFIED', id, prices, doctors });
+        });
+    };
+
+    const search = (
+        indexEntries: Array<[number, string]>,
+        tokens: string[]
+    ): Promise<number[]> => {
+        const worker = workerRef.current;
+        if (!worker) return Promise.resolve([]);
+
+        return new Promise<number[]>((resolve) => {
+            const id = String(++counterRef.current);
+            pendingRef.current.set(id, resolve as PendingResolve);
+            worker.postMessage({ type: 'SEARCH', id, indexEntries, tokens });
+        });
+    };
+
+    return { buildUnified, search };
+}

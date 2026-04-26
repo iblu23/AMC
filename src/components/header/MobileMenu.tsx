@@ -50,6 +50,7 @@ interface MobileMenuProps {
     localePrefix: string;
     isActive: (item: HeaderNavItem) => boolean;
     onClose: () => void;
+    onReady?: () => void;
 }
 
 /* Simple focus trap — cycles Tab within the panel, restores focus on close. */
@@ -107,9 +108,14 @@ export default function MobileMenu({
     localePrefix,
     isActive,
     onClose,
+    onReady,
 }: MobileMenuProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     useFocusTrap(true, panelRef, onClose);
+
+    useEffect(() => {
+        onReady?.();
+    }, [onReady]);
 
     const localizeHref = (href: string, skipLocalePrefix = false) =>
         skipLocalePrefix ? href : `${localePrefix}${href}`;

@@ -69,6 +69,7 @@ export function SmartImage({
     sizes,
     fill,
     priority,
+    fetchPriority,
     className,
     onError,
     ...props
@@ -119,6 +120,8 @@ export function SmartImage({
     const imageSource = resolvedManifestSource ?? currentSrc;
     const sourceKey = resolveSourceKey(imageSource);
     const shouldUseBlur = !criticalVisual && !decorative && !isVectorAsset(sourceKey);
+    const resolvedFetchPriority =
+        fetchPriority ?? (criticalVisual || priority ? 'high' : undefined);
     const resolvedBlurDataURL = useMemo(() => {
         if (!shouldUseBlur) {
             return undefined;
@@ -139,6 +142,7 @@ export function SmartImage({
             className={className}
             fill={fill}
             priority={priority}
+            fetchPriority={resolvedFetchPriority}
             sizes={sizes ?? (fill ? '100vw' : undefined)}
             placeholder={resolvedBlurDataURL ? 'blur' : 'empty'}
             blurDataURL={resolvedBlurDataURL}
