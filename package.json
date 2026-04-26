@@ -5,14 +5,9 @@
     "type": "module",
     "browserslist": {
         "production": [
-            "chrome >= 120",
-            "edge >= 120",
-            "firefox >= 121",
-            "safari >= 17.2",
-            "ios_saf >= 17.2",
-            "and_chr >= 120",
-            "and_ff >= 121",
-            "samsung >= 23",
+            "supports es6-module",
+            "supports es6-module-dynamic-import",
+            "supports async-functions",
             "not dead",
             "not op_mini all"
         ],

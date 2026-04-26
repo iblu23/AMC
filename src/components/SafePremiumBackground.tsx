@@ -140,7 +140,6 @@ export function SafePremiumBackground() {
 
     useEffect(() => {
         setIsMounted(true);
-        setIsWebGLSupported(detectWebGLSupport());
     }, []);
 
     useEffect(() => {
@@ -186,6 +185,11 @@ export function SafePremiumBackground() {
         // Keep the CSS fallback as the default. Three.js is a progressive
         // enhancement and should only load after the page is settled.
         const cancelScheduledLoad = schedulePremiumBackgroundLoad(() => {
+            const supportsWebGL = detectWebGLSupport();
+            if (!supportsWebGL) {
+                setIsWebGLSupported(false);
+                return;
+            }
             setProgress((prev) => Math.max(prev, 10));
             if (!cancelled) void preloadModule();
         });

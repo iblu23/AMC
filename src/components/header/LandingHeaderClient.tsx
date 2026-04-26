@@ -395,6 +395,7 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                         transform: scrolled ? 'scale(0.82)' : 'scale(1)',
                                     }}
                                 >
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src={logo}
                                         alt="Art Medical Center"

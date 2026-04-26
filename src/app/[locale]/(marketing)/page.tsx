@@ -172,7 +172,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
             {/* Above-fold: CSS-only reveal, no framer-motion in critical path */}
             <CriticalSection>
-                <Hero />
+                <Hero
+                    locale={_locale === 'en' || _locale === 'de' ? _locale : 'pl'}
+                    headlineLine1Start={t('hero.headline.line1Start')}
+                    headlineHighlight={t('hero.headline.highlight')}
+                    headlineLine2={t('hero.headline.line2', '').trim()}
+                    description={t('hero.description')}
+                    primaryCta={t('hero.primaryCta')}
+                    secondaryCta={t('hero.secondaryCta')}
+                />
             </CriticalSection>
 
             {/* Below-fold: single async boundary — children still use IO / idle deferral.

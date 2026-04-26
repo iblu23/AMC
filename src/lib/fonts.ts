@@ -53,7 +53,7 @@ export const josefinSansFont = Josefin_Sans({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
     display: 'swap',
-    preload: false,
+    preload: true,
     variable: '--font-josefin-sans',
 });
 
@@ -61,6 +61,6 @@ export const montserratFont = Montserrat({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
     display: 'swap',
-    preload: false,
+    preload: true,
     variable: '--font-montserrat',
 });

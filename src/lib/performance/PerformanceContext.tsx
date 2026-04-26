@@ -329,61 +329,88 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         let cancelled = false;
+        let idleId: number | undefined;
+        const win = window as Window & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+            cancelIdleCallback?: (id: number) => void;
+        };
 
-        // --- Synchronous detection (immediate) ---
+        // --- Lightweight synchronous detection (immediate) ---
         const browser = getBrowserInfo();
-        const webgl = detectWebGLCapabilities();
         const css = detectCSSFeatures();
         const network = detectNetwork();
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const braveShields = detectBraveShields(webgl);
 
-        // Build an initial snapshot without async signals
+        // Build an initial snapshot without heavy GPU probes.
         const initial = buildSnapshot(
             browser,
-            webgl,
+            SSR_WEBGL,
             css,
             network,
             reducedMotion,
             false,
-            braveShields,
+            false,
             false
         );
         snapshotRef.current = initial;
         if (!cancelled) setSnapshot(initial);
 
-        // --- Async detection (Opera GX + battery) ---
-        (async () => {
-            const [operaGX, lowPower] = await Promise.all([
-                detectOperaGXThrottling(),
-                detectLowPower(),
-            ]);
+        const runHeavyDetectors = () => {
             if (cancelled) return;
-            const full = buildSnapshot(
+            const webgl = detectWebGLCapabilities();
+            const braveShields = detectBraveShields(webgl);
+            const base = buildSnapshot(
                 browser,
                 webgl,
                 css,
-                network,
-                reducedMotion,
-                lowPower,
+                detectNetwork(),
+                snapshotRef.current.reducedMotion,
+                snapshotRef.current.lowPowerMode,
                 braveShields,
-                operaGX
+                snapshotRef.current.operaGXThrottled
             );
-            snapshotRef.current = full;
-            setSnapshot(full);
-        })();
+            snapshotRef.current = base;
+            if (!cancelled) setSnapshot(base);
+
+            // Async tail probes after WebGL settles.
+            void (async () => {
+                const [operaGX, lowPower] = await Promise.all([
+                    detectOperaGXThrottling(),
+                    detectLowPower(),
+                ]);
+                if (cancelled) return;
+                const full = buildSnapshot(
+                    browser,
+                    webgl,
+                    css,
+                    detectNetwork(),
+                    snapshotRef.current.reducedMotion,
+                    lowPower,
+                    braveShields,
+                    operaGX
+                );
+                snapshotRef.current = full;
+                setSnapshot(full);
+            })();
+        };
+
+        if (typeof win.requestIdleCallback === 'function') {
+            idleId = win.requestIdleCallback(runHeavyDetectors, { timeout: 5000 });
+        } else {
+            idleId = window.setTimeout(runHeavyDetectors, 2500);
+        }
 
         // Listen for reduced-motion changes
         const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
         const onMotionChange = (e: MediaQueryListEvent) => {
             const updated = buildSnapshot(
                 browser,
-                webgl,
+                snapshotRef.current.webgl,
                 css,
-                network,
+                snapshotRef.current.network,
                 e.matches,
                 snapshotRef.current.lowPowerMode,
-                braveShields,
+                snapshotRef.current.braveShieldsActive,
                 snapshotRef.current.operaGXThrottled
             );
             snapshotRef.current = updated;
@@ -405,12 +432,12 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
             const updatedNet = detectNetwork();
             const updated = buildSnapshot(
                 browser,
-                webgl,
+                snapshotRef.current.webgl,
                 css,
                 updatedNet,
                 snapshotRef.current.reducedMotion,
                 snapshotRef.current.lowPowerMode,
-                braveShields,
+                snapshotRef.current.braveShieldsActive,
                 snapshotRef.current.operaGXThrottled
             );
             snapshotRef.current = updated;
@@ -420,6 +447,13 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
 
         return () => {
             cancelled = true;
+            if (typeof idleId === 'number') {
+                if (typeof win.cancelIdleCallback === 'function') {
+                    win.cancelIdleCallback(idleId);
+                } else {
+                    window.clearTimeout(idleId);
+                }
+            }
             mql.removeEventListener('change', onMotionChange);
             conn?.removeEventListener('change', onNetworkChange);
         };

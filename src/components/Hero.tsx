@@ -4,26 +4,32 @@
 // Decorative layers use CSS; see src/styles/components.css.
 
 import { memo, useState, useEffect, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { usePathname } from 'next/navigation';
 import FacialSilhouette from './FacialSilhouette';
 import FuturisticHeroPanel from './FuturisticHeroPanel';
 
-const Hero = memo(() => {
-    const { t, i18n } = useTranslation();
-    const pathname = usePathname() ?? '/';
-    const pathSegments = pathname.split('/').filter(Boolean);
-    const resolvedLanguage = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
-    const localeFromPath = pathSegments[0] || '';
-    const activeLocale = ['pl', 'en', 'de'].includes(localeFromPath)
-        ? localeFromPath
-        : ['pl', 'en', 'de'].includes(resolvedLanguage)
-          ? resolvedLanguage
-          : 'pl';
+interface HeroProps {
+    locale: 'pl' | 'en' | 'de';
+    headlineLine1Start: string;
+    headlineHighlight: string;
+    headlineLine2: string;
+    description: string;
+    primaryCta: string;
+    secondaryCta: string;
+}
+
+const Hero = memo(
+    ({
+        locale,
+        headlineLine1Start,
+        headlineHighlight,
+        headlineLine2,
+        description,
+        primaryCta,
+        secondaryCta,
+    }: HeroProps) => {
+        const activeLocale = locale;
     const localePrefix = `/${activeLocale}`;
     const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
-
-    const headlineLine2 = t('hero.headline.line2', '').trim();
 
     const [showFacialSilhouette, setShowFacialSilhouette] = useState(false);
     useEffect(() => {
@@ -55,19 +61,20 @@ const Hero = memo(() => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20 pointer-events-auto">
                 <div className="text-center">
                     <FuturisticHeroPanel
-                        headlineLine1Start={t('hero.headline.line1Start')}
-                        headlineHighlight={t('hero.headline.highlight')}
+                        headlineLine1Start={headlineLine1Start}
+                        headlineHighlight={headlineHighlight}
                         headlineLine2={headlineLine2}
-                        description={t('hero.description')}
-                        primaryCta={t('hero.primaryCta')}
-                        secondaryCta={t('hero.secondaryCta')}
+                        description={description}
+                        primaryCta={primaryCta}
+                        secondaryCta={secondaryCta}
                         localizeHref={localizeHref}
                     />
                 </div>
             </div>
         </section>
     );
-});
+    }
+);
 
 Hero.displayName = 'Hero';
 

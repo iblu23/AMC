@@ -231,6 +231,7 @@ function PricingHeaderPanel({
         <div
             className="relative z-40 mt-10 mb-6 overflow-visible"
             style={{
+                fontSizeAdjust: 0.5,
                 background:
                     'linear-gradient(145deg,rgba(250,248,245,0.82) 0%,rgba(246,240,236,0.76) 60%,rgba(243,237,231,0.70) 100%)',
                 backdropFilter: glass.blurStrong,

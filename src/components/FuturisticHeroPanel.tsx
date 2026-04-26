@@ -5,9 +5,6 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import SmartImage from '@/components/images/SmartImage';
 import {
-    getGlassEffectCaps,
-    isAndroid,
-    isHighDPI,
     isIOS,
     isTablet,
 } from '@/utils/browserDetection';
@@ -23,20 +20,6 @@ const HERO_HEADLINE_DEEP_PLUM = 'rgb(119, 82, 98)';
 const HERO_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.42)';
 const HERO_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.5) 12%, rgba(174, 145, 159, 0.5) 24%, rgba(151, 124, 137, 0.5) 36%, rgba(143, 116, 129, 0.5) 48%, rgba(134, 104, 119, 0.5) 60%, rgba(119, 82, 98, 0.5) 72%, rgba(91, 59, 74, 0.5) 84%, rgba(63, 33, 46, 0.5) 92%, transparent 100%)';
-
-// ─── Glass shimmer keyframe — injected once at module load, not per-render ──
-// Injecting <style> inside a component creates a new stylesheet node on every
-// render and contributes to the "Style & Layout" main-thread category.
-if (typeof document !== 'undefined') {
-    const SHIMMER_STYLE_ID = 'amc-glass-shimmer-kf';
-    if (!document.getElementById(SHIMMER_STYLE_ID)) {
-        const s = document.createElement('style');
-        s.id = SHIMMER_STYLE_ID;
-        s.textContent =
-            '@keyframes glassShimmer{0%,100%{background-position:200% center}50%{background-position:-200% center}}@keyframes heroPanelReveal{from{opacity:0;transform:translate3d(0,var(--hero-reveal-y,14px),0) scale(var(--hero-reveal-scale,1))}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}@media (prefers-reduced-motion: reduce){.hero-panel-reveal{animation:none!important;opacity:1!important;transform:none!important}}';
-        document.head.appendChild(s);
-    }
-}
 
 // ─── CSS Glass Shimmer (replaces 3-D canvas) ────────────────────────────────
 const GlassShimmer = memo(() => (
@@ -108,69 +91,23 @@ export const FuturisticHeroPanel = memo(
         localizeHref,
     }: FuturisticHeroPanelProps) => {
         const mounted = true;
-        const [isPhaseTwo, setIsPhaseTwo] = useState(false);
-        const [allowPostIdleEffects, setAllowPostIdleEffects] = useState(false);
-        const [lockCompositing, setLockCompositing] = useState(true);
-        const [glassBlurPx, setGlassBlurPx] = useState(0);
-        const [enableBackdropFilters, setEnableBackdropFilters] = useState(false);
-        const [usePseudoGlassFallback, setUsePseudoGlassFallback] = useState(false);
         const [isTabletDevice, setIsTabletDevice] = useState(false);
         const [isIphoneLike, setIsIphoneLike] = useState(false);
 
         useEffect(() => {
-            const phaseTwoId = window.setTimeout(() => setIsPhaseTwo(true), 1200);
-            // Release will-change after the entry animation completes (800 ms covers
-            // all Framer Motion transitions in this panel). Holding will-change for
-            // 2 s kept the entire glassmorphism subtree on its own GPU layer and
-            // contributed to main-thread compositing pressure after initial paint.
-            const compositingUnlockId = window.setTimeout(() => setLockCompositing(false), 800);
-
-            const caps = getGlassEffectCaps();
-            const android = isAndroid();
-            const highDpi = isHighDPI();
-            const tunedBlur =
-                android && !highDpi ? Math.min(caps.maxBackdropBlurPx, 12) : caps.maxBackdropBlurPx;
-
-            setGlassBlurPx(tunedBlur);
-            setEnableBackdropFilters(caps.allowBackdropFilters);
-            setUsePseudoGlassFallback(caps.usePseudoLayerFallback);
             setIsTabletDevice(isTablet());
             setIsIphoneLike(isIOS() && !isTablet());
 
-            let idleCallbackId: number | undefined;
-            const idleFallbackId = window.setTimeout(() => setAllowPostIdleEffects(true), 2300);
-
-            if ('requestIdleCallback' in window) {
-                idleCallbackId = window.requestIdleCallback(
-                    () => {
-                        setAllowPostIdleEffects(true);
-                    },
-                    { timeout: 2200 }
-                );
-            }
-
             return () => {
-                window.clearTimeout(phaseTwoId);
-                window.clearTimeout(compositingUnlockId);
-                window.clearTimeout(idleFallbackId);
-                if (typeof idleCallbackId === 'number' && 'cancelIdleCallback' in window) {
-                    window.cancelIdleCallback(idleCallbackId);
-                }
+                // no-op cleanup
             };
         }, []);
 
-        const phaseOneOnly = mounted && !isPhaseTwo;
         const revealDurationScale = isTabletDevice ? 0.8 : 1;
         const revealStaggerMs = isTabletDevice ? 100 : 80;
-        const allowHoverEffects = !phaseOneOnly && !isIphoneLike;
-        const panelBackdropBlur = Math.max(0, Math.min(24, glassBlurPx));
-        const panelBackdropFilter =
-            allowPostIdleEffects && enableBackdropFilters
-                ? `blur(${panelBackdropBlur}px) saturate(1.45) brightness(1.01)`
-                : 'none';
-        const compositingStyle = lockCompositing
-            ? ({ willChange: 'transform, opacity' } as const)
-            : undefined;
+        const allowHoverEffects = !isIphoneLike;
+        const panelBackdropFilter = 'blur(var(--amc-glass-max-blur, 24px)) saturate(1.45) brightness(1.01)';
+        const compositingStyle = undefined;
 
         return (
             <div
@@ -229,18 +166,11 @@ export const FuturisticHeroPanel = memo(
                     className="relative overflow-hidden rounded-[2rem]"
                     style={{
                         // 93-97% opaque warm gradient — nothing bleeds through
-                        background: usePseudoGlassFallback
-                            ? `linear-gradient(
+                        background: `linear-gradient(
                         160deg,
-                        rgba(255, 253, 250, 0.94) 0%,
-                        rgba(252, 248, 242, 0.92) 45%,
-                        rgba(250, 245, 238, 0.9) 100%
-                    )`
-                            : `linear-gradient(
-                        160deg,
-                        rgba(255, 253, 250, 0.76) 0%,
-                        rgba(252, 248, 242, 0.72) 45%,
-                        rgba(250, 245, 238, 0.68) 100%
+                        rgba(255, 253, 250, 0.84) 0%,
+                        rgba(252, 248, 242, 0.80) 45%,
+                        rgba(250, 245, 238, 0.76) 100%
                     )`,
                         backdropFilter: panelBackdropFilter,
                         WebkitBackdropFilter: panelBackdropFilter,
@@ -433,13 +363,9 @@ export const FuturisticHeroPanel = memo(
                                         rgba(250, 245, 238, 0.90) 100%
                                     )`,
                                     backdropFilter:
-                                        allowPostIdleEffects && enableBackdropFilters
-                                            ? `blur(${Math.min(12, panelBackdropBlur)}px)`
-                                            : 'none',
+                                        'blur(min(12px, var(--amc-glass-max-blur, 24px)))',
                                     WebkitBackdropFilter:
-                                        allowPostIdleEffects && enableBackdropFilters
-                                            ? `blur(${Math.min(12, panelBackdropBlur)}px)`
-                                            : 'none',
+                                        'blur(min(12px, var(--amc-glass-max-blur, 24px)))',
                                     border: '1px solid rgba(206,163,120,0.38)',
                                     boxShadow:
                                         '0 10px 24px rgba(46,25,43,0.10), 0 1px 0 rgba(255,255,255,0.92) inset',
