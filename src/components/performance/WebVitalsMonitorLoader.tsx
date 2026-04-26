@@ -26,7 +26,7 @@ export function WebVitalsMonitorLoader() {
 
         const win = window as IdleWindow;
         let idleId: number | undefined;
-        let timerId: ReturnType<typeof window.setTimeout> | undefined;
+        let timerId: number | undefined;
         let loadListener: (() => void) | undefined;
         let cancelled = false;
 

@@ -318,6 +318,8 @@ export default async function RootLayout({
 }) {
     const { locale } = await params;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
+    const useExternalGoogleFonts =
+        process.env.NEXT_PUBLIC_USE_EXTERNAL_GOOGLE_FONTS === 'true';
 
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
@@ -351,10 +353,18 @@ export default async function RootLayout({
                         'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.'
                     }
                 />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link rel="dns-prefetch" href="//fonts.googleapis.com" />
-                <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+                {useExternalGoogleFonts ? (
+                    <>
+                        <link rel="preconnect" href="https://fonts.googleapis.com" />
+                        <link
+                            rel="preconnect"
+                            href="https://fonts.gstatic.com"
+                            crossOrigin="anonymous"
+                        />
+                        <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+                        <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+                    </>
+                ) : null}
                 <link
                     rel="preload"
                     href="/Napis.svg"

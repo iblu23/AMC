@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { ChevronRightIcon, SearchIcon, UserIcon } from './PriceListIcons';
 import { memo, type ReactNode } from 'react';
 import type { PricingDoctor, PriceCategory } from '@/services/api';
@@ -12,13 +13,24 @@ import type { UnifiedProcedureRow } from '@/lib/pricing/unifiedProcedureGrouping
 import type { PriceListFilterChip } from './priceListFilters';
 import PricingHeaderPanel from './PricingHeaderPanel';
 import RefreshIndicator from './RefreshIndicator';
-import ListView from './ListView';
+import type { ListViewProps } from './ListView';
 import CategoryList from './CategoryList';
 import { ResultsEmptyState } from './ResultsCounter';
 import { color, glass, radius, shadow, typography } from './tokens';
 import { SkeletonBox } from '@/components/SkeletonLoader';
 
 type TranslateFn = (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+
+const ListView = dynamic<ListViewProps>(() => import('./ListView'), {
+    ssr: false,
+    loading: () => (
+        <div className="space-y-2 rounded-2xl border border-[rgba(174,145,157,0.14)] bg-white/45 p-3">
+            <SkeletonBox className="h-10 w-full rounded-xl" />
+            <SkeletonBox className="h-10 w-full rounded-xl" />
+            <SkeletonBox className="h-10 w-full rounded-xl" />
+        </div>
+    ),
+});
 
 type PriceListInteractivePanelProps = {
     pricingDoctors: PricingDoctor[];

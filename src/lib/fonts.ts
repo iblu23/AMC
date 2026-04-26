@@ -21,14 +21,14 @@ export const bodyFont = Lato({
     subsets: ['latin', 'latin-ext'],
     weight: ['100', '300', '400', '700', '900'],
     display: 'swap',
-    preload: false,
+    preload: true,
     variable: '--font-lato',
 });
 
 export const accentFont = Cormorant({
     subsets: ['latin', 'latin-ext'],
     weight: ['300', '400', '500', '600', '700'],
-    display: 'swap',
+    display: 'optional',
     preload: false,
     variable: '--font-cormorant',
 });
@@ -36,7 +36,7 @@ export const accentFont = Cormorant({
 export const procedureDisplayFont = JetBrains_Mono({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700', '800'],
-    display: 'swap',
+    display: 'optional',
     preload: false,
     variable: '--font-jetbrains-mono',
 });
@@ -44,7 +44,7 @@ export const procedureDisplayFont = JetBrains_Mono({
 export const pricingMonoFont = IBM_Plex_Mono({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '700'],
-    display: 'swap',
+    display: 'optional',
     preload: false,
     variable: '--font-ibm-plex-mono',
 });
@@ -53,14 +53,14 @@ export const josefinSansFont = Josefin_Sans({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
     display: 'swap',
-    preload: true,
+    preload: false,
     variable: '--font-josefin-sans',
 });
 
 export const montserratFont = Montserrat({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
-    display: 'swap',
-    preload: true,
+    display: 'optional',
+    preload: false,
     variable: '--font-montserrat',
 });
