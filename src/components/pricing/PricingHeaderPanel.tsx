@@ -54,6 +54,8 @@ export interface PricingHeaderPanelProps {
     activeLang?: string;
     filterChips: readonly PriceListFilterChip[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    showCurrencySelector?: boolean;
+    showViewToggle?: boolean;
 }
 
 function ShimmerLine({ position }: { position: 'top' | 'bottom' }) {
@@ -224,8 +226,10 @@ function PricingHeaderPanel({
     onClearFilters,
     filterChips,
     t,
+    showCurrencySelector = true,
+    showViewToggle = true,
 }: PricingHeaderPanelProps) {
-    const [showCurrencySelector, setShowCurrencySelector] = useState(false);
+    const [isCurrencySelectorOpen, setIsCurrencySelectorOpen] = useState(false);
 
     return (
         <div
@@ -304,7 +308,11 @@ function PricingHeaderPanel({
                 data-testid="price-list-header-toolbar"
             >
                 <div
-                    className="grid min-w-0 grid-cols-1 gap-2 overflow-visible sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-3 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] lg:gap-4"
+                    className={`grid min-w-0 grid-cols-1 gap-2 overflow-visible sm:items-center sm:gap-3 lg:gap-4 ${
+                        showCurrencySelector
+                            ? 'sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]'
+                            : 'sm:grid-cols-[minmax(0,1fr)_auto]'
+                    }`}
                     style={{
                         background:
                             'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
@@ -317,26 +325,28 @@ function PricingHeaderPanel({
                         padding: '0.75rem 1rem',
                     }}
                 >
-                    <div className="min-w-0 w-full">
-                        <div className="relative z-[50] w-full">
-                            {showCurrencySelector ? (
-                                <CurrencySelector
-                                    value={selectedCurrency}
-                                    onChange={onCurrencyChange}
-                                    loading={priceListFetching}
-                                    searchable={true}
-                                    portalDropdown
-                                />
-                            ) : (
-                                <CurrencySelectorShell
-                                    selectedCurrency={selectedCurrency}
-                                    loading={priceListFetching}
-                                    onActivate={() => setShowCurrencySelector(true)}
-                                    t={t}
-                                />
-                            )}
+                    {showCurrencySelector ? (
+                        <div className="min-w-0 w-full">
+                            <div className="relative z-[50] w-full">
+                                {isCurrencySelectorOpen ? (
+                                    <CurrencySelector
+                                        value={selectedCurrency}
+                                        onChange={onCurrencyChange}
+                                        loading={priceListFetching}
+                                        searchable={true}
+                                        portalDropdown
+                                    />
+                                ) : (
+                                    <CurrencySelectorShell
+                                        selectedCurrency={selectedCurrency}
+                                        loading={priceListFetching}
+                                        onActivate={() => setIsCurrencySelectorOpen(true)}
+                                        t={t}
+                                    />
+                                )}
+                            </div>
                         </div>
-                    </div>
+                    ) : null}
 
                     <div className="grid min-w-0 w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
                         <div className="min-w-0 w-full">
@@ -382,7 +392,7 @@ function PricingHeaderPanel({
                         )}
                     </div>
 
-                    {totalProcedures > 0 && (
+                    {showViewToggle && totalProcedures > 0 && (
                         <div className="flex w-full items-center justify-center sm:w-auto sm:justify-end">
                             <ViewToggle
                                 value={priceListView}

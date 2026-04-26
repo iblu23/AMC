@@ -32,8 +32,8 @@ import {
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import { usePricingDoctors } from '@/hooks/useDoctorPricing';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
-import { color, typography } from '@/components/pricing/tokens';
-import { trackPriceListConsultationCta } from '@/lib/analytics/priceListTracking';
+import PricingHeaderPanel from './pricing/PricingHeaderPanel';
+import type { PriceListFilterChip } from './pricing/priceListFilters';
 
 const ProcedureModal = dynamic(
     () => import('./ProcedureModalBridge').then((mod) => mod.ProcedureModal),
@@ -264,6 +264,8 @@ const DetailedProcedures = memo(
         const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
         const [searchQuery, setSearchQuery] = useState('');
         const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
+        const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
+        const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
         const deferredSearchQuery = useDeferredValue(searchQuery);
         const [loading, setLoading] = useState(true);
         const [error, setError] = useState<string | null>(null);
@@ -631,8 +633,80 @@ const DetailedProcedures = memo(
                 );
         }, [categories, selectedDoctorId]);
 
+        const categoryOptions = useMemo(
+            () =>
+                filteredCategories.map((category) => ({
+                    key: category.key,
+                    label: category.name,
+                })),
+            [filteredCategories]
+        );
+
+        const categoryConstrainedCategories = useMemo(() => {
+            if (selectedCategoryKey === null) {
+                return filteredCategories;
+            }
+            return filteredCategories.filter((category) => category.key === selectedCategoryKey);
+        }, [filteredCategories, selectedCategoryKey]);
+
+        const subcategoryOptions = useMemo(() => {
+            const optionsMap = new Map<string, string>();
+            categoryConstrainedCategories.forEach((category) => {
+                (category.subcategories ?? []).forEach((subcategory) => {
+                    optionsMap.set(subcategory.key, subcategory.name);
+                });
+            });
+
+            return Array.from(optionsMap.entries()).map(([key, label]) => ({ key, label }));
+        }, [categoryConstrainedCategories]);
+
+        useEffect(() => {
+            if (!selectedCategoryKey) return;
+            const stillAvailable = categoryOptions.some((category) => category.key === selectedCategoryKey);
+            if (!stillAvailable) {
+                setSelectedCategoryKey(null);
+            }
+        }, [categoryOptions, selectedCategoryKey]);
+
+        useEffect(() => {
+            if (!selectedSubcategoryKey) return;
+            const stillAvailable = subcategoryOptions.some(
+                (subcategory) => subcategory.key === selectedSubcategoryKey
+            );
+            if (!stillAvailable) {
+                setSelectedSubcategoryKey(null);
+            }
+        }, [selectedSubcategoryKey, subcategoryOptions]);
+
+        const taxonomyFilteredCategories = useMemo(() => {
+            return categoryConstrainedCategories
+                .map((category) => {
+                    if (!selectedSubcategoryKey) {
+                        return category;
+                    }
+
+                    const subcategories = (category.subcategories ?? []).filter(
+                        (subcategory) => subcategory.key === selectedSubcategoryKey
+                    );
+
+                    return {
+                        ...category,
+                        subcategories,
+                        items: selectedSubcategoryKey ? [] : category.items,
+                    };
+                })
+                .filter(
+                    (category) =>
+                        (category.items?.length ?? 0) > 0 || (category.subcategories?.length ?? 0) > 0
+                );
+        }, [categoryConstrainedCategories, selectedSubcategoryKey]);
+
         const isSearchActive = deferredSearchQuery.trim().length > 0;
-        const hasActiveFilters = isSearchActive || selectedDoctorId !== null;
+        const hasActiveFilters =
+            isSearchActive ||
+            selectedDoctorId !== null ||
+            selectedCategoryKey !== null ||
+            selectedSubcategoryKey !== null;
 
         const flatSearchResults = useMemo(() => {
             if (!isSearchActive) return [];
@@ -641,7 +715,7 @@ const DetailedProcedures = memo(
                 subCategoryKey: string | null;
                 item: ProcedureItemView;
             }[] = [];
-            for (const category of filteredCategories) {
+            for (const category of taxonomyFilteredCategories) {
                 for (const item of category.items ?? []) {
                     results.push({ categoryKey: category.key, subCategoryKey: null, item });
                 }
@@ -652,7 +726,19 @@ const DetailedProcedures = memo(
                 }
             }
             return results;
-        }, [isSearchActive, filteredCategories]);
+        }, [isSearchActive, taxonomyFilteredCategories]);
+
+        const totalProcedures = useMemo(
+            () =>
+                taxonomyFilteredCategories.reduce(
+                    (sum, category) =>
+                        sum +
+                        (category.items?.length ?? 0) +
+                        (category.subcategories?.reduce((acc, sub) => acc + sub.items.length, 0) ?? 0),
+                    0
+                ),
+            [taxonomyFilteredCategories]
+        );
 
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);
@@ -662,7 +748,91 @@ const DetailedProcedures = memo(
         const clearInteractiveFilters = useCallback(() => {
             setSearchQuery('');
             setSelectedDoctorId(null);
+            setSelectedCategoryKey(null);
+            setSelectedSubcategoryKey(null);
         }, []);
+
+        const filterChips = useMemo<PriceListFilterChip[]>(() => {
+            const chips: PriceListFilterChip[] = [];
+
+            if (selectedDoctorId !== null) {
+                const selectedDoctor = pricingDoctors.find((doctor) => doctor.id === selectedDoctorId);
+                if (selectedDoctor) {
+                    chips.push({
+                        id: `doctor-${selectedDoctor.id}`,
+                        category: t('pricing.filterChip.doctorCategory', 'Doctor'),
+                        value: selectedDoctor.name,
+                        detail: selectedDoctor.specialization ?? selectedDoctor.title ?? undefined,
+                        doctor: selectedDoctor,
+                        removeAriaLabel: t('pricing.filterChip.removeAria', {
+                            defaultValue: 'Remove filter: {label}',
+                            label: selectedDoctor.name,
+                        }),
+                        onRemove: () => setSelectedDoctorId(null),
+                    });
+                }
+            }
+
+            if (selectedCategoryKey) {
+                const categoryLabel =
+                    categoryOptions.find((category) => category.key === selectedCategoryKey)?.label ??
+                    selectedCategoryKey;
+                chips.push({
+                    id: `category-${selectedCategoryKey}`,
+                    category: t('pricing.categoryFilterLabel', 'Category'),
+                    value: categoryLabel,
+                    removeAriaLabel: t('pricing.filterChip.removeAria', {
+                        defaultValue: 'Remove filter: {label}',
+                        label: categoryLabel,
+                    }),
+                    onRemove: () => {
+                        setSelectedCategoryKey(null);
+                        setSelectedSubcategoryKey(null);
+                    },
+                });
+            }
+
+            if (selectedSubcategoryKey) {
+                const subcategoryLabel =
+                    subcategoryOptions.find((subcategory) => subcategory.key === selectedSubcategoryKey)
+                        ?.label ?? selectedSubcategoryKey;
+                chips.push({
+                    id: `subcategory-${selectedSubcategoryKey}`,
+                    category: t('pricing.subcategoryFilterLabel', 'Subcategory'),
+                    value: subcategoryLabel,
+                    removeAriaLabel: t('pricing.filterChip.removeAria', {
+                        defaultValue: 'Remove filter: {label}',
+                        label: subcategoryLabel,
+                    }),
+                    onRemove: () => setSelectedSubcategoryKey(null),
+                });
+            }
+
+            const trimmedSearch = searchQuery.trim();
+            if (trimmedSearch.length > 0) {
+                chips.push({
+                    id: 'search',
+                    category: t('pricing.filterChip.searchCategory', 'Search'),
+                    value: trimmedSearch,
+                    removeAriaLabel: t('pricing.filterChip.removeAria', {
+                        defaultValue: 'Remove filter: {label}',
+                        label: trimmedSearch,
+                    }),
+                    onRemove: () => setSearchQuery(''),
+                });
+            }
+
+            return chips;
+        }, [
+            categoryOptions,
+            pricingDoctors,
+            searchQuery,
+            selectedCategoryKey,
+            selectedDoctorId,
+            selectedSubcategoryKey,
+            subcategoryOptions,
+            t,
+        ]);
 
         if (loading && !hasLoadedOnce) {
             return (
@@ -728,7 +898,7 @@ const DetailedProcedures = memo(
             );
         }
 
-        const hasFilteredResults = filteredCategories.length > 0;
+        const hasFilteredResults = taxonomyFilteredCategories.length > 0;
 
         return (
             <section className="py-6 overflow-hidden bg-transparent">
@@ -755,202 +925,33 @@ const DetailedProcedures = memo(
                     </section>
 
                     <LayoutGroup id="procedures-shared-elements">
-                        {/* Search bar panel (aligned with UnifiedPriceList / PricingHeaderPanel) */}
-                        <div className="relative mb-8 overflow-hidden rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)]">
-                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-
-                            <div className="px-4 pt-6 pb-4 min-[390px]:px-5 sm:px-6 sm:pt-7 sm:pb-5 lg:px-8 lg:pt-8 lg:pb-6 text-center">
-                                {isSearchActive && (
-                                    <h2
-                                        className="mt-1"
-                                        style={{
-                                            ...typography.title,
-                                            fontFamily: procedureAndCategoryNameFontFamily,
-                                            color: color.textHeading,
-                                        }}
-                                    >
-                                        {t('pricing.searchResultsHeading', 'Matching procedures')}
-                                    </h2>
-                                )}
-
-                                <div className="mt-6 flex justify-center sm:mt-7">
-                                    <a
-                                        href={`/${currentLang}/konsultacja`}
-                                        onClick={() =>
-                                            trackPriceListConsultationCta('procedures_search_panel')
-                                        }
-                                        className="group relative inline-flex min-h-[56px] items-center justify-center gap-3 overflow-hidden rounded-full px-8 py-3.5 text-[12px] font-bold uppercase tracking-[0.18em] transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:text-[#4B2F3D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/35 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[60px] sm:px-10 sm:py-4 sm:text-[13px]"
-                                        style={{
-                                            color: color.plumDeep,
-                                            background:
-                                                'linear-gradient(135deg,rgba(255,253,250,0.98) 0%,rgba(249,241,232,0.95) 48%,rgba(206,163,120,0.26) 100%)',
-                                            border: '1px solid rgba(184,132,90,0.34)',
-                                            boxShadow:
-                                                '0 18px 32px rgba(63,33,46,0.14), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(119,82,98,0.08)',
-                                        }}
-                                        aria-label={t(
-                                            'pricing.consultationCtaAria',
-                                            'Request private consultation'
-                                        )}
-                                    >
-                                        <span
-                                            className="absolute inset-0 opacity-0 transition-opacity duration-200 ease-in-out group-hover:opacity-100 motion-reduce:transition-none"
-                                            aria-hidden
-                                            style={{
-                                                background:
-                                                    'linear-gradient(120deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.28) 34%,rgba(255,255,255,0.08) 100%)',
-                                            }}
-                                        />
-                                        <span
-                                            className="relative h-2.5 w-2.5 shrink-0 rounded-full"
-                                            aria-hidden
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg,#CEA378 0%,#B8845A 100%)',
-                                                boxShadow: '0 0 0 5px rgba(206,163,120,0.16)',
-                                            }}
-                                        />
-                                        <span className="relative">
-                                            {t('pricing.consultationCta', 'Request Private Consultation')}
-                                        </span>
-                                    </a>
-                                </div>
-                            </div>
-
-                            <div
-                                className="h-[1px] mx-4 sm:mx-6 lg:mx-8"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%)',
-                                }}
-                            />
-
-                            <div className="px-4 py-3 min-[390px]:px-5 sm:px-6 sm:py-4 lg:px-8">
-                                <ul
-                                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4"
-                                    aria-label={t('pricing.headerGuideAria', 'Price list guide')}
-                                >
-                                    {[
-                                        t('pricing.headerGuideSearch', 'Search via procedure name'),
-                                        t('pricing.headerGuideDoctor', 'Filter procedures by doctor'),
-                                        t('pricing.headerGuideBrowse', 'Browse manually'),
-                                    ].map((item) => (
-                                        <li
-                                            key={item}
-                                            className="flex items-center gap-2.5 rounded-full px-3.5 py-2.5"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.56) 100%)',
-                                                border: '1px solid rgba(174,145,157,0.18)',
-                                                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.62)',
-                                            }}
-                                        >
-                                            <span
-                                                className="h-2 w-2 shrink-0 rounded-full"
-                                                aria-hidden
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg,#CEA378 0%,#B8845A 100%)',
-                                                    boxShadow: '0 0 0 4px rgba(206,163,120,0.12)',
-                                                }}
-                                            />
-                                            <span
-                                                className="text-[11px] font-semibold uppercase tracking-[0.12em] sm:text-[11.5px]"
-                                                style={{
-                                                    color: color.textBody,
-                                                }}
-                                            >
-                                                {item}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            <div
-                                className="h-[1px] mx-4 sm:mx-6 lg:mx-8"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%)',
-                                }}
-                            />
-
-                            <div
-                                className={
-                                    UNIFIED_PROCEDURE_SEARCH_BAR.layout.proceduresPanelClassName
-                                }
-                            >
-                                <ProcedureSearchBar
-                                    value={searchQuery}
-                                    onChange={setSearchQuery}
-                                    id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.procedures}
-                                    className={
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.layout
-                                            .proceduresSearchClassName
-                                    }
-                                    fontFamily={procedureAndCategoryNameFontFamily}
-                                    label={t(
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
-                                    )}
-                                    placeholder={t(
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderKey,
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderFallback
-                                    )}
-                                    clearSearchAriaLabel={t(
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
-                                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
-                                    )}
-                                />
-                            </div>
-
-                            {pricingDoctors.length > 0 && (
-                                <>
-                                    <div className="mx-4 h-px bg-gradient-to-r from-transparent via-[rgba(174,145,157,0.35)] to-transparent sm:mx-6 lg:mx-8" />
-                                    <div className="px-4 py-4 min-[390px]:px-5 sm:px-6 sm:py-5 lg:px-8">
-                                        <label className="mb-3 block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877]">
-                                            {t('pricing.filterByDoctor', 'Filter by doctor')}
-                                        </label>
-                                        <DoctorSelectionCards
-                                            doctors={pricingDoctors}
-                                            selectedDoctorId={selectedDoctorId}
-                                            onSelect={setSelectedDoctorId}
-                                            t={t}
-                                        />
-                                    </div>
-                                </>
-                            )}
-
-                            {hasActiveFilters && (
-                                <>
-                                    <div className="mx-4 h-px bg-gradient-to-r from-transparent via-[rgba(174,145,157,0.35)] to-transparent sm:mx-6 lg:mx-8" />
-                                    <div className="px-4 py-3 sm:px-6 lg:px-8">
-                                        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                                            <p className="text-[12px] leading-relaxed text-[#6A4A58]">
-                                                {isSearchActive
-                                                    ? t(
-                                                          'pricing.searchAssist',
-                                                          'Refine your search or clear filters to return to the full categorized list.'
-                                                      )
-                                                    : t(
-                                                          'pricing.filterAssist',
-                                                          'A physician filter is active. Clear filters to compare the full clinic price list.'
-                                                      )}
-                                            </p>
-                                            <button
-                                                type="button"
-                                                onClick={clearInteractiveFilters}
-                                                className="inline-flex items-center justify-center rounded-full border border-[rgba(119,82,98,0.2)] bg-[rgba(240,232,223,0.7)] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#775262] transition-colors duration-200 hover:text-[#5B3B4A]"
-                                            >
-                                                {t('pricing.clearFilters', 'Clear filters')}
-                                            </button>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/6 to-transparent" />
-                        </div>
+                        <PricingHeaderPanel
+                            pricingDoctors={pricingDoctors}
+                            selectedCurrency="PLN"
+                            selectedDoctorId={selectedDoctorId}
+                            selectedCategoryKey={selectedCategoryKey}
+                            selectedSubcategoryKey={selectedSubcategoryKey}
+                            categoryOptions={categoryOptions}
+                            subcategoryOptions={subcategoryOptions}
+                            searchQuery={searchQuery}
+                            priceListFetching={loading}
+                            totalProcedures={totalProcedures}
+                            priceListView="card"
+                            onSearchChange={setSearchQuery}
+                            onCurrencyChange={() => {}}
+                            onDoctorSelect={setSelectedDoctorId}
+                            onCategorySelect={(categoryKey) => {
+                                setSelectedCategoryKey(categoryKey);
+                                setSelectedSubcategoryKey(null);
+                            }}
+                            onSubcategorySelect={setSelectedSubcategoryKey}
+                            onPriceListViewChange={() => {}}
+                            onClearFilters={clearInteractiveFilters}
+                            filterChips={filterChips}
+                            t={t}
+                            showCurrencySelector={false}
+                            showViewToggle={false}
+                        />
 
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
@@ -1004,7 +1005,7 @@ const DetailedProcedures = memo(
                                 </div>
                             ) : (
                                 <ProcedureFilters
-                                    categories={filteredCategories}
+                                    categories={taxonomyFilteredCategories}
                                     expandedCategory={expandedCategory}
                                     expandedSubcategory={expandedSubcategory}
                                     onCategoryToggle={handleCategoryToggle}
