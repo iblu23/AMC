@@ -352,12 +352,12 @@ const ProcedureCard = ({
                     />
 
                     {/* Action area */}
-                    <div className="flex items-center gap-2 mt-auto">
+                    <div className="flex items-center mt-auto">
                         {/* Primary CTA */}
                         <button
                             type="button"
                             className={[
-                                'flex-1 flex items-center justify-center gap-1.5 rounded-full min-h-[36px]',
+                                'w-full flex items-center justify-center gap-1.5 rounded-full min-h-[36px]',
                                 'px-3 py-1.5 sm:px-4 sm:py-2',
                                 'text-[0.65rem] sm:text-xs font-semibold tracking-[0.08em] uppercase text-white',
                                 'bg-gradient-to-r from-[#775262] to-[#5b3b4a]',
@@ -386,44 +386,6 @@ const ProcedureCard = ({
                                 }
                                 aria-hidden="true"
                             />
-                        </button>
-
-                        {/* Secondary: icon button - info */}
-                        <button
-                            type="button"
-                            className={[
-                                'flex-shrink-0 flex items-center justify-center',
-                                'w-[36px] h-[36px] rounded-full',
-                                'backdrop-blur-[8px]',
-                                'bg-transparent border border-[rgba(206,163,120,0.32)] dark:border-[rgba(119,82,98,0.38)]',
-                                'text-[rgba(46,25,43,0.55)] dark:text-[rgba(243,232,225,0.55)]',
-                                'hover:bg-[rgba(206,163,120,0.12)] dark:hover:bg-[rgba(119,82,98,0.18)]',
-                                'hover:border-[rgba(206,163,120,0.55)] dark:hover:border-[rgba(174,145,157,0.50)]',
-                                'hover:text-[#775262] dark:hover:text-[#ae919d]',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/70 focus-visible:ring-offset-1',
-                                'active:scale-90',
-                                'transition-all duration-200 ease-out',
-                            ].join(' ')}
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={t('procedures.moreInfo', {
-                                name: displayName,
-                                defaultValue: `Więcej informacji: ${displayName}`,
-                            })}
-                        >
-                            <svg
-                                width="12"
-                                height="12"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <circle cx="12" cy="12" r="10" />
-                                <path d="M12 16v-4M12 8h.01" />
-                            </svg>
                         </button>
                     </div>
                 </div>
