@@ -10,6 +10,7 @@ import DetailedProcedures from '@/components/DetailedProcedures';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import EatByline from '@/components/EatByline';
 import { parseEatCitations, buildEatMedicalWebPageJsonLd, type EatFields } from '@/lib/eatFields';
+import { QueryProviders } from '@/app/providers/QueryProviders';
 
 export const revalidate = 300;
 
@@ -40,7 +41,48 @@ interface ProcedureLookupResult {
     redirectSlug: string | null;
 }
 
+let procedureEatColumnsAvailableCache: boolean | null = null;
+
+async function hasProcedureEatColumns(): Promise<boolean> {
+    if (procedureEatColumnsAvailableCache !== null) {
+        return procedureEatColumnsAvailableCache;
+    }
+
+    const { rows } = await query<{ has_column: boolean }>(
+        `SELECT EXISTS (
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+              AND table_name = 'procedures'
+              AND column_name = 'medically_reviewed_by'
+        ) AS has_column`
+    );
+
+    procedureEatColumnsAvailableCache = rows[0]?.has_column ?? false;
+    return procedureEatColumnsAvailableCache;
+}
+
 async function getProcedureBySlug(slug: string): Promise<ProcedureLookupResult> {
+    const hasEatColumns = await hasProcedureEatColumns();
+
+    const eatSelect = hasEatColumns
+        ? `p.medically_reviewed_at,
+                p.last_updated_at,
+                p.citations,
+                s.id   as reviewer_id,
+                s.name as reviewer_name,
+                s.title as reviewer_title,
+                s.slug as reviewer_slug`
+        : `NULL::timestamp as medically_reviewed_at,
+                NULL::timestamp as last_updated_at,
+                NULL::json as citations,
+                NULL::integer as reviewer_id,
+                NULL::text as reviewer_name,
+                NULL::text as reviewer_title,
+                NULL::text as reviewer_slug`;
+
+    const eatJoin = hasEatColumns ? 'LEFT JOIN staff s ON s.id = p.medically_reviewed_by' : '';
+
     const { rows } = await query<ProcedureDetailRow>(
         `SELECT p.name,
                 p.slug,
@@ -54,16 +96,10 @@ async function getProcedureBySlug(slug: string): Promise<ProcedureLookupResult> 
                 COALESCE(psm.seo_keywords, p.seo_keywords) as seo_keywords,
                 COALESCE(psm.canonical_url, p.canonical_url) as canonical_url,
                 p.schema_markup,
-                p.medically_reviewed_at,
-                p.last_updated_at,
-                p.citations,
-                s.id   as reviewer_id,
-                s.name as reviewer_name,
-                s.title as reviewer_title,
-                s.slug as reviewer_slug
+                ${eatSelect}
          FROM procedures p
          LEFT JOIN procedure_seo_metadata psm ON psm.procedure_id = p.id
-         LEFT JOIN staff s ON s.id = p.medically_reviewed_by
+         ${eatJoin}
          WHERE p.is_active = 1 AND p.slug = $1
          LIMIT 1`,
         [slug]
@@ -187,7 +223,9 @@ export default async function ProcedureDetailPage({
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <EatByline eat={eat} locale={locale} />
             </div>
-            <DetailedProcedures initialProcedureSlug={procedure.slug} />
+            <QueryProviders>
+                <DetailedProcedures initialProcedureSlug={procedure.slug} />
+            </QueryProviders>
         </div>
     );
 }

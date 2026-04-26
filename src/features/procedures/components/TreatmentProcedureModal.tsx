@@ -1,8 +1,6 @@
 'use client';
 
 import {
-    lazy,
-    Suspense,
     useCallback,
     useEffect,
     useId,
@@ -15,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { useLocale, useMessages } from 'next-intl';
 import { Clock, X } from 'lucide-react';
 import { FocusTrap } from '@/design-system';
+import { cn } from '@/design-system/utils/cn';
 import plMessages from '@/i18n/locales/pl.json';
 import enMessages from '@/i18n/locales/en.json';
 import SmartImage from '@/components/images/SmartImage';
@@ -24,7 +23,10 @@ import {
     normalizeProcedureFaqSlug,
     type ProcedureFaqItem,
 } from '@/features/procedures/faqModule';
-import TreatmentMediaSection from './TreatmentMediaSection';
+import {
+    GLASS_SECTION_BODY,
+    GLASS_SECTION_BODY_SAFETY,
+} from './glassProcedureSectionSurfaces';
 import TreatmentStructuredSectionsPanel from './TreatmentStructuredSectionsPanel';
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
 
@@ -127,8 +129,6 @@ export interface TreatmentProcedureModalProps {
     onOpenChange?: (open: boolean) => void;
     className?: string;
 }
-
-const LazyTreatmentMediaSection = lazy(() => import('./TreatmentMediaSection'));
 
 function resolveMessage(messages: MessagesMap, key: string): string | undefined {
     const value = key.split('.').reduce<unknown>((acc, part) => {
@@ -239,6 +239,57 @@ function SectionDivider() {
     );
 }
 
+function GlassSectionTitle({
+    label,
+    fontFamily: ff,
+    level = 'h4',
+}: {
+    label: string;
+    fontFamily: string;
+    level?: 'h3' | 'h4';
+}) {
+    const Tag = level as 'h3' | 'h4';
+    return (
+        <div className="mb-3 flex items-center gap-2.5">
+            <Tag
+                className="inline-flex shrink-0 items-center rounded-full border border-[rgba(206,163,120,0.46)] bg-gradient-to-r from-[rgba(255,253,250,0.96)] via-[rgba(252,248,242,0.92)] to-[rgba(250,244,236,0.90)] px-3 py-[5px] text-[0.63rem] font-bold uppercase tracking-[0.23em] text-[#5b3b4a] shadow-[0_2px_12px_rgba(46,25,43,0.10),0_1px_3px_rgba(119,82,98,0.08),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-[10px]"
+                style={{ fontFamily: ff }}
+            >
+                {label}
+            </Tag>
+            <div
+                className="h-px flex-1 rounded-full"
+                style={{
+                    background:
+                        'linear-gradient(90deg,rgba(206,163,120,0.50) 0%,rgba(174,145,157,0.22) 55%,transparent 100%)',
+                }}
+                aria-hidden="true"
+            />
+        </div>
+    );
+}
+
+function GlassSectionDescription({
+    children,
+    className,
+    variant = 'default',
+}: {
+    children: ReactNode;
+    className?: string;
+    variant?: 'default' | 'safety';
+}) {
+    return (
+        <div
+            className={cn(
+                variant === 'safety' ? GLASS_SECTION_BODY_SAFETY : GLASS_SECTION_BODY,
+                className
+            )}
+        >
+            {children}
+        </div>
+    );
+}
+
 export function TreatmentProcedureModal({
     treatment,
     faqPagePath,
@@ -345,8 +396,8 @@ export function TreatmentProcedureModal({
         (key: string, defaultValue: string): string => {
             const fallbacks: MessagesMap[] = [
                 currentMessages,
-                plMessages as MessagesMap,
                 enMessages as MessagesMap,
+                plMessages as MessagesMap,
             ];
             for (const bundle of fallbacks) {
                 const resolved = resolveMessage(bundle, key);
@@ -445,11 +496,6 @@ export function TreatmentProcedureModal({
                 collapse: t('treatmentModal.structured.collapse', 'Collapse'),
             },
             safety: {
-                label: t('treatmentModal.sections.safety', 'Safety'),
-                contraindicationsLabel: t(
-                    'treatmentModal.labels.contraindications',
-                    'Contraindications'
-                ),
                 sideEffectsLabel: t('treatmentModal.labels.sideEffects', 'Side effects'),
             },
             additional: {
@@ -586,20 +632,13 @@ export function TreatmentProcedureModal({
                                                       >
                                                           {showOverviewSummary ? (
                                                               <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                                  <h4
-                                                                      className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                                      style={{
-                                                                          fontFamily:
-                                                                              procedureAndCategoryNameFontFamily,
-                                                                      }}
-                                                                  >
-                                                                      {
-                                                                          sections.overview
-                                                                              .summaryLabel
-                                                                      }
-                                                                  </h4>
-                                                                  <p className="mt-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                                      <span
+                                                                  <GlassSectionTitle
+                                                                      label={sections.overview.summaryLabel}
+                                                                      fontFamily={procedureAndCategoryNameFontFamily}
+                                                                  />
+                                                                  <GlassSectionDescription>
+                                                                      <p
+                                                                          className="m-0"
                                                                           style={{
                                                                               fontFamily:
                                                                                   procedureAndCategoryNameFontFamily,
@@ -609,39 +648,34 @@ export function TreatmentProcedureModal({
                                                                               modalState.content
                                                                                   .summary
                                                                           }
-                                                                      </span>
-                                                                  </p>
+                                                                      </p>
+                                                                  </GlassSectionDescription>
                                                               </article>
                                                           ) : null}
                                                           {!hideLegacyIndicationsColumn ? (
                                                               <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                                  <h4
-                                                                      className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                                      style={{
-                                                                          fontFamily:
-                                                                              procedureAndCategoryNameFontFamily,
-                                                                      }}
-                                                                  >
-                                                                      {
-                                                                          sections.overview
-                                                                              .indicationsLabel
-                                                                      }
-                                                                  </h4>
-                                                                  <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                                      {modalState.content.indications.map(
-                                                                          (item, index) => (
-                                                                              <li
-                                                                                  key={`${modalState.content.id}-indication-${index}`}
-                                                                                  style={{
-                                                                                      fontFamily:
-                                                                                          procedureAndCategoryNameFontFamily,
-                                                                                  }}
-                                                                              >
-                                                                                  {item}
-                                                                              </li>
-                                                                          )
-                                                                      )}
-                                                                  </ul>
+                                                                  <GlassSectionTitle
+                                                                      label={sections.overview.indicationsLabel}
+                                                                      fontFamily={procedureAndCategoryNameFontFamily}
+                                                                  />
+                                                                  <GlassSectionDescription>
+                                                                      <ul className="m-0 list-none space-y-2.5 p-0">
+                                                                          {modalState.content.indications.map(
+                                                                              (item, index) => (
+                                                                                  <li
+                                                                                      key={`${modalState.content.id}-indication-${index}`}
+                                                                                      className="relative pl-4 before:absolute before:left-0 before:top-[0.55em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[rgba(119,82,98,0.45)]"
+                                                                                      style={{
+                                                                                          fontFamily:
+                                                                                              procedureAndCategoryNameFontFamily,
+                                                                                      }}
+                                                                                  >
+                                                                                      {item}
+                                                                                  </li>
+                                                                              )
+                                                                          )}
+                                                                      </ul>
+                                                                  </GlassSectionDescription>
                                                               </article>
                                                           ) : null}
                                                       </div>
@@ -671,82 +705,54 @@ export function TreatmentProcedureModal({
 
                                               <SectionDivider />
 
-                                              <section
-                                                  aria-label="Treatment safety"
-                                                  className="space-y-4"
-                                              >
-                                                  <div
-                                                      className={
-                                                          hideLegacySideEffectsColumn
-                                                              ? 'grid grid-cols-1 gap-4'
-                                                              : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
-                                                      }
+                                              {hideLegacySideEffectsColumn ? null : (
+                                                  <section
+                                                      aria-label="Treatment safety"
+                                                      className="space-y-4"
                                                   >
-                                                      <article className="rounded-2xl border border-amber-200/70 bg-amber-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
-                                                          <h4
-                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                              style={{
-                                                                  fontFamily:
-                                                                      procedureAndCategoryNameFontFamily,
-                                                              }}
-                                                          >
-                                                              {
-                                                                  sections.safety
-                                                                      .contraindicationsLabel
-                                                              }
-                                                          </h4>
-                                                          <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                              {modalState.content.contraindications
-                                                                  .length > 0
-                                                                  ? modalState.content.contraindications.map(
-                                                                        (item, index) => (
-                                                                            <li
-                                                                                key={`${modalState.content.id}-contraindication-${index}`}
-                                                                                style={{
-                                                                                    fontFamily:
-                                                                                        procedureAndCategoryNameFontFamily,
-                                                                                }}
-                                                                            >
-                                                                                {item}
-                                                                            </li>
-                                                                        )
-                                                                    )
-                                                                  : '—'}
-                                                          </ul>
-                                                      </article>
-                                                      {hideLegacySideEffectsColumn ? null : (
+                                                      <div className="grid grid-cols-1 gap-4">
                                                           <article className="rounded-2xl border border-rose-200/70 bg-rose-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
-                                                              <h4
-                                                                  className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                                  style={{
-                                                                      fontFamily:
-                                                                          procedureAndCategoryNameFontFamily,
-                                                                  }}
+                                                              <GlassSectionTitle
+                                                                  label={sections.safety.sideEffectsLabel}
+                                                                  fontFamily={procedureAndCategoryNameFontFamily}
+                                                              />
+                                                              <GlassSectionDescription
+                                                                  variant="safety"
                                                               >
-                                                                  {sections.safety.sideEffectsLabel}
-                                                              </h4>
-                                                              <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
                                                                   {modalState.content.sideEffects
-                                                                      .length > 0
-                                                                      ? modalState.content.sideEffects.map(
-                                                                            (item, index) => (
-                                                                                <li
-                                                                                    key={`${modalState.content.id}-sideEffect-${index}`}
-                                                                                    style={{
-                                                                                        fontFamily:
-                                                                                            procedureAndCategoryNameFontFamily,
-                                                                                    }}
-                                                                                >
-                                                                                    {item}
-                                                                                </li>
-                                                                            )
-                                                                        )
-                                                                      : '—'}
-                                                              </ul>
+                                                                      .length > 0 ? (
+                                                                      <ul className="m-0 list-none space-y-2.5 p-0">
+                                                                          {modalState.content.sideEffects.map(
+                                                                              (item, index) => (
+                                                                                  <li
+                                                                                      key={`${modalState.content.id}-sideEffect-${index}`}
+                                                                                      className="relative pl-4 before:absolute before:left-0 before:top-[0.55em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[rgba(180,90,100,0.5)]"
+                                                                                      style={{
+                                                                                          fontFamily:
+                                                                                              procedureAndCategoryNameFontFamily,
+                                                                                      }}
+                                                                                  >
+                                                                                      {item}
+                                                                                  </li>
+                                                                              )
+                                                                          )}
+                                                                      </ul>
+                                                                  ) : (
+                                                                      <p
+                                                                          className="m-0 text-[rgba(91,59,74,0.55)]"
+                                                                          style={{
+                                                                              fontFamily:
+                                                                                  procedureAndCategoryNameFontFamily,
+                                                                          }}
+                                                                      >
+                                                                          —
+                                                                      </p>
+                                                                  )}
+                                                              </GlassSectionDescription>
                                                           </article>
-                                                      )}
-                                                  </div>
-                                              </section>
+                                                      </div>
+                                                  </section>
+                                              )}
 
                                               <SectionDivider />
 
@@ -843,50 +849,23 @@ export function TreatmentProcedureModal({
                                                   {!hideLegacyNotesArticle ||
                                                   modalState.content.notes.trim().length > 0 ? (
                                                       <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                          <h4
-                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                              style={{
-                                                                  fontFamily:
-                                                                      procedureAndCategoryNameFontFamily,
-                                                              }}
-                                                          >
-                                                              {sections.additional.notesLabel}
-                                                          </h4>
-                                                          <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-800 sm:text-base">
-                                                              <span
+                                                          <GlassSectionTitle
+                                                              label={sections.additional.notesLabel}
+                                                              fontFamily={procedureAndCategoryNameFontFamily}
+                                                          />
+                                                          <GlassSectionDescription>
+                                                              <p
+                                                                  className="m-0 whitespace-pre-line"
                                                                   style={{
                                                                       fontFamily:
                                                                           procedureAndCategoryNameFontFamily,
                                                                   }}
                                                               >
                                                                   {modalState.content.notes || '—'}
-                                                              </span>
-                                                          </p>
+                                                              </p>
+                                                          </GlassSectionDescription>
                                                       </article>
                                                   ) : null}
-
-                                                  {lazyLoadHeavyContent ? (
-                                                      <Suspense
-                                                          fallback={
-                                                              <p className="rounded-2xl border border-white/50 bg-white/72 p-4 text-sm text-slate-700">
-                                                                  {t(
-                                                                      'treatmentModal.loadingMedia',
-                                                                      'Loading media...'
-                                                                  )}
-                                                              </p>
-                                                          }
-                                                      >
-                                                          <LazyTreatmentMediaSection
-                                                              title=""
-                                                              items={modalState.content.media}
-                                                          />
-                                                      </Suspense>
-                                                  ) : (
-                                                      <TreatmentMediaSection
-                                                          title=""
-                                                          items={modalState.content.media}
-                                                      />
-                                                  )}
                                               </section>
 
                                               {faqAccordionItems.length > 0 ? (

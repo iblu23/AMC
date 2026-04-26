@@ -22,6 +22,21 @@ interface TreatmentMediaSectionProps {
     items: TreatmentMediaResolved[];
 }
 
+function normalizeMediaUrlForKey(url: string): string {
+    const trimmed = url.trim();
+    if (!trimmed) {
+        return '';
+    }
+
+    try {
+        const parsed = new URL(trimmed, 'https://amc.local');
+        const normalizedPath = parsed.pathname.replace(/\/+$/, '').toLowerCase();
+        return `${parsed.host.toLowerCase()}${normalizedPath}`;
+    } catch {
+        return trimmed.replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+    }
+}
+
 function inferVideoMime(url: string): VideoSource['type'] | undefined {
     const lower = url.split('?')[0]?.toLowerCase() ?? '';
     if (lower.endsWith('.mp4')) return 'video/mp4';
@@ -63,7 +78,23 @@ const TreatmentMediaVideo = memo(function TreatmentMediaVideo({
 });
 
 export default function TreatmentMediaSection({ title, items }: TreatmentMediaSectionProps) {
-    if (items.length === 0) {
+    const dedupedItems = useMemo(() => {
+        const unique: TreatmentMediaResolved[] = [];
+        const seen = new Set<string>();
+
+        for (const media of items) {
+            const key = `${media.type}:${normalizeMediaUrlForKey(media.url)}`;
+            if (seen.has(key)) {
+                continue;
+            }
+            seen.add(key);
+            unique.push(media);
+        }
+
+        return unique;
+    }, [items]);
+
+    if (dedupedItems.length === 0) {
         return null;
     }
 
@@ -78,14 +109,14 @@ export default function TreatmentMediaSection({ title, items }: TreatmentMediaSe
                 </h3>
             ) : null}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {items.map((media) => (
+                {dedupedItems.map((media) => (
                     <article
                         key={media.id}
                         className="overflow-hidden rounded-2xl border border-white/45 bg-white/70 p-3 shadow-[0_16px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
                     >
                         <div className="overflow-hidden rounded-xl border border-white/55 bg-slate-100">
                             {media.type === 'image' && (
-                                <div className="relative aspect-[16/10]">
+                                <div className="relative aspect-video">
                                     <Image
                                         src={media.url}
                                         alt={media.alt}
@@ -97,11 +128,15 @@ export default function TreatmentMediaSection({ title, items }: TreatmentMediaSe
                                 </div>
                             )}
                             {media.type === 'video' && (
-                                <TreatmentMediaVideo
-                                    url={media.url}
-                                    poster={media.thumbnailUrl}
-                                    alt={media.alt}
-                                />
+                                <div className="relative aspect-video">
+                                    <div className="absolute inset-0">
+                                        <TreatmentMediaVideo
+                                            url={media.url}
+                                            poster={media.thumbnailUrl}
+                                            alt={media.alt}
+                                        />
+                                    </div>
+                                </div>
                             )}
                             {media.type === 'document' && (
                                 <a
