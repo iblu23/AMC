@@ -33,6 +33,7 @@ import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
 import AdminStatusPanel from './AdminStatusPanel';
 import ProcedureSeoFields, { type SeoFormData } from './ProcedureSeoFields';
+import TranslationTabs from './TranslationTabs';
 import ProcedureStructuredSectionsEditor, {
     buildDefaultProcedureSections,
     type ProcedureStructuredSection,
@@ -3372,6 +3373,97 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             ))}
                         </div>
                     )}
+                </div>
+
+                {/* Translations Card */}
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                        <span className="text-lg">🌐</span>
+                        <h3 className="text-lg font-semibold text-[#1A2332]">Tłumaczenia</h3>
+                        <span className="ml-auto text-xs text-[#5A6A7E]">
+                            Wszystkie pola widoczne na stronie dla pacjenta
+                        </span>
+                    </div>
+                    <p className="mb-4 text-sm text-[#5A6A7E]">
+                        Poniżej znajdziesz tłumaczenia wszystkich treści widocznych na karcie
+                        zabiegu i w modalu. Użyj przycisku{' '}
+                        <strong>Auto-tłumacz (Hugging Face)</strong>, aby wypełnić je automatycznie,
+                        a następnie przejrzyj i zatwierdź każde pole.
+                    </p>
+                    <TranslationTabs
+                        entityType="procedures"
+                        entityId={procedureId ?? null}
+                        fields={[
+                            /* ── Widoczne na karcie zabiegu (/zabiegi) ─────────── */
+                            {
+                                key: 'name',
+                                label: '📋 Nazwa zabiegu — karta + nagłówek modalu',
+                                type: 'text',
+                                placeholder: 'Nazwa widoczna na karcie i w nagłówku modalu',
+                            },
+                            {
+                                key: 'description',
+                                label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
+                                type: 'textarea',
+                                placeholder: 'Krótki opis wyświetlany na karcie i jako lead w modalu',
+                            },
+                            {
+                                key: 'procedure_duration_display',
+                                label: '⏱ Czas zabiegu — chip w nagłówku modalu',
+                                type: 'text',
+                                placeholder: 'np. 45 min · 1–2 h (widoczne w nagłówku modalu i na karcie)',
+                            },
+                            /* ── Widoczne w modalu zabiegu ──────────────────────── */
+                            {
+                                key: 'requirements',
+                                label: '✅ Wskazania — sekcja „Wskazania" w modalu',
+                                type: 'textarea',
+                                placeholder: 'Lista wskazań wyświetlana gdy brak sekcji strukturowanych',
+                            },
+                            {
+                                key: 'preparations',
+                                label: '📌 Notatki / Przygotowanie — sekcja „Notatki" w modalu',
+                                type: 'textarea',
+                                placeholder: 'Zalecenia przedzabiegowe lub dodatkowe notatki (fallback)',
+                            },
+                            {
+                                key: 'adverse_events',
+                                label: '⚠️ Efekty uboczne — sekcja „Efekty uboczne" w modalu',
+                                type: 'textarea',
+                                placeholder: 'Możliwe efekty uboczne / zdarzenia niepożądane (fallback)',
+                            },
+                            {
+                                key: 'contraindications',
+                                label: '🚫 Przeciwwskazania — przechowywane w bazie (nie wyświetlane na stronie)',
+                                type: 'textarea',
+                                placeholder: 'Dane przechowywane w bazie — nie wyświetlane w bieżącym widoku modalu',
+                            },
+                            /* ── SEO — widoczne w wynikach wyszukiwania ─────────── */
+                            {
+                                key: 'seo_title',
+                                label: '🔍 Tytuł SEO — zakładka przeglądarki + wyniki Google',
+                                type: 'text',
+                                placeholder: 'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
+                            },
+                            {
+                                key: 'seo_description',
+                                label: '🔍 Meta description — opis pod tytułem w Google',
+                                type: 'textarea',
+                                placeholder: 'Krótki opis w wynikach wyszukiwania (max 160 znaków)',
+                            },
+                        ]}
+                        sourceValues={{
+                            name: formData.name,
+                            description: formData.description,
+                            procedure_duration_display: treatmentData.duration,
+                            requirements: formData.requirements,
+                            preparations: formData.preparations,
+                            adverse_events: formData.adverse_events,
+                            contraindications: formData.contraindications,
+                            seo_title: seoData.seo_title,
+                            seo_description: seoData.seo_description,
+                        }}
+                    />
                 </div>
 
                 {/* Submit Button */}

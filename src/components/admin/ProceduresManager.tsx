@@ -81,6 +81,7 @@ export default function ProceduresManager() {
     const [showForm, setShowForm] = useState(false);
     const [showStaffModal, setShowStaffModal] = useState(false);
     const [editingProcedure] = useState<Procedure | null>(null);
+    const [savedProcedureId, setSavedProcedureId] = useState<number | null>(null);
     const [selectedProcedure, setSelectedProcedure] = useState<Procedure | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -238,9 +239,15 @@ export default function ProceduresManager() {
         }
     };
 
+    const closeForm = () => {
+        setShowForm(false);
+        setSavedProcedureId(null);
+        setSaveStatus(null);
+    };
+
     const openProcedureEditor = (procedureId?: number) => {
         setDesignerModal({ open: false });
-        setShowForm(false);
+        closeForm();
         setEditorView({ show: true, procedureId });
     };
 
@@ -454,14 +461,20 @@ export default function ProceduresManager() {
                 invalidateProcedureNameCache();
                 // Add new procedure so it appears in the current list instantly
                 setProcedures((prev) => [...prev, savedProcedure!]);
+                // Keep form open so user can immediately add translations
+                setSavedProcedureId(savedProcedure.id);
             }
 
-            setShowForm(false);
+            if (editingProcedure) {
+                setShowForm(false);
+            }
             setSaveStatus({
                 type: 'success',
-                message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg utworzony',
+                message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg zapisany — dodaj tłumaczenia poniżej',
             });
-            setTimeout(() => setSaveStatus(null), 4000);
+            if (editingProcedure) {
+                setTimeout(() => setSaveStatus(null), 4000);
+            }
         } catch (error) {
             logger.error('Failed to save procedure:', {
                 error: error instanceof Error ? error : new Error(String(error)),
@@ -1192,7 +1205,7 @@ export default function ProceduresManager() {
                                 />
                             </div>
                             <button
-                                onClick={() => setShowForm(false)}
+                                onClick={closeForm}
                                 className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
@@ -1565,52 +1578,103 @@ export default function ProceduresManager() {
                                 onSlugChange={setProcedureSlug}
                             />
 
-                            {/* Translations */}
+                            {/* Translations — unlocked immediately after first save */}
+                            {savedProcedureId && (
+                                <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                                    <span className="mt-0.5 text-base">✅</span>
+                                    <div>
+                                        <span className="font-semibold">Zabieg zapisany!</span>{' '}
+                                        Możesz teraz dodać tłumaczenia. Naciśnij{' '}
+                                        <strong>Auto-tłumacz</strong>, aby wypełnić je automatycznie,
+                                        lub wprowadź ręcznie. Kliknij{' '}
+                                        <strong>Zapisz tłumaczenia</strong> gdy skończysz.
+                                    </div>
+                                </div>
+                            )}
                             <TranslationTabs
                                 entityType="procedures"
-                                entityId={editingProcedure?.id ?? null}
+                                entityId={savedProcedureId ?? editingProcedure?.id ?? null}
                                 fields={[
-                                    { key: 'name', label: 'Nazwa zabiegu', type: 'text' },
-                                    { key: 'category', label: 'Kategoria', type: 'text' },
-                                    { key: 'subcategory', label: 'Podkategoria', type: 'text' },
-                                    { key: 'description', label: 'Opis', type: 'textarea' },
-                                    { key: 'requirements', label: 'Wymagania', type: 'text' },
+                                    /* ── Widoczne na karcie zabiegu (/zabiegi) ── */
                                     {
-                                        key: 'preparations',
-                                        label: 'Przygotowania do zabiegu',
-                                        type: 'textarea',
+                                        key: 'name',
+                                        label: '📋 Nazwa zabiegu (karta + modal)',
+                                        type: 'text',
+                                        placeholder: 'Nazwa widoczna na karcie i w nagłówku modalu',
                                     },
                                     {
-                                        key: 'contraindications',
-                                        label: 'Przeciwwskazania',
+                                        key: 'description',
+                                        label: '📝 Opis skrócony (karta + sekcja Opis w modalu)',
                                         type: 'textarea',
+                                        placeholder: 'Krótki opis wyświetlany na karcie i jako lead w modalu',
+                                    },
+                                    {
+                                        key: 'procedure_duration_display',
+                                        label: '⏱ Czas zabiegu — tekst w modalu',
+                                        type: 'text',
+                                        placeholder: 'np. 45 min · 1–2 h (widoczne w nagłówku modalu)',
+                                    },
+                                    /* ── Widoczne w modalu ── */
+                                    {
+                                        key: 'requirements',
+                                        label: '✅ Wskazania (sekcja Wskazania w modalu)',
+                                        type: 'textarea',
+                                        placeholder: 'Lista wskazań do zabiegu',
+                                    },
+                                    {
+                                        key: 'preparations',
+                                        label: '📌 Przygotowanie / Notatki (sekcja Notatki w modalu)',
+                                        type: 'textarea',
+                                        placeholder: 'Zalecenia przedzabiegowe lub dodatkowe notatki',
                                     },
                                     {
                                         key: 'adverse_events',
-                                        label: 'Zdarzenia niepożądane',
+                                        label: '⚠️ Efekty uboczne (sekcja Efekty uboczne w modalu)',
                                         type: 'textarea',
+                                        placeholder: 'Możliwe efekty uboczne / zdarzenia niepożądane',
+                                    },
+                                    {
+                                        key: 'contraindications',
+                                        label: '🚫 Przeciwwskazania (dane w bazie, nie wyświetlane na stronie)',
+                                        type: 'textarea',
+                                        placeholder: 'Przechowywane w bazie danych',
+                                    },
+                                    /* ── SEO — wpływa na wyniki wyszukiwania ── */
+                                    {
+                                        key: 'seo_title',
+                                        label: '🔍 Tytuł SEO (zakładka przeglądarki + wyniki Google)',
+                                        type: 'text',
+                                        placeholder: 'Tytuł strony w wynikach wyszukiwania',
+                                    },
+                                    {
+                                        key: 'seo_description',
+                                        label: '🔍 Opis SEO (meta description — wyniki wyszukiwania)',
+                                        type: 'textarea',
+                                        placeholder: 'Krótki opis wyświetlany pod tytułem w Google (max 160 znaków)',
                                     },
                                 ]}
                                 sourceValues={{
                                     name: formData.name,
-                                    category: formData.category,
-                                    subcategory: formData.subcategory,
                                     description: formData.description,
+                                    procedure_duration_display: formData.procedure_duration_display,
                                     requirements: formData.requirements,
                                     preparations: formData.preparations,
-                                    contraindications: formData.contraindications,
                                     adverse_events: formData.adverse_events,
+                                    contraindications: formData.contraindications,
+                                    seo_title: seoData.seo_title,
+                                    seo_description: seoData.seo_description,
                                 }}
                             />
 
                             <div className="flex justify-end gap-3 pt-4">
                                 <button
                                     type="button"
-                                    onClick={() => setShowForm(false)}
+                                    onClick={closeForm}
                                     className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
-                                    Anuluj
+                                    {savedProcedureId ? 'Zamknij' : 'Anuluj'}
                                 </button>
+                                {!savedProcedureId && (
                                 <button
                                     type="submit"
                                     disabled={saving}
@@ -1619,6 +1683,7 @@ export default function ProceduresManager() {
                                     <Save size={18} />
                                     {saving ? 'Zapisywanie...' : 'Zapisz'}
                                 </button>
+                                )}
                             </div>
                         </form>
                     </div>
