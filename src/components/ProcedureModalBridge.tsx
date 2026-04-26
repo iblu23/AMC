@@ -34,6 +34,8 @@ interface ProcedureItemLike {
     description: string;
     longDescription?: string;
     image?: string;
+    /** Human-readable time line (e.g. `45 min`, `1–2 h`); from admin `treatment.duration`. */
+    durationDisplay?: string;
     duration?: number;
     requirements?: string;
     preparations?: string;
@@ -142,7 +144,11 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
         indications: textToList(legacy.requirements),
         dosage: '',
         administrationRoute: '',
-        duration: item.duration ? `${item.duration} ${minutesLabel}` : '',
+        duration:
+            item.durationDisplay?.trim() ||
+            (item.duration != null && item.duration > 0
+                ? `${item.duration} ${minutesLabel}`
+                : ''),
         contraindications: textToList(item.contraindications),
         sideEffects: textToList(legacy.adverseEvents),
         notes: legacy.longDescription || legacy.preparations || '',

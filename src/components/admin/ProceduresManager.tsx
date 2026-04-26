@@ -107,6 +107,8 @@ export default function ProceduresManager() {
         contraindications: '',
         adverse_events: '',
         duration_minutes: 60,
+        /** Patient-facing time line; synced to `treatment.duration` (modal / catalog). */
+        procedure_duration_display: '',
         staff_ids: [] as number[],
         is_active: true,
         is_featured: false,
@@ -361,6 +363,16 @@ export default function ProceduresManager() {
             data.append('contraindications', formData.contraindications);
             data.append('adverse_events', formData.adverse_events);
             data.append('duration_minutes', String(formData.duration_minutes));
+            const durationDisplay =
+                formData.procedure_duration_display.trim() ||
+                `${formData.duration_minutes} min`;
+            data.append(
+                'treatment',
+                JSON.stringify({
+                    locale: 'pl' as const,
+                    duration: durationDisplay,
+                })
+            );
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             data.append('is_active', formData.is_active ? 'true' : 'false');
             data.append('is_featured', formData.is_featured ? 'true' : 'false');
@@ -1416,7 +1428,7 @@ export default function ProceduresManager() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Czas trwania (min)
@@ -1434,8 +1446,32 @@ export default function ProceduresManager() {
                                         step="15"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
+                                    <p className="mt-1 text-xs text-[#8A96A8]">
+                                        Używane m.in. do ceny, SEO i sortowania.
+                                    </p>
                                 </div>
-                                <div className="flex items-end gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Czas zabiegu (tekst na stronie)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.procedure_duration_display}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                procedure_duration_display: e.target.value,
+                                            })
+                                        }
+                                        placeholder="np. 45 min, 1–2 h, ok. 90 minut"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                    <p className="mt-1 text-xs text-[#8A96A8]">
+                                        To samo, co w modalu zabiegu na /zabiegi. Puste = automatycznie
+                                        &quot;{formData.duration_minutes} min&quot;.
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
                                     <label className="flex items-center gap-2 p-2">
                                         <input
                                             type="checkbox"

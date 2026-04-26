@@ -2283,6 +2283,47 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 placeholder="np. Twarz"
                             />
                         </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Czas trwania (minuty)
+                            </label>
+                            <input
+                                type="number"
+                                min={1}
+                                step={1}
+                                value={formData.duration_minutes}
+                                onChange={(e) => {
+                                    const n = Math.max(1, parseInt(e.target.value, 10) || 0);
+                                    setFormData((prev) => ({ ...prev, duration_minutes: n || 60 }));
+                                }}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                            <p className="mt-1 text-xs text-[#5A6A7E]">
+                                Wartość liczbowa w bazie (cennik, SEO, dane strukturalne).
+                            </p>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Czas zabiegu (tekst na stronie)
+                            </label>
+                            <input
+                                type="text"
+                                value={treatmentData.duration}
+                                onChange={(e) =>
+                                    setTreatmentData((prev) => ({
+                                        ...prev,
+                                        duration: e.target.value,
+                                    }))
+                                }
+                                placeholder="np. 45 min, 1–2 h — jak w modalu katalogu zabiegów"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                            <p className="mt-1 text-xs text-[#5A6A7E]">
+                                Widoczne w modalu /zabiegi i w banerze czasu. Puste: wyświetli się
+                                automatycznie {formData.duration_minutes} min.
+                            </p>
+                        </div>
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-end gap-4">

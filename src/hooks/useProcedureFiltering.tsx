@@ -10,6 +10,8 @@ export interface SelectedProcedure {
     longDescription?: string;
     image?: string;
     price?: number;
+    /** Shown in procedure modal; from `treatment.duration` when set, else derived from minutes. */
+    durationDisplay?: string;
     duration?: number;
     requirements?: string;
     preparations?: string;

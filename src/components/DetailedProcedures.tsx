@@ -468,6 +468,7 @@ const DetailedProcedures = memo(
                             procedureSummary?.image,
                         price: fullProcedure.price,
                         duration: fullProcedure.duration_minutes,
+                        durationDisplay: fullProcedure.treatment?.duration?.trim() || undefined,
                         requirements: fullProcedure.requirements || procedureSummary?.requirements,
                         preparations: fullProcedure.preparations || procedureSummary?.preparations,
                         contraindications:
