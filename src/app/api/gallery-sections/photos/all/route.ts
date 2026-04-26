@@ -26,6 +26,11 @@ type GalleryPhotoApiRecord = {
     created_at: string;
 };
 
+const PREFERRED_GALLERY_URL_SQL =
+    "COALESCE(gsp.avif_url, gsp.webp_url, gsp.thumbnail_url, gsp.url, gsp.original_url)";
+const PREFERRED_GALLERY_THUMBNAIL_SQL =
+    "COALESCE(gsp.thumbnail_url, gsp.webp_url, gsp.avif_url, gsp.url, gsp.original_url)";
+
 function isSchemaCompatibilityError(error: unknown): boolean {
     if (!error || typeof error !== 'object') return false;
     const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
@@ -52,8 +57,8 @@ async function GETHandler(request: Request) {
                     gsp.section_key,
                     COALESCE(gsp.filename, gsp.original_name) AS filename,
                     gsp.original_name,
-                    gsp.url,
-                    gsp.thumbnail_url,
+                    ${PREFERRED_GALLERY_URL_SQL} AS url,
+                    ${PREFERRED_GALLERY_THUMBNAIL_SQL} AS thumbnail_url,
                     gsp.alt_text,
                     gsp.order_index,
                     gsp.original_url,

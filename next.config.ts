@@ -75,6 +75,20 @@ const nextConfig: NextConfig = {
     },
     images: {
         formats: ['image/avif', 'image/webp'],
+        localPatterns: [
+            {
+                pathname: '/**',
+            },
+            {
+                pathname: '/api/optimize-image',
+            },
+            {
+                pathname: '/Kwiatek.png',
+            },
+            {
+                pathname: '/partners/**',
+            },
+        ],
         remotePatterns: [
             {
                 protocol: 'https',

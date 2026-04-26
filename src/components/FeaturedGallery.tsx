@@ -8,7 +8,6 @@ import { useSectionPhotos } from '../hooks/useGallerySections';
 import { useBreakpoint, usePerformanceMode } from '../hooks/useReducedMotion';
 import {
     buildOptimizedImageUrl,
-    buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
 import {
@@ -60,7 +59,7 @@ const FeaturedGallery = () => {
 
     const getMainImageSrc = useCallback(
         (image: (typeof images)[number]) =>
-            buildOptimizedImageUrl(image.url, 1600, 'jpeg', 82, FEATURED_GALLERY_TRANSFORM),
+            buildOptimizedImageUrl(image.url, 1600, 'webp', 80, FEATURED_GALLERY_TRANSFORM),
         []
     );
 
@@ -297,40 +296,16 @@ const FeaturedGallery = () => {
                                                 layoutId={`featured-gallery-image-${current}`}
                                                 className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]"
                                             >
-                                                <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
-                                                    <source
-                                                        type="image/avif"
-                                                        srcSet={buildOptimizedSrcSet(
-                                                            images[current].url,
-                                                            [...FEATURED_GALLERY_IMAGE_WIDTHS],
-                                                            'avif',
-                                                            undefined,
-                                                            FEATURED_GALLERY_TRANSFORM
-                                                        )}
-                                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                                    />
-                                                    <source
-                                                        type="image/webp"
-                                                        srcSet={buildOptimizedSrcSet(
-                                                            images[current].url,
-                                                            [...FEATURED_GALLERY_IMAGE_WIDTHS],
-                                                            'webp',
-                                                            undefined,
-                                                            FEATURED_GALLERY_TRANSFORM
-                                                        )}
-                                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                                    />
-                                                    <img
-                                                        src={getMainImageSrc(images[current])}
-                                                        alt={images[current].alt}
-                                                        className="h-full w-full object-cover"
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        width={images[current].width}
-                                                        height={images[current].height}
-                                                        style={{ objectPosition: 'center center' }}
-                                                    />
-                                                </picture>
+                                                <Image
+                                                    src={getMainImageSrc(images[current])}
+                                                    alt={images[current].alt}
+                                                    className="h-full w-full object-cover"
+                                                    fill
+                                                    sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    style={{ objectPosition: 'center center' }}
+                                                />
                                             </SharedElement>
                                         </button>
                                     </div>

@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Suspense } from 'react';
-import UnifiedPriceListServerWrapper from '@/components/UnifiedPriceListServerWrapper';
+import UnifiedPriceList from '@/components/UnifiedPriceList';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -434,7 +434,7 @@ export default async function PriceListPage({
                     </section>
                 }
             >
-                <UnifiedPriceListServerWrapper
+                <UnifiedPriceList
                     initialPriceListData={initialPriceList.data}
                     initialPriceListMeta={initialPriceList.meta}
                     initialPricingDoctors={initialPricingDoctors}

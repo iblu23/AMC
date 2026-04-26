@@ -8,7 +8,6 @@ import { useSectionBackground } from '@/hooks/useSectionBackground';
 import { COUNTRY_CONFIG, type CountryCode } from './internationalData';
 import {
     buildOptimizedImageUrl,
-    buildOptimizedSrcSet,
     normalizeImageSource,
 } from '@/utils/responsiveImageUrl';
 
@@ -215,41 +214,22 @@ export default function InternationalGalleryGridCarousel({
                                                 transform: 'scale(1.08)',
                                             }}
                                         />
-                                        <picture className="relative z-[1] block w-full h-full">
-                                            <source
-                                                type="image/avif"
-                                                srcSet={buildOptimizedSrcSet(
-                                                    items[activeIndex].url,
-                                                    [640, 960, 1280, 1600],
-                                                    'avif'
-                                                )}
-                                                sizes="(max-width: 768px) 100vw, 1200px"
-                                            />
-                                            <source
-                                                type="image/webp"
-                                                srcSet={buildOptimizedSrcSet(
-                                                    items[activeIndex].url,
-                                                    [640, 960, 1280, 1600],
-                                                    'webp'
-                                                )}
-                                                sizes="(max-width: 768px) 100vw, 1200px"
-                                            />
-                                            <img
-                                                src={buildOptimizedImageUrl(
-                                                    items[activeIndex].url,
-                                                    1280,
-                                                    'jpeg',
-                                                    82
-                                                )}
-                                                alt={items[activeIndex].alt}
-                                                width={items[activeIndex].width}
-                                                height={items[activeIndex].height}
-                                                loading="eager"
-                                                decoding="async"
-                                                fetchPriority="high"
-                                                className="w-full h-full object-contain p-2"
-                                            />
-                                        </picture>
+                                        <Image
+                                            src={buildOptimizedImageUrl(
+                                                items[activeIndex].url,
+                                                1280,
+                                                'webp',
+                                                80
+                                            )}
+                                            alt={items[activeIndex].alt}
+                                            width={items[activeIndex].width}
+                                            height={items[activeIndex].height}
+                                            loading="eager"
+                                            decoding="async"
+                                            fetchPriority="high"
+                                            sizes="(max-width: 768px) 100vw, 1200px"
+                                            className="relative z-[1] w-full h-full object-contain p-2"
+                                        />
                                     </motion.div>
                                 </AnimatePresence>
                             )}
@@ -290,12 +270,13 @@ export default function InternationalGalleryGridCarousel({
                                         }`}
                                     >
                                         <Image
-                                            src={buildOptimizedImageUrl(item.url, 200, 'jpeg', 68)}
+                                            src={buildOptimizedImageUrl(item.url, 200, 'webp', 68)}
                                             alt={item.alt}
                                             width={200}
                                             height={150}
                                             className="w-full aspect-[4/3] object-cover"
-                                            unoptimized
+                                            sizes="(max-width: 640px) 33vw, 200px"
+                                            loading="lazy"
                                         />
                                     </button>
                                 ))}

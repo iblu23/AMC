@@ -99,7 +99,6 @@ function SortablePhotoTile({
                 className={`w-full h-full object-cover transition-opacity ${selectMode && isSelected ? 'opacity-70' : ''}`}
                 fill
                 sizes="(max-width: 768px) 50vw, 20vw"
-                unoptimized
             />
 
             {selectMode && (
@@ -793,7 +792,7 @@ function SectionEditor({ section, onRefresh, defaultExpanded = false }: SectionE
                                     className="max-w-full max-h-[80vh] rounded-lg"
                                     width={previewPhoto.width || 1200}
                                     height={previewPhoto.height || 800}
-                                    unoptimized
+                                    sizes="(max-width: 1024px) 92vw, 1200px"
                                 />
                                 <div className="mt-4 text-white text-sm">
                                     <p>{previewPhoto.original_name || 'Zdjęcie'}</p>

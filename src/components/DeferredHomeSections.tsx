@@ -1,9 +1,126 @@
 import { Suspense } from 'react';
+import { getLocale } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
 import FeaturedProcedures from '@/components/FeaturedProcedures';
-import News from '@/components/News';
-import Testimonials from '@/components/Testimonials';
+import NewsClient from '@/components/NewsClient';
+import TestimonialsClient from '@/components/TestimonialsClient';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import {
+    normalizeContentImageSources,
+    normalizeImageUrl,
+    type NewsArticlePublic,
+} from '@/lib/newsContent';
+
+// ─── Shared server utility ────────────────────────────────────────────────────
+
+async function resolveBaseUrl(): Promise<string> {
+    const requestHeaders = await headers();
+    const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
+    const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http';
+    if (!host) return process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    return `${protocol}://${host}`;
+}
+
+// ─── News data fetch (inlined from News.tsx) ──────────────────────────────────
+
+type NewsApiPayload = { success?: boolean; data?: NewsArticlePublic[] };
+
+function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
+    const normalizedContent = normalizeContentImageSources(article.content || '');
+    const normalizedExcerpt = article.excerpt?.trim()
+        ? article.excerpt
+        : normalizedContent.replace(/<[^>]+>/g, '').trim().slice(0, 220);
+    return {
+        ...article,
+        content: normalizedContent,
+        excerpt: normalizedExcerpt,
+        image_url: normalizeImageUrl(article.image_url),
+    };
+}
+
+async function getInitialNews(): Promise<NewsArticlePublic[]> {
+    try {
+        const locale = await getLocale();
+        const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
+        const baseUrl = await resolveBaseUrl();
+        const response = await fetch(
+            `${baseUrl}/api/news?page=1&limit=10&published=true${langParam}`,
+            { next: { revalidate: 300, tags: ['news-public'] } }
+        );
+        if (!response.ok) return [];
+        const payload = (await response.json()) as NewsApiPayload;
+        if (!payload.success || !Array.isArray(payload.data)) return [];
+        return payload.data.map(normalizeArticle);
+    } catch {
+        return [];
+    }
+}
+
+// ─── Testimonials data fetch (inlined from Testimonials.tsx) ──────────────────
+
+type ApiTestimonial = {
+    id: number;
+    author: string;
+    content: string;
+    rating: number;
+    procedure_name?: string;
+    doctor_name?: string;
+    review_date?: string | null;
+    created_at: string;
+};
+
+type TestimonialsPayload = {
+    success?: boolean;
+    data?: { testimonials?: ApiTestimonial[]; totalReviewCount?: number | null };
+};
+
+async function getInitialTestimonials(): Promise<{
+    testimonials: ApiTestimonial[];
+    totalReviewCount: number | null;
+}> {
+    try {
+        const locale = await getLocale();
+        const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
+        const baseUrl = await resolveBaseUrl();
+        const response = await fetch(`${baseUrl}/api/testimonials?limit=30${langParam}`, {
+            next: { revalidate: 300, tags: ['testimonials-public'] },
+        });
+        if (!response.ok) return { testimonials: [], totalReviewCount: null };
+        const payload = (await response.json()) as TestimonialsPayload;
+        if (!payload.success || !payload.data) return { testimonials: [], totalReviewCount: null };
+        return {
+            testimonials: Array.isArray(payload.data.testimonials)
+                ? payload.data.testimonials
+                : [],
+            totalReviewCount:
+                typeof payload.data.totalReviewCount === 'number'
+                    ? payload.data.totalReviewCount
+                    : null,
+        };
+    } catch {
+        return { testimonials: [], totalReviewCount: null };
+    }
+}
+
+// ─── Inline async RSC sub-components ─────────────────────────────────────────
+
+async function NewsSection() {
+    const initialArticles = await getInitialNews();
+    return <NewsClient initialArticles={initialArticles} />;
+}
+
+async function TestimonialsSection() {
+    const { testimonials, totalReviewCount } = await getInitialTestimonials();
+    return (
+        <TestimonialsClient
+            initialTestimonials={testimonials}
+            initialTotalReviewCount={totalReviewCount}
+        />
+    );
+}
+
+// ─── Shared skeleton fallback ─────────────────────────────────────────────────
 
 function SectionFallback({ label }: { label: string }) {
     return (
@@ -22,6 +139,8 @@ function SectionFallback({ label }: { label: string }) {
         </section>
     );
 }
+
+// ─── Export ───────────────────────────────────────────────────────────────────
 
 export default function DeferredHomeSections() {
     return (
@@ -48,7 +167,7 @@ export default function DeferredHomeSections() {
                             depthPlane="midground"
                             revealOffset={32}
                         >
-                            <News />
+                            <NewsSection />
                         </ScrollNarrativeSection>
                     </Suspense>
                 </ErrorBoundary>
@@ -64,7 +183,7 @@ export default function DeferredHomeSections() {
                             depthPlane="background"
                             revealOffset={28}
                         >
-                            <Testimonials />
+                            <TestimonialsSection />
                         </ScrollNarrativeSection>
                     </Suspense>
                 </ErrorBoundary>

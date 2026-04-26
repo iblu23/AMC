@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSectionPhotos } from '../../hooks/useGallerySections';
 import { buildOptimizedImageUrl, normalizeImageSource } from '../../utils/responsiveImageUrl';
@@ -215,20 +216,24 @@ const CenterGallery = () => {
                                     />
 
                                     <AnimatePresence mode="wait">
-                                        <motion.img
+                                        <motion.div
                                             key={imgIdx}
-                                            src={getTileSource(img, cfg.w, cfg.h, 74)}
-                                            alt={img.alt || cfg.alt}
-                                            className="absolute inset-0 w-full h-full object-cover object-center"
-                                            width={cfg.w}
-                                            height={cfg.h}
-                                            loading="lazy"
-                                            decoding="async"
+                                            className="absolute inset-0"
                                             initial={{ opacity: 0, scale: 0.98 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             exit={{ opacity: 0, scale: 0.97 }}
                                             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                                        />
+                                        >
+                                            <Image
+                                                src={getTileSource(img, cfg.w, cfg.h, 74)}
+                                                alt={img.alt || cfg.alt}
+                                                className="absolute inset-0 w-full h-full object-cover object-center"
+                                                fill
+                                                sizes="(max-width: 768px) 50vw, 33vw"
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+                                        </motion.div>
                                     </AnimatePresence>
 
                                     {/* Warm cinematic vignette - premium */}

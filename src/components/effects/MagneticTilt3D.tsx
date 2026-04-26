@@ -1,9 +1,10 @@
 import { useRef, useState, useCallback, memo, useMemo, useEffect } from 'react';
+import Image from 'next/image';
 import { motion, useSpring, useInView, useReducedMotion } from 'framer-motion';
 import { LUXE, type PhotoEffectProps } from './shared';
 import { useIsMobile } from '../../hooks/useReducedMotion';
 import { gpuLayer } from '../../utils/hardwareAcceleration';
-import { buildOptimizedImageUrl, buildOptimizedSrcSet } from '../../utils/responsiveImageUrl';
+import { buildOptimizedImageUrl } from '../../utils/responsiveImageUrl';
 
 export const MagneticTilt3D = memo(
     ({
@@ -37,24 +38,10 @@ export const MagneticTilt3D = memo(
         const responsiveSizes = sizes || '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw';
         const sourceForOptimization = useMemo(() => src.replace(/[?&]v=[^&]+/, ''), [src]);
 
-        const avifSrcSet = useMemo(
+        const webpSource = useMemo(
             () =>
                 shouldLoad && !forceOriginal
-                    ? buildOptimizedSrcSet(sourceForOptimization, [360, 640, 960, 1280], 'avif', 58)
-                    : '',
-            [forceOriginal, shouldLoad, sourceForOptimization]
-        );
-        const webpSrcSet = useMemo(
-            () =>
-                shouldLoad && !forceOriginal
-                    ? buildOptimizedSrcSet(sourceForOptimization, [360, 640, 960, 1280], 'webp', 72)
-                    : '',
-            [forceOriginal, shouldLoad, sourceForOptimization]
-        );
-        const jpegFallback = useMemo(
-            () =>
-                shouldLoad && !forceOriginal
-                    ? buildOptimizedImageUrl(sourceForOptimization, 960, 'jpeg', 84)
+                    ? buildOptimizedImageUrl(sourceForOptimization, 960, 'webp', 76)
                     : sourceForOptimization,
             [forceOriginal, shouldLoad, sourceForOptimization]
         );
@@ -138,17 +125,11 @@ export const MagneticTilt3D = memo(
                     />
 
                     {/* The image */}
-                    <picture className="relative z-10 block h-full w-full">
-                        {!forceOriginal && avifSrcSet && (
-                            <source srcSet={avifSrcSet} sizes={responsiveSizes} type="image/avif" />
-                        )}
-                        {!forceOriginal && webpSrcSet && (
-                            <source srcSet={webpSrcSet} sizes={responsiveSizes} type="image/webp" />
-                        )}
-                        <img
+                    <div className="relative z-10 block h-full w-full">
+                        <Image
                             src={
                                 shouldLoad
-                                    ? jpegFallback
+                                    ? webpSource
                                     : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
                             }
                             alt={alt}
@@ -158,10 +139,11 @@ export const MagneticTilt3D = memo(
                                 objectPosition: 'center center',
                                 padding: imagePadding,
                             }}
-                            loading={priority ? 'eager' : 'lazy'}
-                            decoding="async"
-                            fetchPriority={priority ? 'high' : 'auto'}
+                            fill
                             sizes={responsiveSizes}
+                            loading={priority ? 'eager' : 'lazy'}
+                            fetchPriority={priority ? 'high' : 'auto'}
+                            decoding="async"
                             onLoad={() => setIsLoaded(true)}
                             onError={() => {
                                 if (!forceOriginal) {
@@ -171,7 +153,7 @@ export const MagneticTilt3D = memo(
                                 setHasError(true);
                             }}
                         />
-                    </picture>
+                    </div>
 
                     {!isLoaded && !hasError && (
                         <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/30 via-white/15 to-white/25" />

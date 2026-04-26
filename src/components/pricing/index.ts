@@ -26,8 +26,6 @@ export { groupProceduresBySubcategory } from './categoryGrouping';
 export type { UnifiedCategory, UnifiedSubcategoryGroup } from './categoryGrouping';
 export { default as ViewToggle } from './ViewToggle';
 export type { ViewToggleProps, ViewToggleOption } from './ViewToggle';
-export { default as PremiumSelect } from './PremiumSelect';
-export type { PremiumSelectProps, PremiumSelectOption } from './PremiumSelect';
 export { default as ListView } from './ListView';
 export type { ListViewProps } from './ListView';
 export { default as PriceTag } from './PriceTag';
@@ -95,7 +93,6 @@ export type {
     PriceListView,
     SortModeMetadata,
 } from './priceListViewModel';
-export { default as FilterInfoCard } from './FilterInfoCard';
 export { default as PriceOverview } from './PriceOverview';
 export { default as PhysicianComparison } from './PhysicianComparison';
 export * as pricingTokens from './tokens';

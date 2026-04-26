@@ -3,6 +3,7 @@
 // Entry animations are CSS keyframes in src/styles/components.css — no framer-motion.
 
 import { memo, useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSectionPhotos } from '../hooks/useGallerySections';
@@ -10,14 +11,12 @@ import { useGalleryPerformance } from '../hooks/useGalleryPerformance';
 import { useResponsive } from '../hooks/useResponsive';
 import {
     buildOptimizedImageUrl,
-    buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
 import {
     FEATURED_GALLERY_BACKGROUND_TRANSFORM,
     FEATURED_GALLERY_FRAME_ASPECT_RATIO,
     FEATURED_GALLERY_IMAGE_SIZES,
-    FEATURED_GALLERY_IMAGE_WIDTHS,
     FEATURED_GALLERY_TRANSFORM,
 } from '../utils/featuredGallerySettings';
 
@@ -66,12 +65,9 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
 
     const activeSource = normalizeImageSource(activePhoto.url);
     const activeAlt = activePhoto.alt_text || t('home.team.altText');
-    const activeWidth = activePhoto.width ?? 1200;
-    const activeHeight = activePhoto.height ?? 630;
     const shouldPrioritizeImage = galleryConfig.loadingStrategy === 'eager' && !isMobile;
     const imageLoadingMode: 'eager' | 'lazy' = shouldPrioritizeImage ? 'eager' : 'lazy';
     const imageFetchPriority: 'high' | 'auto' = shouldPrioritizeImage ? 'high' : 'auto';
-    const galleryImageWidths = [...FEATURED_GALLERY_IMAGE_WIDTHS];
 
     const backgroundImageSrc = buildOptimizedImageUrl(
         activeSource,
@@ -169,47 +165,23 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                 key={currentIndex}
                                 className={`w-full h-full absolute inset-0 ${slideAnimClass}`}
                             >
-                                <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
-                                    <source
-                                        type="image/avif"
-                                        srcSet={buildOptimizedSrcSet(
-                                            activeSource,
-                                            galleryImageWidths,
-                                            'avif',
-                                            undefined,
-                                            FEATURED_GALLERY_TRANSFORM
-                                        )}
-                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                    />
-                                    <source
-                                        type="image/webp"
-                                        srcSet={buildOptimizedSrcSet(
-                                            activeSource,
-                                            galleryImageWidths,
-                                            'webp',
-                                            undefined,
-                                            FEATURED_GALLERY_TRANSFORM
-                                        )}
-                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                    />
-                                    <img
-                                        src={buildOptimizedImageUrl(
-                                            activeSource,
-                                            1600,
-                                            'jpeg',
-                                            82,
-                                            FEATURED_GALLERY_TRANSFORM
-                                        )}
-                                        alt={activeAlt}
-                                        className="w-full h-full object-cover absolute inset-0"
-                                        loading={imageLoadingMode}
-                                        fetchPriority={imageFetchPriority}
-                                        decoding="async"
-                                        width={activeWidth}
-                                        height={activeHeight}
-                                        style={{ objectPosition: 'center center' }}
-                                    />
-                                </picture>
+                                <Image
+                                    src={buildOptimizedImageUrl(
+                                        activeSource,
+                                        1600,
+                                        'webp',
+                                        80,
+                                        FEATURED_GALLERY_TRANSFORM
+                                    )}
+                                    alt={activeAlt}
+                                    className="w-full h-full object-cover absolute inset-0"
+                                    fill
+                                    sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                    loading={imageLoadingMode}
+                                    fetchPriority={imageFetchPriority}
+                                    decoding="async"
+                                    style={{ objectPosition: 'center center' }}
+                                />
                             </div>
 
                             <div
