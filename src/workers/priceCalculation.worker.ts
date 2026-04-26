@@ -44,6 +44,12 @@ export interface WorkerCategory {
     procedures: UnifiedProcedureRow[];
 }
 
+/** One entry sent to the worker for INDEX_BUILD: the procedure id plus all raw text candidates. */
+export interface IndexBuildEntry {
+    id: number;
+    textCandidates: (string | null | undefined)[];
+}
+
 export type PriceWorkerRequest =
     | {
           type: 'BUILD_UNIFIED';
@@ -58,11 +64,18 @@ export type PriceWorkerRequest =
           id: string;
           indexEntries: Array<[number, string]>;
           tokens: string[];
+      }
+    | {
+          /** Off-thread normalization of all procedure search text; returns Array<[id, normalizedText]>. */
+          type: 'INDEX_BUILD';
+          id: string;
+          entries: IndexBuildEntry[];
       };
 
 export type PriceWorkerResponse =
     | { type: 'UNIFIED_READY'; id: string; categories: WorkerCategory[] }
-    | { type: 'SEARCH_RESULT'; id: string; matchingIds: number[] };
+    | { type: 'SEARCH_RESULT'; id: string; matchingIds: number[] }
+    | { type: 'INDEX_READY'; id: string; index: Array<[number, string]> };
 
 // ── Search utilities (inlined — no @/ alias needed in worker context) ──────────
 
@@ -117,6 +130,21 @@ self.onmessage = (e: MessageEvent<PriceWorkerRequest>) => {
             .map(([procedureId]) => procedureId);
 
         self.postMessage({ type: 'SEARCH_RESULT', id, matchingIds } satisfies PriceWorkerResponse);
+        return;
+    }
+
+    if (msg.type === 'INDEX_BUILD') {
+        const { id, entries } = msg;
+
+        const index: Array<[number, string]> = entries.map(({ id: procId, textCandidates }) => {
+            const normalized = textCandidates
+                .map((c) => normalizeSearchText(c))
+                .filter((t) => t.length > 0)
+                .join(' ');
+            return [procId, normalized];
+        });
+
+        self.postMessage({ type: 'INDEX_READY', id, index } satisfies PriceWorkerResponse);
         return;
     }
 };

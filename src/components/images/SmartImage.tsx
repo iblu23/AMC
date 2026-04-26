@@ -8,6 +8,7 @@ import {
     resolveImageFromManifest,
     type AssetManifest,
 } from '@/lib/images/assetManifestResolver';
+import { optimizeForLCP, preloadCriticalImage } from '@/lib/images/imageOptimization';
 
 let cachedAssetManifest: AssetManifest | null = null;
 let cachedAssetManifestPromise: Promise<AssetManifest | null> | null = null;
@@ -81,7 +82,21 @@ export function SmartImage({
 
     useEffect(() => {
         setCurrentSrc(src as SmartImageSource);
-    }, [src]);
+        
+        // Optimize LCP candidates
+        if (criticalVisual && typeof src === 'string' && props.width && props.height) {
+            optimizeForLCP(src, { width: props.width as number, height: props.height as number });
+        }
+        
+        // Preload critical images immediately
+        if ((criticalVisual || priority) && typeof src === 'string') {
+            preloadCriticalImage(src, {
+                width: props.width as number || 800,
+                quality: 85,
+                priority: 'high'
+            });
+        }
+    }, [src, criticalVisual, priority, props.width, props.height]);
 
     useEffect(() => {
         if (assetManifest) {

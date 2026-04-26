@@ -476,34 +476,40 @@ export function TreatmentProcedureModal({
 
     const resolvedFaqPagePath = faqPagePath?.trim() || '/';
 
-    const hideLegacyIndicationsColumn = useMemo(() => {
-        if (!modalState?.content.structuredSections?.length) {
-            return false;
+    // Single-pass over structuredSections replacing 4 separate .some() iterations.
+    // Early-exits once all flags are found; O(n) instead of O(4n).
+    const {
+        hideLegacyIndicationsColumn,
+        hideLegacySideEffectsColumn,
+        hideLegacyNotesArticle,
+        hasAboutStructuredSection,
+    } = useMemo(() => {
+        const ss = modalState?.content.structuredSections;
+        if (!ss?.length) {
+            return {
+                hideLegacyIndicationsColumn: false,
+                hideLegacySideEffectsColumn: false,
+                hideLegacyNotesArticle: false,
+                hasAboutStructuredSection: false,
+            };
         }
-        return modalState.content.structuredSections.some((s) => s.type === 'indications');
-    }, [modalState?.content.structuredSections]);
-
-    const hideLegacySideEffectsColumn = useMemo(() => {
-        if (!modalState?.content.structuredSections?.length) {
-            return false;
+        let hasIndications = false;
+        let hasEffects = false;
+        let hasAbout = false;
+        let hasNotes = false;
+        for (const s of ss) {
+            if (s.type === 'indications') hasIndications = true;
+            if (s.type === 'effects') hasEffects = true;
+            if (s.type === 'about') hasAbout = true;
+            if (!hasNotes && (s.type === 'about' || s.type === 'preparation' || s.type === 'recovery' || s.type === 'course')) hasNotes = true;
+            if (hasIndications && hasEffects && hasAbout && hasNotes) break;
         }
-        return modalState.content.structuredSections.some((s) => s.type === 'effects');
-    }, [modalState?.content.structuredSections]);
-
-    const hideLegacyNotesArticle = useMemo(() => {
-        if (!modalState?.content.structuredSections?.length) {
-            return false;
-        }
-        return modalState.content.structuredSections.some((s) =>
-            ['about', 'preparation', 'recovery', 'course'].includes(s.type)
-        );
-    }, [modalState?.content.structuredSections]);
-
-    const hasAboutStructuredSection = useMemo(() => {
-        if (!modalState?.content.structuredSections?.length) {
-            return false;
-        }
-        return modalState.content.structuredSections.some((s) => s.type === 'about');
+        return {
+            hideLegacyIndicationsColumn: hasIndications,
+            hideLegacySideEffectsColumn: hasEffects,
+            hideLegacyNotesArticle: hasNotes,
+            hasAboutStructuredSection: hasAbout,
+        };
     }, [modalState?.content.structuredSections]);
 
     const showHeaderSummary = !hasAboutStructuredSection;

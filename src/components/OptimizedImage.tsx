@@ -29,6 +29,8 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
         },
         ref
     ) => {
+        const DEFAULT_WIDTH = 1600;
+        const DEFAULT_HEIGHT = 900;
         const [loaded, setLoaded] = useState(false);
         const [error, setError] = useState(false);
         const [imageSrc, setImageSrc] = useState(src);
@@ -78,14 +80,13 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
 
         const parsedWidth = Number(width);
         const parsedHeight = Number(height);
+        const resolvedWidth =
+            Number.isFinite(parsedWidth) && parsedWidth > 0 ? parsedWidth : DEFAULT_WIDTH;
+        const resolvedHeight =
+            Number.isFinite(parsedHeight) && parsedHeight > 0 ? parsedHeight : DEFAULT_HEIGHT;
         const resolvedAspectRatio =
             aspectRatio ||
-            (Number.isFinite(parsedWidth) &&
-            Number.isFinite(parsedHeight) &&
-            parsedWidth > 0 &&
-            parsedHeight > 0
-                ? `${parsedWidth} / ${parsedHeight}`
-                : undefined);
+            `${resolvedWidth} / ${resolvedHeight}`;
 
         return (
             <div
@@ -110,8 +111,8 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
                         decoding="async"
                         fetchPriority={priority ? 'high' : 'auto'}
                         sizes={sizes}
-                        width={width}
-                        height={height}
+                        width={resolvedWidth}
+                        height={resolvedHeight}
                         onLoad={handleLoad}
                         onError={handleError}
                         {...props}

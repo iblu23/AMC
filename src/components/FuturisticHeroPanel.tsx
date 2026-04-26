@@ -295,7 +295,7 @@ export const FuturisticHeroPanel = memo(
 
                         {/* Headline */}
                         <h1
-                            className="hero-panel-reveal font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center text-safe-reveal"
+                            className="hero-panel-reveal font-[family-name:var(--font-poltawski-nowy)] font-semibold relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center text-safe-reveal"
                             style={buildRevealStyle({
                                 delayMs: revealStaggerMs * 4,
                                 durationMs: 420 * revealDurationScale,

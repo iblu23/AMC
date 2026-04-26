@@ -8,7 +8,7 @@ export function CookiePolicyContent() {
     const { openSettings, hasConsented, preferences } = useCookieConsent();
 
     return (
-        <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+        <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 [&_h1]:font-[family-name:var(--font-poltawski-nowy)] [&_h2]:font-[family-name:var(--font-poltawski-nowy)]">
             <h1 className="mb-8 text-3xl font-bold text-[var(--dark-plum,#2d202c)] font-[family-name:var(--font-heading)] sm:text-4xl">
                 {t('title')}
             </h1>

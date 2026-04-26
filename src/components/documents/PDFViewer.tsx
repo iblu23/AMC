@@ -106,6 +106,8 @@ export function PDFViewer({
                             <img
                                 src={thumbnailSrc}
                                 alt={title || 'PDF preview'}
+                                width={200}
+                                height={260}
                                 className="max-w-[200px] max-h-[260px] rounded-lg shadow-md object-contain"
                                 loading="lazy"
                                 decoding="async"

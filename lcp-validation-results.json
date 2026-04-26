@@ -1,0 +1,113 @@
+{
+  "timestamp": "2026-04-26T23:34:13.475Z",
+  "summary": {
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "passRate": 100
+  },
+  "results": [
+    {
+      "category": "Image Optimization",
+      "name": "Hero Image Preload",
+      "passed": true,
+      "details": "Checks for hero image preload with high fetch priority"
+    },
+    {
+      "category": "Image Optimization",
+      "name": "Modern Image Formats",
+      "passed": true,
+      "details": "Validates AVIF and WebP format support in Next.js config"
+    },
+    {
+      "category": "Image Optimization",
+      "name": "SmartImage LCP Optimization",
+      "passed": true,
+      "details": "Checks for LCP optimization functions in SmartImage component"
+    },
+    {
+      "category": "Critical CSS",
+      "name": "Inline Critical CSS",
+      "passed": true,
+      "details": "Validates critical CSS is inlined in document head"
+    },
+    {
+      "category": "Critical CSS",
+      "name": "Deferred Styles Bundle",
+      "passed": true,
+      "details": "Checks for deferred CSS loading implementation"
+    },
+    {
+      "category": "Font Optimization",
+      "name": "Font Display Swap",
+      "passed": true,
+      "details": "Validates font-display: swap and preload for critical fonts"
+    },
+    {
+      "category": "Font Optimization",
+      "name": "Font Fallback Optimization",
+      "passed": true,
+      "details": "Checks for font fallback configuration to prevent layout shift"
+    },
+    {
+      "category": "Font Optimization",
+      "name": "Font Performance Monitor",
+      "passed": true,
+      "details": "Validates font loading optimization and monitoring"
+    },
+    {
+      "category": "JavaScript Optimization",
+      "name": "Dynamic Component Loading",
+      "passed": true,
+      "details": "Checks for dynamic imports with loading fallbacks"
+    },
+    {
+      "category": "JavaScript Optimization",
+      "name": "JavaScript Orchestrator",
+      "passed": true,
+      "details": "Validates JavaScript loading orchestration"
+    },
+    {
+      "category": "Performance Monitoring",
+      "name": "Web Vitals Tracking",
+      "passed": true,
+      "details": "Checks for comprehensive Web Vitals monitoring"
+    },
+    {
+      "category": "Performance Monitoring",
+      "name": "Performance API Endpoint",
+      "passed": true,
+      "details": "Validates performance metrics collection API"
+    },
+    {
+      "category": "Caching Strategy",
+      "name": "CDN Cache Headers",
+      "passed": true,
+      "details": "Checks for optimized cache headers in Next.js config"
+    },
+    {
+      "category": "Caching Strategy",
+      "name": "Service Worker Implementation",
+      "passed": true,
+      "details": "Validates service worker critical resource caching"
+    },
+    {
+      "category": "Caching Strategy",
+      "name": "Service Worker Manager",
+      "passed": true,
+      "details": "Checks for service worker registration and management"
+    },
+    {
+      "category": "Integration",
+      "name": "Layout Integration",
+      "passed": true,
+      "details": "Validates all performance components are integrated in layout: LCPImagePreloader, FontOptimizer, WebVitalsTracker, ServiceWorkerManager"
+    },
+    {
+      "category": "Integration",
+      "name": "Performance Budget Configuration",
+      "passed": true,
+      "details": "Checks for performance budget headers in routes"
+    }
+  ]
+}

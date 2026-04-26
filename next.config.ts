@@ -66,6 +66,10 @@ const nextConfig: NextConfig = {
                   // Error reporting is handled via ErrorBoundary + server-side logger.
                   // The client-logger already gates output behind isDev checks.
                   removeConsole: true,
+                  // Strip test-only DOM attributes from production bundles — zero runtime cost.
+                  reactRemoveProperties: {
+                      properties: ['^data-testid$', '^data-cy$', '^data-test$'],
+                  },
               }
             : undefined,
     modularizeImports: {
@@ -544,13 +548,12 @@ const nextConfig: NextConfig = {
                     // Prevents admin UI code (QA components, FAQ generators, SEO command
                     // center) from leaking into shared vendor chunks used by marketing routes.
                     adminBundle: {
-                        test: /[\\/]src[\\/](components[\\/]admin|app[\\/]\[locale\][\\/]\(admin\)|features[\\/]admin)[\\/]/,
+                        test: /[\\/]src[\\/](components[\\/]admin|app[\\/]\[locale\][\\/]\(admin\)|features[\\/]admin|services[\\/]adminApi)[\\/]/,
                         name: 'admin-bundle',
                         chunks: 'async' as const,
                         priority: 95,
                         reuseExistingChunk: true,
                         enforce: true,
-                        maxSize: 0,
                     },
 
                     // ─ NEW: Isolate React core and hydration (highest priority)

@@ -15,6 +15,8 @@ export const headingFont = Poltawski_Nowy({
     display: 'swap',
     preload: true,
     variable: '--font-poltawski-nowy',
+    fallback: ['serif', 'Times New Roman', 'Georgia'],
+    adjustFontFallback: true,
 });
 
 export const bodyFont = Lato({
@@ -23,6 +25,8 @@ export const bodyFont = Lato({
     display: 'swap',
     preload: true,
     variable: '--font-lato',
+    fallback: ['sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont'],
+    adjustFontFallback: true,
 });
 
 export const accentFont = Cormorant({

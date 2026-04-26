@@ -167,7 +167,7 @@ export const HeroSection = ({
 
                                     {/* Main title */}
                                     <motion.h1
-                                        className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-[1.2] text-center mb-5"
+                                        className="font-[family-name:var(--font-poltawski-nowy)] text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-[1.2] text-center mb-5"
                                         initial={{ opacity: 0, y: 20 }}
                                         whileInView={{ opacity: 1, y: 0 }}
                                         viewport={{ once: true }}

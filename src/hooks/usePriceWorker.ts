@@ -1,7 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { WorkerCategory, PriceWorkerResponse } from '@/workers/priceCalculation.worker';
+import type {
+    WorkerCategory,
+    PriceWorkerResponse,
+    IndexBuildEntry,
+} from '@/workers/priceCalculation.worker';
 
 type PendingResolve = (value: unknown) => void;
 
@@ -13,6 +17,8 @@ export interface PriceWorkerHandle {
         doctors: any[]
     ): Promise<WorkerCategory[]>;
     search(indexEntries: Array<[number, string]>, tokens: string[]): Promise<number[]>;
+    /** Normalize procedure text candidates off-thread; returns Array<[procedureId, normalizedText]>. */
+    buildSearchIndex(entries: IndexBuildEntry[]): Promise<Array<[number, string]>>;
 }
 
 export function usePriceWorker(): PriceWorkerHandle {
@@ -40,6 +46,7 @@ export function usePriceWorker(): PriceWorkerHandle {
 
             if (type === 'UNIFIED_READY') resolve(e.data.categories);
             else if (type === 'SEARCH_RESULT') resolve(e.data.matchingIds);
+            else if (type === 'INDEX_READY') resolve(e.data.index);
         };
 
         worker.onerror = (err) => {
@@ -88,5 +95,16 @@ export function usePriceWorker(): PriceWorkerHandle {
         });
     };
 
-    return { buildUnified, search };
+    const buildSearchIndex = (entries: IndexBuildEntry[]): Promise<Array<[number, string]>> => {
+        const worker = workerRef.current;
+        if (!worker) return Promise.resolve([]);
+
+        return new Promise<Array<[number, string]>>((resolve) => {
+            const id = String(++counterRef.current);
+            pendingRef.current.set(id, resolve as PendingResolve);
+            worker.postMessage({ type: 'INDEX_BUILD', id, entries });
+        });
+    };
+
+    return { buildUnified, search, buildSearchIndex };
 }

@@ -4,6 +4,7 @@
 // Decorative layers use CSS; see src/styles/components.css.
 
 import { memo, useState, useEffect, useCallback } from 'react';
+import { optimizeForLCP } from '@/lib/images/imageOptimization';
 import FacialSilhouette from './FacialSilhouette';
 import FuturisticHeroPanel from './FuturisticHeroPanel';
 
@@ -33,7 +34,13 @@ const Hero = memo(
 
     const [showFacialSilhouette, setShowFacialSilhouette] = useState(false);
     useEffect(() => {
-        const rafId = requestAnimationFrame(() => setShowFacialSilhouette(true));
+        // Optimize critical images for LCP
+        optimizeForLCP('/Kwiatek.png', { width: 80, height: 80 });
+        
+        // Defer non-critical rendering to avoid blocking LCP
+        const rafId = requestAnimationFrame(() => {
+          requestAnimationFrame(() => setShowFacialSilhouette(true));
+        });
         return () => cancelAnimationFrame(rafId);
     }, []);
 

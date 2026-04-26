@@ -47,7 +47,12 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
     objectFit = 'cover',
     aspectRatio,
 }) => {
+    const DEFAULT_WIDTH = 1600;
+    const DEFAULT_HEIGHT = 900;
     const { t } = useTranslation();
+    const resolvedWidth = width && width > 0 ? width : DEFAULT_WIDTH;
+    const resolvedHeight = height && height > 0 ? height : DEFAULT_HEIGHT;
+
     const [isLoaded, setIsLoaded] = useState(false);
     const [isError, setIsError] = useState(false);
     const [currentSrc, setCurrentSrc] = useState<string>('');
@@ -179,11 +184,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
     const containerStyle: React.CSSProperties = {
         position: 'relative',
         overflow: 'hidden',
-        ...(aspectRatio
-            ? { aspectRatio }
-            : width && height
-              ? { aspectRatio: `${width} / ${height}` }
-              : {}),
+        ...(aspectRatio ? { aspectRatio } : { aspectRatio: `${resolvedWidth} / ${resolvedHeight}` }),
     };
 
     const imageStyle: React.CSSProperties = {
@@ -223,8 +224,8 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
                     alt=""
                     style={placeholderStyle}
                     aria-hidden="true"
-                    width={width}
-                    height={height}
+                    width={resolvedWidth}
+                    height={resolvedHeight}
                 />
             )}
 
@@ -245,8 +246,8 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
                     <img
                         src={currentSrc || src}
                         alt={alt}
-                        width={width}
-                        height={height}
+                        width={resolvedWidth}
+                        height={resolvedHeight}
                         style={imageStyle}
                         loading={priority ? 'eager' : 'lazy'}
                         decoding={priority ? 'sync' : 'async'}

@@ -404,13 +404,45 @@ export default {
             addUtilities(crossBrowserUtilities);
         },
     ],
-    // Safelist important classes that might be used dynamically
     safelist: [
+        // Explicit animation utilities used in className strings
         'animate-fade-in',
         'animate-slide-up',
         'animate-scale-in',
         'animate-float',
         'animate-gradient',
+        'animate-shimmer',
+        'animate-pulse-slow',
+        'animate-bounce-slow',
+        'animate-spin-slow',
+        // Custom plugin utilities referenced dynamically
         'gpu-accelerated',
+        'perspective-1000',
+        'preserve-3d',
+        'backface-hidden',
+        'backdrop-blur-compat',
+        'backdrop-blur-heavy-compat',
+        'text-gradient-compat',
+        'font-smooth',
+        'no-tap-highlight',
+        'touch-target',
+        'touch-target-lg',
+        'container-safe',
+        'snap-x-mandatory',
+        // Regex patterns: framer-motion injects opacity/transform/translate
+        // dynamically at runtime — Tailwind never sees these in source files.
+        { pattern: /^opacity-\d+$/ },
+        { pattern: /^translate-[xy]-/ },
+        { pattern: /^scale-\d+$/ },
+        { pattern: /^rotate-/ },
+        // Data-attribute variants from Radix UI / Headless UI (open, closed, state)
+        { pattern: /^data-\[/ },
+        // Beige colour scale used from dynamic content/CMS mappings
+        { pattern: /^(bg|text|border|ring|shadow)-(beige|primary|secondary|accent|muted|card|warm)/ },
+        // Motion-reduce and group interactive variants applied via JS template strings
+        { pattern: /^motion-reduce:/ },
+        { pattern: /^group-(hover|focus-visible|active):/ },
+        // Aria and focus-visible state classes injected by headless components
+        { pattern: /^(aria|focus-visible):/ },
     ],
 };

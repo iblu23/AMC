@@ -185,8 +185,8 @@ export function PrivacyPolicyContent() {
     }
 
     return (
-        <article className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-            <h1 className="mb-8 text-3xl font-bold text-[var(--dark-plum,#2d202c)] font-[family-name:var(--font-heading)] sm:text-4xl">
+        <article className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 [&_h1]:font-[family-name:var(--font-poltawski-nowy)] [&_h2]:font-[family-name:var(--font-poltawski-nowy)]">
+            <h1 className="mb-8 text-3xl font-bold text-[var(--dark-plum,#2d202c)] font-[family-name:var(--font-poltawski-nowy)] sm:text-4xl">
                 {t('title')}
             </h1>
             <p className="mb-6 text-sm text-[var(--dark-plum,#2d202c)]/60">{t('lastUpdated')}</p>
@@ -198,7 +198,7 @@ export function PrivacyPolicyContent() {
             </section>
 
             <section className="mb-8">
-                <h2 className="mb-3 text-xl font-semibold text-[var(--dark-plum,#2d202c)] font-[family-name:var(--font-heading)]">
+                <h2 className="mb-3 text-xl font-semibold text-[var(--dark-plum,#2d202c)] font-[family-name:var(--font-poltawski-nowy)]">
                     {t('lawfulBasis.title')}
                 </h2>
                 <p className="mb-3 text-sm leading-relaxed text-[var(--dark-plum,#2d202c)]/80">

@@ -9,7 +9,7 @@ import { logger } from '@/lib/client-logger';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
-import { adminApi, type Staff } from '@/services/adminApi';
+import { fetchPublicStaff, type Staff } from '@/services/public/staffApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import SectionIntroPanel from '@/components/SectionIntroPanel';
 
@@ -39,7 +39,7 @@ export default function StaffPageClient() {
         setLoadError(false);
         setLoading(true);
         try {
-            const response = await adminApi.getStaff(true, currentLang);
+            const response = await fetchPublicStaff(true, currentLang);
             setStaffFromApi(response.data || []);
         } catch (error) {
             logger.error('Failed to load staff:', { error });

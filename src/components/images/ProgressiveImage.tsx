@@ -37,6 +37,8 @@ export function ProgressiveImage({
     height,
     ...props
 }: ProgressiveImageProps) {
+    const DEFAULT_WIDTH = 1600;
+    const DEFAULT_HEIGHT = 900;
     const [isLoaded, setIsLoaded] = useState(false);
     const [isInView, setIsInView] = useState(priority);
     const [placeholderColor, setPlaceholderColor] = useState<string>('#f3f4f6');
@@ -81,15 +83,18 @@ export function ProgressiveImage({
         onLoad?.();
     };
 
+    const resolvedWidth =
+        typeof width === 'number' && width > 0 ? width : DEFAULT_WIDTH;
+    const resolvedHeight =
+        typeof height === 'number' && height > 0 ? height : DEFAULT_HEIGHT;
+
     const containerStyle: CSSProperties = {
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: placeholderColor,
         ...(aspectRatio
             ? { aspectRatio }
-            : typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0
-              ? { aspectRatio: `${width} / ${height}` }
-              : {}),
+            : { aspectRatio: `${resolvedWidth} / ${resolvedHeight}` }),
         ...style,
     };
 
@@ -125,8 +130,8 @@ export function ProgressiveImage({
                     aria-hidden="true"
                     style={placeholderStyle}
                     loading="eager"
-                    width={width}
-                    height={height}
+                    width={resolvedWidth}
+                    height={resolvedHeight}
                 />
             )}
 
@@ -140,8 +145,8 @@ export function ProgressiveImage({
                     loading={priority ? 'eager' : 'lazy'}
                     decoding="async"
                     fetchPriority={priority ? 'high' : 'auto'}
-                    width={width}
-                    height={height}
+                    width={resolvedWidth}
+                    height={resolvedHeight}
                     {...props}
                 />
             )}

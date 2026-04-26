@@ -51,7 +51,7 @@ const SectionHeader = ({
                                     )}
 
                                     {/* Title */}
-                                    <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
+                                    <h3 className="font-[family-name:var(--font-poltawski-nowy)] text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
                                         <span className="text-foreground">
                                             {title}
                                         </span>

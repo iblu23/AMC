@@ -14,6 +14,13 @@ import {
     montserratFont,
 } from '@/lib/fonts';
 import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
+import { LCPImagePreloader } from '@/components/performance/LCPImagePreloader';
+import { FontOptimizer, FontPerformanceMonitor } from '@/components/performance/FontOptimizer';
+import { CSSLoadingStrategy } from '@/components/performance/DeferredStylesBundle';
+import { JavaScriptOrchestrator, ResourceHintsOptimizer, CriticalJavaScriptDetector } from '@/components/performance/JavaScriptOrchestrator';
+import { WebVitalsTracker, PerformanceBudgetMonitor } from '@/components/performance/WebVitalsTracker';
+import { ServiceWorkerManager, CacheWarmer, NetworkStatusMonitor } from '@/components/performance/ServiceWorkerManager';
+import { PerformanceToggle } from '@/components/performance/PerformanceDashboard';
 
 const ROOT_SOCIAL_IMAGE = {
     url: '/og-logo-card.png',
@@ -365,12 +372,23 @@ export default async function RootLayout({
                         <link rel="dns-prefetch" href="//fonts.gstatic.com" />
                     </>
                 ) : null}
+                {/* Critical hero image preloading - LCP optimization */}
+                <link
+                    rel="preload"
+                    href="/Kwiatek.png"
+                    as="image"
+                    type="image/png"
+                    fetchPriority="high"
+                    media="(min-width: 1px)"
+                />
+                
+                {/* Secondary branding assets */}
                 <link
                     rel="preload"
                     href="/Napis.svg"
                     as="image"
                     type="image/svg+xml"
-                    fetchPriority="high"
+                    fetchPriority="low"
                 />
 
             </head>
@@ -385,6 +403,19 @@ export default async function RootLayout({
                 data-font-josefin-sans="Josefin Sans"
                 data-font-montserrat="Montserrat"
             >
+                <LCPImagePreloader />
+                <FontOptimizer />
+                <FontPerformanceMonitor />
+                <CSSLoadingStrategy />
+                <JavaScriptOrchestrator />
+                <ResourceHintsOptimizer />
+                <CriticalJavaScriptDetector />
+                <WebVitalsTracker enableConsoleLogging={process.env.NODE_ENV === 'development'} />
+                <PerformanceBudgetMonitor />
+                <ServiceWorkerManager />
+                <CacheWarmer />
+                <NetworkStatusMonitor />
+                <PerformanceToggle />
                 <ObservabilityBootstrap>
                     <ErrorBoundary>{children}</ErrorBoundary>
                 </ObservabilityBootstrap>

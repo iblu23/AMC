@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    memo,
     useCallback,
     useDeferredValue,
     useEffect,
@@ -11,7 +12,7 @@ import {
     startTransition,
 } from 'react';
 import { usePriceWorker } from '@/hooks/usePriceWorker';
-import type { WorkerCategory } from '@/workers/priceCalculation.worker';
+import type { WorkerCategory, IndexBuildEntry } from '@/workers/priceCalculation.worker';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n-compat';
 import Image from 'next/image';
@@ -399,15 +400,7 @@ function DoctorMiniature({ name, imageUrl }: { name: string; imageUrl?: string |
 /*  Procedure Row                                                       */
 /* ------------------------------------------------------------------ */
 
-function ProcedureRow({
-    procedure,
-    allDoctors,
-    t,
-    resolveProcedureLabel,
-    procIndex,
-    selectedCurrency,
-    animConfig,
-}: {
+interface ProcedureRowProps {
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
@@ -415,7 +408,17 @@ function ProcedureRow({
     procIndex: number;
     selectedCurrency: DisplayCurrency;
     animConfig: PricelistAnimationConfig;
-}) {
+}
+
+const ProcedureRow = memo(function ProcedureRow({
+    procedure,
+    allDoctors,
+    t,
+    resolveProcedureLabel,
+    procIndex,
+    selectedCurrency,
+    animConfig,
+}: ProcedureRowProps) {
     const [expanded, setExpanded] = useState(false);
     const supplementaryFields = extractProcedureSupplementaryFields(procedure.additionalFields);
     const hasSupplementaryFields =
@@ -634,7 +637,14 @@ function ProcedureRow({
             ) : null}
         </div>
     );
-}
+}, (prev, next) =>
+    prev.procedure === next.procedure &&
+    prev.selectedCurrency === next.selectedCurrency &&
+    prev.procIndex === next.procIndex &&
+    prev.resolveProcedureLabel === next.resolveProcedureLabel &&
+    prev.t === next.t &&
+    prev.allDoctors === next.allDoctors
+);
 
 /* ------------------------------------------------------------------ */
 /*  Category list — see `./pricing/CategoryList.tsx` (extracted)        */
@@ -1117,13 +1127,25 @@ export function UnifiedPriceListClientIsland({
         resolveSubcategoryLabel,
     ]);
 
-    const procedureSearchTextById = useMemo(() => {
+    // Normalized search text per procedure id — built off the main thread via the price worker.
+    // Shows all procedures while the index is building (empty Map) to avoid a flash of empty results.
+    const [procedureSearchTextById, setProcedureSearchTextById] = useState<Map<number, string>>(
+        new Map()
+    );
+    const searchIndexRevisionRef = useRef(0);
+
+    useEffect(() => {
+        if (filteredCategories.length === 0) {
+            setProcedureSearchTextById(new Map());
+            return;
+        }
+
+        const revision = ++searchIndexRevisionRef.current;
         const fallbackSubcategoryLabel = t('pricing.otherProcedures', 'Other procedures');
-        const index = new Map<number, string>();
+        const entries: IndexBuildEntry[] = [];
 
         for (const category of filteredCategories) {
             const localizedCategoryLabel = resolveCategoryLabel(category.category);
-
             for (const procedure of category.procedures) {
                 const localizedProcedureLabel = resolveProcedureLabel(procedure);
                 const rawSubcategoryLabel =
@@ -1135,15 +1157,14 @@ export function UnifiedPriceListClientIsland({
                     fallbackSubcategoryLabel
                 );
                 const matchedDoctors = procedure.doctorPrices
-                    .map((doctorPrice) => {
-                        if (doctorPrice.staffId == null) return null;
-                        return pricingDoctorById.get(doctorPrice.staffId) ?? null;
-                    })
-                    .filter((doctor): doctor is PricingDoctor => doctor != null);
+                    .map((dp) =>
+                        dp.staffId != null ? (pricingDoctorById.get(dp.staffId) ?? null) : null
+                    )
+                    .filter((d): d is PricingDoctor => d != null);
 
-                index.set(
-                    procedure.id,
-                    buildNormalizedSearchText([
+                entries.push({
+                    id: procedure.id,
+                    textCandidates: [
                         procedure.name,
                         localizedProcedureLabel,
                         procedure.slug ?? '',
@@ -1153,21 +1174,24 @@ export function UnifiedPriceListClientIsland({
                         localizedSubcategoryLabel,
                         procedure.description ?? '',
                         procedure.shortDescription ?? '',
-                        ...matchedDoctors.flatMap((doctor) => [
-                            doctor.name,
-                            doctor.title ?? '',
-                            doctor.specialization ?? '',
+                        ...matchedDoctors.flatMap((d) => [
+                            d.name,
+                            d.title ?? '',
+                            d.specialization ?? '',
                         ]),
-                        ...procedure.doctorPrices.flatMap((doctorPrice) => [
-                            doctorPrice.staffName,
-                            doctorPrice.description ?? '',
+                        ...procedure.doctorPrices.flatMap((dp) => [
+                            dp.staffName,
+                            dp.description ?? '',
                         ]),
-                    ])
-                );
+                    ],
+                });
             }
         }
 
-        return index;
+        priceWorker.buildSearchIndex(entries).then((indexEntries) => {
+            if (searchIndexRevisionRef.current !== revision) return;
+            startTransition(() => setProcedureSearchTextById(new Map(indexEntries)));
+        });
     }, [
         filteredCategories,
         pricingDoctorById,
@@ -1175,36 +1199,37 @@ export function UnifiedPriceListClientIsland({
         resolveProcedureLabel,
         resolveSubcategoryLabel,
         t,
+        priceWorker,
     ]);
 
     const searchFilteredCategories = useMemo<UnifiedCategory[]>(() => {
         if (deferredSearchTokens.length === 0) return filteredCategories;
+        // Worker index not yet ready — show all results rather than an empty list.
+        if (procedureSearchTextById.size === 0) return filteredCategories;
 
         return filteredCategories
-            .map((category) => {
-                return {
-                    ...category,
-                    procedures: category.procedures.filter((procedure) => {
-                        if (
-                            matchesNormalizedSearchText(
-                                deferredSearchTokens,
-                                procedureSearchTextById.get(procedure.id) ?? ''
-                            )
-                        ) {
-                            return true;
-                        }
+            .map((category) => ({
+                ...category,
+                procedures: category.procedures.filter((procedure) => {
+                    if (
+                        matchesNormalizedSearchText(
+                            deferredSearchTokens,
+                            procedureSearchTextById.get(procedure.id) ?? ''
+                        )
+                    ) {
+                        return true;
+                    }
 
-                        return decisionProblemSearchEntries.some(({ problem, searchText }) =>
-                            isProcedureMatchForDecisionProblem(problem, {
-                                id: procedure.id,
-                                name: procedure.name,
-                                slug: procedure.slug,
-                            }) &&
-                            matchesNormalizedSearchText(deferredSearchTokens, searchText)
-                        );
-                    }),
-                };
-            })
+                    return decisionProblemSearchEntries.some(({ problem, searchText }) =>
+                        isProcedureMatchForDecisionProblem(problem, {
+                            id: procedure.id,
+                            name: procedure.name,
+                            slug: procedure.slug,
+                        }) &&
+                        matchesNormalizedSearchText(deferredSearchTokens, searchText)
+                    );
+                }),
+            }))
             .filter((category) => category.procedures.length > 0);
     }, [
         decisionProblemSearchEntries,
@@ -1491,6 +1516,29 @@ export function UnifiedPriceListClientIsland({
         trackPriceListConsultationCtaDeferred('pricing-header');
     }, []);
 
+    const renderProcedureRow = useCallback(
+        ({
+            procedure,
+            catIndex: _catIndex,
+            procIndex,
+        }: {
+            procedure: UnifiedProcedureRow;
+            catIndex: number;
+            procIndex: number;
+        }) => (
+            <ProcedureRow
+                procedure={procedure}
+                allDoctors={pricingDoctors}
+                t={t}
+                resolveProcedureLabel={resolveProcedureLabel}
+                procIndex={procIndex}
+                selectedCurrency={effectiveDisplayCurrency}
+                animConfig={animConfig}
+            />
+        ),
+        [pricingDoctors, t, resolveProcedureLabel, effectiveDisplayCurrency, animConfig]
+    );
+
     /* ------------------------------------------------------------------ */
     /*  Render                                                              */
     /* ------------------------------------------------------------------ */
@@ -1558,17 +1606,7 @@ export function UnifiedPriceListClientIsland({
                         allExpanded={allExpanded}
                         procedureCategories={procedureCategories}
                         resultsMotionKey={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}|category=${selectedCategoryKey ?? 'all'}|subcategory=${selectedSubcategoryKey ?? 'all'}`}
-                        renderProcedureRow={({ procedure, catIndex: _catIndex, procIndex }) => (
-                            <ProcedureRow
-                                procedure={procedure}
-                                allDoctors={pricingDoctors}
-                                t={t}
-                                resolveProcedureLabel={resolveProcedureLabel}
-                                procIndex={procIndex}
-                                selectedCurrency={effectiveDisplayCurrency}
-                                animConfig={animConfig}
-                            />
-                        )}
+                        renderProcedureRow={renderProcedureRow}
                         resolveCategoryLabel={resolveCategoryLabel}
                         resolveSubcategoryLabel={resolveSubcategoryLabel}
                     />

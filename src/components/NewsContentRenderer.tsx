@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { measureThenMutate } from '@/lib/performance/domBatch';
 
 interface NewsContentRendererProps {
     html: string;
@@ -267,8 +268,13 @@ export default function NewsContentRenderer({ html, className }: NewsContentRend
             }
         });
 
-        const pollElements = el.querySelectorAll<HTMLElement>('[data-type="poll"]');
-        const detectedPolls: Array<{ id: string; question: string; options: string[] }> = [];
+        const pollElements = Array.from(el.querySelectorAll<HTMLElement>('[data-type="poll"]'));
+        const pollCandidates: Array<{
+            id: string;
+            question: string;
+            options: string[];
+            element: HTMLElement;
+        }> = [];
 
         pollElements.forEach((pollEl, i) => {
             const question = pollEl.dataset.question || '';
@@ -280,12 +286,7 @@ export default function NewsContentRenderer({ html, className }: NewsContentRend
             }
             if (question && options.length > 0) {
                 const id = `poll-${i}`;
-                pollEl.id = id;
-                const measuredHeight = Math.ceil(pollEl.getBoundingClientRect().height);
-                pollEl.style.minHeight = `${Math.max(measuredHeight, 220)}px`;
-                pollEl.classList.add('news-poll-host');
-                pollEl.innerHTML = '';
-                detectedPolls.push({ id, question, options });
+                pollCandidates.push({ id, question, options, element: pollEl });
             }
         });
 
@@ -328,7 +329,29 @@ export default function NewsContentRenderer({ html, className }: NewsContentRend
             }
         });
 
-        setPolls(detectedPolls);
+        // Batch layout reads/writes to avoid forced reflow warnings.
+        measureThenMutate(
+            () =>
+                pollCandidates.map((candidate) => ({
+                    ...candidate,
+                    measuredHeight: Math.ceil(candidate.element.getBoundingClientRect().height),
+                })),
+            (measured) => {
+                const detectedPolls: Array<{ id: string; question: string; options: string[] }> = [];
+                measured.forEach((candidate) => {
+                    candidate.element.id = candidate.id;
+                    candidate.element.style.minHeight = `${Math.max(candidate.measuredHeight, 220)}px`;
+                    candidate.element.classList.add('news-poll-host');
+                    candidate.element.innerHTML = '';
+                    detectedPolls.push({
+                        id: candidate.id,
+                        question: candidate.question,
+                        options: candidate.options,
+                    });
+                });
+                setPolls(detectedPolls);
+            }
+        );
     }, [html]);
 
     return (

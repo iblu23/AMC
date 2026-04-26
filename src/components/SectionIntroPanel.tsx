@@ -264,7 +264,9 @@ const SectionIntroPanel = memo(
                             viewport={{ once: true }}
                             transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
                             className={`relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal ${
-                                titleFontFamily ? 'font-semibold' : 'font-script'
+                                titleFontFamily
+                                    ? 'font-semibold'
+                                    : 'font-[family-name:var(--font-poltawski-nowy)] font-semibold'
                             }`}
                             style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
                         >
