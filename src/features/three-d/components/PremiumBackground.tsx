@@ -14,9 +14,9 @@ import {
 } from 'three';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { useHardwareCapabilities } from '@/hooks/useHardwareCapabilities';
-import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
-import type { PremiumQuality } from '@/components/3d/premiumBackgroundTypes';
 import { detectWebGLCapabilities } from '@/utils/webgl';
+import type { PremiumQuality } from '../types';
+import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 
 export type { PremiumQuality };
 
