@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "generatedAt": "2026-04-26T14:08:22.293Z",
+    "kind": "bundle-budget-report"
+  },
+  "thresholds": {
+    "initialGzipKb": 300,
+    "totalGzipKb": 700
+  },
+  "baseline": {
+    "initialGzipKb": 300,
+    "totalGzipKb": 700
+  },
+  "measured": {
+    "initialGzipKb": 130.25,
+    "totalGzipKb": 1954.49
+  },
+  "deltas": {
+    "initialPercent": -56.58,
+    "totalPercent": 179.21
+  },
+  "details": {
+    "chunkCount": 622,
+    "sharedChunks": [
+      "static/chunks/webpack-14bb0b92863e9e66.js",
+      "static/chunks/4bd1b696-7281820e82fc5615.js",
+      "static/chunks/60867-f27b84a9f8bdcd1c.js",
+      "static/chunks/60215-a1bdc744014e55e1.js",
+      "static/chunks/1875-1cc2c608a9f3077f.js",
+      "static/chunks/66220-f56ebe8e47190c87.js",
+      "static/chunks/84035-32cefdeaad784559.js",
+      "static/chunks/91798-8b363fffd0428be9.js",
+      "static/chunks/77979-36c2294759c23880.js",
+      "static/chunks/45963-ac689a30bd4c0d31.js",
+      "static/chunks/9460-4acbf8519129d998.js",
+      "static/chunks/main-app-1fb7e1e4041afd76.js"
+    ]
+  },
+  "violations": [
+    "Bundle total gzip 1954.49KB exceeded 700KB"
+  ],
+  "regressions": [
+    "Total bundle regressed by 179.21% (baseline 700KB)"
+  ],
+  "status": "fail"
+}

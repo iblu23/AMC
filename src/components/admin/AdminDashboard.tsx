@@ -31,23 +31,72 @@ const logo = '/Napis.svg';
 import AdminLayout from '../../components/AdminLayout';
 import { ADMIN_NAV_SECTION_IDS, groupAdminNavItems } from './adminNavigationAccess';
 
-// Lazy load all admin tabs — only the active tab's chunk is loaded
-const Dashboard = lazy(() => import('./Dashboard'));
-const StaffManager = lazy(() => import('./StaffManager'));
-const NewsManager = lazy(() => import('./NewsManager'));
-const ImageManager = lazy(() => import('./ImageManager'));
-const ClientMessagesManager = lazy(() => import('./ClientMessagesManager'));
-const PriceManager = lazy(() => import('./PriceManagerUnified'));
-const ProceduresManager = lazy(() => import('./ProceduresManager'));
-const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
-const AccountSettings = lazy(() => import('./AccountSettings'));
-const AdminUsersManager = lazy(() => import('./AdminUsersManager'));
-const ChatbotManager = lazy(() => import('./ChatbotManager'));
-const AgentPlatformManager = lazy(() => import('./AgentPlatformManager'));
-const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
-const PatientContentManager = lazy(() => import('./PatientContentManager'));
-const LocalSeoManager = lazy(() => import('./LocalSeoManager'));
-const SeoCommandCenter = lazy(() => import('./seo-command-center/SeoCommandCenter'));
+// Group related admin tabs into a few async bundles to avoid one chunk per tab.
+const Dashboard = lazy(() =>
+    import('./bundles/AdminCoreBundle').then((module) => ({ default: module.Dashboard }))
+);
+const ClientMessagesManager = lazy(() =>
+    import('./bundles/AdminCoreBundle').then((module) => ({
+        default: module.ClientMessagesManager,
+    }))
+);
+const AccountSettings = lazy(() =>
+    import('./bundles/AdminCoreBundle').then((module) => ({ default: module.AccountSettings }))
+);
+const AdminUsersManager = lazy(() =>
+    import('./bundles/AdminCoreBundle').then((module) => ({ default: module.AdminUsersManager }))
+);
+
+const StaffManager = lazy(() =>
+    import('./bundles/AdminBusinessBundle').then((module) => ({ default: module.StaffManager }))
+);
+const ProceduresManager = lazy(() =>
+    import('./bundles/AdminBusinessBundle').then((module) => ({
+        default: module.ProceduresManager,
+    }))
+);
+const PriceManager = lazy(() =>
+    import('./bundles/AdminBusinessBundle').then((module) => ({ default: module.PriceManager }))
+);
+
+const NewsManager = lazy(() =>
+    import('./bundles/AdminContentBundle').then((module) => ({ default: module.NewsManager }))
+);
+const ImageManager = lazy(() =>
+    import('./bundles/AdminContentBundle').then((module) => ({ default: module.ImageManager }))
+);
+const GallerySectionsManager = lazy(() =>
+    import('./bundles/AdminContentBundle').then((module) => ({
+        default: module.GallerySectionsManager,
+    }))
+);
+const TestimonialsManager = lazy(() =>
+    import('./bundles/AdminContentBundle').then((module) => ({
+        default: module.TestimonialsManager,
+    }))
+);
+const PatientContentManager = lazy(() =>
+    import('./bundles/AdminContentBundle').then((module) => ({
+        default: module.PatientContentManager,
+    }))
+);
+
+const LocalSeoManager = lazy(() =>
+    import('./bundles/AdminAdvancedBundle').then((module) => ({ default: module.LocalSeoManager }))
+);
+const SeoCommandCenter = lazy(() =>
+    import('./bundles/AdminAdvancedBundle').then((module) => ({
+        default: module.SeoCommandCenter,
+    }))
+);
+const ChatbotManager = lazy(() =>
+    import('./bundles/AdminAdvancedBundle').then((module) => ({ default: module.ChatbotManager }))
+);
+const AgentPlatformManager = lazy(() =>
+    import('./bundles/AdminAdvancedBundle').then((module) => ({
+        default: module.AgentPlatformManager,
+    }))
+);
 
 type TabType =
     | 'dashboard'
@@ -282,8 +331,8 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         const prefetchTabs = () => {
-            void import('./LocalSeoManager');
-            void import('./NewsManager');
+            void import('./bundles/AdminAdvancedBundle');
+            void import('./bundles/AdminContentBundle');
         };
 
         if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {

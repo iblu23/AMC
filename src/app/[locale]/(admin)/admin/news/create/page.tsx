@@ -64,19 +64,37 @@ import {
 } from '@/domains/news/seo-utils';
 import { DEFAULT_SEO, type NewsSeoMetadata } from '@/domains/news/types';
 
-// Lazy load SEO preview components - only needed when SEO tab is active
-const SerpPreview = dynamic(() => import('@/components/admin/news-editor/SerpPreview'), {
-    ssr: false,
-    loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-32" />,
-});
-const SocialPreview = dynamic(() => import('@/components/admin/news-editor/SocialPreview'), {
-    ssr: false,
-    loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-32" />,
-});
-const SeoScorePanel = dynamic(() => import('@/components/admin/news-editor/SeoScorePanel'), {
-    ssr: false,
-    loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-24" />,
-});
+// Lazy load SEO previews as one editor bundle when the SEO tab needs them.
+const SerpPreview = dynamic(
+    () =>
+        import('@/components/admin/news-editor/NewsSeoPreviewBundle').then(
+            (module) => module.SerpPreview
+        ),
+    {
+        ssr: false,
+        loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-32" />,
+    }
+);
+const SocialPreview = dynamic(
+    () =>
+        import('@/components/admin/news-editor/NewsSeoPreviewBundle').then(
+            (module) => module.SocialPreview
+        ),
+    {
+        ssr: false,
+        loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-32" />,
+    }
+);
+const SeoScorePanel = dynamic(
+    () =>
+        import('@/components/admin/news-editor/NewsSeoPreviewBundle').then(
+            (module) => module.SeoScorePanel
+        ),
+    {
+        ssr: false,
+        loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-24" />,
+    }
+);
 // import toast, { Toaster } from "react-hot-toast";
 // Note: Toast library not found in project, using local notifications or console for now.
 

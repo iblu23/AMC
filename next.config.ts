@@ -504,14 +504,14 @@ const nextConfig: NextConfig = {
         if (!isServer) {
             config.optimization = config.optimization || {};
 
-            // Enhanced code-splitting: 12+ cache groups for aggressive optimization
+            // Balanced code-splitting: keep route isolation while avoiding tiny admin chunks.
             config.optimization.splitChunks = {
                 chunks: 'all' as const,
                 minSize: 20000,
-                maxSize: 200000, // Force any chunk >200KB to be split further, reducing per-chunk parse time
+                maxSize: 350000, // Avoid re-splitting intentional admin/editor bundles into many 56-76KB files.
                 minRemainingSize: 0,
-                maxAsyncRequests: 30,
-                maxInitialRequests: 30,
+                maxAsyncRequests: 20,
+                maxInitialRequests: 20,
                 cacheGroups: {
                     ...(typeof config.optimization.splitChunks === 'object'
                         ? config.optimization.splitChunks.cacheGroups
@@ -527,6 +527,7 @@ const nextConfig: NextConfig = {
                         priority: 95,
                         reuseExistingChunk: true,
                         enforce: true,
+                        maxSize: 0,
                     },
 
                     // ─ NEW: Isolate React core and hydration (highest priority)

@@ -5,12 +5,16 @@
     "type": "module",
     "browserslist": {
         "production": [
-            "chrome >= 96",
-            "edge >= 96",
-            "firefox >= 94",
-            "safari >= 15.4",
-            "samsung >= 17",
-            "not dead"
+            "chrome >= 120",
+            "edge >= 120",
+            "firefox >= 121",
+            "safari >= 17.2",
+            "ios_saf >= 17.2",
+            "and_chr >= 120",
+            "and_ff >= 121",
+            "samsung >= 23",
+            "not dead",
+            "not op_mini all"
         ],
         "development": [
             "last 1 chrome version",
@@ -29,7 +33,7 @@
         "recover:dev": "pkill -f 'next dev' || true; npm run clean:next; npm run dev:stable",
         "prebuild": "npm run clean:next",
         "build": "NODE_OPTIONS='--max-old-space-size=6144' next build --webpack",
-        "postbuild": "node scripts/ci/verify-marketing-client-manifest.mjs",
+        "postbuild": "node scripts/perf/remove-next-nomodule-polyfills.mjs && node scripts/ci/verify-marketing-client-manifest.mjs",
         "ci:guard:marketing-manifest": "node scripts/ci/verify-marketing-client-manifest.mjs",
         "vercel-build": "npm run build",
         "build:analyze": "ANALYZE=true ANALYZE_REPORT_DIR=.next/analyze NODE_OPTIONS='--max-old-space-size=6144' next build --webpack",

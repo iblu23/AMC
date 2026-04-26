@@ -127,72 +127,6 @@ function suppressAbortRejections(): void {
 }
 
 /**
- * Polyfill `crypto.randomUUID` for older browsers that lack it.
- * Uses crypto.getRandomValues as the entropy source.
- * Production browserslist targets (Chrome/Edge/Firefox ≥ mid-90s, Safari ≥ 15.4)
- * ship native `randomUUID`; this remains a no-op fast path for those and a
- * safety net for embedded WebViews or misconfigured clients.
- */
-function polyfillCryptoRandomUUID(): void {
-    if (typeof crypto === 'undefined') return;
-    if (typeof crypto.randomUUID === 'function') return;
-
-    // Polyfill using crypto.getRandomValues (widely supported)
-    Object.defineProperty(crypto, 'randomUUID', {
-        value: function randomUUID(): string {
-            const bytes = new Uint8Array(16);
-            crypto.getRandomValues(bytes);
-            // Set version 4 bits
-            bytes[6] = (bytes[6] & 0x0f) | 0x40;
-            // Set variant bits
-            bytes[8] = (bytes[8] & 0x3f) | 0x80;
-
-            const hex = Array.from(bytes)
-                .map((b) => b.toString(16).padStart(2, '0'))
-                .join('');
-
-            return [
-                hex.slice(0, 8),
-                hex.slice(8, 12),
-                hex.slice(12, 16),
-                hex.slice(16, 20),
-                hex.slice(20, 32),
-            ].join('-');
-        },
-        writable: false,
-        enumerable: false,
-        configurable: true,
-    });
-}
-
-/**
- * Polyfill `requestIdleCallback` for Safari and older Firefox.
- * Falls back to setTimeout with a 50ms budget.
- */
-function polyfillRequestIdleCallback(): void {
-    if (typeof window === 'undefined') return;
-    if (typeof window.requestIdleCallback === 'function') return;
-
-    (window as Window & { requestIdleCallback: typeof requestIdleCallback }).requestIdleCallback = (
-        callback: IdleRequestCallback
-    ): number => {
-        const start = Date.now();
-        return window.setTimeout(() => {
-            callback({
-                didTimeout: false,
-                timeRemaining: () => Math.max(0, 50 - (Date.now() - start)),
-            });
-        }, 1) as unknown as number;
-    };
-
-    (window as Window & { cancelIdleCallback: typeof cancelIdleCallback }).cancelIdleCallback = (
-        id: number
-    ): void => {
-        clearTimeout(id);
-    };
-}
-
-/**
  * Apply CSS custom property fallbacks for browsers with limited support.
  * Sets data attributes on <html> for CSS targeting.
  */
@@ -282,10 +216,6 @@ function fixFirefoxScrollbars(): void {
  * Call this once during application bootstrap.
  */
 export function initCrossBrowserCompat(): void {
-    // Polyfills (safe to run multiple times)
-    polyfillCryptoRandomUUID();
-    polyfillRequestIdleCallback();
-
     // Browser-specific fixes
     applyBrowserDataAttributes();
     fixSafariBackdropFilter();
