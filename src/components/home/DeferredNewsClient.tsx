@@ -27,7 +27,7 @@ export function DeferredNewsClient({ initialArticles }: DeferredNewsClientProps)
     const [visible, setVisible] = useState(false);
     const hostRef = useRef<HTMLDivElement>(null);
     const idleIdRef = useRef<number | null>(null);
-    const timeoutIdRef = useRef<number | null>(null);
+    const timeoutIdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const revealWhenIdle = () => {
         if (visible) return;

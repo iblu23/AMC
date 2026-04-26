@@ -44,6 +44,10 @@ export function PremiumBackgroundFallback({
     return (
         <div
             className={`${fixed ? 'fixed inset-0 z-0 h-[100dvh] w-screen pointer-events-none rounded-none sm:rounded-[2rem]' : 'absolute inset-0'} overflow-hidden ${className ?? ''}`}
+            style={{
+                background:
+                    'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)',
+            }}
         >
             <div className="premium-fallback-root">
                 <div className="premium-fallback-wave premium-fallback-wave--a" />
@@ -58,10 +62,10 @@ export function PremiumBackgroundFallback({
                     border-radius: inherit;
                     background: linear-gradient(
                         135deg,
-                        rgba(var(--beige-pearl-rgb, 251, 248, 245), 0.96) 0%,
-                        rgba(var(--beige-cashmere-rgb, 229, 221, 227), 0.84) 46%,
-                        rgba(var(--beige-iris-rgb, 232, 226, 240), 0.8) 72%,
-                        rgba(var(--beige-pearl-rgb, 251, 248, 245), 0.96) 100%
+                        rgb(var(--beige-pearl-rgb, 251, 248, 245)) 0%,
+                        rgb(var(--beige-cashmere-rgb, 229, 221, 227)) 46%,
+                        rgb(var(--beige-iris-rgb, 232, 226, 240)) 72%,
+                        rgb(var(--beige-pearl-rgb, 251, 248, 245)) 100%
                     );
                     animation: premium-fallback-phase 14s ease-in-out infinite;
                     filter: hue-rotate(var(--pb-hue));

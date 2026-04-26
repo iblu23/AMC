@@ -4,6 +4,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import type { PartnerLogoData } from '@/components/PartnersClient';
 
+type IdleCapableGlobal = typeof globalThis & {
+    requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
+    cancelIdleCallback?: (handle: number) => void;
+};
+
 const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
     ssr: false,
     loading: () => (
@@ -64,13 +69,18 @@ export default function HomeMarketingBelowHero({
         if (typeof window === 'undefined') return;
 
         const activate = () => setShouldMountDeferred(true);
-        if ('requestIdleCallback' in window) {
-            const id = window.requestIdleCallback(activate, { timeout: 1500 });
-            return () => window.cancelIdleCallback(id);
+        const idleGlobal = globalThis as IdleCapableGlobal;
+        if (typeof idleGlobal.requestIdleCallback === 'function') {
+            const id = idleGlobal.requestIdleCallback(activate, { timeout: 1500 });
+            return () => {
+                if (typeof idleGlobal.cancelIdleCallback === 'function') {
+                    idleGlobal.cancelIdleCallback(id);
+                }
+            };
         }
 
-        const timeoutId = window.setTimeout(activate, 900);
-        return () => window.clearTimeout(timeoutId);
+        const timeoutId = globalThis.setTimeout(activate, 900);
+        return () => globalThis.clearTimeout(timeoutId);
     }, []);
 
     return (

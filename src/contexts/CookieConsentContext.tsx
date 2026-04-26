@@ -14,6 +14,7 @@ import {
     type ConsentRegion,
     CONSENT_VERSION,
     DEFAULT_PREFERENCES,
+    ACCEPT_ALL_PREFERENCES,
     REJECT_ALL_PREFERENCES,
     EU_EEA_COUNTRIES,
 } from '@/lib/cookies/types';
