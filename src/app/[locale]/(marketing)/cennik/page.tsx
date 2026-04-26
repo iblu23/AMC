@@ -32,6 +32,7 @@ import { recordRolloutDecision } from '@/server/observability/priceListObservabi
 import { log } from '@/lib/logger';
 import type { PriceCategory, PriceListMeta, PricingDoctor } from '@/services/api';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
+import { QueryProviders } from '@/app/providers/QueryProviders';
 
 const PRICE_LIST_METADATA: Record<
     string,
@@ -434,13 +435,15 @@ export default async function PriceListPage({
                     </section>
                 }
             >
-                <UnifiedPriceList
-                    initialPriceListData={initialPriceList.data}
-                    initialPriceListMeta={initialPriceList.meta}
-                    initialPricingDoctors={initialPricingDoctors}
-                    initialSectionBackgroundUrl={initialSectionBackgroundUrl}
-                    initialProcedureCategories={initialProcedureCategories}
-                />
+                <QueryProviders>
+                    <UnifiedPriceList
+                        initialPriceListData={initialPriceList.data}
+                        initialPriceListMeta={initialPriceList.meta}
+                        initialPricingDoctors={initialPricingDoctors}
+                        initialSectionBackgroundUrl={initialSectionBackgroundUrl}
+                        initialProcedureCategories={initialProcedureCategories}
+                    />
+                </QueryProviders>
             </Suspense>
 
             {/* Web Vitals monitoring */}
