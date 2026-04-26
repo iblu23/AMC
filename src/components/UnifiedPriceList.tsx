@@ -802,13 +802,22 @@ export function UnifiedPriceListClientIsland({
         if (!hasHydrated) return;
         const nextSnapshot = snapshotCurrencySearchParam(currencySearchParam);
         const previous = currencyParamSnapshotForRefreshRef.current;
-        if (shouldRscRefreshOnCurrencyParamSnapshotChange(previous, nextSnapshot)) {
+        const shouldRefresh =
+            shouldRscRefreshOnCurrencyParamSnapshotChange(previous, nextSnapshot) &&
+            !currencySwitchInFlight;
+        if (shouldRefresh) {
             startRefreshTransition(() => {
                 router.refresh();
             });
         }
         currencyParamSnapshotForRefreshRef.current = nextSnapshot;
-    }, [currencySearchParam, hasHydrated, router, startRefreshTransition]);
+    }, [
+        currencySearchParam,
+        hasHydrated,
+        router,
+        startRefreshTransition,
+        currencySwitchInFlight,
+    ]);
 
     useEffect(() => {
         if (!hasHydrated || !currencySwitchInFlight) return;

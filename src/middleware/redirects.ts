@@ -18,9 +18,12 @@ import { log } from '@/lib/logger';
 interface RedirectCache {
     redirects: Map<string, Redirect>;
     loadedAt: number;
+    lastLoadErrorAt: number;
+    refreshPromise: Promise<void> | null;
 }
 
 const CACHE_TTL_MS = 60_000; // 60 seconds
+const ERROR_RETRY_COOLDOWN_MS = 30_000; // avoid retry storm on DB failures
 const globalForCache = globalThis as unknown as { _redirectCache?: RedirectCache };
 
 function getCache(): RedirectCache {
@@ -28,6 +31,8 @@ function getCache(): RedirectCache {
         globalForCache._redirectCache = {
             redirects: new Map(),
             loadedAt: 0,
+            lastLoadErrorAt: 0,
+            refreshPromise: null,
         };
     }
     return globalForCache._redirectCache;
@@ -38,10 +43,27 @@ function isCacheValid(): boolean {
     return Date.now() - cache.loadedAt < CACHE_TTL_MS && cache.redirects.size > 0;
 }
 
+function canRetryAfterFailure(cache: RedirectCache): boolean {
+    if (cache.lastLoadErrorAt === 0) return true;
+    return Date.now() - cache.lastLoadErrorAt >= ERROR_RETRY_COOLDOWN_MS;
+}
+
+function shouldRefreshCache(cache: RedirectCache): boolean {
+    if (cache.refreshPromise) return false;
+    if (isCacheValid()) return false;
+    return canRetryAfterFailure(cache);
+}
+
 async function loadRedirectsIntoCache(): Promise<void> {
+    const cache = getCache();
+    if (cache.refreshPromise) {
+        await cache.refreshPromise;
+        return;
+    }
+
+    cache.refreshPromise = (async () => {
     try {
         const redirects = await getAllActiveRedirects();
-        const cache = getCache();
         cache.redirects.clear();
 
         for (const redirect of redirects) {
@@ -51,17 +73,24 @@ async function loadRedirectsIntoCache(): Promise<void> {
         }
 
         cache.loadedAt = Date.now();
+        cache.lastLoadErrorAt = 0;
 
         log.info('Redirect cache refreshed', {
             route: 'middleware/redirects',
             count: redirects.length,
         });
     } catch (error) {
+        cache.lastLoadErrorAt = Date.now();
         log.error('Failed to load redirects into cache', {
             route: 'middleware/redirects',
             error: (error as Error).message,
         });
+    } finally {
+        cache.refreshPromise = null;
     }
+    })();
+
+    await cache.refreshPromise;
 }
 
 function normalizePath(path: string): string {
@@ -91,12 +120,17 @@ export async function checkRedirect(request: NextRequest): Promise<NextResponse 
         return null;
     }
 
-    // Refresh cache if needed
-    if (!isCacheValid()) {
-        await loadRedirectsIntoCache();
+    // Refresh cache only when needed, with failure cooldown and single-flight.
+    // If we already have stale entries, refresh in background to keep navigation fast.
+    const cache = getCache();
+    if (!isCacheValid() && shouldRefreshCache(cache)) {
+        if (cache.redirects.size === 0) {
+            await loadRedirectsIntoCache();
+        } else {
+            void loadRedirectsIntoCache();
+        }
     }
 
-    const cache = getCache();
     const normalizedPath = normalizePath(pathname);
 
     // Check for exact match
