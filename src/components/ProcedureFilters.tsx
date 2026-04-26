@@ -1,9 +1,21 @@
 import { memo, useRef } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
+import {
+    Bone,
+    ChevronDown,
+    ClipboardList,
+    Ear,
+    HeartPulse,
+    Sparkles,
+    Stethoscope,
+    Syringe,
+    Wand2,
+} from './icons';
 import ProcedureCard from './ProcedureCard';
 import SmartImage from '@/components/images/SmartImage';
+import { getProcedureCategoryMatchKey } from '@/lib/procedureCategoryVisuals';
 
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
@@ -45,6 +57,70 @@ interface ProcedureFiltersProps {
         itemKey: string
     ) => void;
 }
+
+const LEGACY_ICON_URLS = new Set(['/inne-icon.png']);
+
+const CATEGORY_ICON_BY_MATCH_KEY: Readonly<Record<string, LucideIcon>> = {
+    'chirurgia plastyczna': Sparkles,
+    'plastic surgery': Sparkles,
+    'chirurgia estetyczna': Wand2,
+    'cosmetic surgery': Wand2,
+    'medycyna estetyczna': Syringe,
+    'aesthetic medicine': Syringe,
+    'ginekologia estetyczna': HeartPulse,
+    'aesthetic gynecology': HeartPulse,
+    'chirurgia ogolna': Stethoscope,
+    'general surgery': Stethoscope,
+    ortopedia: Bone,
+    orthopedics: Bone,
+    laryngologia: Ear,
+    laryngology: Ear,
+    konsultacje: ClipboardList,
+    consultations: ClipboardList,
+    inne: ClipboardList,
+    other: ClipboardList,
+};
+
+const isLegacyIconUrl = (iconUrl: string | undefined): boolean =>
+    Boolean(iconUrl && (iconUrl.startsWith('/icons/') || LEGACY_ICON_URLS.has(iconUrl)));
+
+const getCategoryIcon = (category: Pick<ProcedureCategory, 'key' | 'name'>): LucideIcon => {
+    const matchKey = getProcedureCategoryMatchKey(category.name);
+    return (
+        CATEGORY_ICON_BY_MATCH_KEY[matchKey] ||
+        CATEGORY_ICON_BY_MATCH_KEY[category.key] ||
+        ClipboardList
+    );
+};
+
+const CategoryIcon = ({ category }: { category: ProcedureCategory }) => {
+    const customIconUrl =
+        category.iconUrl && !isLegacyIconUrl(category.iconUrl) ? category.iconUrl : null;
+    const Icon = getCategoryIcon(category);
+
+    return (
+        <div className="p-2.5 sm:p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
+            {customIconUrl ? (
+                <SmartImage
+                    src={customIconUrl}
+                    alt=""
+                    decorative
+                    className="w-7 h-7 object-contain"
+                    width={28}
+                    height={28}
+                    sizes="28px"
+                    criticalVisual
+                />
+            ) : (
+                <Icon
+                    aria-hidden="true"
+                    className="w-7 h-7 text-[color:var(--beige-ebony-hex,#3e2f25)]"
+                    strokeWidth={1.8}
+                />
+            )}
+        </div>
+    );
+};
 
 const SubcategorySection = memo(
     ({
@@ -231,20 +307,7 @@ const CategorySection = memo(
                         {/* Content */}
                         <div className="relative z-10 flex items-center justify-between gap-3 p-4 sm:p-6">
                             <div className="min-w-0 flex items-center gap-3 sm:gap-4">
-                                {category.iconUrl && (
-                                    <div className="p-2.5 sm:p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
-                                        <SmartImage
-                                            src={category.iconUrl}
-                                            alt=""
-                                            decorative
-                                            className="w-7 h-7 object-contain"
-                                            width={28}
-                                            height={28}
-                                            sizes="28px"
-                                            criticalVisual
-                                        />
-                                    </div>
-                                )}
+                                <CategoryIcon category={category} />
                                 <div className="min-w-0 text-left">
                                     <h3
                                         className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"

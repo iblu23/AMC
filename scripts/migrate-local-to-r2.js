@@ -169,7 +169,6 @@ function isLocalUrl(url) {
             url.startsWith('/Gallery/') ||
             url.startsWith('/team/') ||
             url.startsWith('/media/') ||
-            url.startsWith('/icons/') ||
             url.startsWith('/images/'))
     );
 }

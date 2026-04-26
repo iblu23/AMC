@@ -299,7 +299,6 @@ function isVersionedStaticAsset(pathname: string): boolean {
 function isPublicAssetPath(pathname: string): boolean {
     return (
         pathname.startsWith('/Gallery/') ||
-        pathname.startsWith('/icons/') ||
         pathname.startsWith('/uploads/') ||
         pathname.startsWith('/images/') ||
         pathname.startsWith('/media/')

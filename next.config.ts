@@ -95,9 +95,6 @@ const nextConfig: NextConfig = {
                 pathname: '/partners/**',
             },
             {
-                pathname: '/icons/**',
-            },
-            {
                 pathname: '/Gallery/**',
             },
             {
@@ -344,15 +341,6 @@ const nextConfig: NextConfig = {
             },
             {
                 source: '/Gallery/(.*)',
-                headers: [
-                    {
-                        key: 'Cache-Control',
-                        value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
-                    },
-                ],
-            },
-            {
-                source: '/icons/(.*)',
                 headers: [
                     {
                         key: 'Cache-Control',

@@ -7,8 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { adminApi } from '../../services/adminApi';
 import { useTranslation } from 'react-i18next';
 import { useAdminAccess } from '@/features/auth/components';
-import _logo from '../../../icons/logo.png';
-const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 import {
     LayoutDashboard,
     Users,
@@ -26,6 +24,8 @@ import {
     Shield,
     Mail,
 } from 'lucide-react';
+
+const logo = '/Napis.svg';
 
 // Shell always loaded
 import AdminLayout from '../../components/AdminLayout';

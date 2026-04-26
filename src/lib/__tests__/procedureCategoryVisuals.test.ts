@@ -18,7 +18,7 @@ describe('procedureCategoryVisuals', () => {
                 id: 1,
                 name: 'Chirurgia plastyczna',
                 slug: 'chirurgia-plastyczna',
-                icon_url: '/icons/plastic.svg',
+                icon_url: '/uploads/category-icons/plastic.webp',
                 background_image_url: '/images/plastic.jpg',
                 order_index: 1,
                 is_active: true,
@@ -28,7 +28,7 @@ describe('procedureCategoryVisuals', () => {
         ];
 
         expect(findProcedureCategoryVisual('  chirurgia   plastyczna ', categories)?.iconUrl).toBe(
-            '/icons/plastic.svg'
+            '/uploads/category-icons/plastic.webp'
         );
     });
 
@@ -38,7 +38,7 @@ describe('procedureCategoryVisuals', () => {
                 id: 2,
                 name: 'Medycyna estetyczna',
                 slug: 'medycyna-estetyczna',
-                icon_url: '/icons/aesthetic.svg',
+                icon_url: '/uploads/category-icons/aesthetic.webp',
                 background_image_url: '/images/aesthetic.jpg',
                 order_index: 2,
                 is_active: true,
@@ -52,12 +52,12 @@ describe('procedureCategoryVisuals', () => {
         expect(visual).toEqual({
             key: 'medycyna-estetyczna',
             name: 'Medycyna estetyczna',
-            iconUrl: '/icons/aesthetic.svg',
+            iconUrl: '/uploads/category-icons/aesthetic.webp',
             backgroundImageUrl: '/images/aesthetic.jpg',
         });
     });
 
-    it('uses fallback logo for Konsultacje when icon is missing', () => {
+    it('leaves category icon unset when no icon is configured', () => {
         const categories = [
             {
                 id: 3,
@@ -70,12 +70,10 @@ describe('procedureCategoryVisuals', () => {
             },
         ];
 
-        expect(findProcedureCategoryVisual('Konsultacje', categories)?.iconUrl).toBe(
-            '/inne-icon.png'
-        );
+        expect(findProcedureCategoryVisual('Konsultacje', categories)?.iconUrl).toBeUndefined();
     });
 
-    it('uses fallback icon for Inne when icon is missing', () => {
+    it('does not synthesize visual records for missing fallback categories', () => {
         const categories = [
             {
                 id: 31,
@@ -88,7 +86,8 @@ describe('procedureCategoryVisuals', () => {
             },
         ];
 
-        expect(findProcedureCategoryVisual('Inne', categories)?.iconUrl).toBe('/inne-icon.png');
+        expect(findProcedureCategoryVisual('Inne', categories)?.iconUrl).toBeUndefined();
+        expect(findProcedureCategoryVisual('Konsultacje', categories)).toBeNull();
     });
 
     it('keeps configured icon for Konsultacje when one exists', () => {
@@ -97,7 +96,7 @@ describe('procedureCategoryVisuals', () => {
                 id: 4,
                 name: 'Konsultacje',
                 slug: 'konsultacje',
-                icon_url: '/icons/consultations.svg',
+                icon_url: '/uploads/category-icons/consultations.webp',
                 order_index: 4,
                 is_active: true,
                 created_at: '2026-03-21T00:00:00.000Z',
@@ -106,7 +105,7 @@ describe('procedureCategoryVisuals', () => {
         ];
 
         expect(findProcedureCategoryVisual('Konsultacje', categories)?.iconUrl).toBe(
-            '/icons/consultations.svg'
+            '/uploads/category-icons/consultations.webp'
         );
     });
 });
