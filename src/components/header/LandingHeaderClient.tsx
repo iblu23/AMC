@@ -7,6 +7,7 @@ import {
     useCallback,
     useMemo,
     memo,
+    useTransition,
     type CSSProperties,
     type ComponentType,
 } from 'react';
@@ -160,6 +161,7 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
     const router = useRouter();
+    const [, startNavigationTransition] = useTransition();
     const langButtonRef = useRef<HTMLButtonElement>(null);
     const langMenuRef = useRef<HTMLDivElement>(null);
 
@@ -198,6 +200,29 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
         [localizeHref, normalizedPathname]
     );
 
+    const getLocalizedPath = useCallback(
+        (language: SupportedLocale) => {
+            const currentPath = pathname || '/';
+            let barePath = currentPath;
+
+            for (const loc of SUPPORTED_LOCALES) {
+                if (currentPath === `/${loc}`) {
+                    barePath = '/';
+                    break;
+                }
+
+                if (currentPath.startsWith(`/${loc}/`)) {
+                    barePath = currentPath.slice(loc.length + 1);
+                    break;
+                }
+            }
+
+            const normalizedPath = barePath === '/' ? '' : barePath;
+            return `/${language}${normalizedPath}`;
+        },
+        [pathname]
+    );
+
     const prefetchRoute = useCallback(
         (href: string, skipLocalePrefix = false) => {
             const targetPath = skipLocalePrefix ? href : `${localePrefix || '/pl'}${href}`;
@@ -211,6 +236,41 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
         },
         [router, localePrefix]
     );
+
+    const prefetchLocalizedPath = useCallback(
+        (language: SupportedLocale) => {
+            const targetPath = getLocalizedPath(language);
+            if (prefetchedRef.current.has(targetPath)) return;
+            prefetchedRef.current.add(targetPath);
+            router.prefetch(targetPath);
+        },
+        [getLocalizedPath, router]
+    );
+
+    useEffect(() => {
+        if (!langOpen || typeof window === 'undefined') return;
+
+        const warmLocaleTargets = () => {
+            for (const locale of SUPPORTED_LOCALES) {
+                if (locale !== currentLanguage) {
+                    prefetchLocalizedPath(locale);
+                }
+            }
+        };
+
+        const win = window as Window & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+            cancelIdleCallback?: (id: number) => void;
+        };
+
+        if (typeof win.requestIdleCallback === 'function') {
+            const idleId = win.requestIdleCallback(warmLocaleTargets, { timeout: 500 });
+            return () => win.cancelIdleCallback?.(idleId);
+        }
+
+        const timerId = window.setTimeout(warmLocaleTargets, 0);
+        return () => window.clearTimeout(timerId);
+    }, [currentLanguage, langOpen, prefetchLocalizedPath]);
 
     /* Close menus on route change. */
     useEffect(() => {
@@ -251,28 +311,24 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
             if (language === currentLanguage) return;
 
             const currentScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-            const currentPath = pathname || '/';
-            let barePath = currentPath;
-            for (const loc of SUPPORTED_LOCALES) {
-                if (currentPath === `/${loc}`) {
-                    barePath = '/';
-                    break;
-                }
-                if (currentPath.startsWith(`/${loc}/`)) {
-                    barePath = currentPath.slice(loc.length + 1);
-                    break;
-                }
-            }
-            const normalizedPath = barePath === '/' ? '' : barePath;
-            const newPath = `/${language}${normalizedPath}`;
+            const newPath = getLocalizedPath(language);
             if (typeof window !== 'undefined' && window.location.pathname !== newPath) {
-                router.replace(newPath, { scroll: false });
-                requestAnimationFrame(() => {
-                    window.scrollTo({ top: currentScrollY, behavior: 'auto' });
+                prefetchLocalizedPath(language);
+                startNavigationTransition(() => {
+                    router.replace(newPath, { scroll: false });
+                    requestAnimationFrame(() => {
+                        window.scrollTo({ top: currentScrollY, behavior: 'auto' });
+                    });
                 });
             }
         },
-        [currentLanguage, pathname, router]
+        [
+            currentLanguage,
+            getLocalizedPath,
+            prefetchLocalizedPath,
+            router,
+            startNavigationTransition,
+        ]
     );
 
     const localizedCtaHref = useMemo(
@@ -533,6 +589,8 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                                 role="menuitem"
                                                 type="button"
                                                 onClick={() => handleLanguageChange(lang.code)}
+                                                onMouseEnter={() => prefetchLocalizedPath(lang.code)}
+                                                onFocus={() => prefetchLocalizedPath(lang.code)}
                                                 className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-full px-4 py-2.5 text-left transition-transform duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 ${
                                                     isActive
                                                         ? 'text-beige-ebony font-medium'

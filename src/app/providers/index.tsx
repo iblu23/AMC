@@ -89,6 +89,7 @@ function CriticalProvidersContent({
     );
 }
 
+
 export function Providers({
     children,
     enableQueryClient = true,
@@ -97,14 +98,15 @@ export function Providers({
     const shouldMountPostFcpProviders = useAfterIdle();
 
     return (
-        <CriticalProvidersContent enableQueryClient={enableQueryClient}>
+        <>
+            <CriticalProvidersContent enableQueryClient={enableQueryClient}>
+                {children}
+            </CriticalProvidersContent>
             {enablePostFcpProviders && shouldMountPostFcpProviders ? (
-                <Suspense fallback={children}>
-                    <LazyPostFcpProvider>{children}</LazyPostFcpProvider>
+                <Suspense fallback={null}>
+                    <LazyPostFcpProvider />
                 </Suspense>
-            ) : (
-                children
-            )}
-        </CriticalProvidersContent>
+            ) : null}
+        </>
     );
 }

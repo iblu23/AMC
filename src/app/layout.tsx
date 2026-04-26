@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
 import '../index.css';
-import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO_CONFIG } from '@/lib/seoConfig';
 import { loadGlobalSeoConfig } from '@/lib/globalSeoConfig.server';
@@ -15,7 +14,6 @@ import {
     montserratFont,
 } from '@/lib/fonts';
 import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
-import { resolveCspNonceFromHeaders } from '@/lib/security/cspNonce';
 
 const ROOT_SOCIAL_IMAGE = {
     url: '/og-logo-card.png',
@@ -30,27 +28,6 @@ const ROOT_CHAT_ICON = {
     height: 205,
     alt: 'Art Medical Center brand icon',
 } as const;
-
-type BrowserEngine = 'gecko' | 'webkit' | 'blink' | 'unknown';
-
-function detectBrowserEngine(userAgent: string): BrowserEngine {
-    if (/Firefox/i.test(userAgent)) {
-        return 'gecko';
-    }
-
-    if (
-        /Safari/i.test(userAgent) &&
-        !/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(userAgent)
-    ) {
-        return 'webkit';
-    }
-
-    if (/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(userAgent)) {
-        return 'blink';
-    }
-
-    return 'unknown';
-}
 
 /**
  * Comprehensive inline critical CSS for above-fold rendering.
@@ -318,11 +295,7 @@ export default async function RootLayout({
     params: Promise<{ locale?: string }>;
 }) {
     const { locale } = await params;
-    const reqHeaders = await headers();
-    const cspNonce = resolveCspNonceFromHeaders(reqHeaders);
-    const normalizedCspNonce = cspNonce?.trim() ? cspNonce : undefined;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
-    const browserEngine = detectBrowserEngine(reqHeaders.get('user-agent') ?? '');
 
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
@@ -341,17 +314,15 @@ export default async function RootLayout({
         <html
             lang={lang}
             data-scroll-behavior="smooth"
-            data-browser-engine={browserEngine}
+            data-browser-engine="unknown"
             suppressHydrationWarning
         >
             <head>
                 <style
-                    nonce={normalizedCspNonce}
                     dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}
                     suppressHydrationWarning
                 />
 
-                {normalizedCspNonce ? <meta name="csp-nonce" content={normalizedCspNonce} /> : null}
                 <meta
                     name="description"
                     content={

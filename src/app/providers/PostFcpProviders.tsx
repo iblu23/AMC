@@ -20,7 +20,7 @@ import { useNavigationTracking, useLongTaskObservability } from '@/lib/observabi
  * Observability hooks (web vitals, navigation, long tasks) are also
  * initialized here since they're post-critical-path.
  */
-export function PostFcpProvidersContent({ children }: { children: ReactNode }) {
+export function PostFcpProvidersContent({ children = null }: { children?: ReactNode }) {
     // Detailed observers are internally gated by observability env flags.
     useNavigationTracking();
     useLongTaskObservability();
