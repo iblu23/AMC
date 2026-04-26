@@ -24,6 +24,7 @@ import {
     type ProcedureFaqItem,
 } from '@/features/procedures/faqModule';
 import {
+    GLASS_MODAL_PROCEDURE_TITLE,
     GLASS_SECTION_BODY,
     GLASS_SECTION_BODY_SAFETY,
 } from './glassProcedureSectionSurfaces';
@@ -290,6 +291,37 @@ function GlassSectionDescription({
     );
 }
 
+/** Headline in modal header: same glassmorphism family as `GlassSectionTitle`, at display scale. */
+function GlassProcedureModalTitle({
+    id,
+    children,
+    fontFamily: ff,
+}: {
+    id: string;
+    children: ReactNode;
+    fontFamily: string;
+}) {
+    return (
+        <div className={cn('min-w-0 flex-1', GLASS_MODAL_PROCEDURE_TITLE)}>
+            <div
+                className="pointer-events-none absolute inset-x-3 top-0 h-px sm:inset-x-4"
+                style={{
+                    background:
+                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.92) 50%, transparent 100%)',
+                }}
+                aria-hidden
+            />
+            <h2
+                id={id}
+                className="relative m-0 text-xl font-semibold leading-snug tracking-tight text-[#3f212e] sm:text-2xl sm:leading-[1.2]"
+                style={{ fontFamily: ff }}
+            >
+                {children}
+            </h2>
+        </div>
+    );
+}
+
 export function TreatmentProcedureModal({
     treatment,
     faqPagePath,
@@ -546,25 +578,13 @@ export function TreatmentProcedureModal({
 
                                   <div className="relative max-h-[90vh] overflow-y-auto overscroll-contain amc-modal-scrollbar px-5 pb-6 pt-5 [-webkit-overflow-scrolling:touch] sm:px-8 sm:pb-8 sm:pt-7">
                                       <header className="space-y-4">
-                                          <div className="flex items-start justify-between gap-4">
-                                              <div className="space-y-2">
-                                                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-700">
-                                                      {t(
-                                                          'treatmentModal.headerTag',
-                                                          'Treatment profile'
-                                                      )}
-                                                  </p>
-                                                  <h2
-                                                      id={titleId}
-                                                      className="text-2xl font-semibold leading-tight sm:text-3xl"
-                                                      style={{
-                                                          fontFamily:
-                                                              procedureAndCategoryNameFontFamily,
-                                                      }}
-                                                  >
-                                                      {modalState.content.name}
-                                                  </h2>
-                                              </div>
+                                          <div className="flex items-start justify-between gap-3 sm:gap-4">
+                                              <GlassProcedureModalTitle
+                                                  id={titleId}
+                                                  fontFamily={procedureAndCategoryNameFontFamily}
+                                              >
+                                                  {modalState.content.name}
+                                              </GlassProcedureModalTitle>
                                               <button
                                                   type="button"
                                                   onClick={closeModal}
@@ -684,9 +704,12 @@ export function TreatmentProcedureModal({
 
                                               {modalState.content.structuredSections.length > 0 ? (
                                                   <>
-                                                      <div className="my-6 sm:my-8">
-                                                          <SectionDivider />
-                                                      </div>
+                                                      {/* Separator between overview and structured blocks only. When overview is hidden, the divider under the header is enough—avoids a double line and empty band before the first clinical section. */}
+                                                      {showOverviewSection ? (
+                                                          <div className="my-6 sm:my-8">
+                                                              <SectionDivider />
+                                                          </div>
+                                                      ) : null}
                                                       <TreatmentStructuredSectionsPanel
                                                           sections={
                                                               modalState.content.structuredSections

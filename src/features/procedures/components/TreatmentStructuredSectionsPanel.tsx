@@ -59,7 +59,8 @@ export default function TreatmentStructuredSectionsPanel({
     useEffect(() => {
         const initial: Record<string, boolean> = {};
         for (const s of sections) {
-            initial[s.id] = !s.isCollapsed;
+            // Modal opens with all clinical/description sections collapsed; user expands as needed.
+            initial[s.id] = false;
         }
         setExpandedById(initial);
     }, [sections]);
@@ -71,7 +72,7 @@ export default function TreatmentStructuredSectionsPanel({
     return (
         <section aria-label={groupAriaLabel} className="space-y-4">
             {sections.map((section, index) => {
-                const expanded = expandedById[section.id] ?? !section.isCollapsed;
+                const expanded = expandedById[section.id] ?? false;
                 const toggle = () =>
                     setExpandedById((prev) => ({
                         ...prev,
