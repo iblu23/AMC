@@ -17,6 +17,15 @@ const DEFAULT_QUALITY: Record<OptimizedImageFormat, number> = {
     jpeg: 86,
 };
 
+export type GalleryImageSources = {
+    url?: string | null;
+    image_url?: string | null;
+    original_url?: string | null;
+    webp_url?: string | null;
+    avif_url?: string | null;
+    thumbnail_url?: string | null;
+};
+
 type OptimizedImageTransformOptions = {
     height?: number;
     fit?: OptimizedImageFit;
@@ -44,6 +53,43 @@ export function normalizeImageSource(source: string): string {
     }
 
     return `/${value.replace(/^\/+/, '')}`;
+}
+
+function firstNormalizedSource(...sources: Array<string | null | undefined>): string {
+    for (const source of sources) {
+        if (!source || !source.trim()) {
+            continue;
+        }
+
+        const normalized = normalizeImageSource(source);
+        if (normalized) {
+            return normalized;
+        }
+    }
+
+    return '';
+}
+
+export function getGalleryPrimaryImageSource(photo: GalleryImageSources): string {
+    return firstNormalizedSource(
+        photo.original_url,
+        photo.image_url,
+        photo.url,
+        photo.webp_url,
+        photo.avif_url,
+        photo.thumbnail_url
+    );
+}
+
+export function getGalleryDecorativeImageSource(photo: GalleryImageSources): string {
+    return firstNormalizedSource(
+        photo.thumbnail_url,
+        photo.webp_url,
+        photo.avif_url,
+        photo.image_url,
+        photo.url,
+        photo.original_url
+    );
 }
 
 export function buildOptimizedImageUrl(

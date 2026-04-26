@@ -1,0 +1,145 @@
+{
+  "provenanceVersion": "1.0.0",
+  "sourceHash": "3dfe9e61e5ae4637112950687dac927b0f59d5f76e03fc7587d26ca8bad42deb",
+  "sourcePath": "thumb-1920-987420-a1ca297bd6f2af93.png",
+  "sourceSize": 82665,
+  "assetType": "image",
+  "configHash": "be219d0189af5b2a04cad699270aa0236e28db7337e67fedf735a9ff0db51c98",
+  "toolchainFingerprint": "node:v20.20.0|gltf:4.3.0|toktx:unavailable|basisu:unavailable|pyftsubset:unavailable",
+  "runId": "2026-04-26T13-02-22-404Z-241821",
+  "gitCommit": "b2708914",
+  "gitBranch": "main",
+  "createdAt": "2026-04-26T13:06:25.695Z",
+  "tools": {
+    "node": "v20.20.0",
+    "gltfTransform": "4.3.0",
+    "toktx": "unavailable",
+    "basisu": "unavailable",
+    "pyftsubset": "unavailable"
+  },
+  "variants": [
+    {
+      "profile": "responsive-1x",
+      "format": "avif",
+      "outputPath": "public/_optimized/gallery-sections/team/image/6f/6f77c1798e82dd527bac8007949ac0fc47d3baf9f1875b651d70e7fad341b6fb.avif",
+      "outputHash": "6f77c1798e82dd527bac8007949ac0fc47d3baf9f1875b651d70e7fad341b6fb",
+      "optimizedSize": 6783,
+      "qualityIndicators": {
+        "quality": 48,
+        "effort": 6,
+        "hasAlpha": false,
+        "colorSpace": "srgb",
+        "iccPreserved": true
+      },
+      "metrics": {
+        "ssim": 0.99804,
+        "psnr": 31.073
+      }
+    },
+    {
+      "profile": "responsive-1x-fallback",
+      "format": "webp",
+      "outputPath": "public/_optimized/gallery-sections/team/image/79/79b3d67a11bedb3c08d8b2033b775b5fcabab47b598a716e8eb7002a5bfa5382.webp",
+      "outputHash": "79b3d67a11bedb3c08d8b2033b775b5fcabab47b598a716e8eb7002a5bfa5382",
+      "optimizedSize": 10856,
+      "qualityIndicators": {
+        "quality": 74,
+        "effort": 6,
+        "hasAlpha": false,
+        "colorSpace": "srgb",
+        "iccPreserved": true
+      },
+      "metrics": {
+        "ssim": 0.99633,
+        "psnr": 28.394
+      }
+    },
+    {
+      "profile": "responsive-2x",
+      "format": "avif",
+      "outputPath": "public/_optimized/gallery-sections/team/image/31/3159cf401fa0c6399c4eb06d5784e69e0ec84473598ae5bee09c3416cbb35052.avif",
+      "outputHash": "3159cf401fa0c6399c4eb06d5784e69e0ec84473598ae5bee09c3416cbb35052",
+      "optimizedSize": 12466,
+      "qualityIndicators": {
+        "quality": 48,
+        "effort": 6,
+        "hasAlpha": false,
+        "colorSpace": "srgb",
+        "iccPreserved": true
+      },
+      "metrics": {
+        "ssim": 0.99877,
+        "psnr": 33.101
+      }
+    },
+    {
+      "profile": "responsive-2x-fallback",
+      "format": "webp",
+      "outputPath": "public/_optimized/gallery-sections/team/image/e7/e773d3d2aeb8e1e9a55019c685682798746777e4523a8a29db47507ec06bae9e.webp",
+      "outputHash": "e773d3d2aeb8e1e9a55019c685682798746777e4523a8a29db47507ec06bae9e",
+      "optimizedSize": 24736,
+      "qualityIndicators": {
+        "quality": 74,
+        "effort": 6,
+        "hasAlpha": false,
+        "colorSpace": "srgb",
+        "iccPreserved": true
+      },
+      "metrics": {
+        "ssim": 0.99824,
+        "psnr": 31.547
+      }
+    },
+    {
+      "profile": "responsive-3x",
+      "format": "avif",
+      "outputPath": "public/_optimized/gallery-sections/team/image/7f/7fe3a9c25df20d7a164c510b762c1de8474aa505ff0113d1eeceada6a657c0ce.avif",
+      "outputHash": "7fe3a9c25df20d7a164c510b762c1de8474aa505ff0113d1eeceada6a657c0ce",
+      "optimizedSize": 18354,
+      "qualityIndicators": {
+        "quality": 48,
+        "effort": 6,
+        "hasAlpha": false,
+        "colorSpace": "srgb",
+        "iccPreserved": true
+      },
+      "metrics": {
+        "ssim": 0.99991,
+        "psnr": 44.695
+      }
+    },
+    {
+      "profile": "responsive-3x-fallback",
+      "format": "webp",
+      "outputPath": "public/_optimized/gallery-sections/team/image/1f/1f75d653f75fc3b4c6f4a2181e93eb487f2e393afbca5fbc6868b132d4f2c623.webp",
+      "outputHash": "1f75d653f75fc3b4c6f4a2181e93eb487f2e393afbca5fbc6868b132d4f2c623",
+      "optimizedSize": 40766,
+      "qualityIndicators": {
+        "quality": 74,
+        "effort": 6,
+        "hasAlpha": false,
+        "colorSpace": "srgb",
+        "iccPreserved": true
+      },
+      "metrics": {
+        "ssim": 0.99943,
+        "psnr": 36.415
+      }
+    },
+    {
+      "profile": "blur",
+      "format": "avif",
+      "outputPath": "public/_optimized/gallery-sections/team/image/16/164ea3bdb4eba6bbcde22c0b8958781da778579422cd0dd32577b3f67685b81f.avif",
+      "outputHash": "164ea3bdb4eba6bbcde22c0b8958781da778579422cd0dd32577b3f67685b81f",
+      "optimizedSize": 1051,
+      "qualityIndicators": {
+        "placeholder": true,
+        "base64": "AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAAwRtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAAA5waXRtAAAAAAABAAAANGlsb2MAAAAAREAAAgABAAAAAAMoAAEAAAAAAAAANQACAAAAAANdAAEAAAAAAAAAvgAAADhpaW5mAAAAAAACAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAFWluZmUCAAABAAIAAEV4aWYAAAACQ2lwcnAAAAIkaXBjbwAAAAxhdjFDgSACAAAAAexjb2xycklDQwAAAeBsY21zBCAAAG1udHJSR0IgWFlaIAfiAAMAFAAJAA4AHWFjc3BNU0ZUAAAAAHNhd3NjdHJsAAAAAAAAAAAAAAAAAAD21gABAAAAANMtaGFuZHnpv1ZaPgG2gyOFVUb3T6oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACmRlc2MAAAD8AAAAJGNwcnQAAAEgAAAAInd0cHQAAAFEAAAAFGNoYWQAAAFYAAAALHJYWVoAAAGEAAAAFGdYWVoAAAGYAAAAFGJYWVoAAAGsAAAAFHJUUkMAAAHAAAAAIGdUUkMAAAHAAAAAIGJUUkMAAAHAAAAAIG1sdWMAAAAAAAAAAQAAAAxlblVTAAAACAAAABwAcwBSAEcAQm1sdWMAAAAAAAAAAQAAAAxlblVTAAAABgAAABwAQwBDADAAAFhZWiAAAAAAAAD21gABAAAAANMtc2YzMgAAAAAAAQw/AAAF3f//8yYAAAeQAAD9kv//+6H///2iAAAD3AAAwHFYWVogAAAAAAAAb6AAADjyAAADj1hZWiAAAAAAAABilgAAt4kAABjaWFlaIAAAAAAAACSgAAAPhQAAtsRwYXJhAAAAAAADAAAAAmZpAADypwAADVkAABPQAAAKWwAAABRpc3BlAAAAAAAAABQAAAALAAAAEHBpeGkAAAAAAwgICAAAABdpcG1hAAAAAAAAAAEAAQSBAgMEAAAAGmlyZWYAAAAAAAAADmNkc2MAAgABAAEAAAD7bWRhdBIACgg4EOdMICGg0jInG8ACCCMFAPBVdf1yQySeeVUnWN5LxvX4C2q+EL9zGerD8ax/vcYgAAAABkV4aWYAAElJKgAIAAAABgASAQMAAQAAAAEAAAAaAQUAAQAAAFYAAAAbAQUAAQAAAF4AAAAoAQMAAQAAAAIAAAATAgMAAQAAAAEAAABphwQAAQAAAGYAAAAAAAAAC3cBAOgDAAALdwEA6AMAAAYAAJAHAAQAAAAwMjEwAZEHAAQAAAABAgMAAKAHAAQAAAAwMTAwAaADAAEAAAD//wAAAqAEAAEAAAAUAAAAA6AEAAEAAAALAAAAAAAAAA=="
+      },
+      "metrics": {
+        "ssim": null,
+        "psnr": null
+      }
+    }
+  ]
+}

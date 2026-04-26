@@ -1,12 +1,14 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { config } from 'dotenv';
 import { and, asc, eq, isNull, or } from 'drizzle-orm';
-import { db } from '@/db/drizzle';
-import { gallerySectionPhotos } from '@/db/schema';
 import {
     createGalleryCarouselThumbnailBuffer,
     uploadManagedImageBuffer,
 } from '@/server/services/imageUploadProcessing';
+
+config({ path: '.env.local' });
+config();
 
 type GalleryRow = {
     id: number;
@@ -71,6 +73,10 @@ function buildThumbnailFilename(row: GalleryRow): string {
 }
 
 async function main() {
+    const [{ db }, { gallerySectionPhotos }] = await Promise.all([
+        import('@/db/drizzle'),
+        import('@/db/schema'),
+    ]);
     const dryRun = hasFlag('--dry-run');
     const force = hasFlag('--force');
     const sectionKey = readOption('--section');

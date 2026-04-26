@@ -1,0 +1,57 @@
+{
+  "alerts": [
+    {
+      "code": "DUPLICATE_ASSETS",
+      "message": "1 duplicate hash groups detected.",
+      "severity": "warn"
+    }
+  ],
+  "duplicates": [
+    {
+      "hash": "ffd8ffe000104a464946000101000001",
+      "sources": [
+        "0947fd4e7d96016bf98f2-d1fd921fee389186.jpg",
+        "124b66d245460fdab6e24-5779172d3e3f7534.jpg",
+        "1d31df37a8f3c6a0e5ab7-90d8ed4d3ec49d7c.jpg",
+        "202d04bc8eed8a528c6e4-4319b6753a4356be.jpg",
+        "22d06cbdcc7bd955c0029-6a9bc48323ad0377.jpg",
+        "2b81a118edcf2e52d6422-33d8601b851ad222.jpg",
+        "31f653245acd040616e66-3aae88d7374196a9.jpg",
+        "366c87849c787a3e7aef2-60f9c678641f785f.jpg",
+        "5ad40013c3cc1b656dd59-acae0fa8f7fcb3f3.jpg",
+        "606c7b0e92bdeb24cdc12-1f98b65f51505314.jpg",
+        "690af0ad89fadd03c2db7-6ee6a337bfb71ec2.jpg",
+        "7215e8fb48bc8c5735af1-afc933faa0b609c2.jpg",
+        "776c1fe9284d5e6a27d72-d35aa76977501ee4.jpg",
+        "776cf01700ee3d9a91234-a362f4b2b1c6b6c1.jpg",
+        "7f6749598454191246122-5fc07a93ef2c4f35.jpg",
+        "8681e240de3a1be615d67-72b2962188dba7ab.jpg",
+        "8681e240de3a1be615d67-7d07c853c4933d07.jpg",
+        "8d26a072f3319c1cae578-3bb3722bf95f0e8e.jpg",
+        "995f6ec4c16979136d6e2-b798b19952f02aa5.jpg",
+        "9f6f65b21f0e8775fbc29-d4beaf061c6709ab.jpg",
+        "a596b0c62e673ef332eb9-ada29073a30e4960.jpg",
+        "af6193b43a8f60296e3f6-8e3307a99c2cb5bc.jpg",
+        "b30c960c0ea6886f23590-00511baad1c14610.jpg",
+        "b3f9d52b0a7beb7821323-ed5d9d701821ab2d.jpg",
+        "b7c2548fe2719e64fd292-8ffaeb1551bcdd36.jpg",
+        "c4ca3be30853889bb1da3-cd704773b01f6223.jpg",
+        "ca0e00c0f39a52a4fe3c8-7e4ae4a37e84457e.jpg",
+        "d31fb3f656374bc35f2d8-27fec55b4c7fab7e.jpg",
+        "dd23772f43d8839c6d922-7eae5f5b0ddf90c8.jpg",
+        "df8ed3d17bb40735f3f03-0ec4bcfb8f8ab5f7.jpg",
+        "e54365560d5cd0a5eb494-be0c1cbc1f80809d.jpg",
+        "ec5bc1299c432247bcc07-40fa74d849140ef2.jpg",
+        "f0f0d6d8d9343e186e1b0-39bf0a44c1f03392.jpg",
+        "fdbe93b9987efa16d9c28-1b62f2af1f858053.jpg"
+      ]
+    }
+  ],
+  "duplicatesDetected": 1,
+  "generatedAt": "2026-04-26T13:06:32.675Z",
+  "oversized": [],
+  "oversizedDetected": 0,
+  "schemaVersion": "1.0.0",
+  "unused": [],
+  "unusedDetected": 0
+}

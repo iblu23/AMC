@@ -3,9 +3,14 @@
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
-import { useGalleryPerformance, useGalleryImageOptimization } from '@/hooks/useGalleryPerformance';
+import { useGalleryImageOptimization } from '@/hooks/useGalleryPerformance';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
+import {
+    buildOptimizedImageUrl,
+    getGalleryDecorativeImageSource,
+    getGalleryPrimaryImageSource,
+    type GalleryImageSources,
+} from '../utils/responsiveImageUrl';
 import SmartImage from '@/components/images/SmartImage';
 import './PhotoGridCarousel.css';
 
@@ -38,8 +43,6 @@ type PhotoGridImage = {
     height?: number;
 };
 
-const PHOTO_GRID_IMAGE_LOADING: NonNullable<React.ImgHTMLAttributes<HTMLImageElement>['loading']> =
-    'lazy';
 const PHOTO_GRID_TILE_ASPECT_RATIO = 4 / 3;
 const PHOTO_GRID_TILE_BORDER_RADIUS = 12;
 
@@ -68,7 +71,6 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
     const [rows, setRows] = useState<RowConfig[]>([]);
     const [loading, setLoading] = useState(true);
     const [isVisible, setIsVisible] = useState(true);
-    const galleryConfig = useGalleryPerformance();
     const imageOptimization = useGalleryImageOptimization();
     const { shouldReduceAnimations } = usePerformanceMode();
 
@@ -101,19 +103,16 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                 const list = Array.isArray(response?.data) ? response.data : [];
                 const allImages = list
                     .map(
-                        (photo: {
-                            url?: string;
-                            image_url?: string;
-                            thumbnail_url?: string | null;
+                        (photo: GalleryImageSources & {
                             alt_text?: string | null;
                             width?: number;
                             height?: number;
                         }) => {
-                            const url = photo.url ?? photo.image_url ?? '';
-                            const thumbnailUrl = photo.thumbnail_url ?? '';
+                            const primarySource = getGalleryPrimaryImageSource(photo);
+                            const decorativeSource = getGalleryDecorativeImageSource(photo);
                             return {
-                                src: normalizeImageSource(url),
-                                thumbnailSrc: normalizeImageSource(thumbnailUrl),
+                                src: primarySource,
+                                thumbnailSrc: decorativeSource,
                                 alt:
                                     (photo.alt_text || '').trim() ||
                                     'Clinic team gallery photograph',
@@ -256,7 +255,6 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                         gap={12}
                         reducedMotion={shouldReduceAnimations}
                         isActive={isVisible}
-                        galleryConfig={galleryConfig}
                         imageOptimization={imageOptimization}
                         showImages={imagesReady}
                     />
@@ -279,7 +277,6 @@ interface CarouselRowProps {
     gap: number;
     reducedMotion: boolean;
     isActive: boolean;
-    galleryConfig: ReturnType<typeof useGalleryPerformance>;
     imageOptimization: ReturnType<typeof useGalleryImageOptimization>;
     /** When false, only CSS gradient tiles are rendered (no images).
      *  This prevents photo tiles from becoming the LCP element. */
@@ -287,7 +284,7 @@ interface CarouselRowProps {
 }
 
 const PhotoCarouselRow = memo(
-    ({ config, tileHeight, gap, reducedMotion, isActive, galleryConfig, imageOptimization, showImages }: CarouselRowProps) => {
+    ({ config, tileHeight, gap, reducedMotion, isActive, imageOptimization, showImages }: CarouselRowProps) => {
         const { images, speed, direction, entryDelay, rowIndex } = config;
         const stripRef = useRef<HTMLDivElement>(null);
         const offsetRef = useRef(0);

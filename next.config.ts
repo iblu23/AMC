@@ -77,16 +77,49 @@ const nextConfig: NextConfig = {
         formats: ['image/avif', 'image/webp'],
         localPatterns: [
             {
-                pathname: '/**',
+                pathname: '/uploads/**',
+            },
+            {
+                pathname: '/_optimized/**',
+            },
+            {
+                pathname: '/manifests/**',
             },
             {
                 pathname: '/api/optimize-image',
             },
             {
-                pathname: '/Kwiatek.png',
+                pathname: '/images/**',
             },
             {
                 pathname: '/partners/**',
+            },
+            {
+                pathname: '/icons/**',
+            },
+            {
+                pathname: '/Gallery/**',
+            },
+            {
+                pathname: '/media/**',
+            },
+            {
+                pathname: '/*.png',
+            },
+            {
+                pathname: '/*.jpg',
+            },
+            {
+                pathname: '/*.jpeg',
+            },
+            {
+                pathname: '/*.webp',
+            },
+            {
+                pathname: '/*.avif',
+            },
+            {
+                pathname: '/*.svg',
             },
         ],
         remotePatterns: [
@@ -118,9 +151,13 @@ const nextConfig: NextConfig = {
                 protocol: 'https',
                 hostname: 'www.artmedicalcenter.com',
             },
+            {
+                protocol: 'https',
+                hostname: '*.public.blob.vercel-storage.com',
+            },
         ],
         deviceSizes: [360, 414, 640, 750, 828, 1080, 1200, 1440, 1536, 1920, 2048, 2560],
-        imageSizes: [16, 24, 32, 40, 48, 56, 64, 72, 96, 128, 160, 256, 384, 512],
+        imageSizes: [16, 24, 32, 40, 48, 56, 64, 72, 96, 128, 160, 192, 256, 320, 384, 480, 512, 640],
         qualities: [45, 60, 75, 85, 90],
         minimumCacheTTL: 60 * 60 * 24 * 90, // 90 days
     },

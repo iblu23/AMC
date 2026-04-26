@@ -4,10 +4,10 @@
     "output": "public/_optimized",
     "cacheDir": ".asset-cas",
     "manifests": {
-        "assets": "manifests/assets-manifest.json",
-        "deleteList": "manifests/delete-list.json",
-        "audit": "manifests/asset-audit.json",
-        "provenanceDir": "manifests/provenance"
+        "assets": "public/manifests/assets-manifest.json",
+        "deleteList": "public/manifests/delete-list.json",
+        "audit": "public/manifests/asset-audit.json",
+        "provenanceDir": "public/manifests/provenance"
     },
     "parallelism": 4,
     "hashAlgorithm": "sha256",

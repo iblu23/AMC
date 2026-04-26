@@ -11,13 +11,13 @@ import { useGalleryPerformance } from '../hooks/useGalleryPerformance';
 import { useResponsive } from '../hooks/useResponsive';
 import {
     buildOptimizedImageUrl,
-    normalizeImageSource,
+    getGalleryDecorativeImageSource,
+    getGalleryPrimaryImageSource,
 } from '../utils/responsiveImageUrl';
 import {
     FEATURED_GALLERY_BACKGROUND_TRANSFORM,
     FEATURED_GALLERY_FRAME_ASPECT_RATIO,
     FEATURED_GALLERY_IMAGE_SIZES,
-    FEATURED_GALLERY_TRANSFORM,
 } from '../utils/featuredGallerySettings';
 
 const TEAM_GALLERY_BORDER_GRAD =
@@ -63,14 +63,17 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     const activePhoto = visiblePhotos[safeIndex];
     if (!activePhoto) return null;
 
-    const activeSource = normalizeImageSource(activePhoto.url);
+    const activeSource = getGalleryPrimaryImageSource(activePhoto);
+    if (!activeSource) return null;
+
+    const activeDecorativeSource = getGalleryDecorativeImageSource(activePhoto) || activeSource;
     const activeAlt = activePhoto.alt_text || t('home.team.altText');
     const shouldPrioritizeImage = galleryConfig.loadingStrategy === 'eager' && !isMobile;
     const imageLoadingMode: 'eager' | 'lazy' = shouldPrioritizeImage ? 'eager' : 'lazy';
     const imageFetchPriority: 'high' | 'auto' = shouldPrioritizeImage ? 'high' : 'auto';
 
     const backgroundImageSrc = buildOptimizedImageUrl(
-        activeSource,
+        activeDecorativeSource,
         960,
         'webp',
         35,
@@ -166,13 +169,7 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                 className={`w-full h-full absolute inset-0 ${slideAnimClass}`}
                             >
                                 <Image
-                                    src={buildOptimizedImageUrl(
-                                        activeSource,
-                                        1600,
-                                        'webp',
-                                        80,
-                                        FEATURED_GALLERY_TRANSFORM
-                                    )}
+                                    src={activeSource}
                                     alt={activeAlt}
                                     className="w-full h-full object-cover absolute inset-0"
                                     fill
