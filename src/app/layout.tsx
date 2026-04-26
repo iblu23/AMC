@@ -29,6 +29,24 @@ const ROOT_CHAT_ICON = {
     alt: 'Art Medical Center brand icon',
 } as const;
 
+const METADATA_FETCH_TIMEOUT_MS = 180;
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race<T>([
+            promise,
+            new Promise<T>((resolve) => {
+                timer = setTimeout(() => resolve(fallback), timeoutMs);
+            }),
+        ]);
+    } catch {
+        return fallback;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
 /**
  * Comprehensive inline critical CSS for above-fold rendering.
  *
@@ -207,7 +225,11 @@ img[width][height]{height:auto}
  * `unstable_cache` inside `loadGlobalSeoConfig` so the DB hit is cheap.
  */
 export async function generateMetadata(): Promise<Metadata> {
-    const globals = await loadGlobalSeoConfig().catch(() => null);
+    const globals = await withTimeout(
+        loadGlobalSeoConfig().catch(() => null),
+        METADATA_FETCH_TIMEOUT_MS,
+        null
+    );
 
     const ogImage = globals?.defaultOgImageUrl
         ? { url: globals.defaultOgImageUrl, width: 1200, height: 630, alt: 'Art Medical Center' }

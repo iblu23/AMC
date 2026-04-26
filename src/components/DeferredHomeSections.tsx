@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import { getLocale } from 'next-intl/server';
-import { headers } from 'next/headers';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
 import { DeferredFeaturedProcedures } from '@/components/home/DeferredFeaturedProcedures';
 import { DeferredNewsClient } from '@/components/home/DeferredNewsClient';
@@ -14,12 +13,10 @@ import {
 
 // ─── Shared server utility ────────────────────────────────────────────────────
 
-async function resolveBaseUrl(): Promise<string> {
-    const requestHeaders = await headers();
-    const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
-    const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http';
-    if (!host) return process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-    return `${protocol}://${host}`;
+function resolveBaseUrl(): string {
+    if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+    if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+    return 'http://localhost:3001';
 }
 
 // ─── News data fetch (inlined from News.tsx) ──────────────────────────────────
@@ -43,7 +40,7 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
     try {
         const locale = await getLocale();
         const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
-        const baseUrl = await resolveBaseUrl();
+        const baseUrl = resolveBaseUrl();
         const response = await fetch(
             `${baseUrl}/api/news?page=1&limit=10&published=true${langParam}`,
             { next: { revalidate: 300, tags: ['news-public'] } }
@@ -82,7 +79,7 @@ async function getInitialTestimonials(): Promise<{
     try {
         const locale = await getLocale();
         const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
-        const baseUrl = await resolveBaseUrl();
+        const baseUrl = resolveBaseUrl();
         const response = await fetch(`${baseUrl}/api/testimonials?limit=30${langParam}`, {
             next: { revalidate: 300, tags: ['testimonials-public'] },
         });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, TouchEvent, useCallback } from 'react';
+import { useState, useEffect, useRef, TouchEvent, useCallback, useMemo } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
@@ -24,6 +24,9 @@ const PLUM_MUTED = 'rgba(46, 25, 43, 0.55)';
 const PLUM_FAINT = 'rgba(46, 25, 43, 0.35)';
 const CHAMPAGNE_BORDER = 'rgba(206, 163, 120, 0.22)';
 const CHAMPAGNE_BORDER_HOVER = 'rgba(206, 163, 120, 0.42)';
+const NAV_BUTTON_SHADOW =
+    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset';
+const CARD_SHADOW = '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.04)';
 
 const premiumUiSansStyle = {
     fontFamily: 'var(--font-body, sans-serif)',
@@ -70,8 +73,6 @@ const TestimonialsClient = ({
     const carouselRef = useRef<HTMLDivElement>(null);
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
-    const [apiTestimonials] = useState<ApiTestimonial[]>(initialTestimonials);
-    const [totalReviewCount] = useState<number | null>(initialTotalReviewCount);
     const [isHoveringNav, setIsHoveringNav] = useState(false);
     const initializedRef = useRef(false);
     const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
@@ -79,27 +80,37 @@ const TestimonialsClient = ({
     const localeMap: Record<string, string> = { pl: 'pl-PL', en: 'en-GB', de: 'de-DE' };
     const displayLocale = localeMap[lang] || 'pl-PL';
 
-    const testimonials: Testimonial[] = apiTestimonials.map((t) => {
-        const rawDate = t.review_date || t.created_at;
-        const parsedDate = rawDate ? new Date(rawDate) : null;
-        const formattedDate =
-            parsedDate && !isNaN(parsedDate.getTime())
-                ? parsedDate.toLocaleDateString(displayLocale, {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                  })
-                : '';
-        return {
-            id: t.id,
-            text: t.content,
-            author: t.author,
-            procedure: t.procedure_name || '',
-            doctor: t.doctor_name || '',
-            rating: t.rating,
-            date: formattedDate,
-        };
-    });
+    const dateFormatter = useMemo(
+        () =>
+            new Intl.DateTimeFormat(displayLocale, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            }),
+        [displayLocale]
+    );
+
+    const testimonials: Testimonial[] = useMemo(
+        () =>
+            initialTestimonials.map((t) => {
+                const rawDate = t.review_date || t.created_at;
+                const parsedDate = rawDate ? new Date(rawDate) : null;
+                const formattedDate =
+                    parsedDate && !isNaN(parsedDate.getTime())
+                        ? dateFormatter.format(parsedDate)
+                        : '';
+                return {
+                    id: t.id,
+                    text: t.content,
+                    author: t.author,
+                    procedure: t.procedure_name || '',
+                    doctor: t.doctor_name || '',
+                    rating: t.rating,
+                    date: formattedDate,
+                };
+            }),
+        [dateFormatter, initialTestimonials]
+    );
 
     const itemsPerSlide =
         width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.LG ? 2 : width < BREAKPOINTS.XL ? 3 : 4;
@@ -375,14 +386,14 @@ const TestimonialsClient = ({
                                     >
                                         {t('testimonials.ratingLabel')}
                                     </span>
-                                    {totalReviewCount && (
+                                    {initialTotalReviewCount && (
                                         <span
                                             className="text-sm"
                                             style={{ color: 'rgba(46, 25, 43, 0.30)' }}
                                         >
                                             •{' '}
                                             {t('testimonials.reviewCount', {
-                                                count: totalReviewCount,
+                                                count: initialTotalReviewCount,
                                             })}
                                         </span>
                                     )}
@@ -445,26 +456,11 @@ const TestimonialsClient = ({
                         <button
                             onClick={goPrev}
                             disabled={maxIndex === 0}
-                            className="group/nav relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-25 disabled:cursor-not-allowed"
+                            className="group/nav relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 hover:-translate-y-px hover:border-[rgba(206,163,120,0.42)] hover:shadow-[0_4px_18px_rgba(93,58,93,0.13),0_1px_0_rgba(255,255,255,0.9)_inset] disabled:opacity-25 disabled:cursor-not-allowed"
                             style={{
                                 background: 'rgba(255, 253, 250, 0.82)',
                                 border: `1px solid ${CHAMPAGNE_BORDER}`,
-                                boxShadow:
-                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
-                            }}
-                            onMouseEnter={(e) => {
-                                const el = e.currentTarget;
-                                el.style.boxShadow =
-                                    '0 4px 18px rgba(93,58,93,0.13), 0 1px 0 rgba(255,255,255,0.9) inset';
-                                el.style.borderColor = CHAMPAGNE_BORDER_HOVER;
-                                el.style.transform = 'translateY(-1px)';
-                            }}
-                            onMouseLeave={(e) => {
-                                const el = e.currentTarget;
-                                el.style.boxShadow =
-                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset';
-                                el.style.borderColor = CHAMPAGNE_BORDER;
-                                el.style.transform = 'translateY(0)';
+                                boxShadow: NAV_BUTTON_SHADOW,
                             }}
                             aria-label={t('a11y.previous', 'Poprzednie')}
                         >
@@ -476,26 +472,11 @@ const TestimonialsClient = ({
                         <button
                             onClick={goNext}
                             disabled={maxIndex === 0}
-                            className="group/nav relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-25 disabled:cursor-not-allowed"
+                            className="group/nav relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 hover:-translate-y-px hover:border-[rgba(206,163,120,0.42)] hover:shadow-[0_4px_18px_rgba(93,58,93,0.13),0_1px_0_rgba(255,255,255,0.9)_inset] disabled:opacity-25 disabled:cursor-not-allowed"
                             style={{
                                 background: 'rgba(255, 253, 250, 0.82)',
                                 border: `1px solid ${CHAMPAGNE_BORDER}`,
-                                boxShadow:
-                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
-                            }}
-                            onMouseEnter={(e) => {
-                                const el = e.currentTarget;
-                                el.style.boxShadow =
-                                    '0 4px 18px rgba(93,58,93,0.13), 0 1px 0 rgba(255,255,255,0.9) inset';
-                                el.style.borderColor = CHAMPAGNE_BORDER_HOVER;
-                                el.style.transform = 'translateY(-1px)';
-                            }}
-                            onMouseLeave={(e) => {
-                                const el = e.currentTarget;
-                                el.style.boxShadow =
-                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset';
-                                el.style.borderColor = CHAMPAGNE_BORDER;
-                                el.style.transform = 'translateY(0)';
+                                boxShadow: NAV_BUTTON_SHADOW,
                             }}
                             aria-label={t('a11y.next', 'Następne')}
                         >
@@ -567,7 +548,7 @@ const TestimonialsClient = ({
 
                                             {/* Main glass surface — warm off-white, hero panel language */}
                                             <div
-                                                className="relative overflow-hidden rounded-[2rem] h-full transition-all duration-500"
+                                                className="relative overflow-hidden rounded-[2rem] h-full transition-all duration-500 hover:border-[rgba(206,163,120,0.42)] hover:shadow-[0_1px_0_rgba(255,255,255,0.88)_inset,0_8px_32px_rgba(46,25,43,0.07)]"
                                                 style={{
                                                     background:
                                                         'linear-gradient(160deg, rgba(255,253,250,0.78) 0%, rgba(252,248,242,0.72) 45%, rgba(250,245,238,0.68) 100%)',
@@ -576,21 +557,8 @@ const TestimonialsClient = ({
                                                     WebkitBackdropFilter:
                                                         'blur(20px) saturate(1.5) brightness(1.01)',
                                                     border: `1px solid ${CHAMPAGNE_BORDER}`,
-                                                    boxShadow:
-                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.04)',
+                                                    boxShadow: CARD_SHADOW,
                                                     zIndex: 2,
-                                                }}
-                                                onMouseEnter={(e) => {
-                                                    const el = e.currentTarget;
-                                                    el.style.boxShadow =
-                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 8px 32px rgba(46,25,43,0.07)';
-                                                    el.style.borderColor = CHAMPAGNE_BORDER_HOVER;
-                                                }}
-                                                onMouseLeave={(e) => {
-                                                    const el = e.currentTarget;
-                                                    el.style.boxShadow =
-                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.04)';
-                                                    el.style.borderColor = CHAMPAGNE_BORDER;
                                                 }}
                                             >
                                                 {/* Top decorative rule */}
@@ -842,20 +810,10 @@ const TestimonialsClient = ({
                         href="https://www.znanylekarz.pl/placowki/amc-art-medical-center"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group/cta inline-flex items-center gap-2.5 px-9 py-3.5 rounded-full transition-all duration-300"
+                        className="group/cta inline-flex items-center gap-2.5 px-9 py-3.5 rounded-full transition-all duration-300 hover:border-[rgba(93,58,93,0.45)] hover:bg-[rgba(93,58,93,0.05)]"
                         style={{
                             background: 'transparent',
                             border: '1px solid rgba(93,58,93,0.28)',
-                        }}
-                        onMouseEnter={(e) => {
-                            const el = e.currentTarget;
-                            el.style.background = 'rgba(93,58,93,0.05)';
-                            el.style.borderColor = 'rgba(93,58,93,0.45)';
-                        }}
-                        onMouseLeave={(e) => {
-                            const el = e.currentTarget;
-                            el.style.background = 'transparent';
-                            el.style.borderColor = 'rgba(93,58,93,0.28)';
                         }}
                     >
                         <span

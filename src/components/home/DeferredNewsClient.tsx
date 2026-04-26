@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import type { NewsArticlePublic } from '@/lib/newsContent';
 
 const NewsClientLazy = dynamic(() => import('@/components/NewsClient'), {
@@ -21,27 +21,75 @@ type DeferredNewsClientProps = {
 export function DeferredNewsClient({ initialArticles }: DeferredNewsClientProps) {
     const [visible, setVisible] = useState(false);
     const hostRef = useRef<HTMLDivElement>(null);
+    const idleIdRef = useRef<number | null>(null);
+    const timeoutIdRef = useRef<number | null>(null);
+
+    const revealWhenIdle = () => {
+        if (visible) return;
+
+        const runReveal = () => {
+            startTransition(() => setVisible(true));
+        };
+
+        if (typeof window === 'undefined') {
+            runReveal();
+            return;
+        }
+
+        if ('requestIdleCallback' in window) {
+            idleIdRef.current = window.requestIdleCallback(
+                () => runReveal(),
+                { timeout: 1200 }
+            );
+            return;
+        }
+
+        timeoutIdRef.current = window.setTimeout(runReveal, 220);
+    };
 
     useEffect(() => {
         const node = hostRef.current;
         if (!node || typeof IntersectionObserver === 'undefined') {
-            setVisible(true);
+            revealWhenIdle();
             return;
         }
 
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries[0]?.isIntersecting) {
-                    setVisible(true);
+                    revealWhenIdle();
                     observer.disconnect();
                 }
             },
-            { rootMargin: '200px 0px 200px 0px', threshold: 0 }
+            { rootMargin: '120px 0px 120px 0px', threshold: 0 }
         );
 
         observer.observe(node);
-        return () => observer.disconnect();
-    }, []);
+        return () => {
+            observer.disconnect();
+            if (idleIdRef.current !== null && 'cancelIdleCallback' in window) {
+                window.cancelIdleCallback(idleIdRef.current);
+            }
+            if (timeoutIdRef.current !== null) {
+                window.clearTimeout(timeoutIdRef.current);
+            }
+        };
+    }, [visible]);
 
-    return <div ref={hostRef}>{visible ? <NewsClientLazy initialArticles={initialArticles} /> : null}</div>;
+    return (
+        <div ref={hostRef}>
+            {visible ? (
+                <NewsClientLazy initialArticles={initialArticles} />
+            ) : (
+                <div
+                    aria-label="Loading news"
+                    aria-busy="true"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[220px]"
+                >
+                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                </div>
+            )}
+        </div>
+    );
 }

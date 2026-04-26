@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
-import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import DeferredHomeSections from '@/components/DeferredHomeSections';
 import { PARTNER_LOGOS } from '@/components/home/partnerLogosData';
@@ -21,6 +20,23 @@ import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
 
 export const experimental_ppr = true;
+const PAGE_METADATA_FETCH_TIMEOUT_MS = 180;
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race<T>([
+            promise,
+            new Promise<T>((resolve) => {
+                timer = setTimeout(() => resolve(fallback), timeoutMs);
+            }),
+        ]);
+    } catch {
+        return fallback;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
 
 /**
  * Hero is a client component but is the primary above-the-fold content.
@@ -91,7 +107,11 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
-    const override = await loadPageSeoOverride('home', locale);
+    const override = await withTimeout(
+        loadPageSeoOverride('home', locale),
+        PAGE_METADATA_FETCH_TIMEOUT_MS,
+        null
+    );
     return generatePageMetadata(
         applyPageSeoOverride(
             {
@@ -147,7 +167,6 @@ const schemas = [
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale: _locale } = await params;
-    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const t = await getTranslations();
     const partnerCopy = {
         label: t('partners.label'),
@@ -157,13 +176,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
     return (
         <div className="pt-0">
-            <CriticalSectionStyles nonce={cspNonce} />
-            <LandingPreloadHints nonce={cspNonce} />
+            <CriticalSectionStyles />
+            <LandingPreloadHints />
 
             {schemas.map((schema, i) => (
                 <script
                     key={i}
-                    nonce={cspNonce}
                     suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}

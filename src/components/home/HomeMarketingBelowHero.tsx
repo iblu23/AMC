@@ -1,8 +1,39 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import GalleryAboutSection from '@/components/landing/GalleryAboutSection';
-import PartnersClient, { type PartnerLogoData } from '@/components/PartnersClient';
+import { useEffect, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
+import type { PartnerLogoData } from '@/components/PartnersClient';
+
+const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
+    ssr: false,
+    loading: () => (
+        <section className="bg-transparent relative z-10 contain-content" style={{ paddingTop: 0 }}>
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div className="flex flex-col gap-8 lg:gap-10">
+                    <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                </div>
+            </div>
+        </section>
+    ),
+});
+
+const PartnersClient = dynamic(() => import('@/components/PartnersClient'), {
+    ssr: false,
+    loading: () => (
+        <section className="py-0 relative overflow-hidden" aria-label="Loading partners section">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
+                <div className="h-[180px] rounded-[2rem] bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse mb-12" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                </div>
+            </div>
+        </section>
+    ),
+});
 
 export type HomeMarketingBelowHeroProps = {
     /** Server-composed featured/news/testimonials; must not be imported here (uses `next/headers`). */
@@ -27,14 +58,29 @@ export default function HomeMarketingBelowHero({
     partnerLogos,
     partnerCopy,
 }: HomeMarketingBelowHeroProps) {
+    const [shouldMountDeferred, setShouldMountDeferred] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const activate = () => setShouldMountDeferred(true);
+        if ('requestIdleCallback' in window) {
+            const id = window.requestIdleCallback(activate, { timeout: 1500 });
+            return () => window.cancelIdleCallback(id);
+        }
+
+        const timeoutId = window.setTimeout(activate, 900);
+        return () => window.clearTimeout(timeoutId);
+    }, []);
+
     return (
         <>
-            <div className="content-defer">
-                <GalleryAboutSection />
-            </div>
+            <div className="content-defer">{shouldMountDeferred ? <GalleryAboutSection /> : null}</div>
             {children}
             <div className="content-defer-sm">
-                <PartnersClient partnerLogos={partnerLogos} copy={partnerCopy} />
+                {shouldMountDeferred ? (
+                    <PartnersClient partnerLogos={partnerLogos} copy={partnerCopy} />
+                ) : null}
             </div>
         </>
     );
