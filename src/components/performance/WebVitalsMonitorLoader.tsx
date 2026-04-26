@@ -11,5 +11,9 @@ const WebVitalsMonitor = dynamic(
 );
 
 export function WebVitalsMonitorLoader() {
+    if (process.env.NEXT_PUBLIC_OBS_ENABLED !== '1') {
+        return null;
+    }
+
     return <WebVitalsMonitor />;
 }

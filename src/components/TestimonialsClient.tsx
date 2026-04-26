@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, TouchEvent, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useReducedMotion';
@@ -66,6 +66,7 @@ const TestimonialsClient = ({
     const { isMobile, prefersReducedMotion } = usePerformanceMode();
     const { width } = useBreakpoint();
     const [currentIndex, setCurrentIndex] = useState(0);
+    const sectionRef = useRef<HTMLElement>(null);
     const carouselRef = useRef<HTMLDivElement>(null);
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
@@ -73,6 +74,7 @@ const TestimonialsClient = ({
     const [totalReviewCount] = useState<number | null>(initialTotalReviewCount);
     const [isHoveringNav, setIsHoveringNav] = useState(false);
     const initializedRef = useRef(false);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
 
     const localeMap: Record<string, string> = { pl: 'pl-PL', en: 'en-GB', de: 'de-DE' };
     const displayLocale = localeMap[lang] || 'pl-PL';
@@ -106,7 +108,7 @@ const TestimonialsClient = ({
 
     // Auto-scroll every 4 seconds
     useEffect(() => {
-        if (isMobile || prefersReducedMotion) return;
+        if (!isInView || isMobile || prefersReducedMotion) return;
 
         const interval = setInterval(() => {
             if (!isHoveringNav) {
@@ -118,7 +120,7 @@ const TestimonialsClient = ({
         }, 5000);
 
         return () => clearInterval(interval);
-    }, [maxIndex, isMobile, prefersReducedMotion, isHoveringNav]);
+    }, [maxIndex, isInView, isMobile, prefersReducedMotion, isHoveringNav]);
 
     // Center the carousel on initial load so it is visually balanced left and right
     useEffect(() => {
@@ -178,7 +180,11 @@ const TestimonialsClient = ({
     };
 
     return (
-        <section data-bp="testimonials" className="py-0 bg-transparent overflow-hidden">
+        <section
+            ref={sectionRef}
+            data-bp="testimonials"
+            className="py-0 bg-transparent overflow-hidden"
+        >
             <div className="container mx-auto px-4 md:px-6 max-w-[1400px]">
                 {/* Header Section — Hero-style Glass Panel */}
                 <motion.div

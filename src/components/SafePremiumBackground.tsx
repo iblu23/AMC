@@ -33,14 +33,19 @@ function shouldLoadPremiumBackground(): boolean {
         nav.connection?.effectiveType === 'slow-2g' || nav.connection?.effectiveType === '2g';
     const memory = nav.deviceMemory ?? 4;
     const cores = navigator.hardwareConcurrency ?? 2;
+    const largeViewport = window.innerWidth >= 1280 && window.innerHeight >= 720;
+    const highBandwidth =
+        !nav.connection?.effectiveType || nav.connection.effectiveType === '4g';
 
     return (
         !reducedMotion &&
         !coarseSmallViewport &&
         !saveData &&
         !constrainedNetwork &&
-        memory >= 6 &&
-        cores >= 4
+        largeViewport &&
+        highBandwidth &&
+        memory >= 8 &&
+        cores >= 6
     );
 }
 
@@ -56,17 +61,17 @@ function schedulePremiumBackgroundLoad(callback: () => void): () => void {
     const scheduleIdle = () => {
         if (cancelled) return;
         if (typeof win.requestIdleCallback === 'function') {
-            idleId = win.requestIdleCallback(callback, { timeout: 8000 });
+            idleId = win.requestIdleCallback(callback, { timeout: 12000 });
             return;
         }
-        timerId = window.setTimeout(callback, 5000);
+        timerId = window.setTimeout(callback, 9000);
     };
 
     if (document.readyState === 'complete') {
-        timerId = window.setTimeout(scheduleIdle, 2500);
+        timerId = window.setTimeout(scheduleIdle, 6000);
     } else {
         loadListener = () => {
-            timerId = window.setTimeout(scheduleIdle, 2500);
+            timerId = window.setTimeout(scheduleIdle, 6000);
         };
         window.addEventListener('load', loadListener, { once: true });
     }
@@ -144,8 +149,6 @@ export function SafePremiumBackground() {
         let cancelled = false;
         if (!shouldLoadPremiumBackground()) return;
 
-        setProgress((prev) => Math.max(prev, 10));
-
         const preloadModule = async () => {
             let attempt = 0;
             let delayMs = 160;
@@ -183,6 +186,7 @@ export function SafePremiumBackground() {
         // Keep the CSS fallback as the default. Three.js is a progressive
         // enhancement and should only load after the page is settled.
         const cancelScheduledLoad = schedulePremiumBackgroundLoad(() => {
+            setProgress((prev) => Math.max(prev, 10));
             if (!cancelled) void preloadModule();
         });
 

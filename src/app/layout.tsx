@@ -1,6 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -364,22 +363,6 @@ export default async function RootLayout({
                 <link rel="dns-prefetch" href="//fonts.googleapis.com" />
                 <link rel="dns-prefetch" href="//fonts.gstatic.com" />
 
-                {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
-                    <>
-                        <Script
-                            src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}`}
-                            strategy="lazyOnload"
-                        />
-                        <Script id="google-analytics" strategy="lazyOnload">
-                            {`
-                                window.dataLayer = window.dataLayer || [];
-                                function gtag(){dataLayer.push(arguments);}
-                                gtag('js', new Date());
-                                gtag('config', '${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}');
-                            `}
-                        </Script>
-                    </>
-                ) : null}
             </head>
             <body
                 className={`
