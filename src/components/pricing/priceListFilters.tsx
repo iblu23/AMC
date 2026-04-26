@@ -42,6 +42,8 @@ export const PRICE_LIST_FILTER_URL_PARAMS = {
     currency: 'currency',
 } as const;
 
+const SEARCH_URL_WRITE_DEBOUNCE_MS = 300;
+
 /* ── Types ─────────────────────────────────────────────────────────── */
 
 export interface PriceListFilters {
@@ -225,6 +227,8 @@ export function usePriceListFilterUrlSync({
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const hydratedRef = useRef(false);
+    const lastNonSearchSignatureRef = useRef<string | null>(null);
+    const urlWriteTimeoutRef = useRef<number | null>(null);
 
     /* URL → state (run once). */
     useEffect(() => {
@@ -285,9 +289,42 @@ export function usePriceListFilterUrlSync({
         // Only write when something actually changed — avoids
         // spamming router history with identical states.
         const currentQs = searchParams?.toString() ?? '';
+        const nonSearchSignature = [
+            pathname,
+            selectedDoctorId ?? '',
+            selectedCurrency ?? '',
+            decisionProblemId ?? '',
+        ].join('|');
+        const previousNonSearchSignature = lastNonSearchSignatureRef.current;
+        lastNonSearchSignatureRef.current = nonSearchSignature;
+
         if (nextQs === currentQs) return;
 
-        router.replace(nextHref, { scroll: false });
+        if (urlWriteTimeoutRef.current !== null) {
+            window.clearTimeout(urlWriteTimeoutRef.current);
+            urlWriteTimeoutRef.current = null;
+        }
+
+        const searchOnlyChange =
+            previousNonSearchSignature !== null &&
+            previousNonSearchSignature === nonSearchSignature;
+
+        if (!searchOnlyChange) {
+            router.replace(nextHref, { scroll: false });
+            return;
+        }
+
+        urlWriteTimeoutRef.current = window.setTimeout(() => {
+            router.replace(nextHref, { scroll: false });
+            urlWriteTimeoutRef.current = null;
+        }, SEARCH_URL_WRITE_DEBOUNCE_MS);
+
+        return () => {
+            if (urlWriteTimeoutRef.current !== null) {
+                window.clearTimeout(urlWriteTimeoutRef.current);
+                urlWriteTimeoutRef.current = null;
+            }
+        };
     }, [
         disabled,
         searchQuery,

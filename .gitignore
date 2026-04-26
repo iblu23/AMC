@@ -29,12 +29,43 @@ build/
 
 # Cursor AI
 cursor-workspace/
-.cursor/*
-!.cursor/rules/
-!.cursor/skills/
+.cursor/
+.agents/
+.claude/
+.continue/
+.kilocode/rules/
+.opencode/
 .skills/
 .mcp-servers/
 .letta/
+
+# Generated AI compatibility adapters (canonical source: ai-config/)
+/ai-docs/
+/amc-agents/
+/amc-context/
+/amc-memory/
+/amc-systems/
+/skills/
+/graphify-out/
+/plans/
+/reports/
+/summaries/
+/AGENTS.md
+/CLAUDE.md
+/AMC_AGENT.md
+/AMC_LANGCHAIN_SUBSYSTEM_MAP.md
+/AI_SYSTEM_PROMPT.md
+/AI_WRITING_SKILLS.md
+/AI_CHATBOT.md
+/.AMCrules
+/.blackboxrules
+/.windsurfrules
+/.github/copilot-instructions.md
+/.github/agents/
+/.github/prompts/
+/.github/skills/
+ai-config/generated/
+ai-config/ide/claude/settings.local.json
 
 # OS
 .DS_Store
@@ -87,7 +118,6 @@ db/vectorstore-local/
 # Temporary files
 check-*.js
 fix-*.js
-<<<<<<< Updated upstream
 debug-*.js
 test-*.html
 
@@ -117,6 +147,3 @@ pnpm-lock.yaml
 
 # Sentry Config File
 .env.sentry-build-plugin
-=======
-node_modules
->>>>>>> Stashed changes

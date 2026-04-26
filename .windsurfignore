@@ -53,6 +53,27 @@ next-env.d.ts
 
 .syncause/
 
+# AI/IDE/meta configuration adapters
+
+ai-config/generated/
+ai-config/platform/
+ai-docs/
+amc-agents/
+amc-context/
+amc-memory/
+amc-systems/
+skills/
+graphify-out/
+plans/
+reports/
+summaries/
+.agents/
+.claude/
+.continue/
+.cursor/
+.kilocode/
+.opencode/
+
 # Binary media everywhere (fonts, images, video, compressed)
 
 *.ttf

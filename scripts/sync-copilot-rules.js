@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
+const aiConfigRoot = path.join(repoRoot, 'ai-config');
 
 const args = process.argv.slice(2);
 
@@ -20,14 +21,14 @@ const getOptionValue = (flag, fallback) => {
 
 const sourcePath = path.resolve(
   repoRoot,
-  getOptionValue('--source', '.github/copilot-instructions.md'),
+  getOptionValue('--source', 'ai-config/github/copilot-instructions.md'),
 );
 
 const targetPath = path.resolve(
   getOptionValue('--target', path.join(process.env.HOME || '~', '.kilocode/rules/amc.md')),
 );
 
-const repoKilocodeAmc = path.resolve(repoRoot, '.kilocode/rules/amc.md');
+const repoKilocodeAmc = path.resolve(aiConfigRoot, 'ide/kilocode/rules/amc.md');
 
 const run = async () => {
   const source = await readFile(sourcePath, 'utf8');

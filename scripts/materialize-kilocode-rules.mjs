@@ -7,8 +7,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
-const rulesDir = path.join(repoRoot, '.cursor', 'rules');
-const outDir = path.join(repoRoot, '.kilocode', 'rules');
+const aiConfigRoot = path.join(repoRoot, 'ai-config');
+const rulesDir = path.join(aiConfigRoot, 'ide', 'cursor', 'rules');
+const outDir = path.join(aiConfigRoot, 'ide', 'kilocode', 'rules');
 
 /** @param {string} raw */
 function stripFrontmatter(raw) {
@@ -46,7 +47,7 @@ async function buildSecurityMd() {
 }
 
 async function main() {
-  const copilotPath = path.join(repoRoot, '.github', 'copilot-instructions.md');
+  const copilotPath = path.join(aiConfigRoot, 'github', 'copilot-instructions.md');
   const copilot = await readFile(copilotPath, 'utf8');
 
   await mkdir(outDir, { recursive: true });

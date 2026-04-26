@@ -4,7 +4,7 @@ import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 
 const root = process.cwd();
-const base = path.join(root, 'ai-docs', 'design-system-refactor');
+const base = path.join(root, 'ai-config', 'docs', 'design-system-refactor');
 
 function readJson(relPath) {
     return JSON.parse(fs.readFileSync(path.join(base, relPath), 'utf8'));

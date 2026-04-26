@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Validates ai-docs/procedures/phase12-integration-readiness.example.json
+ * Validates ai-config/docs/procedures/phase12-integration-readiness.example.json
  * against phase12-integration-readiness.schema.json (CI gate for Phase 12 contracts).
  */
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 
 const root = process.cwd();
-const base = path.join(root, 'ai-docs', 'procedures');
+const base = path.join(root, 'ai-config', 'docs', 'procedures');
 
 function readJson(relPath) {
     return JSON.parse(fs.readFileSync(path.join(base, relPath), 'utf8'));

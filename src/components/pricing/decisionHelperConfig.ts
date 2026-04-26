@@ -26,6 +26,10 @@
  */
 
 import { Activity, Wind, MoveDiagonal, type LucideIcon } from 'lucide-react';
+import {
+    NOSE_DECISION_PROBLEM_SEARCH_ENTRIES,
+    isProcedureMatchForDecisionProblem,
+} from './decisionHelperSearch';
 
 /* ── Types ─────────────────────────────────────────────────────────── */
 
@@ -64,74 +68,20 @@ export interface DecisionProblemGroup {
 
 /* ── Nose problem set (the brief) ─────────────────────────────────── */
 
-export const NOSE_DECISION_PROBLEMS: readonly DecisionProblem[] = [
-    {
-        id: 'deviated-septum',
-        label: 'Krzywa przegroda',
-        hint: 'Trudności z oddychaniem, chrapanie',
-        icon: MoveDiagonal,
-        searchQuery: 'septoplastyka',
-        keywords: [
-            'septoplastyka',
-            'plastyka przegrody nosa',
-            'przegroda nosa',
-            'septoplasty',
-            'septorinoplastyka',
-        ],
-        procedureSlugs: [
-            'septoplastyka',
-            'plastyka-przegrody-nosa',
-            'septoplasty',
-        ],
-        categoryHints: ['Laryngologia', 'Chirurgia Plastyczna'],
-    },
-    {
-        id: 'oversized-nose',
-        label: 'Za duży nos',
-        hint: 'Estetyczna korekta kształtu i wielkości',
-        icon: Activity,
-        searchQuery: 'korekta nosa',
-        keywords: [
-            'rinoplastyka',
-            'korekta nosa',
-            'plastyka nosa',
-            'rhinoplasty',
-            'septorinoplastyka',
-            'nos',
-        ],
-        procedureSlugs: [
-            'rinoplastyka',
-            'korekta-nosa',
-            'plastyka-nosa',
-            'rhinoplasty',
-        ],
-        categoryHints: ['Chirurgia Plastyczna'],
-    },
-    {
-        id: 'breathing-issues',
-        label: 'Problemy z oddychaniem',
-        hint: 'Niedrożność nosa, zatoki, chrapanie',
-        icon: Wind,
-        searchQuery: 'nos',
-        keywords: [
-            'zatoki',
-            'zapalenie zatok',
-            'niedrożność nosa',
-            'oddychanie',
-            'przegroda nosa',
-            'septoplastyka',
-            'polipy nosa',
-            'chrapanie',
-        ],
-        procedureSlugs: [
-            'septoplastyka',
-            'zatoki',
-            'polipy-nosa',
-            'niedroznosc-nosa',
-        ],
-        categoryHints: ['Laryngologia', 'Chirurgia Plastyczna'],
-    },
-] as const;
+const NOSE_DECISION_PROBLEM_ICONS: Record<
+    (typeof NOSE_DECISION_PROBLEM_SEARCH_ENTRIES)[number]['id'],
+    LucideIcon
+> = {
+    'deviated-septum': MoveDiagonal,
+    'oversized-nose': Activity,
+    'breathing-issues': Wind,
+};
+
+export const NOSE_DECISION_PROBLEMS: readonly DecisionProblem[] =
+    NOSE_DECISION_PROBLEM_SEARCH_ENTRIES.map((problem) => ({
+        ...problem,
+        icon: NOSE_DECISION_PROBLEM_ICONS[problem.id],
+    }));
 
 /* ── Group registry ───────────────────────────────────────────────── */
 
@@ -165,15 +115,6 @@ export function resolveDecisionProblem(
     return null;
 }
 
-function normaliseForMatch(value: string): string {
-    return value
-        .toLocaleLowerCase('pl-PL')
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
 /**
  * Returns `true` when the supplied `name` (procedure name) or
  * `slug` matches any of the problem's keywords / slugs / ids.
@@ -183,16 +124,7 @@ export function isProcedureMatchForProblem(
     problem: DecisionProblem,
     candidate: { id: number; name: string; slug: string | null }
 ): boolean {
-    if (problem.procedureIds?.includes(candidate.id)) return true;
-    if (candidate.slug && problem.procedureSlugs?.some((s) => s === candidate.slug)) {
-        return true;
-    }
-    const haystack = normaliseForMatch(
-        `${candidate.name} ${candidate.slug ?? ''}`
-    );
-    return problem.keywords.some((keyword) =>
-        haystack.includes(normaliseForMatch(keyword))
-    );
+    return isProcedureMatchForDecisionProblem(problem, candidate);
 }
 
 /**

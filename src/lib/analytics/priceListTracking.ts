@@ -92,15 +92,40 @@ async function trackPriceListEvent(payload: BaseTrackPayload & Record<string, un
     });
 }
 
+function schedulePriceListEvent(
+    payload: BaseTrackPayload & Record<string, unknown>,
+    options: { immediate?: boolean } = {}
+) {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    if (options.immediate) {
+        void trackPriceListEvent(payload);
+        return;
+    }
+
+    const run = () => {
+        void trackPriceListEvent(payload);
+    };
+
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(run, { timeout: 3000 });
+        return;
+    }
+
+    globalThis.setTimeout(run, 1200);
+}
+
 export function trackPriceListSearch(query: string, resultCount: number) {
-    void trackPriceListEvent({
+    schedulePriceListEvent({
         eventType: 'price_list_search',
         queryString: `q=${encodeURIComponent(query)}&results=${resultCount}`,
     });
 }
 
 export function trackPriceListFilterChange(filterType: 'doctor' | 'currency', value: string) {
-    void trackPriceListEvent({
+    schedulePriceListEvent({
         eventType: 'price_list_filter_change',
         queryString: `${filterType}=${encodeURIComponent(value)}`,
     });
@@ -121,9 +146,12 @@ export function trackPriceListConsultationCta(placement: string) {
         );
     }
 
-    void trackPriceListEvent({
-        eventType: 'consultation_request',
-        isConversion: true,
-        queryString: `placement=${encodeURIComponent(placement)}`,
-    });
+    schedulePriceListEvent(
+        {
+            eventType: 'consultation_request',
+            isConversion: true,
+            queryString: `placement=${encodeURIComponent(placement)}`,
+        },
+        { immediate: true }
+    );
 }

@@ -35,18 +35,34 @@ export function PriceListWebVitals() {
         const url = new URL(window.location.href);
         return url.searchParams.has('vitals-debug') || localStorage.getItem('vitals-debug') === '1';
     });
+    const [shouldCollectDetailedMetrics] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('vitals-debug') || localStorage.getItem('vitals-debug') === '1') {
+            return true;
+        }
+        return Math.random() < 0.1;
+    });
 
     // Initialize vitals and critical render path observers.
     useEffect(() => {
+        if (!shouldCollectDetailedMetrics) {
+            return;
+        }
+
         initializePriceListMetrics();
         const stopCriticalPathAnalysis = startPriceListCriticalPathAnalysis();
         return () => {
             stopCriticalPathAnalysis();
         };
-    }, []);
+    }, [shouldCollectDetailedMetrics]);
 
     // Report metrics when the document is hidden or unloaded.
     useEffect(() => {
+        if (!shouldCollectDetailedMetrics) {
+            return;
+        }
+
         let hasReported = false;
 
         const handleUnload = () => {
@@ -72,10 +88,14 @@ export function PriceListWebVitals() {
             window.removeEventListener('pagehide', handleUnload);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
-    }, []);
+    }, [shouldCollectDetailedMetrics]);
 
     // Periodic metrics snapshot (every 10 seconds for monitoring)
     useEffect(() => {
+        if (!shouldCollectDetailedMetrics) {
+            return;
+        }
+
         const interval = setInterval(() => {
             const metrics = getPriceListMetrics();
             (
@@ -84,7 +104,7 @@ export function PriceListWebVitals() {
 
             if (isDebugMode) {
                 const targets = checkPriceListPerformanceTargets(metrics);
-                console.log('📊 Price List Web Vitals (periodic snapshot)', {
+                console.log('Price List Web Vitals (periodic snapshot)', {
                     metrics,
                     performanceTargets: targets,
                 });
@@ -92,7 +112,7 @@ export function PriceListWebVitals() {
         }, 10000);
 
         return () => clearInterval(interval);
-    }, [isDebugMode]);
+    }, [isDebugMode, shouldCollectDetailedMetrics]);
 
     // Silent component (no visible output)
     return null;

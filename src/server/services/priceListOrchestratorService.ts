@@ -18,8 +18,10 @@
  */
 
 import { log } from '@/lib/logger';
+import { NextRequest } from 'next/server';
 import { buildCacheKey, CACHE_PREFIX, cacheFetch, cacheGet } from '@/lib/cache/distributed';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
+import { listProcedurePriceList } from '@/server/controllers/procedures';
 import {
     PriceListRepositoryImpl,
     type IPriceListRepository,
@@ -426,31 +428,67 @@ class PriceListOrchestratorService {
                 queryParams.set('currency', currency);
             }
             const query = queryParams.toString();
-            const response = await fetch(`${baseUrl}/api/procedures/price-list${query ? `?${query}` : ''}`, {
-                next: { tags: ['price-list'] },
-                signal,
-            });
 
-            if (!response.ok) {
-                log.warn('Price list fetch failed', {
-                    status: response.status,
-                    locale,
-                    url: response.url,
-                });
+            if (signal?.aborted) {
                 return { data: emptyPayload, cacheOutcome: 'error' };
             }
 
-            const payload = (await response.json()) as {
-                data?: PriceCategory[];
-                meta?: PriceListMeta;
-            };
+            const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
+                price_list: '1',
+                lang: locale && locale !== 'pl' ? locale : undefined,
+                staffId,
+                search,
+                currency,
+            });
+
+            let cacheOutcome: CacheOutcome = 'miss';
+            try {
+                const cached = await cacheGet<{ data?: PriceCategory[]; meta?: PriceListMeta | null }>(
+                    cacheKey
+                );
+                if (cached !== null) {
+                    cacheOutcome = 'hit';
+                }
+            } catch (cacheError) {
+                cacheOutcome = 'error';
+                log.warn('Price list direct cache probe failed', {
+                    cacheKey,
+                    locale,
+                    error: cacheError,
+                });
+            }
+
+            const payload = await cacheFetch<{ data?: PriceCategory[]; meta?: PriceListMeta | null }>(
+                cacheKey,
+                async () => {
+                    const request = new NextRequest(
+                        `${baseUrl}/api/procedures/price-list${query ? `?${query}` : ''}`
+                    );
+                    const response = await listProcedurePriceList(request);
+
+                    if (!response.ok) {
+                        log.warn('Price list direct controller fetch failed', {
+                            status: response.status,
+                            locale,
+                            url: response.url,
+                        });
+                        throw new Error(`Price list controller returned ${response.status}`);
+                    }
+
+                    return (await response.json()) as {
+                        data?: PriceCategory[];
+                        meta?: PriceListMeta | null;
+                    };
+                },
+                { ttlSeconds: PRICE_LIST_CACHE_CONFIG.PRICE_LIST.ttlSeconds }
+            );
 
             return {
                 data: {
                     data: payload.data ?? [],
                     meta: payload.meta ?? null,
                 },
-                cacheOutcome: 'bypass',
+                cacheOutcome,
             };
         } catch (error) {
             log.error('Error fetching price list', {

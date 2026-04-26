@@ -9,6 +9,23 @@ src/utils/prefetchRoutes.ts
 __tests__/
 .storybook/
 stories/
+ai-config/
+ai-docs/
+amc-agents/
+amc-context/
+amc-memory/
+amc-systems/
+skills/
+graphify-out/
+plans/
+reports/
+summaries/
+.agents/
+.claude/
+.continue/
+.cursor/
+.kilocode/
+.opencode/
 
 # Documentation (exclude most docs but keep important ones)
 # Keep 3D components README - contains setup instructions for PremiumBackground

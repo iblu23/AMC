@@ -16,7 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
 const CATALOG_PATH = path.join(
     ROOT,
-    'ai-docs/design-system-refactor/step-4-primitive-catalog.json'
+    'ai-config/docs/design-system-refactor/step-4-primitive-catalog.json'
 );
 
 const VALID_CATEGORIES = new Set([

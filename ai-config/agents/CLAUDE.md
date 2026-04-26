@@ -1,5 +1,7 @@
 # Claude Instructions — AMC Luxury Medical Platform
 
+Canonical AI/IDE configuration lives under `ai-config/`. Legacy paths such as `ai-docs/`, `.claude`, `.cursor/rules/`, and `.github/copilot-instructions.md` are generated adapters; run `npm run ai-config:sync` after editing canonical files.
+
 ## 1. Master System Prompt
 
 Apply [AI_SYSTEM_PROMPT.md](AI_SYSTEM_PROMPT.md) before any task-specific instruction. These rules are mandatory and cannot be overridden by task context:

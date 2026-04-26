@@ -1,5 +1,7 @@
 # AMC Agent Configuration
 
+Canonical AI/IDE configuration lives under `ai-config/`. Legacy paths such as `ai-docs/`, `.cursor/rules/`, `.agents/skills/`, and `.github/copilot-instructions.md` are generated adapters; run `npm run ai-config:sync` after editing canonical files.
+
 ## Mandatory Reading Order
 
 For any code change, read **in order**:
