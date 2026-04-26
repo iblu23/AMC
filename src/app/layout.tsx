@@ -333,6 +333,13 @@ export default async function RootLayout({
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link rel="dns-prefetch" href="//fonts.googleapis.com" />
                 <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+                <link
+                    rel="preload"
+                    href="/Napis.svg"
+                    as="image"
+                    type="image/svg+xml"
+                    fetchPriority="high"
+                />
 
             </head>
             <body

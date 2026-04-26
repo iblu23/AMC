@@ -19,8 +19,6 @@ export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
              * emits a preload for the optimised /_next/image URL - no manual preload needed.
              * The logo (Kwiatek.png) is the LCP element for the home page.
              */}
-            {/* Preload the header logo SVG */}
-            <link rel="preload" href="/Napis.svg" as="image" type="image/svg+xml" />
             {/* DNS prefetch for image CDN */}
             <link rel="dns-prefetch" href="//pub-565505291ace4bbfb86082c8367bf66c.r2.dev" />
             <link

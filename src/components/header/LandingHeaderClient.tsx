@@ -11,7 +11,6 @@ import {
     type CSSProperties,
     type ComponentType,
 } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
@@ -396,13 +395,14 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                         transform: scrolled ? 'scale(0.82)' : 'scale(1)',
                                     }}
                                 >
-                                    <Image
+                                    <img
                                         src={logo}
                                         alt="Art Medical Center"
                                         width={224}
                                         height={56}
-                                        priority
-                                        sizes="(max-width: 640px) 184px, 224px"
+                                        fetchPriority="high"
+                                        loading="eager"
+                                        decoding="sync"
                                         className="h-11 sm:h-14 w-auto object-contain"
                                     />
                                 </span>
