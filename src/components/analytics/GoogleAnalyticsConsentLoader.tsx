@@ -13,9 +13,10 @@ export function GoogleAnalyticsConsentLoader({
     measurementId,
     nonce,
 }: GoogleAnalyticsConsentLoaderProps) {
-    const { preferences } = useCookieConsent();
+    const { preferences, hasConsented } = useCookieConsent();
     const [shouldLoad, setShouldLoad] = useState(false);
-    const analyticsEnabled = Boolean(measurementId && preferences.analytics);
+    const [scriptReady, setScriptReady] = useState(false);
+    const analyticsEnabled = Boolean(measurementId && hasConsented && preferences.analytics);
 
     useEffect(() => {
         if (!analyticsEnabled || shouldLoad) return;
@@ -64,6 +65,24 @@ export function GoogleAnalyticsConsentLoader({
         return cleanup;
     }, [analyticsEnabled, shouldLoad]);
 
+    useEffect(() => {
+        if (!analyticsEnabled || !shouldLoad || !scriptReady) return;
+        if (typeof window === 'undefined') return;
+
+        const globalWindow = window as Window & {
+            dataLayer?: unknown[];
+            gtag?: (...args: unknown[]) => void;
+        };
+
+        globalWindow.dataLayer = globalWindow.dataLayer || [];
+        globalWindow.gtag = globalWindow.gtag || function gtag(...args: unknown[]) {
+            (globalWindow.dataLayer as unknown[]).push(args);
+        };
+
+        globalWindow.gtag('js', new Date());
+        globalWindow.gtag('config', measurementId);
+    }, [analyticsEnabled, measurementId, scriptReady, shouldLoad]);
+
     if (!analyticsEnabled || !shouldLoad) {
         return null;
     }
@@ -74,15 +93,8 @@ export function GoogleAnalyticsConsentLoader({
                 nonce={nonce}
                 src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
                 strategy="lazyOnload"
+                onReady={() => setScriptReady(true)}
             />
-            <Script id="google-analytics" nonce={nonce} strategy="lazyOnload">
-                {`
-                    window.dataLayer = window.dataLayer || [];
-                    function gtag(){dataLayer.push(arguments);}
-                    gtag('js', new Date());
-                    gtag('config', '${measurementId}');
-                `}
-            </Script>
         </>
     );
 }

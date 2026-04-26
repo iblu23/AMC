@@ -14,7 +14,6 @@ import {
     type ConsentRegion,
     CONSENT_VERSION,
     DEFAULT_PREFERENCES,
-    ACCEPT_ALL_PREFERENCES,
     REJECT_ALL_PREFERENCES,
     EU_EEA_COUNTRIES,
 } from '@/lib/cookies/types';
@@ -84,15 +83,9 @@ export function CookieConsentProvider({ children, geoCountry }: CookieConsentPro
             setHasConsented(true);
             setShowBanner(false);
         } else {
-            if (region === 'non-eu') {
-                // Non-EU: implied consent, but still show a minimal notice
-                setPreferences(ACCEPT_ALL_PREFERENCES);
-                setHasConsented(false);
-            } else {
-                // EU/unknown: strict opt-in required
-                setPreferences(DEFAULT_PREFERENCES);
-                setHasConsented(false);
-            }
+            // Explicit opt-in required in all regions before enabling optional cookies.
+            setPreferences(DEFAULT_PREFERENCES);
+            setHasConsented(false);
             setShowBanner(true);
         }
     }, [region]);

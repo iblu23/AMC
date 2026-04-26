@@ -197,13 +197,18 @@ const CSP_SCRIPT_SOURCES = [
     'https://www.googletagmanager.com',
     'https://embedsocial.com',
 ];
+const CSP_SCRIPT_HASH_SOURCES = [
+    // Allow known-safe inline JSON-LD payloads on homepage without re-introducing dynamic nonce reads.
+    "'sha256-kgrMx0TkHqeBFROhyo4efT90N7g2WRbFHrj/tMMmTdA='",
+    "'sha256-BxK6zyiY6KncJ0duIkIBThQrhue5f+DPLnNYs5iTdcM='",
+];
 
 const CSP_REPORT_GROUP = 'csp-endpoint';
 const CSP_REPORT_ENDPOINT = '/api/security/csp-report';
 
 function buildContentSecurityPolicy(cspNonce: string): string {
     const nonceSource = `'nonce-${cspNonce}'`;
-    const scriptSources = [nonceSource, ...CSP_SCRIPT_SOURCES];
+    const scriptSources = [nonceSource, ...CSP_SCRIPT_HASH_SOURCES, ...CSP_SCRIPT_SOURCES];
     const connectSources = [
         "'self'",
         'https:',
