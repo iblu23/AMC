@@ -1,7 +1,15 @@
 'use client';
 
-import { memo, useId, useRef, useEffect, useCallback } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import {
+    memo,
+    useId,
+    useRef,
+    useEffect,
+    useCallback,
+    useState,
+    type CSSProperties,
+    type RefObject,
+} from 'react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 /* ── Module-level constants (hoisted for V8 optimization) ── */
@@ -15,6 +23,38 @@ const INITIAL_BPM = 72;
 const INITIAL_PHASE_MARGIN = 12;
 const INITIAL_WARMUP_TILES_DESKTOP = 0.6;
 const INITIAL_WARMUP_TILES_MOBILE = 0.45;
+const READOUT_TRANSITION = 'opacity 1.1s ease-out, transform 1.1s ease-out';
+const CANVAS_TRANSITION = 'opacity 1.3s ease-out';
+
+function useIntersectionState(
+    ref: RefObject<Element | null>,
+    options: IntersectionObserverInit & { once?: boolean }
+): boolean {
+    const { once = false, ...observerOptions } = options;
+    const [isIntersecting, setIsIntersecting] = useState(false);
+
+    useEffect(() => {
+        const element = ref.current;
+        if (!element) return;
+
+        const observer = new IntersectionObserver(([entry]) => {
+            const next = entry?.isIntersecting ?? false;
+            setIsIntersecting((current) => {
+                if (once && current) return current;
+                return current === next ? current : next;
+            });
+
+            if (once && next) {
+                observer.disconnect();
+            }
+        }, observerOptions);
+
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [ref, once, observerOptions.root, observerOptions.rootMargin, observerOptions.threshold]);
+
+    return isIntersecting;
+}
 
 function hashStringToSeed(value: string): number {
     let hash = 2166136261;
@@ -98,23 +138,16 @@ const HeartbeatSeparator = memo(() => {
     const ref = useRef<HTMLDivElement>(null);
     const innerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const hasEnteredView = useInView(ref, { once: true, amount: 0.3 });
-    const isActivelyInView = useInView(ref, { amount: 0.15 });
-    const prefersReducedMotion = useReducedMotion();
-    const { shouldReduceAnimations, isLowPower, isMobilePremium } = usePerformanceMode();
+    const hasEnteredView = useIntersectionState(ref, { once: true, threshold: 0.3 });
+    const isActivelyInView = useIntersectionState(ref, { threshold: 0.15 });
+    const { prefersReducedMotion, shouldReduceAnimations, isLowPower, isMobilePremium } =
+        usePerformanceMode();
     const bpmRef = useRef<HTMLSpanElement>(null);
 
     /* ── Derived performance tier ── */
     const isStatic = prefersReducedMotion || isLowPower;
     const isMobileTier = isMobilePremium && !isStatic;
     const isReduced = shouldReduceAnimations && !isStatic && !isMobileTier;
-    const readoutMotion = isStatic
-        ? {
-              initial: false as const,
-              animate: { opacity: 1, x: 0 },
-              transition: { duration: 0 },
-          }
-        : null;
 
     /* ── BPM drift (ref-only, no re-renders) ── */
     const bpmValueRef = useRef(INITIAL_BPM);
@@ -125,6 +158,21 @@ const HeartbeatSeparator = memo(() => {
     const id = (name: string) => `ekg-${name}-${uid}`;
 
     const random01 = useCallback(() => nextRandom(randomSeedRef), []);
+    const readoutOpacity = isStatic || hasEnteredView ? 1 : 0;
+    const leftReadoutStyle: CSSProperties = {
+        fontFamily: 'Inter, system-ui, sans-serif',
+        opacity: readoutOpacity,
+        transform: `translate(${isStatic || hasEnteredView ? 0 : -6}px, -50%)`,
+        transition: isStatic ? 'none' : READOUT_TRANSITION,
+        transitionDelay: isStatic ? undefined : '0.5s',
+    };
+    const rightReadoutStyle: CSSProperties = {
+        fontFamily: 'Inter, system-ui, sans-serif',
+        opacity: readoutOpacity,
+        transform: `translate(${isStatic || hasEnteredView ? 0 : 6}px, -50%)`,
+        transition: isStatic ? 'none' : READOUT_TRANSITION,
+        transitionDelay: isStatic ? undefined : '0.7s',
+    };
 
     /* ── Static PQRST path for frozen fallback ── */
     const staticEkgPath = [
@@ -539,18 +587,7 @@ const HeartbeatSeparator = memo(() => {
             style={{ height: '7rem', overflow: 'visible' }}
         >
             {/* ② BPM readout — left */}
-            <motion.div
-                className="absolute left-5 top-1/2 -translate-y-1/2"
-                style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                initial={readoutMotion?.initial ?? { opacity: 0, x: -6 }}
-                animate={
-                    readoutMotion?.animate ??
-                    (hasEnteredView ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 })
-                }
-                transition={
-                    readoutMotion?.transition ?? { duration: 1.1, delay: 0.5, ease: 'easeOut' }
-                }
-            >
+            <div className="absolute left-5 top-1/2" style={leftReadoutStyle}>
                 <div
                     style={{
                         color: 'rgba(134,104,119,0.65)',
@@ -576,21 +613,10 @@ const HeartbeatSeparator = memo(() => {
                 >
                     {bpmValueRef.current}
                 </span>
-            </motion.div>
+            </div>
 
             {/* ③ SpO2 + LEAD label — right */}
-            <motion.div
-                className="absolute right-5 top-1/2 -translate-y-1/2 text-right"
-                style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                initial={readoutMotion?.initial ?? { opacity: 0, x: 6 }}
-                animate={
-                    readoutMotion?.animate ??
-                    (hasEnteredView ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 })
-                }
-                transition={
-                    readoutMotion?.transition ?? { duration: 1.1, delay: 0.7, ease: 'easeOut' }
-                }
-            >
+            <div className="absolute right-5 top-1/2 text-right" style={rightReadoutStyle}>
                 <div
                     style={{
                         color: 'rgba(134,104,119,0.65)',
@@ -625,7 +651,7 @@ const HeartbeatSeparator = memo(() => {
                 >
                     LEAD II
                 </div>
-            </motion.div>
+            </div>
 
             {/* EKG strip — narrowed within container */}
             <div
@@ -687,7 +713,7 @@ const HeartbeatSeparator = memo(() => {
 
                 {/* ④ Animated canvas waveform */}
                 {!isStatic && (
-                    <motion.canvas
+                    <canvas
                         ref={canvasRef}
                         className="absolute w-full"
                         style={{
@@ -696,10 +722,9 @@ const HeartbeatSeparator = memo(() => {
                             top: '-1rem',
                             bottom: '-1rem',
                             height: 'calc(100% + 2rem)',
+                            opacity: hasEnteredView ? 1 : 0,
+                            transition: CANVAS_TRANSITION,
                         }}
-                        initial={{ opacity: 0 }}
-                        animate={hasEnteredView ? { opacity: 1 } : { opacity: 0 }}
-                        transition={{ duration: 1.3, ease: 'easeOut' }}
                     />
                 )}
 

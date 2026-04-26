@@ -82,22 +82,6 @@ vi.mock('../OptimizedImage', () => ({
     }) => <div aria-label={alt} data-testid="optimized-image" role="img" {...props} />,
 }));
 
-vi.mock('../TransitionLink', () => ({
-    TransitionLink: ({
-        children,
-        to,
-        ...props
-    }: {
-        children?: React.ReactNode;
-        to: string;
-        [key: string]: unknown;
-    }) => (
-        <a href={to} {...props}>
-            {children}
-        </a>
-    ),
-}));
-
 vi.mock('../../services/adminApi', () => ({
     adminApi: {
         getFeaturedProcedures: (...args: unknown[]) => getFeaturedProceduresMock(...args),

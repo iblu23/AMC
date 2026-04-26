@@ -2,11 +2,11 @@
 
 import { Mail, MapPin, Phone, Smartphone, Clock } from 'lucide-react';
 import { Facebook, Instagram } from './icons/BrandIcons';
+import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { memo, useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
 
 interface FooterProps {
@@ -111,11 +111,12 @@ function FooterHeading({ children }: { children: React.ReactNode }) {
     );
 }
 
-function FooterLink({ to, children }: { to: string; children: React.ReactNode }) {
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
     return (
         <li>
-            <TransitionLink
-                to={to}
+            <Link
+                href={href}
+                prefetch={true}
                 className="group/l relative inline-flex items-center text-[13px] text-slate-500 dark:text-slate-400
                            hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white
                            transition-colors duration-300 py-0.5
@@ -128,7 +129,7 @@ function FooterLink({ to, children }: { to: string; children: React.ReactNode })
                     style={{ background: `linear-gradient(90deg, ${T.champagne}, transparent)` }}
                 />
                 {children}
-            </TransitionLink>
+            </Link>
         </li>
     );
 }
@@ -137,18 +138,20 @@ function FooterLink({ to, children }: { to: string; children: React.ReactNode })
    Premium Footer
    ═══════════════════════════════════════════════════════════════ */
 const Footer = memo(({ year }: FooterProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const currentYear = year ?? new Date().getFullYear();
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const localizeHref = (href: string) => `/${currentLang}${href}`;
     const footerRef = useRef<HTMLElement>(null);
     const isInView = useInView(footerRef, { once: true, amount: 0.1 });
     const prefersReducedMotion = useReducedMotion();
 
     const navigationLinks = [
-        { to: '/nasze-centrum', labelKey: 'nav.about' },
-        { to: '/zabiegi', labelKey: 'nav.procedures' },
-        { to: '/dla-pacjentow', labelKey: 'nav.patients' },
-        { to: '/cennik', labelKey: 'nav.pricing' },
-        { to: '/kontakt', labelKey: 'nav.contact' },
+        { href: '/nasze-centrum', labelKey: 'nav.about' },
+        { href: '/zabiegi', labelKey: 'nav.procedures' },
+        { href: '/dla-pacjentow', labelKey: 'nav.patients' },
+        { href: '/cennik', labelKey: 'nav.pricing' },
+        { href: '/kontakt', labelKey: 'nav.contact' },
     ];
 
     const popularProcedures = ['augmentation', 'liposuction', 'rhinoplasty', 'facelift'];
@@ -239,7 +242,11 @@ const Footer = memo(({ year }: FooterProps) => {
                     >
                         {/* Brand */}
                         <motion.div {...anim}>
-                            <TransitionLink to="/" className="inline-flex items-center mb-6 lg:mb-7">
+                            <Link
+                                href={localizeHref('/')}
+                                prefetch={true}
+                                className="inline-flex items-center mb-6 lg:mb-7"
+                            >
                                 <SharedElement layoutId="brand-mark-footer">
                                     <Image
                                         src="/Kwiatek.png"
@@ -250,7 +257,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                         loading="lazy"
                                     />
                                 </SharedElement>
-                            </TransitionLink>
+                            </Link>
                             <p className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed tracking-wide">
                                 {t('footer.description')}
                             </p>
@@ -261,7 +268,7 @@ const Footer = memo(({ year }: FooterProps) => {
                             <FooterHeading>{t('footer.navigationTitle')}</FooterHeading>
                             <ul className="space-y-2">
                                 {navigationLinks.map((item) => (
-                                    <FooterLink key={item.to} to={item.to}>
+                                    <FooterLink key={item.href} href={localizeHref(item.href)}>
                                         {t(item.labelKey)}
                                     </FooterLink>
                                 ))}
@@ -273,7 +280,7 @@ const Footer = memo(({ year }: FooterProps) => {
                             <FooterHeading>{t('footer.proceduresTitle')}</FooterHeading>
                             <ul className="space-y-2">
                                 {popularProcedures.map((key) => (
-                                    <FooterLink key={key} to="/zabiegi">
+                                    <FooterLink key={key} href={localizeHref('/zabiegi')}>
                                         {t(`home.recommended.procedures.${key}.title`)}
                                     </FooterLink>
                                 ))}
@@ -393,12 +400,13 @@ const Footer = memo(({ year }: FooterProps) => {
                                 aria-label={t('footer.legalLinksLabel')}
                                 className="flex flex-wrap items-center gap-5"
                             >
-                                <TransitionLink
-                                    to="/polityka-prywatnosci"
+                                <Link
+                                    href={localizeHref('/polityka-prywatnosci')}
+                                    prefetch={true}
                                     className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
                                 >
                                     {t('footer.privacyPolicy')}
-                                </TransitionLink>
+                                </Link>
                                 <span
                                     aria-hidden="true"
                                     className="w-px h-3"
@@ -407,12 +415,13 @@ const Footer = memo(({ year }: FooterProps) => {
                                             'linear-gradient(to bottom, transparent, rgba(206,162,119,0.35), transparent)',
                                     }}
                                 />
-                                <TransitionLink
-                                    to="/polityka-cookies"
+                                <Link
+                                    href={localizeHref('/polityka-cookies')}
+                                    prefetch={true}
                                     className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
                                 >
                                     {t('footer.cookiePolicy')}
-                                </TransitionLink>
+                                </Link>
                                 <span
                                     aria-hidden="true"
                                     className="w-px h-3"
@@ -421,12 +430,13 @@ const Footer = memo(({ year }: FooterProps) => {
                                             'linear-gradient(to bottom, transparent, rgba(206,162,119,0.35), transparent)',
                                     }}
                                 />
-                                <TransitionLink
-                                    to="/regulamin"
+                                <Link
+                                    href={localizeHref('/regulamin')}
+                                    prefetch={true}
                                     className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
                                 >
                                     {t('footer.terms')}
-                                </TransitionLink>
+                                </Link>
                             </nav>
                         </div>
                     </div>

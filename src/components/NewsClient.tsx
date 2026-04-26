@@ -1,13 +1,13 @@
 'use client';
 
 import { lazy, Suspense, useState, useRef, useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import { LayoutGroup, motion, useInView } from 'framer-motion';
 import { Calendar, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import type { NewsArticlePublic } from '../hooks/useNews';
 import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useReducedMotion';
-import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
 
 const NewsModal = lazy(() => import('./NewsModal').then((mod) => ({ default: mod.NewsModal })));
@@ -26,9 +26,10 @@ interface NewsClientProps {
 }
 
 const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const articles = initialArticles;
     const loading = false;
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
@@ -233,8 +234,9 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                         ease: [0.22, 0.61, 0.36, 1],
                                     }}
                                 >
-                                    <TransitionLink
-                                        to="/aktualnosci"
+                                    <Link
+                                        href={`/${currentLang}/aktualnosci`}
+                                        prefetch={true}
                                         className="group/cta relative inline-flex items-center gap-2 px-9 py-3.5 rounded-full overflow-hidden transition-all duration-300"
                                         style={{
                                             background: 'rgba(255, 252, 248, 0.88)',
@@ -259,7 +261,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                 className="group-hover/cta:translate-x-0.5 transition-transform duration-200"
                                             />
                                         </span>
-                                    </TransitionLink>
+                                    </Link>
                                 </motion.div>
 
                                 {/* Bottom ornament — diamond dot motif */}

@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, memo } from 'react';
+import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
-import { TransitionLink } from './TransitionLink';
 
 /* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
 
@@ -53,7 +53,8 @@ AboutGlassShimmer.displayName = 'AboutGlassShimmer';
 /* ─── Component ─────────────────────────────────────────────────────────── */
 
 const AboutSection = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const { shouldReduceAnimations } = usePerformanceMode();
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
@@ -244,8 +245,9 @@ const AboutSection = () => {
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.34, delay: stagger * 6, ease: ABOUT_EASE }}
                         >
-                            <TransitionLink
-                                to="/nasze-centrum"
+                            <Link
+                                href={`/${currentLang}/nasze-centrum`}
+                                prefetch={true}
                                 className="group/cta relative inline-flex items-center gap-2 px-9 py-3.5 rounded-full overflow-hidden transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',
@@ -270,7 +272,7 @@ const AboutSection = () => {
                                         className="group-hover/cta:translate-x-0.5 transition-transform duration-200"
                                     />
                                 </span>
-                            </TransitionLink>
+                            </Link>
                         </motion.div>
                     </div>
                 </div>

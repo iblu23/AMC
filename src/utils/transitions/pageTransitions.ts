@@ -35,14 +35,26 @@ export const pageTransitions = {
 
 export type TransitionType = keyof typeof pageTransitions;
 
-// View transition wrapper function
-export const startViewTransition = async (
+const runCallback = (callback: () => void | Promise<void>): void => {
+    try {
+        const result = callback();
+        if (result && typeof result.then === 'function') {
+            result.catch((error) => {
+                logger.warn('Async transition callback failed:', { error });
+            });
+        }
+    } catch (error) {
+        logger.warn('Transition callback failed:', { error });
+    }
+};
+
+// View transition wrapper function. Navigation callbacks run immediately; animation cleanup is fire-and-forget.
+export const startViewTransition = (
     callback: () => void | Promise<void>,
     transitionType: TransitionType = 'default'
-): Promise<void> => {
+): void => {
     if (!supportsViewTransitions()) {
-        // Fallback for browsers without View Transitions API
-        await callback();
+        runCallback(callback);
         return;
     }
 
@@ -56,8 +68,8 @@ export const startViewTransition = async (
         document.documentElement.style.setProperty('--transition-easing', transition.easing);
         document.documentElement.setAttribute('data-transition', transition.name);
 
-        const viewTransition = (document as any).startViewTransition(async () => {
-            await callback();
+        const viewTransition = (document as any).startViewTransition(() => {
+            runCallback(callback);
         });
 
         // Clean up after animation — fire-and-forget, don't block navigation
@@ -71,32 +83,11 @@ export const startViewTransition = async (
                 });
         }
     } catch (error) {
-        logger.warn('View transition failed, falling back to instant navigation:', { error: error });
-        await callback();
+        logger.warn('View transition failed, falling back to instant navigation:', {
+            error: error,
+        });
+        runCallback(callback);
     }
-};
-
-// Enhanced loading states for transitions
-export const createTransitionLoader = (text: string = 'Loading...') => {
-    const loader = document.createElement('div');
-    loader.className =
-        'fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm';
-    loader.innerHTML = `
-    <div class="text-center space-y-4">
-      <div class="w-12 h-12 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
-      <p class="text-foreground font-medium">${text}</p>
-    </div>
-  `;
-
-    document.body.appendChild(loader);
-
-    return {
-        remove: () => {
-            if (loader.parentNode) {
-                loader.parentNode.removeChild(loader);
-            }
-        },
-    };
 };
 
 // Cross-browser compatibility helpers
@@ -106,36 +97,21 @@ export const prefersReducedMotion = (): boolean => {
 };
 
 // Performance-optimized transition helper
-export const optimizedTransition = async (
+export const optimizedTransition = (
     callback: () => void | Promise<void>,
     options: {
         type?: TransitionType;
-        showLoader?: boolean;
-        loaderText?: string;
     } = {}
-): Promise<void> => {
-    const { type = 'default', showLoader = false, loaderText } = options;
+): void => {
+    const { type = 'default' } = options;
 
     // Skip transitions for users who prefer reduced motion
     if (prefersReducedMotion()) {
-        await callback();
+        runCallback(callback);
         return;
     }
 
-    let loader: { remove: () => void } | null = null;
-
-    try {
-        if (showLoader) {
-            loader = createTransitionLoader(loaderText);
-        }
-
-        await startViewTransition(callback, type);
-    } finally {
-        if (loader) {
-            // Small delay to prevent flash
-            setTimeout(() => loader?.remove(), 50);
-        }
-    }
+    startViewTransition(callback, type);
 };
 
 // Route-specific transition configurations

@@ -1,9 +1,9 @@
 'use client';
 
 import { memo, useRef } from 'react';
+import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { TransitionLink } from './TransitionLink';
 
 const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 const SERVICES_DECORATIVE_LINE_GRADIENT =
@@ -11,7 +11,8 @@ const SERVICES_DECORATIVE_LINE_GRADIENT =
 const SERVICES_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
 
 const Services = memo(() => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -165,8 +166,9 @@ const Services = memo(() => {
                             }}
                             className="flex flex-wrap items-center justify-center gap-3"
                         >
-                            <TransitionLink
-                                to="/cennik"
+                            <Link
+                                href={`/${currentLang}/cennik`}
+                                prefetch={true}
                                 className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',
@@ -187,9 +189,10 @@ const Services = memo(() => {
                                 >
                                     {t('services.section.priceListButton')}
                                 </span>
-                            </TransitionLink>
-                            <TransitionLink
-                                to="/galeria"
+                            </Link>
+                            <Link
+                                href={`/${currentLang}/galeria`}
+                                prefetch={true}
                                 className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',
@@ -210,9 +213,10 @@ const Services = memo(() => {
                                 >
                                     {t('services.section.galleryButton')}
                                 </span>
-                            </TransitionLink>
-                            <TransitionLink
-                                to="/zabiegi"
+                            </Link>
+                            <Link
+                                href={`/${currentLang}/zabiegi`}
+                                prefetch={true}
                                 className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',
@@ -233,7 +237,7 @@ const Services = memo(() => {
                                 >
                                     {t('services.section.allButton')}
                                 </span>
-                            </TransitionLink>
+                            </Link>
                         </motion.div>
 
                         <motion.div

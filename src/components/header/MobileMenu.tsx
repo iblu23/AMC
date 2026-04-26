@@ -1,42 +1,39 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TransitionLink } from '../TransitionLink';
 import type { HeaderLabels, HeaderNavItem } from './types';
 
 const dropdownGlassStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(var(--beige-orchid-rgb), 0.90) 50%, rgba(var(--beige-plum-rgb), 0.22) 100%)',
+    background: 'rgba(255, 255, 255, 0.94)',
     border: '1px solid rgba(var(--beige-plum-rgb), 0.25)',
-    boxShadow:
-        '0 24px 56px rgba(45,32,44,0.16), 0 8px 20px rgba(var(--beige-plum-rgb), 0.14), inset 0 1px 0 rgba(255,255,255,0.40)',
-    backdropFilter: 'blur(24px) saturate(1.3)',
-    WebkitBackdropFilter: 'blur(24px) saturate(1.3)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
 };
 
 const createNavPillStyle = (isActive = false): CSSProperties => ({
-    background: isActive
-        ? 'linear-gradient(135deg, rgba(255,255,255,0.38) 0%, rgba(var(--beige-orchid-rgb), 0.52) 45%, rgba(var(--beige-plum-rgb), 0.35) 100%)'
-        : 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(var(--beige-orchid-rgb), 0.32) 45%, rgba(var(--beige-plum-rgb), 0.20) 100%)',
-    backdropFilter: 'blur(20px) saturate(1.5)',
-    WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+    background: isActive ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.48)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
     border: isActive
         ? '1.5px solid rgba(var(--beige-plum-rgb), 0.55)'
         : '1.5px solid rgba(var(--beige-plum-rgb), 0.38)',
-    boxShadow: isActive
-        ? '0 4px 20px rgba(var(--beige-plum-rgb), 0.22), inset 0 1px 0 rgba(255,255,255,0.45)'
-        : '0 2px 12px rgba(var(--beige-plum-rgb), 0.12), inset 0 1px 0 rgba(255,255,255,0.35)',
 });
 
 const ctaStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(var(--beige-richest-rgb), 0.20) 0%, rgba(var(--beige-orchid-rgb), 0.18) 50%, rgba(var(--beige-richest-rgb), 0.25) 100%)',
-    backdropFilter: 'blur(20px) saturate(1.5)',
-    WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+    background: 'rgba(var(--beige-richest-rgb), 0.24)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
     border: '1px solid rgba(var(--beige-richest-rgb), 0.35)',
-    boxShadow:
-        '0 4px 24px rgba(var(--beige-richest-rgb), 0.15), inset 0 1px 0 rgba(255,255,255,0.45)',
+};
+
+const mobileMenuDividerStyle: CSSProperties = {
+    background: 'rgba(var(--beige-plum-rgb), 0.32)',
+};
+
+const mobileMenuCtaDividerStyle: CSSProperties = {
+    background: 'rgba(var(--beige-richest-rgb), 0.22)',
 };
 
 const landingHeaderNavTypographyStyle: CSSProperties = {
@@ -104,9 +101,18 @@ function useFocusTrap(
     }, [active, ref, onEscape]);
 }
 
-export default function MobileMenu({ id, labels, isActive, onClose }: MobileMenuProps) {
+export default function MobileMenu({
+    id,
+    labels,
+    localePrefix,
+    isActive,
+    onClose,
+}: MobileMenuProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     useFocusTrap(true, panelRef, onClose);
+
+    const localizeHref = (href: string, skipLocalePrefix = false) =>
+        skipLocalePrefix ? href : `${localePrefix}${href}`;
 
     return (
         <AnimatePresence>
@@ -123,13 +129,7 @@ export default function MobileMenu({ id, labels, isActive, onClose }: MobileMenu
                 className="xl:hidden absolute top-full left-0 right-0 mx-4 sm:mx-6 mt-2"
             >
                 <div className="rounded-2xl overflow-hidden" style={dropdownGlassStyle}>
-                    <div
-                        className="h-px"
-                        style={{
-                            background:
-                                'linear-gradient(90deg, transparent 0%, rgba(var(--beige-plum-rgb), 0.40) 50%, transparent 100%)',
-                        }}
-                    />
+                    <div className="h-px" style={mobileMenuDividerStyle} />
                     <nav className="flex flex-col py-6 px-2" aria-label={labels.a11y.primaryNav}>
                         {labels.navItems.map((item, i) => {
                             const active = isActive(item);
@@ -144,9 +144,12 @@ export default function MobileMenu({ id, labels, isActive, onClose }: MobileMenu
                                         ease: [0.22, 1, 0.36, 1],
                                     }}
                                 >
-                                    <TransitionLink
-                                        to={item.href}
-                                        skipLocalePrefix={item.skipLocalePrefix === true}
+                                    <Link
+                                        href={localizeHref(
+                                            item.href,
+                                            item.skipLocalePrefix === true
+                                        )}
+                                        prefetch={true}
                                         aria-current={active ? 'page' : undefined}
                                         className={`group block rounded-full px-6 py-4 text-[0.84rem] tracking-[0.22em] uppercase transition-transform duration-300 hover:-translate-y-px focus-visible:-translate-y-px focus-visible:outline-none focus-visible:ring-2 ${
                                             active
@@ -171,7 +174,7 @@ export default function MobileMenu({ id, labels, isActive, onClose }: MobileMenu
                                             )}
                                             {item.label}
                                         </span>
-                                    </TransitionLink>
+                                    </Link>
                                 </motion.div>
                             );
                         })}
@@ -181,15 +184,10 @@ export default function MobileMenu({ id, labels, isActive, onClose }: MobileMenu
                             transition={{ delay: 0.35, duration: 0.3 }}
                             className="mt-4 pt-4 mx-6"
                         >
-                            <div
-                                className="h-px mb-5"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent 0%, rgba(var(--beige-richest-rgb), 0.20) 50%, transparent 100%)',
-                                }}
-                            />
-                            <TransitionLink
-                                to={labels.ctaHref}
+                            <div className="h-px mb-5" style={mobileMenuCtaDividerStyle} />
+                            <Link
+                                href={localizeHref(labels.ctaHref)}
+                                prefetch={true}
                                 className="block w-full py-4 rounded-full text-center text-[0.84rem] tracking-[0.22em] uppercase font-black transition-transform duration-300 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2"
                                 style={{
                                     ...ctaStyle,
@@ -197,7 +195,7 @@ export default function MobileMenu({ id, labels, isActive, onClose }: MobileMenu
                                 }}
                             >
                                 {labels.ctaLabel}
-                            </TransitionLink>
+                            </Link>
                         </motion.div>
                     </nav>
                 </div>

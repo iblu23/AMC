@@ -13,15 +13,13 @@ import {
 interface UseViewTransitionsOptions {
     enabled?: boolean;
     defaultTransition?: TransitionType;
-    showLoader?: boolean;
-    loaderText?: string;
 }
 
 interface UseViewTransitionsReturn {
-    navigate: (to: string, options?: { replace?: boolean }) => Promise<void>;
+    navigate: (to: string, options?: { replace?: boolean }) => void;
     isTransitioning: boolean;
     supportsTransitions: boolean;
-    transitionTo: (callback: () => void | Promise<void>, type?: TransitionType) => Promise<void>;
+    transitionTo: (callback: () => void | Promise<void>, type?: TransitionType) => void;
 }
 
 /**
@@ -31,16 +29,10 @@ interface UseViewTransitionsReturn {
 export const useViewTransitions = (
     options: UseViewTransitionsOptions = {}
 ): UseViewTransitionsReturn => {
-    const {
-        enabled = true,
-        defaultTransition = 'default',
-        showLoader = false,
-        loaderText = 'Loading...',
-    } = options;
+    const { enabled = true, defaultTransition = 'default' } = options;
 
     const pathname = usePathname();
     const router = useRouter();
-    const isTransitioningRef = useRef(false);
     const previousLocationRef = useRef(pathname ?? '/');
 
     const supportsTransitions = supportsViewTransitions();
@@ -62,10 +54,10 @@ export const useViewTransitions = (
         previousLocationRef.current = pathname ?? '/';
     }, [pathname]);
 
-    // Enhanced navigate function with transitions
+    // Enhanced navigate function with fire-and-forget visual transitions.
     const navigateWithTransition = useCallback(
-        async (to: string, navigateOptions?: { replace?: boolean }): Promise<void> => {
-            if (!enabled || isTransitioningRef.current) {
+        (to: string, navigateOptions?: { replace?: boolean }): void => {
+            if (!enabled) {
                 if (navigateOptions?.replace) {
                     router.replace(to);
                 } else {
@@ -74,13 +66,11 @@ export const useViewTransitions = (
                 return;
             }
 
-            isTransitioningRef.current = true;
-
             try {
                 const from = previousLocationRef.current;
                 const transitionType = getRouteTransition(from, to);
 
-                await optimizedTransition(
+                optimizedTransition(
                     () => {
                         if (navigateOptions?.replace) {
                             router.replace(to);
@@ -90,8 +80,6 @@ export const useViewTransitions = (
                     },
                     {
                         type: transitionType,
-                        showLoader,
-                        loaderText,
                     }
                 );
             } catch (error) {
@@ -101,47 +89,38 @@ export const useViewTransitions = (
                 } else {
                     router.push(to);
                 }
-            } finally {
-                // Reset transition state after a brief delay
-                setTimeout(() => {
-                    isTransitioningRef.current = false;
-                }, 100);
             }
         },
-        [enabled, router, showLoader, loaderText]
+        [enabled, router]
     );
 
-    // Generic transition wrapper
+    // Generic transition wrapper. Callback execution is never awaited by callers.
     const transitionTo = useCallback(
-        async (
-            callback: () => void | Promise<void>,
-            type: TransitionType = defaultTransition
-        ): Promise<void> => {
+        (callback: () => void | Promise<void>, type: TransitionType = defaultTransition): void => {
             if (!enabled) {
-                await callback();
+                try {
+                    const result = callback();
+                    if (result && typeof result.then === 'function') {
+                        result.catch((error) => {
+                            logger.warn('Async transition callback failed:', { error });
+                        });
+                    }
+                } catch (error) {
+                    logger.warn('Transition callback failed:', { error });
+                }
                 return;
             }
 
-            isTransitioningRef.current = true;
-
-            try {
-                await optimizedTransition(callback, {
-                    type,
-                    showLoader,
-                    loaderText,
-                });
-            } finally {
-                setTimeout(() => {
-                    isTransitioningRef.current = false;
-                }, 100);
-            }
+            optimizedTransition(callback, {
+                type,
+            });
         },
-        [enabled, defaultTransition, showLoader, loaderText]
+        [enabled, defaultTransition]
     );
 
     return {
         navigate: navigateWithTransition,
-        isTransitioning: isTransitioningRef.current,
+        isTransitioning: false,
         supportsTransitions,
         transitionTo,
     };
@@ -153,46 +132,17 @@ export const useViewTransitions = (
  */
 export const useTransitionLink = (
     to: string,
-    options?: {
+    _options?: {
         replace?: boolean;
         transitionType?: TransitionType;
     }
 ) => {
-    const { navigate, supportsTransitions } = useViewTransitions();
-    const localTransitioningRef = useRef(false);
+    useViewTransitions();
 
-    const handleClick = useCallback(
-        (event: React.MouseEvent<HTMLAnchorElement>) => {
-            /* Browsers without View Transitions (Safari < 18, Firefox) get no
-               benefit from intercepting the click — yielding control back to
-               Next's native <Link> is materially faster for INP (saves the
-               50-150ms React scheduler round-trip + the 100ms debounce gate). */
-            if (!supportsTransitions) {
-                return;
-            }
-
-            // Honour modifier clicks / non-primary buttons the native way.
-            if (
-                event.defaultPrevented ||
-                event.button !== 0 ||
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-            ) {
-                return;
-            }
-
-            event.preventDefault();
-            if (localTransitioningRef.current) return;
-
-            localTransitioningRef.current = true;
-            navigate(to, { replace: options?.replace }).finally(() => {
-                localTransitioningRef.current = false;
-            });
-        },
-        [navigate, to, options, supportsTransitions]
-    );
+    const handleClick = useCallback((_event: React.MouseEvent<HTMLAnchorElement>) => {
+        // Let Next.js Link handle navigation immediately. View-transition CSS can remain loaded,
+        // but clicks are no longer intercepted or delayed by custom navigation logic.
+    }, []);
 
     return {
         href: to,

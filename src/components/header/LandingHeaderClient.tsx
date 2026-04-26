@@ -1,22 +1,19 @@
 'use client';
 
-import {
+import React, {
     useState,
     useEffect,
     useRef,
     useCallback,
     useMemo,
-    memo,
-    useTransition,
     type CSSProperties,
     type ComponentType,
 } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useOptimizedScroll } from '../../hooks/useOptimizedScroll';
-import { TransitionLink } from '../TransitionLink';
-import type { HeaderLabels, HeaderNavItem } from './types';
+import type { HeaderLabels, HeaderLanguage, HeaderNavItem } from './types';
 
 interface MobileMenuModuleProps {
     id: string;
@@ -26,13 +23,31 @@ interface MobileMenuModuleProps {
     onClose: () => void;
 }
 
+const mobileMenuFallbackStyle: CSSProperties = {
+    background: 'rgba(255, 255, 255, 0.94)',
+    border: '1px solid rgba(var(--beige-plum-rgb), 0.25)',
+};
+
+const MobileMenuFallback = () => (
+    <div className="xl:hidden absolute top-full left-0 right-0 mx-4 sm:mx-6 mt-2">
+        <div className="rounded-2xl overflow-hidden px-4 py-5" style={mobileMenuFallbackStyle}>
+            <div className="space-y-3" aria-hidden="true">
+                <div className="h-10 rounded-full bg-white/55" />
+                <div className="h-10 rounded-full bg-white/45" />
+                <div className="h-10 rounded-full bg-white/35" />
+            </div>
+            <span className="sr-only">Loading navigation menu</span>
+        </div>
+    </div>
+);
+
 /* Mobile menu is only needed on tap — load on demand. Keeps framer-motion
    out of the header critical chunk. */
 const MobileMenu = dynamic(
     () => import('./MobileMenu') as Promise<{ default: ComponentType<MobileMenuModuleProps> }>,
     {
         ssr: false,
-        loading: () => null,
+        loading: MobileMenuFallback,
     }
 );
 
@@ -48,66 +63,68 @@ const landingHeaderNavTypographyStyle: CSSProperties = {
 
 /* Glass pill — preserved verbatim from DESIGN.md tokens */
 const createNavPillStyle = (isActive = false): CSSProperties => ({
-    background: isActive
-        ? 'linear-gradient(135deg, rgba(255,255,255,0.38) 0%, rgba(var(--beige-orchid-rgb), 0.52) 45%, rgba(var(--beige-plum-rgb), 0.35) 100%)'
-        : 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(var(--beige-orchid-rgb), 0.32) 45%, rgba(var(--beige-plum-rgb), 0.20) 100%)',
-    backdropFilter: 'blur(20px) saturate(1.5)',
-    WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+    background: isActive ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.48)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
     border: isActive
         ? '1.5px solid rgba(var(--beige-plum-rgb), 0.55)'
         : '1.5px solid rgba(var(--beige-plum-rgb), 0.38)',
-    boxShadow: isActive
-        ? '0 4px 20px rgba(var(--beige-plum-rgb), 0.22), 0 0 0 1px rgba(var(--beige-plum-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(var(--beige-orchid-rgb), 0.12)'
-        : '0 2px 12px rgba(var(--beige-plum-rgb), 0.12), 0 0 0 1px rgba(var(--beige-plum-rgb), 0.06), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(var(--beige-orchid-rgb), 0.08)',
 });
 
 const navPillGlowStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(255,255,255,0.32) 0%, rgba(var(--beige-orchid-rgb), 0.45) 40%, rgba(var(--beige-plum-rgb), 0.32) 100%)',
+    background: 'rgba(var(--beige-orchid-rgb), 0.32)',
 };
 
 const navEdgeShimmerStyle: CSSProperties = {
-    background:
-        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.50) 25%, rgba(255,255,255,0.65) 50%, rgba(255,255,255,0.50) 75%, transparent 100%)',
+    background: 'rgba(255, 255, 255, 0.48)',
 };
 
 const ctaStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(var(--beige-richest-rgb), 0.20) 0%, rgba(var(--beige-orchid-rgb), 0.18) 50%, rgba(var(--beige-richest-rgb), 0.25) 100%)',
-    backdropFilter: 'blur(20px) saturate(1.5)',
-    WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+    background: 'rgba(var(--beige-richest-rgb), 0.24)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
     border: '1px solid rgba(var(--beige-richest-rgb), 0.35)',
-    boxShadow:
-        '0 4px 24px rgba(var(--beige-richest-rgb), 0.15), 0 1px 4px rgba(var(--beige-richest-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.45)',
 };
 
 const ctaGlowStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(var(--beige-richest-rgb), 0.22) 40%, rgba(255,255,255,0.30) 100%)',
+    background: 'rgba(255, 255, 255, 0.28)',
+};
+
+const headerContainStyle: CSSProperties = { contain: 'layout style' };
+
+const scrolledBackdropStyle: CSSProperties = {
+    background: 'rgba(255, 255, 255, 0.86)',
+};
+
+const scrolledDividerStyle: CSSProperties = {
+    background: 'rgba(var(--beige-richest-rgb), 0.32)',
+};
+
+const ctaTopShimmerStyle: CSSProperties = {
+    background: 'rgba(255, 255, 255, 0.5)',
+};
+
+const navUnderlineStyle: CSSProperties = {
+    background: 'rgba(var(--beige-plum-rgb), 0.6)',
+};
+
+const headerNavLabelStyle: CSSProperties = {
+    ...landingHeaderNavTypographyStyle,
+    color: '#0a0a0a',
 };
 
 const dropdownGlassStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(var(--beige-orchid-rgb), 0.90) 50%, rgba(var(--beige-plum-rgb), 0.22) 100%)',
+    background: 'rgba(255, 255, 255, 0.94)',
     border: '1px solid rgba(var(--beige-plum-rgb), 0.25)',
-    boxShadow:
-        '0 16px 48px rgba(45,32,44,0.14), 0 4px 12px rgba(var(--beige-plum-rgb), 0.12), inset 0 1px 0 rgba(255,255,255,0.45)',
-    backdropFilter: 'blur(24px) saturate(1.3)',
-    WebkitBackdropFilter: 'blur(24px) saturate(1.3)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
 };
 
 const createDropdownItemStyle = (isActive = false): CSSProperties => ({
-    background: isActive
-        ? 'linear-gradient(135deg, rgba(255,255,255,0.30) 0%, rgba(var(--beige-orchid-rgb), 0.45) 50%, rgba(var(--beige-plum-rgb), 0.28) 100%)'
-        : 'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(var(--beige-orchid-rgb), 0.25) 50%, rgba(var(--beige-plum-rgb), 0.15) 100%)',
-    backdropFilter: 'blur(14px) saturate(1.25)',
-    WebkitBackdropFilter: 'blur(14px) saturate(1.25)',
+    background: isActive ? 'rgba(var(--beige-orchid-rgb), 0.36)' : 'rgba(255, 255, 255, 0.36)',
     border: isActive
         ? '1px solid rgba(var(--beige-plum-rgb), 0.30)'
         : '1px solid rgba(var(--beige-plum-rgb), 0.15)',
-    boxShadow: isActive
-        ? 'inset 0 1px 0 rgba(255,255,255,0.35)'
-        : 'inset 0 1px 0 rgba(255,255,255,0.25)',
 });
 
 /* Inline SVG icons — avoids lucide-react barrel (~6kB gz). */
@@ -150,37 +167,149 @@ const IconChevronDown = ({ className = '' }: { className?: string }) => (
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
+const MOBILE_MENU_ID = 'landing-header-mobile-menu';
+const LANG_MENU_ID = 'landing-header-lang-menu';
+
 interface LandingHeaderClientProps {
     labels: HeaderLabels;
 }
 
-const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
+type DesktopNavItem = HeaderNavItem & {
+    localizedHref: string;
+    isActive: boolean;
+    pillStyle: CSSProperties;
+};
+
+type LanguageMenuItem = HeaderLanguage & {
+    localizedHref: string;
+    isActive: boolean;
+    itemStyle: CSSProperties;
+};
+
+interface DesktopNavLinkProps {
+    item: DesktopNavItem;
+}
+
+const DesktopNavLink = React.memo(function DesktopNavLink({ item }: DesktopNavLinkProps) {
+    return (
+        <div className="relative rounded-full" data-state={item.isActive ? 'active' : 'rest'}>
+            <Link
+                href={item.localizedHref}
+                prefetch={true}
+                aria-current={item.isActive ? 'page' : undefined}
+                className="nav-glow-pill group relative block rounded-full px-5 xl:px-6 2xl:px-7 py-3 xl:py-3.5 overflow-hidden transition-transform duration-500 hover:-translate-y-px focus-visible:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                style={item.pillStyle}
+            >
+                <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
+                        item.isActive
+                            ? 'opacity-100'
+                            : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                    }`}
+                    style={navPillGlowStyle}
+                />
+                <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                    style={navEdgeShimmerStyle}
+                />
+                <span
+                    data-testid="landing-header-nav-label"
+                    className={`relative z-10 inline-block text-center min-w-[7ch] text-[0.84rem] xl:text-[0.89rem] tracking-[0.22em] uppercase transition-[font-weight,color] duration-300 whitespace-nowrap ${
+                        item.isActive
+                            ? 'font-black'
+                            : 'font-bold group-hover:font-black group-focus-visible:font-black'
+                    }`}
+                    style={headerNavLabelStyle}
+                >
+                    {item.label}
+                </span>
+                <span
+                    aria-hidden="true"
+                    className={`absolute bottom-1.5 left-[18%] right-[18%] h-px origin-center transition-transform duration-300 ease-out ${
+                        item.isActive
+                            ? 'scale-x-100'
+                            : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
+                    }`}
+                    style={navUnderlineStyle}
+                />
+            </Link>
+        </div>
+    );
+});
+
+interface LanguageMenuButtonProps {
+    item: LanguageMenuItem;
+    langOpen: boolean;
+    onSelect: () => void;
+}
+
+const LanguageMenuButton = React.memo(function LanguageMenuButton({
+    item,
+    langOpen,
+    onSelect,
+}: LanguageMenuButtonProps) {
+    return (
+        <Link
+            href={item.localizedHref}
+            replace
+            scroll={false}
+            prefetch={true}
+            role="menuitem"
+            onClick={onSelect}
+            className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-full px-4 py-2.5 text-left transition-transform duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 ${
+                item.isActive
+                    ? 'text-beige-ebony font-medium'
+                    : 'text-beige-ebony/70 hover:text-beige-ebony'
+            }`}
+            style={item.itemStyle}
+            tabIndex={langOpen ? 0 : -1}
+        >
+            <span className="text-base leading-none" aria-hidden="true">
+                {item.flag}
+            </span>
+            <span
+                className="text-[0.7rem] tracking-[0.1em] font-light uppercase"
+                style={landingHeaderNavTypographyStyle}
+            >
+                {item.label}
+            </span>
+        </Link>
+    );
+});
+
+const LandingHeaderClient = React.memo(({ labels }: LandingHeaderClientProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [langOpen, setLangOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
-    const router = useRouter();
-    const [, startNavigationTransition] = useTransition();
     const langButtonRef = useRef<HTMLButtonElement>(null);
     const langMenuRef = useRef<HTMLDivElement>(null);
 
-    /* Debounced + deduped hover prefetch.
-       Original fired one prefetch per hover, saturating the middleware. */
-    const prefetchedRef = useRef<Set<string>>(new Set());
-    const prefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const normalizedPathname = pathname || '/';
-    const pathSegments = normalizedPathname.split('/').filter(Boolean);
-    const localePrefix = SUPPORTED_LOCALES.includes(pathSegments[0] as SupportedLocale)
-        ? `/${pathSegments[0]}`
-        : '';
-    const currentLanguage: SupportedLocale = SUPPORTED_LOCALES.includes(
-        pathSegments[0] as SupportedLocale
-    )
-        ? (pathSegments[0] as SupportedLocale)
-        : 'pl';
-    const currentLangObj =
-        labels.languages.find((l) => l.code === currentLanguage) ?? labels.languages[0];
+    const normalizedPathname = useMemo(() => pathname || '/', [pathname]);
+    const pathSegments = useMemo(
+        () => normalizedPathname.split('/').filter(Boolean),
+        [normalizedPathname]
+    );
+    const localePrefix = useMemo(
+        () =>
+            SUPPORTED_LOCALES.includes(pathSegments[0] as SupportedLocale)
+                ? `/${pathSegments[0]}`
+                : '',
+        [pathSegments]
+    );
+    const currentLanguage: SupportedLocale = useMemo(
+        () =>
+            SUPPORTED_LOCALES.includes(pathSegments[0] as SupportedLocale)
+                ? (pathSegments[0] as SupportedLocale)
+                : 'pl',
+        [pathSegments]
+    );
+    const currentLangObj = useMemo(
+        () => labels.languages.find((l) => l.code === currentLanguage) ?? labels.languages[0],
+        [currentLanguage, labels.languages]
+    );
 
     const localizeHref = useCallback(
         (href: string, skipLocalePrefix = false) =>
@@ -197,6 +326,24 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
             );
         },
         [localizeHref, normalizedPathname]
+    );
+
+    const desktopNavItems = useMemo<DesktopNavItem[]>(
+        () =>
+            labels.navItems.map((item) => {
+                const localizedHref = localizeHref(item.href, item.skipLocalePrefix === true);
+                const isActive =
+                    normalizedPathname === localizedHref ||
+                    normalizedPathname.startsWith(`${localizedHref}/`);
+
+                return {
+                    ...item,
+                    localizedHref,
+                    isActive,
+                    pillStyle: createNavPillStyle(isActive),
+                };
+            }),
+        [labels.navItems, localizeHref, normalizedPathname]
     );
 
     const getLocalizedPath = useCallback(
@@ -222,59 +369,24 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
         [pathname]
     );
 
-    const prefetchRoute = useCallback(
-        (href: string, skipLocalePrefix = false) => {
-            const targetPath = skipLocalePrefix ? href : `${localePrefix || '/pl'}${href}`;
-            if (prefetchedRef.current.has(targetPath)) return;
-            if (prefetchTimerRef.current) clearTimeout(prefetchTimerRef.current);
-            prefetchTimerRef.current = setTimeout(() => {
-                if (prefetchedRef.current.has(targetPath)) return;
-                prefetchedRef.current.add(targetPath);
-                router.prefetch(targetPath);
-            }, 120);
-        },
-        [router, localePrefix]
+    const languageMenuItems = useMemo<LanguageMenuItem[]>(
+        () =>
+            labels.languages.map((language) => {
+                const isActive = currentLanguage === language.code;
+                return {
+                    ...language,
+                    localizedHref: getLocalizedPath(language.code),
+                    isActive,
+                    itemStyle: createDropdownItemStyle(isActive),
+                };
+            }),
+        [currentLanguage, getLocalizedPath, labels.languages]
     );
-
-    const prefetchLocalizedPath = useCallback(
-        (language: SupportedLocale) => {
-            const targetPath = getLocalizedPath(language);
-            if (prefetchedRef.current.has(targetPath)) return;
-            prefetchedRef.current.add(targetPath);
-            router.prefetch(targetPath);
-        },
-        [getLocalizedPath, router]
-    );
-
-    useEffect(() => {
-        if (!langOpen || typeof window === 'undefined') return;
-
-        const warmLocaleTargets = () => {
-            for (const locale of SUPPORTED_LOCALES) {
-                if (locale !== currentLanguage) {
-                    prefetchLocalizedPath(locale);
-                }
-            }
-        };
-
-        const win = window as Window & {
-            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-            cancelIdleCallback?: (id: number) => void;
-        };
-
-        if (typeof win.requestIdleCallback === 'function') {
-            const idleId = win.requestIdleCallback(warmLocaleTargets, { timeout: 500 });
-            return () => win.cancelIdleCallback?.(idleId);
-        }
-
-        const timerId = window.setTimeout(warmLocaleTargets, 0);
-        return () => window.clearTimeout(timerId);
-    }, [currentLanguage, langOpen, prefetchLocalizedPath]);
 
     /* Close menus on route change. */
     useEffect(() => {
-        setIsMenuOpen(false);
-        setLangOpen(false);
+        setIsMenuOpen((current) => (current ? false : current));
+        setLangOpen((current) => (current ? false : current));
     }, [pathname]);
 
     /* Close language dropdown on outside click / Escape. */
@@ -286,12 +398,12 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                 !langMenuRef.current?.contains(target) &&
                 !langButtonRef.current?.contains(target)
             ) {
-                setLangOpen(false);
+                setLangOpen((current) => (current ? false : current));
             }
         };
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                setLangOpen(false);
+                setLangOpen((current) => (current ? false : current));
                 langButtonRef.current?.focus();
             }
         };
@@ -303,51 +415,53 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
         };
     }, [langOpen]);
 
-    const handleLanguageChange = useCallback(
-        (language: SupportedLocale) => {
-            setLangOpen(false);
-            setIsMenuOpen(false);
-            if (language === currentLanguage) return;
-
-            const currentScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-            const newPath = getLocalizedPath(language);
-            if (typeof window !== 'undefined' && window.location.pathname !== newPath) {
-                prefetchLocalizedPath(language);
-                startNavigationTransition(() => {
-                    router.replace(newPath, { scroll: false });
-                    requestAnimationFrame(() => {
-                        window.scrollTo({ top: currentScrollY, behavior: 'auto' });
-                    });
-                });
-            }
-        },
-        [
-            currentLanguage,
-            getLocalizedPath,
-            prefetchLocalizedPath,
-            router,
-            startNavigationTransition,
-        ]
-    );
+    const handleLanguageSelect = useCallback(() => {
+        setLangOpen((current) => (current ? false : current));
+        setIsMenuOpen((current) => (current ? false : current));
+    }, []);
 
     const localizedCtaHref = useMemo(
         () => `${localePrefix || '/pl'}${labels.ctaHref}`,
         [localePrefix, labels.ctaHref]
     );
 
-    const mobileMenuId = 'landing-header-mobile-menu';
-    const langMenuId = 'landing-header-lang-menu';
+    const localizedLogoHref = useMemo(() => localizeHref('/'), [localizeHref]);
+    const logoScaleStyle = useMemo<CSSProperties>(
+        () => ({
+            transform: scrolled ? 'scale(0.82)' : 'scale(1)',
+        }),
+        [scrolled]
+    );
+    const languageButtonStyle = useMemo(() => createNavPillStyle(langOpen), [langOpen]);
+    const languageButtonLabel = useMemo(
+        () => `${labels.a11y.switcher} ${currentLangObj.label}`.trim(),
+        [currentLangObj.label, labels.a11y.switcher]
+    );
+
+    const handleBackdropClick = useCallback(() => {
+        setIsMenuOpen((current) => (current ? false : current));
+    }, []);
+
+    const handleToggleLanguageMenu = useCallback(() => {
+        setLangOpen((current) => !current);
+    }, []);
+
+    const handleToggleMobileMenu = useCallback(() => {
+        setIsMenuOpen((current) => !current);
+    }, []);
+
+    const handleCloseMobileMenu = useCallback(() => {
+        setIsMenuOpen((current) => (current ? false : current));
+    }, []);
 
     return (
         <>
             {/* Backdrop for mobile menu — pure CSS, no framer-motion */}
             <div
                 aria-hidden={!isMenuOpen}
-                onClick={() => setIsMenuOpen(false)}
-                className={`fixed inset-0 z-40 bg-black/10 backdrop-blur-sm xl:hidden transition-opacity duration-300 ${
-                    isMenuOpen
-                        ? 'opacity-100 pointer-events-auto'
-                        : 'opacity-0 pointer-events-none'
+                onClick={handleBackdropClick}
+                className={`fixed inset-0 z-40 bg-black/10 xl:hidden transition-opacity duration-300 ${
+                    isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                 }`}
             />
 
@@ -355,7 +469,7 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                 data-surface="landing-header"
                 data-scrolled={scrolled ? 'true' : 'false'}
                 className="fixed top-0 left-0 right-0 z-50 py-[0.9rem] sm:py-[1.1rem] lg:py-[1.4rem]"
-                style={{ contain: 'layout style' }}
+                style={headerContainStyle}
             >
                 {/* Scroll backdrop — opacity-only transition to preserve layout */}
                 <div
@@ -364,19 +478,10 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                         scrolled ? 'opacity-100' : 'opacity-0'
                     }`}
                 >
-                    <div
-                        className="absolute inset-0 backdrop-blur-2xl"
-                        style={{
-                            background:
-                                'linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(var(--beige-cashmere-rgb), 0.75) 60%, rgba(var(--beige-iris-rgb), 0.65) 100%)',
-                        }}
-                    />
+                    <div className="absolute inset-0" style={scrolledBackdropStyle} />
                     <div
                         className="absolute bottom-0 left-[6%] right-[6%] h-px"
-                        style={{
-                            background:
-                                'linear-gradient(90deg, transparent 0%, rgba(var(--beige-richest-rgb), 0.25) 25%, rgba(var(--beige-plum-rgb), 0.30) 50%, rgba(var(--beige-richest-rgb), 0.25) 75%, transparent 100%)',
-                        }}
+                        style={scrolledDividerStyle}
                     />
                 </div>
 
@@ -384,16 +489,15 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                     <div className="relative flex items-center justify-between xl:justify-center min-h-[48px]">
                         {/* Left: Logo — fixed dimensions, scale on scroll via transform only */}
                         <div className="flex items-center flex-shrink-0 relative z-50 xl:absolute xl:left-0">
-                            <TransitionLink
-                                to="/"
+                            <Link
+                                href={localizedLogoHref}
+                                prefetch={true}
                                 aria-label={labels.a11y.logoLink}
                                 className="flex items-center group transition-transform duration-500 hover:scale-[1.03]"
                             >
                                 <span
                                     className="relative block origin-left transition-transform duration-500 ease-out"
-                                    style={{
-                                        transform: scrolled ? 'scale(0.82)' : 'scale(1)',
-                                    }}
+                                    style={logoScaleStyle}
                                 >
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
@@ -407,7 +511,7 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                         className="h-11 sm:h-14 w-auto object-contain"
                                     />
                                 </span>
-                            </TransitionLink>
+                            </Link>
                         </div>
 
                         {/* Center: Desktop nav — pure CSS animations */}
@@ -415,90 +519,17 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                             aria-label={labels.a11y.primaryNav}
                             className="hidden xl:flex items-center justify-center gap-1 xl:gap-1 2xl:gap-2 z-40"
                         >
-                            {labels.navItems.map((item) => {
-                                const isActive = isNavItemActive(item);
-                                return (
-                                    <div
-                                        key={item.href}
-                                        className="relative rounded-full"
-                                        data-state={isActive ? 'active' : 'rest'}
-                                    >
-                                        <TransitionLink
-                                            to={item.href}
-                                            skipLocalePrefix={item.skipLocalePrefix === true}
-                                            onMouseEnter={() =>
-                                                prefetchRoute(
-                                                    item.href,
-                                                    item.skipLocalePrefix === true
-                                                )
-                                            }
-                                            onFocus={() =>
-                                                prefetchRoute(
-                                                    item.href,
-                                                    item.skipLocalePrefix === true
-                                                )
-                                            }
-                                            aria-current={isActive ? 'page' : undefined}
-                                            className="nav-glow-pill group relative block rounded-full px-5 xl:px-6 2xl:px-7 py-3 xl:py-3.5 overflow-hidden transition-transform duration-500 hover:-translate-y-px focus-visible:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                                            style={createNavPillStyle(isActive)}
-                                        >
-                                            {/* Hover/Active glow — CSS opacity */}
-                                            <span
-                                                aria-hidden="true"
-                                                className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
-                                                    isActive
-                                                        ? 'opacity-100'
-                                                        : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
-                                                }`}
-                                                style={navPillGlowStyle}
-                                            />
-                                            {/* Top shimmer */}
-                                            <span
-                                                aria-hidden="true"
-                                                className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                                style={navEdgeShimmerStyle}
-                                            />
-                                            {/* Label — min-width reserves space for longest locale */}
-                                            <span
-                                                data-testid="landing-header-nav-label"
-                                                className={`relative z-10 inline-block text-center min-w-[7ch] text-[0.84rem] xl:text-[0.89rem] tracking-[0.22em] uppercase transition-[font-weight,color] duration-300 whitespace-nowrap ${
-                                                    isActive
-                                                        ? 'font-black'
-                                                        : 'font-bold group-hover:font-black group-focus-visible:font-black'
-                                                }`}
-                                                style={{
-                                                    ...landingHeaderNavTypographyStyle,
-                                                    color: '#0a0a0a',
-                                                }}
-                                            >
-                                                {item.label}
-                                            </span>
-                                            {/* Underline accent */}
-                                            <span
-                                                aria-hidden="true"
-                                                className={`absolute bottom-1.5 left-[18%] right-[18%] h-px origin-center transition-transform duration-300 ease-out ${
-                                                    isActive
-                                                        ? 'scale-x-100'
-                                                        : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
-                                                }`}
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(90deg, rgba(var(--beige-plum-rgb), 0) 0%, rgba(var(--beige-plum-rgb), 0.70) 50%, rgba(var(--beige-plum-rgb), 0) 100%)',
-                                                }}
-                                            />
-                                        </TransitionLink>
-                                    </div>
-                                );
-                            })}
+                            {desktopNavItems.map((item) => (
+                                <DesktopNavLink key={item.href} item={item} />
+                            ))}
 
                             {/* CTA — champagne gold pill */}
                             <div className="ml-2 xl:ml-4 2xl:ml-5">
                                 <Link
                                     href={localizedCtaHref}
+                                    prefetch={true}
                                     className="relative inline-flex items-center justify-center px-6 xl:px-8 2xl:px-10 py-3 xl:py-3.5 rounded-full overflow-hidden group transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97] focus-visible:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                                     style={ctaStyle}
-                                    onMouseEnter={() => prefetchRoute(labels.ctaHref)}
-                                    onFocus={() => prefetchRoute(labels.ctaHref)}
                                 >
                                     <span
                                         aria-hidden="true"
@@ -508,18 +539,12 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                     <span
                                         aria-hidden="true"
                                         className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.60) 30%, rgba(255,255,255,0.70) 50%, rgba(255,255,255,0.60) 70%, transparent 100%)',
-                                        }}
+                                        style={ctaTopShimmerStyle}
                                     />
                                     <span
                                         data-testid="landing-header-cta-label"
                                         className="relative z-10 text-[0.84rem] xl:text-[0.89rem] font-black tracking-[0.22em] uppercase whitespace-nowrap"
-                                        style={{
-                                            ...landingHeaderNavTypographyStyle,
-                                            color: '#0a0a0a',
-                                        }}
+                                        style={headerNavLabelStyle}
                                     >
                                         {labels.ctaLabel}
                                     </span>
@@ -533,13 +558,13 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                 <button
                                     ref={langButtonRef}
                                     type="button"
-                                    onClick={() => setLangOpen((v) => !v)}
+                                    onClick={handleToggleLanguageMenu}
                                     className="nav-glow-pill group relative flex items-center gap-1.5 rounded-full px-4 py-2.5 overflow-hidden transition-transform duration-500 hover:-translate-y-px hover:scale-[1.03] active:scale-[0.97] focus-visible:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                                    style={createNavPillStyle(langOpen)}
+                                    style={languageButtonStyle}
                                     aria-haspopup="menu"
                                     aria-expanded={langOpen}
-                                    aria-controls={langMenuId}
-                                    aria-label={`${labels.a11y.switcher} ${currentLangObj.label}`.trim()}
+                                    aria-controls={LANG_MENU_ID}
+                                    aria-label={languageButtonLabel}
                                 >
                                     <span
                                         aria-hidden="true"
@@ -571,7 +596,7 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                 </button>
 
                                 <div
-                                    id={langMenuId}
+                                    id={LANG_MENU_ID}
                                     ref={langMenuRef}
                                     role="menu"
                                     aria-hidden={!langOpen}
@@ -582,49 +607,26 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                                     }`}
                                     style={dropdownGlassStyle}
                                 >
-                                    {labels.languages.map((lang) => {
-                                        const isActive = currentLanguage === lang.code;
-                                        return (
-                                            <button
-                                                key={lang.code}
-                                                role="menuitem"
-                                                type="button"
-                                                onClick={() => handleLanguageChange(lang.code)}
-                                                onMouseEnter={() => prefetchLocalizedPath(lang.code)}
-                                                onFocus={() => prefetchLocalizedPath(lang.code)}
-                                                className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-full px-4 py-2.5 text-left transition-transform duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 ${
-                                                    isActive
-                                                        ? 'text-beige-ebony font-medium'
-                                                        : 'text-beige-ebony/70 hover:text-beige-ebony'
-                                                }`}
-                                                style={createDropdownItemStyle(isActive)}
-                                                tabIndex={langOpen ? 0 : -1}
-                                            >
-                                                <span
-                                                    className="text-base leading-none"
-                                                    aria-hidden="true"
-                                                >
-                                                    {lang.flag}
-                                                </span>
-                                                <span
-                                                    className="text-[0.7rem] tracking-[0.1em] font-light uppercase"
-                                                    style={landingHeaderNavTypographyStyle}
-                                                >
-                                                    {lang.label}
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
+                                    {languageMenuItems.map((item) => (
+                                        <LanguageMenuButton
+                                            key={item.code}
+                                            item={item}
+                                            langOpen={langOpen}
+                                            onSelect={handleLanguageSelect}
+                                        />
+                                    ))}
                                 </div>
                             </div>
 
                             <button
                                 type="button"
-                                onClick={() => setIsMenuOpen((v) => !v)}
+                                onClick={handleToggleMobileMenu}
                                 className="xl:hidden p-2.5 text-beige-ebony/60 hover:text-beige-ebony transition-[color,transform] duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2"
-                                aria-label={isMenuOpen ? labels.a11y.closeMenu : labels.a11y.openMenu}
+                                aria-label={
+                                    isMenuOpen ? labels.a11y.closeMenu : labels.a11y.openMenu
+                                }
                                 aria-expanded={isMenuOpen}
-                                aria-controls={mobileMenuId}
+                                aria-controls={MOBILE_MENU_ID}
                             >
                                 {isMenuOpen ? (
                                     <svg
@@ -652,11 +654,11 @@ const LandingHeaderClient = memo(({ labels }: LandingHeaderClientProps) => {
                 {/* Mobile menu — dynamically loaded, only rendered when open */}
                 {isMenuOpen && (
                     <MobileMenu
-                        id={mobileMenuId}
+                        id={MOBILE_MENU_ID}
                         labels={labels}
                         localePrefix={localePrefix}
                         isActive={isNavItemActive}
-                        onClose={() => setIsMenuOpen(false)}
+                        onClose={handleCloseMobileMenu}
                     />
                 )}
             </header>

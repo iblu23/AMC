@@ -2,6 +2,7 @@
 import { logger } from '@/lib/client-logger';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,6 @@ import { OptimizedImage } from './OptimizedImage';
 import type { Procedure } from '@/services/adminApi/types';
 import { getFeaturedProcedures } from '@/services/publicApiClient';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import { TransitionLink } from './TransitionLink';
 import { domBatch, type DomBatchHandle } from '@/lib/performance/domBatch';
 
 /* ─── Design tokens — canonical FuturisticHeroPanel palette ─────────────────
@@ -725,8 +725,9 @@ const FeaturedProcedures = () => {
                                     }}
                                     className="h-full"
                                 >
-                                    <TransitionLink
-                                        to={`/zabiegi/${procedure.slug}`}
+                                    <Link
+                                        href={`/${currentLang}/zabiegi/${procedure.slug}`}
+                                        prefetch={true}
                                         className="group relative block h-full transition-transform duration-500 active:scale-[0.98] sm:hover:scale-[1.02]"
                                     >
                                         {/* Plum gradient border — brightens on hover */}
@@ -782,8 +783,11 @@ const FeaturedProcedures = () => {
                                                 <OptimizedImage
                                                     src={
                                                         procedure.image_url ||
-                                                        (procedure as Procedure & { imageUrl?: string })
-                                                            .imageUrl ||
+                                                        (
+                                                            procedure as Procedure & {
+                                                                imageUrl?: string;
+                                                            }
+                                                        ).imageUrl ||
                                                         '/images/procedures/general.png'
                                                     }
                                                     alt={procedure.name}
@@ -846,7 +850,7 @@ const FeaturedProcedures = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                    </TransitionLink>
+                                    </Link>
                                 </motion.div>
                             </div>
                         ))}
