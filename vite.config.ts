@@ -313,7 +313,6 @@ export default defineConfig({
             'lucide-react',
             'three',
             '@react-three/fiber',
-            '@react-three/drei',
             'use-sync-external-store/shim/with-selector',
         ],
         exclude: ['@vercel/analytics', '@vercel/speed-insights'],

@@ -27,7 +27,7 @@ const GalleryAboutLazy = dynamic(() => import('./GalleryAboutLazy'), {
 /**
  * Gallery + About section with intersection observer deferred loading.
  * This is a below-fold section that loads when the user scrolls near it,
- * or after 3s idle timeout as a fallback.
+ * keeping gallery and motion chunks out of the initial lab window.
  */
 export default function GalleryAboutSection() {
     const sectionRef = useRef<HTMLDivElement>(null);
@@ -60,27 +60,13 @@ export default function GalleryAboutSection() {
                     }
                 }
             },
-            { rootMargin: '400px 0px 400px 0px', threshold: 0.01 }
+            { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
         );
 
         observer.observe(el);
 
-        let cancelIdle: (() => void) | undefined;
-        if ('requestIdleCallback' in window) {
-            const win = window as Window & {
-                requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
-                cancelIdleCallback: (id: number) => void;
-            };
-            const id = win.requestIdleCallback(() => setIsVisible(true), { timeout: 3500 });
-            cancelIdle = () => win.cancelIdleCallback(id);
-        } else {
-            const id = globalThis.setTimeout(() => setIsVisible(true), 2500);
-            cancelIdle = () => globalThis.clearTimeout(id);
-        }
-
         return () => {
             observer.disconnect();
-            cancelIdle?.();
         };
     }, []);
 

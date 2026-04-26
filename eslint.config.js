@@ -105,6 +105,35 @@ export default [
         },
     },
 
+    // 3D bundle hygiene: keep Three.js isolated to explicit feature entry points.
+    {
+        files: ['src/**/*.{ts,tsx,js,jsx}'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'ImportDeclaration[source.value=\'three\'] ImportNamespaceSpecifier',
+                    message: 'Use named Three.js imports instead of `import * as THREE`.',
+                },
+                {
+                    selector: 'ImportDeclaration[source.value=/^three\\/examples/]',
+                    message:
+                        'Load three/examples helpers only from a route-specific dynamic 3D module.',
+                },
+                {
+                    selector: 'ImportDeclaration[source.value=/^@react-three\\/drei/]',
+                    message:
+                        'Avoid @react-three/drei in app source; prefer native R3F/Three primitives.',
+                },
+                {
+                    selector:
+                        'ImportDeclaration[source.value=/^(@react-three\\/postprocessing|@react-spring\\/three|postprocessing|@splinetool\\/react-spline)$/]',
+                    message: 'Keep heavy 3D helper packages out of the application bundle.',
+                },
+            ],
+        },
+    },
+
     // Next.js configuration
     {
         files: ['**/*.{js,jsx,ts,tsx}'],

@@ -10,7 +10,7 @@ interface SectionIntroBackgroundProps {
 }
 
 const CennikIntroScene = dynamic(
-    () => import('@/components/3d/CennikIntroScene'),
+    () => import('@/features/three-d/components/CennikIntroScene'),
     { ssr: false, loading: () => null }
 );
 

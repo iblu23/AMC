@@ -157,44 +157,34 @@ export function useGpuStatsPanel(enabled: boolean) {
         if (!enabled || typeof window === 'undefined') return;
 
         let mounted = true;
-        let stats: {
-            dom: HTMLElement;
-            begin: () => void;
-            end: () => void;
-            showPanel: (index: number) => void;
-        } | null = null;
         let rafId: number | null = null;
+        let frames = 0;
+        let lastSampleAt = performance.now();
+        const panel = document.createElement('div');
+        panel.textContent = 'FPS --';
+        panel.style.cssText =
+            'position:fixed;right:8px;bottom:8px;z-index:2000;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,.72);color:#00ff88;font:12px/1.2 monospace;pointer-events:none';
+        document.body.appendChild(panel);
 
-        void import('stats.js')
-            .then((module) => {
-                if (!mounted) return;
-                const StatsCtor = module.default;
-                stats = new StatsCtor();
-                stats.showPanel(0);
-                stats.dom.style.position = 'fixed';
-                stats.dom.style.right = '8px';
-                stats.dom.style.bottom = '8px';
-                stats.dom.style.zIndex = '2000';
-                document.body.appendChild(stats.dom);
+        const loop = (now: number) => {
+            if (!mounted) return;
+            frames += 1;
+            const elapsed = now - lastSampleAt;
+            if (elapsed >= 500) {
+                panel.textContent = `FPS ${Math.round((frames * 1000) / elapsed)}`;
+                frames = 0;
+                lastSampleAt = now;
+            }
+            rafId = requestAnimationFrame(loop);
+        };
 
-                const loop = () => {
-                    if (!mounted || !stats) return;
-                    stats.begin();
-                    stats.end();
-                    rafId = requestAnimationFrame(loop);
-                };
-
-                rafId = requestAnimationFrame(loop);
-            })
-            .catch(() => {
-                // Optional dependency fallback: silently skip panel.
-            });
+        rafId = requestAnimationFrame(loop);
 
         return () => {
             mounted = false;
             if (rafId != null) cancelAnimationFrame(rafId);
-            if (stats?.dom?.parentNode) {
-                stats.dom.parentNode.removeChild(stats.dom);
+            if (panel.parentNode) {
+                panel.parentNode.removeChild(panel);
             }
         };
     }, [enabled]);

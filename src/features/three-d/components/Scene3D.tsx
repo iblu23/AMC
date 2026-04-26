@@ -1,14 +1,12 @@
 'use client';
 
 import { Canvas, useThree } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
-import { performanceOptimizer } from '@/utils/performanceOptimizer';
-import { useAdaptive3DQuality } from './adaptiveQuality';
-import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
-import { ThreeQualityProvider } from './AdaptiveQualityContext';
 import { useHardwareCapabilities, type HardwareTier } from '@/hooks/useHardwareCapabilities';
+import { useAdaptive3DQuality } from '../adaptiveQuality';
+import { ThreeQualityProvider } from '../AdaptiveQualityContext';
+import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 
 const WAKE_WINDOW_MS = 1200;
 
@@ -60,13 +58,13 @@ interface Scene3DProps {
 export function Scene3D({
     children,
     cameraPosition = [0, 0, 5],
-    enableControls = true,
+    enableControls = false,
     wakeWindowMs = WAKE_WINDOW_MS,
 }: Scene3DProps) {
     const { shouldDisable3D, isMobile } = usePerformanceMode();
     const hw = useHardwareCapabilities();
     const maxTier = mapTierTo3D(hw.tier);
-    const { webglSupported, effectiveTier, profile, degradeQuality } = useAdaptive3DQuality(maxTier);
+    const { webglSupported, effectiveTier, profile } = useAdaptive3DQuality(maxTier);
     const wakeUntilRef = useRef(0);
     const [wakeTick, setWakeTick] = useState(0);
 
@@ -80,52 +78,53 @@ export function Scene3D({
     );
 
     useEffect(() => {
-        if (!webglSupported || shouldDisable3D || isMobile) {
+        if (!webglSupported || shouldDisable3D || isMobile || !enableControls) {
             return;
         }
 
         const handlePointerDown = () => wakeRenderLoop();
-        const handleWheel = (e: WheelEvent) => {
-            e.preventDefault();
-            wakeRenderLoop();
-        };
+        const handleWheel = () => wakeRenderLoop();
 
         window.addEventListener('pointerdown', handlePointerDown);
-        window.addEventListener('wheel', handleWheel, { passive: false });
+        window.addEventListener('wheel', handleWheel, { passive: true });
 
         return () => {
             window.removeEventListener('pointerdown', handlePointerDown);
             window.removeEventListener('wheel', handleWheel);
         };
-    }, [webglSupported, shouldDisable3D, isMobile, wakeRenderLoop]);
+    }, [webglSupported, shouldDisable3D, isMobile, enableControls, wakeRenderLoop]);
 
     if (!webglSupported || shouldDisable3D) {
-        return <PremiumBackgroundFallback />;
+        return <PremiumBackgroundFallback fixed={false} />;
     }
 
+    const dpr = effectiveTier === 'low' ? 1 : Math.min(profile.dpr[1], window.devicePixelRatio);
+
     return (
-        <Suspense fallback={<PremiumBackgroundFallback />}>
-            <ThreeQualityProvider value={{ tier: effectiveTier, lodDistances: [0, 5, 11], instanceCount: 128, shouldAnimate: true, wakeRenderLoop: () => {} }}>
+        <Suspense fallback={<PremiumBackgroundFallback fixed={false} />}>
+            <ThreeQualityProvider
+                value={{
+                    tier: effectiveTier,
+                    lodDistances: [profile.lodNear, profile.lodMid, profile.lodFar],
+                    instanceCount: profile.instanceCount,
+                    shouldAnimate: true,
+                    wakeRenderLoop,
+                }}
+            >
                 <Canvas
+                    frameloop="demand"
                     gl={{
-                        antialias: effectiveTier !== 'low',
+                        antialias: profile.antialias,
                         powerPreference: effectiveTier === 'low' ? 'low-power' : 'high-performance',
                         alpha: true,
                     }}
-                    dpr={effectiveTier === 'low' ? 1 : Math.min(2, window.devicePixelRatio)}
+                    camera={{ position: cameraPosition, fov: 50 }}
+                    dpr={dpr}
                     style={{ position: 'absolute', inset: 0 }}
                 >
-                    <PerspectiveCamera makeDefault position={cameraPosition} />
-                    {enableControls && (
-                        <OrbitControls
-                            enableZoom={false}
-                            enablePan={false}
-                            enableRotate={!isMobile}
-                            autoRotate={false}
-                            autoRotateSpeed={0.5}
-                        />
-                    )}
-                    <Environment preset="city" />
+                    <ambientLight intensity={0.65} />
+                    <directionalLight position={[4, 5, 6]} intensity={1.35} />
+                    <pointLight position={[-5, -3, 4]} intensity={0.35} />
                     <DemandLoopController wakeUntilRef={wakeUntilRef} wakeTick={wakeTick} />
                     {children}
                 </Canvas>

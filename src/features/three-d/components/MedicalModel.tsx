@@ -1,9 +1,11 @@
+'use client';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Float } from '@react-three/drei';
 import {
     BoxGeometry,
     Color,
+    Group,
     IcosahedronGeometry,
     LOD,
     Mesh,
@@ -14,11 +16,19 @@ import {
 } from 'three';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { performanceOptimizer } from '@/utils/performanceOptimizer';
-import { useThreeQuality } from './AdaptiveQualityContext';
+import { useThreeQuality } from '../AdaptiveQualityContext';
 
 const UNIT_SCALE = new Vector3(1, 1, 1);
 
-function createMaterial(color, emissiveBoost = 0.18) {
+type MedicalModelType = 'sphere' | 'box' | 'torus';
+
+interface MedicalModelProps {
+    type?: MedicalModelType;
+    color?: string;
+    autoRotate?: boolean;
+}
+
+function createMaterial(color: string, emissiveBoost = 0.18) {
     const base = new Color(color);
     return new MeshStandardMaterial({
         color: base,
@@ -29,7 +39,12 @@ function createMaterial(color, emissiveBoost = 0.18) {
     });
 }
 
-function buildLOD(type, color, baseSegments, lodDistances) {
+function buildLOD(
+    type: MedicalModelType,
+    color: string,
+    baseSegments: number,
+    lodDistances: [number, number, number]
+) {
     const lod = new LOD();
 
     let highGeometry;
@@ -70,7 +85,6 @@ function buildLOD(type, color, baseSegments, lodDistances) {
     lowMesh.castShadow = false;
     lowMesh.receiveShadow = false;
 
-    // Use hysteresis to prevent rapid LOD switching and reduce visible "popping".
     lod.addLevel(highMesh, lodDistances[0], 0.12);
     lod.addLevel(midMesh, lodDistances[1], 0.18);
     lod.addLevel(lowMesh, lodDistances[2], 0.22);
@@ -78,9 +92,13 @@ function buildLOD(type, color, baseSegments, lodDistances) {
     return lod;
 }
 
-export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = true }) {
-    const groupRef = useRef();
-    const lodRef = useRef();
+export function MedicalModel({
+    type = 'sphere',
+    color = '#4f46e5',
+    autoRotate = true,
+}: MedicalModelProps) {
+    const groupRef = useRef<Group | null>(null);
+    const lodRef = useRef<LOD | null>(null);
     const [hovered, setHovered] = useState(false);
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
     const { lodDistances, tier, shouldAnimate, wakeRenderLoop } = useThreeQuality();
@@ -99,8 +117,14 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
         lodRef.current = lodObject;
         return () => {
             lodObject.levels.forEach((level) => {
-                level.object.geometry.dispose();
-                level.object.material.dispose();
+                const mesh = level.object as Mesh;
+                mesh.geometry.dispose();
+                const material = mesh.material;
+                if (Array.isArray(material)) {
+                    material.forEach((item) => item.dispose());
+                } else {
+                    material.dispose();
+                }
             });
         };
     }, [lodObject]);
@@ -110,13 +134,18 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
         if (!shouldAnimate && !hovered) return;
 
         const elapsed = state.clock.elapsedTime;
-        if (shouldReduceAnimations && !performanceOptimizer.throttleFrameUpdates(elapsed, 2))
+        if (shouldReduceAnimations && !performanceOptimizer.throttleFrameUpdates(elapsed, 2)) {
             return;
+        }
 
         if (autoRotate) {
             const speed = isMobile ? 0.24 : tier === 'high' ? 0.48 : 0.34;
             groupRef.current.rotation.y += delta * speed;
             groupRef.current.rotation.x += delta * speed * 0.35;
+        }
+
+        if (!shouldReduceAnimations) {
+            groupRef.current.position.y = Math.sin(elapsed * (isMobile ? 1 : 1.8)) * (isMobile ? 0.08 : 0.18);
         }
 
         if (hovered && !shouldReduceAnimations) {
@@ -130,27 +159,20 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
     });
 
     return (
-        <Float
-            speed={isMobile ? 1 : 1.8}
-            rotationIntensity={isMobile ? 0.18 : 0.45}
-            floatIntensity={isMobile ? 0.16 : 0.42}
-            enabled={!shouldReduceAnimations}
+        <group
+            ref={groupRef}
+            onPointerOver={() => {
+                if (!isMobile) {
+                    setHovered(true);
+                    wakeRenderLoop(1200);
+                }
+            }}
+            onPointerOut={() => {
+                setHovered(false);
+                wakeRenderLoop(600);
+            }}
         >
-            <group
-                ref={groupRef}
-                onPointerOver={() => {
-                    if (!isMobile) {
-                        setHovered(true);
-                        wakeRenderLoop(1200);
-                    }
-                }}
-                onPointerOut={() => {
-                    setHovered(false);
-                    wakeRenderLoop(600);
-                }}
-            >
-                <primitive object={lodObject} />
-            </group>
-        </Float>
+            <primitive object={lodObject} />
+        </group>
     );
 }

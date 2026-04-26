@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
+import { PremiumBackgroundFallback } from '@/features/three-d/components/PremiumBackgroundFallback';
 import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
 import { detectWebGLSupport } from '@/utils/webgl';
-import type { PremiumQuality } from '@/components/3d/premiumBackgroundTypes';
+import type { PremiumQuality } from '@/features/three-d/types';
 
 type PremiumBackgroundComponent = React.ComponentType<{
     quality?: PremiumQuality;
@@ -12,6 +12,74 @@ type PremiumBackgroundComponent = React.ComponentType<{
     onReady?: () => void;
     onFailure?: (error: Error) => void;
 }>;
+
+type IdleWindow = Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    cancelIdleCallback?: (id: number) => void;
+};
+
+function shouldLoadPremiumBackground(): boolean {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
+    const nav = navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+        deviceMemory?: number;
+    };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarseSmallViewport =
+        window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024;
+    const saveData = nav.connection?.saveData === true;
+    const constrainedNetwork =
+        nav.connection?.effectiveType === 'slow-2g' || nav.connection?.effectiveType === '2g';
+    const memory = nav.deviceMemory ?? 4;
+    const cores = navigator.hardwareConcurrency ?? 2;
+
+    return (
+        !reducedMotion &&
+        !coarseSmallViewport &&
+        !saveData &&
+        !constrainedNetwork &&
+        memory >= 6 &&
+        cores >= 4
+    );
+}
+
+function schedulePremiumBackgroundLoad(callback: () => void): () => void {
+    if (typeof window === 'undefined') return () => undefined;
+
+    const win = window as IdleWindow;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    let loadListener: (() => void) | undefined;
+    let cancelled = false;
+
+    const scheduleIdle = () => {
+        if (cancelled) return;
+        if (typeof win.requestIdleCallback === 'function') {
+            idleId = win.requestIdleCallback(callback, { timeout: 8000 });
+            return;
+        }
+        timerId = window.setTimeout(callback, 5000);
+    };
+
+    if (document.readyState === 'complete') {
+        timerId = window.setTimeout(scheduleIdle, 2500);
+    } else {
+        loadListener = () => {
+            timerId = window.setTimeout(scheduleIdle, 2500);
+        };
+        window.addEventListener('load', loadListener, { once: true });
+    }
+
+    return () => {
+        cancelled = true;
+        if (loadListener) window.removeEventListener('load', loadListener);
+        if (typeof timerId === 'number') window.clearTimeout(timerId);
+        if (typeof idleId === 'number' && typeof win.cancelIdleCallback === 'function') {
+            win.cancelIdleCallback(idleId);
+        }
+    };
+}
 
 export function SafePremiumBackground() {
     const [hasError, setHasError] = useState(false);
@@ -74,8 +142,8 @@ export function SafePremiumBackground() {
         if (!isMounted || !isWebGLSupported) return;
 
         let cancelled = false;
-        let rafOuter = 0;
-        let rafInner = 0;
+        if (!shouldLoadPremiumBackground()) return;
+
         setProgress((prev) => Math.max(prev, 10));
 
         const preloadModule = async () => {
@@ -88,7 +156,7 @@ export function SafePremiumBackground() {
                     if (attempt > 0) {
                         setProgress((prev) => Math.max(prev, 12 + attempt * 8));
                     }
-                    const mod = await import('@/components/3d/PremiumBackground');
+                    const mod = await import('@/features/three-d/components/PremiumBackground');
                     if (!cancelled) {
                         setPremiumBackground3D(() => mod.PremiumBackground);
                         setProgress((prev) => Math.max(prev, 25));
@@ -112,18 +180,15 @@ export function SafePremiumBackground() {
             }
         };
 
-        // Defer the Three.js chunk until after the first paint so hydration and LCP
-        // are not competing with parsing a large async vendor bundle.
-        rafOuter = requestAnimationFrame(() => {
-            rafInner = requestAnimationFrame(() => {
-                if (!cancelled) void preloadModule();
-            });
+        // Keep the CSS fallback as the default. Three.js is a progressive
+        // enhancement and should only load after the page is settled.
+        const cancelScheduledLoad = schedulePremiumBackgroundLoad(() => {
+            if (!cancelled) void preloadModule();
         });
 
         return () => {
             cancelled = true;
-            cancelAnimationFrame(rafOuter);
-            cancelAnimationFrame(rafInner);
+            cancelScheduledLoad?.();
         };
     }, [isMounted, isWebGLSupported, handleRuntimeFailure, restartToken]);
 

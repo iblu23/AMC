@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export type RenderTier = 'high' | 'mid' | 'low';
 
@@ -152,41 +151,4 @@ export function useAdaptive3DQuality(maxTier?: RenderTier): AdaptiveQualityState
         degradeQuality,
         restoreQuality,
     };
-}
-
-interface AdaptiveScenePerformanceProps {
-    minFps?: number;
-    dprRange: [number, number];
-    onSustainedDecline: () => void;
-}
-
-export function AdaptiveScenePerformance({
-    minFps = 45,
-    dprRange,
-    onSustainedDecline,
-}: AdaptiveScenePerformanceProps) {
-    const declineStreakRef = useRef(0);
-
-    return (
-        <>
-            <AdaptiveDpr pixelated key={`${dprRange[0]}-${dprRange[1]}`} />
-            <PerformanceMonitor
-                flipflops={6}
-                onDecline={(api) => {
-                    if (api.fps < minFps) {
-                        declineStreakRef.current += 1;
-                        if (declineStreakRef.current >= 3) {
-                            declineStreakRef.current = 0;
-                            onSustainedDecline();
-                        }
-                        return;
-                    }
-                    declineStreakRef.current = 0;
-                }}
-                onIncline={() => {
-                    declineStreakRef.current = 0;
-                }}
-            />
-        </>
-    );
 }

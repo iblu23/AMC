@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, memo, type CSSProperties } from 'react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import SmartImage from '@/components/images/SmartImage';
@@ -19,7 +18,7 @@ const premiumUiSansTypographyStyle: CSSProperties = {
     fontVariantLigatures: 'none',
     fontSynthesis: 'none',
 };
-const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
+const HERO_EASE_CSS = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
 const HERO_HEADLINE_DEEP_PLUM = 'rgb(119, 82, 98)';
 const HERO_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.42)';
 const HERO_DECORATIVE_LINE_GRADIENT =
@@ -33,7 +32,8 @@ if (typeof document !== 'undefined') {
     if (!document.getElementById(SHIMMER_STYLE_ID)) {
         const s = document.createElement('style');
         s.id = SHIMMER_STYLE_ID;
-        s.textContent = `@keyframes glassShimmer{0%,100%{background-position:200% center}50%{background-position:-200% center}}`;
+        s.textContent =
+            '@keyframes glassShimmer{0%,100%{background-position:200% center}50%{background-position:-200% center}}@keyframes heroPanelReveal{from{opacity:0;transform:translate3d(0,var(--hero-reveal-y,14px),0) scale(var(--hero-reveal-scale,1))}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}@media (prefers-reduced-motion: reduce){.hero-panel-reveal{animation:none!important;opacity:1!important;transform:none!important}}';
         document.head.appendChild(s);
     }
 }
@@ -63,6 +63,27 @@ const GlassShimmer = memo(() => (
     </div>
 ));
 GlassShimmer.displayName = 'GlassShimmer';
+
+function buildRevealStyle({
+    delayMs,
+    durationMs,
+    y = 14,
+    scale = 1,
+    base,
+}: {
+    delayMs: number;
+    durationMs: number;
+    y?: number;
+    scale?: number;
+    base?: CSSProperties;
+}): CSSProperties {
+    return {
+        ...base,
+        '--hero-reveal-y': `${y}px`,
+        '--hero-reveal-scale': `${scale}`,
+        animation: `heroPanelReveal ${durationMs}ms ${HERO_EASE_CSS} ${delayMs}ms both`,
+    } as CSSProperties;
+}
 
 // ─── Prop types ────────────────────────────────────────────────────────────────
 interface FuturisticHeroPanelProps {
@@ -140,7 +161,7 @@ export const FuturisticHeroPanel = memo(
 
         const phaseOneOnly = mounted && !isPhaseTwo;
         const revealDurationScale = isTabletDevice ? 0.8 : 1;
-        const revealStagger = isTabletDevice ? 0.1 : 0.08;
+        const revealStaggerMs = isTabletDevice ? 100 : 80;
         const allowHoverEffects = !phaseOneOnly && !isIphoneLike;
         const panelBackdropBlur = Math.max(0, Math.min(24, glassBlurPx));
         const panelBackdropFilter =
@@ -252,16 +273,15 @@ export const FuturisticHeroPanel = memo(
                     {/* ── Content ─────────────────────────────────────────────── */}
                     <div className="relative z-10 flex flex-col items-center justify-center px-6 py-12 sm:px-10 sm:py-16 md:py-20">
                         {/* Logo */}
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.92 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{
-                                duration: 0.34 * revealDurationScale,
-                                delay: revealStagger,
-                                ease: HERO_EASE,
-                            }}
-                            className="flex justify-center mb-6"
-                            style={compositingStyle}
+                        <div
+                            className="hero-panel-reveal flex justify-center mb-6"
+                            style={buildRevealStyle({
+                                delayMs: revealStaggerMs,
+                                durationMs: 340 * revealDurationScale,
+                                y: 0,
+                                scale: 0.92,
+                                base: compositingStyle,
+                            })}
                         >
                             <div
                                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center overflow-hidden"
@@ -283,19 +303,17 @@ export const FuturisticHeroPanel = memo(
                                     priority
                                 />
                             </div>
-                        </motion.div>
+                        </div>
 
                         {/* Wordmark */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                                duration: 0.32 * revealDurationScale,
-                                delay: revealStagger * 2,
-                                ease: HERO_EASE,
-                            }}
-                            className="flex items-center gap-3 mb-5"
-                            style={compositingStyle}
+                        <div
+                            className="hero-panel-reveal flex items-center gap-3 mb-5"
+                            style={buildRevealStyle({
+                                delayMs: revealStaggerMs * 2,
+                                durationMs: 320 * revealDurationScale,
+                                y: 8,
+                                base: compositingStyle,
+                            })}
                         >
                             <div
                                 className="h-px w-8"
@@ -315,19 +333,17 @@ export const FuturisticHeroPanel = memo(
                                     background: HERO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
-                        </motion.div>
+                        </div>
 
                         {/* Diamond separator */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{
-                                duration: 0.3 * revealDurationScale,
-                                delay: revealStagger * 3,
-                                ease: HERO_EASE,
-                            }}
-                            className="flex items-center gap-2 mb-7"
-                            style={compositingStyle}
+                        <div
+                            className="hero-panel-reveal flex items-center gap-2 mb-7"
+                            style={buildRevealStyle({
+                                delayMs: revealStaggerMs * 3,
+                                durationMs: 300 * revealDurationScale,
+                                y: 0,
+                                base: compositingStyle,
+                            })}
                         >
                             <div
                                 className="h-px w-10"
@@ -345,19 +361,17 @@ export const FuturisticHeroPanel = memo(
                                     background: HERO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
-                        </motion.div>
+                        </div>
 
                         {/* Headline */}
-                        <motion.h1
-                            initial={{ y: 22 }}
-                            animate={{ y: 0 }}
-                            transition={{
-                                duration: 0.42 * revealDurationScale,
-                                delay: revealStagger * 4,
-                                ease: HERO_EASE,
-                            }}
-                            className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center text-safe-reveal"
-                            style={compositingStyle}
+                        <h1
+                            className="hero-panel-reveal font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center text-safe-reveal"
+                            style={buildRevealStyle({
+                                delayMs: revealStaggerMs * 4,
+                                durationMs: 420 * revealDurationScale,
+                                y: 22,
+                                base: compositingStyle,
+                            })}
                         >
                             <span
                                 className="block mb-2 pb-2"
@@ -383,34 +397,30 @@ export const FuturisticHeroPanel = memo(
                                     {headlineLine2}
                                 </span>
                             )}
-                        </motion.h1>
+                        </h1>
 
                         {/* Description */}
-                        <motion.p
-                            initial={{ y: 14 }}
-                            animate={{ y: 0 }}
-                            transition={{
-                                duration: 0.34 * revealDurationScale,
-                                delay: revealStagger * 5,
-                                ease: HERO_EASE,
-                            }}
-                            className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-medium tracking-wide mt-8 text-center text-safe-reveal"
-                            style={{ color: 'rgba(46,25,43,0.96)' }}
+                        <p
+                            className="hero-panel-reveal relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-medium tracking-wide mt-8 text-center text-safe-reveal"
+                            style={buildRevealStyle({
+                                delayMs: revealStaggerMs * 5,
+                                durationMs: 340 * revealDurationScale,
+                                y: 14,
+                                base: { color: 'rgba(46,25,43,0.96)' },
+                            })}
                         >
                             {description}
-                        </motion.p>
+                        </p>
 
                         {/* CTAs */}
-                        <motion.div
-                            initial={{ y: 14 }}
-                            animate={{ y: 0 }}
-                            transition={{
-                                duration: 0.32 * revealDurationScale,
-                                delay: revealStagger * 6,
-                                ease: HERO_EASE,
-                            }}
-                            className="pt-8 relative z-30 flex w-full max-w-3xl flex-col items-center gap-3 sm:gap-3.5 mx-auto pointer-events-auto text-safe-reveal"
-                            style={compositingStyle}
+                        <div
+                            className="hero-panel-reveal pt-8 relative z-30 flex w-full max-w-3xl flex-col items-center gap-3 sm:gap-3.5 mx-auto pointer-events-auto text-safe-reveal"
+                            style={buildRevealStyle({
+                                delayMs: revealStaggerMs * 6,
+                                durationMs: 320 * revealDurationScale,
+                                y: 14,
+                                base: compositingStyle,
+                            })}
                         >
                             <Link
                                 href={localizeHref('/konsultacja')}
@@ -529,7 +539,7 @@ export const FuturisticHeroPanel = memo(
                                     />
                                 </span>
                             </Link>
-                        </motion.div>
+                        </div>
                     </div>
                 </div>
             </div>

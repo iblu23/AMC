@@ -4,6 +4,10 @@ import { Profiler, useCallback, useEffect, type ReactNode } from 'react';
 import { initializeObservability } from '../../../lib/observability/init';
 import { ObservabilityProvider, pushMetric } from '../../../lib/observability/store';
 
+const ENABLE_REACT_PROFILER =
+    process.env.NODE_ENV !== 'production' ||
+    process.env.NEXT_PUBLIC_ENABLE_REACT_PROFILER === 'true';
+
 export function ObservabilityBootstrap({ children }: { children: ReactNode }) {
     useEffect(() => {
         initializeObservability();
@@ -36,9 +40,13 @@ export function ObservabilityBootstrap({ children }: { children: ReactNode }) {
 
     return (
         <ObservabilityProvider>
-            <Profiler id="AppRoot" onRender={onRender}>
-                {children}
-            </Profiler>
+            {ENABLE_REACT_PROFILER ? (
+                <Profiler id="AppRoot" onRender={onRender}>
+                    {children}
+                </Profiler>
+            ) : (
+                children
+            )}
         </ObservabilityProvider>
     );
 }

@@ -1,16 +1,20 @@
+'use client';
+
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
     Color,
     IcosahedronGeometry,
     InstancedBufferAttribute,
+    InstancedMesh,
     Matrix4,
     NormalBlending,
     Object3D,
+    ShaderMaterial,
 } from 'three';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { performanceOptimizer } from '@/utils/performanceOptimizer';
-import { useThreeQuality } from './AdaptiveQualityContext';
+import { useThreeQuality } from '../AdaptiveQualityContext';
 
 const vertexShader = /* glsl */ `
     uniform float uTime;
@@ -45,9 +49,14 @@ const fragmentShader = /* glsl */ `
     }
 `;
 
-export function ParticleField({ count = 1000, color = '#4f46e5' }) {
-    const meshRef = useRef();
-    const materialRef = useRef();
+interface ParticleFieldProps {
+    count?: number;
+    color?: string;
+}
+
+export function ParticleField({ count = 1000, color = '#4f46e5' }: ParticleFieldProps) {
+    const meshRef = useRef<InstancedMesh | null>(null);
+    const materialRef = useRef<ShaderMaterial | null>(null);
     const { isMobile, isLowPower, shouldReduceAnimations } = usePerformanceMode();
     const { instanceCount, tier, shouldAnimate } = useThreeQuality();
 
@@ -90,7 +99,6 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
 
         return {
             geometry: baseGeometry,
-            seeds: seedArray,
             matrices: matrixArray,
         };
     }, [optimizedCount, isMobile]);
@@ -136,14 +144,12 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     useEffect(() => {
         return () => {
             geometry.dispose();
-            if (materialRef.current) {
-                materialRef.current.dispose();
-            }
+            materialRef.current?.dispose();
         };
     }, [geometry]);
 
     return (
-        <instancedMesh ref={meshRef} args={[geometry, null, optimizedCount]} frustumCulled>
+        <instancedMesh ref={meshRef} args={[geometry, undefined, optimizedCount]} frustumCulled>
             <shaderMaterial
                 ref={materialRef}
                 vertexShader={vertexShader}

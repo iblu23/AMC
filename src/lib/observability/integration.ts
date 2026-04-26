@@ -10,6 +10,10 @@ import { useEffect } from 'react';
 import { startNavigation } from './trace-context';
 import { reportEvent } from './reporter';
 
+const ENABLE_DETAILED_OBSERVABILITY =
+    process.env.NODE_ENV !== 'production' ||
+    process.env.NEXT_PUBLIC_ENABLE_DETAILED_OBSERVABILITY === 'true';
+
 /**
  * Hook to report React Query timing metrics.
  * Integrates with @tanstack/react-query to report query timings.
@@ -39,6 +43,10 @@ export function useReactQueryObservability() {
  */
 export function useLongTaskObservability() {
     useEffect(() => {
+        if (!ENABLE_DETAILED_OBSERVABILITY) {
+            return;
+        }
+
         if (typeof window === 'undefined' || typeof PerformanceObserver === 'undefined') {
             return;
         }
@@ -67,7 +75,7 @@ export function useLongTaskObservability() {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             observer.observe({ ...observeOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             observer.observe(observeOptions);
         }
@@ -83,6 +91,10 @@ export function useLongTaskObservability() {
  */
 export function useNavigationTracking() {
     useEffect(() => {
+        if (!ENABLE_DETAILED_OBSERVABILITY) {
+            return;
+        }
+
         if (typeof window === 'undefined') {
             return;
         }

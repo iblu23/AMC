@@ -444,7 +444,6 @@ const nextConfig: NextConfig = {
             'framer-motion',
             'three',
             '@react-three/fiber',
-            '@react-three/drei',
             '@tanstack/react-query',
             '@hookform/resolvers',
             'react-hook-form',
@@ -496,14 +495,10 @@ const nextConfig: NextConfig = {
             }
         }
 
-        // Fix for @react-three/drei module resolution
         config.resolve = config.resolve || {};
         config.resolve.alias = {
             ...config.resolve.alias,
             'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
-            // Ensure proper resolution for drei modules
-            '@react-three/drei/core/MeshTransmissionMaterial':
-                require.resolve('@react-three/drei/core/MeshTransmissionMaterial'),
         };
 
         if (!isServer) {
@@ -619,7 +614,9 @@ const nextConfig: NextConfig = {
                         priority: 40,
                         reuseExistingChunk: true,
                         enforce: true,
-                        maxSize: 200000, // Force further splitting if exceeds 200KB
+                        // Do not force-split Three.js. Multiple `three-vendor-*` files
+                        // make route-level async roots look duplicated in analyzer output.
+                        maxSize: 0,
                     },
 
                     // ─ Shared public services: publicApiClient and api.ts are used across
