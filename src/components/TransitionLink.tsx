@@ -114,18 +114,6 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
                 aria-disabled={disabled || linkProps['aria-disabled']}
                 data-transitioning={linkProps['data-transitioning']}
                 replace={replace}
-                /**
-                 * Disable Next.js automatic prefetch on TransitionLink.
-                 *
-                 * TransitionLink is used across the header, footer, and all
-                 * navigation areas — dozens of instances per page.  With the
-                 * default `prefetch={null}` (viewport-based), every visible
-                 * link generates an edge request through the middleware,
-                 * amplifying traffic.  Setting `prefetch={false}` ensures
-                 * prefetch only happens on hover (still fast for users) and
-                 * eliminates the viewport-triggered request storm.
-                 */
-                prefetch={false}
                 {...props}
             >
                 {children}

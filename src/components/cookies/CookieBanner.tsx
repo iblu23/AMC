@@ -80,7 +80,6 @@ export function CookieBanner() {
                             <Link
                                 href="/polityka-cookies"
                                 className="underline hover:text-[var(--beige-richest-hex,#cea277)]"
-                                prefetch={false}
                             >
                                 {t('banner.policyLinkText')}
                             </Link>

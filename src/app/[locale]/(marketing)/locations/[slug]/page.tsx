@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import type { ProcedureDefinition } from '@/lib/seoConfig';
@@ -160,7 +161,7 @@ export default async function LocationHubPage({
                     <h2 className="text-2xl font-semibold text-foreground">Dostępne zabiegi</h2>
                     <div className="mt-4 grid md:grid-cols-2 gap-4">
                         {data.procedures.map((procedure) => (
-                            <a
+                            <Link
                                 key={procedure.id}
                                 href={`/${locale}/zabiegi/${procedure.slug}/${data.location.slug}`}
                                 className="rounded-xl border border-transparent bg-card p-4"
@@ -171,7 +172,7 @@ export default async function LocationHubPage({
                                         {procedure.description}
                                     </p>
                                 ) : null}
-                            </a>
+                            </Link>
                         ))}
                     </div>
                 </section>
@@ -180,7 +181,7 @@ export default async function LocationHubPage({
                     <h2 className="text-2xl font-semibold text-foreground">Specjaliści</h2>
                     <div className="mt-4 grid md:grid-cols-2 gap-4">
                         {data.staff.map((member) => (
-                            <a
+                            <Link
                                 key={member.id}
                                 href={`/${locale}/staff/${member.slug}/${data.location.slug}`}
                                 className="rounded-xl border border-transparent bg-card p-4"
@@ -189,7 +190,7 @@ export default async function LocationHubPage({
                                 <p className="mt-1 text-sm text-foreground/70">
                                     {member.specialization || member.title}
                                 </p>
-                            </a>
+                            </Link>
                         ))}
                     </div>
                 </section>
@@ -198,7 +199,7 @@ export default async function LocationHubPage({
                     <h2 className="text-2xl font-semibold text-foreground">Powiązane artykuły</h2>
                     <div className="mt-4 grid md:grid-cols-2 gap-4">
                         {data.articles.map((article) => (
-                            <a
+                            <Link
                                 key={article.id}
                                 href={`/${locale}/blog/${article.slug}/${data.location.slug}`}
                                 className="rounded-xl border border-transparent bg-card p-4"
@@ -209,7 +210,7 @@ export default async function LocationHubPage({
                                         {article.excerpt}
                                     </p>
                                 ) : null}
-                            </a>
+                            </Link>
                         ))}
                     </div>
                 </section>

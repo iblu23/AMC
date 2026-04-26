@@ -87,7 +87,6 @@ const ServiceCard = ({
                 className="relative group block w-full max-w-sm"
                 tabIndex={isActive ? 0 : -1}
                 aria-hidden={!isActive}
-                prefetch={false}
             >
                 <motion.div
                     whileHover={isActive ? { scale: 1.05, y: -5 } : undefined}

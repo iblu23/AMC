@@ -13,6 +13,7 @@
 
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import StructuredData from '@/components/StructuredData';
 import { query } from '@/db/drizzle';
@@ -741,30 +742,30 @@ export default async function ProcedureLocationPage({
                         <nav className="mb-6" aria-label="Breadcrumb">
                             <ol className="flex items-center justify-center space-x-2 text-sm text-purple-200">
                                 <li>
-                                    <a
+                                    <Link
                                         href={`/${locale}`}
                                         className="hover:text-white transition-colors"
                                     >
                                         Home
-                                    </a>
+                                    </Link>
                                 </li>
                                 <li>/</li>
                                 <li>
-                                    <a
+                                    <Link
                                         href={`/${locale}/zabiegi`}
                                         className="hover:text-white transition-colors"
                                     >
                                         Zabiegi
-                                    </a>
+                                    </Link>
                                 </li>
                                 <li>/</li>
                                 <li>
-                                    <a
+                                    <Link
                                         href={`/${locale}/zabiegi/${procedure.slug}`}
                                         className="hover:text-white transition-colors"
                                     >
                                         {procedure.name}
-                                    </a>
+                                    </Link>
                                 </li>
                                 <li>/</li>
                                 <li className="text-white font-medium" aria-current="page">
@@ -1007,12 +1008,12 @@ export default async function ProcedureLocationPage({
                                     </svg>
                                     +48 91 820 20 20
                                 </a>
-                                <a
+                                <Link
                                     href={`/${locale}/rezerwacja`}
                                     className="inline-flex items-center justify-center px-8 py-4 bg-white border-2 border-purple-600 text-purple-600 hover:bg-purple-50 font-semibold rounded-xl transition-colors"
                                 >
                                     Rezerwuj online
-                                </a>
+                                </Link>
                             </div>
                         </div>
                     </div>
