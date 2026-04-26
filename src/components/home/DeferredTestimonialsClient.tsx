@@ -3,6 +3,11 @@
 import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useRef, useState } from 'react';
 
+type IdleCapableGlobal = typeof globalThis & {
+    requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
+    cancelIdleCallback?: (handle: number) => void;
+};
+
 type ApiTestimonial = {
     id: number;
     author: string;
@@ -50,8 +55,9 @@ export function DeferredTestimonialsClient({
             return;
         }
 
-        if ('requestIdleCallback' in window) {
-            idleIdRef.current = window.requestIdleCallback(
+        const idleGlobal = globalThis as IdleCapableGlobal;
+        if (typeof idleGlobal.requestIdleCallback === 'function') {
+            idleIdRef.current = idleGlobal.requestIdleCallback(
                 () => runReveal(),
                 { timeout: 1500 }
             );
@@ -59,7 +65,7 @@ export function DeferredTestimonialsClient({
         }
 
         // Slight stagger keeps heavy section hydration from colliding.
-        timeoutIdRef.current = window.setTimeout(runReveal, 320);
+        timeoutIdRef.current = globalThis.setTimeout(runReveal, 320);
     };
 
     useEffect(() => {
@@ -82,11 +88,12 @@ export function DeferredTestimonialsClient({
         observer.observe(node);
         return () => {
             observer.disconnect();
-            if (idleIdRef.current !== null && 'cancelIdleCallback' in window) {
-                window.cancelIdleCallback(idleIdRef.current);
+            const idleGlobal = globalThis as IdleCapableGlobal;
+            if (idleIdRef.current !== null && typeof idleGlobal.cancelIdleCallback === 'function') {
+                idleGlobal.cancelIdleCallback(idleIdRef.current);
             }
             if (timeoutIdRef.current !== null) {
-                window.clearTimeout(timeoutIdRef.current);
+                globalThis.clearTimeout(timeoutIdRef.current);
             }
         };
     }, [visible]);

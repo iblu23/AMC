@@ -4,6 +4,11 @@ import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import type { NewsArticlePublic } from '@/lib/newsContent';
 
+type IdleCapableGlobal = typeof globalThis & {
+    requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
+    cancelIdleCallback?: (handle: number) => void;
+};
+
 const NewsClientLazy = dynamic(() => import('@/components/NewsClient'), {
     ssr: false,
     loading: () => (
@@ -36,15 +41,16 @@ export function DeferredNewsClient({ initialArticles }: DeferredNewsClientProps)
             return;
         }
 
-        if ('requestIdleCallback' in window) {
-            idleIdRef.current = window.requestIdleCallback(
+        const idleGlobal = globalThis as IdleCapableGlobal;
+        if (typeof idleGlobal.requestIdleCallback === 'function') {
+            idleIdRef.current = idleGlobal.requestIdleCallback(
                 () => runReveal(),
                 { timeout: 1200 }
             );
             return;
         }
 
-        timeoutIdRef.current = window.setTimeout(runReveal, 220);
+        timeoutIdRef.current = globalThis.setTimeout(runReveal, 220);
     };
 
     useEffect(() => {
@@ -67,11 +73,12 @@ export function DeferredNewsClient({ initialArticles }: DeferredNewsClientProps)
         observer.observe(node);
         return () => {
             observer.disconnect();
-            if (idleIdRef.current !== null && 'cancelIdleCallback' in window) {
-                window.cancelIdleCallback(idleIdRef.current);
+            const idleGlobal = globalThis as IdleCapableGlobal;
+            if (idleIdRef.current !== null && typeof idleGlobal.cancelIdleCallback === 'function') {
+                idleGlobal.cancelIdleCallback(idleIdRef.current);
             }
             if (timeoutIdRef.current !== null) {
-                window.clearTimeout(timeoutIdRef.current);
+                globalThis.clearTimeout(timeoutIdRef.current);
             }
         };
     }, [visible]);
