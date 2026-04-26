@@ -13,7 +13,7 @@
 @import './styles/base.css';
 @import './styles/components.css';
 @import './styles/utilities.css';
-@import './styles/responsive.css';
+@import './styles/responsive.critical.css';
 
 /* Non-critical CSS is loaded asynchronously via the DeferredStyles component
  * to keep it off the LCP/FCP critical path:

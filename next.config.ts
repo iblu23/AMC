@@ -385,7 +385,25 @@ const nextConfig: NextConfig = {
                 ],
             },
             {
+                source: '/:locale(pl|en|de)/third-party/vercel/feedback.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_DYNAMIC_CACHE,
+                    },
+                ],
+            },
+            {
                 source: '/third-party/gtag/js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_DYNAMIC_CACHE,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/third-party/gtag/js',
                 headers: [
                     {
                         key: 'Cache-Control',

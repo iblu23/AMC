@@ -5,6 +5,7 @@ import { LUXE, type PhotoEffectProps } from './shared';
 import { useIsMobile } from '../../hooks/useReducedMotion';
 import { gpuLayer } from '../../utils/hardwareAcceleration';
 import { buildOptimizedImageUrl } from '../../utils/responsiveImageUrl';
+import { domBatch } from '@/lib/performance/domBatch';
 
 export const MagneticTilt3D = memo(
     ({
@@ -67,14 +68,18 @@ export const MagneticTilt3D = memo(
         const handleMouseMove = useCallback(
             (e: React.MouseEvent<HTMLDivElement>) => {
                 if (prefersReduced || isMobile || !ref.current) return;
-                const rect = ref.current.getBoundingClientRect();
-                const x = (e.clientX - rect.left) / rect.width;
-                const y = (e.clientY - rect.top) / rect.height;
-                const tiltX = (y - 0.5) * -20;
-                const tiltY = (x - 0.5) * 20;
-                rotateX.set(tiltX);
-                rotateY.set(tiltY);
-                setGlowPos({ x: x * 100, y: y * 100 });
+                domBatch.measure(() => {
+                    const rect = ref.current!.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width;
+                    const y = (e.clientY - rect.top) / rect.height;
+                    const tiltX = (y - 0.5) * -20;
+                    const tiltY = (x - 0.5) * 20;
+                    domBatch.mutate(() => {
+                        rotateX.set(tiltX);
+                        rotateY.set(tiltY);
+                        setGlowPos({ x: x * 100, y: y * 100 });
+                    });
+                });
             },
             [prefersReduced, isMobile, rotateX, rotateY]
         );

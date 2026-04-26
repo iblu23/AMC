@@ -3,6 +3,7 @@
 import { memo, useMemo, useRef, useState } from 'react';
 import type { Event } from '@/lib/observability/correlation';
 import { TimelineItem } from './TimelineItem';
+import { domBatch } from '@/lib/performance/domBatch';
 
 interface TooltipState {
     event: Event | null;
@@ -105,28 +106,36 @@ export const Timeline = memo(function Timeline({
 
     const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
         if (!containerRef.current) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        setDragStartPx(x);
+        domBatch.measure(() => {
+            const rect = containerRef.current!.getBoundingClientRect();
+            domBatch.mutate(() => {
+                const x = event.clientX - rect.left;
+                setDragStartPx(x);
+            });
+        });
     };
 
     const onPointerUp: React.PointerEventHandler<HTMLDivElement> = (event) => {
         if (!containerRef.current || dragStartPx == null) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const endPx = event.clientX - rect.left;
-        const startPct = Math.min(dragStartPx, endPx) / Math.max(1, rect.width);
-        const endPct = Math.max(dragStartPx, endPx) / Math.max(1, rect.width);
+        domBatch.measure(() => {
+            const rect = containerRef.current!.getBoundingClientRect();
+            const endPx = event.clientX - rect.left;
+            const startPct = Math.min(dragStartPx, endPx) / Math.max(1, rect.width);
+            const endPct = Math.max(dragStartPx, endPx) / Math.max(1, rect.width);
 
-        const start = visibleWindow.start + startPct * (visibleWindow.end - visibleWindow.start);
-        const end = visibleWindow.start + endPct * (visibleWindow.end - visibleWindow.start);
+            const start = visibleWindow.start + startPct * (visibleWindow.end - visibleWindow.start);
+            const end = visibleWindow.start + endPct * (visibleWindow.end - visibleWindow.start);
 
-        if (Math.abs(end - start) < 5) {
-            onSelectRange(null);
-        } else {
-            onSelectRange({ start, end });
-        }
+            domBatch.mutate(() => {
+                if (Math.abs(end - start) < 5) {
+                    onSelectRange(null);
+                } else {
+                    onSelectRange({ start, end });
+                }
 
-        setDragStartPx(null);
+                setDragStartPx(null);
+            });
+        });
     };
 
     if (events.length === 0) {

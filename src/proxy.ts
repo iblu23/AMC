@@ -185,6 +185,7 @@ const PERFORMANCE_CANARY_BUCKET_COOKIE = 'amc_perf_canary_bucket';
 const PERFORMANCE_CANARY_HEADER = 'x-amc-performance-canary';
 const PERFORMANCE_CANARY_BUCKET_HEADER = 'x-amc-performance-canary-bucket';
 const PERFORMANCE_CANARY_PERCENT_HEADER = 'x-amc-performance-canary-pct';
+const BF_CACHE_FRIENDLY_DOCUMENT_CACHE_CONTROL = 'private, no-cache, max-age=0, must-revalidate';
 
 const CSP_SCRIPT_SOURCES = [
     "'self'",
@@ -335,6 +336,10 @@ function isAdminPage(pathname: string): boolean {
     return ADMIN_PAGE_PATTERN.test(pathname) && !ADMIN_LOGIN_PATTERN.test(pathname);
 }
 
+function shouldPreserveNoStoreDocumentPolicy(pathname: string): boolean {
+    return isAdminPage(pathname) || pathname.includes('/admin/');
+}
+
 function getJwtSecret(): string | null {
     return resolveJwtSecret({
         context: 'proxy',
@@ -426,6 +431,17 @@ function finalizeResponse(
 
     applyNetworkAwarePrefetchHeaders(response, request);
     applySecurityHeaders(response, cspNonce);
+    // Keep API/admin protections intact, but avoid `no-store` on public documents
+    // so browser back/forward cache (bfcache) can restore navigations instantly.
+    if (request.method === 'GET' && !request.nextUrl.pathname.startsWith('/api')) {
+        const cacheControl = response.headers.get('cache-control');
+        if (
+            cacheControl?.toLowerCase().includes('no-store') &&
+            !shouldPreserveNoStoreDocumentPolicy(request.nextUrl.pathname)
+        ) {
+            response.headers.set('Cache-Control', BF_CACHE_FRIENDLY_DOCUMENT_CACHE_CONTROL);
+        }
+    }
     response.headers.set('x-request-id', requestId);
     response.headers.set('x-amc-cache-policy', response.headers.get('cache-control') ?? 'unset');
     response.headers.set('x-amc-edge-runtime-ms', String(Date.now() - startedAt));

@@ -18,6 +18,7 @@ import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySection
 import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
 import { resolveMediaUrl } from '../utils/mediaUrl';
+import { domBatch } from '@/lib/performance/domBatch';
 import { SharedElement } from './motion/SharedElement';
 
 const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
@@ -85,10 +86,14 @@ const GallerySectionBlock = memo(
         const handleMouseMove = useCallback(
             (e: React.MouseEvent<HTMLDivElement>) => {
                 if (prefersReduced) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                setCursorPos({
-                    x: ((e.clientX - rect.left) / rect.width) * 100,
-                    y: ((e.clientY - rect.top) / rect.height) * 100,
+                domBatch.measure(() => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    domBatch.mutate(() => {
+                        setCursorPos({
+                            x: ((e.clientX - rect.left) / rect.width) * 100,
+                            y: ((e.clientY - rect.top) / rect.height) * 100,
+                        });
+                    });
                 });
             },
             [prefersReduced]

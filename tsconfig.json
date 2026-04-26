@@ -37,6 +37,8 @@
     "exclude": [
         "node_modules",
         ".next",
+        "**/*.stories.ts",
+        "**/*.stories.tsx",
         "ai-config",
         "ai-docs",
         "amc-agents",

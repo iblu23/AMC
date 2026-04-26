@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { MessageCircle, X, Send, Shield, Bot, User, Headphones, Minimize2 } from 'lucide-react';
 import { MOTION_EASING } from '@/motion/tokens';
 import type { ChatMessage } from '@/domains/medical-travel/types';
+import { domBatch } from '@/lib/performance/domBatch';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -112,11 +113,9 @@ export function ConciergeChat() {
     }, [messages, isOpen, scrollToBottom]);
 
     useEffect(() => {
-        let frameId: number | null = null;
+        if (typeof window === 'undefined') return;
 
         const updateDragConstraints = () => {
-            if (typeof window === 'undefined') return;
-
             const activeWidth = isOpen
                 ? (panelRef.current?.offsetWidth ?? 380)
                 : (triggerRef.current?.offsetWidth ?? 56);
@@ -138,21 +137,17 @@ export function ConciergeChat() {
             }
         };
 
-        const scheduleUpdate = () => {
-            if (frameId !== null) return;
-            frameId = window.requestAnimationFrame(() => {
-                frameId = null;
-                updateDragConstraints();
-            });
+        const measure = () => {
+            updateDragConstraints();
         };
 
-        scheduleUpdate();
-        window.addEventListener('resize', scheduleUpdate, { passive: true });
+        const readHandle = domBatch.measure(measure);
 
         const resizeObserver =
             typeof ResizeObserver !== 'undefined'
                 ? new ResizeObserver(() => {
-                      scheduleUpdate();
+                      readHandle.cancel();
+                      domBatch.measure(measure);
                   })
                 : null;
         if (resizeObserver) {
@@ -160,12 +155,17 @@ export function ConciergeChat() {
             if (triggerRef.current) resizeObserver.observe(triggerRef.current);
         }
 
+        window.addEventListener('resize', () => {
+            readHandle.cancel();
+            domBatch.measure(measure);
+        }, { passive: true });
+
         return () => {
-            window.removeEventListener('resize', scheduleUpdate);
+            readHandle.cancel();
+            window.removeEventListener('resize', () => {
+                readHandle.cancel();
+            });
             resizeObserver?.disconnect();
-            if (frameId !== null) {
-                window.cancelAnimationFrame(frameId);
-            }
         };
     }, [dragX, isOpen]);
 

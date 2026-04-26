@@ -24,6 +24,7 @@
  */
 import '../../styles/components.deferred.css';
 import '../../styles/utilities.deferred.css';
+import '../../styles/responsive.css';
 import '../../styles/feature-components.css';
 import '../../styles/motion.css';
 import '../../styles/procedures-glass.css';

@@ -2,9 +2,9 @@ import { Suspense } from 'react';
 import { getLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
-import FeaturedProcedures from '@/components/FeaturedProcedures';
-import NewsClient from '@/components/NewsClient';
-import TestimonialsClient from '@/components/TestimonialsClient';
+import { DeferredFeaturedProcedures } from '@/components/home/DeferredFeaturedProcedures';
+import { DeferredNewsClient } from '@/components/home/DeferredNewsClient';
+import { DeferredTestimonialsClient } from '@/components/home/DeferredTestimonialsClient';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import {
     normalizeContentImageSources,
@@ -107,13 +107,13 @@ async function getInitialTestimonials(): Promise<{
 
 async function NewsSection() {
     const initialArticles = await getInitialNews();
-    return <NewsClient initialArticles={initialArticles} />;
+    return <DeferredNewsClient initialArticles={initialArticles} />;
 }
 
 async function TestimonialsSection() {
     const { testimonials, totalReviewCount } = await getInitialTestimonials();
     return (
-        <TestimonialsClient
+        <DeferredTestimonialsClient
             initialTestimonials={testimonials}
             initialTotalReviewCount={totalReviewCount}
         />
@@ -155,7 +155,7 @@ export default function DeferredHomeSections() {
                     pin
                     depthPlane="foreground"
                 >
-                    <FeaturedProcedures />
+                    <DeferredFeaturedProcedures />
                 </ScrollNarrativeSection>
             </div>
 

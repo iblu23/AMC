@@ -5,6 +5,7 @@ import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useGalleryImageOptimization } from '@/hooks/useGalleryPerformance';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { domBatch } from '@/lib/performance/domBatch';
 import {
     buildOptimizedImageUrl,
     getGalleryDecorativeImageSource,
@@ -141,13 +142,22 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
     // repeatedly spawning new Web Workers and triggering expensive re-renders.
     useEffect(() => {
         const el = containerRef.current;
-        if (!el) return;
-        const measure = () => setDimensions({ w: el.clientWidth, h: el.clientHeight });
-        measure();
+        if (!el || typeof window === 'undefined') return;
+
+        const scheduleMeasure = () => {
+            domBatch.measure(() => {
+                const dims = { w: el.clientWidth, h: el.clientHeight };
+                domBatch.mutate(() => {
+                    setDimensions(dims);
+                });
+            });
+        };
+
+        scheduleMeasure();
         let debounceId: ReturnType<typeof setTimeout>;
         const ro = new ResizeObserver(() => {
             clearTimeout(debounceId);
-            debounceId = setTimeout(measure, 150);
+            debounceId = setTimeout(scheduleMeasure, 150);
         });
         ro.observe(el);
         return () => {
@@ -173,9 +183,13 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
             if (document.hidden) {
                 setIsVisible(false);
             } else {
-                const rect = el.getBoundingClientRect();
-                const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
-                setIsVisible(inViewport);
+                domBatch.measure(() => {
+                    const rect = el.getBoundingClientRect();
+                    const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+                    domBatch.mutate(() => {
+                        setIsVisible(inViewport);
+                    });
+                });
             }
         };
 
