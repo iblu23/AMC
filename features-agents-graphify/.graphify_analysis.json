@@ -1,0 +1,1043 @@
+{
+  "communities": {
+    "0": [
+      "access_canaccess",
+      "access_hasrolematch",
+      "backfill_gallery_carousel_thumbnails_buildthumbnailfilename",
+      "backfill_gallery_carousel_thumbnails_hasflag",
+      "backfill_gallery_carousel_thumbnails_loadimagesource",
+      "backfill_gallery_carousel_thumbnails_main",
+      "backfill_gallery_carousel_thumbnails_readoption",
+      "backfill_gallery_carousel_thumbnails_sanitizebasename",
+      "crypto_decryptstring",
+      "crypto_encryptstring",
+      "crypto_resolvekey",
+      "crypto_stablerecordid",
+      "embeddings_buildembedding",
+      "embeddings_cosinesimilarity",
+      "embeddings_embeddingid",
+      "embeddings_normalize",
+      "embeddings_tokenhash",
+      "home_iblu_amc_amc_memory_src_access_ts",
+      "home_iblu_amc_amc_memory_src_crypto_ts",
+      "home_iblu_amc_amc_memory_src_embeddings_ts",
+      "home_iblu_amc_amc_memory_src_index_ts",
+      "home_iblu_amc_amc_memory_src_pii_ts",
+      "home_iblu_amc_amc_memory_src_schema_ts",
+      "home_iblu_amc_amc_memory_src_storage_ts",
+      "home_iblu_amc_scripts_backfill_gallery_carousel_thumbnails_ts",
+      "index_buildrecord",
+      "index_calculateexpiry",
+      "index_checkfilters",
+      "index_isexpired",
+      "index_loadembedding",
+      "index_loadenvelope",
+      "index_memorystore",
+      "index_memorystore_constructor",
+      "index_memorystore_retrievesimilar",
+      "index_memorystore_store",
+      "index_normalizetags",
+      "index_retrievesimilar",
+      "index_store",
+      "index_validateinput",
+      "index_validateretrieveinput",
+      "pii_detectpii",
+      "pii_previewtext",
+      "pii_redactpii",
+      "schema_validatememoryrecord",
+      "storage_appendaudit",
+      "storage_atomicwrite",
+      "storage_ensuredir",
+      "storage_initializelayout",
+      "storage_listjsonfiles",
+      "storage_readjson",
+      "storage_writejson"
+    ],
+    "1": [
+      "actionregistry_actionresolutionerror",
+      "actionregistry_actionresolutionerror_constructor",
+      "actionregistry_clearactionregistry",
+      "actionregistry_registeraction",
+      "actionregistry_registeractions",
+      "actionregistry_resolveaction",
+      "engine_createtimeoutpromise",
+      "engine_defaultfailure",
+      "engine_executeparallel",
+      "engine_listdescendants",
+      "engine_nowms",
+      "engine_runnodewithretries",
+      "engine_sleep",
+      "engine_stablenodesort",
+      "home_iblu_amc_amc_agents_core_engineeringagent_index_ts",
+      "home_iblu_amc_amc_agents_core_parallelexecutionengine_actionregistry_ts",
+      "home_iblu_amc_amc_agents_core_parallelexecutionengine_engine_ts",
+      "home_iblu_amc_amc_agents_core_parallelexecutionengine_index_ts",
+      "home_iblu_amc_amc_agents_core_parallelexecutionengine_planner_ts",
+      "home_iblu_amc_amc_agents_core_parallelexecutionengine_resourcemanager_ts",
+      "home_iblu_amc_amc_agents_core_performanceagent_index_ts",
+      "home_iblu_amc_amc_agents_core_planneragent_index_ts",
+      "home_iblu_amc_amc_agents_core_ragknowledgeagent_index_ts",
+      "home_iblu_amc_amc_agents_core_revieweragent_index_ts",
+      "home_iblu_amc_amc_agents_specialists_contentwriteragent_index_ts",
+      "home_iblu_amc_amc_agents_specialists_designagent_index_ts",
+      "home_iblu_amc_amc_agents_specialists_i18nagent_index_ts",
+      "home_iblu_amc_amc_agents_specialists_medicalagent_index_ts",
+      "home_iblu_amc_amc_agents_specialists_securityagent_index_ts",
+      "home_iblu_amc_amc_agents_specialists_uifigmaagent_index_ts",
+      "home_iblu_amc_amc_agents_subagents_exploreagent_index_ts",
+      "home_iblu_amc_amc_agents_subagents_memoryagent_index_ts",
+      "home_iblu_amc_amc_agents_subagents_monitoragent_index_ts",
+      "home_iblu_amc_amc_agents_subagents_researcheragent_index_ts",
+      "index_execute",
+      "index_extractplan",
+      "index_readactionsfromdependencies",
+      "index_readdagfromcontext",
+      "index_validatepreconditions",
+      "planner_buildadjacency",
+      "planner_clonenode",
+      "planner_tocanonicaldagjson",
+      "planner_topologicalsort",
+      "planner_validatedag",
+      "planner_validatenodeshape",
+      "resourcemanager_resourcemanager",
+      "resourcemanager_resourcemanager_acquirewithmode",
+      "resourcemanager_resourcemanager_constructor",
+      "resourcemanager_resourcemanager_release",
+      "resourcemanager_resourcemanager_tryacquire"
+    ],
+    "2": [
+      "home_iblu_amc_src_features_seo_services_medicalschema_ts",
+      "home_iblu_amc_src_features_seo_services_seoconfig_ts",
+      "medicalschema_buildarticleschema",
+      "medicalschema_buildauthorschema",
+      "medicalschema_buildbreadcrumbschema",
+      "medicalschema_buildfaqschema",
+      "medicalschema_buildimagegalleryschema",
+      "medicalschema_buildlocalbusinessschema",
+      "medicalschema_buildlocationaggregateratingschema",
+      "medicalschema_buildlocationarticleschema",
+      "medicalschema_buildlocationawareprocedureschema",
+      "medicalschema_buildlocationbreadcrumbschema",
+      "medicalschema_buildlocationfaqschema",
+      "medicalschema_buildlocationlocalbusinessschema",
+      "medicalschema_buildlocationpageschema",
+      "medicalschema_buildlocationplace",
+      "medicalschema_buildlocationreviewschema",
+      "medicalschema_buildmedicalaudienceschema",
+      "medicalschema_buildmedicalclinicschema",
+      "medicalschema_buildmedicalprocedureschema",
+      "medicalschema_buildorganizationschema",
+      "medicalschema_buildphysicianschema",
+      "medicalschema_buildprocedurepreparationhowto",
+      "medicalschema_buildserviceareaschema",
+      "medicalschema_buildwebsiteschema",
+      "medicalschema_combineschemas",
+      "medicalschema_extractgraphnodes",
+      "medicalschema_generatejsonldscript",
+      "medicalschema_isjsonldobject",
+      "medicalschema_slugifyidentifier",
+      "medicalschema_stripjsonldcontext",
+      "seoconfig_buildcanonicalurl",
+      "seoconfig_buildimageurl",
+      "seoconfig_getdoctorbyslug",
+      "seoconfig_getprocedurebyslug",
+      "seoconfig_getproceduresbycategory",
+      "seoconfig_getsiteurlforlocale",
+      "seoconfig_normalizesiteurl"
+    ],
+    "3": [
+      "crypto_digestjson",
+      "crypto_hmacsignature",
+      "crypto_sha256",
+      "crypto_verifyhmacsignature",
+      "home_iblu_amc_amc_infrastructure_validation_checks_index_ts",
+      "home_iblu_amc_amc_infrastructure_validation_config_loader_ts",
+      "home_iblu_amc_amc_infrastructure_validation_core_runtime_ts",
+      "home_iblu_amc_amc_infrastructure_validation_core_validationpipeline_ts",
+      "home_iblu_amc_amc_infrastructure_validation_persistence_store_ts",
+      "home_iblu_amc_amc_infrastructure_validation_provenance_crypto_ts",
+      "home_iblu_amc_amc_infrastructure_validation_reporter_reporter_ts",
+      "home_iblu_amc_amc_infrastructure_validation_reviewer_revieweragent_ts",
+      "index_getdefaultchecks",
+      "loader_loadvalidationconfig",
+      "loader_readjson",
+      "reporter_buildhumanreport",
+      "reporter_resolvereportpaths",
+      "reporter_summarizestage",
+      "revieweragent_createreviewercertificate",
+      "revieweragent_validatereviewindependence",
+      "runtime_runchecksdeterministic",
+      "runtime_runcheckwithretry",
+      "runtime_runwithtimeout",
+      "store_atomicwrite",
+      "store_ensuredir",
+      "store_validationstore",
+      "store_validationstore_appendtrace",
+      "store_validationstore_constructor",
+      "store_validationstore_getrundir",
+      "store_validationstore_initializerun",
+      "store_validationstore_writejson",
+      "validationpipeline_aggregatestatus",
+      "validationpipeline_createrunid",
+      "validationpipeline_nowiso",
+      "validationpipeline_sortdomains",
+      "validationpipeline_summarize",
+      "validationpipeline_validationpipeline",
+      "validationpipeline_validationpipeline_run"
+    ],
+    "4": [
+      "handlers_getjwtsecret",
+      "handlers_getprocedureshandler",
+      "handlers_loginhandler",
+      "handlers_verifypassword",
+      "home_iblu_amc_scripts_lint_migration_governance_ts",
+      "home_iblu_amc_scripts_tokens_validate_primitives_catalog_ts",
+      "home_iblu_amc_src_features_auth_api_handlers_ts",
+      "home_iblu_amc_src_features_procedures_api_handlers_ts",
+      "lint_migration_governance_collectruntimefiles",
+      "lint_migration_governance_exists",
+      "lint_migration_governance_listsqlfiles",
+      "lint_migration_governance_main",
+      "lint_migration_governance_readjournalentries",
+      "scripts_tokens_validate_tokens_ts",
+      "validate_primitives_catalog_fail",
+      "validate_primitives_catalog_ok",
+      "validate_primitives_catalog_requirestring",
+      "validate_primitives_catalog_requirestringarray",
+      "validate_primitives_catalog_run",
+      "validate_primitives_catalog_sourceisfilesystempath",
+      "validate_primitives_catalog_validatedefaulttokens",
+      "validate_primitives_catalog_validateprimitive",
+      "validate_primitives_catalog_validatesourcepath",
+      "validate_tokens_checkrequired",
+      "validate_tokens_checktokenschema",
+      "validate_tokens_error",
+      "validate_tokens_flatvalues",
+      "validate_tokens_run"
+    ],
+    "5": [
+      "faqmodule_buildfallbackitems",
+      "faqmodule_buildprocedurefaqjsonld",
+      "faqmodule_buildsafefallbackanswer",
+      "faqmodule_countwords",
+      "faqmodule_createdefaultprocedurefaqmodule",
+      "faqmodule_ensureminimumanswerlength",
+      "faqmodule_ensurequestion",
+      "faqmodule_inferintent",
+      "faqmodule_isvalidprocedurefaqinternallink",
+      "faqmodule_normalizeascii",
+      "faqmodule_normalizedifficultyscore",
+      "faqmodule_normalizeinternallinks",
+      "faqmodule_normalizeprocedurefaqitems",
+      "faqmodule_normalizeprocedurefaqlocale",
+      "faqmodule_normalizeprocedurefaqslug",
+      "faqmodule_totext",
+      "faqmodule_uniquestrings",
+      "faqmodule_validateprocedurefaqmodule",
+      "home_iblu_amc_src_features_procedures_aiorchestration_orchestrationpipeline_ts",
+      "home_iblu_amc_src_features_procedures_faqmodule_ts",
+      "orchestrationpipeline_assertnotaborted",
+      "orchestrationpipeline_buildfaqsectionbody",
+      "orchestrationpipeline_buildsectionspayload",
+      "orchestrationpipeline_buildstructureddatainput",
+      "orchestrationpipeline_runorchestrationpipeline"
+    ],
+    "6": [
+      "home_iblu_amc_src_features_medical_travel_services_index_ts",
+      "home_iblu_amc_src_features_medical_travel_validation_index_ts",
+      "index_assesssurgicalweatherrisk",
+      "index_calculatecostbreakdown",
+      "index_canadvancephase",
+      "index_createinitialwizardstate",
+      "index_createresult",
+      "index_estimatecarbonfootprint",
+      "index_formatcurrency",
+      "index_formatduration",
+      "index_generatepackinglist",
+      "index_getcompletionpercentage",
+      "index_getnextphase",
+      "index_getphasedata",
+      "index_getphaseindex",
+      "index_getpreviousphase",
+      "index_validatecurrentphase",
+      "index_validatedestinationselection",
+      "index_validatemedicalassessment",
+      "index_validatemobilitymapping",
+      "index_validatepatientprofile",
+      "index_validatephase",
+      "index_validaterecoverytimeline",
+      "index_validatetemporalplanning"
+    ],
+    "7": [
+      "collector_computelatencybucket",
+      "collector_metricscollector",
+      "collector_metricscollector_comparewithbaseline",
+      "collector_metricscollector_computemetrics",
+      "collector_metricscollector_constructor",
+      "collector_metricscollector_setbaseline",
+      "collector_metricscollector_tojson",
+      "collector_metricstocsvrow",
+      "collector_percentile",
+      "generator_generateexecutivesummary",
+      "generator_generatefinalreport",
+      "generator_generatemarkdownreport",
+      "generator_identifyrisks",
+      "generator_validatearchitecture",
+      "home_iblu_amc_amc_infrastructure_integration_test_index_ts",
+      "home_iblu_amc_amc_infrastructure_integration_test_metrics_collector_ts",
+      "home_iblu_amc_amc_infrastructure_integration_test_reporter_generator_ts",
+      "home_iblu_amc_amc_infrastructure_integration_test_run_ts",
+      "index_archiveresults",
+      "index_createreviewerassessment",
+      "index_runintegrationtest",
+      "run_main"
+    ],
+    "8": [
+      "home_iblu_amc_src_features_procedures_aiorchestration_suggestions_ts",
+      "home_iblu_amc_src_features_seo_services_procedureseo_ts",
+      "procedureseo_analyzeseo",
+      "procedureseo_autogenerateseofields",
+      "procedureseo_buildprocedurebreadcrumbjsonld",
+      "procedureseo_buildprocedurejsonld",
+      "procedureseo_generatecanonicalurl",
+      "procedureseo_generateseoslug",
+      "procedureseo_scorecanonical",
+      "procedureseo_scoredescriptionlength",
+      "procedureseo_scoreimagealt",
+      "procedureseo_scorekeyworddensity",
+      "procedureseo_scorekeywords",
+      "procedureseo_scoreogtags",
+      "procedureseo_scorereadability",
+      "procedureseo_scoreslug",
+      "procedureseo_scoretitlelength",
+      "staffseo_autogeneratestaffseofields",
+      "suggestions_getproceduretypingsuggestions"
+    ],
+    "9": [
+      "home_iblu_amc_src_features_procedures_services_pricing_ts",
+      "pricing_buildlegacyprocedurepricingconfig",
+      "pricing_buildlineitem",
+      "pricing_calculateprocedurepricing",
+      "pricing_computecosttotal",
+      "pricing_getlocalizedpricingtext",
+      "pricing_isactivefordate",
+      "pricing_isdynamicruleapplicable",
+      "pricing_ispromotionapplicable",
+      "pricing_iswithinvaliditywindow",
+      "pricing_normalizequantity",
+      "pricing_parseprocedurepricingconfig",
+      "pricing_resolveadjustment",
+      "pricing_resolveprocedurepricingconfig",
+      "pricing_resolveunitpricepln",
+      "pricing_syncbaseprocedurepricingconfig",
+      "pricing_todatestring"
+    ],
+    "10": [
+      "home_iblu_amc_src_features_seo_services_seosentinel_ts",
+      "seosentinel_buildgeneratedhreflangsnippet",
+      "seosentinel_buildgeneratedschemasnippet",
+      "seosentinel_buildseosentinelreport",
+      "seosentinel_extractschemanodes",
+      "seosentinel_extractschematypes",
+      "seosentinel_hasfield",
+      "seosentinel_hasgeolink",
+      "seosentinel_normalizehreflangentries",
+      "seosentinel_normalizescore",
+      "seosentinel_parsejsonmaybe",
+      "seosentinel_slugisoptimized",
+      "seosentinel_torecord",
+      "seosentinel_totypearray",
+      "seosentinel_validatehreflang",
+      "seosentinel_validateschema",
+      "seosentinel_validateschemaidentitygeo"
+    ],
+    "11": [
+      "home_iblu_amc_src_features_procedures_integration_procedureintegrationpipeline_ts",
+      "home_iblu_amc_src_features_procedures_validation_seovalidation_ts",
+      "procedureintegrationpipeline_buildreadinessfingerprint",
+      "procedureintegrationpipeline_evaluateprocedureintegration",
+      "procedureintegrationpipeline_fnv1ahex",
+      "seovalidation_buildslugalternatives",
+      "seovalidation_countwords",
+      "seovalidation_detectkeywordstuffing",
+      "seovalidation_getfaqsection",
+      "seovalidation_geth1",
+      "seovalidation_getruntimefieldvalues",
+      "seovalidation_getstructuredsections",
+      "seovalidation_hasfaq",
+      "seovalidation_normalizeslug",
+      "seovalidation_totext",
+      "seovalidation_validateprocedureseo"
+    ],
+    "12": [
+      "home_iblu_amc_src_features_seo_services_staffseo_ts",
+      "staffseo_analyzestaffseo",
+      "staffseo_buildstaffbreadcrumbjsonld",
+      "staffseo_buildstaffjsonld",
+      "staffseo_buildstaffpersonschema",
+      "staffseo_extractstaffschemamarkup",
+      "staffseo_generatestaffcanonicalurl",
+      "staffseo_scorecanonical",
+      "staffseo_scoredescriptionlength",
+      "staffseo_scoreimagealt",
+      "staffseo_scorekeyworddensity",
+      "staffseo_scorekeywords",
+      "staffseo_scoreogtags",
+      "staffseo_scorereadability",
+      "staffseo_scoreslug",
+      "staffseo_scoretitlelength"
+    ],
+    "13": [
+      "home_iblu_amc_src_features_procedures_internallinkingphase_ts",
+      "internallinkingphase_builddefaultprimaryhubpath",
+      "internallinkingphase_buildexactanchor",
+      "internallinkingphase_buildfallbackclusterarticles",
+      "internallinkingphase_buildfallbackhubpages",
+      "internallinkingphase_buildfallbackrelatedprocedures",
+      "internallinkingphase_buildsemanticanchor",
+      "internallinkingphase_normalizelinkreference",
+      "internallinkingphase_normalizeprocedureinternallinkingplan",
+      "internallinkingphase_normalizerelativeurlpath",
+      "internallinkingphase_pickseed",
+      "internallinkingphase_slugify",
+      "internallinkingphase_tostringarray",
+      "internallinkingphase_totext",
+      "internallinkingphase_uniquestrings"
+    ],
+    "14": [
+      "home_iblu_amc_src_features_news_seo_utils_ts",
+      "seo_utils_buildkeywordautofill",
+      "seo_utils_calculatefleschkincaid",
+      "seo_utils_calculatekeyworddensity",
+      "seo_utils_calculateseoscore",
+      "seo_utils_countsentences",
+      "seo_utils_countsyllables",
+      "seo_utils_countwords",
+      "seo_utils_generateseosuggestions",
+      "seo_utils_generateslug",
+      "seo_utils_getreadabilitycolor",
+      "seo_utils_getreadabilitylabel",
+      "seo_utils_improvereadabilityhtml",
+      "seo_utils_striphtml",
+      "seo_utils_suggestkeywordvariations"
+    ],
+    "15": [
+      "home_iblu_amc_amc_infrastructure_integration_test_simulators_tasks_ts",
+      "tasks_assignagent",
+      "tasks_executetask",
+      "tasks_generatelatency",
+      "tasks_loadsystems",
+      "tasks_routetask",
+      "tasks_seededrandom",
+      "tasks_seededrandom_constructor",
+      "tasks_seededrandom_next",
+      "tasks_seededrandom_nextgaussian",
+      "tasks_seededrandom_nextint",
+      "tasks_simulateapitask",
+      "tasks_simulateseotask",
+      "tasks_simulateuitask",
+      "tasks_simulatework"
+    ],
+    "16": [
+      "faqsnippets_buildprocedurefaqhtmlsnippet",
+      "faqsnippets_buildprocedurefaqreactexample",
+      "faqsnippets_buildprocedurefaqvanillajsexample",
+      "faqsnippets_escapehtml",
+      "home_iblu_amc_src_features_procedures_components_treatmentproceduremodal_tsx",
+      "home_iblu_amc_src_features_procedures_faqsnippets_ts",
+      "treatmentproceduremodal_mapmodalfaqstoprocedurefaqitems",
+      "treatmentproceduremodal_maptreatmenttomodalstate",
+      "treatmentproceduremodal_normalizeprocedurefaqlocale",
+      "treatmentproceduremodal_resolvelocalizedlist",
+      "treatmentproceduremodal_resolvelocalizedtext",
+      "treatmentproceduremodal_resolvemessage",
+      "treatmentproceduremodal_sectiondivider"
+    ],
+    "17": [
+      "home_iblu_amc_src_features_seo_services_seoquality_ts",
+      "seoquality_calculatereadabilityscore",
+      "seoquality_calculatesimilarity",
+      "seoquality_detectduplicatecontent",
+      "seoquality_ensurecanonicaltags",
+      "seoquality_generateqareport",
+      "seoquality_generatesimhash",
+      "seoquality_getunindexedpages",
+      "seoquality_monitorlocationcannibalization",
+      "seoquality_scorecontentquality",
+      "seoquality_updateindexationstatus",
+      "seoquality_validateschemacompleteness"
+    ],
+    "18": [
+      "home_iblu_amc_amc_infrastructure_integration_test_orchestrator_parallel_ts",
+      "parallel_generatemetadata",
+      "parallel_parallelorchestrator",
+      "parallel_parallelorchestrator_checkdeadlock",
+      "parallel_parallelorchestrator_constructor",
+      "parallel_parallelorchestrator_dispatcher",
+      "parallel_parallelorchestrator_enqueue",
+      "parallel_parallelorchestrator_executewithretry",
+      "parallel_parallelorchestrator_getlogs",
+      "parallel_parallelorchestrator_getstate",
+      "parallel_parallelorchestrator_run",
+      "parallel_wait"
+    ],
+    "19": [
+      "home_iblu_amc_src_features_seo_services_schemavocabularyhelpers_ts",
+      "home_iblu_amc_src_features_seo_validation_schemamarkupvocabulary_ts",
+      "schemamarkupvocabulary_coerceschemamarkupforentity",
+      "schemamarkupvocabulary_detectentitytype",
+      "schemamarkupvocabulary_validateschemamarkupforentity",
+      "schemavocabularyhelpers_buildtypedlocationschema",
+      "schemavocabularyhelpers_buildtypedpatientcontentschema",
+      "schemavocabularyhelpers_buildtypedphysicianschema",
+      "schemavocabularyhelpers_buildtypedprocedureschema",
+      "schemavocabularyhelpers_buildtypedtherapyschema",
+      "schemavocabularyhelpers_buildvalidatedschemascripttag"
+    ],
+    "20": [
+      "financialservices_builddestinationstack",
+      "financialservices_buildhomestack",
+      "financialservices_calculatefinancialsnapshot",
+      "financialservices_exportcostsummary",
+      "financialservices_fetchexchangerate",
+      "financialservices_fetchpppmultiplier",
+      "financialservices_formatfinancialamount",
+      "financialservices_getclinicpackage",
+      "financialservices_getcountrycurrency",
+      "financialservices_getpppmultiplier",
+      "home_iblu_amc_src_features_medical_travel_services_financialservices_ts"
+    ],
+    "21": [
+      "home_iblu_amc_src_features_procedures_procedureeditorformstate_ts",
+      "procedureeditorformstate_asboolean",
+      "procedureeditorformstate_asfiniteint",
+      "procedureeditorformstate_asstaffids",
+      "procedureeditorformstate_asstring",
+      "procedureeditorformstate_mergeproceduremirrorfromtreatment",
+      "procedureeditorformstate_normalizeprocedureeditorformdata",
+      "procedureeditorformstate_parsedurationminutesfromtreatmenttext"
+    ],
+    "22": [
+      "home_iblu_amc_src_features_medieval_travel_services_index_ts",
+      "index_buildstatediff",
+      "index_flattenobject",
+      "index_isobject",
+      "index_maparchiveresult",
+      "index_mapauditrow",
+      "index_mapentityrow",
+      "index_toauditinsertrecord"
+    ],
+    "23": [
+      "home_iblu_amc_src_features_three_d_components_premiumbackground_tsx",
+      "premiumbackground_createwavemesh",
+      "premiumbackground_getnetworkpressure",
+      "premiumbackground_getworkerqualitypenalty",
+      "premiumbackground_premiumbackground",
+      "premiumbackground_readthemecolors",
+      "premiumbackground_resolveautoquality",
+      "premiumbackground_stepdownquality"
+    ],
+    "24": [
+      "home_iblu_amc_scripts_validate_drizzle_migration_ts",
+      "validate_drizzle_migration_initdbcontext",
+      "validate_drizzle_migration_logresult",
+      "validate_drizzle_migration_runvalidation",
+      "validate_drizzle_migration_testbasicqueries",
+      "validate_drizzle_migration_testdrizzleconnection",
+      "validate_drizzle_migration_testrawsqlconnection",
+      "validate_drizzle_migration_testtablecounts"
+    ],
+    "25": [
+      "defaults_createtempid",
+      "defaults_emptyinput",
+      "defaults_emptystep",
+      "home_iblu_amc_src_features_procedures_proceduremanagermodal_defaults_ts",
+      "home_iblu_amc_src_features_procedures_proceduremanagermodal_mapproceduretoviewmodel_ts",
+      "mapproceduretoviewmodel_aseditorialstatus",
+      "mapproceduretoviewmodel_mapproceduretoviewmodel"
+    ],
+    "26": [
+      "check_bundle_size_collectjsfiles",
+      "check_bundle_size_fileexists",
+      "check_bundle_size_fmtkb",
+      "check_bundle_size_gzipsize",
+      "check_bundle_size_main",
+      "check_bundle_size_statusicon",
+      "home_iblu_amc_scripts_check_bundle_size_ts"
+    ],
+    "27": [
+      "adaptivequality_clamptier",
+      "adaptivequality_detecttierfromrenderer",
+      "adaptivequality_scoretier",
+      "adaptivequality_stepdowntier",
+      "adaptivequality_useadaptive3dquality",
+      "home_iblu_amc_src_features_three_d_adaptivequality_ts"
+    ],
+    "28": [
+      "contextfingerprint_computeprocedurecontextfingerprint",
+      "contextfingerprint_computeproceduretopicfingerprint",
+      "contextfingerprint_fingerprintprefix",
+      "contextfingerprint_fnv1ahex",
+      "contextfingerprint_hashpromptsbundle",
+      "home_iblu_amc_src_features_procedures_aiorchestration_contextfingerprint_ts"
+    ],
+    "29": [
+      "adminaccesscontext_adminaccessprovider",
+      "adminaccesscontext_hasallpermissionsaccess",
+      "adminaccesscontext_hasanypermissionaccess",
+      "adminaccesscontext_haspermissionaccess",
+      "adminaccesscontext_hasroleaccess",
+      "home_iblu_amc_src_features_auth_components_adminaccesscontext_tsx"
+    ],
+    "30": [
+      "cennik_validation_checkbuild",
+      "cennik_validation_checkfile",
+      "cennik_validation_checkfilecontent",
+      "cennik_validation_main",
+      "cennik_validation_printresults",
+      "home_iblu_amc_scripts_cennik_validation_ts"
+    ],
+    "31": [
+      "home_iblu_amc_src_features_procedures_utils_treatmentstructuredsections_ts",
+      "treatmentstructuredsections_hasrenderablecontent",
+      "treatmentstructuredsections_mergeprocedurestructuredsectionsfromtreatment",
+      "treatmentstructuredsections_normalizestructuredsectionsformodal",
+      "treatmentstructuredsections_striplegacyprocedurefieldsoverlappingstructuredsections"
+    ],
+    "32": [
+      "client_clearauthtoken",
+      "client_extendsession",
+      "client_getcurrentuser",
+      "client_login",
+      "home_iblu_amc_src_features_auth_services_client_ts"
+    ],
+    "33": [
+      "home_iblu_amc_src_features_three_d_components_scene3d_tsx",
+      "scene3d_demandloopcontroller",
+      "scene3d_handlepointerdown",
+      "scene3d_handlewheel",
+      "scene3d_maptierto3d"
+    ],
+    "34": [
+      "audit_gallery_derivatives_initdbcontext",
+      "audit_gallery_derivatives_printrows",
+      "audit_gallery_derivatives_printsummary",
+      "audit_gallery_derivatives_runaudit",
+      "home_iblu_amc_scripts_audit_gallery_derivatives_ts"
+    ],
+    "35": [
+      "home_iblu_amc_scripts_rehearse_migration_rollback_ts",
+      "rehearse_migration_rollback_asserttablestate",
+      "rehearse_migration_rollback_main",
+      "rehearse_migration_rollback_parseverificationtargets",
+      "rehearse_migration_rollback_readlatestmigration"
+    ],
+    "36": [
+      "home_iblu_amc_amc_agents_validation_validate_agent_decoupling_ts",
+      "validate_agent_decoupling_getimports",
+      "validate_agent_decoupling_isvalidexecutesignature",
+      "validate_agent_decoupling_validateagentdecoupling",
+      "validate_agent_decoupling_validateagentmodule"
+    ],
+    "37": [
+      "home_iblu_amc_src_features_news_validation_ts",
+      "validation_striphtml",
+      "validation_toslugtoken",
+      "validation_wordcount"
+    ],
+    "38": [
+      "dependencygraph_describedependencygraph",
+      "dependencygraph_getdependentsof",
+      "dependencygraph_gettransitivedependents",
+      "home_iblu_amc_src_features_procedures_aiorchestration_dependencygraph_ts"
+    ],
+    "39": [
+      "client_getfeaturedprocedures",
+      "client_getpricelist",
+      "client_getprocedures",
+      "home_iblu_amc_src_features_procedures_services_client_ts"
+    ],
+    "40": [
+      "handlers_createbookinghandler",
+      "handlers_generatebookingreference",
+      "handlers_getbookingshandler",
+      "home_iblu_amc_src_features_booking_api_handlers_ts"
+    ],
+    "41": [
+      "googlemaps_fetchmedicaltravelrouteestimate",
+      "googlemaps_getstaticrouteimageurl",
+      "googlemaps_getstreetviewimageurl",
+      "home_iblu_amc_src_features_medical_travel_services_googlemaps_ts"
+    ],
+    "42": [
+      "adaptivequalitycontext_usethreequality",
+      "home_iblu_amc_src_features_three_d_adaptivequalitycontext_tsx",
+      "home_iblu_amc_src_features_three_d_components_particlefield_tsx",
+      "particlefield_particlefield"
+    ],
+    "43": [
+      "src_features_procedures_components_treatmentstructuredsectionspanel_tsx",
+      "treatmentstructuredsectionspanel_resolvesectiontitle",
+      "treatmentstructuredsectionspanel_sectiondivider",
+      "treatmentstructuredsectionspanel_toggle"
+    ],
+    "44": [
+      "encrypt_patient_sensitive_columns_encryptifneeded",
+      "encrypt_patient_sensitive_columns_isencrypted",
+      "encrypt_patient_sensitive_columns_main",
+      "home_iblu_amc_scripts_encrypt_patient_sensitive_columns_ts"
+    ],
+    "45": [
+      "checkregistry_checkregistry",
+      "checkregistry_checkregistry_getbydomain",
+      "checkregistry_checkregistry_register",
+      "home_iblu_amc_amc_infrastructure_validation_core_checkregistry_ts"
+    ],
+    "46": [
+      "correlation_createintegrationcorrelationid",
+      "correlation_randomuuidv4",
+      "home_iblu_amc_src_features_procedures_integration_correlation_ts"
+    ],
+    "47": [
+      "client_createbooking",
+      "client_getavailableslots",
+      "home_iblu_amc_src_features_booking_services_client_ts"
+    ],
+    "48": [
+      "home_iblu_amc_src_features_three_d_components_premiumbackgroundfallback_tsx",
+      "premiumbackgroundfallback_premiumbackgroundfallback",
+      "premiumbackgroundfallback_registerhoudiniproperties"
+    ],
+    "49": [
+      "home_iblu_amc_src_features_three_d_components_medicalmodel_tsx",
+      "medicalmodel_buildlod",
+      "medicalmodel_creatematerial"
+    ],
+    "50": [
+      "home_iblu_amc_src_features_procedures_components_treatmentmediasection_tsx",
+      "treatmentmediasection_infervideomime",
+      "treatmentmediasection_normalizemediaurlforkey"
+    ],
+    "51": [
+      "home_iblu_amc_src_features_procedures_components_structuredsectionimagecarousel_tsx",
+      "structuredsectionimagecarousel_gonext",
+      "structuredsectionimagecarousel_goprev"
+    ],
+    "52": [
+      "generate_css_vars_flattentokens",
+      "generate_css_vars_generatecssfile",
+      "home_iblu_amc_scripts_tokens_generate_css_vars_ts"
+    ],
+    "53": [
+      "home_iblu_amc_src_features_procedures_integration_payloadschemas_ts",
+      "payloadschemas_toprocedureseovalidationinput"
+    ],
+    "54": [
+      "home_iblu_amc_src_features_procedures_integration_observability_ts",
+      "observability_integrationlogfields"
+    ],
+    "55": [
+      "home_iblu_amc_src_features_procedures_aiorchestration_strings_ts",
+      "strings_phase10strings"
+    ],
+    "56": [
+      "audit_createprocedureaiauditbuffer",
+      "home_iblu_amc_src_features_procedures_aiorchestration_audit_ts"
+    ],
+    "57": [
+      "home_iblu_amc_src_features_template_hooks_use_template_ts",
+      "use_template_use_templatelist"
+    ],
+    "58": [
+      "home_iblu_amc_src_features_content_services_slug_ts",
+      "slug_generateslug"
+    ],
+    "59": [
+      "home_iblu_amc_src_features_price_management_types_index_ts",
+      "index_getadditionalcostselection"
+    ],
+    "60": [
+      "cennikintroscene_cennikintroscene",
+      "home_iblu_amc_src_features_three_d_components_cennikintroscene_tsx"
+    ],
+    "61": [
+      "home_iblu_amc_src_features_procedures_components_treatmentproceduremodal_example_tsx",
+      "treatmentproceduremodal_example_treatmentproceduremodalexample"
+    ],
+    "62": [
+      "home_iblu_amc_src_features_auth_components_permissiongate_tsx",
+      "permissiongate_permissiongate"
+    ],
+    "63": [
+      "home_iblu_amc_scripts_seed_page_seo_overrides_ts",
+      "seed_page_seo_overrides_main"
+    ],
+    "64": [
+      "fix_procedure_category_plastic_surgery_main",
+      "home_iblu_amc_scripts_fix_procedure_category_plastic_surgery_ts"
+    ],
+    "65": [
+      "contrastcheck_evaluatecontrast",
+      "home_iblu_amc_amc_infrastructure_validation_checks_accessibility_contrastcheck_ts"
+    ],
+    "66": [
+      "home_iblu_amc_src_features_index_ts"
+    ],
+    "67": [
+      "home_iblu_amc_src_features_price_management_index_ts"
+    ],
+    "68": [
+      "home_iblu_amc_src_features_content_index_ts"
+    ],
+    "69": [
+      "home_iblu_amc_src_features_agent_platform_index_ts"
+    ],
+    "70": [
+      "home_iblu_amc_src_features_medical_travel_index_ts"
+    ],
+    "71": [
+      "home_iblu_amc_src_features_template_index_ts"
+    ],
+    "72": [
+      "home_iblu_amc_src_features_seo_index_ts"
+    ],
+    "73": [
+      "home_iblu_amc_src_features_auth_index_ts"
+    ],
+    "74": [
+      "home_iblu_amc_src_features_booking_index_ts"
+    ],
+    "75": [
+      "home_iblu_amc_src_features_procedures_index_ts"
+    ],
+    "76": [
+      "home_iblu_amc_src_features_news_types_ts"
+    ],
+    "77": [
+      "home_iblu_amc_src_features_medieval_travel_index_ts"
+    ],
+    "78": [
+      "home_iblu_amc_src_features_three_d_types_ts"
+    ],
+    "79": [
+      "home_iblu_amc_src_features_medieval_travel_types_index_ts"
+    ],
+    "80": [
+      "home_iblu_amc_src_features_medieval_travel_validation_index_ts"
+    ],
+    "81": [
+      "home_iblu_amc_src_features_procedures_integration_prompt20010_ts"
+    ],
+    "82": [
+      "home_iblu_amc_src_features_procedures_integration_types_ts"
+    ],
+    "83": [
+      "home_iblu_amc_src_features_procedures_integration_index_ts"
+    ],
+    "84": [
+      "home_iblu_amc_src_features_procedures_proceduremanagermodal_types_ts"
+    ],
+    "85": [
+      "home_iblu_amc_src_features_procedures_proceduremanagermodal_index_ts"
+    ],
+    "86": [
+      "home_iblu_amc_src_features_procedures_components_glassproceduresectionsurfaces_ts"
+    ],
+    "87": [
+      "home_iblu_amc_src_features_procedures_components_index_ts"
+    ],
+    "88": [
+      "home_iblu_amc_src_features_procedures_types_pricing_ts"
+    ],
+    "89": [
+      "home_iblu_amc_src_features_procedures_types_index_ts"
+    ],
+    "90": [
+      "home_iblu_amc_src_features_procedures_mocks_treatments_mock_ts"
+    ],
+    "91": [
+      "home_iblu_amc_src_features_procedures_aiorchestration_types_ts"
+    ],
+    "92": [
+      "home_iblu_amc_src_features_procedures_aiorchestration_index_ts"
+    ],
+    "93": [
+      "home_iblu_amc_src_features_procedures_validation_currency_ts"
+    ],
+    "94": [
+      "home_iblu_amc_src_features_procedures_validation_pricing_ts"
+    ],
+    "95": [
+      "home_iblu_amc_src_features_procedures_validation_index_ts"
+    ],
+    "96": [
+      "home_iblu_amc_src_features_booking_components_index_ts"
+    ],
+    "97": [
+      "home_iblu_amc_src_features_booking_types_index_ts"
+    ],
+    "98": [
+      "home_iblu_amc_src_features_booking_validation_index_ts"
+    ],
+    "99": [
+      "home_iblu_amc_src_features_auth_components_index_ts"
+    ],
+    "100": [
+      "home_iblu_amc_src_features_auth_types_index_ts"
+    ],
+    "101": [
+      "home_iblu_amc_src_features_auth_validation_index_ts"
+    ],
+    "102": [
+      "home_iblu_amc_src_features_seo_types_schemavocabulary_ts"
+    ],
+    "103": [
+      "home_iblu_amc_src_features_seo_types_index_ts"
+    ],
+    "104": [
+      "home_iblu_amc_src_features_seo_validation_index_ts"
+    ],
+    "105": [
+      "home_iblu_amc_src_features_seo_services_index_ts"
+    ],
+    "106": [
+      "home_iblu_amc_src_features_template_types_index_ts"
+    ],
+    "107": [
+      "home_iblu_amc_src_features_template_validation_index_ts"
+    ],
+    "108": [
+      "home_iblu_amc_src_features_medical_travel_types_index_ts"
+    ],
+    "109": [
+      "home_iblu_amc_src_features_agent_platform_types_index_ts"
+    ],
+    "110": [
+      "home_iblu_amc_src_features_agent_platform_validation_index_ts"
+    ],
+    "111": [
+      "home_iblu_amc_src_features_content_types_patient_content_ts"
+    ],
+    "112": [
+      "home_iblu_amc_src_features_content_types_common_ts"
+    ],
+    "113": [
+      "home_iblu_amc_src_features_content_types_news_ts"
+    ],
+    "114": [
+      "home_iblu_amc_src_features_content_types_gallery_ts"
+    ],
+    "115": [
+      "home_iblu_amc_src_features_content_types_staff_ts"
+    ],
+    "116": [
+      "home_iblu_amc_src_features_content_types_index_ts"
+    ],
+    "117": [
+      "home_iblu_amc_src_features_content_validation_patient_content_ts"
+    ],
+    "118": [
+      "home_iblu_amc_src_features_content_validation_news_ts"
+    ],
+    "119": [
+      "home_iblu_amc_src_features_content_validation_gallery_ts"
+    ],
+    "120": [
+      "home_iblu_amc_src_features_content_validation_staff_ts"
+    ],
+    "121": [
+      "home_iblu_amc_src_features_content_validation_index_ts"
+    ],
+    "122": [
+      "home_iblu_amc_src_features_content_services_index_ts"
+    ],
+    "123": [
+      "home_iblu_amc_src_features_price_management_validation_index_ts"
+    ],
+    "124": [
+      "home_iblu_amc_src_features_auth_components_tests_adminaccesscontext_test_tsx"
+    ],
+    "125": [
+      "home_iblu_amc_src_features_template_components_templatecard_tsx"
+    ],
+    "126": [
+      "home_iblu_amc_amc_agents_contracts_interfaces_ts"
+    ],
+    "127": [
+      "home_iblu_amc_amc_agents_core_parallelexecutionengine_types_ts"
+    ],
+    "128": [
+      "home_iblu_amc_amc_infrastructure_validation_index_ts"
+    ],
+    "129": [
+      "home_iblu_amc_amc_infrastructure_integration_test_types_ts"
+    ],
+    "130": [
+      "home_iblu_amc_amc_infrastructure_validation_contracts_types_ts"
+    ],
+    "131": [
+      "home_iblu_amc_amc_infrastructure_validation_checks_performance_lcpbudgetcheck_ts"
+    ],
+    "132": [
+      "home_iblu_amc_amc_infrastructure_validation_checks_compliance_piiredactioncheck_ts"
+    ],
+    "133": [
+      "home_iblu_amc_amc_memory_src_governance_ts"
+    ],
+    "134": [
+      "home_iblu_amc_amc_memory_src_types_ts"
+    ]
+  },
+  "gods": [
+    {
+      "id": "index_execute",
+      "label": "execute()",
+      "degree": 25
+    },
+    {
+      "id": "index_validatepreconditions",
+      "label": "validatePreconditions()",
+      "degree": 15
+    },
+    {
+      "id": "validate_tokens_error",
+      "label": "error()",
+      "degree": 14
+    },
+    {
+      "id": "faqmodule_normalizeprocedurefaqitems",
+      "label": "normalizeProcedureFaqItems()",
+      "degree": 13
+    },
+    {
+      "id": "seovalidation_validateprocedureseo",
+      "label": "validateProcedureSeo()",
+      "degree": 12
+    },
+    {
+      "id": "procedureseo_analyzeseo",
+      "label": "analyzeSeo()",
+      "degree": 12
+    },
+    {
+      "id": "index_runintegrationtest",
+      "label": "runIntegrationTest()",
+      "degree": 12
+    },
+    {
+      "id": "staffseo_analyzestaffseo",
+      "label": "analyzeStaffSeo()",
+      "degree": 11
+    },
+    {
+      "id": "internallinkingphase_normalizeprocedureinternallinkingplan",
+      "label": "normalizeProcedureInternalLinkingPlan()",
+      "degree": 10
+    },
+    {
+      "id": "seoconfig_buildimageurl",
+      "label": "buildImageUrl()",
+      "degree": 10
+    }
+  ]
+}

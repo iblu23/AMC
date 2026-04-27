@@ -1,0 +1,1 @@
+{"nodes": [{"id": "gallery3d_tsx", "label": "Gallery3D.tsx", "file_type": "code", "source_file": "Gallery3D.tsx", "source_location": "L1"}], "edges": [{"source": "gallery3d_tsx", "target": "dynamic", "relation": "imports_from", "confidence": "EXTRACTED", "source_file": "Gallery3D.tsx", "source_location": "L3", "weight": 1.0}], "raw_calls": []}

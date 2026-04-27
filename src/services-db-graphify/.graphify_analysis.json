@@ -1,0 +1,420 @@
+{
+  "communities": {
+    "0": [
+      "index_adminapiservice",
+      "index_adminapiservice_archivemedievalaudit",
+      "index_adminapiservice_autotranslate",
+      "index_adminapiservice_beginwebauthnauthentication",
+      "index_adminapiservice_cancelbooking",
+      "index_adminapiservice_createadminuser",
+      "index_adminapiservice_createbooking",
+      "index_adminapiservice_createconsultation",
+      "index_adminapiservice_creategallerysection",
+      "index_adminapiservice_createmedievalentity",
+      "index_adminapiservice_createpatient",
+      "index_adminapiservice_createpatientcontent",
+      "index_adminapiservice_deletecategorybackground",
+      "index_adminapiservice_deletefounderphoto",
+      "index_adminapiservice_deleteimage",
+      "index_adminapiservice_deleteimages",
+      "index_adminapiservice_deletepatient",
+      "index_adminapiservice_deletepatientcontent",
+      "index_adminapiservice_deleteprocedurecategory",
+      "index_adminapiservice_deletesectionbackground",
+      "index_adminapiservice_deletespecialty",
+      "index_adminapiservice_deletetestimonial",
+      "index_adminapiservice_exportmedievalaudit",
+      "index_adminapiservice_fetchallpages",
+      "index_adminapiservice_finishwebauthnregistration",
+      "index_adminapiservice_formatuploaderror",
+      "index_adminapiservice_generateanalyticsreport",
+      "index_adminapiservice_generateprocedureaicontent",
+      "index_adminapiservice_getadminusersessionoverview",
+      "index_adminapiservice_getagentplatformsnapshot",
+      "index_adminapiservice_getaiformschemas",
+      "index_adminapiservice_getbatchtranslations",
+      "index_adminapiservice_getchatbotstatus",
+      "index_adminapiservice_getclientmessages",
+      "index_adminapiservice_getclientmessagesunreadcount",
+      "index_adminapiservice_getgallerysection",
+      "index_adminapiservice_getgallerysections",
+      "index_adminapiservice_getmedievalauditlogs",
+      "index_adminapiservice_getmedievalentitylist",
+      "index_adminapiservice_getpatient",
+      "index_adminapiservice_getpatientcontentitem",
+      "index_adminapiservice_getprocedurecategories",
+      "index_adminapiservice_getprofilesmedia",
+      "index_adminapiservice_getsectionbackgrounds",
+      "index_adminapiservice_getsectionphotos",
+      "index_adminapiservice_getservice",
+      "index_adminapiservice_gettestimonial",
+      "index_adminapiservice_gettwofactorstatus",
+      "index_adminapiservice_postprocedureintegrationreadiness",
+      "index_adminapiservice_reorderdescphotos",
+      "index_adminapiservice_reorderfounderphotos",
+      "index_adminapiservice_revokewebauthncredential",
+      "index_adminapiservice_runagentplatformtask",
+      "index_adminapiservice_savetranslations",
+      "index_adminapiservice_sendpatientemail",
+      "index_adminapiservice_sendpatientsms",
+      "index_adminapiservice_submitcontactform",
+      "index_adminapiservice_synctestimonials",
+      "index_adminapiservice_translatetestimonial",
+      "index_adminapiservice_updatechatbotconfig",
+      "index_adminapiservice_updateclientmessagestatus",
+      "index_adminapiservice_updatefounderphoto",
+      "index_adminapiservice_updateimage",
+      "index_adminapiservice_updatepatientbooking",
+      "index_adminapiservice_updatesectionphoto",
+      "index_adminapiservice_updatetestimonialsettings",
+      "index_adminapiservice_uploadcategoryicon",
+      "index_adminapiservice_verifytwofactor"
+    ],
+    "1": [
+      "index_adminapiservice_addpatientcommunication",
+      "index_adminapiservice_beginwebauthnregistration",
+      "index_adminapiservice_bulkdeletebookings",
+      "index_adminapiservice_changepassword",
+      "index_adminapiservice_clearchatbotconversations",
+      "index_adminapiservice_createpatientbooking",
+      "index_adminapiservice_createprocedurecategory",
+      "index_adminapiservice_createservice",
+      "index_adminapiservice_createspecialty",
+      "index_adminapiservice_createtestimonial",
+      "index_adminapiservice_deleteadminuser",
+      "index_adminapiservice_deletecategoryicon",
+      "index_adminapiservice_deleteclientmessage",
+      "index_adminapiservice_deletemedievalentity",
+      "index_adminapiservice_deleteprofilesmedia",
+      "index_adminapiservice_deletesectionphoto",
+      "index_adminapiservice_deleteservice",
+      "index_adminapiservice_deletetranslations",
+      "index_adminapiservice_disabletwofactor",
+      "index_adminapiservice_exportprocedureinternallinking",
+      "index_adminapiservice_fillformmultilingual",
+      "index_adminapiservice_fillformwithai",
+      "index_adminapiservice_finishwebauthnauthentication",
+      "index_adminapiservice_getadminusers",
+      "index_adminapiservice_getallgallerysectionphotos",
+      "index_adminapiservice_getavailableslots",
+      "index_adminapiservice_getbooking",
+      "index_adminapiservice_getbookings",
+      "index_adminapiservice_getchatbotconfig",
+      "index_adminapiservice_getchatbotconversations",
+      "index_adminapiservice_getfounderphotos",
+      "index_adminapiservice_getpatientbookings",
+      "index_adminapiservice_getpatientcommunications",
+      "index_adminapiservice_getpatientcontent",
+      "index_adminapiservice_getpatients",
+      "index_adminapiservice_getprocedurecategory",
+      "index_adminapiservice_getsectionbackground",
+      "index_adminapiservice_getservices",
+      "index_adminapiservice_getspecialties",
+      "index_adminapiservice_getspecialty",
+      "index_adminapiservice_gettestimonials",
+      "index_adminapiservice_gettestimonialsettings",
+      "index_adminapiservice_gettranslatablefieldsconfig",
+      "index_adminapiservice_gettranslations",
+      "index_adminapiservice_listwebauthncredentials",
+      "index_adminapiservice_regeneratetwofactorrecoverycodes",
+      "index_adminapiservice_reordersectionphotos",
+      "index_adminapiservice_reorderspecialties",
+      "index_adminapiservice_request",
+      "index_adminapiservice_resendadminemailverification",
+      "index_adminapiservice_sendchatbotmessage",
+      "index_adminapiservice_setuptwofactor",
+      "index_adminapiservice_terminateadminusersessions",
+      "index_adminapiservice_toggletestimonialvisibility",
+      "index_adminapiservice_updatebookingstatus",
+      "index_adminapiservice_updategallerysection",
+      "index_adminapiservice_updatemedievalentity",
+      "index_adminapiservice_updatepatient",
+      "index_adminapiservice_updatepatientcontent",
+      "index_adminapiservice_updateprocedurecategory",
+      "index_adminapiservice_updateprofilesmedia",
+      "index_adminapiservice_updateservice",
+      "index_adminapiservice_updatespecialty",
+      "index_adminapiservice_updatetestimonial",
+      "index_adminapiservice_uploadcategorybackground",
+      "index_adminapiservice_uploadsectionbackground",
+      "index_adminapiservice_verifytranslations"
+    ],
+    "2": [
+      "api_apiservice",
+      "api_apiservice_constructor",
+      "api_apiservice_createitem",
+      "api_apiservice_createrequesterror",
+      "api_apiservice_deleteitem",
+      "api_apiservice_getcurrencypreference",
+      "api_apiservice_getitem",
+      "api_apiservice_getitems",
+      "api_apiservice_getpricecatalogdetail",
+      "api_apiservice_getpricelist",
+      "api_apiservice_getpricingdoctors",
+      "api_apiservice_healthcheck",
+      "api_apiservice_request",
+      "api_apiservice_submitcontactform",
+      "api_apiservice_updatecurrencypreference",
+      "api_apiservice_updateitem",
+      "services_api_ts"
+    ],
+    "3": [
+      "db_drizzle_ts",
+      "db_schemavalidation_ts",
+      "drizzle_closecircuit",
+      "drizzle_createpool",
+      "drizzle_databasecircuitopenerror",
+      "drizzle_databasecircuitopenerror_constructor",
+      "drizzle_error",
+      "drizzle_evaluatecircuitstate",
+      "drizzle_getcircuitbreakerstatus",
+      "drizzle_getpoolstats",
+      "drizzle_opencircuit",
+      "drizzle_recordconnectionerror",
+      "drizzle_recordconnectionsuccess",
+      "drizzle_success",
+      "schemavalidation_isschemastrictmode",
+      "schemavalidation_resetschemavalidationcache",
+      "schemavalidation_validateadminusersschema"
+    ],
+    "4": [
+      "middleware_ratelimiting_ts",
+      "ratelimiting_buildratelimitresponse",
+      "ratelimiting_emitratelimittelemetry",
+      "ratelimiting_getclientidentifier",
+      "ratelimiting_getrequesttier",
+      "ratelimiting_haship",
+      "ratelimiting_ispublicroute",
+      "ratelimiting_ratelimitdocumentrequest",
+      "ratelimiting_ratelimitdocumentrequestasync",
+      "ratelimiting_ratelimitmiddleware",
+      "ratelimiting_ratelimitmiddlewareasync",
+      "ratelimiting_resolveconfig",
+      "ratelimiting_resolvelimit",
+      "ratelimiting_safecheckratelimit",
+      "ratelimiting_shouldratelimitdocumentpath"
+    ],
+    "5": [
+      "db_querymonitor_ts",
+      "querymonitor_computepercentile",
+      "querymonitor_extractquerytype",
+      "querymonitor_extractsqltext",
+      "querymonitor_extracttable",
+      "querymonitor_getmetrics",
+      "querymonitor_getpoolutilization",
+      "querymonitor_getqueryperformancemetrics",
+      "querymonitor_instrumentclient",
+      "querymonitor_instrumentpool",
+      "querymonitor_instrumentpoolconnect",
+      "querymonitor_onquerycomplete",
+      "querymonitor_recordquerylatency",
+      "querymonitor_startpoolstatsemitter"
+    ],
+    "6": [
+      "db_helpers_ts",
+      "helpers_applytranslations",
+      "helpers_batchinsert",
+      "helpers_buildorderby",
+      "helpers_buildwhereclause",
+      "helpers_generatebookingreference",
+      "helpers_generateslug",
+      "helpers_paginate",
+      "helpers_parsenumber",
+      "helpers_parserouteid",
+      "helpers_softdelete",
+      "helpers_tobool",
+      "helpers_transaction",
+      "helpers_upsert"
+    ],
+    "7": [
+      "index_adminapiservice_constructor",
+      "news_createnewsmodule",
+      "pricing_createpricingmodule",
+      "procedures_createproceduresmodule",
+      "procedures_strippricingfieldsfromprocedureformdata",
+      "seo_createseomodule",
+      "services_adminapi_modules_news_ts",
+      "services_adminapi_modules_pricing_ts",
+      "services_adminapi_modules_procedures_ts",
+      "services_adminapi_modules_seo_ts",
+      "services_adminapi_modules_staff_ts",
+      "staff_createstaffmodule"
+    ],
+    "8": [
+      "middleware_redirects_ts",
+      "redirects_canretryafterfailure",
+      "redirects_checkredirect",
+      "redirects_getcache",
+      "redirects_getredirectcachestats",
+      "redirects_invalidateredirectcache",
+      "redirects_iscachevalid",
+      "redirects_loadredirectsintocache",
+      "redirects_normalizepath",
+      "redirects_shouldrefreshcache"
+    ],
+    "9": [
+      "index_adminapiservice_clearcachebyprefix",
+      "index_adminapiservice_cleartoken",
+      "index_adminapiservice_extendsession",
+      "index_adminapiservice_login",
+      "index_adminapiservice_logout",
+      "index_adminapiservice_refreshaccesstoken",
+      "index_adminapiservice_register",
+      "index_adminapiservice_settoken"
+    ],
+    "10": [
+      "data_staffdata_ts",
+      "staffdata_getavailablestaff",
+      "staffdata_getseniorstaff",
+      "staffdata_getstaffbylanguage",
+      "staffdata_getstaffbyspecialty",
+      "staffdata_getstaffmemberbyid",
+      "staffdata_searchstaff",
+      "staffdata_sortstaffbyexperience"
+    ],
+    "11": [
+      "galleryapi_galleryapiservice",
+      "galleryapi_galleryapiservice_getgallerycategories",
+      "galleryapi_galleryapiservice_getgalleryimages",
+      "galleryapi_getimageurl",
+      "index_adminapiservice_getimagecategories",
+      "index_adminapiservice_getimages",
+      "services_galleryapi_ts"
+    ],
+    "12": [
+      "index_adminapiservice_requestwithuploadprogress",
+      "index_adminapiservice_uploaddescphotos",
+      "index_adminapiservice_uploadfounderphoto",
+      "index_adminapiservice_uploadimage",
+      "index_adminapiservice_uploadimages",
+      "index_adminapiservice_uploadprofilephoto",
+      "index_adminapiservice_uploadsectionphotos"
+    ],
+    "13": [
+      "connectionconfig_getconnectionsslmode",
+      "connectionconfig_haslibpqcompatibilityflag",
+      "connectionconfig_islocaldatabaseconnectionstring",
+      "connectionconfig_normalizedatabaseconnectionstring",
+      "connectionconfig_parseconnectionstring",
+      "connectionconfig_resolvedatabasesslconfig",
+      "db_connectionconfig_ts"
+    ],
+    "14": [
+      "publicapiclient_apifetch",
+      "publicapiclient_getfeaturedprocedures",
+      "publicapiclient_getgallerysections",
+      "publicapiclient_getsectionphotos",
+      "services_publicapiclient_ts"
+    ],
+    "15": [
+      "index_adminapiservice_getcurrentuser",
+      "index_adminapiservice_getdashboardstats",
+      "index_adminapiservice_getrevenuereport",
+      "index_adminapiservice_getwebanalytics",
+      "index_adminapiservice_requestwithswrcache"
+    ],
+    "16": [
+      "index_adminapiservice_exportclientmessages",
+      "index_adminapiservice_getstoredtoken",
+      "index_adminapiservice_gettoken",
+      "index_adminapiservice_hasclienttoken"
+    ],
+    "17": [
+      "index_adminapierror",
+      "index_adminapierror_constructor",
+      "services_adminapi_index_ts"
+    ],
+    "18": [
+      "data_galleryimages_ts",
+      "galleryimages_getgalleryimagesbyindices",
+      "galleryimages_getrandomgalleryimages"
+    ],
+    "19": [
+      "services_public_staffapi_ts",
+      "staffapi_fetchpublicstaff"
+    ],
+    "20": [
+      "client_normalizelistresponse",
+      "services_adminapi_core_client_ts"
+    ],
+    "21": [
+      "db_query_ts",
+      "query_query"
+    ],
+    "22": [
+      "data_themepresets_ts",
+      "themepresets_getdefaulttheme"
+    ],
+    "23": [
+      "data_newsdata_ts",
+      "newsdata_sortnewsbydate"
+    ],
+    "24": [
+      "services_adminapi_ts"
+    ],
+    "25": [
+      "services_adminapi_types_ts"
+    ],
+    "26": [
+      "services_adminapi_core_types_ts"
+    ],
+    "27": [
+      "db_schema_ts"
+    ],
+    "28": [
+      "data_medicalaestheticspresets_ts"
+    ]
+  },
+  "gods": [
+    {
+      "id": "index_adminapiservice",
+      "label": "AdminApiService",
+      "degree": 162
+    },
+    {
+      "id": "api_apiservice",
+      "label": "ApiService",
+      "degree": 16
+    },
+    {
+      "id": "ratelimiting_ratelimitdocumentrequest",
+      "label": "rateLimitDocumentRequest()",
+      "degree": 9
+    },
+    {
+      "id": "ratelimiting_ratelimitdocumentrequestasync",
+      "label": "rateLimitDocumentRequestAsync()",
+      "degree": 8
+    },
+    {
+      "id": "ratelimiting_ratelimitmiddleware",
+      "label": "rateLimitMiddleware()",
+      "degree": 8
+    },
+    {
+      "id": "ratelimiting_ratelimitmiddlewareasync",
+      "label": "rateLimitMiddlewareAsync()",
+      "degree": 7
+    },
+    {
+      "id": "drizzle_error",
+      "label": "error()",
+      "degree": 6
+    },
+    {
+      "id": "ratelimiting_emitratelimittelemetry",
+      "label": "emitRateLimitTelemetry()",
+      "degree": 6
+    },
+    {
+      "id": "redirects_getcache",
+      "label": "getCache()",
+      "degree": 6
+    },
+    {
+      "id": "redirects_checkredirect",
+      "label": "checkRedirect()",
+      "degree": 6
+    }
+  ]
+}

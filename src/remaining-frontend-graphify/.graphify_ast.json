@@ -1,0 +1,2219 @@
+{
+  "nodes": [
+    {
+      "id": "design_system_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_utils_cn_ts",
+      "label": "cn.ts",
+      "file_type": "code",
+      "source_file": "design-system/utils/cn.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "cn_cn",
+      "label": "cn()",
+      "file_type": "code",
+      "source_file": "design-system/utils/cn.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "design_system_components_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_primitives_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/primitives/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_tokens_types_ts",
+      "label": "types.ts",
+      "file_type": "code",
+      "source_file": "design-system/tokens/types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_tokens_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/tokens/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_a11y_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/a11y/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_motion_variants_ts",
+      "label": "variants.ts",
+      "file_type": "code",
+      "source_file": "design-system/motion/variants.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_motion_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/motion/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_tokens_themes_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "index_getthemebundle",
+      "label": "getThemeBundle()",
+      "file_type": "code",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "design_system_primitives_button_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/primitives/Button/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_primitives_button_button_variants_ts",
+      "label": "Button.variants.ts",
+      "file_type": "code",
+      "source_file": "design-system/primitives/Button/Button.variants.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_glasspanel_glasspanel_variants_ts",
+      "label": "GlassPanel.variants.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.variants.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_glasspanel_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/GlassPanel/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_pagination_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Pagination/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_modaldialog_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/ModalDialog/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_checkboxfield_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/CheckboxField/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_selectfield_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SelectField/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_textinput_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/TextInput/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_glasspanel_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/GlassPanel/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_disclosurepanel_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/DisclosurePanel/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_validationmessage_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/ValidationMessage/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_datatable_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/DataTable/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_formfield_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/FormField/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_switchfield_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SwitchField/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_sectionheader_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SectionHeader/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_toast_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Toast/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_textareafield_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/TextAreaField/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_radiogroupfield_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/RadioGroupField/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_tabs_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Tabs/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_alertbanner_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "design-system/components/core/AlertBanner/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_a11y_focustrap_tsx",
+      "label": "FocusTrap.tsx",
+      "file_type": "code",
+      "source_file": "design-system/a11y/FocusTrap.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "focustrap_focustrap",
+      "label": "FocusTrap()",
+      "file_type": "code",
+      "source_file": "design-system/a11y/FocusTrap.tsx",
+      "source_location": "L45"
+    },
+    {
+      "id": "design_system_a11y_visuallyhidden_tsx",
+      "label": "VisuallyHidden.tsx",
+      "file_type": "code",
+      "source_file": "design-system/a11y/VisuallyHidden.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "visuallyhidden_visuallyhidden",
+      "label": "VisuallyHidden()",
+      "file_type": "code",
+      "source_file": "design-system/a11y/VisuallyHidden.tsx",
+      "source_location": "L30"
+    },
+    {
+      "id": "design_system_a11y_liveregion_tsx",
+      "label": "LiveRegion.tsx",
+      "file_type": "code",
+      "source_file": "design-system/a11y/LiveRegion.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "liveregion_liveregion",
+      "label": "LiveRegion()",
+      "file_type": "code",
+      "source_file": "design-system/a11y/LiveRegion.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "design_system_a11y_skiptocontent_tsx",
+      "label": "SkipToContent.tsx",
+      "file_type": "code",
+      "source_file": "design-system/a11y/SkipToContent.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "skiptocontent_skiptocontent",
+      "label": "SkipToContent()",
+      "file_type": "code",
+      "source_file": "design-system/a11y/SkipToContent.tsx",
+      "source_location": "L27"
+    },
+    {
+      "id": "design_system_motion_scrollreveal_tsx",
+      "label": "ScrollReveal.tsx",
+      "file_type": "code",
+      "source_file": "design-system/motion/ScrollReveal.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "scrollreveal_scrollreveal",
+      "label": "ScrollReveal()",
+      "file_type": "code",
+      "source_file": "design-system/motion/ScrollReveal.tsx",
+      "source_location": "L42"
+    },
+    {
+      "id": "design_system_primitives_button_button_stories_tsx",
+      "label": "Button.stories.tsx",
+      "file_type": "code",
+      "source_file": "design-system/primitives/Button/Button.stories.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_primitives_button_button_tsx",
+      "label": "Button.tsx",
+      "file_type": "code",
+      "source_file": "design-system/primitives/Button/Button.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_primitives_button_button_test_tsx",
+      "label": "Button.test.tsx",
+      "file_type": "code",
+      "source_file": "design-system/primitives/Button/Button.test.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_glasspanel_glasspanel_test_tsx",
+      "label": "GlassPanel.test.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "glasspanel_test_renderpanel",
+      "label": "renderPanel()",
+      "file_type": "code",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "design_system_components_glasspanel_glasspanel_stories_tsx",
+      "label": "GlassPanel.stories.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.stories.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_glasspanel_glasspanel_tsx",
+      "label": "GlassPanel.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "design_system_components_core_pagination_pagination_tsx",
+      "label": "Pagination.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Pagination/Pagination.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "pagination_pagination",
+      "label": "Pagination()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Pagination/Pagination.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_modaldialog_modaldialog_tsx",
+      "label": "ModalDialog.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/ModalDialog/ModalDialog.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "modaldialog_modaldialog",
+      "label": "ModalDialog()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/ModalDialog/ModalDialog.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_checkboxfield_checkboxfield_tsx",
+      "label": "CheckboxField.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/CheckboxField/CheckboxField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "checkboxfield_checkboxfield",
+      "label": "CheckboxField()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/CheckboxField/CheckboxField.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_selectfield_selectfield_tsx",
+      "label": "SelectField.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SelectField/SelectField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "selectfield_selectfield",
+      "label": "SelectField()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SelectField/SelectField.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_textinput_textinput_tsx",
+      "label": "TextInput.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/TextInput/TextInput.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "textinput_textinput",
+      "label": "TextInput()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/TextInput/TextInput.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_glasspanel_glasspanel_tsx",
+      "label": "GlassPanel.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/GlassPanel/GlassPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "glasspanel_glasspanel",
+      "label": "GlassPanel()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/GlassPanel/GlassPanel.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_disclosurepanel_disclosurepanel_tsx",
+      "label": "DisclosurePanel.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/DisclosurePanel/DisclosurePanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "disclosurepanel_disclosurepanel",
+      "label": "DisclosurePanel()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/DisclosurePanel/DisclosurePanel.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_validationmessage_validationmessage_tsx",
+      "label": "ValidationMessage.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/ValidationMessage/ValidationMessage.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "validationmessage_validationmessage",
+      "label": "ValidationMessage()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/ValidationMessage/ValidationMessage.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_datatable_datatable_tsx",
+      "label": "DataTable.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/DataTable/DataTable.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "datatable_datatable",
+      "label": "DataTable()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/DataTable/DataTable.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_formfield_formfield_tsx",
+      "label": "FormField.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/FormField/FormField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "formfield_formfield",
+      "label": "FormField()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/FormField/FormField.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_switchfield_switchfield_tsx",
+      "label": "SwitchField.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SwitchField/SwitchField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "switchfield_switchfield",
+      "label": "SwitchField()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SwitchField/SwitchField.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_sectionheader_sectionheader_tsx",
+      "label": "SectionHeader.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SectionHeader/SectionHeader.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "sectionheader_sectionheader",
+      "label": "SectionHeader()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/SectionHeader/SectionHeader.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_toast_toast_tsx",
+      "label": "Toast.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Toast/Toast.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "toast_toast",
+      "label": "Toast()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Toast/Toast.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_textareafield_textareafield_tsx",
+      "label": "TextAreaField.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/TextAreaField/TextAreaField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "textareafield_textareafield",
+      "label": "TextAreaField()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/TextAreaField/TextAreaField.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_radiogroupfield_radiogroupfield_tsx",
+      "label": "RadioGroupField.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/RadioGroupField/RadioGroupField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "radiogroupfield_radiogroupfield",
+      "label": "RadioGroupField()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/RadioGroupField/RadioGroupField.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_tabs_tabs_tsx",
+      "label": "Tabs.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Tabs/Tabs.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "tabs_tabs",
+      "label": "Tabs()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/Tabs/Tabs.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "design_system_components_core_alertbanner_alertbanner_tsx",
+      "label": "AlertBanner.tsx",
+      "file_type": "code",
+      "source_file": "design-system/components/core/AlertBanner/AlertBanner.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "alertbanner_alertbanner",
+      "label": "AlertBanner()",
+      "file_type": "code",
+      "source_file": "design-system/components/core/AlertBanner/AlertBanner.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "stores_cennikviewpreferencesstore_ts",
+      "label": "cennikViewPreferencesStore.ts",
+      "file_type": "code",
+      "source_file": "stores/cennikViewPreferencesStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "cennikviewpreferencesstore_dedupe",
+      "label": "dedupe()",
+      "file_type": "code",
+      "source_file": "stores/cennikViewPreferencesStore.ts",
+      "source_location": "L36"
+    },
+    {
+      "id": "stores_cennikfiltersstore_ts",
+      "label": "cennikFiltersStore.ts",
+      "file_type": "code",
+      "source_file": "stores/cennikFiltersStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "stores_financialstore_ts",
+      "label": "financialStore.ts",
+      "file_type": "code",
+      "source_file": "stores/financialStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "stores_cenniklivestore_ts",
+      "label": "cennikLiveStore.ts",
+      "file_type": "code",
+      "source_file": "stores/cennikLiveStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "stores_cennikuistore_ts",
+      "label": "cennikUiStore.ts",
+      "file_type": "code",
+      "source_file": "stores/cennikUiStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "stores_medicaltravelwizardstore_ts",
+      "label": "medicalTravelWizardStore.ts",
+      "file_type": "code",
+      "source_file": "stores/medicalTravelWizardStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "stores_visualstylesstore_ts",
+      "label": "visualStylesStore.ts",
+      "file_type": "code",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "visualstylesstore_usetypographyscale",
+      "label": "useTypographyScale()",
+      "file_type": "code",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L568"
+    },
+    {
+      "id": "visualstylesstore_useanimationconfig",
+      "label": "useAnimationConfig()",
+      "file_type": "code",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L569"
+    },
+    {
+      "id": "visualstylesstore_usesections",
+      "label": "useSections()",
+      "file_type": "code",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L570"
+    },
+    {
+      "id": "visualstylesstore_usephotofilter",
+      "label": "usePhotoFilter()",
+      "file_type": "code",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L571"
+    },
+    {
+      "id": "visualstylesstore_usetoneofvoice",
+      "label": "useToneOfVoice()",
+      "file_type": "code",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L572"
+    },
+    {
+      "id": "contexts_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "contexts/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "contexts_localecontext_tsx",
+      "label": "LocaleContext.tsx",
+      "file_type": "code",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "localecontext_normalizelocale",
+      "label": "normalizeLocale()",
+      "file_type": "code",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L26"
+    },
+    {
+      "id": "localecontext_resolvemessage",
+      "label": "resolveMessage()",
+      "file_type": "code",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L39"
+    },
+    {
+      "id": "localecontext_interpolate",
+      "label": "interpolate()",
+      "file_type": "code",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L51"
+    },
+    {
+      "id": "localecontext_localeprovider",
+      "label": "LocaleProvider()",
+      "file_type": "code",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L65"
+    },
+    {
+      "id": "contexts_loadingoverlaycontext_tsx",
+      "label": "LoadingOverlayContext.tsx",
+      "file_type": "code",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "loadingoverlaycontext_useloadingoverlay",
+      "label": "useLoadingOverlay()",
+      "file_type": "code",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L73"
+    },
+    {
+      "id": "loadingoverlaycontext_loadingoverlayprovider",
+      "label": "LoadingOverlayProvider()",
+      "file_type": "code",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L85"
+    },
+    {
+      "id": "contexts_cookieconsentcontext_tsx",
+      "label": "CookieConsentContext.tsx",
+      "file_type": "code",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "cookieconsentcontext_usecookieconsent",
+      "label": "useCookieConsent()",
+      "file_type": "code",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L55"
+    },
+    {
+      "id": "cookieconsentcontext_detectregionfromcountry",
+      "label": "detectRegionFromCountry()",
+      "file_type": "code",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L63"
+    },
+    {
+      "id": "cookieconsentcontext_cookieconsentprovider",
+      "label": "CookieConsentProvider()",
+      "file_type": "code",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L73"
+    },
+    {
+      "id": "contexts_themeconfigcontext_tsx",
+      "label": "ThemeConfigContext.tsx",
+      "file_type": "code",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "themeconfigcontext_loadthemefromstorage",
+      "label": "loadThemeFromStorage()",
+      "file_type": "code",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L21"
+    },
+    {
+      "id": "themeconfigcontext_savethemetostorage",
+      "label": "saveThemeToStorage()",
+      "file_type": "code",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L63"
+    },
+    {
+      "id": "themeconfigcontext_injectcssvariables",
+      "label": "injectCSSVariables()",
+      "file_type": "code",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L77"
+    },
+    {
+      "id": "themeconfigcontext_themeconfigprovider",
+      "label": "ThemeConfigProvider()",
+      "file_type": "code",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L471"
+    },
+    {
+      "id": "constants_schemas_ts",
+      "label": "schemas.ts",
+      "file_type": "code",
+      "source_file": "constants/schemas.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "constants_animations_ts",
+      "label": "animations.ts",
+      "file_type": "code",
+      "source_file": "constants/animations.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "animations_createviewportanimation",
+      "label": "createViewportAnimation()",
+      "file_type": "code",
+      "source_file": "constants/animations.ts",
+      "source_location": "L120"
+    },
+    {
+      "id": "types_theme_ts",
+      "label": "theme.ts",
+      "file_type": "code",
+      "source_file": "types/theme.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "types_react_devtools_d_ts",
+      "label": "react-devtools.d.ts",
+      "file_type": "code",
+      "source_file": "types/react-devtools.d.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "types_jsonwebtoken_d_ts",
+      "label": "jsonwebtoken.d.ts",
+      "file_type": "code",
+      "source_file": "types/jsonwebtoken.d.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "types_global_d_ts",
+      "label": "global.d.ts",
+      "file_type": "code",
+      "source_file": "types/global.d.ts",
+      "source_location": "L1"
+    }
+  ],
+  "edges": [
+    {
+      "source": "design_system_utils_cn_ts",
+      "target": "clsx",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/utils/cn.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_utils_cn_ts",
+      "target": "cn_cn",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/utils/cn.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_motion_variants_ts",
+      "target": "framer_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/motion/variants.ts",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_tokens_themes_index_ts",
+      "target": "design_system_tokens_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_tokens_themes_index_ts",
+      "target": "design_system_tokens_themes_lighttheme_tokens_json",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_tokens_themes_index_ts",
+      "target": "design_system_tokens_themes_darktheme_tokens_json",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_tokens_themes_index_ts",
+      "target": "design_system_tokens_themes_highcontrasttheme_tokens_json",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_tokens_themes_index_ts",
+      "target": "index_getthemebundle",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/tokens/themes/index.ts",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_variants_ts",
+      "target": "class_variance_authority",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.variants.ts",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_variants_ts",
+      "target": "class_variance_authority",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.variants.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_focustrap_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/FocusTrap.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_focustrap_tsx",
+      "target": "focustrap_focustrap",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/FocusTrap.tsx",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_visuallyhidden_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/VisuallyHidden.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_visuallyhidden_tsx",
+      "target": "visuallyhidden_visuallyhidden",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/VisuallyHidden.tsx",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_liveregion_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/LiveRegion.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_liveregion_tsx",
+      "target": "liveregion_liveregion",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/LiveRegion.tsx",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_skiptocontent_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/SkipToContent.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_a11y_skiptocontent_tsx",
+      "target": "skiptocontent_skiptocontent",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/a11y/SkipToContent.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_motion_scrollreveal_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/motion/ScrollReveal.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_motion_scrollreveal_tsx",
+      "target": "framer_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/motion/ScrollReveal.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_motion_scrollreveal_tsx",
+      "target": "design_system_motion_variants",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/motion/ScrollReveal.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_motion_scrollreveal_tsx",
+      "target": "scrollreveal_scrollreveal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/motion/ScrollReveal.tsx",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_stories_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.stories.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_stories_tsx",
+      "target": "design_system_primitives_button_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.stories.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_tsx",
+      "target": "design_system_primitives_button_button_variants",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.test.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_test_tsx",
+      "target": "vitest",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.test.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.test.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_test_tsx",
+      "target": "user_event",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.test.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_primitives_button_button_test_tsx",
+      "target": "design_system_primitives_button_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/primitives/Button/Button.test.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_test_tsx",
+      "target": "vitest",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_test_tsx",
+      "target": "design_system_components_glasspanel_glasspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_test_tsx",
+      "target": "glasspanel_test_renderpanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.test.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_stories_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.stories.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_stories_tsx",
+      "target": "design_system_components_glasspanel_glasspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.stories.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_tsx",
+      "target": "framer_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.tsx",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_tsx",
+      "target": "design_system_utils_cn",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_glasspanel_glasspanel_tsx",
+      "target": "design_system_components_glasspanel_glasspanel_variants",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/GlassPanel/GlassPanel.tsx",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_pagination_pagination_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Pagination/Pagination.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_pagination_pagination_tsx",
+      "target": "design_system_components_core_pagination_pagination_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Pagination/Pagination.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_pagination_pagination_tsx",
+      "target": "pagination_pagination",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Pagination/Pagination.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_modaldialog_modaldialog_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/ModalDialog/ModalDialog.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_modaldialog_modaldialog_tsx",
+      "target": "design_system_components_core_modaldialog_modaldialog_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/ModalDialog/ModalDialog.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_modaldialog_modaldialog_tsx",
+      "target": "modaldialog_modaldialog",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/ModalDialog/ModalDialog.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_checkboxfield_checkboxfield_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/CheckboxField/CheckboxField.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_checkboxfield_checkboxfield_tsx",
+      "target": "design_system_components_core_checkboxfield_checkboxfield_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/CheckboxField/CheckboxField.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_checkboxfield_checkboxfield_tsx",
+      "target": "checkboxfield_checkboxfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/CheckboxField/CheckboxField.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_selectfield_selectfield_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SelectField/SelectField.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_selectfield_selectfield_tsx",
+      "target": "design_system_components_core_selectfield_selectfield_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SelectField/SelectField.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_selectfield_selectfield_tsx",
+      "target": "selectfield_selectfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SelectField/SelectField.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_textinput_textinput_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/TextInput/TextInput.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_textinput_textinput_tsx",
+      "target": "design_system_components_core_textinput_textinput_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/TextInput/TextInput.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_textinput_textinput_tsx",
+      "target": "textinput_textinput",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/TextInput/TextInput.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_glasspanel_glasspanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/GlassPanel/GlassPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_glasspanel_glasspanel_tsx",
+      "target": "design_system_components_core_glasspanel_glasspanel_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/GlassPanel/GlassPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_glasspanel_glasspanel_tsx",
+      "target": "glasspanel_glasspanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/GlassPanel/GlassPanel.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_disclosurepanel_disclosurepanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/DisclosurePanel/DisclosurePanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_disclosurepanel_disclosurepanel_tsx",
+      "target": "design_system_components_core_disclosurepanel_disclosurepanel_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/DisclosurePanel/DisclosurePanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_disclosurepanel_disclosurepanel_tsx",
+      "target": "disclosurepanel_disclosurepanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/DisclosurePanel/DisclosurePanel.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_validationmessage_validationmessage_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/ValidationMessage/ValidationMessage.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_validationmessage_validationmessage_tsx",
+      "target": "design_system_components_core_validationmessage_validationmessage_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/ValidationMessage/ValidationMessage.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_validationmessage_validationmessage_tsx",
+      "target": "validationmessage_validationmessage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/ValidationMessage/ValidationMessage.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_datatable_datatable_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/DataTable/DataTable.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_datatable_datatable_tsx",
+      "target": "design_system_components_core_datatable_datatable_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/DataTable/DataTable.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_datatable_datatable_tsx",
+      "target": "datatable_datatable",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/DataTable/DataTable.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_formfield_formfield_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/FormField/FormField.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_formfield_formfield_tsx",
+      "target": "design_system_components_core_formfield_formfield_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/FormField/FormField.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_formfield_formfield_tsx",
+      "target": "formfield_formfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/FormField/FormField.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_switchfield_switchfield_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SwitchField/SwitchField.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_switchfield_switchfield_tsx",
+      "target": "design_system_components_core_switchfield_switchfield_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SwitchField/SwitchField.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_switchfield_switchfield_tsx",
+      "target": "switchfield_switchfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SwitchField/SwitchField.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_sectionheader_sectionheader_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SectionHeader/SectionHeader.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_sectionheader_sectionheader_tsx",
+      "target": "design_system_components_core_sectionheader_sectionheader_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SectionHeader/SectionHeader.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_sectionheader_sectionheader_tsx",
+      "target": "sectionheader_sectionheader",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/SectionHeader/SectionHeader.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_toast_toast_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Toast/Toast.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_toast_toast_tsx",
+      "target": "design_system_components_core_toast_toast_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Toast/Toast.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_toast_toast_tsx",
+      "target": "toast_toast",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Toast/Toast.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_textareafield_textareafield_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/TextAreaField/TextAreaField.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_textareafield_textareafield_tsx",
+      "target": "design_system_components_core_textareafield_textareafield_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/TextAreaField/TextAreaField.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_textareafield_textareafield_tsx",
+      "target": "textareafield_textareafield",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/TextAreaField/TextAreaField.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_radiogroupfield_radiogroupfield_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/RadioGroupField/RadioGroupField.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_radiogroupfield_radiogroupfield_tsx",
+      "target": "design_system_components_core_radiogroupfield_radiogroupfield_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/RadioGroupField/RadioGroupField.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_radiogroupfield_radiogroupfield_tsx",
+      "target": "radiogroupfield_radiogroupfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/RadioGroupField/RadioGroupField.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_tabs_tabs_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Tabs/Tabs.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_tabs_tabs_tsx",
+      "target": "design_system_components_core_tabs_tabs_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Tabs/Tabs.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_tabs_tabs_tsx",
+      "target": "tabs_tabs",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/Tabs/Tabs.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_alertbanner_alertbanner_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/AlertBanner/AlertBanner.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_alertbanner_alertbanner_tsx",
+      "target": "design_system_components_core_alertbanner_alertbanner_module_css",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/AlertBanner/AlertBanner.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "design_system_components_core_alertbanner_alertbanner_tsx",
+      "target": "alertbanner_alertbanner",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "design-system/components/core/AlertBanner/AlertBanner.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikviewpreferencesstore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikViewPreferencesStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikviewpreferencesstore_ts",
+      "target": "middleware",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikViewPreferencesStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikviewpreferencesstore_ts",
+      "target": "pricelistviewmodel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikViewPreferencesStore.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikviewpreferencesstore_ts",
+      "target": "cennikviewpreferencesstore_dedupe",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikViewPreferencesStore.ts",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikfiltersstore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikFiltersStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikfiltersstore_ts",
+      "target": "middleware",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikFiltersStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_financialstore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/financialStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_financialstore_ts",
+      "target": "types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/financialStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_financialstore_ts",
+      "target": "financialservices",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/financialStore.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cenniklivestore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikLiveStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cenniklivestore_ts",
+      "target": "middleware",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikLiveStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikuistore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikUiStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_cennikuistore_ts",
+      "target": "middleware",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/cennikUiStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_medicaltravelwizardstore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/medicalTravelWizardStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_medicaltravelwizardstore_ts",
+      "target": "types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/medicalTravelWizardStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_medicaltravelwizardstore_ts",
+      "target": "services",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/medicalTravelWizardStore.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_medicaltravelwizardstore_ts",
+      "target": "validation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/medicalTravelWizardStore.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "zustand",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "middleware",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "visualstylesstore_usetypographyscale",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L568",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "visualstylesstore_useanimationconfig",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L569",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "visualstylesstore_usesections",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L570",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "visualstylesstore_usephotofilter",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L571",
+      "weight": 1.0
+    },
+    {
+      "source": "stores_visualstylesstore_ts",
+      "target": "visualstylesstore_usetoneofvoice",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stores/visualStylesStore.ts",
+      "source_location": "L572",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_localecontext_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_localecontext_tsx",
+      "target": "next_intl",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_localecontext_tsx",
+      "target": "localecontext_normalizelocale",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_localecontext_tsx",
+      "target": "localecontext_resolvemessage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_localecontext_tsx",
+      "target": "localecontext_interpolate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_localecontext_tsx",
+      "target": "localecontext_localeprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L65",
+      "weight": 1.0
+    },
+    {
+      "source": "localecontext_localeprovider",
+      "target": "localecontext_normalizelocale",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LocaleContext.tsx",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_loadingoverlaycontext_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_loadingoverlaycontext_tsx",
+      "target": "thinkingoverlay",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_loadingoverlaycontext_tsx",
+      "target": "usepageload",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_loadingoverlaycontext_tsx",
+      "target": "navigationoverlay",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_loadingoverlaycontext_tsx",
+      "target": "loadingoverlaycontext_useloadingoverlay",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_loadingoverlaycontext_tsx",
+      "target": "loadingoverlaycontext_loadingoverlayprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/LoadingOverlayContext.tsx",
+      "source_location": "L85",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_cookieconsentcontext_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_cookieconsentcontext_tsx",
+      "target": "types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_cookieconsentcontext_tsx",
+      "target": "consent",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_cookieconsentcontext_tsx",
+      "target": "cookieconsentcontext_usecookieconsent",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_cookieconsentcontext_tsx",
+      "target": "cookieconsentcontext_detectregionfromcountry",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_cookieconsentcontext_tsx",
+      "target": "cookieconsentcontext_cookieconsentprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/CookieConsentContext.tsx",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "themepresets",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "themecontrast",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "themeconfigcontext_loadthemefromstorage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "themeconfigcontext_savethemetostorage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "themeconfigcontext_injectcssvariables",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L77",
+      "weight": 1.0
+    },
+    {
+      "source": "contexts_themeconfigcontext_tsx",
+      "target": "themeconfigcontext_themeconfigprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "contexts/ThemeConfigContext.tsx",
+      "source_location": "L471",
+      "weight": 1.0
+    },
+    {
+      "source": "constants_schemas_ts",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "constants/schemas.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "constants_animations_ts",
+      "target": "utils_browserdetection",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "constants/animations.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "constants_animations_ts",
+      "target": "animations_createviewportanimation",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "constants/animations.ts",
+      "source_location": "L120",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

@@ -1,0 +1,1270 @@
+{
+  "communities": {
+    "0": [
+      "app_api_admin_exchange_rates_refresh_route_ts",
+      "app_api_admin_procedures_integration_readiness_route_ts",
+      "app_api_admin_seo_command_center_bulk_approvals_route_ts",
+      "app_api_admin_seo_command_center_bulk_route_ts",
+      "app_api_admin_seo_command_center_image_alts_route_ts",
+      "app_api_admin_seo_command_center_image_alts_suggest_route_ts",
+      "app_api_admin_seo_command_center_index_status_route_ts",
+      "app_api_admin_seo_command_center_link_health_route_ts",
+      "app_api_admin_seo_command_center_link_suggestions_route_ts",
+      "app_api_admin_seo_command_center_sitemap_ping_route_ts",
+      "app_api_ai_analytics_report_route_ts",
+      "app_api_ai_fill_form_multilingual_route_ts",
+      "app_api_ai_fill_form_route_ts",
+      "app_api_ai_local_seo_assist_route_ts",
+      "app_api_ai_observability_summary_route_ts",
+      "app_api_auth_2fa_disable_route_ts",
+      "app_api_auth_2fa_recovery_codes_route_ts",
+      "app_api_auth_2fa_setup_route_ts",
+      "app_api_auth_2fa_verify_route_ts",
+      "app_api_auth_email_verification_resend_route_ts",
+      "app_api_auth_webauthn_authenticate_options_route_ts",
+      "app_api_auth_webauthn_authenticate_verify_route_ts",
+      "app_api_auth_webauthn_credentials_revoke_route_ts",
+      "app_api_auth_webauthn_register_options_route_ts",
+      "app_api_auth_webauthn_register_verify_route_ts",
+      "app_api_chatbot_message_route_ts",
+      "app_api_consent_route_ts",
+      "app_api_content_locations_bulk_route_ts",
+      "app_api_content_locations_id_revisions_route_ts",
+      "app_api_data_route_ts",
+      "app_api_founder_photos_route_ts",
+      "app_api_gallery_sections_route_ts",
+      "app_api_gallery_sections_sectionkey_photos_route_ts",
+      "app_api_images_bulk_delete_route_ts",
+      "app_api_images_upload_multiple_route_ts",
+      "app_api_images_upload_route_ts",
+      "app_api_news_route_ts",
+      "app_api_patient_content_route_ts",
+      "app_api_price_management_duplicate_route_ts",
+      "app_api_procedures_doctor_prices_route_ts",
+      "app_api_procedures_import_route_ts",
+      "app_api_procedures_route_ts",
+      "app_api_procedures_slugorid_internal_linking_export_route_ts",
+      "app_api_procedures_slugorid_media_route_ts",
+      "app_api_procedures_slugorid_media_uploads_initiate_route_ts",
+      "app_api_procedures_slugorid_media_uploads_uploadid_abort_route_ts",
+      "app_api_procedures_slugorid_media_uploads_uploadid_complete_route_ts",
+      "app_api_procedures_slugorid_pricing_route_ts",
+      "app_api_procedures_slugorid_steps_route_ts",
+      "app_api_procedures_slugorid_treatment_versions_route_ts",
+      "app_api_procedures_slugorid_treatment_versions_versionid_revert_route_ts",
+      "app_api_profiles_media_entitytype_entityid_desc_route_ts",
+      "app_api_profiles_media_entitytype_entityid_profile_route_ts",
+      "app_api_services_route_ts",
+      "app_api_specialties_route_ts",
+      "app_api_staff_id_blocked_times_route_ts",
+      "app_api_staff_id_certifications_photos_photoid_route_ts",
+      "app_api_staff_id_certifications_photos_route_ts",
+      "app_api_staff_route_ts",
+      "app_api_testimonials_id_translate_route_ts",
+      "app_api_testimonials_route_ts",
+      "app_api_testimonials_sync_route_ts",
+      "app_api_translations_auto_translate_route_ts",
+      "app_api_translations_batch_route_ts",
+      "app_api_visits_route_ts",
+      "route_asrecord",
+      "route_asstring",
+      "route_buildcontentplanningpayload",
+      "route_buildcontextblock",
+      "route_buildpageindex",
+      "route_buildsitemaptoolingpayload",
+      "route_chatboterror",
+      "route_chatbotsuccess",
+      "route_creatependingapproval",
+      "route_deriveclusterarticleurl",
+      "route_deriverelatedprocedureurl",
+      "route_escapesqllike",
+      "route_escapesqlstr",
+      "route_fetchlegacysectionphotos",
+      "route_generatecontentonlyprompt",
+      "route_generateprompt",
+      "route_generateslug",
+      "route_generatestructuredonlyprompt",
+      "route_getcertificationcategory",
+      "route_gethuggingfaceapikeys",
+      "route_getretrydelayms",
+      "route_huggingfacetranslationerror",
+      "route_huggingfacetranslationerror_constructor",
+      "route_insertsectionphotowithcompatibility",
+      "route_insightsprompt",
+      "route_invalidateall",
+      "route_isdatabaseschemaerror",
+      "route_ismissingcolumnerror",
+      "route_ismultipartparsingerror",
+      "route_ispayloadtoolargeerror",
+      "route_iss3uploaderror",
+      "route_isstorageconfigerror",
+      "route_istrackablepath",
+      "route_isvalidaction",
+      "route_logaction",
+      "route_normalizenullableint",
+      "route_normalizenullablevalue",
+      "route_normalizerelativepath",
+      "route_normalizesource",
+      "route_normalizevalue",
+      "route_parseschemalike",
+      "route_posthandler",
+      "route_revalidatetranslatedcontentlocation",
+      "route_sanitize",
+      "route_sanitizegenerateresult",
+      "route_sanitizeinsightsresult",
+      "route_sleep",
+      "route_slugify",
+      "route_totext",
+      "route_translatewithhuggingface",
+      "route_withchatbotsecurityheaders",
+      "route_withogfallbacks"
+    ],
+    "1": [
+      "app_country_markets_breast_augmentation_page_tsx",
+      "app_country_markets_facelift_page_tsx",
+      "app_country_markets_germany_berlin_page_tsx",
+      "app_country_markets_germany_hamburg_page_tsx",
+      "app_country_markets_germany_munich_page_tsx",
+      "app_country_markets_germany_page_tsx",
+      "app_country_markets_germany_procedures_page_tsx",
+      "app_country_markets_germany_services_page_tsx",
+      "app_country_markets_germany_vs_poland_plastic_surgery_cost_page_tsx",
+      "app_country_markets_international_page_tsx",
+      "app_country_markets_is_plastic_surgery_in_poland_safe_page_tsx",
+      "app_country_markets_liposuction_page_tsx",
+      "app_country_markets_poland_page_tsx",
+      "app_country_markets_poland_poznan_page_tsx",
+      "app_country_markets_poland_procedures_page_tsx",
+      "app_country_markets_poland_services_page_tsx",
+      "app_country_markets_poland_warsaw_page_tsx",
+      "app_country_markets_rhinoplasty_page_tsx",
+      "app_country_markets_tummy_tuck_page_tsx",
+      "app_country_markets_uk_london_page_tsx",
+      "app_country_markets_uk_manchester_page_tsx",
+      "app_country_markets_uk_page_tsx",
+      "app_country_markets_uk_procedures_page_tsx",
+      "app_country_markets_uk_services_page_tsx",
+      "app_country_markets_uk_vs_poland_breast_augmentation_page_tsx",
+      "app_country_markets_usa_los_angeles_page_tsx",
+      "app_country_markets_usa_new_york_page_tsx",
+      "app_country_markets_usa_page_tsx",
+      "app_country_markets_usa_procedures_page_tsx",
+      "app_country_markets_usa_services_page_tsx",
+      "app_country_markets_usa_vs_europe_facelift_cost_page_tsx",
+      "app_locale_booking_page_tsx",
+      "app_locale_marketing_aktualnosci_page_tsx",
+      "app_locale_marketing_aktualnosci_slug_page_tsx",
+      "app_locale_marketing_blog_slug_location_page_tsx",
+      "app_locale_marketing_dla_pacjentow_page_tsx",
+      "app_locale_marketing_dla_pacjentow_slug_page_tsx",
+      "app_locale_marketing_international_plastic_surgery_poland_page_tsx",
+      "app_locale_marketing_konsultacja_page_tsx",
+      "app_locale_marketing_locations_slug_page_tsx",
+      "app_locale_marketing_medical_travel_page_tsx",
+      "app_locale_marketing_nasze_centrum_page_tsx",
+      "app_locale_marketing_page_tsx",
+      "app_locale_marketing_plastic_surgery_germany_patients_page_tsx",
+      "app_locale_marketing_plastic_surgery_uk_patients_page_tsx",
+      "app_locale_marketing_plastic_surgery_usa_patients_page_tsx",
+      "app_locale_marketing_polityka_cookies_page_tsx",
+      "app_locale_marketing_polityka_prywatnosci_page_tsx",
+      "app_locale_marketing_regulamin_page_tsx",
+      "app_locale_marketing_staff_slug_location_page_tsx",
+      "app_locale_marketing_zabiegi_slug_location_page_tsx",
+      "app_locale_marketing_zabiegi_slug_page_tsx",
+      "app_locale_marketing_zespol_page_tsx",
+      "app_locale_marketing_zespol_slug_page_tsx",
+      "page_berlinmarketpage",
+      "page_breastaugmentationpage",
+      "page_cookiepolicypage",
+      "page_faceliftpage",
+      "page_forpatientspage",
+      "page_generatemetadata",
+      "page_germanypage",
+      "page_germanyprocedurespage",
+      "page_germanyservicespage",
+      "page_germanyvspolandplasticsurgerycostpage",
+      "page_getcontentlocation",
+      "page_getlocationbyslug",
+      "page_getlocationfaqs",
+      "page_getnewsbyslug",
+      "page_getpatientcontentbyslug",
+      "page_getprocedurebyslug",
+      "page_getprocedurecategory",
+      "page_getstaffforprocedure",
+      "page_hamburgmarketpage",
+      "page_hasprocedureeatcolumns",
+      "page_internationalentrypage",
+      "page_isplasticsurgeryinpolandsafepage",
+      "page_konsultacjapage",
+      "page_liposuctionpage",
+      "page_locationhubpage",
+      "page_londonmarketpage",
+      "page_losangelesmarketpage",
+      "page_manchestermarketpage",
+      "page_maplocationdata",
+      "page_medicaltravelpage",
+      "page_munichmarketpage",
+      "page_newsdetailpage",
+      "page_newspage",
+      "page_newyorkmarketpage",
+      "page_patientcontentdetailpage",
+      "page_polandpage",
+      "page_polandprocedurespage",
+      "page_polandservicespage",
+      "page_poznanmarketpage",
+      "page_privacypolicypage",
+      "page_resolvecanonicalurl",
+      "page_rhinoplastypage",
+      "page_staffdetailpage",
+      "page_termsofusepage",
+      "page_toisodate",
+      "page_tolocationdata",
+      "page_toseometadata",
+      "page_tummytuckpage",
+      "page_ukpage",
+      "page_ukprocedurespage",
+      "page_ukservicespage",
+      "page_ukvspolandbreastaugmentationpage",
+      "page_usapage",
+      "page_usaprocedurespage",
+      "page_usaservicespage",
+      "page_usavseuropefaceliftcostpage",
+      "page_warsawmarketpage",
+      "page_withtimeout"
+    ],
+    "2": [
+      "app_api_admin_check_slug_route_ts",
+      "app_api_admin_module_registry_route_ts",
+      "app_api_admin_security_events_route_ts",
+      "app_api_admin_seo_command_center_content_freshness_route_ts",
+      "app_api_admin_seo_command_center_core_web_vitals_route_ts",
+      "app_api_admin_seo_command_center_cwv_budgets_route_ts",
+      "app_api_admin_seo_command_center_hreflang_route_ts",
+      "app_api_admin_seo_command_center_http_status_audit_route_ts",
+      "app_api_admin_seo_command_center_keyword_cannibalization_route_ts",
+      "app_api_admin_seo_command_center_mobile_usability_route_ts",
+      "app_api_admin_seo_command_center_overview_route_ts",
+      "app_api_admin_seo_command_center_pages_key_audit_route_ts",
+      "app_api_admin_seo_command_center_pages_route_ts",
+      "app_api_admin_seo_command_center_pagespeed_live_route_ts",
+      "app_api_admin_seo_command_center_readability_route_ts",
+      "app_api_admin_seo_command_center_redirect_audit_route_ts",
+      "app_api_admin_seo_command_center_search_performance_route_ts",
+      "app_api_admin_seo_command_center_ssl_audit_route_ts",
+      "app_api_admin_seo_command_center_structured_data_route_ts",
+      "app_api_admin_seo_command_center_weekly_digest_route_ts",
+      "app_api_ai_agents_route_ts",
+      "app_api_ai_form_schemas_route_ts",
+      "app_api_auth_2fa_status_route_ts",
+      "app_api_auth_audit_logs_route_ts",
+      "app_api_auth_email_verification_verify_route_ts",
+      "app_api_auth_users_route_ts",
+      "app_api_auth_webauthn_credentials_route_ts",
+      "app_api_chatbot_status_route_ts",
+      "app_api_dashboard_analytics_route_ts",
+      "app_api_dashboard_revenue_route_ts",
+      "app_api_dashboard_stats_route_ts",
+      "app_api_gallery_sections_photos_all_route_ts",
+      "app_api_images_categories_route_ts",
+      "app_api_images_route_ts",
+      "app_api_internal_cennik_cache_stats_route_ts",
+      "app_api_medieval_travel_audit_feed_route_ts",
+      "app_api_patient_content_lib_ts",
+      "app_api_price_catalog_id_detail_route_ts",
+      "app_api_price_management_audit_route_ts",
+      "app_api_price_management_export_route_ts",
+      "app_api_price_management_route_ts",
+      "app_api_procedures_categories_route_ts",
+      "app_api_procedures_check_slug_route_ts",
+      "app_api_procedures_doctors_route_ts",
+      "app_api_procedures_export_route_ts",
+      "app_api_procedures_featured_route_ts",
+      "app_api_procedures_slugorid_price_history_route_ts",
+      "app_api_profiles_media_entitytype_entityid_route_ts",
+      "app_api_route_ts",
+      "app_api_section_backgrounds_route_ts",
+      "app_api_services_categories_route_ts",
+      "app_api_sitemap_index_route_ts",
+      "app_api_sitemap_news_route_ts",
+      "app_api_sitemap_patients_route_ts",
+      "app_api_sitemap_procedures_route_ts",
+      "app_api_sitemap_staff_route_ts",
+      "app_api_staff_available_at_route_ts",
+      "app_api_staff_available_route_ts",
+      "app_api_staff_id_available_dates_route_ts",
+      "app_api_staff_id_available_slots_route_ts",
+      "app_api_staff_id_calendar_route_ts",
+      "app_api_translations_config_route_ts",
+      "lib_topatientcontentapirow",
+      "route_adddays",
+      "route_asdateinput",
+      "route_auditlocale",
+      "route_builddigestpayload",
+      "route_buildemptyanalyticspayload",
+      "route_calculateretentionbyperiod",
+      "route_collectentityhealth",
+      "route_collectkeywordsources",
+      "route_convertpricevalue",
+      "route_countwords",
+      "route_extracttokenfromquery",
+      "route_formatisodate",
+      "route_getdatedifferenceindays",
+      "route_getdatefilter",
+      "route_gethandler",
+      "route_getmonthdifference",
+      "route_getstartofmonth",
+      "route_getstartofweek",
+      "route_hasenoughwords",
+      "route_isauthorized",
+      "route_isschemacompatibilityerror",
+      "route_isserverexchangeratecurrency",
+      "route_matchescanonical",
+      "route_normalizekeyword",
+      "route_normalizelabel",
+      "route_parsefieldsparam",
+      "route_parsenumber",
+      "route_parsepositiveint",
+      "route_readlastassertionresults",
+      "route_readlhrcbudgets",
+      "route_resolvemaxlocationurlsperprocedure",
+      "route_runcount",
+      "route_toerrorresponse",
+      "route_withagentsecurityheaders"
+    ],
+    "3": [
+      "app_api_admin_media_quotas_route_ts",
+      "app_api_admin_page_seo_cennik_route_ts",
+      "app_api_admin_seo_command_center_bulk_changelog_route_ts",
+      "app_api_admin_seo_command_center_bulk_presets_route_ts",
+      "app_api_admin_seo_command_center_content_seo_config_route_ts",
+      "app_api_admin_seo_command_center_globals_route_ts",
+      "app_api_admin_seo_command_center_mobile_ux_config_route_ts",
+      "app_api_admin_seo_command_center_pages_key_route_ts",
+      "app_api_admin_seo_command_center_robots_route_ts",
+      "app_api_admin_seo_command_center_schema_defaults_route_ts",
+      "app_api_auth_users_id_email_route_ts",
+      "app_api_auth_users_id_password_route_ts",
+      "app_api_auth_users_id_role_route_ts",
+      "app_api_auth_users_id_route_ts",
+      "app_api_chatbot_config_route_ts",
+      "app_api_chatbot_conversations_route_ts",
+      "app_api_content_locations_generate_all_route_ts",
+      "app_api_content_locations_id_route_ts",
+      "app_api_dashboard_client_messages_id_route_ts",
+      "app_api_exchange_rates_route_ts",
+      "app_api_exchange_rates_settings_route_ts",
+      "app_api_founder_photos_auth_ts",
+      "app_api_founder_photos_id_route_ts",
+      "app_api_founder_photos_lib_ts",
+      "app_api_gallery_sections_auth_ts",
+      "app_api_gallery_sections_lib_ts",
+      "app_api_gallery_sections_sectionkey_photos_photoid_route_ts",
+      "app_api_gallery_sections_sectionkey_route_ts",
+      "app_api_images_id_route_ts",
+      "app_api_news_auth_ts",
+      "app_api_news_slug_route_ts",
+      "app_api_patient_content_id_route_ts",
+      "app_api_price_management_delete_route_ts",
+      "app_api_procedure_categories_id_background_route_ts",
+      "app_api_procedure_categories_id_icon_route_ts",
+      "app_api_procedure_categories_id_route_ts",
+      "app_api_procedure_categories_lib_ts",
+      "app_api_procedure_categories_route_ts",
+      "app_api_procedures_auth_ts",
+      "app_api_procedures_bulk_route_ts",
+      "app_api_procedures_categories_category_route_ts",
+      "app_api_procedures_doctor_prices_id_route_ts",
+      "app_api_procedures_slugorid_media_mediaid_route_ts",
+      "app_api_procedures_slugorid_media_uploads_uploadid_chunk_chunkindex_route_ts",
+      "app_api_procedures_slugorid_route_ts",
+      "app_api_procedures_slugorid_steps_bulk_route_ts",
+      "app_api_procedures_slugorid_steps_stepid_route_ts",
+      "app_api_section_backgrounds_pagekey_route_ts",
+      "app_api_services_auth_ts",
+      "app_api_services_slug_route_ts",
+      "app_api_specialties_id_route_ts",
+      "app_api_specialties_reorder_route_ts",
+      "app_api_staff_id_blocked_times_blockedtimeid_route_ts",
+      "app_api_staff_id_route_ts",
+      "app_api_testimonials_id_route_ts",
+      "app_api_testimonials_settings_route_ts",
+      "app_api_translations_entitytype_entityid_route_ts",
+      "app_api_translations_lib_upsertcontenttranslation_ts",
+      "app_api_user_preferences_currency_route_ts",
+      "auth_requirefounderphotosmanage",
+      "auth_requireimagesmanage",
+      "auth_requirenewsmanage",
+      "auth_requireproceduresmanage",
+      "auth_requireservicesmanage",
+      "lib_pickpreferredgallerythumbnail",
+      "lib_pickpreferredgalleryurl",
+      "lib_toapirow",
+      "lib_tofounderphotoapirow",
+      "lib_togalleryphotoapirow",
+      "lib_togallerysectionapirow",
+      "route_deletehandler",
+      "route_extractuserid",
+      "route_fetchpricecatalogadditionalcostlabels",
+      "route_formatrow",
+      "route_getpgcode",
+      "route_isallowedtranslatablefield",
+      "route_loadpresets",
+      "route_maskkey",
+      "route_parsecreatepayload",
+      "route_parseid",
+      "route_parseidornull",
+      "route_parseissues",
+      "route_parselocales",
+      "route_parsetranslationvalue",
+      "route_puthandler",
+      "route_savepresets",
+      "route_splitadditionalcostlabels",
+      "route_tobool",
+      "route_tospecialtyresponse",
+      "route_upsertindexedadditionalcostlabeltranslations",
+      "route_validateconfig",
+      "route_validateoverride",
+      "route_verifyadmin",
+      "upsertcontenttranslation_buildupsertquery",
+      "upsertcontenttranslation_getcontenttranslationcolumns",
+      "upsertcontenttranslation_upsertcontenttranslation"
+    ],
+    "4": [
+      "actions_updatecurrencypreferenceaction",
+      "app_api_auth_users_id_sessions_route_ts",
+      "app_api_documents_stream_route_ts",
+      "app_api_lib_methodnotallowed_ts",
+      "app_api_medieval_travel_entities_entity_id_route_ts",
+      "app_api_optimize_image_route_ts",
+      "app_api_performance_metrics_route_ts",
+      "app_api_procedures_price_list_route_ts",
+      "app_api_procedures_price_list_search_route_ts",
+      "app_api_procedures_price_list_updates_route_ts",
+      "app_api_telemetry_ingest_route_ts",
+      "app_image_sitemap_xml_route_ts",
+      "app_locale_admin_login_page_tsx",
+      "app_locale_marketing_cennik_actions_ts",
+      "app_locale_marketing_galeria_page_tsx",
+      "app_locale_marketing_kontakt_page_tsx",
+      "app_locale_marketing_zabiegi_page_tsx",
+      "app_media_proxy_route_ts",
+      "app_news_sitemap_xml_route_ts",
+      "app_sitemap_de_xml_route_ts",
+      "app_sitemap_en_xml_route_ts",
+      "app_sitemap_international_xml_route_ts",
+      "app_sitemap_pl_xml_route_ts",
+      "app_sitemap_xml_route_ts",
+      "app_video_sitemap_xml_route_ts",
+      "methodnotallowed_methodnotallowed",
+      "page_adminloginpage",
+      "page_contactpage",
+      "page_gallerypage",
+      "page_procedurespage",
+      "route_builderror",
+      "route_buildpricelistcachekey",
+      "route_calculateetag",
+      "route_calculaterelevance",
+      "route_checksessionratelimit",
+      "route_delete",
+      "route_enrichservercontext",
+      "route_extractauditlimit",
+      "route_get",
+      "route_getipaddress",
+      "route_getrequestid",
+      "route_getsessionmetadata",
+      "route_isallowedremote",
+      "route_loadimagesource",
+      "route_loadlocalpdf",
+      "route_loadremotepdf",
+      "route_options",
+      "route_optionshandler",
+      "route_percentile",
+      "route_post",
+      "route_put",
+      "route_resolvesearchparam",
+      "route_resolvestaffidparam",
+      "route_routeeventstobackends",
+      "route_tossechunk",
+      "route_urltag",
+      "route_validateevent",
+      "route_writeauditevent"
+    ],
+    "5": [
+      "adminauth_verifyadmintoken",
+      "app_api_founder_photos_reorder_route_ts",
+      "app_api_gallery_sections_sectionkey_photos_reorder_route_ts",
+      "app_api_patient_content_auth_ts",
+      "app_api_price_management_auth_ts",
+      "app_api_price_management_bulk_update_route_ts",
+      "app_api_price_management_id_route_ts",
+      "app_api_procedure_categories_auth_ts",
+      "app_api_procedures_bulk_price_update_route_ts",
+      "app_api_procedures_reorder_route_ts",
+      "app_api_procedures_slugorid_assign_staff_route_ts",
+      "app_api_procedures_slugorid_steps_reorder_route_ts",
+      "app_api_profiles_media_entitytype_entityid_reorder_route_ts",
+      "app_api_profiles_media_item_id_route_ts",
+      "app_api_staff_id_calendar_availability_route_ts",
+      "app_api_staff_id_consultation_status_route_ts",
+      "app_api_staff_reorder_route_ts",
+      "app_api_testimonials_auth_ts",
+      "app_api_testimonials_id_visibility_route_ts",
+      "app_api_testimonials_lib_ts",
+      "app_api_translations_auth_ts",
+      "app_api_translations_rbac_ts",
+      "auth_optionalauth",
+      "auth_requireadmin",
+      "auth_requirepricemanage",
+      "lib_totestimonialapirow",
+      "rbac_hasexplicitpermission",
+      "rbac_hastranslationpermission",
+      "rbac_inheritsfromcontentpermission",
+      "rbac_issupportedtranslationentity",
+      "rbac_parsetranslationentityid",
+      "rbac_requiretranslationpermission",
+      "route_patchhandler"
+    ],
+    "6": [
+      "adminauth_buildauthorizationresponse",
+      "adminauth_denyauthorization",
+      "adminauth_getauthtoken",
+      "adminauth_getbearertoken",
+      "adminauth_getclientip",
+      "adminauth_getcookietoken",
+      "adminauth_getdefaultrolefailuremessage",
+      "adminauth_loadactiveadminuser",
+      "adminauth_logauthorizationfailure",
+      "adminauth_requireadminrole",
+      "adminauth_requireauthenticatedadmincontext",
+      "adminauth_requirepermission",
+      "adminauth_requirerbacpermission",
+      "adminauth_requirerole",
+      "adminauth_requiresuperadminonly",
+      "adminauth_verifytokensignature",
+      "app_api_ai_auth_ts",
+      "app_api_bookings_auth_ts",
+      "app_api_data_auth_ts",
+      "app_api_exchange_rates_auth_ts",
+      "app_api_lib_adminauth_ts",
+      "app_api_patients_auth_ts",
+      "app_api_specialties_auth_ts",
+      "app_api_staff_auth_ts",
+      "auth_haspermission",
+      "auth_requireadminmanage",
+      "auth_requireexchangeratesmanage",
+      "auth_requirepermission",
+      "auth_requiresettingsadmin",
+      "auth_verifytoken"
+    ],
+    "7": [
+      "app_api_ai_huggingface_core_ts",
+      "app_api_ai_procedure_content_generator_route_ts",
+      "huggingface_core_callhuggingfacewithretries",
+      "huggingface_core_getconfiguredhfmodel",
+      "huggingface_core_gethuggingfaceapikey",
+      "huggingface_core_gethuggingfaceapikeys",
+      "huggingface_core_huggingfaceerror",
+      "huggingface_core_huggingfaceerror_constructor",
+      "route_buildauthorityblock",
+      "route_buildphase3outputtext",
+      "route_buildphase4document",
+      "route_buildpromptcontext",
+      "route_computereliability",
+      "route_ensuresectionheader",
+      "route_generatephase3fields",
+      "route_generatephase4outline",
+      "route_generatephase5faqs",
+      "route_generatephase6structureddata",
+      "route_generatephase7internallinking",
+      "route_generatephase8eeatmodule",
+      "route_generatesinglesection",
+      "route_normalizeslug",
+      "route_normalizewordrange",
+      "route_pickfallbacksources",
+      "route_safejsonstring",
+      "route_safestring",
+      "route_topicalignmentscore",
+      "route_trimtowordlimit"
+    ],
+    "8": [
+      "app_api_admin_seo_command_center_sitemap_dry_run_route_ts",
+      "app_api_admin_seo_command_center_sitemap_preview_route_ts",
+      "app_api_admin_seo_command_center_sitemap_route_ts",
+      "app_api_admin_seo_command_center_sitemap_validate_route_ts",
+      "app_sitemap_shared_ts",
+      "route_generatexmlforsegment",
+      "route_getsegmentcounts",
+      "sitemap_shared_applyslugtranslations",
+      "sitemap_shared_buildimagesitemapxml",
+      "sitemap_shared_buildlocalesitemapxml",
+      "sitemap_shared_buildnewssitemapxml",
+      "sitemap_shared_buildvideositemapxml",
+      "sitemap_shared_countimagesitemapentries",
+      "sitemap_shared_countrecentnewsfornewssitemap",
+      "sitemap_shared_countvideositemapentries",
+      "sitemap_shared_countwords",
+      "sitemap_shared_dedupebyslug",
+      "sitemap_shared_hasenoughwords",
+      "sitemap_shared_iscanonicalforinternalpath",
+      "sitemap_shared_loadnews",
+      "sitemap_shared_loadpatients",
+      "sitemap_shared_loadprocedures",
+      "sitemap_shared_loadstaff",
+      "sitemap_shared_urltag",
+      "sitemap_shared_xmlescape"
+    ],
+    "9": [
+      "app_api_dashboard_seo_qa_route_ts",
+      "route_buildlocalizedurl",
+      "route_buildseoqapayload",
+      "route_evaluatessrmetadata",
+      "route_extractissues",
+      "route_fetchhtml",
+      "route_getaiinsights",
+      "route_isoptionalschemaerror",
+      "route_normalizepath",
+      "route_parsebooleanflag",
+      "route_parselimit",
+      "route_queryoptionalrows"
+    ],
+    "10": [
+      "app_locale_marketing_cennik_page_tsx",
+      "page_applyhreflangoverridestometadata",
+      "page_applymetaoverrides",
+      "page_haslikelydatafetchfailure",
+      "page_orchestratepricelistdatafetch",
+      "page_parsekeywordoverride",
+      "page_pickfirstpresentsearchparam",
+      "page_pickfirstsearchparam",
+      "page_resolvebaseurl",
+      "page_runlegacypath",
+      "page_runorchestratorpath"
+    ],
+    "11": [
+      "app_api_cron_exchange_rates_route_ts",
+      "app_api_lib_authorize_ts",
+      "authorize_authorizationerror",
+      "authorize_authorize",
+      "authorize_createauthorizedroutehandlers",
+      "authorize_extractrequestuser",
+      "authorize_isrequestusercandidate",
+      "authorize_withauthorization",
+      "route_handler"
+    ],
+    "12": [
+      "app_locale_admin_admin_news_create_page_tsx",
+      "page_createdefaultblockcontent",
+      "page_handlefilechange",
+      "page_handlefileschange",
+      "page_loadexistingarticle",
+      "page_pushtextblock"
+    ],
+    "13": [
+      "app_api_data_store_ts",
+      "store_createitem",
+      "store_deleteitem",
+      "store_getitembyid",
+      "store_getitems",
+      "store_updateitem"
+    ],
+    "14": [
+      "app_components_vercelinsights_tsx",
+      "vercelinsights_canloadspeedinsights",
+      "vercelinsights_canloadvercelinsights",
+      "vercelinsights_getnamedcomponent",
+      "vercelinsights_waitforuserready"
+    ],
+    "15": [
+      "app_components_vercelsegmentedperf_tsx",
+      "vercelsegmentedperf_getdevicesegment",
+      "vercelsegmentedperf_getroutesegment",
+      "vercelsegmentedperf_vercelsegmentedperf"
+    ],
+    "16": [
+      "app_country_markets_shared_countrymarketpage_tsx",
+      "countrymarketpage_countrymarketpage",
+      "countrymarketpage_getheading",
+      "countrymarketpage_getsummary"
+    ],
+    "17": [
+      "app_api_locations_route_ts",
+      "app_api_locations_slug_route_ts",
+      "route_parseoptionalintegerfield",
+      "route_resolveuniquelocationslug"
+    ],
+    "18": [
+      "app_api_dashboard_client_messages_export_route_ts",
+      "app_api_medieval_travel_audit_export_route_ts",
+      "route_renderpdf",
+      "route_tocsvvalue"
+    ],
+    "19": [
+      "app_api_medical_travel_dossier_email_route_ts",
+      "route_sanitizeemailtext",
+      "route_stripcontrolcharacters",
+      "route_writeauditlog"
+    ],
+    "20": [
+      "app_api_ai_generate_location_content_route_ts",
+      "route_buildprompt",
+      "route_fetchentitydata",
+      "route_fetchlocationdata"
+    ],
+    "21": [
+      "app_layout_tsx",
+      "layout_generatemetadata",
+      "layout_withtimeout"
+    ],
+    "22": [
+      "app_locale_admin_admin_loading_tsx",
+      "app_locale_admin_loading_tsx",
+      "loading_adminloading"
+    ],
+    "23": [
+      "app_locale_admin_layout_tsx",
+      "layout_adminlayout",
+      "layout_localeadminsubtreelayout"
+    ],
+    "24": [
+      "app_locale_marketing_shell_tsx",
+      "shell_cleanup",
+      "shell_revealchat"
+    ],
+    "25": [
+      "app_locale_marketing_aktualnosci_client_tsx",
+      "client_getnewslayoutkey",
+      "client_paginate"
+    ],
+    "26": [
+      "app_locale_marketing_zespol_client_tsx",
+      "client_loadstaff",
+      "client_parselist"
+    ],
+    "27": [
+      "app_locale_marketing_modal_zespol_slug_page_tsx",
+      "page_parselist",
+      "page_staffmodalinterceptpage"
+    ],
+    "28": [
+      "actions_cancelbookingaction",
+      "actions_createbookingaction",
+      "app_locale_booking_actions_ts"
+    ],
+    "29": [
+      "app_api_privacy_requests_route_ts",
+      "route_createduedate",
+      "route_createrequestreference"
+    ],
+    "30": [
+      "app_api_bookings_consultation_route_ts",
+      "route_generatebookingreference",
+      "route_resolveconsultationservice"
+    ],
+    "31": [
+      "app_page_tsx",
+      "page_rootpage"
+    ],
+    "32": [
+      "app_components_cookieconsentwrapper_tsx",
+      "cookieconsentwrapper_cookieconsentwrapper"
+    ],
+    "33": [
+      "app_providers_queryproviders_tsx",
+      "queryproviders_queryproviders"
+    ],
+    "34": [
+      "app_providers_index_tsx",
+      "index_useafteridle"
+    ],
+    "35": [
+      "app_admin_page_tsx",
+      "page_adminrootredirect"
+    ],
+    "36": [
+      "adminproviders_adminproviders",
+      "app_locale_adminproviders_tsx"
+    ],
+    "37": [
+      "app_locale_layout_tsx",
+      "layout_localelayout"
+    ],
+    "38": [
+      "app_country_markets_shared_procedureauthoritypage_tsx",
+      "procedureauthoritypage_procedureauthoritypage"
+    ],
+    "39": [
+      "app_locale_marketing_layout_tsx",
+      "layout_marketinglayout"
+    ],
+    "40": [
+      "app_locale_booking_loading_tsx",
+      "loading_bookingloading"
+    ],
+    "41": [
+      "app_locale_booking_layout_tsx",
+      "layout_bookinglayout"
+    ],
+    "42": [
+      "app_locale_admin_admin_page_tsx",
+      "page_adminpage"
+    ],
+    "43": [
+      "app_locale_admin_dashboard_page_tsx",
+      "page_admindashboardpage"
+    ],
+    "44": [
+      "app_locale_admin_admin_observability_layout_tsx",
+      "layout_observabilitylayout"
+    ],
+    "45": [
+      "app_locale_admin_admin_no_access_page_tsx",
+      "page_adminnoaccesspage"
+    ],
+    "46": [
+      "app_locale_admin_admin_analytics_page_tsx",
+      "page_adminanalyticspage"
+    ],
+    "47": [
+      "app_locale_admin_admin_news_id_edit_layout_tsx",
+      "layout_newsarticleeditlayout"
+    ],
+    "48": [
+      "app_locale_admin_admin_news_id_edit_page_tsx",
+      "page_newsarticleeditpage"
+    ],
+    "49": [
+      "app_locale_admin_admin_observability_budgets_page_tsx",
+      "page_observabilitybudgetspage"
+    ],
+    "50": [
+      "app_locale_admin_admin_observability_overview_loading_tsx",
+      "loading_observabilityoverviewloading"
+    ],
+    "51": [
+      "app_locale_admin_admin_observability_gpu_page_tsx",
+      "page_observabilitygpupage"
+    ],
+    "52": [
+      "app_locale_admin_admin_observability_react_page_tsx",
+      "page_observabilityreactpage"
+    ],
+    "53": [
+      "app_locale_admin_admin_observability_vitals_page_tsx",
+      "page_observabilityvitalspage"
+    ],
+    "54": [
+      "app_locale_admin_admin_observability_assets_page_tsx",
+      "page_observabilityassetspage"
+    ],
+    "55": [
+      "app_locale_admin_admin_observability_traces_page_tsx",
+      "page_observabilitytracespage"
+    ],
+    "56": [
+      "app_locale_marketing_modal_default_tsx",
+      "default_marketingmodaldefault"
+    ],
+    "57": [
+      "app_locale_marketing_modal_staffslugmodal_tsx",
+      "staffslugmodal_staffslugmodal"
+    ],
+    "58": [
+      "app_locale_marketing_antigravity_test_page_tsx",
+      "page_antigravitytestpage"
+    ],
+    "59": [
+      "app_locale_marketing_blog_page_tsx",
+      "page_blogpage"
+    ],
+    "60": [
+      "app_locale_marketing_nasze_centrum_loading_tsx",
+      "loading_ourcenterloading"
+    ],
+    "61": [
+      "app_locale_marketing_contact_page_tsx",
+      "page_contactroutepage"
+    ],
+    "62": [
+      "app_locale_marketing_cennik_pricelistwebvitalsdebugportalclient_tsx",
+      "pricelistwebvitalsdebugportalclient_pricelistwebvitalsdebugportalclient"
+    ],
+    "63": [
+      "app_locale_marketing_konsultacje_page_tsx",
+      "page_konsultacjepage"
+    ],
+    "64": [
+      "app_locale_marketing_services_page_tsx",
+      "page_servicespage"
+    ],
+    "65": [
+      "app_locale_marketing_blog_slug_location_error_tsx",
+      "error_bloglocationerror"
+    ],
+    "66": [
+      "app_locale_marketing_blog_slug_location_loading_tsx",
+      "loading_bloglocationloading"
+    ],
+    "67": [
+      "app_locale_marketing_staff_slug_location_error_tsx",
+      "error_stafflocationerror"
+    ],
+    "68": [
+      "app_locale_marketing_staff_slug_location_loading_tsx",
+      "loading_stafflocationloading"
+    ],
+    "69": [
+      "app_locale_marketing_locations_slug_error_tsx",
+      "error_locationhuberror"
+    ],
+    "70": [
+      "app_locale_marketing_locations_slug_loading_tsx",
+      "loading_locationhubloading"
+    ],
+    "71": [
+      "app_admin_login_page_tsx",
+      "page_adminloginrootredirect"
+    ],
+    "72": [
+      "app_admin_observability_budgets_page_tsx",
+      "page_adminobservabilitybudgetsredirectpage"
+    ],
+    "73": [
+      "app_admin_observability_overview_page_tsx",
+      "page_adminobservabilityoverviewredirectpage"
+    ],
+    "74": [
+      "app_admin_observability_gpu_page_tsx",
+      "page_adminobservabilitygpuredirectpage"
+    ],
+    "75": [
+      "app_admin_observability_react_page_tsx",
+      "page_adminobservabilityreactredirectpage"
+    ],
+    "76": [
+      "app_admin_observability_vitals_page_tsx",
+      "page_adminobservabilityvitalsredirectpage"
+    ],
+    "77": [
+      "app_admin_observability_assets_page_tsx",
+      "page_adminobservabilityassetsredirectpage"
+    ],
+    "78": [
+      "app_admin_observability_traces_page_tsx",
+      "page_adminobservabilitytracesredirectpage"
+    ],
+    "79": [
+      "app_robots_ts",
+      "robots_robots"
+    ],
+    "80": [
+      "app_locale_admin_admin_news_create_imagefallback_ts",
+      "imagefallback_resolvefeaturedimagefromblocks"
+    ],
+    "81": [
+      "app_api_tests_cennik_routes_caching_test_ts",
+      "cennik_routes_caching_test_makenextrequest"
+    ],
+    "82": [
+      "app_api_tests_cennik_observability_test_ts",
+      "cennik_observability_test_findmetric"
+    ],
+    "83": [
+      "app_api_auth_lib_webauthnheaders_ts",
+      "webauthnheaders_withwebauthnsecurityheaders"
+    ],
+    "84": [
+      "app_api_medical_travel_dossier_email_route_test_ts",
+      "route_test_builddossierpayload"
+    ],
+    "85": [
+      "app_api_admin_redirects_stats_route_ts",
+      "route_generaterecommendations"
+    ],
+    "86": [
+      "app_api_security_csp_report_route_ts",
+      "route_normalizecspreports"
+    ],
+    "87": [
+      "app_api_lib_tests_authorize_test_ts",
+      "authorize_test_createrequest"
+    ],
+    "88": [
+      "app_global_error_tsx"
+    ],
+    "89": [
+      "app_providers_postfcpproviders_tsx"
+    ],
+    "90": [
+      "app_country_markets_shared_countryhubauthoritypage_tsx"
+    ],
+    "91": [
+      "app_country_markets_shared_comparisonauthoritypage_tsx"
+    ],
+    "92": [
+      "app_country_markets_shared_cityauthoritypage_tsx"
+    ],
+    "93": [
+      "app_locale_marketing_marketingshelldeferred_tsx"
+    ],
+    "94": [
+      "app_locale_admin_admin_observability_overview_page_tsx"
+    ],
+    "95": [
+      "app_locale_marketing_team_page_tsx"
+    ],
+    "96": [
+      "app_locale_marketing_patients_page_tsx"
+    ],
+    "97": [
+      "app_locale_marketing_procedures_page_tsx"
+    ],
+    "98": [
+      "app_locale_marketing_news_page_tsx"
+    ],
+    "99": [
+      "app_locale_marketing_news_slug_page_tsx"
+    ],
+    "100": [
+      "app_locale_marketing_procedures_slug_page_tsx"
+    ],
+    "101": [
+      "app_locale_marketing_patients_slug_page_tsx"
+    ],
+    "102": [
+      "app_locale_marketing_team_slug_page_tsx"
+    ],
+    "103": [
+      "app_locale_marketing_modal_team_slug_page_tsx"
+    ],
+    "104": [
+      "app_i18n_request_ts"
+    ],
+    "105": [
+      "app_i18n_routing_ts"
+    ],
+    "106": [
+      "app_locale_admin_admin_news_create_imagefallback_test_ts"
+    ],
+    "107": [
+      "app_api_price_management_route_test_ts"
+    ],
+    "108": [
+      "app_api_translations_constants_ts"
+    ],
+    "109": [
+      "app_api_bookings_route_test_ts"
+    ],
+    "110": [
+      "app_api_bookings_route_ts"
+    ],
+    "111": [
+      "app_api_health_route_ts"
+    ],
+    "112": [
+      "app_api_locations_route_test_ts"
+    ],
+    "113": [
+      "app_api_content_locations_route_ts"
+    ],
+    "114": [
+      "app_api_gallery_sections_auth_test_ts"
+    ],
+    "115": [
+      "app_api_ai_huggingface_ts"
+    ],
+    "116": [
+      "app_api_ai_schemas_ts"
+    ],
+    "117": [
+      "app_api_availability_route_ts"
+    ],
+    "118": [
+      "app_api_contact_route_ts"
+    ],
+    "119": [
+      "app_api_patients_route_ts"
+    ],
+    "120": [
+      "app_api_procedures_route_test_ts"
+    ],
+    "121": [
+      "app_api_testimonials_route_test_ts"
+    ],
+    "122": [
+      "app_api_visits_route_test_ts"
+    ],
+    "123": [
+      "app_api_tests_public_route_imports_test_ts"
+    ],
+    "124": [
+      "app_api_dashboard_client_messages_route_ts"
+    ],
+    "125": [
+      "app_api_dashboard_prerequisites_route_ts"
+    ],
+    "126": [
+      "app_api_dashboard_client_messages_unread_count_route_ts"
+    ],
+    "127": [
+      "app_api_medieval_travel_lib_config_ts"
+    ],
+    "128": [
+      "app_api_medieval_travel_audit_route_ts"
+    ],
+    "129": [
+      "app_api_medieval_travel_entities_entity_route_ts"
+    ],
+    "130": [
+      "app_api_medieval_travel_audit_archive_route_ts"
+    ],
+    "131": [
+      "app_api_procedures_doctor_prices_route_test_ts"
+    ],
+    "132": [
+      "app_api_procedures_price_list_route_test_ts"
+    ],
+    "133": [
+      "app_api_auth_logout_route_ts"
+    ],
+    "134": [
+      "app_api_auth_password_route_ts"
+    ],
+    "135": [
+      "app_api_auth_me_route_test_ts"
+    ],
+    "136": [
+      "app_api_auth_me_route_ts"
+    ],
+    "137": [
+      "app_api_auth_login_route_test_ts"
+    ],
+    "138": [
+      "app_api_auth_login_route_ts"
+    ],
+    "139": [
+      "app_api_auth_register_route_ts"
+    ],
+    "140": [
+      "app_api_auth_refresh_route_ts"
+    ],
+    "141": [
+      "app_api_chatbot_message_route_test_ts"
+    ],
+    "142": [
+      "app_api_patients_patientid_route_ts"
+    ],
+    "143": [
+      "app_api_patients_patientid_send_email_route_ts"
+    ],
+    "144": [
+      "app_api_patients_patientid_bookings_route_ts"
+    ],
+    "145": [
+      "app_api_patients_patientid_communications_route_ts"
+    ],
+    "146": [
+      "app_api_patients_patientid_send_sms_route_ts"
+    ],
+    "147": [
+      "app_api_patients_patientid_bookings_bookingid_route_ts"
+    ],
+    "148": [
+      "app_api_medical_travel_maps_static_route_route_ts"
+    ],
+    "149": [
+      "app_api_medical_travel_maps_route_estimate_route_ts"
+    ],
+    "150": [
+      "app_api_medical_travel_maps_street_view_route_ts"
+    ],
+    "151": [
+      "app_api_admin_redirects_route_ts"
+    ],
+    "152": [
+      "app_api_admin_redirects_id_route_ts"
+    ],
+    "153": [
+      "app_api_gallery_sections_photos_all_route_test_ts"
+    ],
+    "154": [
+      "app_api_gallery_sections_sectionkey_photos_route_test_ts"
+    ],
+    "155": [
+      "app_api_gallery_sections_sectionkey_photos_reorder_route_test_ts"
+    ],
+    "156": [
+      "app_api_locations_slug_staff_route_ts"
+    ],
+    "157": [
+      "app_api_locations_slug_content_route_ts"
+    ],
+    "158": [
+      "app_api_health_ready_route_ts"
+    ],
+    "159": [
+      "app_api_bookings_id_route_ts"
+    ],
+    "160": [
+      "app_api_bookings_available_slots_route_ts"
+    ],
+    "161": [
+      "app_api_bookings_bulk_delete_route_ts"
+    ],
+    "162": [
+      "app_api_bookings_id_status_route_ts"
+    ]
+  },
+  "gods": [
+    {
+      "id": "route_gethandler",
+      "label": "GETHandler()",
+      "degree": 192
+    },
+    {
+      "id": "route_posthandler",
+      "label": "POSTHandler()",
+      "degree": 166
+    },
+    {
+      "id": "route_puthandler",
+      "label": "PUTHandler()",
+      "degree": 73
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "degree": 67
+    },
+    {
+      "id": "route_get",
+      "label": "GET()",
+      "degree": 59
+    },
+    {
+      "id": "route_deletehandler",
+      "label": "DELETEHandler()",
+      "degree": 56
+    },
+    {
+      "id": "route_patchhandler",
+      "label": "PATCHHandler()",
+      "degree": 27
+    },
+    {
+      "id": "adminauth_requireadminrole",
+      "label": "requireAdminRole()",
+      "degree": 17
+    },
+    {
+      "id": "auth_requirepermission",
+      "label": "requirePermission()",
+      "degree": 14
+    },
+    {
+      "id": "auth_requireadmin",
+      "label": "requireAdmin()",
+      "degree": 11
+    }
+  ]
+}

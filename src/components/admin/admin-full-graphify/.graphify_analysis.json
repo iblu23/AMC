@@ -1,0 +1,670 @@
+{
+  "communities": {
+    "0": [
+      "home_iblu_amc_src_components_admin_procedureeditor_tsx",
+      "procedureeditor_addstep",
+      "procedureeditor_confirmdeletestep",
+      "procedureeditor_executedeletestep",
+      "procedureeditor_fieldclassname",
+      "procedureeditor_generatetempid",
+      "procedureeditor_handlecancelphase10",
+      "procedureeditor_handledragend",
+      "procedureeditor_handledragleave",
+      "procedureeditor_handledragover",
+      "procedureeditor_handledragstart",
+      "procedureeditor_handledrop",
+      "procedureeditor_handleexportphase7payload",
+      "procedureeditor_handlegenerateallsections",
+      "procedureeditor_handlegeneratefaqsection",
+      "procedureeditor_handlegeneratephase3fields",
+      "procedureeditor_handlegeneratephase4outline",
+      "procedureeditor_handlegeneratephase7internallinking",
+      "procedureeditor_handlegeneratephase8eeatmodule",
+      "procedureeditor_handlegeneratesinglesection",
+      "procedureeditor_handleimagepickerselect",
+      "procedureeditor_handlemainimagechange",
+      "procedureeditor_handlephase10generateall",
+      "procedureeditor_handlerestoreorchestrationsnapshot",
+      "procedureeditor_handlesaveorchestrationsnapshot",
+      "procedureeditor_handlestepimagechange",
+      "procedureeditor_handlesubmit",
+      "procedureeditor_listtomultiline",
+      "procedureeditor_loaddata",
+      "procedureeditor_openimagepicker",
+      "procedureeditor_parsecsvlist",
+      "procedureeditor_parselistvalue",
+      "procedureeditor_removestepimage",
+      "procedureeditor_renderfieldlabel",
+      "procedureeditor_updatestep",
+      "procedurestructuredsectionseditor_builddefaultproceduresections"
+    ],
+    "1": [
+      "doctorpriceoverridesmanager_createdoctorpriceformstate",
+      "doctorpriceoverridesmanager_getproceduredefaultconfig",
+      "doctorpriceoverridesmanager_handleprocedurechange",
+      "doctorpriceoverridesmanager_handlesubmit",
+      "doctorpriceoverridesmanager_loaddoctorprices",
+      "doctorpriceoverridesmanager_loaddoctors",
+      "doctorpriceoverridesmanager_opencreateform",
+      "doctorpriceoverridesmanager_openeditform",
+      "home_iblu_amc_src_components_admin_doctorpriceoverridesmanager_tsx",
+      "home_iblu_amc_src_components_admin_pricingdisplay_ts",
+      "home_iblu_amc_src_components_admin_procedurepricingconfigeditor_tsx",
+      "pricingdisplay_builddisplaypricetext",
+      "pricingdisplay_convertfromplnfordisplay",
+      "procedurepricingconfigeditor_buildeditorid",
+      "procedurepricingconfigeditor_createbasepricingcomponent",
+      "procedurepricingconfigeditor_createdefaultpricingconfig",
+      "procedurepricingconfigeditor_createlocalizedtext",
+      "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
+      "procedurepricingconfigeditor_procedurepricingconfigeditor",
+      "procedurepricingconfigeditor_syncbasepricingconfig"
+    ],
+    "2": [
+      "home_iblu_amc_src_components_admin_patientcontentmanager_tsx",
+      "patientcontentmanager_buildpatientcontenthreflangoverrides",
+      "patientcontentmanager_buildpatientcontentschema",
+      "patientcontentmanager_formatjsonfortextarea",
+      "patientcontentmanager_generateslug",
+      "patientcontentmanager_geticoncomponent",
+      "patientcontentmanager_handleaifill",
+      "patientcontentmanager_handledelete",
+      "patientcontentmanager_handleformatschemamarkup",
+      "patientcontentmanager_handleinjecthreflangeverywhere",
+      "patientcontentmanager_handleinjectschemamarkup",
+      "patientcontentmanager_handlereorder",
+      "patientcontentmanager_handlesave",
+      "patientcontentmanager_handletitlechange",
+      "patientcontentmanager_handletogglepublish",
+      "patientcontentmanager_opencreate",
+      "patientcontentmanager_openedit",
+      "patientcontentmanager_parsejsontextarea"
+    ],
+    "3": [
+      "home_iblu_amc_src_components_admin_staffformdata_ts",
+      "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "staffformdata_appendstaffvalue",
+      "staffformdata_buildstaffupdateformdata",
+      "staffmanager_buildstaffautofilltext",
+      "staffmanager_extractstaffschemamarkup",
+      "staffmanager_handledelete",
+      "staffmanager_handledragend",
+      "staffmanager_handleedit",
+      "staffmanager_handleimagechange",
+      "staffmanager_handleinlineedit",
+      "staffmanager_handlenew",
+      "staffmanager_handlesaveallchanges",
+      "staffmanager_handlesubmit",
+      "staffmanager_islocalpreviewurl",
+      "staffmanager_loadstaff",
+      "staffmanager_toschemamarkupstring"
+    ],
+    "4": [
+      "accountsettings_disabletwofactor",
+      "accountsettings_getmfaactionpayload",
+      "accountsettings_getprivilegedmfatoken",
+      "accountsettings_handlesubmit",
+      "accountsettings_refreshsecuritystate",
+      "accountsettings_refreshtwofactorstatus",
+      "accountsettings_refreshwebauthncredentials",
+      "accountsettings_regeneraterecoverycodes",
+      "accountsettings_registerhardwarekey",
+      "accountsettings_revokehardwarekey",
+      "accountsettings_starttwofactorsetup",
+      "accountsettings_validate",
+      "accountsettings_validatemfaactioninput",
+      "accountsettings_verifytwofactorsetup",
+      "home_iblu_amc_src_components_admin_accountsettings_tsx"
+    ],
+    "5": [
+      "gallerysectionsmanager_deselectall",
+      "gallerysectionsmanager_exitselectmode",
+      "gallerysectionsmanager_geterrormessage",
+      "gallerysectionsmanager_getphotourl",
+      "gallerysectionsmanager_handlecreatesection",
+      "gallerysectionsmanager_handledelete",
+      "gallerysectionsmanager_handledeleteselected",
+      "gallerysectionsmanager_handledragend",
+      "gallerysectionsmanager_handleupload",
+      "gallerysectionsmanager_loadsections",
+      "gallerysectionsmanager_selectall",
+      "gallerysectionsmanager_toggleselect",
+      "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx"
+    ],
+    "6": [
+      "clientmessagesmanager_formatdatetime",
+      "clientmessagesmanager_getnextunreadcount",
+      "clientmessagesmanager_getsorticon",
+      "clientmessagesmanager_getstatusclasses",
+      "clientmessagesmanager_handledelete",
+      "clientmessagesmanager_handleexport",
+      "clientmessagesmanager_handleselectmessage",
+      "clientmessagesmanager_handlesort",
+      "clientmessagesmanager_handleupdatestatus",
+      "clientmessagesmanager_loadmessages",
+      "clientmessagesmanager_syncupdatedmessage",
+      "clientmessagesmanager_truncatemessage",
+      "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx"
+    ],
+    "7": [
+      "founderphotosmanager_deselectall",
+      "founderphotosmanager_exitselectmode",
+      "founderphotosmanager_geterrormessage",
+      "founderphotosmanager_getphotourl",
+      "founderphotosmanager_handledelete",
+      "founderphotosmanager_handledeleteselected",
+      "founderphotosmanager_handledragend",
+      "founderphotosmanager_handleedit",
+      "founderphotosmanager_handleupload",
+      "founderphotosmanager_selectall",
+      "founderphotosmanager_toggleselect",
+      "home_iblu_amc_src_components_admin_founderphotosmanager_tsx"
+    ],
+    "8": [
+      "admindashboard_buildlocalizedpath",
+      "admindashboard_handlehashchange",
+      "admindashboard_handlelanguageswitch",
+      "admindashboard_handlenavclick",
+      "admindashboard_lazytabfallback",
+      "admindashboard_loadclientmessagesunreadcount",
+      "admindashboard_loaddashboard",
+      "admindashboard_loadrevenuereport",
+      "admindashboard_parsetabfromhash",
+      "admindashboard_prefetchtabs",
+      "home_iblu_amc_src_components_admin_admindashboard_tsx"
+    ],
+    "9": [
+      "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "testimonialsmanager_handledelete",
+      "testimonialsmanager_handleedit",
+      "testimonialsmanager_handlenew",
+      "testimonialsmanager_handlesavetotalcount",
+      "testimonialsmanager_handlesubmit",
+      "testimonialsmanager_handlesync",
+      "testimonialsmanager_handletogglevisibility",
+      "testimonialsmanager_handletranslate",
+      "testimonialsmanager_loadsettings",
+      "testimonialsmanager_loadtestimonials"
+    ],
+    "10": [
+      "adminsessionmanager_clearsessionclientdata",
+      "adminsessionmanager_gettimeoutminutes",
+      "adminsessionmanager_getwarningminutes",
+      "adminsessionmanager_handleactivityevent",
+      "adminsessionmanager_handlechannelmessage",
+      "adminsessionmanager_handlestoragemessage",
+      "adminsessionmanager_handlevisibilitychange",
+      "adminsessionmanager_isauthorizationerror",
+      "adminsessionmanager_resolveloginredirectreason",
+      "adminsessionmanager_verifysession",
+      "home_iblu_amc_src_components_admin_adminsessionmanager_tsx"
+    ],
+    "11": [
+      "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "staffcalendarmodal_addtimeslot",
+      "staffcalendarmodal_formatdatetime",
+      "staffcalendarmodal_getscheduleforday",
+      "staffcalendarmodal_handleaddblockedtime",
+      "staffcalendarmodal_handledeleteblockedtime",
+      "staffcalendarmodal_handlesaveschedule",
+      "staffcalendarmodal_loadcalendar",
+      "staffcalendarmodal_removetimeslot",
+      "staffcalendarmodal_updatetimeslot"
+    ],
+    "12": [
+      "home_iblu_amc_src_components_admin_imagemanager_tsx",
+      "home_iblu_amc_src_components_admin_procedureimagepicker_tsx",
+      "imagemanager_geterrormessage",
+      "imagemanager_handledelete",
+      "imagemanager_handlefileselect",
+      "imagemanager_loadcategories",
+      "imagemanager_loadimages",
+      "procedureimagepicker_handleconfirm",
+      "procedureimagepicker_handlepagechange",
+      "procedureimagepicker_handleuploadnew"
+    ],
+    "13": [
+      "home_iblu_amc_src_components_admin_procedurestructuredsectionseditor_tsx",
+      "procedurestructuredsectionseditor_addcustomsection",
+      "procedurestructuredsectionseditor_addsectionfrompreset",
+      "procedurestructuredsectionseditor_buildsection",
+      "procedurestructuredsectionseditor_commit",
+      "procedurestructuredsectionseditor_emojiselector",
+      "procedurestructuredsectionseditor_handlemediaupload",
+      "procedurestructuredsectionseditor_ongeneratefaqs",
+      "procedurestructuredsectionseditor_reordersectionmedia",
+      "procedurestructuredsectionseditor_setsectionuploading"
+    ],
+    "14": [
+      "adminusersmanager_getstepuptoken",
+      "adminusersmanager_handlecreateuser",
+      "adminusersmanager_handledeleteuser",
+      "adminusersmanager_handleresendverification",
+      "adminusersmanager_handleterminateusersessions",
+      "adminusersmanager_handletoggledetails",
+      "adminusersmanager_loadusers",
+      "adminusersmanager_loadusersessionoverview",
+      "home_iblu_amc_src_components_admin_adminusersmanager_tsx"
+    ],
+    "15": [
+      "adminlogin_checkauth",
+      "adminlogin_formatlogininfrastructureerror",
+      "adminlogin_getdevicefingerprint",
+      "adminlogin_handlesubmit",
+      "adminlogin_mapreasontomessage",
+      "adminlogin_normalizebackupcode",
+      "adminlogin_normalizetotpcode",
+      "home_iblu_amc_src_components_admin_adminlogin_tsx"
+    ],
+    "16": [
+      "home_iblu_amc_src_components_admin_procedureseofields_tsx",
+      "procedureseofields_handleautogenerate",
+      "procedureseofields_handleformatschemamarkup",
+      "procedureseofields_handlegenerateslug",
+      "procedureseofields_handleinjecthreflangeverywhere",
+      "procedureseofields_handleinjectschemamarkup",
+      "procedureseofields_scoremeter",
+      "procedureseofields_update"
+    ],
+    "17": [
+      "home_iblu_amc_src_components_admin_proceduresmanager_tsx",
+      "proceduresmanager_ensurearray",
+      "proceduresmanager_getproceduresaveerrormessage",
+      "proceduresmanager_getreordererrormessage",
+      "proceduresmanager_if",
+      "proceduresmanager_mergeorderednames",
+      "proceduresmanager_normalizeorderkey",
+      "proceduresmanager_withtimeout"
+    ],
+    "18": [
+      "chatbotmanager_handleclearconversations",
+      "chatbotmanager_handleresetassistantprompt",
+      "chatbotmanager_handleresetprompt",
+      "chatbotmanager_handlesave",
+      "chatbotmanager_handletestresponse",
+      "chatbotmanager_ischatbotconfigpayload",
+      "chatbotmanager_loadconversations",
+      "home_iblu_amc_src_components_admin_chatbotmanager_tsx"
+    ],
+    "19": [
+      "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "staffseofields_handleautogenerate",
+      "staffseofields_handleformatschemamarkup",
+      "staffseofields_handlegenerateslug",
+      "staffseofields_handleinjecthreflangeverywhere",
+      "staffseofields_handleinjectschemamarkup",
+      "staffseofields_scoremeter",
+      "staffseofields_update"
+    ],
+    "20": [
+      "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "staffcertificationsmanager_fetchphotos",
+      "staffcertificationsmanager_handledragleave",
+      "staffcertificationsmanager_handledragover",
+      "staffcertificationsmanager_handledrop",
+      "staffcertificationsmanager_handlephotodelete",
+      "staffcertificationsmanager_handlephotoupload"
+    ],
+    "21": [
+      "home_iblu_amc_src_components_admin_pricemanager_tsx",
+      "pricemanager_handlebulkpricechange",
+      "pricemanager_handlebulkupdate",
+      "pricemanager_handleopenbulkupdate",
+      "pricemanager_handlesaveexchangerates",
+      "pricemanager_handlesaveratesettings",
+      "pricemanager_loaddata"
+    ],
+    "22": [
+      "categoryeditor_handlebackgroundchange",
+      "categoryeditor_handledeletebackground",
+      "categoryeditor_handledeleteicon",
+      "categoryeditor_handleiconchange",
+      "categoryeditor_handlesubmit",
+      "home_iblu_amc_src_components_admin_categoryeditor_tsx"
+    ],
+    "23": [
+      "home_iblu_amc_src_components_admin_profilesmediauploader_tsx",
+      "profilesmediauploader_handledeletemedia",
+      "profilesmediauploader_handledescupload",
+      "profilesmediauploader_handledragover",
+      "profilesmediauploader_handledrop",
+      "profilesmediauploader_handleprofileupload"
+    ],
+    "24": [
+      "home_iblu_amc_src_components_admin_sectionbackgroundsmanager_tsx",
+      "sectionbackgroundsmanager_getbackground",
+      "sectionbackgroundsmanager_getbackgroundurl",
+      "sectionbackgroundsmanager_handledelete",
+      "sectionbackgroundsmanager_handleupload",
+      "sectionbackgroundsmanager_loadbackgrounds"
+    ],
+    "25": [
+      "agentplatformmanager_formatdatetime",
+      "agentplatformmanager_handlesubmit",
+      "agentplatformmanager_loadsnapshot",
+      "agentplatformmanager_parsejsonvalue",
+      "agentplatformmanager_toerrormessage",
+      "home_iblu_amc_src_components_admin_agentplatformmanager_tsx"
+    ],
+    "26": [
+      "home_iblu_amc_src_components_admin_usebatchupload_ts",
+      "usebatchupload_createuploaditemid",
+      "usebatchupload_defaulterrormessage",
+      "usebatchupload_getbatchuploadstats",
+      "usebatchupload_summarizebatchuploaditems",
+      "usebatchupload_usebatchupload"
+    ],
+    "27": [
+      "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "newsmanager_handlevisibilitychange",
+      "newsmanager_hasseo",
+      "newsmanager_refreshnewslist",
+      "newsmanager_resolvepreviewimage"
+    ],
+    "28": [
+      "home_iblu_amc_src_components_admin_translationtabs_tsx",
+      "translationtabs_handleautotranslate",
+      "translationtabs_handlesave",
+      "translationtabs_handleverifyautotranslations",
+      "translationtabs_loadtranslations"
+    ],
+    "29": [
+      "home_iblu_amc_src_components_admin_procedurefaqmoduleeditor_tsx",
+      "procedurefaqmoduleeditor_listvalue",
+      "procedurefaqmoduleeditor_normalizeprocedurefaqlocale",
+      "procedurefaqmoduleeditor_parselist",
+      "procedurefaqmoduleeditor_updatefaqmodule"
+    ],
+    "30": [
+      "home_iblu_amc_src_components_admin_webanalyticsdashboard_tsx",
+      "webanalyticsdashboard_buildaireporttext",
+      "webanalyticsdashboard_getdefaultenddate",
+      "webanalyticsdashboard_getdefaultstartdate",
+      "webanalyticsdashboard_webanalyticsdashboard"
+    ],
+    "31": [
+      "adminnavigationaccess_canviewadminnavitem",
+      "adminnavigationaccess_filteradminnavitems",
+      "adminnavigationaccess_getallowedrolesfornavitem",
+      "adminnavigationaccess_groupadminnavitems",
+      "home_iblu_amc_src_components_admin_adminnavigationaccess_ts"
+    ],
+    "32": [
+      "home_iblu_amc_src_components_admin_proceduredesignermodal_tsx",
+      "proceduredesignermodal_normalizetextlist",
+      "proceduredesignermodal_normalizeurl",
+      "proceduredesignermodal_proceduredesignermodal"
+    ],
+    "33": [
+      "actionmenu_handleescape",
+      "actionmenu_handlepointerdown",
+      "actionmenu_handlescroll",
+      "home_iblu_amc_src_components_admin_actionmenu_tsx"
+    ],
+    "34": [
+      "home_iblu_amc_src_components_admin_procedurenameselect_tsx",
+      "procedurenameselect_invalidateprocedurenamecache",
+      "procedurenameselect_normalizeprocedurenames",
+      "procedurenameselect_procedurenameselect"
+    ],
+    "35": [
+      "home_iblu_amc_src_components_admin_proceduremediamanager_tsx",
+      "proceduremediamanager_formatbytes",
+      "proceduremediamanager_inferuploadmode",
+      "proceduremediamanager_proceduremediamanager"
+    ],
+    "36": [
+      "home_iblu_amc_src_components_admin_procedurecategoryselect_tsx",
+      "procedurecategoryselect_invalidateprocedurecategorycache",
+      "procedurecategoryselect_procedurecategoryselect"
+    ],
+    "37": [
+      "aiformfillbutton_buildaipayload",
+      "aiformfillbutton_handlefill",
+      "home_iblu_amc_src_components_admin_aiformfillbutton_tsx"
+    ],
+    "38": [
+      "adminapp_adminapp",
+      "home_iblu_amc_src_components_admin_adminapp_tsx"
+    ],
+    "39": [
+      "home_iblu_amc_src_components_admin_medicaluploadprogress_tsx",
+      "medicaluploadprogress_medicaluploadprogress"
+    ],
+    "40": [
+      "admincachenotice_admincachenotice",
+      "home_iblu_amc_src_components_admin_admincachenotice_tsx"
+    ],
+    "41": [
+      "home_iblu_amc_src_components_admin_seosentinel_tsx",
+      "seosentinel_handlecopy"
+    ],
+    "42": [
+      "home_iblu_amc_src_components_admin_pricemanagerunified_tsx",
+      "pricemanagerunified_pricemanagerunified"
+    ],
+    "43": [
+      "home_iblu_amc_src_components_admin_localseomanager_tsx",
+      "localseomanager_localseomanager"
+    ],
+    "44": [
+      "batchuploadprogresspanel_batchuploadprogresspanel",
+      "home_iblu_amc_src_components_admin_batchuploadprogresspanel_tsx"
+    ],
+    "45": [
+      "home_iblu_amc_src_components_admin_procedurefieldsuggestions_tsx",
+      "procedurefieldsuggestions_onkeydown"
+    ],
+    "46": [
+      "dashboard_handlecardclick",
+      "home_iblu_amc_src_components_admin_dashboard_tsx"
+    ],
+    "47": [
+      "home_iblu_amc_src_components_admin_adminstatuspanel_tsx"
+    ],
+    "48": [
+      "home_iblu_amc_src_components_admin_savestatusbar_tsx"
+    ],
+    "49": [
+      "home_iblu_amc_src_components_admin_adminoperationprogresspanel_tsx"
+    ],
+    "50": [
+      "home_iblu_amc_src_components_admin_managedsubcategoryfield_tsx"
+    ],
+    "51": [
+      "home_iblu_amc_src_components_admin_procedureintegrationstrip_tsx"
+    ],
+    "52": [
+      "home_iblu_amc_src_components_admin_procedureaiorchestrationpanel_tsx"
+    ],
+    "53": [
+      "proceduredesignertokens_ts"
+    ],
+    "54": [
+      "home_iblu_amc_src_components_admin_sharedclasses_ts"
+    ]
+  },
+  "cohesion": {
+    "0": 0.07,
+    "1": 0.19,
+    "2": 0.18,
+    "3": 0.15,
+    "4": 0.28,
+    "5": 0.21,
+    "6": 0.18,
+    "7": 0.21,
+    "8": 0.25,
+    "9": 0.2,
+    "10": 0.24,
+    "11": 0.2,
+    "12": 0.27,
+    "13": 0.31,
+    "14": 0.42,
+    "15": 0.32,
+    "16": 0.32,
+    "17": 0.29,
+    "18": 0.29,
+    "19": 0.32,
+    "20": 0.43,
+    "21": 0.33,
+    "22": 0.33,
+    "23": 0.47,
+    "24": 0.33,
+    "25": 0.6,
+    "26": 0.33,
+    "27": 0.5,
+    "28": 0.4,
+    "29": 0.4,
+    "30": 0.4,
+    "31": 0.6,
+    "32": 0.5,
+    "33": 0.5,
+    "34": 0.5,
+    "35": 0.67,
+    "36": 0.67,
+    "37": 1.0,
+    "38": 1.0,
+    "39": 1.0,
+    "40": 1.0,
+    "41": 1.0,
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0,
+    "47": 1.0,
+    "48": 1.0,
+    "49": 1.0,
+    "50": 1.0,
+    "51": 1.0,
+    "52": 1.0,
+    "53": 1.0,
+    "54": 1.0
+  },
+  "gods": [
+    {
+      "id": "accountsettings_refreshsecuritystate",
+      "label": "refreshSecurityState()",
+      "degree": 8
+    },
+    {
+      "id": "patientcontentmanager_generateslug",
+      "label": "generateSlug()",
+      "degree": 6
+    },
+    {
+      "id": "doctorpriceoverridesmanager_createdoctorpriceformstate",
+      "label": "createDoctorPriceFormState()",
+      "degree": 6
+    },
+    {
+      "id": "procedurepricingconfigeditor_createbasepricingcomponent",
+      "label": "createBasePricingComponent()",
+      "degree": 5
+    },
+    {
+      "id": "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
+      "label": "normalizeSimplifiedPricingConfig()",
+      "degree": 5
+    },
+    {
+      "id": "procedurepricingconfigeditor_createdefaultpricingconfig",
+      "label": "createDefaultPricingConfig()",
+      "degree": 5
+    },
+    {
+      "id": "procedureeditor_updatestep",
+      "label": "updateStep()",
+      "degree": 5
+    },
+    {
+      "id": "accountsettings_regeneraterecoverycodes",
+      "label": "regenerateRecoveryCodes()",
+      "degree": 5
+    },
+    {
+      "id": "accountsettings_disabletwofactor",
+      "label": "disableTwoFactor()",
+      "degree": 5
+    },
+    {
+      "id": "doctorpriceoverridesmanager_getproceduredefaultconfig",
+      "label": "getProcedureDefaultConfig()",
+      "degree": 5
+    }
+  ],
+  "surprises": [
+    {
+      "source": "handleProcedureChange()",
+      "target": "buildDisplayPriceText()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/DoctorPriceOverridesManager.tsx",
+        "/home/iblu/AMC/src/components/admin/pricingDisplay.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; peripheral node `handleProcedureChange()` unexpectedly reaches hub `buildDisplayPriceText()`"
+    },
+    {
+      "source": "getProcedureDefaultConfig()",
+      "target": "createDefaultPricingConfig()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/DoctorPriceOverridesManager.tsx",
+        "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    },
+    {
+      "source": "getProcedureDefaultConfig()",
+      "target": "syncBasePricingConfig()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/DoctorPriceOverridesManager.tsx",
+        "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    },
+    {
+      "source": "createDoctorPriceFormState()",
+      "target": "syncBasePricingConfig()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/DoctorPriceOverridesManager.tsx",
+        "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    },
+    {
+      "source": "handlePageChange()",
+      "target": "loadImages()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/ProcedureImagePicker.tsx",
+        "/home/iblu/AMC/src/components/admin/ImageManager.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `buildDefaultProcedureSections()` connect `Community 0` to `Community 13`?",
+      "why": "High betweenness centrality (0.005) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 2 inferred relationships involving `createDoctorPriceFormState()` (e.g. with `buildDisplayPriceText()` and `syncBasePricingConfig()`) actually correct?",
+      "why": "`createDoctorPriceFormState()` has 2 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

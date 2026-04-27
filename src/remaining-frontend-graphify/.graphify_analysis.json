@@ -1,0 +1,295 @@
+{
+  "communities": {
+    "0": [
+      "stores_visualstylesstore_ts",
+      "visualstylesstore_useanimationconfig",
+      "visualstylesstore_usephotofilter",
+      "visualstylesstore_usesections",
+      "visualstylesstore_usetoneofvoice",
+      "visualstylesstore_usetypographyscale"
+    ],
+    "1": [
+      "contexts_localecontext_tsx",
+      "localecontext_interpolate",
+      "localecontext_localeprovider",
+      "localecontext_normalizelocale",
+      "localecontext_resolvemessage"
+    ],
+    "2": [
+      "contexts_themeconfigcontext_tsx",
+      "themeconfigcontext_injectcssvariables",
+      "themeconfigcontext_loadthemefromstorage",
+      "themeconfigcontext_savethemetostorage",
+      "themeconfigcontext_themeconfigprovider"
+    ],
+    "3": [
+      "contexts_cookieconsentcontext_tsx",
+      "cookieconsentcontext_cookieconsentprovider",
+      "cookieconsentcontext_detectregionfromcountry",
+      "cookieconsentcontext_usecookieconsent"
+    ],
+    "4": [
+      "contexts_loadingoverlaycontext_tsx",
+      "loadingoverlaycontext_loadingoverlayprovider",
+      "loadingoverlaycontext_useloadingoverlay"
+    ],
+    "5": [
+      "cn_cn",
+      "design_system_utils_cn_ts"
+    ],
+    "6": [
+      "design_system_tokens_themes_index_ts",
+      "index_getthemebundle"
+    ],
+    "7": [
+      "design_system_a11y_focustrap_tsx",
+      "focustrap_focustrap"
+    ],
+    "8": [
+      "design_system_a11y_visuallyhidden_tsx",
+      "visuallyhidden_visuallyhidden"
+    ],
+    "9": [
+      "design_system_a11y_liveregion_tsx",
+      "liveregion_liveregion"
+    ],
+    "10": [
+      "design_system_a11y_skiptocontent_tsx",
+      "skiptocontent_skiptocontent"
+    ],
+    "11": [
+      "design_system_motion_scrollreveal_tsx",
+      "scrollreveal_scrollreveal"
+    ],
+    "12": [
+      "design_system_components_glasspanel_glasspanel_test_tsx",
+      "glasspanel_test_renderpanel"
+    ],
+    "13": [
+      "design_system_components_core_pagination_pagination_tsx",
+      "pagination_pagination"
+    ],
+    "14": [
+      "design_system_components_core_modaldialog_modaldialog_tsx",
+      "modaldialog_modaldialog"
+    ],
+    "15": [
+      "checkboxfield_checkboxfield",
+      "design_system_components_core_checkboxfield_checkboxfield_tsx"
+    ],
+    "16": [
+      "design_system_components_core_selectfield_selectfield_tsx",
+      "selectfield_selectfield"
+    ],
+    "17": [
+      "design_system_components_core_textinput_textinput_tsx",
+      "textinput_textinput"
+    ],
+    "18": [
+      "design_system_components_core_glasspanel_glasspanel_tsx",
+      "glasspanel_glasspanel"
+    ],
+    "19": [
+      "design_system_components_core_disclosurepanel_disclosurepanel_tsx",
+      "disclosurepanel_disclosurepanel"
+    ],
+    "20": [
+      "design_system_components_core_validationmessage_validationmessage_tsx",
+      "validationmessage_validationmessage"
+    ],
+    "21": [
+      "datatable_datatable",
+      "design_system_components_core_datatable_datatable_tsx"
+    ],
+    "22": [
+      "design_system_components_core_formfield_formfield_tsx",
+      "formfield_formfield"
+    ],
+    "23": [
+      "design_system_components_core_switchfield_switchfield_tsx",
+      "switchfield_switchfield"
+    ],
+    "24": [
+      "design_system_components_core_sectionheader_sectionheader_tsx",
+      "sectionheader_sectionheader"
+    ],
+    "25": [
+      "design_system_components_core_toast_toast_tsx",
+      "toast_toast"
+    ],
+    "26": [
+      "design_system_components_core_textareafield_textareafield_tsx",
+      "textareafield_textareafield"
+    ],
+    "27": [
+      "design_system_components_core_radiogroupfield_radiogroupfield_tsx",
+      "radiogroupfield_radiogroupfield"
+    ],
+    "28": [
+      "design_system_components_core_tabs_tabs_tsx",
+      "tabs_tabs"
+    ],
+    "29": [
+      "alertbanner_alertbanner",
+      "design_system_components_core_alertbanner_alertbanner_tsx"
+    ],
+    "30": [
+      "cennikviewpreferencesstore_dedupe",
+      "stores_cennikviewpreferencesstore_ts"
+    ],
+    "31": [
+      "animations_createviewportanimation",
+      "constants_animations_ts"
+    ],
+    "32": [
+      "design_system_index_ts"
+    ],
+    "33": [
+      "design_system_components_index_ts"
+    ],
+    "34": [
+      "design_system_primitives_index_ts"
+    ],
+    "35": [
+      "design_system_tokens_types_ts"
+    ],
+    "36": [
+      "design_system_tokens_index_ts"
+    ],
+    "37": [
+      "design_system_a11y_index_ts"
+    ],
+    "38": [
+      "design_system_motion_variants_ts"
+    ],
+    "39": [
+      "design_system_motion_index_ts"
+    ],
+    "40": [
+      "design_system_primitives_button_index_ts"
+    ],
+    "41": [
+      "design_system_primitives_button_button_variants_ts"
+    ],
+    "42": [
+      "design_system_components_glasspanel_glasspanel_variants_ts"
+    ],
+    "43": [
+      "design_system_components_glasspanel_index_ts"
+    ],
+    "44": [
+      "design_system_components_core_index_ts"
+    ],
+    "45": [
+      "design_system_components_core_pagination_index_ts"
+    ],
+    "46": [
+      "design_system_components_core_modaldialog_index_ts"
+    ],
+    "47": [
+      "design_system_components_core_checkboxfield_index_ts"
+    ],
+    "48": [
+      "design_system_components_core_selectfield_index_ts"
+    ],
+    "49": [
+      "design_system_components_core_textinput_index_ts"
+    ],
+    "50": [
+      "design_system_components_core_glasspanel_index_ts"
+    ],
+    "51": [
+      "design_system_components_core_disclosurepanel_index_ts"
+    ],
+    "52": [
+      "design_system_components_core_validationmessage_index_ts"
+    ],
+    "53": [
+      "design_system_components_core_datatable_index_ts"
+    ],
+    "54": [
+      "design_system_components_core_formfield_index_ts"
+    ],
+    "55": [
+      "design_system_components_core_switchfield_index_ts"
+    ],
+    "56": [
+      "design_system_components_core_sectionheader_index_ts"
+    ],
+    "57": [
+      "design_system_components_core_toast_index_ts"
+    ],
+    "58": [
+      "design_system_components_core_textareafield_index_ts"
+    ],
+    "59": [
+      "design_system_components_core_radiogroupfield_index_ts"
+    ],
+    "60": [
+      "design_system_components_core_tabs_index_ts"
+    ],
+    "61": [
+      "design_system_components_core_alertbanner_index_ts"
+    ],
+    "62": [
+      "design_system_primitives_button_button_stories_tsx"
+    ],
+    "63": [
+      "design_system_primitives_button_button_tsx"
+    ],
+    "64": [
+      "design_system_primitives_button_button_test_tsx"
+    ],
+    "65": [
+      "design_system_components_glasspanel_glasspanel_stories_tsx"
+    ],
+    "66": [
+      "design_system_components_glasspanel_glasspanel_tsx"
+    ],
+    "67": [
+      "stores_cennikfiltersstore_ts"
+    ],
+    "68": [
+      "stores_financialstore_ts"
+    ],
+    "69": [
+      "stores_cenniklivestore_ts"
+    ],
+    "70": [
+      "stores_cennikuistore_ts"
+    ],
+    "71": [
+      "stores_medicaltravelwizardstore_ts"
+    ],
+    "72": [
+      "contexts_index_ts"
+    ],
+    "73": [
+      "constants_schemas_ts"
+    ],
+    "74": [
+      "types_theme_ts"
+    ],
+    "75": [
+      "types_react_devtools_d_ts"
+    ],
+    "76": [
+      "types_jsonwebtoken_d_ts"
+    ],
+    "77": [
+      "types_global_d_ts"
+    ]
+  },
+  "gods": [
+    {
+      "id": "localecontext_normalizelocale",
+      "label": "normalizeLocale()",
+      "degree": 2
+    },
+    {
+      "id": "localecontext_localeprovider",
+      "label": "LocaleProvider()",
+      "degree": 2
+    }
+  ]
+}
