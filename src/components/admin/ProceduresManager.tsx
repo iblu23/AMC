@@ -526,6 +526,7 @@ export default function ProceduresManager() {
         []
     );
     const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+    const [expandedSubcategories, setExpandedSubcategories] = useState<Set<string>>(new Set());
     const [designerModal, setDesignerModal] = useState<{
         open: boolean;
         procedureId?: number;
@@ -659,12 +660,18 @@ export default function ProceduresManager() {
             setCategories(categoriesRes.data || []);
             setManagedCategories(managedCategoriesRes.data || []);
 
-            // Expand all categories by default as soon as procedure data lands.
+            // Expand all categories and subcategories by default as soon as procedure data lands.
             const allCategories = new Set(
                 (proceduresRes.data || []).map((p) => p.category || 'Inne')
             );
+            const allSubcategoryKeys = new Set(
+                (proceduresRes.data || []).map(
+                    (p) => `${p.category || 'Inne'}|||${p.subcategory || 'Ogólne'}`
+                )
+            );
             logger.log('[ProceduresManager] Categories to expand:', Array.from(allCategories));
             setExpandedCategories(allCategories);
+            setExpandedSubcategories(allSubcategoryKeys);
             setLoading(false);
 
             // Secondary data (staff) should never block initial manager rendering.
@@ -1132,6 +1139,19 @@ export default function ProceduresManager() {
                 next.delete(category);
             } else {
                 next.add(category);
+            }
+            return next;
+        });
+    };
+
+    const toggleSubcategory = (category: string, subcategory: string) => {
+        const key = `${category}|||${subcategory}`;
+        setExpandedSubcategories((prev) => {
+            const next = new Set(prev);
+            if (next.has(key)) {
+                next.delete(key);
+            } else {
+                next.add(key);
             }
             return next;
         });
@@ -1784,19 +1804,56 @@ export default function ProceduresManager() {
                                                 .map((subcategory) => {
                                                     const subcategoryProcedures =
                                                         subcategories[subcategory];
+                                                    const subcategoryKey = `${category}|||${subcategory}`;
+                                                    const isSubcategoryExpanded =
+                                                        expandedSubcategories.has(subcategoryKey);
                                                     return (
                                                         <div key={subcategory}>
-                                                            {subcategory !== 'Ogólne' && (
-                                                                <div className="flex items-center justify-between mb-2 ml-2">
-                                                                    <div className="flex items-center gap-2">
+                                                            <div className="flex items-center justify-between mb-2 ml-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    {subcategory !== 'Ogólne' && (
                                                                         <SortableDragHandle
                                                                             id={subcategory}
                                                                             label={`Przeciągnij aby zmienić kolejność podkategorii ${subcategory}`}
                                                                         />
+                                                                    )}
+                                                                    <button
+                                                                        onClick={() =>
+                                                                            toggleSubcategory(
+                                                                                category,
+                                                                                subcategory
+                                                                            )
+                                                                        }
+                                                                        className="flex items-center gap-1.5 text-left hover:text-[#1D5394] transition-colors"
+                                                                        aria-expanded={
+                                                                            isSubcategoryExpanded
+                                                                        }
+                                                                        aria-label={`${isSubcategoryExpanded ? 'Zwiń' : 'Rozwiń'} podkategorię ${subcategory}`}
+                                                                    >
+                                                                        {isSubcategoryExpanded ? (
+                                                                            <ChevronDown
+                                                                                size={14}
+                                                                                className="text-[#5A6A7E]"
+                                                                            />
+                                                                        ) : (
+                                                                            <ChevronRight
+                                                                                size={14}
+                                                                                className="text-[#5A6A7E]"
+                                                                            />
+                                                                        )}
                                                                         <h4 className="text-sm font-medium text-[#5A6A7E]">
                                                                             {subcategory}
+                                                                            <span className="ml-1.5 text-xs font-normal text-[#8898A8]">
+                                                                                (
+                                                                                {
+                                                                                    subcategoryProcedures.length
+                                                                                }
+                                                                                )
+                                                                            </span>
                                                                         </h4>
-                                                                    </div>
+                                                                    </button>
+                                                                </div>
+                                                                {subcategory !== 'Ogólne' && (
                                                                     <ActionMenu
                                                                         ariaLabel={`Akcje dla podkategorii ${subcategory}`}
                                                                         items={[
@@ -1853,32 +1910,42 @@ export default function ProceduresManager() {
                                                                             },
                                                                         ]}
                                                                     />
-                                                                </div>
+                                                                )}
+                                                            </div>
+                                                            {isSubcategoryExpanded && (
+                                                                <SortableProcedureGroup
+                                                                    procedures={
+                                                                        subcategoryProcedures
+                                                                    }
+                                                                    selectedProcedureIds={
+                                                                        selectedProcedureIds
+                                                                    }
+                                                                    onDragEnd={(activeId, overId) =>
+                                                                        handleProcedureDragEnd(
+                                                                            category,
+                                                                            subcategory,
+                                                                            activeId,
+                                                                            overId
+                                                                        )
+                                                                    }
+                                                                    onOpenEditor={
+                                                                        openProcedureEditor
+                                                                    }
+                                                                    onToggleSelect={
+                                                                        toggleSelectProcedure
+                                                                    }
+                                                                    onEdit={handleEdit}
+                                                                    onMediaUpload={
+                                                                        handleMediaUpload
+                                                                    }
+                                                                    onManageStaff={
+                                                                        handleManageStaff
+                                                                    }
+                                                                    onDeleteConfirm={
+                                                                        setProcedureDeleteConfirm
+                                                                    }
+                                                                />
                                                             )}
-                                                            <SortableProcedureGroup
-                                                                procedures={subcategoryProcedures}
-                                                                selectedProcedureIds={
-                                                                    selectedProcedureIds
-                                                                }
-                                                                onDragEnd={(activeId, overId) =>
-                                                                    handleProcedureDragEnd(
-                                                                        category,
-                                                                        subcategory,
-                                                                        activeId,
-                                                                        overId
-                                                                    )
-                                                                }
-                                                                onOpenEditor={openProcedureEditor}
-                                                                onToggleSelect={
-                                                                    toggleSelectProcedure
-                                                                }
-                                                                onEdit={handleEdit}
-                                                                onMediaUpload={handleMediaUpload}
-                                                                onManageStaff={handleManageStaff}
-                                                                onDeleteConfirm={
-                                                                    setProcedureDeleteConfirm
-                                                                }
-                                                            />
                                                         </div>
                                                     );
                                                 })}
