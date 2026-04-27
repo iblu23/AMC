@@ -384,3 +384,14 @@ export const procedureStepsBulkSchema = z.object({
 export const reorderStepsSchema = z.object({
     step_ids: z.array(z.number().int()).min(1),
 });
+
+export const reorderProceduresSchema = z.object({
+    items: z
+        .array(
+            z.object({
+                id: z.number().int().positive(),
+                order_index: z.number().int().min(0),
+            })
+        )
+        .min(1),
+});

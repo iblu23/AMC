@@ -19,6 +19,7 @@ import {
     listProcedureStepsInService,
     listPriceListInService,
     removeProcedureCategoryInService,
+    reorderProceduresInService,
     reorderProcedureStepsInService,
     revertProcedureTreatmentVersionInService,
     saveProcedureStepsBulkInService,
@@ -42,6 +43,7 @@ import {
     procedureTreatmentCommentSchema,
     procedureTreatmentRevertSchema,
     procedureUpdateSchema,
+    reorderProceduresSchema,
     reorderStepsSchema,
 } from '@/server/validators/procedures';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
@@ -921,6 +923,20 @@ export async function removeProcedureCategory(request: NextRequest, category: st
         });
     } catch (error) {
         return handleError(error, 'Failed to delete category');
+    }
+}
+
+export async function reorderProcedures(request: NextRequest) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const payload = reorderProceduresSchema.parse(await request.json());
+        await reorderProceduresInService(payload.items);
+        invalidateProceduresContent();
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        return handleError(error, 'Failed to reorder procedures');
     }
 }
 

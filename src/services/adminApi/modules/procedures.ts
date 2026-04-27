@@ -116,6 +116,13 @@ export const createProceduresModule = (
         });
     },
 
+    reorderProcedures(items: Array<{ id: number; order_index: number }>) {
+        return client.request<void>('/procedures/reorder', {
+            method: 'PATCH',
+            body: JSON.stringify({ items }),
+        });
+    },
+
     deleteCategory(category: string, subcategory?: string) {
         const url = subcategory
             ? `/procedures/categories/${encodeURIComponent(category)}?subcategory=${encodeURIComponent(subcategory)}`

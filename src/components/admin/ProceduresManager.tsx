@@ -29,7 +29,24 @@ import {
     AlertTriangle,
     Check,
     Film,
+    GripVertical,
 } from 'lucide-react';
+import {
+    DndContext,
+    PointerSensor,
+    KeyboardSensor,
+    closestCenter,
+    useSensor,
+    useSensors,
+    type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+    SortableContext,
+    useSortable,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import ActionMenu from './ActionMenu';
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
@@ -73,6 +90,31 @@ const ensureArray = (val: unknown): number[] => {
     }
     return [];
 };
+
+function SortableDragHandle({ id, label }: { id: string | number; label: string }) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id,
+    });
+
+    return (
+        <button
+            ref={setNodeRef}
+            type="button"
+            style={{
+                transform: CSS.Transform.toString(transform),
+                transition,
+                opacity: isDragging ? 0.5 : 1,
+            }}
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing rounded-lg p-1.5 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394] transition-colors"
+            aria-label={label}
+            title={label}
+        >
+            <GripVertical size={16} />
+        </button>
+    );
+}
 
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -158,7 +200,10 @@ export default function ProceduresManager() {
         createSubcategory,
         updateSubcategory,
         deleteSubcategory,
+        reorderSubcategories,
     } = useManagedSubcategories();
+    const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
+    const [subcategoryOrder, setSubcategoryOrder] = useState<string[]>([]);
 
     const orderedManagedSubcategories = useMemo(
         () =>
@@ -656,6 +701,139 @@ export default function ProceduresManager() {
         });
     };
 
+    useEffect(() => {
+        const managedNames = [...managedCategories]
+            .filter((item) => item.name?.trim())
+            .sort(
+                (left, right) =>
+                    left.order_index - right.order_index ||
+                    left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+            )
+            .map((item) => item.name.trim());
+        const existing = new Set(managedNames.map((name) => name.toLocaleLowerCase('pl-PL')));
+        const fromProcedures = procedures
+            .map((procedure) => procedure.category?.trim())
+            .filter((name): name is string => Boolean(name))
+            .filter((name) => !existing.has(name.toLocaleLowerCase('pl-PL')))
+            .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+        setCategoryOrder([...managedNames, ...fromProcedures]);
+    }, [managedCategories, procedures]);
+
+    useEffect(() => {
+        const ordered = orderedManagedSubcategories.map((item) => item.name.trim());
+        const managedSet = new Set(ordered.map((name) => name.toLocaleLowerCase('pl-PL')));
+        const fromProcedures = procedures
+            .map((procedure) => procedure.subcategory?.trim())
+            .filter((name): name is string => Boolean(name))
+            .filter((name) => !managedSet.has(name.toLocaleLowerCase('pl-PL')))
+            .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+        setSubcategoryOrder(['Ogólne', ...ordered, ...fromProcedures]);
+    }, [orderedManagedSubcategories, procedures]);
+
+    const handleCategoryDragEnd = useCallback(
+        async (event: DragEndEvent) => {
+            const { active, over } = event;
+            if (!over || active.id === over.id) return;
+
+            const oldIndex = categoryOrder.indexOf(String(active.id));
+            const newIndex = categoryOrder.indexOf(String(over.id));
+            if (oldIndex === -1 || newIndex === -1) return;
+
+            const next = [...categoryOrder];
+            const [moved] = next.splice(oldIndex, 1);
+            next.splice(newIndex, 0, moved);
+            setCategoryOrder(next);
+
+            const managedMap = new Map(
+                managedCategories.map((item) => [item.name.toLocaleLowerCase('pl-PL'), item.id] as const)
+            );
+            const orderedIds = next
+                .map((name) => managedMap.get(name.toLocaleLowerCase('pl-PL')))
+                .filter((id): id is number => typeof id === 'number');
+
+            if (orderedIds.length > 0) {
+                await adminApi.reorderManagedCategories(orderedIds);
+                await loadData();
+            }
+        },
+        [categoryOrder, managedCategories, loadData]
+    );
+
+    const handleSubcategoryDragEnd = useCallback(
+        async (event: DragEndEvent) => {
+            const { active, over } = event;
+            if (!over || active.id === over.id) return;
+
+            const oldIndex = subcategoryOrder.indexOf(String(active.id));
+            const newIndex = subcategoryOrder.indexOf(String(over.id));
+            if (oldIndex === -1 || newIndex === -1) return;
+
+            const next = [...subcategoryOrder];
+            const [moved] = next.splice(oldIndex, 1);
+            next.splice(newIndex, 0, moved);
+            setSubcategoryOrder(next);
+
+            const managedByName = new Map(
+                orderedManagedSubcategories.map((item) => [
+                    item.name.toLocaleLowerCase('pl-PL'),
+                    item.id,
+                ] as const)
+            );
+            const ids = next
+                .map((name) => managedByName.get(name.toLocaleLowerCase('pl-PL')))
+                .filter((id): id is number => typeof id === 'number');
+            if (ids.length > 0) {
+                await reorderSubcategories(ids);
+            }
+        },
+        [orderedManagedSubcategories, reorderSubcategories, subcategoryOrder]
+    );
+
+    const handleProcedureDragEnd = useCallback(
+        async (category: string, subcategory: string, event: DragEndEvent) => {
+            const { active, over } = event;
+            if (!over || active.id === over.id) return;
+
+            const scoped = procedures.filter(
+                (item) =>
+                    (item.category || 'Inne') === category &&
+                    (item.subcategory || 'Ogólne') === subcategory
+            );
+            const oldIndex = scoped.findIndex((item) => item.id === active.id);
+            const newIndex = scoped.findIndex((item) => item.id === over.id);
+            if (oldIndex === -1 || newIndex === -1) return;
+
+            const reordered = [...scoped];
+            const [moved] = reordered.splice(oldIndex, 1);
+            reordered.splice(newIndex, 0, moved);
+
+            setProcedures((prev) => {
+                const ids = reordered.map((item) => item.id);
+                const byId = new Map(prev.map((item) => [item.id, item]));
+                let cursor = 0;
+                return prev.map((item) => {
+                    if (!ids.includes(item.id)) return item;
+                    const nextItem = byId.get(ids[cursor]);
+                    cursor += 1;
+                    return nextItem ?? item;
+                });
+            });
+
+            await adminApi.reorderProcedures(
+                reordered.map((item, index) => ({ id: item.id, order_index: index }))
+            );
+            await loadData();
+        },
+        [procedures, loadData]
+    );
+
+    const categoryPosition = new Map(
+        categoryOrder.map((name, index) => [name.toLocaleLowerCase('pl-PL'), index] as const)
+    );
+    const subcategoryPosition = new Map(
+        subcategoryOrder.map((name, index) => [name.toLocaleLowerCase('pl-PL'), index] as const)
+    );
+
     const filteredProcedures = procedures
         .filter((p) => {
             const matchesSearch =
@@ -665,19 +843,37 @@ export default function ProceduresManager() {
             const matchesCategory = !categoryFilter || p.category === categoryFilter;
             return matchesSearch && matchesCategory;
         })
-        // Ensure deterministic ordering so newly added/updated procedures appear
-        // in the correct position for the current filters
         .sort((a, b) => {
-            const categoryA = (a.category || '').toLowerCase();
-            const categoryB = (b.category || '').toLowerCase();
+            const categoryA = (a.category || 'Inne').trim();
+            const categoryB = (b.category || 'Inne').trim();
+            const categoryOrderA =
+                categoryPosition.get(categoryA.toLocaleLowerCase('pl-PL')) ?? Number.MAX_SAFE_INTEGER;
+            const categoryOrderB =
+                categoryPosition.get(categoryB.toLocaleLowerCase('pl-PL')) ?? Number.MAX_SAFE_INTEGER;
+            if (categoryOrderA !== categoryOrderB) {
+                return categoryOrderA - categoryOrderB;
+            }
             if (categoryA !== categoryB) {
                 return categoryA.localeCompare(categoryB, 'pl', { sensitivity: 'base' });
             }
 
-            const subA = (a.subcategory || '').toLowerCase();
-            const subB = (b.subcategory || '').toLowerCase();
+            const subA = (a.subcategory || 'Ogólne').trim();
+            const subB = (b.subcategory || 'Ogólne').trim();
+            const subOrderA =
+                subcategoryPosition.get(subA.toLocaleLowerCase('pl-PL')) ?? Number.MAX_SAFE_INTEGER;
+            const subOrderB =
+                subcategoryPosition.get(subB.toLocaleLowerCase('pl-PL')) ?? Number.MAX_SAFE_INTEGER;
+            if (subOrderA !== subOrderB) {
+                return subOrderA - subOrderB;
+            }
             if (subA !== subB) {
                 return subA.localeCompare(subB, 'pl', { sensitivity: 'base' });
+            }
+
+            const orderA = a.order_index ?? Number.MAX_SAFE_INTEGER;
+            const orderB = b.order_index ?? Number.MAX_SAFE_INTEGER;
+            if (orderA !== orderB) {
+                return orderA - orderB;
             }
 
             return a.name.toLowerCase().localeCompare(b.name.toLowerCase(), 'pl', {
@@ -715,6 +911,14 @@ export default function ProceduresManager() {
             />
         );
     }
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
+    const orderedCategories = categoryOrder
+        .filter((category) => groupedProcedures[category])
+        .map((category) => [category, groupedProcedures[category]] as const);
 
     return (
         <div>
@@ -817,9 +1021,22 @@ export default function ProceduresManager() {
             </p>
 
             {/* Procedures by Category */}
-            {Object.entries(groupedProcedures).map(([category, subcategories]) => (
+            <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={(event) => void handleCategoryDragEnd(event)}
+            >
+                <SortableContext
+                    items={orderedCategories.map(([category]) => category)}
+                    strategy={verticalListSortingStrategy}
+                >
+                    {orderedCategories.map(([category, subcategories]) => (
                 <div key={category} className="mb-6">
                     <div className="flex items-center gap-2 mb-2">
+                        <SortableDragHandle
+                            id={category}
+                            label={`Przeciągnij aby zmienić kolejność kategorii ${category}`}
+                        />
                         <button
                             onClick={() => toggleCategory(category)}
                             className="flex items-center gap-2 flex-1 text-left p-3 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg transition-colors"
@@ -856,14 +1073,32 @@ export default function ProceduresManager() {
 
                     {expandedCategories.has(category) && (
                         <div className="ml-4 space-y-4">
-                            {Object.entries(subcategories).map(
-                                ([subcategory, subcategoryProcedures]) => (
+                            <DndContext
+                                sensors={sensors}
+                                collisionDetection={closestCenter}
+                                onDragEnd={(event) => void handleSubcategoryDragEnd(event)}
+                            >
+                                <SortableContext
+                                    items={subcategoryOrder.filter((name) => subcategories[name])}
+                                    strategy={verticalListSortingStrategy}
+                                >
+                                    {subcategoryOrder
+                                        .filter((name) => subcategories[name])
+                                        .map((subcategory) => {
+                                            const subcategoryProcedures = subcategories[subcategory];
+                                            return (
                                     <div key={subcategory}>
                                         {subcategory !== 'Ogólne' && (
                                             <div className="flex items-center justify-between mb-2 ml-2">
-                                                <h4 className="text-sm font-medium text-[#5A6A7E]">
-                                                    {subcategory}
-                                                </h4>
+                                                <div className="flex items-center gap-2">
+                                                    <SortableDragHandle
+                                                        id={subcategory}
+                                                        label={`Przeciągnij aby zmienić kolejność podkategorii ${subcategory}`}
+                                                    />
+                                                    <h4 className="text-sm font-medium text-[#5A6A7E]">
+                                                        {subcategory}
+                                                    </h4>
+                                                </div>
                                                 <ActionMenu
                                                     ariaLabel={`Akcje dla podkategorii ${subcategory}`}
                                                     items={[
@@ -883,12 +1118,35 @@ export default function ProceduresManager() {
                                                 />
                                             </div>
                                         )}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                                            {subcategoryProcedures.map((procedure) => (
+                                        <DndContext
+                                            sensors={sensors}
+                                            collisionDetection={closestCenter}
+                                            onDragEnd={(event) =>
+                                                void handleProcedureDragEnd(
+                                                    category,
+                                                    subcategory,
+                                                    event
+                                                )
+                                            }
+                                        >
+                                            <SortableContext
+                                                items={subcategoryProcedures.map(
+                                                    (procedure) => procedure.id
+                                                )}
+                                                strategy={verticalListSortingStrategy}
+                                            >
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                                                    {subcategoryProcedures.map((procedure) => (
                                                 <div
                                                     key={procedure.id}
                                                     className="bg-white rounded-lg shadow-sm hover:shadow-[0_3px_12px_rgba(45,65,90,0.12)] transition-all border border-transparent hover:border-[#DDE2E8] group flex flex-col overflow-hidden relative"
                                                 >
+                                                    <div className="absolute top-2 right-2 z-10">
+                                                        <SortableDragHandle
+                                                            id={procedure.id}
+                                                            label={`Przeciągnij aby zmienić kolejność zabiegu ${procedure.name}`}
+                                                        />
+                                                    </div>
                                                     {/* Selection Checkbox */}
                                                     <div className="absolute top-2 left-2 z-10">
                                                         <button
@@ -1092,14 +1350,20 @@ export default function ProceduresManager() {
                                                     </div>
                                                 </div>
                                             ))}
-                                        </div>
+                                                </div>
+                                            </SortableContext>
+                                        </DndContext>
                                     </div>
-                                )
-                            )}
+                                        );
+                                        })}
+                                </SortableContext>
+                            </DndContext>
                         </div>
                     )}
                 </div>
-            ))}
+                    ))}
+                </SortableContext>
+            </DndContext>
 
             {filteredProcedures.length === 0 && (
                 <div className="text-center py-12 text-[#5A6A7E]">

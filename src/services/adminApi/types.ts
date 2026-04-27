@@ -921,6 +921,7 @@ export interface Procedure {
     is_active: boolean;
     is_archived?: boolean;
     is_featured?: boolean;
+    order_index?: number;
     seo_title?: string;
     seo_description?: string;
     seo_keywords?: string;
