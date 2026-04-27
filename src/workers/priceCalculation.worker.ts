@@ -1,5 +1,4 @@
-import { groupDuplicateProcedures } from '../lib/pricing/unifiedProcedureGrouping';
-import type { UnifiedProcedureRow } from '../lib/pricing/unifiedProcedureGrouping';
+import { groupDuplicateProcedures, type UnifiedProcedureRow } from '../lib/pricing/unifiedProcedureGrouping';
 
 // ── Serialisable message protocol ──────────────────────────────────────────────
 // Types mirror PriceCategory / PricingDoctor from @/services/api but are
@@ -74,8 +73,10 @@ export type PriceWorkerRequest =
 
 export type PriceWorkerResponse =
     | { type: 'UNIFIED_READY'; id: string; categories: WorkerCategory[] }
+    | { type: 'UNIFIED_CHUNK'; id: string; chunk: WorkerCategory[]; processed: number; total: number }
     | { type: 'SEARCH_RESULT'; id: string; matchingIds: number[] }
-    | { type: 'INDEX_READY'; id: string; index: Array<[number, string]> };
+    | { type: 'INDEX_READY'; id: string; index: Array<[number, string]> }
+    | { type: 'INDEX_CHUNK'; id: string; chunk: Array<[number, string]>; processed: number; total: number };
 
 // ── Search utilities (inlined — no @/ alias needed in worker context) ──────────
 
@@ -108,15 +109,30 @@ self.onmessage = (e: MessageEvent<PriceWorkerRequest>) => {
 
     if (msg.type === 'BUILD_UNIFIED') {
         const { id, prices, doctors } = msg;
+        const sourceCategories = prices ?? [];
+        const categories: WorkerCategory[] = [];
+        const chunkSize = 2;
 
-        const categories: WorkerCategory[] = (prices ?? []).map(
-            (cat: { category: string; categoryCanonical?: string | null; items: unknown[] }) => ({
+        for (let i = 0; i < sourceCategories.length; i += chunkSize) {
+            const chunk = sourceCategories
+                .slice(i, i + chunkSize)
+                .map(
+                    (cat: { category: string; categoryCanonical?: string | null; items: unknown[] }) => ({
                 category: cat.category,
                 categoryCanonical: cat.categoryCanonical ?? null,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 procedures: groupDuplicateProcedures(cat.items as any[], doctors as any[]),
-            })
-        );
+                    })
+                );
+            categories.push(...chunk);
+            self.postMessage({
+                type: 'UNIFIED_CHUNK',
+                id,
+                chunk,
+                processed: Math.min(i + chunkSize, sourceCategories.length),
+                total: sourceCategories.length,
+            } satisfies PriceWorkerResponse);
+        }
 
         self.postMessage({ type: 'UNIFIED_READY', id, categories } satisfies PriceWorkerResponse);
         return;
@@ -135,14 +151,40 @@ self.onmessage = (e: MessageEvent<PriceWorkerRequest>) => {
 
     if (msg.type === 'INDEX_BUILD') {
         const { id, entries } = msg;
+        const index: Array<[number, string]> = [];
+        const chunk: Array<[number, string]> = [];
+        const chunkSize = 120;
 
-        const index: Array<[number, string]> = entries.map(({ id: procId, textCandidates }) => {
+        for (let i = 0; i < entries.length; i += 1) {
+            const { id: procId, textCandidates } = entries[i];
             const normalized = textCandidates
                 .map((c) => normalizeSearchText(c))
                 .filter((t) => t.length > 0)
                 .join(' ');
-            return [procId, normalized];
-        });
+            const tuple: [number, string] = [procId, normalized];
+            index.push(tuple);
+            chunk.push(tuple);
+            if (chunk.length >= chunkSize) {
+                self.postMessage({
+                    type: 'INDEX_CHUNK',
+                    id,
+                    chunk: [...chunk],
+                    processed: i + 1,
+                    total: entries.length,
+                } satisfies PriceWorkerResponse);
+                chunk.length = 0;
+            }
+        }
+
+        if (chunk.length > 0) {
+            self.postMessage({
+                type: 'INDEX_CHUNK',
+                id,
+                chunk: [...chunk],
+                processed: entries.length,
+                total: entries.length,
+            } satisfies PriceWorkerResponse);
+        }
 
         self.postMessage({ type: 'INDEX_READY', id, index } satisfies PriceWorkerResponse);
         return;

@@ -358,7 +358,14 @@ function LazyCategoryCard({
 
                 {/* Body */}
                 {categoryExpanded ? (
-                    <div className="overflow-hidden" style={{ contain: 'content' }}>
+                    <div
+                        className="overflow-hidden"
+                        style={{
+                            contain: 'content',
+                            contentVisibility: 'auto',
+                            containIntrinsicSize: '1px 900px',
+                        }}
+                    >
                         <div className="px-3 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 space-y-3">
                             {flatHierarchy ? (
                                 <FlatProcedureList
@@ -464,6 +471,16 @@ function NestedSubcategoryList({
     fontFamilyDisplay: string;
     renderProcedureRow: (context: RenderProcedureRowContext) => ReactNode;
 }) {
+    const proceduresBeforeByGroupKey = useMemo(() => {
+        const map = new Map<string, number>();
+        let running = 0;
+        for (const group of groups) {
+            map.set(group.key, running);
+            running += group.procedures.length;
+        }
+        return map;
+    }, [groups]);
+
     return (
         <>
             {groups.length > 1 && (
@@ -486,9 +503,7 @@ function NestedSubcategoryList({
             )}
 
             {groups.map((group, groupIdx) => {
-                const proceduresBefore = groups
-                    .slice(0, groupIdx)
-                    .reduce((sum, current) => sum + current.procedures.length, 0);
+                const proceduresBefore = proceduresBeforeByGroupKey.get(group.key) ?? groupIdx;
                 const isExpanded = expandedKeys.includes(group.key);
 
                 return (

@@ -22,7 +22,6 @@ import { updateCurrencyPreferenceAction } from '@/app/[locale]/(marketing)/cenni
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
 import PriceOverview from './pricing/PriceOverview';
-import { PriceListInteractivePanel } from './pricing/PriceListInteractivePanel';
 import { PriceListHydrationSkeleton } from './pricing/PriceListHydrationSkeleton';
 import { PriceListIntroSection } from './pricing/PriceListIntroSection';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
@@ -75,6 +74,11 @@ import {
 } from '@/stores/cennikViewPreferencesStore';
 import { useCennikLiveStore, cennikLiveSelectors } from '@/stores/cennikLiveStore';
 import { useCennikUiStore, cennikUiSelectors } from '@/stores/cennikUiStore';
+import { shallow } from 'zustand/shallow';
+import {
+    runChunked,
+    scheduleBackgroundTask,
+} from '@/lib/performance/mainThreadScheduler';
 
 const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'), {
     ssr: false,
@@ -85,6 +89,20 @@ const PriceListFootnotes = dynamic(() => import('./pricing/PriceListFootnotes'),
     ssr: false,
     loading: () => null,
 });
+
+const PriceListInteractivePanel = dynamic(
+    () => import('./pricing/PriceListInteractivePanel').then((mod) => mod.PriceListInteractivePanel),
+    {
+        ssr: false,
+        loading: () => (
+            <div className="space-y-3" aria-busy="true" aria-label="Loading price list panel">
+                <div className="h-16 w-full animate-pulse rounded-2xl bg-[rgba(174,145,157,0.12)]" />
+                <div className="h-16 w-full animate-pulse rounded-2xl bg-[rgba(174,145,157,0.12)]" />
+                <div className="h-16 w-full animate-pulse rounded-2xl bg-[rgba(174,145,157,0.12)]" />
+            </div>
+        ),
+    }
+);
 
 function DeferredPriceListFootnotes(props: {
     isLoading: boolean;
@@ -284,41 +302,6 @@ function toProcedureTranslationKey(
 /*  Shared types (`UnifiedCategory` etc.) and `groupProceduresBy-       */
 /*  Subcategory` live in `./pricing/categoryGrouping`.                  */
 /* ------------------------------------------------------------------ */
-
-/* ------------------------------------------------------------------ */
-/*  Shared CSS injected once into <head>                               */
-/* ------------------------------------------------------------------ */
-
-const STYLE_TAG_ID = 'amc-pricelist-styles';
-
-function injectStyles() {
-    if (typeof document === 'undefined') return;
-    if (document.getElementById(STYLE_TAG_ID)) return;
-    const el = document.createElement('style');
-    el.id = STYLE_TAG_ID;
-    el.textContent = `
-        /* Noise grain overlay ─ subtle luxury texture */
-        @keyframes grain { 0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)} 30%{transform:translate(3%,2%)} 50%{transform:translate(-1%,4%)} 70%{transform:translate(2%,-2%)} 90%{transform:translate(-3%,1%)} }
-        .amc-grain { transform: translateZ(0); }
-        .amc-grain::after { content:''; position:absolute; inset:-50%; width:200%; height:200%; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events:none; opacity:.5; animation:grain 8s steps(1) infinite; }
-        /* Dotted price connector */
-        .amc-connector { flex:1; min-width:24px; height:1px; background-image:repeating-linear-gradient(90deg,rgba(119,82,98,0.25) 0,rgba(119,82,98,0.25) 4px,transparent 4px,transparent 10px); }
-        /* Price shimmer on hover */
-        .amc-price-shimmer { background: linear-gradient(135deg,#3F212E 0%,#775262 50%,#3F212E 100%); background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; transition:background-position .4s ease; }
-        .group/proc:hover .amc-price-shimmer { background-position:right center; }
-        /* Separator shimmer */
-        .amc-sep { height:1px; background:linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%); }
-        /* Glass card */
-        .amc-glass { backdrop-filter:blur(12px) saturate(160%); -webkit-backdrop-filter:blur(12px) saturate(160%); }
-        /* Pill */
-        .amc-pill { background:linear-gradient(135deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.7) 100%); border:1px solid rgba(119,82,98,0.18); }
-        /* Category gradient header band */
-        .amc-cat-band { background:linear-gradient(135deg,rgba(63,33,46,0.04) 0%,rgba(119,82,98,0.06) 40%,rgba(174,145,157,0.08) 100%); }
-        /* Scrollbar */
-        .amc-scroll::-webkit-scrollbar{width:4px} .amc-scroll::-webkit-scrollbar-track{background:transparent} .amc-scroll::-webkit-scrollbar-thumb{background:rgba(119,82,98,0.3);border-radius:99px}
-    `;
-    document.head.appendChild(el);
-}
 
 /* ------------------------------------------------------------------ */
 /*  Sub-components                                                      */
@@ -673,54 +656,91 @@ export function UnifiedPriceListClientIsland({
     const router = useRouter();
     const searchParams = useSearchParams();
     const { t, i18n } = useTranslation();
-    const hasHydrated = useCennikUiStore(cennikUiSelectors.hasHydrated);
-    const setHasHydrated = useCennikUiStore(cennikUiSelectors.setHasHydrated);
-    const currencySwitchInFlight = useCennikUiStore(cennikUiSelectors.currencySwitchInFlight);
-    const setCurrencySwitchInFlight = useCennikUiStore(cennikUiSelectors.setCurrencySwitchInFlight);
-    const listReady = useCennikUiStore(cennikUiSelectors.listReady);
-    const setListReady = useCennikUiStore(cennikUiSelectors.setListReady);
+    const {
+        hasHydrated,
+        setHasHydrated,
+        currencySwitchInFlight,
+        setCurrencySwitchInFlight,
+        listReady,
+        setListReady,
+    } = useCennikUiStore(
+        (state) => ({
+            hasHydrated: cennikUiSelectors.hasHydrated(state),
+            setHasHydrated: cennikUiSelectors.setHasHydrated(state),
+            currencySwitchInFlight: cennikUiSelectors.currencySwitchInFlight(state),
+            setCurrencySwitchInFlight: cennikUiSelectors.setCurrencySwitchInFlight(state),
+            listReady: cennikUiSelectors.listReady(state),
+            setListReady: cennikUiSelectors.setListReady(state),
+        }),
+        shallow
+    );
 
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
 
-    const searchQuery = useCennikFiltersStore(cennikFiltersSelectors.searchQuery);
-    const setSearchQuery = useCennikFiltersStore(cennikFiltersSelectors.setSearchQuery);
+    const { searchQuery, setSearchQuery } = useCennikFiltersStore(
+        (state) => ({
+            searchQuery: cennikFiltersSelectors.searchQuery(state),
+            setSearchQuery: cennikFiltersSelectors.setSearchQuery(state),
+        }),
+        shallow
+    );
     const [allExpanded] = useState(false);
-    const selectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.selectedDoctorId);
-    const setSelectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.setSelectedDoctorId);
-    const selectedCategoryKey = useCennikFiltersStore(cennikFiltersSelectors.selectedCategoryKey);
-    const setSelectedCategoryKey = useCennikFiltersStore(
-        cennikFiltersSelectors.setSelectedCategoryKey
+    const {
+        selectedDoctorId,
+        setSelectedDoctorId,
+        selectedCategoryKey,
+        setSelectedCategoryKey,
+        selectedSubcategoryKey,
+        setSelectedSubcategoryKey,
+        clearFilters,
+    } = useCennikFiltersStore(
+        (state) => ({
+            selectedDoctorId: cennikFiltersSelectors.selectedDoctorId(state),
+            setSelectedDoctorId: cennikFiltersSelectors.setSelectedDoctorId(state),
+            selectedCategoryKey: cennikFiltersSelectors.selectedCategoryKey(state),
+            setSelectedCategoryKey: cennikFiltersSelectors.setSelectedCategoryKey(state),
+            selectedSubcategoryKey: cennikFiltersSelectors.selectedSubcategoryKey(state),
+            setSelectedSubcategoryKey: cennikFiltersSelectors.setSelectedSubcategoryKey(state),
+            clearFilters: cennikFiltersSelectors.clearFilters(state),
+        }),
+        shallow
     );
-    const selectedSubcategoryKey = useCennikFiltersStore(
-        cennikFiltersSelectors.selectedSubcategoryKey
-    );
-    const setSelectedSubcategoryKey = useCennikFiltersStore(
-        cennikFiltersSelectors.setSelectedSubcategoryKey
-    );
-    const clearFilters = useCennikFiltersStore(cennikFiltersSelectors.clearFilters);
 
-    const priceListView = useCennikViewPreferencesStore(
-        cennikViewPreferencesSelectors.priceListView
-    );
-    const setPriceListView = useCennikViewPreferencesStore(
-        cennikViewPreferencesSelectors.setPriceListView
+    const { priceListView, setPriceListView } = useCennikViewPreferencesStore(
+        (state) => ({
+            priceListView: cennikViewPreferencesSelectors.priceListView(state),
+            setPriceListView: cennikViewPreferencesSelectors.setPriceListView(state),
+        }),
+        shallow
     );
 
-    const liveUpdateNoticeVisible = useCennikLiveStore(cennikLiveSelectors.liveUpdateNoticeVisible);
-    const showLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.showLiveUpdateNotice);
-    const hideLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.hideLiveUpdateNotice);
+    const { liveUpdateNoticeVisible, showLiveUpdateNotice, hideLiveUpdateNotice } =
+        useCennikLiveStore(
+            (state) => ({
+                liveUpdateNoticeVisible: cennikLiveSelectors.liveUpdateNoticeVisible(state),
+                showLiveUpdateNotice: cennikLiveSelectors.showLiveUpdateNotice(state),
+                hideLiveUpdateNotice: cennikLiveSelectors.hideLiveUpdateNotice(state),
+            }),
+            shallow
+        );
 
-    const expandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.expandedSearchSubcategoryKeys
-    );
-    const setExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.setExpandedSearchSubcategoryKeys
-    );
-    const toggleSearchSubcategoryKey = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.toggleSearchSubcategoryKey
-    );
-    const syncExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.syncExpandedSearchSubcategoryKeys
+    const {
+        expandedSearchSubcategoryKeys,
+        setExpandedSearchSubcategoryKeys,
+        toggleSearchSubcategoryKey,
+        syncExpandedSearchSubcategoryKeys,
+    } = useCennikSearchExpansionStore(
+        (state) => ({
+            expandedSearchSubcategoryKeys:
+                cennikSearchExpansionSelectors.expandedSearchSubcategoryKeys(state),
+            setExpandedSearchSubcategoryKeys:
+                cennikSearchExpansionSelectors.setExpandedSearchSubcategoryKeys(state),
+            toggleSearchSubcategoryKey:
+                cennikSearchExpansionSelectors.toggleSearchSubcategoryKey(state),
+            syncExpandedSearchSubcategoryKeys:
+                cennikSearchExpansionSelectors.syncExpandedSearchSubcategoryKeys(state),
+        }),
+        shallow
     );
 
     const [, startListTransition] = useTransition();
@@ -813,7 +833,6 @@ export function UnifiedPriceListClientIsland({
         } catch {
             /* ignore quota / private mode */
         }
-        injectStyles();
         startListTransition(() => setListReady(true));
         // Mount-only: use `searchParams` from first client render; dep array `[]` avoids
         // re-seeding on `q` / `doctor` changes. (StrictMode: `didInitialCurrencySeedRef` prevents double work.)
@@ -947,20 +966,39 @@ export function UnifiedPriceListClientIsland({
     // ── Off-thread groupDuplicateProcedures via Web Worker ──────────────────────
     const priceWorker = usePriceWorker();
     const [workerUnified, setWorkerUnified] = useState<WorkerCategory[] | null>(null);
+    const progressiveWorkerUnifiedRef = useRef<WorkerCategory[]>([]);
 
     useEffect(() => {
         if (!prices || prices.length === 0) return;
         let cancelled = false;
-        priceWorker.buildUnified(prices, pricingDoctors).then((categories) => {
-            if (!cancelled && categories.length > 0) {
-                startTransition(() => setWorkerUnified(categories));
-            }
+        progressiveWorkerUnifiedRef.current = [];
+        const cancelScheduledWork = scheduleBackgroundTask(() => {
+            priceWorker
+                .buildUnified(prices, pricingDoctors, {
+                    onChunk: (chunk) => {
+                        if (cancelled || chunk.length === 0) return;
+                        progressiveWorkerUnifiedRef.current = [
+                            ...progressiveWorkerUnifiedRef.current,
+                            ...chunk,
+                        ];
+                        startTransition(() => {
+                            setWorkerUnified([...progressiveWorkerUnifiedRef.current]);
+                        });
+                    },
+                })
+                .then((categories) => {
+                    if (cancelled || categories.length === 0) {
+                        return;
+                    }
+                    startTransition(() => setWorkerUnified(categories));
+                });
         });
         return () => {
             cancelled = true;
+            cancelScheduledWork();
         };
-    // prices and pricingDoctors come from server props — stable between renders
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // prices and pricingDoctors come from server props — stable between renders
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [prices, pricingDoctors]);
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
@@ -1133,6 +1171,7 @@ export function UnifiedPriceListClientIsland({
         new Map()
     );
     const searchIndexRevisionRef = useRef(0);
+    const progressiveSearchIndexRef = useRef<Map<number, string>>(new Map());
 
     useEffect(() => {
         if (filteredCategories.length === 0) {
@@ -1143,55 +1182,95 @@ export function UnifiedPriceListClientIsland({
         const revision = ++searchIndexRevisionRef.current;
         const fallbackSubcategoryLabel = t('pricing.otherProcedures', 'Other procedures');
         const entries: IndexBuildEntry[] = [];
+        let cancelled = false;
+        const flatProcedures = filteredCategories.flatMap((category) =>
+            category.procedures.map((procedure) => ({ category, procedure }))
+        );
 
-        for (const category of filteredCategories) {
-            const localizedCategoryLabel = resolveCategoryLabel(category.category);
-            for (const procedure of category.procedures) {
-                const localizedProcedureLabel = resolveProcedureLabel(procedure);
-                const rawSubcategoryLabel =
-                    procedure.subcategoryCanonical?.trim() ||
-                    procedure.subcategory?.trim() ||
-                    fallbackSubcategoryLabel;
-                const localizedSubcategoryLabel = resolveSubcategoryLabel(
-                    procedure,
-                    fallbackSubcategoryLabel
-                );
-                const matchedDoctors = procedure.doctorPrices
-                    .map((dp) =>
-                        dp.staffId != null ? (pricingDoctorById.get(dp.staffId) ?? null) : null
-                    )
-                    .filter((d): d is PricingDoctor => d != null);
+        const cancelScheduledWork = scheduleBackgroundTask(() => {
+            void (async () => {
+                await runChunked({
+                    items: flatProcedures,
+                    shouldCancel: () => cancelled || searchIndexRevisionRef.current !== revision,
+                    processItem: ({ category, procedure }) => {
+                        const localizedCategoryLabel = resolveCategoryLabel(category.category);
+                        const localizedProcedureLabel = resolveProcedureLabel(procedure);
+                        const rawSubcategoryLabel =
+                            procedure.subcategoryCanonical?.trim() ||
+                            procedure.subcategory?.trim() ||
+                            fallbackSubcategoryLabel;
+                        const localizedSubcategoryLabel = resolveSubcategoryLabel(
+                            procedure,
+                            fallbackSubcategoryLabel
+                        );
+                        const matchedDoctors = procedure.doctorPrices
+                            .map((dp) =>
+                                dp.staffId != null
+                                    ? (pricingDoctorById.get(dp.staffId) ?? null)
+                                    : null
+                            )
+                            .filter((d): d is PricingDoctor => d != null);
 
-                entries.push({
-                    id: procedure.id,
-                    textCandidates: [
-                        procedure.name,
-                        localizedProcedureLabel,
-                        procedure.slug ?? '',
-                        category.category,
-                        localizedCategoryLabel,
-                        rawSubcategoryLabel,
-                        localizedSubcategoryLabel,
-                        procedure.description ?? '',
-                        procedure.shortDescription ?? '',
-                        ...matchedDoctors.flatMap((d) => [
-                            d.name,
-                            d.title ?? '',
-                            d.specialization ?? '',
-                        ]),
-                        ...procedure.doctorPrices.flatMap((dp) => [
-                            dp.staffName,
-                            dp.description ?? '',
-                        ]),
-                    ],
+                        entries.push({
+                            id: procedure.id,
+                            textCandidates: [
+                                procedure.name,
+                                localizedProcedureLabel,
+                                procedure.slug ?? '',
+                                category.category,
+                                localizedCategoryLabel,
+                                rawSubcategoryLabel,
+                                localizedSubcategoryLabel,
+                                procedure.description ?? '',
+                                procedure.shortDescription ?? '',
+                                ...matchedDoctors.flatMap((d) => [
+                                    d.name,
+                                    d.title ?? '',
+                                    d.specialization ?? '',
+                                ]),
+                                ...procedure.doctorPrices.flatMap((dp) => [
+                                    dp.staffName,
+                                    dp.description ?? '',
+                                ]),
+                            ],
+                        });
+                    },
                 });
-            }
-        }
 
-        priceWorker.buildSearchIndex(entries).then((indexEntries) => {
-            if (searchIndexRevisionRef.current !== revision) return;
-            startTransition(() => setProcedureSearchTextById(new Map(indexEntries)));
+                if (cancelled || searchIndexRevisionRef.current !== revision) {
+                    return;
+                }
+
+                progressiveSearchIndexRef.current = new Map();
+                let chunksSinceRender = 0;
+                priceWorker
+                    .buildSearchIndex(entries, {
+                        onChunk: (chunk) => {
+                            if (cancelled || searchIndexRevisionRef.current !== revision) return;
+                            for (const [id, normalized] of chunk) {
+                                progressiveSearchIndexRef.current.set(id, normalized);
+                            }
+                            chunksSinceRender += 1;
+                            if (chunksSinceRender % 3 === 0) {
+                                startTransition(() => {
+                                    setProcedureSearchTextById(
+                                        new Map(progressiveSearchIndexRef.current)
+                                    );
+                                });
+                            }
+                        },
+                    })
+                    .then((indexEntries) => {
+                        if (cancelled || searchIndexRevisionRef.current !== revision) return;
+                        startTransition(() => setProcedureSearchTextById(new Map(indexEntries)));
+                    });
+            })();
         });
+
+        return () => {
+            cancelled = true;
+            cancelScheduledWork();
+        };
     }, [
         filteredCategories,
         pricingDoctorById,

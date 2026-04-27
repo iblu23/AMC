@@ -24,7 +24,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon } from './PriceListIcons';
 import { color, glass, radius, shadow, transition, typography } from './tokens';
 import type { PricingDoctor } from '@/services/api';
@@ -206,15 +205,16 @@ function DoctorFilterTrigger({
                     )}
                 </span>
             </span>
-            <motion.span
-                animate={{ rotate: expanded ? 180 : 0 }}
-                transition={transition.spring}
-                className="flex h-7 w-7 items-center justify-center rounded-full shrink-0"
-                style={{ color: color.plumDeep }}
+            <span
+                className="flex h-7 w-7 items-center justify-center rounded-full shrink-0 transition-transform duration-300 ease-out"
+                style={{
+                    color: color.plumDeep,
+                    transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}
                 aria-hidden
             >
                 <ChevronDownIcon className="h-4 w-4" />
-            </motion.span>
+            </span>
         </button>
     );
 }
@@ -287,17 +287,8 @@ export default function DoctorFilter({
             />
 
             {/* ─── Collapsible panel ─── */}
-            <AnimatePresence initial={false}>
-                {expanded && (
-                    <motion.div
-                        id={panelId}
-                        key="doctor-filter-panel"
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                    >
+            {expanded && (
+                <div id={panelId} className="overflow-hidden animate-[amcDoctorFilterReveal_200ms_ease-out]">
                         <div
                             className="mt-3 rounded-xl p-3 sm:p-4"
                             style={{
@@ -318,9 +309,8 @@ export default function DoctorFilter({
                                 t={t}
                             />
                         </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                </div>
+            )}
         </div>
     );
 }

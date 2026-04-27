@@ -272,3 +272,19 @@ Your AMC luxury medical platform now features **enterprise-grade LCP optimizatio
 The implementation is **production-ready** and follows all performance best practices while preserving your existing glassmorphic design system and luxury user experience.
 
 **Next step**: Run `npm run perf:validate` to confirm all optimizations are working correctly! 🚀
+
+---
+
+## /cennik Main-Thread Recovery Addendum
+
+Additional focused `/cennik` hardening now includes:
+
+- Cooperative main-thread scheduling and chunked execution for heavy client transforms.
+- Progressive worker chunk delivery for grouped price data and search indexing.
+- Expanded render containment (`content-visibility` + intrinsic sizing on heavy result blocks).
+- Reduced rerender fanout via grouped Zustand selectors with shallow equality.
+- Dedicated performance gate scripts:
+  - `npm run cennik:main-thread:check`
+  - `npm run cennik:perf:gate`
+
+See `docs/performance/cennik-main-thread-recovery-plan.md` for rollout checklist and threshold controls.

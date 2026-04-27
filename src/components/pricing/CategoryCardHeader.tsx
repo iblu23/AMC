@@ -21,7 +21,6 @@
 
 import { memo } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { color } from './tokens';
 
@@ -79,10 +78,9 @@ function CategoryCardHeaderImpl({
                 )}
 
                 {/* Chevron */}
-                <motion.div
-                    animate={{ rotate: expanded ? 90 : 0 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-1 shrink-0"
+                <div
+                    className="mt-1 shrink-0 transition-transform duration-300 ease-out"
+                    style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
                     aria-hidden
                 >
                     <ChevronRight
@@ -92,7 +90,7 @@ function CategoryCardHeaderImpl({
                             transition: 'color 200ms cubic-bezier(0.22,0.61,0.36,1)',
                         }}
                     />
-                </motion.div>
+                </div>
 
                 {/* Title + subtitle + demoted meta */}
                 <div className="min-w-0 flex-1">

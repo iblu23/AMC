@@ -138,6 +138,8 @@
         "cennik:e2e:vitals": "playwright test tests/cennik-web-vitals.spec.ts --project=chrome-desktop",
         "cennik:e2e": "playwright test tests/cennik-caching-headers.spec.ts tests/cennik-web-vitals.spec.ts --project=chrome-desktop",
         "cennik:lighthouse": "lhci autorun --config=lighthouserc.cennik.json",
+        "cennik:main-thread:check": "node scripts/perf/cennik-main-thread-check.mjs",
+        "cennik:perf:gate": "npm run cennik:lighthouse && npm run cennik:main-thread:check",
         "cennik:lighthouse:staging": "LHCI_URL=${E2E_BASE_URL:-https://staging.artmedicalcenter.com}/pl/cennik lhci autorun --config=lighthouserc.cennik.json",
         "cennik:rollout": "node scripts/rollout/cennik-orchestrator-rollout.mjs",
         "cennik:rollout:status": "node scripts/rollout/cennik-orchestrator-rollout.mjs status",

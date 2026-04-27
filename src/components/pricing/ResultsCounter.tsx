@@ -19,7 +19,6 @@
  */
 
 import { memo } from 'react';
-import { motion } from 'framer-motion';
 import { SearchX } from 'lucide-react';
 import { color, typography } from './tokens';
 
@@ -62,8 +61,7 @@ function ResultsCounterImpl({
     const isEmpty = empty || count <= 0;
 
     return (
-        <motion.span
-            layout
+        <span
             role="status"
             aria-live="polite"
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${className ?? ''}`}
@@ -115,13 +113,7 @@ function ResultsCounterImpl({
                 </>
             ) : (
                 <>
-                    <motion.span
-                        key={count}
-                        initial={{ opacity: 0, y: -3 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="inline-flex items-baseline gap-1"
-                    >
+                    <span key={count} className="inline-flex items-baseline gap-1">
                         <span
                             className="leading-none"
                             style={{
@@ -147,10 +139,10 @@ function ResultsCounterImpl({
                                 count,
                             })}
                         </span>
-                    </motion.span>
+                    </span>
                 </>
             )}
-        </motion.span>
+        </span>
     );
 }
 
@@ -185,10 +177,7 @@ export function ResultsEmptyState({
     className,
 }: ResultsEmptyStateProps) {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        <div
             role="status"
             aria-live="polite"
             className={`rounded-2xl px-6 py-10 text-center amc-glass ${className ?? ''}`}
@@ -234,6 +223,6 @@ export function ResultsEmptyState({
                     {t(ctaKey, ctaDefault)}
                 </button>
             )}
-        </motion.div>
+        </div>
     );
 }

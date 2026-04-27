@@ -18,7 +18,6 @@ import {
 import { loadPriceListSeoConfig } from '@/lib/priceListSeoConfig.server';
 import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
 import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonShell';
-import { PriceListWebVitals } from '@/components/performance/PriceListWebVitals';
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
@@ -32,7 +31,7 @@ import { recordRolloutDecision } from '@/server/observability/priceListObservabi
 import { log } from '@/lib/logger';
 import type { PriceCategory, PriceListMeta, PricingDoctor } from '@/services/api';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
-import { QueryProviders } from '@/app/providers/QueryProviders';
+import { PriceListWebVitalsClient } from '@/components/performance/PriceListWebVitalsClient';
 
 const PRICE_LIST_METADATA: Record<
     string,
@@ -435,20 +434,18 @@ export default async function PriceListPage({
                     </section>
                 }
             >
-                <QueryProviders>
-                    <UnifiedPriceList
-                        initialPriceListData={initialPriceList.data}
-                        initialPriceListMeta={initialPriceList.meta}
-                        initialPricingDoctors={initialPricingDoctors}
-                        initialSectionBackgroundUrl={initialSectionBackgroundUrl}
-                        initialProcedureCategories={initialProcedureCategories}
-                    />
-                </QueryProviders>
+                <UnifiedPriceList
+                    initialPriceListData={initialPriceList.data}
+                    initialPriceListMeta={initialPriceList.meta}
+                    initialPricingDoctors={initialPricingDoctors}
+                    initialSectionBackgroundUrl={initialSectionBackgroundUrl}
+                    initialProcedureCategories={initialProcedureCategories}
+                />
             </Suspense>
 
             {/* Web Vitals monitoring */}
             <Suspense fallback={null}>
-                <PriceListWebVitals />
+                <PriceListWebVitalsClient />
             </Suspense>
 
             <PriceListWebVitalsDebugPortalClient enabled={showVitalsDebug} />

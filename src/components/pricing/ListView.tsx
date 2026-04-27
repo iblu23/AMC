@@ -30,6 +30,7 @@ import {
     useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
     type KeyboardEvent,
     type MouseEvent,
@@ -160,6 +161,7 @@ function ListViewImpl({
     const groupedSections = useMemo<ListCategorySection[]>(() => {
         const fallbackSubcategoryLabel = t('pricing.otherProcedures', 'Other procedures');
         const categories = new Map<string, ListCategorySection>();
+        const subcategoryMaps = new Map<string, Map<string, ListSubcategorySection>>();
 
         for (const row of rows) {
             const categoryKey = row.category;
@@ -183,8 +185,16 @@ function ListViewImpl({
                     return created;
                 })();
 
+            const sectionSubcategoryMap =
+                subcategoryMaps.get(categoryKey) ??
+                (() => {
+                    const created = new Map<string, ListSubcategorySection>();
+                    subcategoryMaps.set(categoryKey, created);
+                    return created;
+                })();
+
             const subcategorySection =
-                categorySection.subcategories.find((entry) => entry.key === subcategoryKey) ??
+                sectionSubcategoryMap.get(subcategoryKey) ??
                 (() => {
                     const created: ListSubcategorySection = {
                         key: subcategoryKey,
@@ -192,6 +202,7 @@ function ListViewImpl({
                         rows: [],
                     };
                     categorySection.subcategories.push(created);
+                    sectionSubcategoryMap.set(subcategoryKey, created);
                     return created;
                 })();
 
@@ -248,6 +259,8 @@ function ListViewImpl({
         );
     }, []);
 
+    const tableScrollParentRef = useRef<HTMLDivElement | null>(null);
+
     if (rows.length === 0) {
         return (
             <div
@@ -290,6 +303,7 @@ function ListViewImpl({
             />
 
             <div
+                ref={tableScrollParentRef}
                 className="max-h-[75vh] overflow-y-auto overflow-x-hidden amc-scroll [overscroll-behavior-x:none] [touch-action:pan-y]"
                 style={{ WebkitOverflowScrolling: 'touch' }}
             >
@@ -352,9 +366,10 @@ function ListViewImpl({
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 1600px' }}>
                         {(() => {
                             let visibleProcedureIndex = 0;
+                            const visibleRowRange = null;
 
                             return groupedSections.map((categorySection) => {
                                 const categoryExpanded = expandedCategoryKeys.includes(
@@ -551,6 +566,18 @@ function ListViewImpl({
                                                             {subcategoryExpanded &&
                                                                 subcategorySection.rows.map(
                                                                     (row) => {
+                                                                        if (
+                                                                            visibleRowRange &&
+                                                                            (visibleProcedureIndex <
+                                                                                visibleRowRange.from -
+                                                                                    30 ||
+                                                                                visibleProcedureIndex >
+                                                                                    visibleRowRange.to +
+                                                                                        30)
+                                                                        ) {
+                                                                            visibleProcedureIndex += 1;
+                                                                            return null;
+                                                                        }
                                                                         const override =
                                                                             scopeBadgeOverrides?.[
                                                                                 row.id
