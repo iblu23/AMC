@@ -789,9 +789,19 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
                 ) AS assigned_staff_ids
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
+            LEFT JOIN procedure_categories pc
+                ON LOWER(TRIM(pc.name)) = LOWER(COALESCE(NULLIF(TRIM(p.category), ''), 'Inne'))
+            LEFT JOIN price_manager_subcategory_options pms
+                ON pms.is_deleted = 0
+                AND LOWER(TRIM(pms.name)) = LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne'))
             ${whereClause}
             ORDER BY
+                CASE WHEN pc.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                pc.order_index ASC,
                 LOWER(COALESCE(NULLIF(TRIM(p.category), ''), 'Inne')) ASC,
+                CASE WHEN LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne')) = LOWER('Ogólne') THEN 0 ELSE 1 END ASC,
+                CASE WHEN pms.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                pms.order_index ASC,
                 LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne')) ASC,
                 CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
                 p.order_index ASC,
@@ -809,9 +819,19 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
                 ) AS assigned_staff_ids
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
+            LEFT JOIN procedure_categories pc
+                ON LOWER(TRIM(pc.name)) = LOWER(COALESCE(NULLIF(TRIM(p.category), ''), 'Inne'))
+            LEFT JOIN price_manager_subcategory_options pms
+                ON pms.is_deleted = 0
+                AND LOWER(TRIM(pms.name)) = LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne'))
             ${whereClause}
             ORDER BY
+                CASE WHEN pc.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                pc.order_index ASC,
                 LOWER(COALESCE(NULLIF(TRIM(p.category), ''), 'Inne')) ASC,
+                CASE WHEN LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne')) = LOWER('Ogólne') THEN 0 ELSE 1 END ASC,
+                CASE WHEN pms.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                pms.order_index ASC,
                 LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne')) ASC,
                 CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
                 p.order_index ASC,
