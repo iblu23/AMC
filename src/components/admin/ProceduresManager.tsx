@@ -1181,6 +1181,34 @@ export default function ProceduresManager() {
                 </div>
             </div>
 
+            {Object.keys(pendingProcedureOrderUpdates).length > 0 && (
+                <div className="mb-4 rounded-xl border border-[#F0D080] bg-[#FFFBF0] px-4 py-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm text-[#7A5800]">
+                            Kolejnosc po DnD nie jest jeszcze zapisana.
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={handleDiscardProcedureOrder}
+                                disabled={saving}
+                                className="px-3 py-1.5 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg disabled:opacity-50"
+                            >
+                                Odrzuc zmiany
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void handleSaveProcedureOrder()}
+                                disabled={saving}
+                                className="inline-flex items-center gap-2 rounded-lg bg-[#1D5394] px-4 py-1.5 text-sm text-white hover:bg-[#174680] disabled:opacity-50"
+                            >
+                                {saving ? 'Zapisywanie...' : 'Zapisz kolejnosc'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Search and Filter */}
             <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-3 sm:p-4 mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <div className="flex-1 relative">
