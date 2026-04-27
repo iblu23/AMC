@@ -227,6 +227,9 @@ export default function ProceduresManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [pendingProcedureOrderUpdates, setPendingProcedureOrderUpdates] = useState<
+        Record<number, number>
+    >({});
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
         message: string;
@@ -312,6 +315,10 @@ export default function ProceduresManager() {
             logger.log('[ProceduresManager] First procedure:', proceduresRes.data?.[0]);
 
             setProcedures(proceduresRes.data || []);
+            persistedProcedureOrderRef.current = new Map(
+                (proceduresRes.data || []).map((item) => [item.id, item.order_index ?? 0])
+            );
+            setPendingProcedureOrderUpdates({});
             setCategories(categoriesRes.data || []);
 
             // Expand all categories by default as soon as procedure data lands.
@@ -933,9 +940,39 @@ export default function ProceduresManager() {
     // render — prevents DnD context instability when procedures state changes.
     const proceduresRef = useRef(procedures);
     proceduresRef.current = procedures;
+    const persistedProcedureOrderRef = useRef<Map<number, number>>(new Map());
+
+    const handleSaveProcedureOrder = useCallback(async () => {
+        const items = Object.entries(pendingProcedureOrderUpdates).map(([id, orderIndex]) => ({
+            id: Number(id),
+            order_index: orderIndex,
+        }));
+        if (items.length === 0) return;
+
+        setSaving(true);
+        try {
+            await adminApi.reorderProcedures(items);
+            setSaveStatus({ type: 'success', message: 'Kolejność zabiegów zapisana' });
+            setTimeout(() => setSaveStatus(null), 4000);
+            await loadData();
+        } catch {
+            setSaveStatus({
+                type: 'error',
+                message: 'Nie udało się zapisać kolejności zabiegów',
+            });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } finally {
+            setSaving(false);
+        }
+    }, [loadData, pendingProcedureOrderUpdates]);
+
+    const handleDiscardProcedureOrder = useCallback(() => {
+        setPendingProcedureOrderUpdates({});
+        void loadData();
+    }, [loadData]);
 
     const handleProcedureDragEnd = useCallback(
-        async (category: string, subcategory: string, event: DragEndEvent) => {
+        (category: string, subcategory: string, event: DragEndEvent) => {
             const { active, over } = event;
             if (!over || active.id === over.id) return;
 
@@ -953,11 +990,6 @@ export default function ProceduresManager() {
             const [moved] = reordered.splice(oldIndex, 1);
             reordered.splice(newIndex, 0, moved);
 
-            // Snapshot pre-update order_indexes for rollback
-            const preUpdateOrderMap = new Map(
-                reordered.map((item) => [item.id, item.order_index ?? 0])
-            );
-
             // Correct optimistic update: assign new order_index values so the sort
             // function in filteredProcedures reflects the new order immediately.
             // The previous implementation only swapped item references without
@@ -970,31 +1002,22 @@ export default function ProceduresManager() {
                     return { ...item, order_index: newIdx };
                 })
             );
-
-            try {
-                await adminApi.reorderProcedures(
-                    reordered.map((item, index) => ({ id: item.id, order_index: index }))
-                );
-                // Keep DnD optimistic UX, then reconcile with persisted state.
-                void loadData();
-            } catch {
-                // Roll back optimistic order_index changes
-                setProcedures((prev) =>
-                    prev.map((item) => {
-                        const original = preUpdateOrderMap.get(item.id);
-                        if (original === undefined) return item;
-                        return { ...item, order_index: original };
-                    })
-                );
-                setSaveStatus({
-                    type: 'error',
-                    message: 'Nie udało się zapisać kolejności zabiegów',
-                });
-                setTimeout(() => setSaveStatus(null), 4000);
-            }
+            setPendingProcedureOrderUpdates((prev) => {
+                const next = { ...prev };
+                for (let index = 0; index < reordered.length; index += 1) {
+                    const item = reordered[index];
+                    const persisted = persistedProcedureOrderRef.current.get(item.id) ?? 0;
+                    if (persisted === index) {
+                        delete next[item.id];
+                    } else {
+                        next[item.id] = index;
+                    }
+                }
+                return next;
+            });
         },
         // procedures read via ref — stable callback that doesn't recreate on every render.
-        [loadData]
+        []
     );
 
     const categoryPosition = new Map(
@@ -1552,9 +1575,10 @@ export default function ProceduresManager() {
             )}
 
             <SaveStatusBar
-                hasChanges={false}
+                hasChanges={Object.keys(pendingProcedureOrderUpdates).length > 0}
                 saving={saving}
-                onSave={() => {}}
+                onSave={() => void handleSaveProcedureOrder()}
+                onDiscard={handleDiscardProcedureOrder}
                 successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
                 errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
             />
