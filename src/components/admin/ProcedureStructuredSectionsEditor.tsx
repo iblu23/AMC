@@ -448,7 +448,7 @@ export default function ProcedureStructuredSectionsEditor({
                                     onChange={(event) =>
                                         updateSection(section.id, { body: event.target.value })
                                     }
-                                    rows={5}
+                                    rows={12}
                                     className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
                                     placeholder="Write section content"
                                 />

@@ -37,6 +37,7 @@ import TranslationTabs from './TranslationTabs';
 import ProcedureStructuredSectionsEditor, {
     buildDefaultProcedureSections,
     type ProcedureStructuredSection,
+    type ProcedureSectionType,
 } from './ProcedureStructuredSectionsEditor';
 import {
     createDefaultProcedureFaqModule,
@@ -99,6 +100,17 @@ interface LocalStep {
 }
 
 type EditorialStatus = 'draft' | 'in_review' | 'approved' | 'scheduled' | 'published' | 'archived';
+
+const SECTION_TYPE_EMOJI: Record<ProcedureSectionType, string> = {
+    about: '📄',
+    indications: '✅',
+    effects: '✨',
+    course: '🔬',
+    preparation: '📌',
+    recovery: '🛡️',
+    faq: '❓',
+    custom: '📝',
+};
 
 interface TreatmentBlock {
     id: string;
@@ -447,6 +459,82 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     ]);
 
     const phase10Ui = phase10Strings(treatmentData.locale);
+
+    const sectionTranslationFields = useMemo(() => {
+        const sections = treatmentData.structured_sections;
+        if (!sections || sections.length === 0) return [];
+
+        const result: Array<{
+            key: string;
+            label: string;
+            type: 'text' | 'textarea';
+            placeholder?: string;
+        }> = [];
+
+        const sorted = [...sections].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+        for (const section of sorted) {
+            if (!section.key) continue;
+            const emoji = SECTION_TYPE_EMOJI[section.type] ?? '📄';
+            const label = section.title || section.key;
+
+            result.push({
+                key: `sec__${section.key}__title`,
+                label: `${emoji} [${label}] — tytuł sekcji`,
+                type: 'text',
+                placeholder: `Tytuł sekcji "${label}"`,
+            });
+
+            result.push({
+                key: `sec__${section.key}__body`,
+                label: `${emoji} [${label}] — treść sekcji`,
+                type: 'textarea',
+                placeholder: 'Główna treść sekcji',
+            });
+
+            if (section.summary) {
+                result.push({
+                    key: `sec__${section.key}__summary`,
+                    label: `${emoji} [${label}] — lead / podsumowanie`,
+                    type: 'textarea',
+                    placeholder: 'Krótki lead widoczny pod tytułem sekcji',
+                });
+            }
+
+            if (section.bullets && section.bullets.filter(Boolean).length > 0) {
+                result.push({
+                    key: `sec__${section.key}__bullets`,
+                    label: `${emoji} [${label}] — punkty (jeden per linia)`,
+                    type: 'textarea',
+                    placeholder: 'Każdy punkt na osobnej linii',
+                });
+            }
+        }
+
+        return result;
+    }, [treatmentData.structured_sections]);
+
+    const sectionSourceValues = useMemo(() => {
+        const values: Record<string, string> = {};
+        const sections = treatmentData.structured_sections;
+        if (!sections) return values;
+
+        for (const section of sections) {
+            if (!section.key) continue;
+            values[`sec__${section.key}__title`] = section.title ?? '';
+            values[`sec__${section.key}__body`] = section.body ?? '';
+            if (section.summary) {
+                values[`sec__${section.key}__summary`] = section.summary;
+            }
+            if (section.bullets && section.bullets.filter(Boolean).length > 0) {
+                values[`sec__${section.key}__bullets`] = section.bullets
+                    .filter(Boolean)
+                    .join('\n');
+            }
+        }
+
+        return values;
+    }, [treatmentData.structured_sections]);
 
     const procedureNameSuggestions = useMemo(
         () =>
@@ -3413,31 +3501,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 type: 'text',
                                 placeholder: 'np. 45 min · 1–2 h (widoczne w nagłówku modalu i na karcie)',
                             },
-                            /* ── Widoczne w modalu zabiegu ──────────────────────── */
-                            {
-                                key: 'requirements',
-                                label: '✅ Wskazania — sekcja „Wskazania" w modalu',
-                                type: 'textarea',
-                                placeholder: 'Lista wskazań wyświetlana gdy brak sekcji strukturowanych',
-                            },
-                            {
-                                key: 'preparations',
-                                label: '📌 Notatki / Przygotowanie — sekcja „Notatki" w modalu',
-                                type: 'textarea',
-                                placeholder: 'Zalecenia przedzabiegowe lub dodatkowe notatki (fallback)',
-                            },
-                            {
-                                key: 'adverse_events',
-                                label: '⚠️ Efekty uboczne — sekcja „Efekty uboczne" w modalu',
-                                type: 'textarea',
-                                placeholder: 'Możliwe efekty uboczne / zdarzenia niepożądane (fallback)',
-                            },
-                            {
-                                key: 'contraindications',
-                                label: '🚫 Przeciwwskazania — przechowywane w bazie (nie wyświetlane na stronie)',
-                                type: 'textarea',
-                                placeholder: 'Dane przechowywane w bazie — nie wyświetlane w bieżącym widoku modalu',
-                            },
+                            /* ── Sekcje opisu zabiegu — dynamiczne (generator sekcji) ── */
+                            ...sectionTranslationFields,
                             /* ── SEO — widoczne w wynikach wyszukiwania ─────────── */
                             {
                                 key: 'seo_title',
@@ -3456,10 +3521,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             name: formData.name,
                             description: formData.description,
                             procedure_duration_display: treatmentData.duration,
-                            requirements: formData.requirements,
-                            preparations: formData.preparations,
-                            adverse_events: formData.adverse_events,
-                            contraindications: formData.contraindications,
+                            ...sectionSourceValues,
                             seo_title: seoData.seo_title,
                             seo_description: seoData.seo_description,
                         }}

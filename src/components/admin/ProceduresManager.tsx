@@ -467,6 +467,7 @@ export default function ProceduresManager() {
         show: false,
     });
     const [categoryFilter, setCategoryFilter] = useState('');
+    const [subcategoryFilter, setSubcategoryFilter] = useState('');
     const [, setCategories] = useState<{ category: string; subcategory: string; count: number }[]>(
         []
     );
@@ -1087,6 +1088,9 @@ export default function ProceduresManager() {
     };
 
     useEffect(() => {
+        // Always apply DB order_index directly — mergeOrderedNames would preserve a stale
+        // alphabetical pass that ran before managedCategories finished loading (secondary path),
+        // causing the admin panel to silently ignore the saved category order on every page load.
         const managedNames = [...managedCategories]
             .filter((item) => item.name?.trim())
             .sort(
@@ -1096,30 +1100,33 @@ export default function ProceduresManager() {
             )
             .map((item) => item.name.trim());
         const existing = new Set(managedNames.map((name) => name.toLocaleLowerCase('pl-PL')));
-        const fromProcedures = procedures
-            .map((procedure) => procedure.category?.trim())
-            .filter((name): name is string => Boolean(name))
-            .filter((name) => !existing.has(name.toLocaleLowerCase('pl-PL')))
-            .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
-        const preferred = [...managedNames, ...fromProcedures];
-        setCategoryOrder((prev) => mergeOrderedNames(prev, preferred));
+        const fromProcedures = Array.from(
+            new Set(
+                procedures
+                    .map((procedure) => procedure.category?.trim())
+                    .filter((name): name is string => Boolean(name))
+                    .filter((name) => !existing.has(name.toLocaleLowerCase('pl-PL')))
+            )
+        ).sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+        setCategoryOrder([...managedNames, ...fromProcedures]);
     }, [managedCategories, procedures]);
 
     useEffect(() => {
+        // Same rationale: always rebuild subcategory order from the DB-sourced managed list.
         const ordered = orderedManagedSubcategories.map((item) => item.name.trim());
         const managedSet = new Set(ordered.map((name) => name.toLocaleLowerCase('pl-PL')));
-        const fromProcedures = procedures
-            .map((procedure) => procedure.subcategory?.trim())
-            .filter((name): name is string => Boolean(name))
-            .filter((name) => !managedSet.has(name.toLocaleLowerCase('pl-PL')))
-            .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
-        const preferred = ['Ogólne', ...ordered, ...fromProcedures];
-        setSubcategoryOrder((prev) => {
-            const merged = mergeOrderedNames(prev, preferred).filter(
-                (name) => normalizeOrderKey(name) !== normalizeOrderKey('Ogólne')
-            );
-            return ['Ogólne', ...merged];
-        });
+        const fromProcedures = Array.from(
+            new Set(
+                procedures
+                    .map((procedure) => procedure.subcategory?.trim())
+                    .filter((name): name is string => Boolean(name))
+                    .filter((name) => !managedSet.has(name.toLocaleLowerCase('pl-PL')))
+            )
+        ).sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+        const extra = fromProcedures.filter(
+            (name) => normalizeOrderKey(name) !== normalizeOrderKey('Ogólne')
+        );
+        setSubcategoryOrder(['Ogólne', ...ordered, ...extra]);
     }, [orderedManagedSubcategories, procedures]);
 
     const handleCategoryDragEnd = useCallback(
@@ -1300,6 +1307,18 @@ export default function ProceduresManager() {
         subcategoryOrder.map((name, index) => [name.toLocaleLowerCase('pl-PL'), index] as const)
     );
 
+    // Subcategories available within the currently selected category (for the filter dropdown).
+    const subcategoriesInSelectedCategory = useMemo(() => {
+        if (!categoryFilter) return [];
+        const names = new Set<string>();
+        for (const p of procedures) {
+            if (p.category === categoryFilter) {
+                names.add(p.subcategory?.trim() || 'Ogólne');
+            }
+        }
+        return subcategoryOrder.filter((name) => names.has(name));
+    }, [categoryFilter, procedures, subcategoryOrder]);
+
     const filteredProcedures = procedures
         .filter((p) => {
             const matchesSearch =
@@ -1307,7 +1326,10 @@ export default function ProceduresManager() {
                 p.name.toLowerCase().includes(deferredSearchQuery.toLowerCase()) ||
                 p.description?.toLowerCase().includes(deferredSearchQuery.toLowerCase());
             const matchesCategory = !categoryFilter || p.category === categoryFilter;
-            return matchesSearch && matchesCategory;
+            const matchesSubcategory =
+                !subcategoryFilter ||
+                (p.subcategory || 'Ogólne') === subcategoryFilter;
+            return matchesSearch && matchesCategory && matchesSubcategory;
         })
         .sort((a, b) => {
             const categoryA = (a.category || 'Inne').trim();
@@ -1506,17 +1528,43 @@ export default function ProceduresManager() {
                     />
                     <select
                         value={categoryFilter}
-                        onChange={(e) => setCategoryFilter(e.target.value)}
+                        onChange={(e) => {
+                            setCategoryFilter(e.target.value);
+                            setSubcategoryFilter('');
+                        }}
                         className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
                     >
                         <option value="">Wszystkie kategorie</option>
-                        {managedCategories.map((cat) => (
-                            <option key={cat.id} value={cat.name}>
-                                {cat.name}
-                            </option>
-                        ))}
+                        {categoryOrder
+                            .filter((name) => managedCategories.some((c) => c.name === name) || procedures.some((p) => p.category === name))
+                            .map((name) => (
+                                <option key={name} value={name}>
+                                    {name}
+                                </option>
+                            ))}
                     </select>
                 </div>
+
+                {categoryFilter && subcategoriesInSelectedCategory.length > 1 && (
+                    <div className="relative">
+                        <Filter
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
+                        />
+                        <select
+                            value={subcategoryFilter}
+                            onChange={(e) => setSubcategoryFilter(e.target.value)}
+                            className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
+                        >
+                            <option value="">Wszystkie podkategorie</option>
+                            {subcategoriesInSelectedCategory.map((name) => (
+                                <option key={name} value={name}>
+                                    {name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
             </div>
 
             <p className="mb-6 rounded-xl border border-[#DDE2E8] bg-[#F9FBFD] px-4 py-3 text-sm text-[#5A6A7E]">
@@ -1654,7 +1702,7 @@ export default function ProceduresManager() {
 
             {filteredProcedures.length === 0 && (
                 <div className="text-center py-12 text-[#5A6A7E]">
-                    {searchQuery || categoryFilter
+                    {searchQuery || categoryFilter || subcategoryFilter
                         ? 'Brak wyników dla podanych filtrów'
                         : 'Brak zabiegów. Kliknij "Dodaj zabieg" aby dodać pierwszy.'}
                 </div>
@@ -1928,7 +1976,7 @@ export default function ProceduresManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, description: e.target.value })
                                     }
-                                    rows={8}
+                                    rows={16}
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
@@ -2150,57 +2198,32 @@ export default function ProceduresManager() {
                                     /* ── Widoczne na karcie zabiegu (/zabiegi) ── */
                                     {
                                         key: 'name',
-                                        label: '📋 Nazwa zabiegu (karta + modal)',
+                                        label: '📋 Nazwa zabiegu — karta + nagłówek modalu',
                                         type: 'text',
                                         placeholder: 'Nazwa widoczna na karcie i w nagłówku modalu',
                                     },
                                     {
                                         key: 'description',
-                                        label: '📝 Opis skrócony (karta + sekcja Opis w modalu)',
+                                        label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
                                         type: 'textarea',
                                         placeholder: 'Krótki opis wyświetlany na karcie i jako lead w modalu',
                                     },
                                     {
                                         key: 'procedure_duration_display',
-                                        label: '⏱ Czas zabiegu — tekst w modalu',
+                                        label: '⏱ Czas zabiegu — chip w nagłówku modalu',
                                         type: 'text',
                                         placeholder: 'np. 45 min · 1–2 h (widoczne w nagłówku modalu)',
-                                    },
-                                    /* ── Widoczne w modalu ── */
-                                    {
-                                        key: 'requirements',
-                                        label: '✅ Wskazania (sekcja Wskazania w modalu)',
-                                        type: 'textarea',
-                                        placeholder: 'Lista wskazań do zabiegu',
-                                    },
-                                    {
-                                        key: 'preparations',
-                                        label: '📌 Przygotowanie / Notatki (sekcja Notatki w modalu)',
-                                        type: 'textarea',
-                                        placeholder: 'Zalecenia przedzabiegowe lub dodatkowe notatki',
-                                    },
-                                    {
-                                        key: 'adverse_events',
-                                        label: '⚠️ Efekty uboczne (sekcja Efekty uboczne w modalu)',
-                                        type: 'textarea',
-                                        placeholder: 'Możliwe efekty uboczne / zdarzenia niepożądane',
-                                    },
-                                    {
-                                        key: 'contraindications',
-                                        label: '🚫 Przeciwwskazania (dane w bazie, nie wyświetlane na stronie)',
-                                        type: 'textarea',
-                                        placeholder: 'Przechowywane w bazie danych',
                                     },
                                     /* ── SEO — wpływa na wyniki wyszukiwania ── */
                                     {
                                         key: 'seo_title',
-                                        label: '🔍 Tytuł SEO (zakładka przeglądarki + wyniki Google)',
+                                        label: '🔍 Tytuł SEO — zakładka przeglądarki + wyniki Google',
                                         type: 'text',
-                                        placeholder: 'Tytuł strony w wynikach wyszukiwania',
+                                        placeholder: 'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
                                     },
                                     {
                                         key: 'seo_description',
-                                        label: '🔍 Opis SEO (meta description — wyniki wyszukiwania)',
+                                        label: '🔍 Meta description — opis pod tytułem w Google',
                                         type: 'textarea',
                                         placeholder: 'Krótki opis wyświetlany pod tytułem w Google (max 160 znaków)',
                                     },
@@ -2209,10 +2232,6 @@ export default function ProceduresManager() {
                                     name: formData.name,
                                     description: formData.description,
                                     procedure_duration_display: formData.procedure_duration_display,
-                                    requirements: formData.requirements,
-                                    preparations: formData.preparations,
-                                    adverse_events: formData.adverse_events,
-                                    contraindications: formData.contraindications,
                                     seo_title: seoData.seo_title,
                                     seo_description: seoData.seo_description,
                                 }}

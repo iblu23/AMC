@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import ProcedureFaqAccordion from '@/components/faq/ProcedureFaqAccordion';
 import {
     createDefaultProcedureFaqModule,
@@ -14,6 +14,7 @@ import {
     buildProcedureFaqReactExample,
     buildProcedureFaqVanillaJsExample,
 } from '@/features/procedures/faqSnippets';
+import type { ProcedureFaqItem } from '@/features/procedures/faqModule';
 import type { ProcedureStructuredSection } from './ProcedureStructuredSectionsEditor';
 
 interface ProcedureFaqModuleEditorProps {
@@ -291,21 +292,119 @@ export default function ProcedureFaqModuleEditor({
                 </ul>
             </div>
 
-            <textarea
-                aria-label="Generated FAQ JSON"
-                readOnly
-                value={JSON.stringify(moduleData.items, null, 2)}
-                rows={12}
-                className="w-full rounded-lg border border-[#D4DCE5] bg-[#0F172A] px-3 py-3 font-mono text-xs text-[#E2E8F0]"
-                placeholder="Generated FAQ JSON array will appear here"
-            />
+            {/* Inline FAQ item editor */}
+            <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                    <h6 className="text-sm font-semibold text-[#1A2332]">
+                        FAQ Items
+                        {moduleData.items.length > 0 && (
+                            <span className="ml-2 rounded-full bg-[#EEF3FB] px-2 py-0.5 text-xs font-medium text-[#1D5394]">
+                                {moduleData.items.length}
+                            </span>
+                        )}
+                    </h6>
+                    {moduleData.items.length === 0 && (
+                        <p className="text-xs text-[#8A9AAB]">
+                            Generate FAQs above or add items manually.
+                        </p>
+                    )}
+                </div>
+
+                {moduleData.items.map((item, index) => (
+                    <div
+                        key={index}
+                        className="rounded-xl border border-[#D4DCE5] bg-white p-4 space-y-3"
+                    >
+                        <div className="flex items-center gap-2">
+                            <span className="shrink-0 rounded-full bg-[#EEF3FB] px-2 py-0.5 text-xs font-semibold text-[#1D5394]">
+                                {index + 1}
+                            </span>
+                            <input
+                                aria-label={`FAQ ${index + 1} question`}
+                                value={item.question}
+                                onChange={(e) => {
+                                    const updated = [...moduleData.items];
+                                    updated[index] = { ...item, question: e.target.value };
+                                    updateFaqModule({ ...moduleData, items: updated });
+                                }}
+                                className="flex-1 rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm font-medium text-[#1A2332]"
+                                placeholder="Question..."
+                            />
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const updated = moduleData.items.filter((_, i) => i !== index);
+                                    updateFaqModule({ ...moduleData, items: updated });
+                                }}
+                                className="shrink-0 rounded-lg p-2 text-[#8A9AAB] transition-colors hover:bg-red-50 hover:text-red-600"
+                                aria-label={`Delete FAQ item ${index + 1}`}
+                            >
+                                <Trash2 size={15} />
+                            </button>
+                        </div>
+                        <textarea
+                            aria-label={`FAQ ${index + 1} answer`}
+                            value={item.answer}
+                            onChange={(e) => {
+                                const updated = [...moduleData.items];
+                                updated[index] = { ...item, answer: e.target.value };
+                                updateFaqModule({ ...moduleData, items: updated });
+                            }}
+                            rows={4}
+                            className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm text-[#1A2332]"
+                            placeholder="Answer..."
+                        />
+                    </div>
+                ))}
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        const newItem: ProcedureFaqItem = {
+                            question: '',
+                            answer: '',
+                            keywords: [],
+                            intent: 'informational',
+                            difficultyScore: 50,
+                            internalLinks: [
+                                moduleData.generatorInput.targetPagePath || '/',
+                            ],
+                            urlSlug: '',
+                        };
+                        updateFaqModule({
+                            ...moduleData,
+                            items: [...moduleData.items, newItem],
+                        });
+                    }}
+                    disabled={moduleData.items.length >= 12}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#B8C4D0] px-4 py-2.5 text-sm text-[#5A6A7E] transition-colors hover:border-[#1D5394] hover:text-[#1D5394] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                    <Plus size={15} />
+                    Add FAQ item
+                </button>
+            </div>
 
             {moduleData.items.length > 0 && (
-                <ProcedureFaqAccordion
-                    items={moduleData.items}
-                    locale={moduleData.generatorInput.locale}
-                    targetPagePath={moduleData.generatorInput.targetPagePath}
-                />
+                <>
+                    <ProcedureFaqAccordion
+                        items={moduleData.items}
+                        locale={moduleData.generatorInput.locale}
+                        targetPagePath={moduleData.generatorInput.targetPagePath}
+                    />
+
+                    <details className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                        <summary className="cursor-pointer text-sm font-semibold text-[#1A2332]">
+                            Raw JSON
+                        </summary>
+                        <textarea
+                            aria-label="Generated FAQ JSON"
+                            readOnly
+                            value={JSON.stringify(moduleData.items, null, 2)}
+                            rows={12}
+                            className="mt-3 w-full rounded-lg border border-[#D4DCE5] bg-[#0F172A] px-3 py-3 font-mono text-xs text-[#E2E8F0]"
+                        />
+                    </details>
+                </>
             )}
 
             <details className="rounded-lg border border-[#DDE2E8] bg-white p-3">
