@@ -380,6 +380,78 @@ function SortableProcedureCard({
     );
 }
 
+/**
+ * Encapsulates procedure-level DnD for a single subcategory group.
+ * Mirrors CategoryEntriesTable from PriceEntryList — owns its own sensors
+ * and DndContext so it never conflicts with the outer category / subcategory
+ * DndContext instances.  The drag-end result is surfaced as plain IDs so the
+ * parent can handle state without touching DragEndEvent internals.
+ */
+type SortableProcedureGroupProps = {
+    procedures: Procedure[];
+    selectedProcedureIds: number[];
+    onDragEnd: (activeId: number, overId: number) => void;
+    onOpenEditor: (id: number) => void;
+    onToggleSelect: (id: number) => void;
+    onEdit: (procedure: Procedure) => void;
+    onMediaUpload: (procedure: Procedure) => void;
+    onManageStaff: (procedure: Procedure) => void;
+    onDeleteConfirm: (procedure: Procedure) => void;
+};
+
+function SortableProcedureGroup({
+    procedures,
+    selectedProcedureIds,
+    onDragEnd,
+    onOpenEditor,
+    onToggleSelect,
+    onEdit,
+    onMediaUpload,
+    onManageStaff,
+    onDeleteConfirm,
+}: SortableProcedureGroupProps) {
+    const groupSensors = useSensors(
+        useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (over && active.id !== over.id) {
+            onDragEnd(active.id as number, over.id as number);
+        }
+    };
+
+    return (
+        <DndContext
+            sensors={groupSensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+        >
+            <SortableContext
+                items={procedures.map((p) => p.id)}
+                strategy={verticalListSortingStrategy}
+            >
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3">
+                    {procedures.map((procedure) => (
+                        <SortableProcedureCard
+                            key={procedure.id}
+                            procedure={procedure}
+                            selectedProcedureIds={selectedProcedureIds}
+                            onOpenEditor={onOpenEditor}
+                            onToggleSelect={onToggleSelect}
+                            onEdit={onEdit}
+                            onMediaUpload={onMediaUpload}
+                            onManageStaff={onManageStaff}
+                            onDeleteConfirm={onDeleteConfirm}
+                        />
+                    ))}
+                </div>
+            </SortableContext>
+        </DndContext>
+    );
+}
+
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
     const [staff, setStaff] = useState<Staff[]>([]);
@@ -1149,24 +1221,8 @@ export default function ProceduresManager() {
     const proceduresRef = useRef(procedures);
     proceduresRef.current = procedures;
     const persistedProcedureOrderRef = useRef<Map<number, number>>(new Map());
-    const effectivePendingProcedureOrderUpdates = useMemo(() => {
-        if (Object.keys(pendingProcedureOrderUpdates).length > 0) {
-            return pendingProcedureOrderUpdates;
-        }
-
-        const derived: Record<number, number> = {};
-        for (const procedure of procedures) {
-            const currentOrder = procedure.order_index ?? 0;
-            const persistedOrder = persistedProcedureOrderRef.current.get(procedure.id) ?? 0;
-            if (currentOrder !== persistedOrder) {
-                derived[procedure.id] = currentOrder;
-            }
-        }
-        return derived;
-    }, [pendingProcedureOrderUpdates, procedures]);
-
     const handleSaveProcedureOrder = useCallback(async () => {
-        const items = Object.entries(effectivePendingProcedureOrderUpdates).map(([id, orderIndex]) => ({
+        const items = Object.entries(pendingProcedureOrderUpdates).map(([id, orderIndex]) => ({
             id: Number(id),
             order_index: orderIndex,
         }));
@@ -1187,31 +1243,18 @@ export default function ProceduresManager() {
         } finally {
             setSaving(false);
         }
-    }, [effectivePendingProcedureOrderUpdates, loadData]);
+    }, [pendingProcedureOrderUpdates, loadData]);
 
     const handleDiscardProcedureOrder = useCallback(() => {
         setPendingProcedureOrderUpdates({});
         void loadData();
     }, [loadData]);
 
+    // Mirrors onEntryDragEnd in PriceManager — receives already-resolved numeric IDs
+    // from SortableProcedureGroup so no DragEndEvent parsing is needed here.
     const handleProcedureDragEnd = useCallback(
-        (category: string, subcategory: string, event: DragEndEvent) => {
-            const { active, over } = event;
-            if (!over) return;
-
-            const activeId =
-                typeof active.id === 'number'
-                    ? active.id
-                    : Number.parseInt(String(active.id), 10);
-            const overId =
-                typeof over.id === 'number' ? over.id : Number.parseInt(String(over.id), 10);
-
-            if (!Number.isFinite(activeId) || !Number.isFinite(overId) || activeId === overId) {
-                return;
-            }
-
-            const currentProcedures = proceduresRef.current;
-            const scoped = currentProcedures.filter(
+        (category: string, subcategory: string, activeId: number, overId: number) => {
+            const scoped = proceduresRef.current.filter(
                 (item) =>
                     (item.category || 'Inne') === category &&
                     (item.subcategory || 'Ogólne') === subcategory
@@ -1224,16 +1267,13 @@ export default function ProceduresManager() {
             const [moved] = reordered.splice(oldIndex, 1);
             reordered.splice(newIndex, 0, moved);
 
-            // Correct optimistic update: assign new order_index values so the sort
-            // function in filteredProcedures reflects the new order immediately.
-            // The previous implementation only swapped item references without
-            // updating order_index, so the sort reverted them instantly.
+            // Optimistic update: assign new order_index values so filteredProcedures
+            // re-sorts immediately without waiting for an API round-trip.
             const newOrderMap = new Map(reordered.map((item, index) => [item.id, index]));
             setProcedures((prev) =>
                 prev.map((item) => {
                     const newIdx = newOrderMap.get(item.id);
-                    if (newIdx === undefined) return item;
-                    return { ...item, order_index: newIdx };
+                    return newIdx === undefined ? item : { ...item, order_index: newIdx };
                 })
             );
             setPendingProcedureOrderUpdates((prev) => {
@@ -1250,8 +1290,7 @@ export default function ProceduresManager() {
                 return next;
             });
         },
-        // procedures read via ref — stable callback that doesn't recreate on every render.
-        []
+        [] // procedures read via ref — stable, never recreated
     );
 
     const categoryPosition = new Map(
@@ -1392,12 +1431,12 @@ export default function ProceduresManager() {
                             </>
                         )}
                     </button>
-                    {Object.keys(effectivePendingProcedureOrderUpdates).length > 0 && (
+                    {Object.keys(pendingProcedureOrderUpdates).length > 0 && (
                         <div className="basis-full sm:basis-auto flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 shadow-[0_2px_8px_rgba(180,120,20,0.18)]">
                             <div className="flex items-center gap-2 text-amber-900">
                                 <AlertTriangle size={16} />
                                 <span className="text-xs sm:text-sm font-semibold">
-                                    Niezapisana kolejnosc DnD ({Object.keys(effectivePendingProcedureOrderUpdates).length})
+                                    Niezapisana kolejnosc DnD ({Object.keys(pendingProcedureOrderUpdates).length})
                                 </span>
                                 <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
                             </div>
@@ -1583,40 +1622,24 @@ export default function ProceduresManager() {
                                                 />
                                             </div>
                                         )}
-                                        <DndContext
-                                            sensors={sensors}
-                                            collisionDetection={closestCenter}
-                                            onDragEnd={(event) =>
-                                                void handleProcedureDragEnd(
+                                        <SortableProcedureGroup
+                                            procedures={subcategoryProcedures}
+                                            selectedProcedureIds={selectedProcedureIds}
+                                            onDragEnd={(activeId, overId) =>
+                                                handleProcedureDragEnd(
                                                     category,
                                                     subcategory,
-                                                    event
+                                                    activeId,
+                                                    overId
                                                 )
                                             }
-                                        >
-                                            <SortableContext
-                                                items={subcategoryProcedures.map(
-                                                    (procedure) => procedure.id
-                                                )}
-                                                strategy={verticalListSortingStrategy}
-                                            >
-                                                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3">
-                                                    {subcategoryProcedures.map((procedure) => (
-                                                        <SortableProcedureCard
-                                                            key={procedure.id}
-                                                            procedure={procedure}
-                                                            selectedProcedureIds={selectedProcedureIds}
-                                                            onOpenEditor={openProcedureEditor}
-                                                            onToggleSelect={toggleSelectProcedure}
-                                                            onEdit={handleEdit}
-                                                            onMediaUpload={handleMediaUpload}
-                                                            onManageStaff={handleManageStaff}
-                                                            onDeleteConfirm={setProcedureDeleteConfirm}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            </SortableContext>
-                                        </DndContext>
+                                            onOpenEditor={openProcedureEditor}
+                                            onToggleSelect={toggleSelectProcedure}
+                                            onEdit={handleEdit}
+                                            onMediaUpload={handleMediaUpload}
+                                            onManageStaff={handleManageStaff}
+                                            onDeleteConfirm={setProcedureDeleteConfirm}
+                                        />
                                     </div>
                                         );
                                         })}
@@ -1638,7 +1661,7 @@ export default function ProceduresManager() {
             )}
 
             <SaveStatusBar
-                hasChanges={Object.keys(effectivePendingProcedureOrderUpdates).length > 0}
+                hasChanges={Object.keys(pendingProcedureOrderUpdates).length > 0}
                 saving={saving}
                 onSave={() => void handleSaveProcedureOrder()}
                 onDiscard={handleDiscardProcedureOrder}
