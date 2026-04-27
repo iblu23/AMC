@@ -728,21 +728,27 @@ export async function reorderPriceManagerCategories(
         );
 
     const existingIds = existing.map((row) => row.id);
-    if (existingIds.length !== normalizedIds.length) {
-        throw new Error('Category order does not match current categories');
-    }
-
     const existingSet = new Set(existingIds);
-    if (!normalizedIds.every((id) => existingSet.has(id))) {
+    const requestedKnownIds = normalizedIds.filter((id) => existingSet.has(id));
+    if (requestedKnownIds.length === 0) {
         throw new Error('Category order contains unknown category id');
     }
 
+    // Be resilient to stale UI payloads. If the client sends outdated category IDs,
+    // apply order for known IDs and append the remaining server-known IDs in their
+    // current relative order instead of failing the entire reorder request.
+    const requestedKnownSet = new Set(requestedKnownIds);
+    const finalOrderedIds = [
+        ...requestedKnownIds,
+        ...existingIds.filter((id) => !requestedKnownSet.has(id)),
+    ];
+
     await db.transaction(async (trx) => {
-        for (let index = 0; index < normalizedIds.length; index += 1) {
+        for (let index = 0; index < finalOrderedIds.length; index += 1) {
             await trx
                 .update(priceManagerCategoryOptions)
                 .set({ orderIndex: index, updatedAt: new Date() })
-                .where(eq(priceManagerCategoryOptions.id, normalizedIds[index]));
+                .where(eq(priceManagerCategoryOptions.id, finalOrderedIds[index]));
         }
     });
 
