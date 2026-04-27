@@ -1509,185 +1509,188 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
 
 export async function listPriceList() {
     return tracer.startActiveSpan('repository.listPriceList', async (span) => {
-                try {
-                    await assertSchemaReady();
+        try {
+            await assertSchemaReady();
 
-                    const baseRows = await db
-                        .select({
-            id: priceCatalogEntries.id,
-            name: priceCatalogEntries.name,
-            slug: priceCatalogEntries.slug,
-            category: priceCatalogEntries.category,
-            subcategory: priceCatalogEntries.subcategory,
-            category_id: priceCatalogEntries.categoryId,
-            short_description: priceCatalogEntries.shortDescription,
-            description: priceCatalogEntries.description,
-            additional_fields: priceCatalogEntries.additionalFields,
-            additional_costs: priceCatalogEntries.additionalCosts,
-            duration: priceCatalogEntries.duration,
-            duration_minutes: priceCatalogEntries.durationMinutes,
-            image_url: priceCatalogEntries.imageUrl,
-            price: sql<number>`${priceCatalogEntries.price}::float8`.as('price'),
-            exact_price: sql<number | null>`${priceCatalogEntries.exactPrice}::float8`.as(
-                'exact_price'
-            ),
-            price_range_min: sql<number | null>`${priceCatalogEntries.priceRangeMin}::float8`.as(
-                'price_range_min'
-            ),
-            price_range_max: sql<number | null>`${priceCatalogEntries.priceRangeMax}::float8`.as(
-                'price_range_max'
-            ),
-            price_text: priceCatalogEntries.priceText,
-            pricing_config: priceCatalogEntries.pricingConfig,
-            is_active: priceCatalogEntries.isActive,
-            is_archived: priceCatalogEntries.isArchived,
-            is_price_list_only: priceCatalogEntries.isPriceListOnly,
-            display_order: priceCatalogEntries.displayOrder,
-            procedure_id: priceCatalogEntries.procedureId,
-            created_at: priceCatalogEntries.createdAt,
-            updated_at: priceCatalogEntries.updatedAt,
-            category_order: priceManagerCategoryOptions.orderIndex,
-            subcategory_order: priceManagerSubcategoryOptions.orderIndex,
-        })
-        .from(priceCatalogEntries)
-        .leftJoin(
-            priceManagerCategoryOptions,
-            sql`LOWER(TRIM(${priceManagerCategoryOptions.name})) = LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, '')))`
-        )
-        .leftJoin(
-            priceManagerSubcategoryOptions,
-            sql`${priceManagerSubcategoryOptions.isDeleted} = 0 AND (
+            const baseRows = await db
+                .select({
+                    id: priceCatalogEntries.id,
+                    name: priceCatalogEntries.name,
+                    slug: priceCatalogEntries.slug,
+                    category: priceCatalogEntries.category,
+                    subcategory: priceCatalogEntries.subcategory,
+                    category_id: priceCatalogEntries.categoryId,
+                    short_description: priceCatalogEntries.shortDescription,
+                    description: priceCatalogEntries.description,
+                    additional_fields: priceCatalogEntries.additionalFields,
+                    additional_costs: priceCatalogEntries.additionalCosts,
+                    duration: priceCatalogEntries.duration,
+                    duration_minutes: priceCatalogEntries.durationMinutes,
+                    image_url: priceCatalogEntries.imageUrl,
+                    price: sql<number>`${priceCatalogEntries.price}::float8`.as('price'),
+                    exact_price: sql<number | null>`${priceCatalogEntries.exactPrice}::float8`.as(
+                        'exact_price'
+                    ),
+                    price_range_min: sql<
+                        number | null
+                    >`${priceCatalogEntries.priceRangeMin}::float8`.as('price_range_min'),
+                    price_range_max: sql<
+                        number | null
+                    >`${priceCatalogEntries.priceRangeMax}::float8`.as('price_range_max'),
+                    price_text: priceCatalogEntries.priceText,
+                    pricing_config: priceCatalogEntries.pricingConfig,
+                    is_active: priceCatalogEntries.isActive,
+                    is_archived: priceCatalogEntries.isArchived,
+                    is_price_list_only: priceCatalogEntries.isPriceListOnly,
+                    display_order: priceCatalogEntries.displayOrder,
+                    procedure_id: priceCatalogEntries.procedureId,
+                    created_at: priceCatalogEntries.createdAt,
+                    updated_at: priceCatalogEntries.updatedAt,
+                    category_order: priceManagerCategoryOptions.orderIndex,
+                    subcategory_order: priceManagerSubcategoryOptions.orderIndex,
+                })
+                .from(priceCatalogEntries)
+                .leftJoin(
+                    priceManagerCategoryOptions,
+                    sql`LOWER(TRIM(${priceManagerCategoryOptions.name})) = LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, '')))`
+                )
+                .leftJoin(
+                    priceManagerSubcategoryOptions,
+                    sql`${priceManagerSubcategoryOptions.isDeleted} = 0 AND (
                 ${priceCatalogEntries.subcategoryId} = ${priceManagerSubcategoryOptions.id}
                 OR (
                     ${priceCatalogEntries.subcategoryId} IS NULL
                     AND LOWER(TRIM(${priceManagerSubcategoryOptions.name})) = LOWER(TRIM(COALESCE(${priceCatalogEntries.subcategory}, '')))
                 )
             )`
-        )
-                        .where(
-                            and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
-                        )
-                        .orderBy(
-            sql`CASE WHEN ${priceManagerCategoryOptions.orderIndex} IS NULL THEN 1 ELSE 0 END ASC`,
-            asc(priceManagerCategoryOptions.orderIndex),
-            sql`CASE WHEN ${priceManagerSubcategoryOptions.orderIndex} IS NULL THEN 1 ELSE 0 END ASC`,
-            asc(priceManagerSubcategoryOptions.orderIndex),
-            asc(priceCatalogEntries.displayOrder),
-            asc(priceCatalogEntries.category),
-            asc(priceCatalogEntries.subcategory),
-            asc(priceCatalogEntries.name)
-                        );
+                )
+                .where(
+                    and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
+                )
+                .orderBy(
+                    sql`CASE WHEN ${priceManagerCategoryOptions.orderIndex} IS NULL THEN 1 ELSE 0 END ASC`,
+                    asc(priceManagerCategoryOptions.orderIndex),
+                    sql`CASE WHEN ${priceManagerSubcategoryOptions.orderIndex} IS NULL THEN 1 ELSE 0 END ASC`,
+                    asc(priceManagerSubcategoryOptions.orderIndex),
+                    asc(priceCatalogEntries.displayOrder),
+                    asc(priceCatalogEntries.category),
+                    asc(priceCatalogEntries.subcategory),
+                    asc(priceCatalogEntries.name)
+                );
 
-                    const entryIds = baseRows.map((row) => row.id);
-                    const procedureIds = baseRows
-                        .map((row) => row.procedure_id)
-                        .filter((value): value is number => typeof value === 'number');
+            const entryIds = baseRows.map((row) => row.id);
+            const procedureIds = baseRows
+                .map((row) => row.procedure_id)
+                .filter((value): value is number => typeof value === 'number');
 
-                    const [additionalCostRows, assignedStaffRows, entryStaffRows] = await Promise.all([
-        entryIds.length > 0
-            ? db
-                  .select({
-                      price_catalog_entry_id: priceCatalogAdditionalCosts.priceCatalogEntryId,
-                      label: priceCatalogAdditionalCosts.label,
-                      amount: sql<number>`${priceCatalogAdditionalCosts.amount}::float8`.as(
-                          'amount'
-                      ),
-                      amountMode: priceCatalogAdditionalCosts.amountMode,
-                      amountMin: sql<
-                          number | null
-                      >`${priceCatalogAdditionalCosts.amountMin}::float8`.as('amount_min'),
-                      amountMax: sql<
-                          number | null
-                      >`${priceCatalogAdditionalCosts.amountMax}::float8`.as('amount_max'),
-                      required: priceCatalogAdditionalCosts.required,
-                      countsTowardMax: priceCatalogAdditionalCosts.countsTowardMax,
-                  })
-                  .from(priceCatalogAdditionalCosts)
-                  .where(inArray(priceCatalogAdditionalCosts.priceCatalogEntryId, entryIds))
-                  .orderBy(
-                      asc(priceCatalogAdditionalCosts.sortOrder),
-                      asc(priceCatalogAdditionalCosts.id)
-                  )
-            : Promise.resolve([]),
-        procedureIds.length > 0
-            ? db
-                  .select({
-                      procedure_id: staffProcedures.procedureId,
-                      staff_id: staffProcedures.staffId,
-                  })
-                  .from(staffProcedures)
-                  .where(inArray(staffProcedures.procedureId, procedureIds))
-                  .orderBy(asc(staffProcedures.staffId))
-            : Promise.resolve([]),
-        entryIds.length > 0
-            ? db
-                  .select({
-                      price_catalog_entry_id: priceCatalogEntryStaff.priceCatalogEntryId,
-                      staff_id: priceCatalogEntryStaff.staffId,
-                  })
-                  .from(priceCatalogEntryStaff)
-                  .where(inArray(priceCatalogEntryStaff.priceCatalogEntryId, entryIds))
-                  .orderBy(asc(priceCatalogEntryStaff.staffId))
-            : Promise.resolve([]),
-                    ]);
+            const [additionalCostRows, assignedStaffRows, entryStaffRows] = await Promise.all([
+                entryIds.length > 0
+                    ? db
+                          .select({
+                              price_catalog_entry_id:
+                                  priceCatalogAdditionalCosts.priceCatalogEntryId,
+                              label: priceCatalogAdditionalCosts.label,
+                              amount: sql<number>`${priceCatalogAdditionalCosts.amount}::float8`.as(
+                                  'amount'
+                              ),
+                              amountMode: priceCatalogAdditionalCosts.amountMode,
+                              amountMin: sql<
+                                  number | null
+                              >`${priceCatalogAdditionalCosts.amountMin}::float8`.as('amount_min'),
+                              amountMax: sql<
+                                  number | null
+                              >`${priceCatalogAdditionalCosts.amountMax}::float8`.as('amount_max'),
+                              required: priceCatalogAdditionalCosts.required,
+                              countsTowardMax: priceCatalogAdditionalCosts.countsTowardMax,
+                          })
+                          .from(priceCatalogAdditionalCosts)
+                          .where(inArray(priceCatalogAdditionalCosts.priceCatalogEntryId, entryIds))
+                          .orderBy(
+                              asc(priceCatalogAdditionalCosts.sortOrder),
+                              asc(priceCatalogAdditionalCosts.id)
+                          )
+                    : Promise.resolve([]),
+                procedureIds.length > 0
+                    ? db
+                          .select({
+                              procedure_id: staffProcedures.procedureId,
+                              staff_id: staffProcedures.staffId,
+                          })
+                          .from(staffProcedures)
+                          .where(inArray(staffProcedures.procedureId, procedureIds))
+                          .orderBy(asc(staffProcedures.staffId))
+                    : Promise.resolve([]),
+                entryIds.length > 0
+                    ? db
+                          .select({
+                              price_catalog_entry_id: priceCatalogEntryStaff.priceCatalogEntryId,
+                              staff_id: priceCatalogEntryStaff.staffId,
+                          })
+                          .from(priceCatalogEntryStaff)
+                          .where(inArray(priceCatalogEntryStaff.priceCatalogEntryId, entryIds))
+                          .orderBy(asc(priceCatalogEntryStaff.staffId))
+                    : Promise.resolve([]),
+            ]);
 
-                    const additionalCostsByEntry = new Map<number, unknown[]>();
-                    for (const row of additionalCostRows) {
-        const existing = additionalCostsByEntry.get(row.price_catalog_entry_id) ?? [];
-        existing.push({
-            label: row.label,
-            amount: row.amount,
-            amountMode: row.amountMode || 'exact',
-            amountMin: row.amountMin,
-            amountMax: row.amountMax,
-            required: row.required === 1,
-            countsTowardMax: row.countsTowardMax === 1,
-        });
-        additionalCostsByEntry.set(row.price_catalog_entry_id, existing);
-                    }
+            const additionalCostsByEntry = new Map<number, unknown[]>();
+            for (const row of additionalCostRows) {
+                const existing = additionalCostsByEntry.get(row.price_catalog_entry_id) ?? [];
+                existing.push({
+                    label: row.label,
+                    amount: row.amount,
+                    amountMode: row.amountMode || 'exact',
+                    amountMin: row.amountMin,
+                    amountMax: row.amountMax,
+                    required: row.required === 1,
+                    countsTowardMax: row.countsTowardMax === 1,
+                });
+                additionalCostsByEntry.set(row.price_catalog_entry_id, existing);
+            }
 
-                    const staffIdsByProcedure = new Map<number, number[]>();
-                    for (const row of assignedStaffRows) {
-        const existing = staffIdsByProcedure.get(row.procedure_id) ?? [];
-        existing.push(row.staff_id);
-        staffIdsByProcedure.set(row.procedure_id, existing);
-                    }
+            const staffIdsByProcedure = new Map<number, number[]>();
+            for (const row of assignedStaffRows) {
+                const existing = staffIdsByProcedure.get(row.procedure_id) ?? [];
+                existing.push(row.staff_id);
+                staffIdsByProcedure.set(row.procedure_id, existing);
+            }
 
-    // Staff directly assigned to price catalog entries (for standalone entries)
-                    const staffIdsByEntry = new Map<number, number[]>();
-                    for (const row of entryStaffRows) {
-        const existing = staffIdsByEntry.get(row.price_catalog_entry_id) ?? [];
-        existing.push(row.staff_id);
-        staffIdsByEntry.set(row.price_catalog_entry_id, existing);
-                    }
+            // Staff directly assigned to price catalog entries (for standalone entries)
+            const staffIdsByEntry = new Map<number, number[]>();
+            for (const row of entryStaffRows) {
+                const existing = staffIdsByEntry.get(row.price_catalog_entry_id) ?? [];
+                existing.push(row.staff_id);
+                staffIdsByEntry.set(row.price_catalog_entry_id, existing);
+            }
 
-                    span.setAttribute('amc.price_list.rows', baseRows.length);
-                    span.setAttribute('amc.price_list.additional_cost_rows', additionalCostRows.length);
-                    span.setAttribute('amc.price_list.assigned_staff_rows', assignedStaffRows.length);
-                    span.setAttribute('amc.price_list.entry_staff_rows', entryStaffRows.length);
+            span.setAttribute('amc.price_list.rows', baseRows.length);
+            span.setAttribute('amc.price_list.additional_cost_rows', additionalCostRows.length);
+            span.setAttribute('amc.price_list.assigned_staff_rows', assignedStaffRows.length);
+            span.setAttribute('amc.price_list.entry_staff_rows', entryStaffRows.length);
 
-                    return baseRows.map((row) => {
-        // Merge staff: from procedure link (staffProcedures) + direct entry link (priceCatalogEntryStaff)
-        const procStaff =
-            row.procedure_id != null ? (staffIdsByProcedure.get(row.procedure_id) ?? []) : [];
-        const entryStaff = staffIdsByEntry.get(row.id) ?? [];
-        const mergedStaffIds = [...new Set([...procStaff, ...entryStaff])];
+            return baseRows.map((row) => {
+                // Merge staff: from procedure link (staffProcedures) + direct entry link (priceCatalogEntryStaff)
+                const procStaff =
+                    row.procedure_id != null
+                        ? (staffIdsByProcedure.get(row.procedure_id) ?? [])
+                        : [];
+                const entryStaff = staffIdsByEntry.get(row.id) ?? [];
+                const mergedStaffIds = [...new Set([...procStaff, ...entryStaff])];
 
-        return {
-            ...row,
-            additional_costs:
-                Array.isArray(row.additional_costs) && row.additional_costs.length > 0
-                    ? row.additional_costs
-                    : (additionalCostsByEntry.get(row.id) ?? []),
-            assigned_staff_ids_arr: mergedStaffIds,
-            /** Staff linked only to this catalog row (excludes procedure-wide staff_procedures). */
-            entry_assigned_staff_ids_arr: entryStaff,
-        };
-                    });
-                } finally {
-                    span.end();
-                }
+                return {
+                    ...row,
+                    additional_costs:
+                        Array.isArray(row.additional_costs) && row.additional_costs.length > 0
+                            ? row.additional_costs
+                            : (additionalCostsByEntry.get(row.id) ?? []),
+                    assigned_staff_ids_arr: mergedStaffIds,
+                    /** Staff linked only to this catalog row (excludes procedure-wide staff_procedures). */
+                    entry_assigned_staff_ids_arr: entryStaff,
+                };
             });
+        } finally {
+            span.end();
+        }
+    });
 }
 
 export async function listPriceHistoryForProcedure(procedureId: number) {
