@@ -1,5 +1,5 @@
 import { logger } from '../../lib/client-logger';
-import { useState, useEffect, useDeferredValue, useMemo, useCallback } from 'react';
+import { useState, useEffect, useDeferredValue, useMemo, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import {
     adminApi,
@@ -67,6 +67,30 @@ import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 
+const CRITICAL_LOAD_TIMEOUT_MS = 15000;
+const SECONDARY_LOAD_TIMEOUT_MS = 8000;
+
+const withTimeout = async <T,>(
+    task: Promise<T>,
+    timeoutMs: number,
+    label: string
+): Promise<T> => {
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    try {
+        const timeoutPromise = new Promise<never>((_, reject) => {
+            timeoutId = setTimeout(() => {
+                reject(new Error(`[ProceduresManager] ${label} request timed out after ${timeoutMs}ms`));
+            }, timeoutMs);
+        });
+
+        return await Promise.race([task, timeoutPromise]);
+    } finally {
+        if (timeoutId) {
+            clearTimeout(timeoutId);
+        }
+    }
+};
+
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
         input
@@ -89,6 +113,38 @@ const ensureArray = (val: unknown): number[] => {
         }
     }
     return [];
+};
+
+const normalizeOrderKey = (value: string): string => value.trim().toLocaleLowerCase('pl-PL');
+
+const mergeOrderedNames = (previous: string[], preferred: string[]): string[] => {
+    const preferredByKey = new Map<string, string>();
+    for (const name of preferred) {
+        const key = normalizeOrderKey(name);
+        if (!key || preferredByKey.has(key)) continue;
+        preferredByKey.set(key, name.trim());
+    }
+
+    const merged: string[] = [];
+    const seen = new Set<string>();
+
+    for (const name of previous) {
+        const key = normalizeOrderKey(name);
+        const canonical = preferredByKey.get(key);
+        if (!canonical || seen.has(key)) continue;
+        merged.push(canonical);
+        seen.add(key);
+    }
+
+    for (const name of preferred) {
+        const key = normalizeOrderKey(name);
+        const canonical = preferredByKey.get(key);
+        if (!canonical || seen.has(key)) continue;
+        merged.push(canonical);
+        seen.add(key);
+    }
+
+    return merged;
 };
 
 function SortableDragHandle({ id, label }: { id: string | number; label: string }) {
@@ -204,6 +260,7 @@ export default function ProceduresManager() {
     } = useManagedSubcategories();
     const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
     const [subcategoryOrder, setSubcategoryOrder] = useState<string[]>([]);
+    const latestLoadRequestRef = useRef(0);
 
     const orderedManagedSubcategories = useMemo(
         () =>
@@ -227,48 +284,84 @@ export default function ProceduresManager() {
         );
     }, [formData.subcategory, orderedManagedSubcategories]);
 
-    useEffect(() => {
-        loadData();
-    }, []);
+    // Stable reference — never changes across renders; safe to list in useCallback deps.
+    const loadData = useCallback(async () => {
+        const loadRequestId = latestLoadRequestRef.current + 1;
+        latestLoadRequestRef.current = loadRequestId;
 
-    const loadData = async () => {
         try {
             logger.debug('[ProceduresManager] Loading data...');
 
-            // Load procedures and staff (critical)
-            const [proceduresRes, staffRes, categoriesRes] = await Promise.all([
-                adminApi.getProcedures({ activeOnly: true }),
-                adminApi.getStaff(false),
-                adminApi.getProcedureCategoryStats(),
+            // Critical path: keep manager responsive even when non-critical calls are slow.
+            const [proceduresRes, categoriesRes] = await Promise.all([
+                withTimeout(
+                    adminApi.getProcedures({ activeOnly: true }),
+                    CRITICAL_LOAD_TIMEOUT_MS,
+                    'procedures'
+                ),
+                withTimeout(
+                    adminApi.getProcedureCategoryStats(),
+                    CRITICAL_LOAD_TIMEOUT_MS,
+                    'procedure category stats'
+                ),
             ]);
+            if (latestLoadRequestRef.current !== loadRequestId) return;
 
             logger.log('[ProceduresManager] Procedures response:', proceduresRes);
             logger.log('[ProceduresManager] Procedures count:', proceduresRes.data?.length || 0);
             logger.log('[ProceduresManager] First procedure:', proceduresRes.data?.[0]);
 
             setProcedures(proceduresRes.data || []);
-            setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
 
-            // Load managed categories (optional - don't block if table doesn't exist)
-            try {
-                const managedCategoriesRes = await adminApi.getProcedureCategories(false);
-                setManagedCategories(managedCategoriesRes.data || []);
-            } catch (catError) {
-                logger.warn(
-                    '[ProceduresManager] Failed to load managed categories (table may not exist):',
-                    { error: catError instanceof Error ? catError : new Error(String(catError)) }
-                );
-                setManagedCategories([]);
-            }
-
-            // Expand all categories by default
+            // Expand all categories by default as soon as procedure data lands.
             const allCategories = new Set(
                 (proceduresRes.data || []).map((p) => p.category || 'Inne')
             );
             logger.log('[ProceduresManager] Categories to expand:', Array.from(allCategories));
             setExpandedCategories(allCategories);
+            setLoading(false);
+
+            // Secondary data should never block initial manager rendering.
+            const [staffRes, managedCategoriesRes] = await Promise.allSettled([
+                withTimeout(adminApi.getStaff(false), SECONDARY_LOAD_TIMEOUT_MS, 'staff'),
+                withTimeout(
+                    adminApi.getProcedureCategories(false),
+                    SECONDARY_LOAD_TIMEOUT_MS,
+                    'managed procedure categories'
+                ),
+            ]);
+            if (latestLoadRequestRef.current !== loadRequestId) return;
+
+            if (staffRes.status === 'fulfilled') {
+                setStaff(staffRes.value.data || []);
+            } else {
+                logger.warn('[ProceduresManager] Failed to load staff (non-blocking):', {
+                    error:
+                        staffRes.reason instanceof Error
+                            ? staffRes.reason
+                            : new Error(String(staffRes.reason)),
+                });
+                setStaff([]);
+            }
+
+            if (managedCategoriesRes.status === 'fulfilled') {
+                setManagedCategories(managedCategoriesRes.value.data || []);
+            } else {
+                logger.warn(
+                    '[ProceduresManager] Failed to load managed categories (non-blocking):',
+                    {
+                        error:
+                            managedCategoriesRes.reason instanceof Error
+                                ? managedCategoriesRes.reason
+                                : new Error(String(managedCategoriesRes.reason)),
+                    }
+                );
+                setManagedCategories([]);
+            }
+
         } catch (error) {
+            if (latestLoadRequestRef.current !== loadRequestId) return;
             logger.error('[ProceduresManager] Failed to load data:', {
                 error: error instanceof Error ? error : new Error(String(error)),
             });
@@ -279,10 +372,21 @@ export default function ProceduresManager() {
                     stack: error.stack,
                 });
             }
+            setSaveStatus({
+                type: 'error',
+                message: 'Nie udało się załadować listy zabiegów. Spróbuj ponownie.',
+            });
+            setTimeout(() => setSaveStatus(null), 4000);
         } finally {
-            setLoading(false);
+            if (latestLoadRequestRef.current === loadRequestId) {
+                setLoading(false);
+            }
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        void loadData();
+    }, [loadData]);
 
     const closeForm = () => {
         setShowForm(false);
@@ -361,7 +465,7 @@ export default function ProceduresManager() {
                 ensureArray(selectedStaffIds)
             );
             setShowStaffModal(false);
-            loadData();
+            void loadData();
         } catch (error) {
             logger.error('Failed to assign staff', { error });
             alert('Nie udało się przypisać personelu');
@@ -538,7 +642,7 @@ export default function ProceduresManager() {
                 throw new Error(result.error || 'Nie udało się usunąć zabiegu');
             }
             invalidateProcedureNameCache();
-            loadData();
+            void loadData();
             setSaveStatus({ type: 'success', message: 'Zabieg usunięty' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
@@ -554,7 +658,9 @@ export default function ProceduresManager() {
 
     const handleBulkDelete = async () => {
         if (selectedProcedureIds.length === 0) return;
-        if (!confirm(`Czy na pewno chcesz usunąć ${selectedProcedureIds.length} zabiegów?`)) return;
+        // Capture before any state change so the success message is correct
+        const deletedCount = selectedProcedureIds.length;
+        if (!confirm(`Czy na pewno chcesz usunąć ${deletedCount} zabiegów?`)) return;
 
         try {
             const result = await adminApi.bulkDeleteProcedures(selectedProcedureIds);
@@ -563,10 +669,10 @@ export default function ProceduresManager() {
             }
             invalidateProcedureNameCache();
             setSelectedProcedureIds([]);
-            loadData();
+            void loadData();
             setSaveStatus({
                 type: 'success',
-                message: `Usunięto ${selectedProcedureIds.length} zabiegów`,
+                message: `Usunięto ${deletedCount} zabiegów`,
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
@@ -603,7 +709,7 @@ export default function ProceduresManager() {
         try {
             await adminApi.deleteCategory(deleteConfirm.category, deleteConfirm.subcategory);
             setDeleteConfirm(null);
-            loadData();
+            void loadData();
             setSaveStatus({
                 type: 'success',
                 message: `Usunięto kategorię "${deleteConfirm.displayName}"`,
@@ -637,7 +743,7 @@ export default function ProceduresManager() {
 
     const handleCategoryEditorSave = () => {
         invalidateProcedureCategoryCache();
-        loadData();
+        void loadData();
         setSaveStatus({ type: 'success', message: 'Kategoria zapisana' });
         setTimeout(() => setSaveStatus(null), 4000);
     };
@@ -708,7 +814,8 @@ export default function ProceduresManager() {
             .filter((name): name is string => Boolean(name))
             .filter((name) => !existing.has(name.toLocaleLowerCase('pl-PL')))
             .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
-        setCategoryOrder([...managedNames, ...fromProcedures]);
+        const preferred = [...managedNames, ...fromProcedures];
+        setCategoryOrder((prev) => mergeOrderedNames(prev, preferred));
     }, [managedCategories, procedures]);
 
     useEffect(() => {
@@ -719,7 +826,13 @@ export default function ProceduresManager() {
             .filter((name): name is string => Boolean(name))
             .filter((name) => !managedSet.has(name.toLocaleLowerCase('pl-PL')))
             .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
-        setSubcategoryOrder(['Ogólne', ...ordered, ...fromProcedures]);
+        const preferred = ['Ogólne', ...ordered, ...fromProcedures];
+        setSubcategoryOrder((prev) => {
+            const merged = mergeOrderedNames(prev, preferred).filter(
+                (name) => normalizeOrderKey(name) !== normalizeOrderKey('Ogólne')
+            );
+            return ['Ogólne', ...merged];
+        });
     }, [orderedManagedSubcategories, procedures]);
 
     const handleCategoryDragEnd = useCallback(
@@ -731,21 +844,39 @@ export default function ProceduresManager() {
             const newIndex = categoryOrder.indexOf(String(over.id));
             if (oldIndex === -1 || newIndex === -1) return;
 
+            // Optimistic update — immediately reflects in UI
             const next = [...categoryOrder];
             const [moved] = next.splice(oldIndex, 1);
             next.splice(newIndex, 0, moved);
             setCategoryOrder(next);
 
             const managedMap = new Map(
-                managedCategories.map((item) => [item.name.toLocaleLowerCase('pl-PL'), item.id] as const)
+                managedCategories.map(
+                    (item) => [item.name.toLocaleLowerCase('pl-PL'), item.id] as const
+                )
             );
             const orderedIds = next
                 .map((name) => managedMap.get(name.toLocaleLowerCase('pl-PL')))
                 .filter((id): id is number => typeof id === 'number');
 
             if (orderedIds.length > 0) {
-                await adminApi.reorderManagedCategories(orderedIds);
-                await loadData();
+                try {
+                    await adminApi.reorderManagedCategories(orderedIds);
+                    void loadData();
+                } catch {
+                    // Roll back optimistic update on failure
+                    setCategoryOrder((prev) => {
+                        const reverted = [...prev];
+                        const [back] = reverted.splice(newIndex, 1);
+                        reverted.splice(oldIndex, 0, back);
+                        return reverted;
+                    });
+                    setSaveStatus({
+                        type: 'error',
+                        message: 'Nie udało się zapisać kolejności kategorii',
+                    });
+                    setTimeout(() => setSaveStatus(null), 4000);
+                }
             }
         },
         [categoryOrder, managedCategories, loadData]
@@ -760,6 +891,7 @@ export default function ProceduresManager() {
             const newIndex = subcategoryOrder.indexOf(String(over.id));
             if (oldIndex === -1 || newIndex === -1) return;
 
+            // Optimistic update
             const next = [...subcategoryOrder];
             const [moved] = next.splice(oldIndex, 1);
             next.splice(newIndex, 0, moved);
@@ -775,18 +907,40 @@ export default function ProceduresManager() {
                 .map((name) => managedByName.get(name.toLocaleLowerCase('pl-PL')))
                 .filter((id): id is number => typeof id === 'number');
             if (ids.length > 0) {
-                await reorderSubcategories(ids);
+                try {
+                    await reorderSubcategories(ids);
+                    void loadData();
+                } catch {
+                    // Roll back
+                    setSubcategoryOrder((prev) => {
+                        const reverted = [...prev];
+                        const [back] = reverted.splice(newIndex, 1);
+                        reverted.splice(oldIndex, 0, back);
+                        return reverted;
+                    });
+                    setSaveStatus({
+                        type: 'error',
+                        message: 'Nie udało się zapisać kolejności podkategorii',
+                    });
+                    setTimeout(() => setSaveStatus(null), 4000);
+                }
             }
         },
-        [orderedManagedSubcategories, reorderSubcategories, subcategoryOrder]
+        [orderedManagedSubcategories, reorderSubcategories, subcategoryOrder, loadData]
     );
+
+    // Ref so drag handler always reads the latest procedures without being recreated on every
+    // render — prevents DnD context instability when procedures state changes.
+    const proceduresRef = useRef(procedures);
+    proceduresRef.current = procedures;
 
     const handleProcedureDragEnd = useCallback(
         async (category: string, subcategory: string, event: DragEndEvent) => {
             const { active, over } = event;
             if (!over || active.id === over.id) return;
 
-            const scoped = procedures.filter(
+            const currentProcedures = proceduresRef.current;
+            const scoped = currentProcedures.filter(
                 (item) =>
                     (item.category || 'Inne') === category &&
                     (item.subcategory || 'Ogólne') === subcategory
@@ -799,24 +953,48 @@ export default function ProceduresManager() {
             const [moved] = reordered.splice(oldIndex, 1);
             reordered.splice(newIndex, 0, moved);
 
-            setProcedures((prev) => {
-                const ids = reordered.map((item) => item.id);
-                const byId = new Map(prev.map((item) => [item.id, item]));
-                let cursor = 0;
-                return prev.map((item) => {
-                    if (!ids.includes(item.id)) return item;
-                    const nextItem = byId.get(ids[cursor]);
-                    cursor += 1;
-                    return nextItem ?? item;
-                });
-            });
-
-            await adminApi.reorderProcedures(
-                reordered.map((item, index) => ({ id: item.id, order_index: index }))
+            // Snapshot pre-update order_indexes for rollback
+            const preUpdateOrderMap = new Map(
+                reordered.map((item) => [item.id, item.order_index ?? 0])
             );
-            await loadData();
+
+            // Correct optimistic update: assign new order_index values so the sort
+            // function in filteredProcedures reflects the new order immediately.
+            // The previous implementation only swapped item references without
+            // updating order_index, so the sort reverted them instantly.
+            const newOrderMap = new Map(reordered.map((item, index) => [item.id, index]));
+            setProcedures((prev) =>
+                prev.map((item) => {
+                    const newIdx = newOrderMap.get(item.id);
+                    if (newIdx === undefined) return item;
+                    return { ...item, order_index: newIdx };
+                })
+            );
+
+            try {
+                await adminApi.reorderProcedures(
+                    reordered.map((item, index) => ({ id: item.id, order_index: index }))
+                );
+                // Keep DnD optimistic UX, then reconcile with persisted state.
+                void loadData();
+            } catch {
+                // Roll back optimistic order_index changes
+                setProcedures((prev) =>
+                    prev.map((item) => {
+                        const original = preUpdateOrderMap.get(item.id);
+                        if (original === undefined) return item;
+                        return { ...item, order_index: original };
+                    })
+                );
+                setSaveStatus({
+                    type: 'error',
+                    message: 'Nie udało się zapisać kolejności zabiegów',
+                });
+                setTimeout(() => setSaveStatus(null), 4000);
+            }
         },
-        [procedures, loadData]
+        // procedures read via ref — stable callback that doesn't recreate on every render.
+        [loadData]
     );
 
     const categoryPosition = new Map(
@@ -915,7 +1093,7 @@ export default function ProceduresManager() {
             <ProcedureEditor
                 procedureId={editorView.procedureId}
                 onBack={() => setEditorView({ show: false })}
-                onSave={() => loadData()}
+                onSave={() => void loadData()}
             />
         );
     }
@@ -1135,11 +1313,11 @@ export default function ProceduresManager() {
                                                 )}
                                                 strategy={verticalListSortingStrategy}
                                             >
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                                                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3">
                                                     {subcategoryProcedures.map((procedure) => (
                                                 <div
                                                     key={procedure.id}
-                                                    className="bg-white rounded-lg shadow-sm hover:shadow-[0_3px_12px_rgba(45,65,90,0.12)] transition-all border border-transparent hover:border-[#DDE2E8] group flex flex-col overflow-hidden relative"
+                                                    className="bg-white rounded-md shadow-[0_1px_4px_rgba(45,65,90,0.08)] hover:shadow-[0_2px_8px_rgba(45,65,90,0.14)] transition-all border border-[#E8ECF0] group flex flex-col overflow-hidden relative"
                                                 >
                                                     <div className="absolute top-2 right-2 z-10">
                                                         <SortableDragHandle
@@ -1154,18 +1332,18 @@ export default function ProceduresManager() {
                                                                 e.stopPropagation();
                                                                 toggleSelectProcedure(procedure.id);
                                                             }}
-                                                            className="p-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors"
+                                                            className="p-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm hover:bg-white transition-colors"
                                                         >
                                                             {selectedProcedureIds.includes(
                                                                 procedure.id
                                                             ) ? (
                                                                 <CheckSquare
-                                                                    size={18}
+                                                                    size={15}
                                                                     className="text-[#1D5394]"
                                                                 />
                                                             ) : (
                                                                 <Square
-                                                                    size={18}
+                                                                    size={15}
                                                                     className="text-[#8FA0B4]"
                                                                 />
                                                             )}
@@ -1176,7 +1354,7 @@ export default function ProceduresManager() {
                                                         onClick={() =>
                                                             openProcedureEditor(procedure.id)
                                                         }
-                                                        className="h-48 bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
+                                                        className="aspect-[4/3] bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
                                                     >
                                                         {procedure.image_url ? (
                                                             <Image
@@ -1190,19 +1368,19 @@ export default function ProceduresManager() {
                                                         ) : (
                                                             <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                                                 <ImageIcon
-                                                                    size={48}
+                                                                    size={34}
                                                                     strokeWidth={1}
                                                                 />
                                                             </div>
                                                         )}
-                                                        <div className="absolute top-3 right-3 flex items-center gap-2">
+                                                        <div className="absolute top-2 right-2 flex items-center gap-1.5">
                                                             {procedure.is_featured && (
-                                                                <span className="px-2 py-1 text-xs font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200">
+                                                                <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200">
                                                                     Wyróżniony
                                                                 </span>
                                                             )}
                                                             <span
-                                                                className={`px-2 py-1 text-xs font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]0/10 text-[#5A6A7E] border border-[#DDE2E8]'}`}
+                                                                className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]/80 text-[#5A6A7E] border border-[#DDE2E8]'}`}
                                                             >
                                                                 {procedure.is_active
                                                                     ? 'Aktywny'
@@ -1260,7 +1438,7 @@ export default function ProceduresManager() {
                                                                         tone: 'danger',
                                                                     },
                                                                 ]}
-                                                                triggerClassName="rounded-lg bg-white/90 p-2 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
+                                                                triggerClassName="rounded-md bg-white/90 p-1 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
                                                             />
                                                         </div>
                                                     </div>
@@ -1270,22 +1448,22 @@ export default function ProceduresManager() {
                                                         onClick={() =>
                                                             openProcedureEditor(procedure.id)
                                                         }
-                                                        className="p-5 flex-1 flex flex-col cursor-pointer"
+                                                        className="p-3 flex-1 flex flex-col cursor-pointer"
                                                     >
-                                                        <h4 className="font-semibold text-lg text-[#1A2332] mb-2 line-clamp-1 group-hover:text-[#1D5394] transition-colors">
+                                                        <h4 className="font-semibold text-sm text-[#1A2332] mb-1.5 line-clamp-2 leading-tight group-hover:text-[#1D5394] transition-colors min-h-[2.4rem]">
                                                             {procedure.name}
                                                         </h4>
 
-                                                        <p className="text-sm text-[#5A6A7E] line-clamp-2 mb-4 flex-1">
+                                                        <p className="text-xs text-[#5A6A7E] line-clamp-2 mb-2.5 flex-1 leading-snug">
                                                             {procedure.description || 'Brak opisu'}
                                                         </p>
 
                                                         {(procedure.preparations ||
                                                             procedure.contraindications ||
                                                             procedure.adverse_events) && (
-                                                            <div className="space-y-1 mb-3">
+                                                            <div className="space-y-0.5 mb-2">
                                                                 {procedure.preparations && (
-                                                                    <p className="text-xs text-[#5A6A7E] line-clamp-1">
+                                                                    <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
                                                                         <span className="font-semibold">
                                                                             Przygotowania:
                                                                         </span>{' '}
@@ -1293,7 +1471,7 @@ export default function ProceduresManager() {
                                                                     </p>
                                                                 )}
                                                                 {procedure.contraindications && (
-                                                                    <p className="text-xs text-[#5A6A7E] line-clamp-1">
+                                                                    <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
                                                                         <span className="font-semibold">
                                                                             Przeciwwskazania:
                                                                         </span>{' '}
@@ -1303,7 +1481,7 @@ export default function ProceduresManager() {
                                                                     </p>
                                                                 )}
                                                                 {procedure.adverse_events && (
-                                                                    <p className="text-xs text-[#5A6A7E] line-clamp-1">
+                                                                    <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
                                                                         <span className="font-semibold">
                                                                             Zdarzenia:
                                                                         </span>{' '}
@@ -1313,22 +1491,22 @@ export default function ProceduresManager() {
                                                             </div>
                                                         )}
 
-                                                        <div className="flex items-center justify-between pt-4 border-t border-[#E8ECF0] mt-auto">
-                                                            <div className="flex items-center gap-4 text-sm text-[#5A6A7E]">
+                                                        <div className="flex items-center justify-between pt-2.5 border-t border-[#E8ECF0] mt-auto">
+                                                            <div className="flex items-center gap-2.5 text-[11px] text-[#5A6A7E]">
                                                                 <span
-                                                                    className="flex items-center gap-1.5"
+                                                                    className="flex items-center gap-1"
                                                                     title="Liczba kroków"
                                                                 >
                                                                     <Layers
-                                                                        size={16}
+                                                                        size={13}
                                                                         className="text-[#8FA0B4]"
                                                                     />
                                                                     {procedure.step_count || 0}{' '}
                                                                     kroków
                                                                 </span>
-                                                                <span className="flex items-center gap-1.5">
+                                                                <span className="flex items-center gap-1">
                                                                     <Clock
-                                                                        size={16}
+                                                                        size={13}
                                                                         className="text-[#8FA0B4]"
                                                                     />
                                                                     {procedure.duration_minutes} min
@@ -1340,11 +1518,11 @@ export default function ProceduresManager() {
                                                                     event.stopPropagation();
                                                                     handleMediaUpload(procedure);
                                                                 }}
-                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDE2E8] bg-white px-3 py-1.5 text-xs font-medium text-[#1D5394] transition-colors hover:bg-[#F4F7FA]"
+                                                                className="inline-flex items-center gap-1 rounded-md border border-[#DDE2E8] bg-white px-2 py-1 text-[11px] font-medium text-[#1D5394] transition-colors hover:bg-[#F4F7FA]"
                                                                 aria-label={`Otwórz media dla zabiegu ${procedure.name}`}
                                                             >
-                                                                <Film size={14} />
-                                                                Media: wideo
+                                                                <Film size={12} />
+                                                                Media
                                                             </button>
                                                         </div>
                                                     </div>

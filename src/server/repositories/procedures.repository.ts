@@ -790,7 +790,10 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
             ${whereClause}
-            ORDER BY p.name ASC
+            ORDER BY
+                CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                p.order_index ASC,
+                p.name ASC
         `,
         modernParams: params,
         legacySql: `
@@ -805,7 +808,10 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
             ${whereClause}
-            ORDER BY p.name ASC
+            ORDER BY
+                CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                p.order_index ASC,
+                p.name ASC
         `,
         legacyParams: params,
     });
@@ -1426,7 +1432,10 @@ export async function listFeaturedProcedures(limit?: number) {
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
             WHERE p.is_featured = 1
-            ORDER BY p.order_index ASC, p.name ASC
+            ORDER BY
+                CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                p.order_index ASC,
+                p.name ASC
             ${limitClause}
         `,
         modernParams: params,
@@ -1437,7 +1446,10 @@ export async function listFeaturedProcedures(limit?: number) {
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
             WHERE p.is_featured = 1
-            ORDER BY p.order_index ASC, p.name ASC
+            ORDER BY
+                CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                p.order_index ASC,
+                p.name ASC
             ${limitClause}
         `,
         legacyParams: params,
