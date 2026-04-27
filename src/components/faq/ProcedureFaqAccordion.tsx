@@ -188,10 +188,14 @@ export default function ProcedureFaqAccordion({
             {/* Header */}
             <div
                 className={cn('relative', isGlassModal ? 'mb-5 space-y-1' : 'mb-4 space-y-1')}
-                style={!isGlassModal && fontFamily ? { fontFamily } : undefined}
+                style={fontFamily ? { fontFamily } : undefined}
             >
-                <p className={subtitleClass}>{subtitle || labels.subtitle}</p>
-                <h3 className={titleClass}>{title || labels.title}</h3>
+                <p className={subtitleClass} style={fontFamily ? { fontFamily } : undefined}>
+                    {subtitle || labels.subtitle}
+                </p>
+                <h3 className={titleClass} style={fontFamily ? { fontFamily } : undefined}>
+                    {title || labels.title}
+                </h3>
 
                 {/* Decorative plum gradient divider — glassModal only */}
                 {isGlassModal && (
@@ -217,6 +221,7 @@ export default function ProcedureFaqAccordion({
                                 isGlassModal
                                     ? cn(
                                           'overflow-hidden rounded-2xl transition-[border-color,box-shadow] duration-200 ease-in-out',
+                                          // h4 inside gets heading font from @layer base — explicit fontFamily on h4 overrides it
                                           isOpen
                                               ? 'shadow-[0_4px_24px_rgba(46,25,43,0.09)]'
                                               : 'shadow-[0_2px_12px_rgba(46,25,43,0.04)]'
@@ -238,7 +243,7 @@ export default function ProcedureFaqAccordion({
                                     : undefined
                             }
                         >
-                            <h4>
+                            <h4 style={fontFamily ? { fontFamily } : undefined}>
                                 <button
                                     ref={(element) => {
                                         buttonRefs.current[index] = element;
