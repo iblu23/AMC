@@ -20,6 +20,7 @@ import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
 import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonShell';
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
+import { QueryProviders } from '@/app/providers/QueryProviders';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
 import {
     createPriceListOrchestratorService,
@@ -421,27 +422,29 @@ export default async function PriceListPage({
             <LandingPreloadHints nonce={cspNonce} />
             <IntentPrefetchManager />
             <PageIntroBackground />
-            <Suspense
-                fallback={
-                    <section
-                        className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-12"
-                        aria-busy="true"
-                        aria-live="polite"
-                    >
-                        <PerceivedRouteMark routeId="price-list" event="start" />
-                        <PriceListSkeletonShell />
-                        <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
-                    </section>
-                }
-            >
-                <UnifiedPriceList
-                    initialPriceListData={initialPriceList.data}
-                    initialPriceListMeta={initialPriceList.meta}
-                    initialPricingDoctors={initialPricingDoctors}
-                    initialSectionBackgroundUrl={initialSectionBackgroundUrl}
-                    initialProcedureCategories={initialProcedureCategories}
-                />
-            </Suspense>
+            <QueryProviders>
+                <Suspense
+                    fallback={
+                        <section
+                            className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-12"
+                            aria-busy="true"
+                            aria-live="polite"
+                        >
+                            <PerceivedRouteMark routeId="price-list" event="start" />
+                            <PriceListSkeletonShell />
+                            <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
+                        </section>
+                    }
+                >
+                    <UnifiedPriceList
+                        initialPriceListData={initialPriceList.data}
+                        initialPriceListMeta={initialPriceList.meta}
+                        initialPricingDoctors={initialPricingDoctors}
+                        initialSectionBackgroundUrl={initialSectionBackgroundUrl}
+                        initialProcedureCategories={initialProcedureCategories}
+                    />
+                </Suspense>
+            </QueryProviders>
 
             {/* Web Vitals monitoring */}
             <Suspense fallback={null}>
