@@ -147,6 +147,7 @@ const mergeOrderedNames = (previous: string[], preferred: string[]): string[] =>
     return merged;
 };
 
+/** Drag handle used for category / subcategory rows (whole-row reference not needed there). */
 function SortableDragHandle({ id, label }: { id: string | number; label: string }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id,
@@ -169,6 +170,213 @@ function SortableDragHandle({ id, label }: { id: string | number; label: string 
         >
             <GripVertical size={16} />
         </button>
+    );
+}
+
+/**
+ * Procedure card with proper dnd-kit wiring:
+ * setNodeRef + style go on the whole card so the full card area participates
+ * in collision detection.  The grip button only carries listeners.
+ * Mirrors the SortableEntryRow pattern from PriceEntryList.
+ */
+type SortableProcedureCardProps = {
+    procedure: Procedure;
+    selectedProcedureIds: number[];
+    onOpenEditor: (id: number) => void;
+    onToggleSelect: (id: number) => void;
+    onEdit: (procedure: Procedure) => void;
+    onMediaUpload: (procedure: Procedure) => void;
+    onManageStaff: (procedure: Procedure) => void;
+    onDeleteConfirm: (procedure: Procedure) => void;
+};
+
+function SortableProcedureCard({
+    procedure,
+    selectedProcedureIds,
+    onOpenEditor,
+    onToggleSelect,
+    onEdit,
+    onMediaUpload,
+    onManageStaff,
+    onDeleteConfirm,
+}: SortableProcedureCardProps) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: procedure.id,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+        zIndex: isDragging ? 50 : undefined,
+        position: isDragging ? ('relative' as const) : undefined,
+    };
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className="bg-white rounded-md shadow-[0_1px_4px_rgba(45,65,90,0.08)] hover:shadow-[0_2px_8px_rgba(45,65,90,0.14)] transition-all border border-[#E8ECF0] group flex flex-col overflow-hidden relative"
+        >
+            {/* Grip handle — only attributes/listeners here, NOT setNodeRef */}
+            <div className="absolute top-2 right-2 z-10">
+                <button
+                    type="button"
+                    {...attributes}
+                    {...listeners}
+                    className="cursor-grab active:cursor-grabbing rounded-lg p-1.5 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394] transition-colors"
+                    aria-label={`Przeciągnij aby zmienić kolejność zabiegu ${procedure.name}`}
+                    title={`Przeciągnij aby zmienić kolejność zabiegu ${procedure.name}`}
+                >
+                    <GripVertical size={16} />
+                </button>
+            </div>
+            {/* Selection Checkbox */}
+            <div className="absolute top-2 left-2 z-10">
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleSelect(procedure.id);
+                    }}
+                    className="p-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm hover:bg-white transition-colors"
+                >
+                    {selectedProcedureIds.includes(procedure.id) ? (
+                        <CheckSquare size={15} className="text-[#1D5394]" />
+                    ) : (
+                        <Square size={15} className="text-[#8FA0B4]" />
+                    )}
+                </button>
+            </div>
+            {/* Card Image Area */}
+            <div
+                onClick={() => onOpenEditor(procedure.id)}
+                className="aspect-[4/3] bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
+            >
+                {procedure.image_url ? (
+                    <Image
+                        src={procedure.image_url}
+                        alt={procedure.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        unoptimized
+                    />
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
+                        <ImageIcon size={34} strokeWidth={1} />
+                    </div>
+                )}
+                <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                    {procedure.is_featured && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200">
+                            Wyróżniony
+                        </span>
+                    )}
+                    <span
+                        className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]/80 text-[#5A6A7E] border border-[#DDE2E8]'}`}
+                    >
+                        {procedure.is_active ? 'Aktywny' : 'Wersja robocza'}
+                    </span>
+                    <ActionMenu
+                        ariaLabel={`Akcje dla zabiegu ${procedure.name}`}
+                        items={[
+                            {
+                                key: 'full-editor',
+                                label: 'Pełny edytor',
+                                onSelect: () => onOpenEditor(procedure.id),
+                                icon: <FileEdit size={14} />,
+                            },
+                            {
+                                key: 'quick-edit',
+                                label: 'Edytuj',
+                                onSelect: () => onEdit(procedure),
+                                icon: <Edit2 size={14} />,
+                            },
+                            {
+                                key: 'upload-card',
+                                label: 'Media: zdjęcia i wideo',
+                                onSelect: () => onMediaUpload(procedure),
+                                icon: <ImageIcon size={14} />,
+                            },
+                            {
+                                key: 'manage-staff',
+                                label: 'Przypisz personel',
+                                onSelect: () => onManageStaff(procedure),
+                                icon: <Users size={14} />,
+                            },
+                            {
+                                key: 'delete',
+                                label: 'Usuń zabieg',
+                                onSelect: () => onDeleteConfirm(procedure),
+                                icon: <Trash2 size={14} />,
+                                tone: 'danger',
+                            },
+                        ]}
+                        triggerClassName="rounded-md bg-white/90 p-1 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
+                    />
+                </div>
+            </div>
+            {/* Card Content */}
+            <div
+                onClick={() => onOpenEditor(procedure.id)}
+                className="p-3 flex-1 flex flex-col cursor-pointer"
+            >
+                <h4 className="font-semibold text-sm text-[#1A2332] mb-1.5 line-clamp-2 leading-tight group-hover:text-[#1D5394] transition-colors min-h-[2.4rem]">
+                    {procedure.name}
+                </h4>
+                <p className="text-xs text-[#5A6A7E] line-clamp-2 mb-2.5 flex-1 leading-snug">
+                    {procedure.description || 'Brak opisu'}
+                </p>
+                {(procedure.preparations ||
+                    procedure.contraindications ||
+                    procedure.adverse_events) && (
+                    <div className="space-y-0.5 mb-2">
+                        {procedure.preparations && (
+                            <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
+                                <span className="font-semibold">Przygotowania:</span>{' '}
+                                {procedure.preparations}
+                            </p>
+                        )}
+                        {procedure.contraindications && (
+                            <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
+                                <span className="font-semibold">Przeciwwskazania:</span>{' '}
+                                {procedure.contraindications}
+                            </p>
+                        )}
+                        {procedure.adverse_events && (
+                            <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
+                                <span className="font-semibold">Zdarzenia:</span>{' '}
+                                {procedure.adverse_events}
+                            </p>
+                        )}
+                    </div>
+                )}
+                <div className="flex items-center justify-between pt-2.5 border-t border-[#E8ECF0] mt-auto">
+                    <div className="flex items-center gap-2.5 text-[11px] text-[#5A6A7E]">
+                        <span className="flex items-center gap-1" title="Liczba kroków">
+                            <Layers size={13} className="text-[#8FA0B4]" />
+                            {procedure.step_count || 0} kroków
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <Clock size={13} className="text-[#8FA0B4]" />
+                            {procedure.duration_minutes} min
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onMediaUpload(procedure);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#DDE2E8] bg-white px-2 py-1 text-[11px] font-medium text-[#1D5394] transition-colors hover:bg-[#F4F7FA]"
+                        aria-label={`Otwórz media dla zabiegu ${procedure.name}`}
+                    >
+                        <Film size={12} />
+                        Media
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -941,9 +1149,24 @@ export default function ProceduresManager() {
     const proceduresRef = useRef(procedures);
     proceduresRef.current = procedures;
     const persistedProcedureOrderRef = useRef<Map<number, number>>(new Map());
+    const effectivePendingProcedureOrderUpdates = useMemo(() => {
+        if (Object.keys(pendingProcedureOrderUpdates).length > 0) {
+            return pendingProcedureOrderUpdates;
+        }
+
+        const derived: Record<number, number> = {};
+        for (const procedure of procedures) {
+            const currentOrder = procedure.order_index ?? 0;
+            const persistedOrder = persistedProcedureOrderRef.current.get(procedure.id) ?? 0;
+            if (currentOrder !== persistedOrder) {
+                derived[procedure.id] = currentOrder;
+            }
+        }
+        return derived;
+    }, [pendingProcedureOrderUpdates, procedures]);
 
     const handleSaveProcedureOrder = useCallback(async () => {
-        const items = Object.entries(pendingProcedureOrderUpdates).map(([id, orderIndex]) => ({
+        const items = Object.entries(effectivePendingProcedureOrderUpdates).map(([id, orderIndex]) => ({
             id: Number(id),
             order_index: orderIndex,
         }));
@@ -964,7 +1187,7 @@ export default function ProceduresManager() {
         } finally {
             setSaving(false);
         }
-    }, [loadData, pendingProcedureOrderUpdates]);
+    }, [effectivePendingProcedureOrderUpdates, loadData]);
 
     const handleDiscardProcedureOrder = useCallback(() => {
         setPendingProcedureOrderUpdates({});
@@ -974,7 +1197,18 @@ export default function ProceduresManager() {
     const handleProcedureDragEnd = useCallback(
         (category: string, subcategory: string, event: DragEndEvent) => {
             const { active, over } = event;
-            if (!over || active.id === over.id) return;
+            if (!over) return;
+
+            const activeId =
+                typeof active.id === 'number'
+                    ? active.id
+                    : Number.parseInt(String(active.id), 10);
+            const overId =
+                typeof over.id === 'number' ? over.id : Number.parseInt(String(over.id), 10);
+
+            if (!Number.isFinite(activeId) || !Number.isFinite(overId) || activeId === overId) {
+                return;
+            }
 
             const currentProcedures = proceduresRef.current;
             const scoped = currentProcedures.filter(
@@ -982,8 +1216,8 @@ export default function ProceduresManager() {
                     (item.category || 'Inne') === category &&
                     (item.subcategory || 'Ogólne') === subcategory
             );
-            const oldIndex = scoped.findIndex((item) => item.id === active.id);
-            const newIndex = scoped.findIndex((item) => item.id === over.id);
+            const oldIndex = scoped.findIndex((item) => item.id === activeId);
+            const newIndex = scoped.findIndex((item) => item.id === overId);
             if (oldIndex === -1 || newIndex === -1) return;
 
             const reordered = [...scoped];
@@ -1158,6 +1392,36 @@ export default function ProceduresManager() {
                             </>
                         )}
                     </button>
+                    {Object.keys(effectivePendingProcedureOrderUpdates).length > 0 && (
+                        <div className="basis-full sm:basis-auto flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 shadow-[0_2px_8px_rgba(180,120,20,0.18)]">
+                            <div className="flex items-center gap-2 text-amber-900">
+                                <AlertTriangle size={16} />
+                                <span className="text-xs sm:text-sm font-semibold">
+                                    Niezapisana kolejnosc DnD ({Object.keys(effectivePendingProcedureOrderUpdates).length})
+                                </span>
+                                <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={handleDiscardProcedureOrder}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white text-[#5A6A7E] border border-[#D8DEE6] rounded-lg hover:bg-[#F5F7FA] transition-colors text-sm sm:text-base disabled:opacity-50"
+                                >
+                                    Odrzuc zmiany
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => void handleSaveProcedureOrder()}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm sm:text-base disabled:opacity-50"
+                                >
+                                    <Save size={16} />
+                                    {saving ? 'Zapisywanie...' : 'Zapisz kolejnosc'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
                     <button
                         onClick={handleNewCategory}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#EAF1FB] text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm sm:text-base"
@@ -1180,34 +1444,6 @@ export default function ProceduresManager() {
                     </button>
                 </div>
             </div>
-
-            {Object.keys(pendingProcedureOrderUpdates).length > 0 && (
-                <div className="mb-4 rounded-xl border border-[#F0D080] bg-[#FFFBF0] px-4 py-3">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-sm text-[#7A5800]">
-                            Kolejnosc po DnD nie jest jeszcze zapisana.
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={handleDiscardProcedureOrder}
-                                disabled={saving}
-                                className="px-3 py-1.5 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg disabled:opacity-50"
-                            >
-                                Odrzuc zmiany
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => void handleSaveProcedureOrder()}
-                                disabled={saving}
-                                className="inline-flex items-center gap-2 rounded-lg bg-[#1D5394] px-4 py-1.5 text-sm text-white hover:bg-[#174680] disabled:opacity-50"
-                            >
-                                {saving ? 'Zapisywanie...' : 'Zapisz kolejnosc'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Search and Filter */}
             <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-3 sm:p-4 mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -1366,219 +1602,18 @@ export default function ProceduresManager() {
                                             >
                                                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3">
                                                     {subcategoryProcedures.map((procedure) => (
-                                                <div
-                                                    key={procedure.id}
-                                                    className="bg-white rounded-md shadow-[0_1px_4px_rgba(45,65,90,0.08)] hover:shadow-[0_2px_8px_rgba(45,65,90,0.14)] transition-all border border-[#E8ECF0] group flex flex-col overflow-hidden relative"
-                                                >
-                                                    <div className="absolute top-2 right-2 z-10">
-                                                        <SortableDragHandle
-                                                            id={procedure.id}
-                                                            label={`Przeciągnij aby zmienić kolejność zabiegu ${procedure.name}`}
+                                                        <SortableProcedureCard
+                                                            key={procedure.id}
+                                                            procedure={procedure}
+                                                            selectedProcedureIds={selectedProcedureIds}
+                                                            onOpenEditor={openProcedureEditor}
+                                                            onToggleSelect={toggleSelectProcedure}
+                                                            onEdit={handleEdit}
+                                                            onMediaUpload={handleMediaUpload}
+                                                            onManageStaff={handleManageStaff}
+                                                            onDeleteConfirm={setProcedureDeleteConfirm}
                                                         />
-                                                    </div>
-                                                    {/* Selection Checkbox */}
-                                                    <div className="absolute top-2 left-2 z-10">
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                toggleSelectProcedure(procedure.id);
-                                                            }}
-                                                            className="p-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm hover:bg-white transition-colors"
-                                                        >
-                                                            {selectedProcedureIds.includes(
-                                                                procedure.id
-                                                            ) ? (
-                                                                <CheckSquare
-                                                                    size={15}
-                                                                    className="text-[#1D5394]"
-                                                                />
-                                                            ) : (
-                                                                <Square
-                                                                    size={15}
-                                                                    className="text-[#8FA0B4]"
-                                                                />
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                    {/* Card Image Area */}
-                                                    <div
-                                                        onClick={() =>
-                                                            openProcedureEditor(procedure.id)
-                                                        }
-                                                        className="aspect-[4/3] bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
-                                                    >
-                                                        {procedure.image_url ? (
-                                                            <Image
-                                                                src={procedure.image_url}
-                                                                alt={procedure.name}
-                                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                                fill
-                                                                sizes="(max-width: 768px) 100vw, 33vw"
-                                                                unoptimized
-                                                            />
-                                                        ) : (
-                                                            <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
-                                                                <ImageIcon
-                                                                    size={34}
-                                                                    strokeWidth={1}
-                                                                />
-                                                            </div>
-                                                        )}
-                                                        <div className="absolute top-2 right-2 flex items-center gap-1.5">
-                                                            {procedure.is_featured && (
-                                                                <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200">
-                                                                    Wyróżniony
-                                                                </span>
-                                                            )}
-                                                            <span
-                                                                className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]/80 text-[#5A6A7E] border border-[#DDE2E8]'}`}
-                                                            >
-                                                                {procedure.is_active
-                                                                    ? 'Aktywny'
-                                                                    : 'Wersja robocza'}
-                                                            </span>
-                                                            <ActionMenu
-                                                                ariaLabel={`Akcje dla zabiegu ${procedure.name}`}
-                                                                items={[
-                                                                    {
-                                                                        key: 'full-editor',
-                                                                        label: 'Pełny edytor',
-                                                                        onSelect: () =>
-                                                                            openProcedureEditor(
-                                                                                procedure.id
-                                                                            ),
-                                                                        icon: (
-                                                                            <FileEdit size={14} />
-                                                                        ),
-                                                                    },
-                                                                    {
-                                                                        key: 'quick-edit',
-                                                                        label: 'Edytuj',
-                                                                        onSelect: () =>
-                                                                            handleEdit(procedure),
-                                                                        icon: <Edit2 size={14} />,
-                                                                    },
-                                                                    {
-                                                                        key: 'upload-card',
-                                                                        label: 'Media: zdjęcia i wideo',
-                                                                        onSelect: () =>
-                                                                            handleMediaUpload(
-                                                                                procedure
-                                                                            ),
-                                                                        icon: (
-                                                                            <ImageIcon size={14} />
-                                                                        ),
-                                                                    },
-                                                                    {
-                                                                        key: 'manage-staff',
-                                                                        label: 'Przypisz personel',
-                                                                        onSelect: () =>
-                                                                            handleManageStaff(
-                                                                                procedure
-                                                                            ),
-                                                                        icon: <Users size={14} />,
-                                                                    },
-                                                                    {
-                                                                        key: 'delete',
-                                                                        label: 'Usuń zabieg',
-                                                                        onSelect: () =>
-                                                                            setProcedureDeleteConfirm(
-                                                                                procedure
-                                                                            ),
-                                                                        icon: <Trash2 size={14} />,
-                                                                        tone: 'danger',
-                                                                    },
-                                                                ]}
-                                                                triggerClassName="rounded-md bg-white/90 p-1 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Card Content */}
-                                                    <div
-                                                        onClick={() =>
-                                                            openProcedureEditor(procedure.id)
-                                                        }
-                                                        className="p-3 flex-1 flex flex-col cursor-pointer"
-                                                    >
-                                                        <h4 className="font-semibold text-sm text-[#1A2332] mb-1.5 line-clamp-2 leading-tight group-hover:text-[#1D5394] transition-colors min-h-[2.4rem]">
-                                                            {procedure.name}
-                                                        </h4>
-
-                                                        <p className="text-xs text-[#5A6A7E] line-clamp-2 mb-2.5 flex-1 leading-snug">
-                                                            {procedure.description || 'Brak opisu'}
-                                                        </p>
-
-                                                        {(procedure.preparations ||
-                                                            procedure.contraindications ||
-                                                            procedure.adverse_events) && (
-                                                            <div className="space-y-0.5 mb-2">
-                                                                {procedure.preparations && (
-                                                                    <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
-                                                                        <span className="font-semibold">
-                                                                            Przygotowania:
-                                                                        </span>{' '}
-                                                                        {procedure.preparations}
-                                                                    </p>
-                                                                )}
-                                                                {procedure.contraindications && (
-                                                                    <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
-                                                                        <span className="font-semibold">
-                                                                            Przeciwwskazania:
-                                                                        </span>{' '}
-                                                                        {
-                                                                            procedure.contraindications
-                                                                        }
-                                                                    </p>
-                                                                )}
-                                                                {procedure.adverse_events && (
-                                                                    <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
-                                                                        <span className="font-semibold">
-                                                                            Zdarzenia:
-                                                                        </span>{' '}
-                                                                        {procedure.adverse_events}
-                                                                    </p>
-                                                                )}
-                                                            </div>
-                                                        )}
-
-                                                        <div className="flex items-center justify-between pt-2.5 border-t border-[#E8ECF0] mt-auto">
-                                                            <div className="flex items-center gap-2.5 text-[11px] text-[#5A6A7E]">
-                                                                <span
-                                                                    className="flex items-center gap-1"
-                                                                    title="Liczba kroków"
-                                                                >
-                                                                    <Layers
-                                                                        size={13}
-                                                                        className="text-[#8FA0B4]"
-                                                                    />
-                                                                    {procedure.step_count || 0}{' '}
-                                                                    kroków
-                                                                </span>
-                                                                <span className="flex items-center gap-1">
-                                                                    <Clock
-                                                                        size={13}
-                                                                        className="text-[#8FA0B4]"
-                                                                    />
-                                                                    {procedure.duration_minutes} min
-                                                                </span>
-                                                            </div>
-                                                            <button
-                                                                type="button"
-                                                                onClick={(event) => {
-                                                                    event.stopPropagation();
-                                                                    handleMediaUpload(procedure);
-                                                                }}
-                                                                className="inline-flex items-center gap-1 rounded-md border border-[#DDE2E8] bg-white px-2 py-1 text-[11px] font-medium text-[#1D5394] transition-colors hover:bg-[#F4F7FA]"
-                                                                aria-label={`Otwórz media dla zabiegu ${procedure.name}`}
-                                                            >
-                                                                <Film size={12} />
-                                                                Media
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
+                                                    ))}
                                                 </div>
                                             </SortableContext>
                                         </DndContext>
@@ -1603,7 +1638,7 @@ export default function ProceduresManager() {
             )}
 
             <SaveStatusBar
-                hasChanges={Object.keys(pendingProcedureOrderUpdates).length > 0}
+                hasChanges={Object.keys(effectivePendingProcedureOrderUpdates).length > 0}
                 saving={saving}
                 onSave={() => void handleSaveProcedureOrder()}
                 onDiscard={handleDiscardProcedureOrder}
