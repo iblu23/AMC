@@ -7,6 +7,7 @@ import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { toApiRow } from '../_lib';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -111,6 +112,7 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
             .where(eq(procedureCategories.id, categoryId))
             .returning();
 
+        invalidateProceduresContent();
         return success(toApiRow(updated));
     } catch (e) {
         log.error('Error updating procedure category', {

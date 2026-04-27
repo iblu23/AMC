@@ -59,8 +59,8 @@ export default function TreatmentStructuredSectionsPanel({
     useEffect(() => {
         const initial: Record<string, boolean> = {};
         for (const s of sections) {
-            // Modal opens with all clinical/description sections collapsed; user expands as needed.
-            initial[s.id] = false;
+            // Modal opens with all clinical/description sections expanded by default.
+            initial[s.id] = true;
         }
         setExpandedById(initial);
     }, [sections]);
@@ -100,17 +100,12 @@ export default function TreatmentStructuredSectionsPanel({
                                                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgba(107,58,107,0.30)] bg-gradient-to-r from-[rgba(107,58,107,0.10)] via-[rgba(201,176,146,0.12)] to-[rgba(206,163,120,0.10)] px-3 py-[5px] text-[0.63rem] font-bold uppercase tracking-[0.22em] text-[#5b3b4a] shadow-[0_2px_10px_rgba(107,58,107,0.08),inset_0_1px_0_rgba(255,255,255,0.82)] backdrop-blur-[8px]"
                                                 style={{ fontFamily }}
                                             >
-                                                <span
-                                                    className="text-[#6B3A6B]"
-                                                    aria-hidden="true"
-                                                >
+                                                <span className="text-[#6B3A6B]" aria-hidden="true">
                                                     {SYMBOL_SECTION}
                                                 </span>
                                                 {resolveSectionTitle(section)}
                                                 {section.emoji && (
-                                                    <span aria-hidden="true">
-                                                        {section.emoji}
-                                                    </span>
+                                                    <span aria-hidden="true">{section.emoji}</span>
                                                 )}
                                             </span>
                                             <span
@@ -147,7 +142,9 @@ export default function TreatmentStructuredSectionsPanel({
                                     >
                                         {section.summary ? (
                                             <p>
-                                                <span style={{ fontFamily }}>{section.summary}</span>
+                                                <span style={{ fontFamily }}>
+                                                    {section.summary}
+                                                </span>
                                             </p>
                                         ) : null}
                                         {section.body ? (
@@ -156,9 +153,7 @@ export default function TreatmentStructuredSectionsPanel({
                                             </p>
                                         ) : null}
                                         {section.trustStatement ? (
-                                            <p
-                                                className="rounded-[0.9rem] border border-[rgba(110,180,150,0.45)] bg-gradient-to-r from-[rgba(236,253,245,0.75)] to-[rgba(220,250,240,0.5)] px-3.5 py-3 text-sm text-emerald-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-[8px] sm:px-4"
-                                            >
+                                            <p className="rounded-[0.9rem] border border-[rgba(110,180,150,0.45)] bg-gradient-to-r from-[rgba(236,253,245,0.75)] to-[rgba(220,250,240,0.5)] px-3.5 py-3 text-sm text-emerald-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-[8px] sm:px-4">
                                                 <span className="mr-2 font-bold" aria-hidden="true">
                                                     {SYMBOL_TRUST}
                                                 </span>
@@ -168,7 +163,10 @@ export default function TreatmentStructuredSectionsPanel({
                                             </p>
                                         ) : null}
                                         {section.bullets.length > 0 ? (
-                                            <ul className="m-0 list-none space-y-2.5 p-0" role="list">
+                                            <ul
+                                                className="m-0 list-none space-y-2.5 p-0"
+                                                role="list"
+                                            >
                                                 {section.bullets.map((item, bulletIdx) => (
                                                     <li
                                                         key={`${section.id}-b-${bulletIdx}`}

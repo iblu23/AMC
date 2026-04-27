@@ -1141,7 +1141,12 @@ export default function ProceduresManager() {
         const extra = fromProcedures.filter(
             (name) => normalizeOrderKey(name) !== normalizeOrderKey('Ogólne')
         );
-        setSubcategoryOrder(['Ogólne', ...ordered, ...extra]);
+        // Only prepend 'Ogólne' when it is not already present as a managed subcategory.
+        // If it is managed it already appears in `ordered` at its saved position; prepending
+        // again would produce a duplicate DnD item whose ID appears twice in the reorder
+        // payload, causing the API to throw "Subcategory order contains duplicates".
+        const ogolneIsManaged = managedSet.has(normalizeOrderKey('Ogólne'));
+        setSubcategoryOrder([...(ogolneIsManaged ? [] : ['Ogólne']), ...ordered, ...extra]);
     }, [orderedManagedSubcategories, procedures]);
 
     const handleCategoryDragEnd = useCallback(

@@ -1347,21 +1347,27 @@ export async function reorderPriceManagerSubcategories(
         );
 
     const existingIds = existing.map((row) => row.id);
-    if (existingIds.length !== normalizedIds.length) {
-        throw new Error('Subcategory order does not match current subcategories');
-    }
-
     const existingSet = new Set(existingIds);
-    if (!normalizedIds.every((id) => existingSet.has(id))) {
+    const requestedKnownIds = normalizedIds.filter((id) => existingSet.has(id));
+    if (requestedKnownIds.length === 0) {
         throw new Error('Subcategory order contains unknown subcategory id');
     }
 
+    // Resilient to stale UI payloads: apply order for known IDs and append any
+    // remaining server-known IDs in their current relative order (mirrors the
+    // categories reorder behaviour which handles partial/outdated client state).
+    const requestedKnownSet = new Set(requestedKnownIds);
+    const finalOrderedIds = [
+        ...requestedKnownIds,
+        ...existingIds.filter((id) => !requestedKnownSet.has(id)),
+    ];
+
     await db.transaction(async (trx) => {
-        for (let index = 0; index < normalizedIds.length; index += 1) {
+        for (let index = 0; index < finalOrderedIds.length; index += 1) {
             await trx
                 .update(priceManagerSubcategoryOptions)
                 .set({ orderIndex: index, updatedAt: new Date() })
-                .where(eq(priceManagerSubcategoryOptions.id, normalizedIds[index]));
+                .where(eq(priceManagerSubcategoryOptions.id, finalOrderedIds[index]));
         }
     });
 
