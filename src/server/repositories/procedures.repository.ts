@@ -791,9 +791,11 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
             LEFT JOIN services s ON s.id = p.service_id
             ${whereClause}
             ORDER BY
+                LOWER(COALESCE(NULLIF(TRIM(p.category), ''), 'Inne')) ASC,
+                LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne')) ASC,
                 CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
                 p.order_index ASC,
-                p.name ASC
+                LOWER(COALESCE(p.name, '')) ASC
         `,
         modernParams: params,
         legacySql: `
@@ -809,9 +811,11 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
             LEFT JOIN services s ON s.id = p.service_id
             ${whereClause}
             ORDER BY
+                LOWER(COALESCE(NULLIF(TRIM(p.category), ''), 'Inne')) ASC,
+                LOWER(COALESCE(NULLIF(TRIM(p.subcategory), ''), 'Ogólne')) ASC,
                 CASE WHEN p.order_index IS NULL THEN 1 ELSE 0 END ASC,
                 p.order_index ASC,
-                p.name ASC
+                LOWER(COALESCE(p.name, '')) ASC
         `,
         legacyParams: params,
     });
