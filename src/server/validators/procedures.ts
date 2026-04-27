@@ -5,12 +5,64 @@ export const proceduresLangSchema = z.enum(['pl', 'en', 'de']);
 
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
 
+const ALLOWED_SECTION_EMOJIS = ['🩺', '✨', '🔬', '🛡️'] as const;
+
+function isHttpUrl(value: string): boolean {
+    try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+function isSiteRelativePath(value: string): boolean {
+    return value.startsWith('/') && !value.startsWith('//') && !/\s/.test(value);
+}
+
 /** Editors often send `""` for unused link fields; coerce before `.url()` so validation matches UX */
-const optionalUrlField = z.preprocess((val: unknown) => {
-    if (val === null || val === undefined) return val;
-    if (typeof val === 'string' && val.trim() === '') return null;
-    return val;
-}, z.string().trim().url().nullable().optional());
+const optionalUrlField = z.preprocess(
+    (val: unknown) => {
+        if (val === null || val === undefined) return val;
+        if (typeof val === 'string' && val.trim() === '') return null;
+        return val;
+    },
+    z
+        .string()
+        .trim()
+        .refine(
+            (value) => isHttpUrl(value) || isSiteRelativePath(value),
+            'Expected an absolute URL or site-relative path'
+        )
+        .nullable()
+        .optional()
+);
+
+const faqIntentSchema = z.preprocess(
+    (value: unknown) => {
+        if (typeof value !== 'string') return 'informational';
+        const normalized = value.trim().toLowerCase();
+        if (
+            normalized === 'informational' ||
+            normalized === 'navigational' ||
+            normalized === 'transactional'
+        ) {
+            return normalized;
+        }
+        return 'informational';
+    },
+    z.enum(['informational', 'navigational', 'transactional'])
+);
+
+const sectionEmojiSchema = z.preprocess((value: unknown) => {
+    if (value === null || value === undefined) return value;
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    if ((ALLOWED_SECTION_EMOJIS as readonly string[]).includes(trimmed)) {
+        return trimmed;
+    }
+    return undefined;
+}, z.enum(ALLOWED_SECTION_EMOJIS).optional().nullable());
 
 const treatmentStatusSchema = z.enum([
     'draft',
@@ -47,7 +99,7 @@ const faqItemSchema = z.object({
     question: z.string().trim().min(1).max(260),
     answer: z.string().trim().min(1).max(8000),
     keywords: z.array(z.string().trim().min(1).max(120)).max(10).optional().default([]),
-    intent: z.enum(['informational', 'navigational', 'transactional']),
+    intent: faqIntentSchema,
     difficultyScore: z.coerce.number().int().min(1).max(100),
     internalLinks: z.array(z.string().trim().min(1).max(260)).max(10).optional().default([]),
     urlSlug: z.string().trim().min(1).max(100),
@@ -80,7 +132,7 @@ const structuredSectionSchema = z.object({
     body: z.string().trim().max(20000).optional().nullable(),
     bullets: z.array(z.string().trim().min(1).max(500)).max(20).optional().default([]),
     cta: z.string().trim().max(200).optional().nullable(),
-    emoji: z.enum(['🩺', '✨', '🔬', '🛡️']).optional().nullable(),
+    emoji: sectionEmojiSchema,
     trustStatement: z.string().trim().max(500).optional().nullable(),
     openBulletStyle: z.boolean().optional(),
     seoKeywords: z.array(z.string().trim().min(1).max(120)).max(20).optional().default([]),
@@ -180,7 +232,13 @@ const workflowDependencySchema = z.object({
 const workflowAttachmentSchema = z.object({
     id: z.string().trim().min(1),
     name: z.string().trim().min(1).max(300),
-    url: z.string().trim().url(),
+    url: z
+        .string()
+        .trim()
+        .refine(
+            (value) => isHttpUrl(value) || isSiteRelativePath(value),
+            'Expected an absolute URL or site-relative path'
+        ),
     mimeType: z.string().trim().max(120).optional().nullable(),
     sizeBytes: z.coerce.number().int().nonnegative().optional().nullable(),
     safe: z.boolean().default(true),

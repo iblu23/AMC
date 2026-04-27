@@ -1,0 +1,352 @@
+{
+  "nodes": [
+    {
+      "id": "ProcedureManagerGlassModal",
+      "label": "ProcedureManagerGlassModal",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": null
+    },
+    {
+      "id": "ColorPalette",
+      "label": "Color Palette",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Color palette"
+    },
+    {
+      "id": "Typography",
+      "label": "Typography",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Typography"
+    },
+    {
+      "id": "Spacing",
+      "label": "Spacing",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Spacing"
+    },
+    {
+      "id": "Radii",
+      "label": "Radii",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Radii"
+    },
+    {
+      "id": "ElevationGlass",
+      "label": "Elevation & Glass",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Elevation & glass"
+    },
+    {
+      "id": "Breakpoints",
+      "label": "Breakpoints",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Breakpoints (layout)"
+    },
+    {
+      "id": "DarkMode",
+      "label": "Dark Mode",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Dark mode"
+    },
+    {
+      "id": "BrandAlignment",
+      "label": "Brand Alignment",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Brand alignment"
+    },
+    {
+      "id": "PersistenceNote",
+      "label": "Persistence Note",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "section: Persistence note"
+    },
+    {
+      "id": "AccessibilityQA",
+      "label": "Accessibility & QA",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": null
+    },
+    {
+      "id": "KeyboardAccessibility",
+      "label": "Keyboard Accessibility",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Keyboard"
+    },
+    {
+      "id": "ScreenReaderSupport",
+      "label": "Screen Reader Support",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Screen readers"
+    },
+    {
+      "id": "VisualContrast",
+      "label": "Visual Contrast",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Visual / contrast"
+    },
+    {
+      "id": "TouchMobile",
+      "label": "Touch & Mobile",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Touch & mobile"
+    },
+    {
+      "id": "CrossBrowserTesting",
+      "label": "Cross-browser Testing",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Cross-browser (manual)"
+    },
+    {
+      "id": "DataIntegrity",
+      "label": "Data Integrity",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Data integrity"
+    },
+    {
+      "id": "RegressionAutomation",
+      "label": "Regression Automation",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "section: Regression automation"
+    },
+    {
+      "id": "WCAG2_1_AA",
+      "label": "WCAG 2.1 AA",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:3"
+    },
+    {
+      "id": "GlassModalDesign",
+      "label": "Glass Modal Design System",
+      "file_type": "document",
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "ColorPalette",
+      "relation": "has_design_token",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:5"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "Typography",
+      "relation": "has_design_token",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:17"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "Spacing",
+      "relation": "has_design_token",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:24"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "Radii",
+      "relation": "has_design_token",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:29"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "ElevationGlass",
+      "relation": "has_design_token",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:35"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "Breakpoints",
+      "relation": "has_layout_rule",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:41"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "DarkMode",
+      "relation": "has_theme_variant",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:47"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "BrandAlignment",
+      "relation": "follows_brand_guidelines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:51"
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "PersistenceNote",
+      "relation": "has_implementation_note",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:56"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "KeyboardAccessibility",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:5"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "ScreenReaderSupport",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:13"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "VisualContrast",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:21"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "TouchMobile",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:27"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "CrossBrowserTesting",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:33"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "DataIntegrity",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:47"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "RegressionAutomation",
+      "relation": "recommends",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:52"
+    },
+    {
+      "source": "AccessibilityQA",
+      "target": "WCAG2_1_AA",
+      "relation": "targets_compliance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:3"
+    },
+    {
+      "source": "GlassModalDesign",
+      "target": "ProcedureManagerGlassModal",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md",
+      "source_location": "line:1"
+    },
+    {
+      "source": "GlassModalDesign",
+      "target": "AccessibilityQA",
+      "relation": "validates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md",
+      "source_location": "line:1"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "design_tokens",
+      "label": "Design Tokens",
+      "nodes": [
+        "ColorPalette",
+        "Typography",
+        "Spacing",
+        "Radii",
+        "ElevationGlass"
+      ],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md"
+    },
+    {
+      "id": "qa_checks",
+      "label": "QA Checklist",
+      "nodes": [
+        "KeyboardAccessibility",
+        "ScreenReaderSupport",
+        "VisualContrast",
+        "TouchMobile",
+        "CrossBrowserTesting",
+        "DataIntegrity"
+      ],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}
