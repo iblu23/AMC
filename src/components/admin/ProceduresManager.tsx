@@ -529,9 +529,6 @@ export default function ProceduresManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
-    const [pendingProcedureOrderUpdates, setPendingProcedureOrderUpdates] = useState<
-        Record<number, number>
-    >({});
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
         message: string;
@@ -566,6 +563,7 @@ export default function ProceduresManager() {
     const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
     const [subcategoryOrder, setSubcategoryOrder] = useState<string[]>([]);
     const latestLoadRequestRef = useRef(0);
+    const reorderQueueRef = useRef<Promise<void>>(Promise.resolve());
 
     const orderedManagedSubcategories = useMemo(
         () =>
@@ -617,10 +615,6 @@ export default function ProceduresManager() {
             logger.log('[ProceduresManager] First procedure:', proceduresRes.data?.[0]);
 
             setProcedures(proceduresRes.data || []);
-            persistedProcedureOrderRef.current = new Map(
-                (proceduresRes.data || []).map((item) => [item.id, item.order_index ?? 0])
-            );
-            setPendingProcedureOrderUpdates({});
             setCategories(categoriesRes.data || []);
 
             // Expand all categories by default as soon as procedure data lands.
@@ -1358,35 +1352,6 @@ export default function ProceduresManager() {
     // render — prevents DnD context instability when procedures state changes.
     const proceduresRef = useRef(procedures);
     proceduresRef.current = procedures;
-    const persistedProcedureOrderRef = useRef<Map<number, number>>(new Map());
-    const handleSaveProcedureOrder = useCallback(async () => {
-        const items = Object.entries(pendingProcedureOrderUpdates).map(([id, orderIndex]) => ({
-            id: Number(id),
-            order_index: orderIndex,
-        }));
-        if (items.length === 0) return;
-
-        setSaving(true);
-        try {
-            await adminApi.reorderProcedures(items);
-            setSaveStatus({ type: 'success', message: 'Kolejność zabiegów zapisana' });
-            setTimeout(() => setSaveStatus(null), 4000);
-            await loadData();
-        } catch {
-            setSaveStatus({
-                type: 'error',
-                message: 'Nie udało się zapisać kolejności zabiegów',
-            });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } finally {
-            setSaving(false);
-        }
-    }, [pendingProcedureOrderUpdates, loadData]);
-
-    const handleDiscardProcedureOrder = useCallback(() => {
-        setPendingProcedureOrderUpdates({});
-        void loadData();
-    }, [loadData]);
 
     // Mirrors onEntryDragEnd in PriceManager — receives already-resolved numeric IDs
     // from SortableProcedureGroup so no DragEndEvent parsing is needed here.
@@ -1404,6 +1369,7 @@ export default function ProceduresManager() {
             const reordered = [...scoped];
             const [moved] = reordered.splice(oldIndex, 1);
             reordered.splice(newIndex, 0, moved);
+            const previousProcedures = proceduresRef.current;
 
             // Optimistic update: assign new order_index values so filteredProcedures
             // re-sorts immediately without waiting for an API round-trip.
@@ -1414,21 +1380,36 @@ export default function ProceduresManager() {
                     return newIdx === undefined ? item : { ...item, order_index: newIdx };
                 })
             );
-            setPendingProcedureOrderUpdates((prev) => {
-                const next = { ...prev };
-                for (let index = 0; index < reordered.length; index += 1) {
-                    const item = reordered[index];
-                    const persisted = persistedProcedureOrderRef.current.get(item.id) ?? 0;
-                    if (persisted === index) {
-                        delete next[item.id];
-                    } else {
-                        next[item.id] = index;
-                    }
+
+            const items = reordered.map((item, index) => ({
+                id: item.id,
+                order_index: index,
+            }));
+
+            reorderQueueRef.current = reorderQueueRef.current.then(async () => {
+                setSaving(true);
+                try {
+                    await adminApi.reorderProcedures(items);
+                    setSaveStatus({ type: 'success', message: 'Kolejność zabiegów zapisana' });
+                    setTimeout(() => setSaveStatus(null), 4000);
+                    await loadData();
+                } catch (error) {
+                    setProcedures(previousProcedures);
+                    setSaveStatus({
+                        type: 'error',
+                        message: getReorderErrorMessage(
+                            'Nie udało się zapisać kolejności zabiegów',
+                            error
+                        ),
+                    });
+                    setTimeout(() => setSaveStatus(null), 4000);
+                    await loadData();
+                } finally {
+                    setSaving(false);
                 }
-                return next;
             });
         },
-        [] // procedures read via ref — stable, never recreated
+        [loadData]
     );
 
     const categoryPosition = new Map(
@@ -1585,37 +1566,6 @@ export default function ProceduresManager() {
                             </>
                         )}
                     </button>
-                    {Object.keys(pendingProcedureOrderUpdates).length > 0 && (
-                        <div className="basis-full sm:basis-auto flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 shadow-[0_2px_8px_rgba(180,120,20,0.18)]">
-                            <div className="flex items-center gap-2 text-amber-900">
-                                <AlertTriangle size={16} />
-                                <span className="text-xs sm:text-sm font-semibold">
-                                    Niezapisana kolejnosc DnD (
-                                    {Object.keys(pendingProcedureOrderUpdates).length})
-                                </span>
-                                <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={handleDiscardProcedureOrder}
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white text-[#5A6A7E] border border-[#D8DEE6] rounded-lg hover:bg-[#F5F7FA] transition-colors text-sm sm:text-base disabled:opacity-50"
-                                >
-                                    Odrzuc zmiany
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => void handleSaveProcedureOrder()}
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm sm:text-base disabled:opacity-50"
-                                >
-                                    <Save size={16} />
-                                    {saving ? 'Zapisywanie...' : 'Zapisz kolejnosc'}
-                                </button>
-                            </div>
-                        </div>
-                    )}
                     <button
                         onClick={handleNewCategory}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#EAF1FB] text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm sm:text-base"
@@ -1910,10 +1860,9 @@ export default function ProceduresManager() {
             )}
 
             <SaveStatusBar
-                hasChanges={Object.keys(pendingProcedureOrderUpdates).length > 0}
+                hasChanges={false}
                 saving={saving}
-                onSave={() => void handleSaveProcedureOrder()}
-                onDiscard={handleDiscardProcedureOrder}
+                onSave={() => undefined}
                 successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
                 errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
             />

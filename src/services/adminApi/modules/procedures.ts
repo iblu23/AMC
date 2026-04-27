@@ -47,6 +47,7 @@ export const createProceduresModule = (
         if (params?.activeOnly !== undefined)
             searchParams.append('active_only', params.activeOnly.toString());
         if (params?.lang && params.lang !== 'pl') searchParams.append('lang', params.lang);
+        searchParams.append('admin_fresh', 'true');
         return client.request<Procedure[]>(`/procedures?${searchParams}`);
     },
 

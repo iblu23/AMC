@@ -672,12 +672,29 @@ export async function listProcedures(request: NextRequest) {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
         const search = normalizeSearchQuery(url.searchParams.get('search'));
+        const adminFresh = url.searchParams.get('admin_fresh') === 'true';
         const activeOnly =
             url.searchParams.get('active_only') === 'true'
                 ? true
                 : url.searchParams.get('active_only') === 'false'
                   ? false
                   : undefined;
+
+        const shouldBypassCache =
+            adminFresh &&
+            (() => {
+                try {
+                    verifyTokenFromRequest(request);
+                    return true;
+                } catch {
+                    return false;
+                }
+            })();
+
+        if (shouldBypassCache) {
+            const result = await listProceduresInService(lang, activeOnly, search ?? undefined);
+            return NextResponse.json({ success: true as const, data: result });
+        }
 
         const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
             lang,
@@ -1141,72 +1158,125 @@ export async function listFeaturedProcedures(request: NextRequest) {
 export async function listProcedurePriceList(request: NextRequest) {
     const url = new URL(request.url);
     const searchParam = url.searchParams.get('q') ?? url.searchParams.get('search');
-    return await tracer.startActiveSpan('controller.listProcedurePriceList', async (span) => {
+    return await tracer
+        .startActiveSpan('controller.listProcedurePriceList', async (span) => {
+            try {
+                const lang = url.searchParams.get('lang') ?? undefined;
+                const uncategorizedLabel =
+                    lang === 'de' ? 'Weitere' : lang === 'en' ? 'Other' : 'Inne';
+                const search = normalizeSearchQuery(searchParam);
+                const rawStaffId =
+                    url.searchParams.get('staffId') ?? url.searchParams.get('doctorId');
+                const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
+                if (
+                    rawStaffId &&
+                    (parsedStaffId == null ||
+                        !Number.isInteger(parsedStaffId) ||
+                        parsedStaffId <= 0)
+                ) {
+                    return NextResponse.json(
+                        { success: false, error: 'Invalid staffId/doctorId parameter' },
+                        { status: 400 }
+                    );
+                }
+                const staffId = parsedStaffId ?? undefined;
+
+                const parsePositiveId = (value: unknown): number | null => {
+                    const parsed = Number(value);
+                    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+                };
+
+                const getLinkedProcedureId = (procedure: Record<string, unknown>): number | null =>
+                    parsePositiveId(procedure.procedure_id);
+                const getCatalogEntryId = (procedure: Record<string, unknown>): number | null =>
+                    parsePositiveId(procedure.id);
+                const toLinkedProcedureKey = (value: number): string => `linked:${value}`;
+                const toCatalogEntryKey = (value: number): string => `entry:${value}`;
+                type DoctorOverride = Awaited<
+                    ReturnType<typeof listProcedureDoctorPricesInService>
+                >[number];
+
+                const currencyResolution = await resolveRequestedCurrency(request);
+                if (currencyResolution.invalidQueryCurrency) {
+                    return NextResponse.json(
+                        {
+                            success: false,
+                            error: `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
+                        },
+                        { status: 400 }
+                    );
+                }
+                const requestedCurrency = toPriceListCurrency(currencyResolution.currency);
+                const procedures = (await listPriceListInService(lang)) as Array<
+                    Record<string, unknown>
+                >;
+                span.setAttribute('amc.procedures.total', procedures.length);
+                const doctorOverrideMap = new Map<string, DoctorOverride>();
+                let selectedDoctorOverrides: DoctorOverride[] = [];
                 try {
-                    const lang = url.searchParams.get('lang') ?? undefined;
-                    const uncategorizedLabel =
-                        lang === 'de' ? 'Weitere' : lang === 'en' ? 'Other' : 'Inne';
-                    const search = normalizeSearchQuery(searchParam);
-                    const rawStaffId =
-                        url.searchParams.get('staffId') ?? url.searchParams.get('doctorId');
-                    const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
-                    if (
-                        rawStaffId &&
-                        (parsedStaffId == null ||
-                            !Number.isInteger(parsedStaffId) ||
-                            parsedStaffId <= 0)
-                    ) {
-                        return NextResponse.json(
-                            { success: false, error: 'Invalid staffId/doctorId parameter' },
-                            { status: 400 }
+                    selectedDoctorOverrides = staffId
+                        ? await listProcedureDoctorPricesInService({
+                              staffId,
+                          })
+                        : [];
+                } catch {
+                    // Gracefully degrade – show base prices without doctor overrides
+                }
+
+                for (const override of selectedDoctorOverrides) {
+                    const overrideLinkedProcedureId = parsePositiveId(override.linked_procedure_id);
+                    const overrideCatalogEntryId = parsePositiveId(override.price_catalog_entry_id);
+
+                    if (overrideLinkedProcedureId != null) {
+                        doctorOverrideMap.set(
+                            toLinkedProcedureKey(overrideLinkedProcedureId),
+                            override
                         );
                     }
-                    const staffId = parsedStaffId ?? undefined;
 
-                    const parsePositiveId = (value: unknown): number | null => {
-                        const parsed = Number(value);
-                        return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-                    };
-
-                    const getLinkedProcedureId = (
-                        procedure: Record<string, unknown>
-                    ): number | null => parsePositiveId(procedure.procedure_id);
-                    const getCatalogEntryId = (procedure: Record<string, unknown>): number | null =>
-                        parsePositiveId(procedure.id);
-                    const toLinkedProcedureKey = (value: number): string => `linked:${value}`;
-                    const toCatalogEntryKey = (value: number): string => `entry:${value}`;
-                    type DoctorOverride = Awaited<
-                        ReturnType<typeof listProcedureDoctorPricesInService>
-                    >[number];
-
-                    const currencyResolution = await resolveRequestedCurrency(request);
-                    if (currencyResolution.invalidQueryCurrency) {
-                        return NextResponse.json(
-                            {
-                                success: false,
-                                error: `Unsupported currency: ${currencyResolution.invalidQueryCurrency}`,
-                            },
-                            { status: 400 }
-                        );
+                    if (overrideCatalogEntryId != null) {
+                        doctorOverrideMap.set(toCatalogEntryKey(overrideCatalogEntryId), override);
                     }
-                    const requestedCurrency = toPriceListCurrency(currencyResolution.currency);
-                    const procedures = (await listPriceListInService(lang)) as Array<
-                        Record<string, unknown>
-                    >;
-                    span.setAttribute('amc.procedures.total', procedures.length);
-                    const doctorOverrideMap = new Map<string, DoctorOverride>();
-                    let selectedDoctorOverrides: DoctorOverride[] = [];
-                    try {
-                        selectedDoctorOverrides = staffId
-                            ? await listProcedureDoctorPricesInService({
-                                  staffId,
-                              })
-                            : [];
-                    } catch {
-                        // Gracefully degrade – show base prices without doctor overrides
-                    }
+                }
 
-                    for (const override of selectedDoctorOverrides) {
+                let allDoctorOverrides: DoctorOverride[] = [];
+                try {
+                    const scopedLinkedProcedureIds = Array.from(
+                        new Set(
+                            procedures
+                                .map((procedure) => getLinkedProcedureId(procedure))
+                                .filter(
+                                    (id): id is number =>
+                                        id !== null && Number.isInteger(id) && id > 0
+                                )
+                        )
+                    );
+                    const scopedCatalogEntryIds = Array.from(
+                        new Set(
+                            procedures
+                                .map((procedure) => getCatalogEntryId(procedure))
+                                .filter(
+                                    (id): id is number =>
+                                        id !== null && Number.isInteger(id) && id > 0
+                                )
+                        )
+                    );
+                    if (!staffId) {
+                        allDoctorOverrides = await listProcedureDoctorPricesInService({
+                            procedureIds: scopedLinkedProcedureIds,
+                            priceCatalogEntryIds: scopedCatalogEntryIds,
+                        });
+                    } else {
+                        allDoctorOverrides = [];
+                    }
+                } catch {
+                    // Gracefully degrade – show base prices without doctor overrides
+                }
+                const doctorOverridesByProcedure = new Map<string, DoctorOverride[]>();
+
+                if (!staffId) {
+                    for (const override of allDoctorOverrides) {
+                        const procedureKeys: string[] = [];
                         const overrideLinkedProcedureId = parsePositiveId(
                             override.linked_procedure_id
                         );
@@ -1215,788 +1285,715 @@ export async function listProcedurePriceList(request: NextRequest) {
                         );
 
                         if (overrideLinkedProcedureId != null) {
-                            doctorOverrideMap.set(
-                                toLinkedProcedureKey(overrideLinkedProcedureId),
-                                override
-                            );
+                            procedureKeys.push(toLinkedProcedureKey(overrideLinkedProcedureId));
                         }
-
                         if (overrideCatalogEntryId != null) {
-                            doctorOverrideMap.set(
-                                toCatalogEntryKey(overrideCatalogEntryId),
-                                override
-                            );
+                            procedureKeys.push(toCatalogEntryKey(overrideCatalogEntryId));
+                        }
+
+                        for (const procedureKey of procedureKeys) {
+                            const procedureOverrides =
+                                doctorOverridesByProcedure.get(procedureKey) ?? [];
+
+                            if (!procedureOverrides.some((entry) => entry.id === override.id)) {
+                                procedureOverrides.push(override);
+                                doctorOverridesByProcedure.set(procedureKey, procedureOverrides);
+                            }
                         }
                     }
+                }
 
-                    let allDoctorOverrides: DoctorOverride[] = [];
-                    try {
-                        const scopedLinkedProcedureIds = Array.from(
-                            new Set(
-                                procedures
-                                    .map((procedure) => getLinkedProcedureId(procedure))
-                                    .filter((id): id is number => id !== null && Number.isInteger(id) && id > 0)
-                            )
+                const rates = await getRequestedExchangeRates(requestedCurrency);
+
+                const effectiveCurrency =
+                    requestedCurrency !== 'PLN' &&
+                    (rates == null || rates.rates[requestedCurrency] == null)
+                        ? 'PLN'
+                        : requestedCurrency;
+                const visibleProcedures = procedures.filter((procedure) => {
+                    if (staffId == null) {
+                        return true;
+                    }
+
+                    const assignedStaffIdsSource = Array.isArray(procedure.assigned_staff_ids_arr)
+                        ? procedure.assigned_staff_ids_arr
+                        : Array.isArray(procedure.staff_ids)
+                          ? procedure.staff_ids
+                          : [];
+
+                    const assignedStaffIds = assignedStaffIdsSource
+                        .map((value) => Number(value))
+                        .filter((value) => Number.isInteger(value) && value > 0);
+
+                    const linkedProcedureId = getLinkedProcedureId(procedure);
+                    const catalogEntryId = getCatalogEntryId(procedure);
+                    const hasDoctorOverride =
+                        (linkedProcedureId != null &&
+                            doctorOverrideMap.has(toLinkedProcedureKey(linkedProcedureId))) ||
+                        (catalogEntryId != null &&
+                            doctorOverrideMap.has(toCatalogEntryKey(catalogEntryId)));
+
+                    return assignedStaffIds.includes(staffId) || hasDoctorOverride;
+                });
+
+                const grouped: Record<
+                    string,
+                    {
+                        category: string;
+                        categoryCanonical: string;
+                        items: Array<{
+                            id: number;
+                            slug: string | null;
+                            name: string;
+                            subcategory: string | null;
+                            subcategoryCanonical: string | null;
+                            shortDescription: string | null;
+                            description: string | null;
+                            additionalFields: Record<string, string> | null;
+                            additionalCosts: Array<{
+                                label: string;
+                                amountPln: number;
+                                amount: number;
+                                amountMode: 'exact' | 'range';
+                                amountMinPln?: number;
+                                amountMaxPln?: number;
+                                amountMin?: number;
+                                amountMax?: number;
+                                formattedAmount: string;
+                                currency: string;
+                            }> | null;
+                            durationMinutes: number | null;
+                            exactPrice: number | null;
+                            priceRangeMin: number | null;
+                            priceRangeMax: number | null;
+                            price: string;
+                            pricePln: number | null;
+                            currency: string;
+                            priceText: string | null;
+                            requestedCurrency: string;
+                            convertedPrice: number | null;
+                            conversionRateUsed: number | null;
+                            conversionSource: string | null;
+                            conversionFetchedAt: string | null;
+                            fallbackApplied: boolean;
+                            hasDetailedPricing: boolean;
+                            pricingSummary: Record<string, unknown> | null;
+                            priceSource: 'default' | 'doctor';
+                            staffId: number | null;
+                            staffName: string | null;
+                            doctorPriceId: number | null;
+                            availablePrices: Array<{
+                                description: string | null;
+                                price: string;
+                                pricePln: number;
+                                priceRangeMinPln?: number;
+                                priceRangeMaxPln?: number;
+                                priceRangeMin?: number;
+                                priceRangeMax?: number;
+                                currency: string;
+                                staffNames: string[];
+                                showFromIndicator?: boolean;
+                            }>;
+                        }>;
+                    }
+                > = {};
+                for (const proc of visibleProcedures) {
+                    const linkedProcedureId = getLinkedProcedureId(proc);
+                    const catalogEntryId = getCatalogEntryId(proc);
+                    const procedureOverrideKeys = [
+                        ...(linkedProcedureId != null
+                            ? [toLinkedProcedureKey(linkedProcedureId)]
+                            : []),
+                        ...(catalogEntryId != null ? [toCatalogEntryKey(catalogEntryId)] : []),
+                    ];
+                    // Only surface doctor overrides for staff still assigned. Prefer
+                    // `entry_assigned_staff_ids_arr` (this catalog entry only) so a doctor removed
+                    // from this row does not reappear via procedure-wide staff_procedures or a
+                    // stale price_catalog_doctor_overrides row.
+                    const toPositiveIntSet = (source: unknown): Set<number> =>
+                        new Set(
+                            (Array.isArray(source) ? source : [])
+                                .map((value) => Number(value))
+                                .filter((value) => Number.isInteger(value) && value > 0)
                         );
-                        const scopedCatalogEntryIds = Array.from(
-                            new Set(
-                                procedures
-                                    .map((procedure) => getCatalogEntryId(procedure))
-                                    .filter((id): id is number => id !== null && Number.isInteger(id) && id > 0)
-                            )
-                        );
-                        if (!staffId) {
-                            allDoctorOverrides = await listProcedureDoctorPricesInService({
-                                procedureIds: scopedLinkedProcedureIds,
-                                priceCatalogEntryIds: scopedCatalogEntryIds,
-                            });
-                        } else {
-                            allDoctorOverrides = [];
-                        }
-                    } catch {
-                        // Gracefully degrade – show base prices without doctor overrides
-                    }
-                    const doctorOverridesByProcedure = new Map<string, DoctorOverride[]>();
-
-                    if (!staffId) {
-                        for (const override of allDoctorOverrides) {
-                            const procedureKeys: string[] = [];
-                            const overrideLinkedProcedureId = parsePositiveId(
-                                override.linked_procedure_id
-                            );
-                            const overrideCatalogEntryId = parsePositiveId(
-                                override.price_catalog_entry_id
-                            );
-
-                            if (overrideLinkedProcedureId != null) {
-                                procedureKeys.push(toLinkedProcedureKey(overrideLinkedProcedureId));
-                            }
-                            if (overrideCatalogEntryId != null) {
-                                procedureKeys.push(toCatalogEntryKey(overrideCatalogEntryId));
-                            }
-
-                            for (const procedureKey of procedureKeys) {
-                                const procedureOverrides =
-                                    doctorOverridesByProcedure.get(procedureKey) ?? [];
-
-                                if (!procedureOverrides.some((entry) => entry.id === override.id)) {
-                                    procedureOverrides.push(override);
-                                    doctorOverridesByProcedure.set(
-                                        procedureKey,
-                                        procedureOverrides
-                                    );
-                                }
-                            }
-                        }
-                    }
-
-                    const rates = await getRequestedExchangeRates(requestedCurrency);
-
-                    const effectiveCurrency =
-                        requestedCurrency !== 'PLN' &&
-                        (rates == null || rates.rates[requestedCurrency] == null)
-                            ? 'PLN'
-                            : requestedCurrency;
-                    const visibleProcedures = procedures.filter((procedure) => {
-                        if (staffId == null) {
-                            return true;
-                        }
-
-                        const assignedStaffIdsSource = Array.isArray(
-                            procedure.assigned_staff_ids_arr
-                        )
-                            ? procedure.assigned_staff_ids_arr
-                            : Array.isArray(procedure.staff_ids)
-                              ? procedure.staff_ids
-                              : [];
-
-                        const assignedStaffIds = assignedStaffIdsSource
-                            .map((value) => Number(value))
-                            .filter((value) => Number.isInteger(value) && value > 0);
-
-                        const linkedProcedureId = getLinkedProcedureId(procedure);
-                        const catalogEntryId = getCatalogEntryId(procedure);
-                        const hasDoctorOverride =
-                            (linkedProcedureId != null &&
-                                doctorOverrideMap.has(toLinkedProcedureKey(linkedProcedureId))) ||
-                            (catalogEntryId != null &&
-                                doctorOverrideMap.has(toCatalogEntryKey(catalogEntryId)));
-
-                        return assignedStaffIds.includes(staffId) || hasDoctorOverride;
-                    });
-
-                    const grouped: Record<
+                    const entryStaffIdSet = toPositiveIntSet(
+                        (proc as { entry_assigned_staff_ids_arr?: unknown })
+                            .entry_assigned_staff_ids_arr
+                    );
+                    const mergedStaffIdSet = toPositiveIntSet(
+                        Array.isArray(proc.assigned_staff_ids_arr)
+                            ? proc.assigned_staff_ids_arr
+                            : Array.isArray(proc.staff_ids)
+                              ? proc.staff_ids
+                              : []
+                    );
+                    const allowedStaffForDoctorOverrides =
+                        entryStaffIdSet.size > 0 ? entryStaffIdSet : mergedStaffIdSet;
+                    const procedureDoctorOverrides = !staffId
+                        ? procedureOverrideKeys
+                              .flatMap((key) => doctorOverridesByProcedure.get(key) ?? [])
+                              .filter(
+                                  (override, index, all) =>
+                                      all.findIndex((candidate) => candidate.id === override.id) ===
+                                      index
+                              )
+                              .filter((override) =>
+                                  allowedStaffForDoctorOverrides.has(override.staff_id)
+                              )
+                        : [];
+                    const deduplicatedDoctorPrices = new Map<
                         string,
                         {
-                            category: string;
-                            categoryCanonical: string;
-                            items: Array<{
-                                id: number;
-                                slug: string | null;
-                                name: string;
-                                subcategory: string | null;
-                                subcategoryCanonical: string | null;
-                                shortDescription: string | null;
-                                description: string | null;
-                                additionalFields: Record<string, string> | null;
-                                additionalCosts: Array<{
-                                    label: string;
-                                    amountPln: number;
-                                    amount: number;
-                                    amountMode: 'exact' | 'range';
-                                    amountMinPln?: number;
-                                    amountMaxPln?: number;
-                                    amountMin?: number;
-                                    amountMax?: number;
-                                    formattedAmount: string;
-                                    currency: string;
-                                }> | null;
-                                durationMinutes: number | null;
-                                exactPrice: number | null;
-                                priceRangeMin: number | null;
-                                priceRangeMax: number | null;
-                                price: string;
-                                pricePln: number | null;
-                                currency: string;
-                                priceText: string | null;
-                                requestedCurrency: string;
-                                convertedPrice: number | null;
-                                conversionRateUsed: number | null;
-                                conversionSource: string | null;
-                                conversionFetchedAt: string | null;
-                                fallbackApplied: boolean;
-                                hasDetailedPricing: boolean;
-                                pricingSummary: Record<string, unknown> | null;
-                                priceSource: 'default' | 'doctor';
-                                staffId: number | null;
-                                staffName: string | null;
-                                doctorPriceId: number | null;
-                                availablePrices: Array<{
-                                    description: string | null;
-                                    price: string;
-                                    pricePln: number;
-                                    priceRangeMinPln?: number;
-                                    priceRangeMaxPln?: number;
-                                    priceRangeMin?: number;
-                                    priceRangeMax?: number;
-                                    currency: string;
-                                    staffNames: string[];
-                                    showFromIndicator?: boolean;
-                                }>;
-                            }>;
+                            description: string | null;
+                            minPricePln: number;
+                            maxPricePln: number;
+                            override: (typeof procedureDoctorOverrides)[number];
+                            staffNames: Set<string>;
                         }
-                    > = {};
-                    for (const proc of visibleProcedures) {
-                        const linkedProcedureId = getLinkedProcedureId(proc);
-                        const catalogEntryId = getCatalogEntryId(proc);
-                        const procedureOverrideKeys = [
-                            ...(linkedProcedureId != null
-                                ? [toLinkedProcedureKey(linkedProcedureId)]
-                                : []),
-                            ...(catalogEntryId != null ? [toCatalogEntryKey(catalogEntryId)] : []),
-                        ];
-                        // Only surface doctor overrides for staff still assigned. Prefer
-                        // `entry_assigned_staff_ids_arr` (this catalog entry only) so a doctor removed
-                        // from this row does not reappear via procedure-wide staff_procedures or a
-                        // stale price_catalog_doctor_overrides row.
-                        const toPositiveIntSet = (source: unknown): Set<number> =>
-                            new Set(
-                                (Array.isArray(source) ? source : [])
-                                    .map((value) => Number(value))
-                                    .filter((value) => Number.isInteger(value) && value > 0)
-                            );
-                        const entryStaffIdSet = toPositiveIntSet(
-                            (proc as { entry_assigned_staff_ids_arr?: unknown })
-                                .entry_assigned_staff_ids_arr
-                        );
-                        const mergedStaffIdSet = toPositiveIntSet(
-                            Array.isArray(proc.assigned_staff_ids_arr)
-                                ? proc.assigned_staff_ids_arr
-                                : Array.isArray(proc.staff_ids)
-                                  ? proc.staff_ids
-                                  : []
-                        );
-                        const allowedStaffForDoctorOverrides =
-                            entryStaffIdSet.size > 0 ? entryStaffIdSet : mergedStaffIdSet;
-                        const procedureDoctorOverrides = !staffId
-                            ? procedureOverrideKeys
-                                  .flatMap((key) => doctorOverridesByProcedure.get(key) ?? [])
-                                  .filter(
-                                      (override, index, all) =>
-                                          all.findIndex(
-                                              (candidate) => candidate.id === override.id
-                                          ) === index
-                                  )
-                                  .filter((override) =>
-                                      allowedStaffForDoctorOverrides.has(override.staff_id)
-                                  )
-                            : [];
-                        const deduplicatedDoctorPrices = new Map<
-                            string,
-                            {
-                                description: string | null;
-                                minPricePln: number;
-                                maxPricePln: number;
-                                override: (typeof procedureDoctorOverrides)[number];
-                                staffNames: Set<string>;
-                            }
-                        >();
+                    >();
 
-                        for (const override of procedureDoctorOverrides) {
-                            const normalizedDescription =
-                                typeof override.price_text === 'string'
-                                    ? override.price_text.trim()
-                                    : '';
-                            const description =
-                                normalizedDescription.length > 0 ? normalizedDescription : null;
-                            const key = normalizePriceDescriptionKey(description);
-                            const previous = deduplicatedDoctorPrices.get(key);
-                            const candidatePrice = Number(override.price) || 0;
+                    for (const override of procedureDoctorOverrides) {
+                        const normalizedDescription =
+                            typeof override.price_text === 'string'
+                                ? override.price_text.trim()
+                                : '';
+                        const description =
+                            normalizedDescription.length > 0 ? normalizedDescription : null;
+                        const key = normalizePriceDescriptionKey(description);
+                        const previous = deduplicatedDoctorPrices.get(key);
+                        const candidatePrice = Number(override.price) || 0;
 
-                            const overridePriceMode = (override as Record<string, unknown>)
-                                .price_mode;
-                            const overrideRangeMin =
-                                Number((override as Record<string, unknown>).price_range_min) || 0;
-                            const overrideRangeMax =
-                                Number((override as Record<string, unknown>).price_range_max) || 0;
-                            const isRange = overridePriceMode === 'range' && overrideRangeMin > 0;
-                            const candidateMin = isRange ? overrideRangeMin : candidatePrice;
-                            const candidateMax =
-                                isRange && overrideRangeMax > 0 ? overrideRangeMax : candidatePrice;
+                        const overridePriceMode = (override as Record<string, unknown>).price_mode;
+                        const overrideRangeMin =
+                            Number((override as Record<string, unknown>).price_range_min) || 0;
+                        const overrideRangeMax =
+                            Number((override as Record<string, unknown>).price_range_max) || 0;
+                        const isRange = overridePriceMode === 'range' && overrideRangeMin > 0;
+                        const candidateMin = isRange ? overrideRangeMin : candidatePrice;
+                        const candidateMax =
+                            isRange && overrideRangeMax > 0 ? overrideRangeMax : candidatePrice;
 
-                            if (!previous) {
-                                deduplicatedDoctorPrices.set(key, {
-                                    description,
-                                    minPricePln: candidateMin,
-                                    maxPricePln: candidateMax,
-                                    override,
-                                    staffNames: new Set(),
-                                });
-                            } else {
-                                const isNewMinimum = candidateMin < previous.minPricePln;
-                                previous.minPricePln = Math.min(previous.minPricePln, candidateMin);
-                                previous.maxPricePln = Math.max(previous.maxPricePln, candidateMax);
+                        if (!previous) {
+                            deduplicatedDoctorPrices.set(key, {
+                                description,
+                                minPricePln: candidateMin,
+                                maxPricePln: candidateMax,
+                                override,
+                                staffNames: new Set(),
+                            });
+                        } else {
+                            const isNewMinimum = candidateMin < previous.minPricePln;
+                            previous.minPricePln = Math.min(previous.minPricePln, candidateMin);
+                            previous.maxPricePln = Math.max(previous.maxPricePln, candidateMax);
 
-                                if (isNewMinimum) {
-                                    previous.override = override;
-                                }
-                            }
-
-                            const current = deduplicatedDoctorPrices.get(key);
-                            if (current && override.staff_name) {
-                                current.staffNames.add(override.staff_name);
+                            if (isNewMinimum) {
+                                previous.override = override;
                             }
                         }
 
-                        const deduplicatedDoctorPriceList = Array.from(
-                            deduplicatedDoctorPrices.values()
-                        ).sort((left, right) => left.minPricePln - right.minPricePln);
-                        const selectedLowestDoctorPrice = deduplicatedDoctorPriceList[0] ?? null;
-                        const selectedOverrideForProcedure =
-                            (linkedProcedureId != null
-                                ? doctorOverrideMap.get(toLinkedProcedureKey(linkedProcedureId))
-                                : null) ??
-                            (catalogEntryId != null
-                                ? doctorOverrideMap.get(toCatalogEntryKey(catalogEntryId))
-                                : null) ??
-                            null;
-                        const resolvedProcedure =
-                            staffId != null
-                                ? applyProcedureDoctorPriceOverride(
-                                      proc,
-                                      selectedOverrideForProcedure
-                                  )
-                                : selectedLowestDoctorPrice
-                                  ? applyProcedureDoctorPriceOverride(
-                                        proc,
-                                        selectedLowestDoctorPrice.override
-                                    )
-                                  : {
-                                        procedure: proc,
-                                        meta: {
-                                            priceSource: 'default' as const,
-                                            staffId: null,
-                                            staffName: null,
-                                            doctorPriceId: null,
-                                        },
-                                    };
-                        const effectiveProcedure = resolvedProcedure.procedure as Record<
-                            string,
-                            unknown
-                        >;
-                        const rawPriceText =
-                            (effectiveProcedure.price_text as string | null) ?? null;
-                        const priceText =
-                            rawPriceText && rawPriceText.trim().length > 0
-                                ? convertAdditionalFieldValue(
-                                      rawPriceText.trim(),
-                                      effectiveCurrency,
-                                      rates
-                                  )
-                                : rawPriceText;
-                        const rawPrice = effectiveProcedure.price as number | null | undefined;
-                        const resolvedPricingConfig = resolveProcedurePricingConfig({
-                            price: rawPrice,
-                            price_text: rawPriceText,
-                            pricing_config: effectiveProcedure.pricing_config,
+                        const current = deduplicatedDoctorPrices.get(key);
+                        if (current && override.staff_name) {
+                            current.staffNames.add(override.staff_name);
+                        }
+                    }
+
+                    const deduplicatedDoctorPriceList = Array.from(
+                        deduplicatedDoctorPrices.values()
+                    ).sort((left, right) => left.minPricePln - right.minPricePln);
+                    const selectedLowestDoctorPrice = deduplicatedDoctorPriceList[0] ?? null;
+                    const selectedOverrideForProcedure =
+                        (linkedProcedureId != null
+                            ? doctorOverrideMap.get(toLinkedProcedureKey(linkedProcedureId))
+                            : null) ??
+                        (catalogEntryId != null
+                            ? doctorOverrideMap.get(toCatalogEntryKey(catalogEntryId))
+                            : null) ??
+                        null;
+                    const resolvedProcedure =
+                        staffId != null
+                            ? applyProcedureDoctorPriceOverride(proc, selectedOverrideForProcedure)
+                            : selectedLowestDoctorPrice
+                              ? applyProcedureDoctorPriceOverride(
+                                    proc,
+                                    selectedLowestDoctorPrice.override
+                                )
+                              : {
+                                    procedure: proc,
+                                    meta: {
+                                        priceSource: 'default' as const,
+                                        staffId: null,
+                                        staffName: null,
+                                        doctorPriceId: null,
+                                    },
+                                };
+                    const effectiveProcedure = resolvedProcedure.procedure as Record<
+                        string,
+                        unknown
+                    >;
+                    const rawPriceText = (effectiveProcedure.price_text as string | null) ?? null;
+                    const priceText =
+                        rawPriceText && rawPriceText.trim().length > 0
+                            ? convertAdditionalFieldValue(
+                                  rawPriceText.trim(),
+                                  effectiveCurrency,
+                                  rates
+                              )
+                            : rawPriceText;
+                    const rawPrice = effectiveProcedure.price as number | null | undefined;
+                    const resolvedPricingConfig = resolveProcedurePricingConfig({
+                        price: rawPrice,
+                        price_text: rawPriceText,
+                        pricing_config: effectiveProcedure.pricing_config,
+                    });
+                    let baseDisplayPricePln = rawPrice ?? 0;
+                    let formattedPrice = formatCurrencyValue(
+                        convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
+                            baseDisplayPricePln,
+                        effectiveCurrency
+                    );
+                    let convertedPrice: number | null =
+                        convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
+                        baseDisplayPricePln;
+                    let conversionRateUsed: number | null = null;
+                    let fallbackApplied = requestedCurrency !== effectiveCurrency;
+                    let pricingSummary: Record<string, unknown> | null = null;
+
+                    if (resolvedPricingConfig) {
+                        const calculation = calculateProcedurePricing({
+                            config: resolvedPricingConfig,
+                            locale: lang === 'en' || lang === 'de' ? lang : 'pl',
                         });
-                        let baseDisplayPricePln = rawPrice ?? 0;
-                        let formattedPrice = formatCurrencyValue(
-                            convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
-                                baseDisplayPricePln,
-                            effectiveCurrency
-                        );
-                        let convertedPrice: number | null =
+                        baseDisplayPricePln = calculation.summary.startingAtPln ?? rawPrice ?? 0;
+                        const convertedStartingAt =
                             convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
                             baseDisplayPricePln;
-                        let conversionRateUsed: number | null = null;
-                        let fallbackApplied = requestedCurrency !== effectiveCurrency;
-                        let pricingSummary: Record<string, unknown> | null = null;
+                        convertedPrice = convertedStartingAt;
+                        formattedPrice = formatCurrencyValue(
+                            convertedStartingAt,
+                            effectiveCurrency
+                        );
+                        pricingSummary = {
+                            ...calculation.summary,
+                            startingAt: formatCurrencyValue(convertedStartingAt, effectiveCurrency),
+                            included: formatCurrencyValue(
+                                convertPriceValue(
+                                    calculation.summary.includedPln,
+                                    effectiveCurrency,
+                                    rates
+                                ) ?? calculation.summary.includedPln,
+                                effectiveCurrency
+                            ),
+                            additional: formatCurrencyValue(
+                                convertPriceValue(
+                                    calculation.summary.additionalPln,
+                                    effectiveCurrency,
+                                    rates
+                                ) ?? calculation.summary.additionalPln,
+                                effectiveCurrency
+                            ),
+                            totalDefault: formatCurrencyValue(
+                                convertPriceValue(
+                                    calculation.summary.totalDefaultPln,
+                                    effectiveCurrency,
+                                    rates
+                                ) ?? calculation.summary.totalDefaultPln,
+                                effectiveCurrency
+                            ),
+                            pricingNote:
+                                getLocalizedPricingText(
+                                    resolvedPricingConfig.notes,
+                                    lang === 'en' || lang === 'de' ? lang : 'pl'
+                                ) || null,
+                            currency: effectiveCurrency,
+                        };
+                    } else if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
+                        const convertedAmount =
+                            effectiveCurrency === 'PLN' || !rates
+                                ? Number(rawPrice)
+                                : convertFromPln(Number(rawPrice), effectiveCurrency, rates);
 
-                        if (resolvedPricingConfig) {
-                            const calculation = calculateProcedurePricing({
-                                config: resolvedPricingConfig,
-                                locale: lang === 'en' || lang === 'de' ? lang : 'pl',
-                            });
-                            baseDisplayPricePln =
-                                calculation.summary.startingAtPln ?? rawPrice ?? 0;
-                            const convertedStartingAt =
-                                convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
-                                baseDisplayPricePln;
-                            convertedPrice = convertedStartingAt;
+                        if (convertedAmount != null) {
+                            convertedPrice = convertedAmount;
+                            conversionRateUsed =
+                                effectiveCurrency === 'PLN'
+                                    ? 1
+                                    : (rates?.effectiveRates[effectiveCurrency] ??
+                                      rates?.rates[effectiveCurrency] ??
+                                      null);
                             formattedPrice = formatCurrencyValue(
-                                convertedStartingAt,
+                                convertedAmount,
                                 effectiveCurrency
                             );
-                            pricingSummary = {
-                                ...calculation.summary,
-                                startingAt: formatCurrencyValue(
-                                    convertedStartingAt,
-                                    effectiveCurrency
-                                ),
-                                included: formatCurrencyValue(
-                                    convertPriceValue(
-                                        calculation.summary.includedPln,
-                                        effectiveCurrency,
-                                        rates
-                                    ) ?? calculation.summary.includedPln,
-                                    effectiveCurrency
-                                ),
-                                additional: formatCurrencyValue(
-                                    convertPriceValue(
-                                        calculation.summary.additionalPln,
-                                        effectiveCurrency,
-                                        rates
-                                    ) ?? calculation.summary.additionalPln,
-                                    effectiveCurrency
-                                ),
-                                totalDefault: formatCurrencyValue(
-                                    convertPriceValue(
-                                        calculation.summary.totalDefaultPln,
-                                        effectiveCurrency,
-                                        rates
-                                    ) ?? calculation.summary.totalDefaultPln,
-                                    effectiveCurrency
-                                ),
-                                pricingNote:
-                                    getLocalizedPricingText(
-                                        resolvedPricingConfig.notes,
-                                        lang === 'en' || lang === 'de' ? lang : 'pl'
-                                    ) || null,
-                                currency: effectiveCurrency,
-                            };
-                        } else if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
-                            const convertedAmount =
-                                effectiveCurrency === 'PLN' || !rates
-                                    ? Number(rawPrice)
-                                    : convertFromPln(Number(rawPrice), effectiveCurrency, rates);
-
-                            if (convertedAmount != null) {
-                                convertedPrice = convertedAmount;
-                                conversionRateUsed =
-                                    effectiveCurrency === 'PLN'
-                                        ? 1
-                                        : (rates?.effectiveRates[effectiveCurrency] ??
-                                          rates?.rates[effectiveCurrency] ??
-                                          null);
-                                formattedPrice = formatCurrencyValue(
-                                    convertedAmount,
-                                    effectiveCurrency
-                                );
-                            } else {
-                                fallbackApplied = requestedCurrency !== 'PLN';
-                            }
-                        } else if (priceText && priceText.trim()) {
-                            formattedPrice = priceText.trim();
-                            fallbackApplied = requestedCurrency !== effectiveCurrency;
+                        } else {
+                            fallbackApplied = requestedCurrency !== 'PLN';
                         }
+                    } else if (priceText && priceText.trim()) {
+                        formattedPrice = priceText.trim();
+                        fallbackApplied = requestedCurrency !== effectiveCurrency;
+                    }
 
-                        const exactPriceRaw =
-                            effectiveProcedure.exact_price == null
-                                ? null
-                                : Number(effectiveProcedure.exact_price);
-                        const exactPrice =
-                            exactPriceRaw != null && Number.isFinite(exactPriceRaw)
-                                ? (convertPriceValue(exactPriceRaw, effectiveCurrency, rates) ??
-                                  exactPriceRaw)
-                                : null;
+                    const exactPriceRaw =
+                        effectiveProcedure.exact_price == null
+                            ? null
+                            : Number(effectiveProcedure.exact_price);
+                    const exactPrice =
+                        exactPriceRaw != null && Number.isFinite(exactPriceRaw)
+                            ? (convertPriceValue(exactPriceRaw, effectiveCurrency, rates) ??
+                              exactPriceRaw)
+                            : null;
 
-                        const priceRangeMinRaw =
-                            effectiveProcedure.price_range_min == null
-                                ? null
-                                : Number(effectiveProcedure.price_range_min);
-                        const priceRangeMin =
-                            priceRangeMinRaw != null && Number.isFinite(priceRangeMinRaw)
-                                ? (convertPriceValue(priceRangeMinRaw, effectiveCurrency, rates) ??
-                                  priceRangeMinRaw)
-                                : null;
+                    const priceRangeMinRaw =
+                        effectiveProcedure.price_range_min == null
+                            ? null
+                            : Number(effectiveProcedure.price_range_min);
+                    const priceRangeMin =
+                        priceRangeMinRaw != null && Number.isFinite(priceRangeMinRaw)
+                            ? (convertPriceValue(priceRangeMinRaw, effectiveCurrency, rates) ??
+                              priceRangeMinRaw)
+                            : null;
 
-                        const priceRangeMaxRaw =
-                            effectiveProcedure.price_range_max == null
-                                ? null
-                                : Number(effectiveProcedure.price_range_max);
-                        const priceRangeMax =
-                            priceRangeMaxRaw != null && Number.isFinite(priceRangeMaxRaw)
-                                ? (convertPriceValue(priceRangeMaxRaw, effectiveCurrency, rates) ??
-                                  priceRangeMaxRaw)
-                                : null;
+                    const priceRangeMaxRaw =
+                        effectiveProcedure.price_range_max == null
+                            ? null
+                            : Number(effectiveProcedure.price_range_max);
+                    const priceRangeMax =
+                        priceRangeMaxRaw != null && Number.isFinite(priceRangeMaxRaw)
+                            ? (convertPriceValue(priceRangeMaxRaw, effectiveCurrency, rates) ??
+                              priceRangeMaxRaw)
+                            : null;
 
-                        const priceListItem = {
-                            id: Number(effectiveProcedure.id),
-                            slug: (effectiveProcedure.slug as string | null) ?? null,
-                            name: String(effectiveProcedure.name),
-                            subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
-                            shortDescription:
-                                (effectiveProcedure.short_description as string | null) ?? null,
-                            description: (effectiveProcedure.description as string | null) ?? null,
-                            additionalFields: convertAdditionalFields(
-                                (effectiveProcedure.additional_fields as Record<
-                                    string,
-                                    string
-                                > | null) ?? null,
-                                effectiveCurrency,
-                                rates
-                            ),
-                            additionalCosts: Array.isArray(effectiveProcedure.additional_costs)
-                                ? (() => {
-                                      const parseNumeric = (value: unknown): number => {
-                                          if (typeof value === 'number') {
-                                              return value;
-                                          }
-                                          if (typeof value === 'string') {
-                                              return Number.parseFloat(value);
-                                          }
-                                          return Number.NaN;
-                                      };
+                    const priceListItem = {
+                        id: Number(effectiveProcedure.id),
+                        slug: (effectiveProcedure.slug as string | null) ?? null,
+                        name: String(effectiveProcedure.name),
+                        subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
+                        shortDescription:
+                            (effectiveProcedure.short_description as string | null) ?? null,
+                        description: (effectiveProcedure.description as string | null) ?? null,
+                        additionalFields: convertAdditionalFields(
+                            (effectiveProcedure.additional_fields as Record<
+                                string,
+                                string
+                            > | null) ?? null,
+                            effectiveCurrency,
+                            rates
+                        ),
+                        additionalCosts: Array.isArray(effectiveProcedure.additional_costs)
+                            ? (() => {
+                                  const parseNumeric = (value: unknown): number => {
+                                      if (typeof value === 'number') {
+                                          return value;
+                                      }
+                                      if (typeof value === 'string') {
+                                          return Number.parseFloat(value);
+                                      }
+                                      return Number.NaN;
+                                  };
 
-                                      const normalized: Array<{
-                                          label: string;
-                                          amountPln: number;
-                                          amount: number;
-                                          amountMode: 'exact' | 'range';
-                                          amountMinPln?: number;
-                                          amountMaxPln?: number;
-                                          amountMin?: number;
-                                          amountMax?: number;
-                                          formattedAmount: string;
-                                          currency: string;
-                                      }> = [];
+                                  const normalized: Array<{
+                                      label: string;
+                                      amountPln: number;
+                                      amount: number;
+                                      amountMode: 'exact' | 'range';
+                                      amountMinPln?: number;
+                                      amountMaxPln?: number;
+                                      amountMin?: number;
+                                      amountMax?: number;
+                                      formattedAmount: string;
+                                      currency: string;
+                                  }> = [];
 
-                                      for (const rawItem of effectiveProcedure.additional_costs as Array<{
-                                          label?: unknown;
-                                          amount?: unknown;
-                                          amountMode?: unknown;
-                                          amountMin?: unknown;
-                                          amountMax?: unknown;
-                                      }>) {
-                                          const label =
-                                              typeof rawItem?.label === 'string'
-                                                  ? rawItem.label.trim()
-                                                  : '';
-                                          if (!label) {
+                                  for (const rawItem of effectiveProcedure.additional_costs as Array<{
+                                      label?: unknown;
+                                      amount?: unknown;
+                                      amountMode?: unknown;
+                                      amountMin?: unknown;
+                                      amountMax?: unknown;
+                                  }>) {
+                                      const label =
+                                          typeof rawItem?.label === 'string'
+                                              ? rawItem.label.trim()
+                                              : '';
+                                      if (!label) {
+                                          continue;
+                                      }
+
+                                      const isRange =
+                                          rawItem.amountMode === 'range' ||
+                                          rawItem.amountMin !== undefined ||
+                                          rawItem.amountMax !== undefined;
+
+                                      if (isRange) {
+                                          const amountMinPln = parseNumeric(rawItem.amountMin);
+                                          const amountMaxPln = parseNumeric(rawItem.amountMax);
+
+                                          if (
+                                              !Number.isFinite(amountMinPln) ||
+                                              amountMinPln < 0 ||
+                                              !Number.isFinite(amountMaxPln) ||
+                                              amountMaxPln < 0 ||
+                                              amountMinPln > amountMaxPln
+                                          ) {
                                               continue;
                                           }
 
-                                          const isRange =
-                                              rawItem.amountMode === 'range' ||
-                                              rawItem.amountMin !== undefined ||
-                                              rawItem.amountMax !== undefined;
-
-                                          if (isRange) {
-                                              const amountMinPln = parseNumeric(rawItem.amountMin);
-                                              const amountMaxPln = parseNumeric(rawItem.amountMax);
-
-                                              if (
-                                                  !Number.isFinite(amountMinPln) ||
-                                                  amountMinPln < 0 ||
-                                                  !Number.isFinite(amountMaxPln) ||
-                                                  amountMaxPln < 0 ||
-                                                  amountMinPln > amountMaxPln
-                                              ) {
-                                                  continue;
-                                              }
-
-                                              const amountMin =
-                                                  convertPriceValue(
-                                                      amountMinPln,
-                                                      effectiveCurrency,
-                                                      rates
-                                                  ) ?? amountMinPln;
-                                              const amountMax =
-                                                  convertPriceValue(
-                                                      amountMaxPln,
-                                                      effectiveCurrency,
-                                                      rates
-                                                  ) ?? amountMaxPln;
-
-                                              normalized.push({
-                                                  label,
-                                                  amountPln: amountMinPln,
-                                                  amount: amountMin,
-                                                  amountMode: 'range',
-                                                  amountMinPln,
-                                                  amountMaxPln,
-                                                  amountMin,
-                                                  amountMax,
-                                                  formattedAmount: `${formatCurrencyValue(amountMin, effectiveCurrency)} – ${formatCurrencyValue(amountMax, effectiveCurrency)}`,
-                                                  currency: effectiveCurrency,
-                                              });
-                                              continue;
-                                          }
-
-                                          const amountPln = parseNumeric(rawItem.amount);
-                                          if (!Number.isFinite(amountPln) || amountPln < 0) {
-                                              continue;
-                                          }
-
-                                          const amount =
+                                          const amountMin =
                                               convertPriceValue(
-                                                  amountPln,
+                                                  amountMinPln,
                                                   effectiveCurrency,
                                                   rates
-                                              ) ?? amountPln;
+                                              ) ?? amountMinPln;
+                                          const amountMax =
+                                              convertPriceValue(
+                                                  amountMaxPln,
+                                                  effectiveCurrency,
+                                                  rates
+                                              ) ?? amountMaxPln;
 
                                           normalized.push({
                                               label,
-                                              amountPln,
-                                              amount,
-                                              amountMode: 'exact',
-                                              formattedAmount: formatCurrencyValue(
-                                                  amount,
-                                                  effectiveCurrency
-                                              ),
+                                              amountPln: amountMinPln,
+                                              amount: amountMin,
+                                              amountMode: 'range',
+                                              amountMinPln,
+                                              amountMaxPln,
+                                              amountMin,
+                                              amountMax,
+                                              formattedAmount: `${formatCurrencyValue(amountMin, effectiveCurrency)} – ${formatCurrencyValue(amountMax, effectiveCurrency)}`,
                                               currency: effectiveCurrency,
                                           });
+                                          continue;
                                       }
 
-                                      return normalized;
-                                  })()
-                                : null,
-                            durationMinutes:
-                                (effectiveProcedure.duration_minutes as number | null) ?? null,
-                            exactPrice,
-                            priceRangeMin,
-                            priceRangeMax,
-                            price: formattedPrice,
-                            pricePln: baseDisplayPricePln,
-                            currency: effectiveCurrency,
-                            priceText,
-                            requestedCurrency,
-                            convertedPrice,
-                            conversionRateUsed,
-                            conversionSource: rates?.source ?? null,
-                            conversionFetchedAt: rates?.fetchedAt ?? null,
-                            fallbackApplied,
-                            hasDetailedPricing: resolvedPricingConfig != null,
-                            pricingSummary,
-                            priceSource: resolvedProcedure.meta.priceSource,
-                            staffId: resolvedProcedure.meta.staffId,
-                            staffName: resolvedProcedure.meta.staffName,
-                            doctorPriceId: resolvedProcedure.meta.doctorPriceId,
-                            availablePrices:
-                                deduplicatedDoctorPriceList.length > 0
-                                    ? deduplicatedDoctorPriceList.map((entry) => {
-                                          const overridePricingConfig =
-                                              resolveProcedurePricingConfig({
-                                                  price: Number(entry.override?.price) || 0,
-                                                  price_text:
-                                                      typeof entry.override?.price_text === 'string'
-                                                          ? entry.override.price_text
-                                                          : null,
-                                                  pricing_config:
-                                                      entry.override?.pricing_config ?? null,
-                                              });
-                                          const convertedMin =
-                                              convertPriceValue(
-                                                  entry.minPricePln,
-                                                  effectiveCurrency,
-                                                  rates
-                                              ) ?? entry.minPricePln;
-                                          const convertedMax =
-                                              convertPriceValue(
-                                                  entry.maxPricePln,
-                                                  effectiveCurrency,
-                                                  rates
-                                              ) ?? entry.maxPricePln;
-                                          const hasRange = entry.maxPricePln > entry.minPricePln;
+                                      const amountPln = parseNumeric(rawItem.amount);
+                                      if (!Number.isFinite(amountPln) || amountPln < 0) {
+                                          continue;
+                                      }
 
-                                          return {
-                                              description:
-                                                  entry.description &&
-                                                  entry.description.trim().length > 0
-                                                      ? convertAdditionalFieldValue(
-                                                            entry.description,
-                                                            effectiveCurrency,
-                                                            rates
-                                                        )
-                                                      : entry.description,
-                                              price: hasRange
-                                                  ? `${formatCurrencyValue(convertedMin, effectiveCurrency)} – ${formatCurrencyValue(convertedMax, effectiveCurrency)}`
-                                                  : formatCurrencyValue(
-                                                        convertedMin,
-                                                        effectiveCurrency
-                                                    ),
-                                              pricePln: entry.minPricePln,
-                                              priceRangeMinPln: entry.minPricePln,
-                                              priceRangeMaxPln: entry.maxPricePln,
-                                              priceRangeMin: convertedMin,
-                                              priceRangeMax: convertedMax,
-                                              currency: effectiveCurrency,
-                                              staffNames: Array.from(entry.staffNames),
-                                              showFromIndicator:
-                                                  overridePricingConfig?.displayMode === 'from',
-                                          };
-                                      })
-                                    : [
-                                          {
-                                              description:
-                                                  priceText && priceText.trim().length > 0
-                                                      ? priceText.trim()
-                                                      : null,
-                                              price: formattedPrice,
-                                              pricePln: baseDisplayPricePln,
-                                              currency: effectiveCurrency,
-                                              staffNames: [],
-                                              showFromIndicator: false,
-                                          },
-                                      ],
-                        };
+                                      const amount =
+                                          convertPriceValue(amountPln, effectiveCurrency, rates) ??
+                                          amountPln;
 
-                        if (
-                            !matchesSearchQuery(search, [
-                                priceListItem.name,
-                                priceListItem.slug,
-                                priceListItem.subcategory,
-                                priceListItem.shortDescription,
-                                priceListItem.description,
-                                priceListItem.price,
-                                priceListItem.priceText,
-                                priceListItem.pricePln,
-                                priceListItem.exactPrice,
-                                priceListItem.priceRangeMin,
-                                priceListItem.priceRangeMax,
-                                priceListItem.convertedPrice,
-                                ...Object.entries(priceListItem.additionalFields ?? {}).flatMap(
-                                    ([key, value]) => [key, value]
-                                ),
-                                ...(priceListItem.additionalCosts ?? []).flatMap((cost) => [
-                                    cost.label,
-                                    cost.formattedAmount,
-                                    cost.amount,
-                                    cost.amountPln,
-                                    cost.amountMin,
-                                    cost.amountMax,
-                                    cost.amountMinPln,
-                                    cost.amountMaxPln,
-                                ]),
-                                ...priceListItem.availablePrices.flatMap((availablePrice) => [
-                                    availablePrice.description,
-                                    availablePrice.price,
-                                    availablePrice.pricePln,
-                                    'priceRangeMinPln' in availablePrice
-                                        ? availablePrice.priceRangeMinPln
-                                        : undefined,
-                                    'priceRangeMaxPln' in availablePrice
-                                        ? availablePrice.priceRangeMaxPln
-                                        : undefined,
-                                    'priceRangeMin' in availablePrice
-                                        ? availablePrice.priceRangeMin
-                                        : undefined,
-                                    'priceRangeMax' in availablePrice
-                                        ? availablePrice.priceRangeMax
-                                        : undefined,
-                                    ...availablePrice.staffNames,
-                                ]),
-                            ])
-                        ) {
-                            continue;
-                        }
+                                      normalized.push({
+                                          label,
+                                          amountPln,
+                                          amount,
+                                          amountMode: 'exact',
+                                          formattedAmount: formatCurrencyValue(
+                                              amount,
+                                              effectiveCurrency
+                                          ),
+                                          currency: effectiveCurrency,
+                                      });
+                                  }
 
-                        const categoryValue =
-                            typeof effectiveProcedure.category === 'string'
-                                ? effectiveProcedure.category.trim()
-                                : '';
-                        const category = categoryValue || uncategorizedLabel;
-                        const categoryCanonicalValue =
-                            typeof effectiveProcedure.category_canonical === 'string'
-                                ? effectiveProcedure.category_canonical.trim()
-                                : '';
-                        const categoryCanonical =
-                            categoryCanonicalValue || category || uncategorizedLabel;
+                                  return normalized;
+                              })()
+                            : null,
+                        durationMinutes:
+                            (effectiveProcedure.duration_minutes as number | null) ?? null,
+                        exactPrice,
+                        priceRangeMin,
+                        priceRangeMax,
+                        price: formattedPrice,
+                        pricePln: baseDisplayPricePln,
+                        currency: effectiveCurrency,
+                        priceText,
+                        requestedCurrency,
+                        convertedPrice,
+                        conversionRateUsed,
+                        conversionSource: rates?.source ?? null,
+                        conversionFetchedAt: rates?.fetchedAt ?? null,
+                        fallbackApplied,
+                        hasDetailedPricing: resolvedPricingConfig != null,
+                        pricingSummary,
+                        priceSource: resolvedProcedure.meta.priceSource,
+                        staffId: resolvedProcedure.meta.staffId,
+                        staffName: resolvedProcedure.meta.staffName,
+                        doctorPriceId: resolvedProcedure.meta.doctorPriceId,
+                        availablePrices:
+                            deduplicatedDoctorPriceList.length > 0
+                                ? deduplicatedDoctorPriceList.map((entry) => {
+                                      const overridePricingConfig = resolveProcedurePricingConfig({
+                                          price: Number(entry.override?.price) || 0,
+                                          price_text:
+                                              typeof entry.override?.price_text === 'string'
+                                                  ? entry.override.price_text
+                                                  : null,
+                                          pricing_config: entry.override?.pricing_config ?? null,
+                                      });
+                                      const convertedMin =
+                                          convertPriceValue(
+                                              entry.minPricePln,
+                                              effectiveCurrency,
+                                              rates
+                                          ) ?? entry.minPricePln;
+                                      const convertedMax =
+                                          convertPriceValue(
+                                              entry.maxPricePln,
+                                              effectiveCurrency,
+                                              rates
+                                          ) ?? entry.maxPricePln;
+                                      const hasRange = entry.maxPricePln > entry.minPricePln;
 
-                        if (!grouped[categoryCanonical]) {
-                            grouped[categoryCanonical] = {
-                                category,
-                                categoryCanonical,
-                                items: [],
-                            };
-                        }
+                                      return {
+                                          description:
+                                              entry.description &&
+                                              entry.description.trim().length > 0
+                                                  ? convertAdditionalFieldValue(
+                                                        entry.description,
+                                                        effectiveCurrency,
+                                                        rates
+                                                    )
+                                                  : entry.description,
+                                          price: hasRange
+                                              ? `${formatCurrencyValue(convertedMin, effectiveCurrency)} – ${formatCurrencyValue(convertedMax, effectiveCurrency)}`
+                                              : formatCurrencyValue(
+                                                    convertedMin,
+                                                    effectiveCurrency
+                                                ),
+                                          pricePln: entry.minPricePln,
+                                          priceRangeMinPln: entry.minPricePln,
+                                          priceRangeMaxPln: entry.maxPricePln,
+                                          priceRangeMin: convertedMin,
+                                          priceRangeMax: convertedMax,
+                                          currency: effectiveCurrency,
+                                          staffNames: Array.from(entry.staffNames),
+                                          showFromIndicator:
+                                              overridePricingConfig?.displayMode === 'from',
+                                      };
+                                  })
+                                : [
+                                      {
+                                          description:
+                                              priceText && priceText.trim().length > 0
+                                                  ? priceText.trim()
+                                                  : null,
+                                          price: formattedPrice,
+                                          pricePln: baseDisplayPricePln,
+                                          currency: effectiveCurrency,
+                                          staffNames: [],
+                                          showFromIndicator: false,
+                                      },
+                                  ],
+                    };
 
-                        grouped[categoryCanonical].items.push({
-                            ...priceListItem,
-                            subcategoryCanonical: (() => {
-                                const canonicalSubcategory =
-                                    typeof effectiveProcedure.subcategory_canonical === 'string'
-                                        ? effectiveProcedure.subcategory_canonical.trim()
-                                        : null;
-                                if (canonicalSubcategory && canonicalSubcategory.length > 0) {
-                                    return canonicalSubcategory;
-                                }
-                                const fallbackSubcategory =
-                                    typeof priceListItem.subcategory === 'string'
-                                        ? priceListItem.subcategory.trim()
-                                        : null;
-                                return fallbackSubcategory && fallbackSubcategory.length > 0
-                                    ? fallbackSubcategory
-                                    : null;
-                            })(),
-                        });
+                    if (
+                        !matchesSearchQuery(search, [
+                            priceListItem.name,
+                            priceListItem.slug,
+                            priceListItem.subcategory,
+                            priceListItem.shortDescription,
+                            priceListItem.description,
+                            priceListItem.price,
+                            priceListItem.priceText,
+                            priceListItem.pricePln,
+                            priceListItem.exactPrice,
+                            priceListItem.priceRangeMin,
+                            priceListItem.priceRangeMax,
+                            priceListItem.convertedPrice,
+                            ...Object.entries(priceListItem.additionalFields ?? {}).flatMap(
+                                ([key, value]) => [key, value]
+                            ),
+                            ...(priceListItem.additionalCosts ?? []).flatMap((cost) => [
+                                cost.label,
+                                cost.formattedAmount,
+                                cost.amount,
+                                cost.amountPln,
+                                cost.amountMin,
+                                cost.amountMax,
+                                cost.amountMinPln,
+                                cost.amountMaxPln,
+                            ]),
+                            ...priceListItem.availablePrices.flatMap((availablePrice) => [
+                                availablePrice.description,
+                                availablePrice.price,
+                                availablePrice.pricePln,
+                                'priceRangeMinPln' in availablePrice
+                                    ? availablePrice.priceRangeMinPln
+                                    : undefined,
+                                'priceRangeMaxPln' in availablePrice
+                                    ? availablePrice.priceRangeMaxPln
+                                    : undefined,
+                                'priceRangeMin' in availablePrice
+                                    ? availablePrice.priceRangeMin
+                                    : undefined,
+                                'priceRangeMax' in availablePrice
+                                    ? availablePrice.priceRangeMax
+                                    : undefined,
+                                ...availablePrice.staffNames,
+                            ]),
+                        ])
+                    ) {
+                        continue;
                     }
 
-                    const groupedData = Object.values(grouped);
-                    span.setAttribute('amc.procedures.visible', visibleProcedures.length);
-                    span.setAttribute('amc.procedures.grouped_categories', groupedData.length);
-                    return NextResponse.json({
-                        success: true,
-                        data: groupedData,
-                        meta: {
-                            baseCurrency: 'PLN',
-                            requestedCurrency,
-                            effectiveCurrency,
-                            rateSource: rates?.source ?? null,
-                            ratesFetchedAt: rates?.fetchedAt ?? null,
-                            ratesStale: rates?.stale ?? false,
-                            fallbackApplied: requestedCurrency !== effectiveCurrency,
-                            marginBps:
-                                effectiveCurrency === 'PLN'
-                                    ? 0
-                                    : (rates?.settings[effectiveCurrency]?.marginBps ?? 0),
-                        },
+                    const categoryValue =
+                        typeof effectiveProcedure.category === 'string'
+                            ? effectiveProcedure.category.trim()
+                            : '';
+                    const category = categoryValue || uncategorizedLabel;
+                    const categoryCanonicalValue =
+                        typeof effectiveProcedure.category_canonical === 'string'
+                            ? effectiveProcedure.category_canonical.trim()
+                            : '';
+                    const categoryCanonical =
+                        categoryCanonicalValue || category || uncategorizedLabel;
+
+                    if (!grouped[categoryCanonical]) {
+                        grouped[categoryCanonical] = {
+                            category,
+                            categoryCanonical,
+                            items: [],
+                        };
+                    }
+
+                    grouped[categoryCanonical].items.push({
+                        ...priceListItem,
+                        subcategoryCanonical: (() => {
+                            const canonicalSubcategory =
+                                typeof effectiveProcedure.subcategory_canonical === 'string'
+                                    ? effectiveProcedure.subcategory_canonical.trim()
+                                    : null;
+                            if (canonicalSubcategory && canonicalSubcategory.length > 0) {
+                                return canonicalSubcategory;
+                            }
+                            const fallbackSubcategory =
+                                typeof priceListItem.subcategory === 'string'
+                                    ? priceListItem.subcategory.trim()
+                                    : null;
+                            return fallbackSubcategory && fallbackSubcategory.length > 0
+                                ? fallbackSubcategory
+                                : null;
+                        })(),
                     });
-                } finally {
-                    span.end();
                 }
-    }).catch((error) => handleError(error, 'Failed to fetch price list'));
+
+                const groupedData = Object.values(grouped);
+                span.setAttribute('amc.procedures.visible', visibleProcedures.length);
+                span.setAttribute('amc.procedures.grouped_categories', groupedData.length);
+                return NextResponse.json({
+                    success: true,
+                    data: groupedData,
+                    meta: {
+                        baseCurrency: 'PLN',
+                        requestedCurrency,
+                        effectiveCurrency,
+                        rateSource: rates?.source ?? null,
+                        ratesFetchedAt: rates?.fetchedAt ?? null,
+                        ratesStale: rates?.stale ?? false,
+                        fallbackApplied: requestedCurrency !== effectiveCurrency,
+                        marginBps:
+                            effectiveCurrency === 'PLN'
+                                ? 0
+                                : (rates?.settings[effectiveCurrency]?.marginBps ?? 0),
+                    },
+                });
+            } finally {
+                span.end();
+            }
+        })
+        .catch((error) => handleError(error, 'Failed to fetch price list'));
 }
 
 export async function getProcedurePricing(request: NextRequest, slugOrId: string) {
