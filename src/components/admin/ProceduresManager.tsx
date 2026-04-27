@@ -3,6 +3,7 @@ import { useState, useEffect, useDeferredValue, useMemo, useCallback, useRef } f
 import Image from 'next/image';
 import {
     adminApi,
+    AdminApiError,
     type Procedure,
     type Staff,
     type ProcedureCategory,
@@ -71,16 +72,14 @@ import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 const CRITICAL_LOAD_TIMEOUT_MS = 15000;
 const SECONDARY_LOAD_TIMEOUT_MS = 8000;
 
-const withTimeout = async <T,>(
-    task: Promise<T>,
-    timeoutMs: number,
-    label: string
-): Promise<T> => {
+const withTimeout = async <T,>(task: Promise<T>, timeoutMs: number, label: string): Promise<T> => {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
     try {
         const timeoutPromise = new Promise<never>((_, reject) => {
             timeoutId = setTimeout(() => {
-                reject(new Error(`[ProceduresManager] ${label} request timed out after ${timeoutMs}ms`));
+                reject(
+                    new Error(`[ProceduresManager] ${label} request timed out after ${timeoutMs}ms`)
+                );
             }, timeoutMs);
         });
 
@@ -117,6 +116,27 @@ const ensureArray = (val: unknown): number[] => {
 };
 
 const normalizeOrderKey = (value: string): string => value.trim().toLocaleLowerCase('pl-PL');
+
+const getReorderErrorMessage = (fallback: string, error: unknown): string => {
+    if (!(error instanceof AdminApiError)) {
+        return fallback;
+    }
+
+    if (error.status === 403 && error.code === 'AUTH_FORBIDDEN') {
+        return '403 Brak uprawnień administracyjnych (AUTH_FORBIDDEN). Zaloguj się ponownie kontem admin/superadmin.';
+    }
+
+    if (error.status === 403 && error.wafAction === 'challenge') {
+        return '403 WAF wymaga weryfikacji bota (challenge). Odśwież stronę i spróbuj ponownie po pełnym logowaniu.';
+    }
+
+    if (error.status === 403 && error.wafAction === 'block') {
+        const scoreSuffix = typeof error.wafScore === 'number' ? ` (score=${error.wafScore})` : '';
+        return `403 WAF zablokował żądanie${scoreSuffix}. Sprawdź nagłówki x-waf-action/x-waf-score w odpowiedzi API.`;
+    }
+
+    return `${fallback} (${error.message})`;
+};
 
 const mergeOrderedNames = (previous: string[], preferred: string[]): string[] => {
     const preferredByKey = new Map<string, string>();
@@ -648,7 +668,6 @@ export default function ProceduresManager() {
                 );
                 setManagedCategories([]);
             }
-
         } catch (error) {
             if (latestLoadRequestRef.current !== loadRequestId) return;
             logger.error('[ProceduresManager] Failed to load data:', {
@@ -809,8 +828,7 @@ export default function ProceduresManager() {
             data.append('adverse_events', formData.adverse_events);
             data.append('duration_minutes', String(formData.duration_minutes));
             const durationDisplay =
-                formData.procedure_duration_display.trim() ||
-                `${formData.duration_minutes} min`;
+                formData.procedure_duration_display.trim() || `${formData.duration_minutes} min`;
             data.append(
                 'treatment',
                 JSON.stringify({
@@ -908,7 +926,9 @@ export default function ProceduresManager() {
             }
             setSaveStatus({
                 type: 'success',
-                message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg zapisany — dodaj tłumaczenia poniżej',
+                message: editingProcedure
+                    ? 'Zabieg zaktualizowany'
+                    : 'Zabieg zapisany — dodaj tłumaczenia poniżej',
             });
             if (editingProcedure) {
                 setTimeout(() => setSaveStatus(null), 4000);
@@ -1158,7 +1178,7 @@ export default function ProceduresManager() {
                 try {
                     await adminApi.reorderProcedureCategories(orderedIds);
                     void loadData();
-                } catch {
+                } catch (error) {
                     // Roll back optimistic update on failure
                     setCategoryOrder((prev) => {
                         const reverted = [...prev];
@@ -1168,7 +1188,10 @@ export default function ProceduresManager() {
                     });
                     setSaveStatus({
                         type: 'error',
-                        message: 'Nie udało się zapisać kolejności kategorii',
+                        message: getReorderErrorMessage(
+                            'Nie udało się zapisać kolejności kategorii',
+                            error
+                        ),
                     });
                     setTimeout(() => setSaveStatus(null), 4000);
                 }
@@ -1193,10 +1216,9 @@ export default function ProceduresManager() {
             setSubcategoryOrder(next);
 
             const managedByName = new Map(
-                orderedManagedSubcategories.map((item) => [
-                    item.name.toLocaleLowerCase('pl-PL'),
-                    item.id,
-                ] as const)
+                orderedManagedSubcategories.map(
+                    (item) => [item.name.toLocaleLowerCase('pl-PL'), item.id] as const
+                )
             );
             const ids = next
                 .map((name) => managedByName.get(name.toLocaleLowerCase('pl-PL')))
@@ -1205,7 +1227,7 @@ export default function ProceduresManager() {
                 try {
                     await reorderSubcategories(ids);
                     void loadData();
-                } catch {
+                } catch (error) {
                     // Roll back
                     setSubcategoryOrder((prev) => {
                         const reverted = [...prev];
@@ -1215,7 +1237,10 @@ export default function ProceduresManager() {
                     });
                     setSaveStatus({
                         type: 'error',
-                        message: 'Nie udało się zapisać kolejności podkategorii',
+                        message: getReorderErrorMessage(
+                            'Nie udało się zapisać kolejności podkategorii',
+                            error
+                        ),
                     });
                     setTimeout(() => setSaveStatus(null), 4000);
                 }
@@ -1238,9 +1263,15 @@ export default function ProceduresManager() {
             try {
                 await adminApi.reorderProcedureCategories(orderedIds);
                 void loadData();
-            } catch {
+            } catch (error) {
                 setCategoryOrder(categoryOrder); // roll back
-                setSaveStatus({ type: 'error', message: 'Nie udało się zapisać kolejności kategorii' });
+                setSaveStatus({
+                    type: 'error',
+                    message: getReorderErrorMessage(
+                        'Nie udało się zapisać kolejności kategorii',
+                        error
+                    ),
+                });
                 setTimeout(() => setSaveStatus(null), 4000);
             }
         },
@@ -1274,10 +1305,9 @@ export default function ProceduresManager() {
         async (next: string[]) => {
             setSubcategoryOrder(next);
             const managedByName = new Map(
-                orderedManagedSubcategories.map((item) => [
-                    item.name.toLocaleLowerCase('pl-PL'),
-                    item.id,
-                ] as const)
+                orderedManagedSubcategories.map(
+                    (item) => [item.name.toLocaleLowerCase('pl-PL'), item.id] as const
+                )
             );
             const ids = next
                 .map((name) => managedByName.get(name.toLocaleLowerCase('pl-PL')))
@@ -1286,9 +1316,15 @@ export default function ProceduresManager() {
             try {
                 await reorderSubcategories(ids);
                 void loadData();
-            } catch {
+            } catch (error) {
                 setSubcategoryOrder(subcategoryOrder); // roll back
-                setSaveStatus({ type: 'error', message: 'Nie udało się zapisać kolejności podkategorii' });
+                setSaveStatus({
+                    type: 'error',
+                    message: getReorderErrorMessage(
+                        'Nie udało się zapisać kolejności podkategorii',
+                        error
+                    ),
+                });
                 setTimeout(() => setSaveStatus(null), 4000);
             }
         },
@@ -1422,17 +1458,18 @@ export default function ProceduresManager() {
                 p.description?.toLowerCase().includes(deferredSearchQuery.toLowerCase());
             const matchesCategory = !categoryFilter || p.category === categoryFilter;
             const matchesSubcategory =
-                !subcategoryFilter ||
-                (p.subcategory || 'Ogólne') === subcategoryFilter;
+                !subcategoryFilter || (p.subcategory || 'Ogólne') === subcategoryFilter;
             return matchesSearch && matchesCategory && matchesSubcategory;
         })
         .sort((a, b) => {
             const categoryA = (a.category || 'Inne').trim();
             const categoryB = (b.category || 'Inne').trim();
             const categoryOrderA =
-                categoryPosition.get(categoryA.toLocaleLowerCase('pl-PL')) ?? Number.MAX_SAFE_INTEGER;
+                categoryPosition.get(categoryA.toLocaleLowerCase('pl-PL')) ??
+                Number.MAX_SAFE_INTEGER;
             const categoryOrderB =
-                categoryPosition.get(categoryB.toLocaleLowerCase('pl-PL')) ?? Number.MAX_SAFE_INTEGER;
+                categoryPosition.get(categoryB.toLocaleLowerCase('pl-PL')) ??
+                Number.MAX_SAFE_INTEGER;
             if (categoryOrderA !== categoryOrderB) {
                 return categoryOrderA - categoryOrderB;
             }
@@ -1553,7 +1590,8 @@ export default function ProceduresManager() {
                             <div className="flex items-center gap-2 text-amber-900">
                                 <AlertTriangle size={16} />
                                 <span className="text-xs sm:text-sm font-semibold">
-                                    Niezapisana kolejnosc DnD ({Object.keys(pendingProcedureOrderUpdates).length})
+                                    Niezapisana kolejnosc DnD (
+                                    {Object.keys(pendingProcedureOrderUpdates).length})
                                 </span>
                                 <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
                             </div>
@@ -1631,7 +1669,11 @@ export default function ProceduresManager() {
                     >
                         <option value="">Wszystkie kategorie</option>
                         {categoryOrder
-                            .filter((name) => managedCategories.some((c) => c.name === name) || procedures.some((p) => p.category === name))
+                            .filter(
+                                (name) =>
+                                    managedCategories.some((c) => c.name === name) ||
+                                    procedures.some((p) => p.category === name)
+                            )
                             .map((name) => (
                                 <option key={name} value={name}>
                                     {name}
@@ -1678,146 +1720,183 @@ export default function ProceduresManager() {
                     strategy={verticalListSortingStrategy}
                 >
                     {orderedCategories.map(([category, subcategories]) => (
-                <div key={category} className="mb-6">
-                    <div className="flex items-center gap-2 mb-2">
-                        <SortableDragHandle
-                            id={category}
-                            label={`Przeciągnij aby zmienić kolejność kategorii ${category}`}
-                        />
-                        <button
-                            onClick={() => toggleCategory(category)}
-                            className="flex items-center gap-2 flex-1 text-left p-3 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg transition-colors"
-                        >
-                            {expandedCategories.has(category) ? (
-                                <ChevronDown size={20} />
-                            ) : (
-                                <ChevronRight size={20} />
-                            )}
-                            <span className="font-semibold text-[#1A2332]">{category}</span>
-                            <span className="text-sm text-[#5A6A7E]">
-                                ({Object.values(subcategories).flat().length} zabiegów)
-                            </span>
-                        </button>
-                        <ActionMenu
-                            ariaLabel={`Akcje dla kategorii ${category}`}
-                            items={[
-                                {
-                                    key: 'move-up',
-                                    label: 'Przesuń wyżej',
-                                    onSelect: () => void handleMoveCategoryUp(category),
-                                    icon: <ChevronUp size={14} />,
-                                    disabled: categoryOrder.indexOf(category) <= 0,
-                                },
-                                {
-                                    key: 'move-down',
-                                    label: 'Przesuń niżej',
-                                    onSelect: () => void handleMoveCategoryDown(category),
-                                    icon: <ChevronDown size={14} />,
-                                    disabled: categoryOrder.indexOf(category) >= categoryOrder.length - 1,
-                                },
-                                {
-                                    key: 'edit-category',
-                                    label: 'Edytuj kategorię',
-                                    onSelect: () => handleEditCategory(category),
-                                    icon: <Edit2 size={14} />,
-                                },
-                                {
-                                    key: 'delete-category',
-                                    label: 'Usuń kategorię',
-                                    onSelect: () => handleDeleteCategory(category),
-                                    icon: <FolderX size={14} />,
-                                    tone: 'danger',
-                                },
-                            ]}
-                        />
-                    </div>
-
-                    {expandedCategories.has(category) && (
-                        <div className="ml-4 space-y-4">
-                            <DndContext
-                                sensors={sensors}
-                                collisionDetection={closestCenter}
-                                onDragEnd={(event) => void handleSubcategoryDragEnd(event)}
-                            >
-                                <SortableContext
-                                    items={subcategoryOrder.filter((name) => subcategories[name])}
-                                    strategy={verticalListSortingStrategy}
+                        <div key={category} className="mb-6">
+                            <div className="flex items-center gap-2 mb-2">
+                                <SortableDragHandle
+                                    id={category}
+                                    label={`Przeciągnij aby zmienić kolejność kategorii ${category}`}
+                                />
+                                <button
+                                    onClick={() => toggleCategory(category)}
+                                    className="flex items-center gap-2 flex-1 text-left p-3 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg transition-colors"
                                 >
-                                    {subcategoryOrder
-                                        .filter((name) => subcategories[name])
-                                        .map((subcategory) => {
-                                            const subcategoryProcedures = subcategories[subcategory];
-                                            return (
-                                    <div key={subcategory}>
-                                        {subcategory !== 'Ogólne' && (
-                                            <div className="flex items-center justify-between mb-2 ml-2">
-                                                <div className="flex items-center gap-2">
-                                                    <SortableDragHandle
-                                                        id={subcategory}
-                                                        label={`Przeciągnij aby zmienić kolejność podkategorii ${subcategory}`}
-                                                    />
-                                                    <h4 className="text-sm font-medium text-[#5A6A7E]">
-                                                        {subcategory}
-                                                    </h4>
-                                                </div>
-                                                <ActionMenu
-                                                    ariaLabel={`Akcje dla podkategorii ${subcategory}`}
-                                                    items={[
-                                                        {
-                                                            key: 'sub-move-up',
-                                                            label: 'Przesuń wyżej',
-                                                            onSelect: () => void handleMoveSubcategoryUp(subcategory),
-                                                            icon: <ChevronUp size={14} />,
-                                                            disabled: subcategoryOrder.indexOf(subcategory) <= 1,
-                                                        },
-                                                        {
-                                                            key: 'sub-move-down',
-                                                            label: 'Przesuń niżej',
-                                                            onSelect: () => void handleMoveSubcategoryDown(subcategory),
-                                                            icon: <ChevronDown size={14} />,
-                                                            disabled: subcategoryOrder.indexOf(subcategory) >= subcategoryOrder.length - 1,
-                                                        },
-                                                        {
-                                                            key: 'delete-subcategory',
-                                                            label: 'Usuń podkategorię',
-                                                            onSelect: () =>
-                                                                handleDeleteCategory(
-                                                                    category,
-                                                                    subcategory
-                                                                ),
-                                                            icon: <FolderX size={14} />,
-                                                            tone: 'danger',
-                                                        },
-                                                    ]}
-                                                />
-                                            </div>
-                                        )}
-                                        <SortableProcedureGroup
-                                            procedures={subcategoryProcedures}
-                                            selectedProcedureIds={selectedProcedureIds}
-                                            onDragEnd={(activeId, overId) =>
-                                                handleProcedureDragEnd(
-                                                    category,
-                                                    subcategory,
-                                                    activeId,
-                                                    overId
-                                                )
-                                            }
-                                            onOpenEditor={openProcedureEditor}
-                                            onToggleSelect={toggleSelectProcedure}
-                                            onEdit={handleEdit}
-                                            onMediaUpload={handleMediaUpload}
-                                            onManageStaff={handleManageStaff}
-                                            onDeleteConfirm={setProcedureDeleteConfirm}
-                                        />
-                                    </div>
-                                        );
-                                        })}
-                                </SortableContext>
-                            </DndContext>
+                                    {expandedCategories.has(category) ? (
+                                        <ChevronDown size={20} />
+                                    ) : (
+                                        <ChevronRight size={20} />
+                                    )}
+                                    <span className="font-semibold text-[#1A2332]">{category}</span>
+                                    <span className="text-sm text-[#5A6A7E]">
+                                        ({Object.values(subcategories).flat().length} zabiegów)
+                                    </span>
+                                </button>
+                                <ActionMenu
+                                    ariaLabel={`Akcje dla kategorii ${category}`}
+                                    items={[
+                                        {
+                                            key: 'move-up',
+                                            label: 'Przesuń wyżej',
+                                            onSelect: () => void handleMoveCategoryUp(category),
+                                            icon: <ChevronUp size={14} />,
+                                            disabled: categoryOrder.indexOf(category) <= 0,
+                                        },
+                                        {
+                                            key: 'move-down',
+                                            label: 'Przesuń niżej',
+                                            onSelect: () => void handleMoveCategoryDown(category),
+                                            icon: <ChevronDown size={14} />,
+                                            disabled:
+                                                categoryOrder.indexOf(category) >=
+                                                categoryOrder.length - 1,
+                                        },
+                                        {
+                                            key: 'edit-category',
+                                            label: 'Edytuj kategorię',
+                                            onSelect: () => handleEditCategory(category),
+                                            icon: <Edit2 size={14} />,
+                                        },
+                                        {
+                                            key: 'delete-category',
+                                            label: 'Usuń kategorię',
+                                            onSelect: () => handleDeleteCategory(category),
+                                            icon: <FolderX size={14} />,
+                                            tone: 'danger',
+                                        },
+                                    ]}
+                                />
+                            </div>
+
+                            {expandedCategories.has(category) && (
+                                <div className="ml-4 space-y-4">
+                                    <DndContext
+                                        sensors={sensors}
+                                        collisionDetection={closestCenter}
+                                        onDragEnd={(event) => void handleSubcategoryDragEnd(event)}
+                                    >
+                                        <SortableContext
+                                            items={subcategoryOrder.filter(
+                                                (name) => subcategories[name]
+                                            )}
+                                            strategy={verticalListSortingStrategy}
+                                        >
+                                            {subcategoryOrder
+                                                .filter((name) => subcategories[name])
+                                                .map((subcategory) => {
+                                                    const subcategoryProcedures =
+                                                        subcategories[subcategory];
+                                                    return (
+                                                        <div key={subcategory}>
+                                                            {subcategory !== 'Ogólne' && (
+                                                                <div className="flex items-center justify-between mb-2 ml-2">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <SortableDragHandle
+                                                                            id={subcategory}
+                                                                            label={`Przeciągnij aby zmienić kolejność podkategorii ${subcategory}`}
+                                                                        />
+                                                                        <h4 className="text-sm font-medium text-[#5A6A7E]">
+                                                                            {subcategory}
+                                                                        </h4>
+                                                                    </div>
+                                                                    <ActionMenu
+                                                                        ariaLabel={`Akcje dla podkategorii ${subcategory}`}
+                                                                        items={[
+                                                                            {
+                                                                                key: 'sub-move-up',
+                                                                                label: 'Przesuń wyżej',
+                                                                                onSelect: () =>
+                                                                                    void handleMoveSubcategoryUp(
+                                                                                        subcategory
+                                                                                    ),
+                                                                                icon: (
+                                                                                    <ChevronUp
+                                                                                        size={14}
+                                                                                    />
+                                                                                ),
+                                                                                disabled:
+                                                                                    subcategoryOrder.indexOf(
+                                                                                        subcategory
+                                                                                    ) <= 1,
+                                                                            },
+                                                                            {
+                                                                                key: 'sub-move-down',
+                                                                                label: 'Przesuń niżej',
+                                                                                onSelect: () =>
+                                                                                    void handleMoveSubcategoryDown(
+                                                                                        subcategory
+                                                                                    ),
+                                                                                icon: (
+                                                                                    <ChevronDown
+                                                                                        size={14}
+                                                                                    />
+                                                                                ),
+                                                                                disabled:
+                                                                                    subcategoryOrder.indexOf(
+                                                                                        subcategory
+                                                                                    ) >=
+                                                                                    subcategoryOrder.length -
+                                                                                        1,
+                                                                            },
+                                                                            {
+                                                                                key: 'delete-subcategory',
+                                                                                label: 'Usuń podkategorię',
+                                                                                onSelect: () =>
+                                                                                    handleDeleteCategory(
+                                                                                        category,
+                                                                                        subcategory
+                                                                                    ),
+                                                                                icon: (
+                                                                                    <FolderX
+                                                                                        size={14}
+                                                                                    />
+                                                                                ),
+                                                                                tone: 'danger',
+                                                                            },
+                                                                        ]}
+                                                                    />
+                                                                </div>
+                                                            )}
+                                                            <SortableProcedureGroup
+                                                                procedures={subcategoryProcedures}
+                                                                selectedProcedureIds={
+                                                                    selectedProcedureIds
+                                                                }
+                                                                onDragEnd={(activeId, overId) =>
+                                                                    handleProcedureDragEnd(
+                                                                        category,
+                                                                        subcategory,
+                                                                        activeId,
+                                                                        overId
+                                                                    )
+                                                                }
+                                                                onOpenEditor={openProcedureEditor}
+                                                                onToggleSelect={
+                                                                    toggleSelectProcedure
+                                                                }
+                                                                onEdit={handleEdit}
+                                                                onMediaUpload={handleMediaUpload}
+                                                                onManageStaff={handleManageStaff}
+                                                                onDeleteConfirm={
+                                                                    setProcedureDeleteConfirm
+                                                                }
+                                                            />
+                                                        </div>
+                                                    );
+                                                })}
+                                        </SortableContext>
+                                    </DndContext>
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
                     ))}
                 </SortableContext>
             </DndContext>
@@ -2202,8 +2281,8 @@ export default function ProceduresManager() {
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                     <p className="mt-1 text-xs text-[#8A96A8]">
-                                        To samo, co w modalu zabiegu na /zabiegi. Puste = automatycznie
-                                        &quot;{formData.duration_minutes} min&quot;.
+                                        To samo, co w modalu zabiegu na /zabiegi. Puste =
+                                        automatycznie &quot;{formData.duration_minutes} min&quot;.
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
@@ -2307,8 +2386,8 @@ export default function ProceduresManager() {
                                     <div>
                                         <span className="font-semibold">Zabieg zapisany!</span>{' '}
                                         Możesz teraz dodać tłumaczenia. Naciśnij{' '}
-                                        <strong>Auto-tłumacz</strong>, aby wypełnić je automatycznie,
-                                        lub wprowadź ręcznie. Kliknij{' '}
+                                        <strong>Auto-tłumacz</strong>, aby wypełnić je
+                                        automatycznie, lub wprowadź ręcznie. Kliknij{' '}
                                         <strong>Zapisz tłumaczenia</strong> gdy skończysz.
                                     </div>
                                 </div>
@@ -2328,26 +2407,30 @@ export default function ProceduresManager() {
                                         key: 'description',
                                         label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
                                         type: 'textarea',
-                                        placeholder: 'Krótki opis wyświetlany na karcie i jako lead w modalu',
+                                        placeholder:
+                                            'Krótki opis wyświetlany na karcie i jako lead w modalu',
                                     },
                                     {
                                         key: 'procedure_duration_display',
                                         label: '⏱ Czas zabiegu — chip w nagłówku modalu',
                                         type: 'text',
-                                        placeholder: 'np. 45 min · 1–2 h (widoczne w nagłówku modalu)',
+                                        placeholder:
+                                            'np. 45 min · 1–2 h (widoczne w nagłówku modalu)',
                                     },
                                     /* ── SEO — wpływa na wyniki wyszukiwania ── */
                                     {
                                         key: 'seo_title',
                                         label: '🔍 Tytuł SEO — zakładka przeglądarki + wyniki Google',
                                         type: 'text',
-                                        placeholder: 'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
+                                        placeholder:
+                                            'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
                                     },
                                     {
                                         key: 'seo_description',
                                         label: '🔍 Meta description — opis pod tytułem w Google',
                                         type: 'textarea',
-                                        placeholder: 'Krótki opis wyświetlany pod tytułem w Google (max 160 znaków)',
+                                        placeholder:
+                                            'Krótki opis wyświetlany pod tytułem w Google (max 160 znaków)',
                                     },
                                 ]}
                                 sourceValues={{
@@ -2368,14 +2451,14 @@ export default function ProceduresManager() {
                                     {savedProcedureId ? 'Zamknij' : 'Anuluj'}
                                 </button>
                                 {!savedProcedureId && (
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
-                                >
-                                    <Save size={18} />
-                                    {saving ? 'Zapisywanie...' : 'Zapisz'}
-                                </button>
+                                    <button
+                                        type="submit"
+                                        disabled={saving}
+                                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
+                                    >
+                                        <Save size={18} />
+                                        {saving ? 'Zapisywanie...' : 'Zapisz'}
+                                    </button>
                                 )}
                             </div>
                         </form>

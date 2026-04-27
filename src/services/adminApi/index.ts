@@ -387,6 +387,13 @@ class AdminApiService {
         }
 
         if (!response.ok) {
+            const wafActionHeader = response.headers.get('x-waf-action') ?? undefined;
+            const wafScoreHeader = response.headers.get('x-waf-score');
+            const wafScore =
+                wafScoreHeader && Number.isFinite(Number(wafScoreHeader))
+                    ? Number(wafScoreHeader)
+                    : undefined;
+
             if (response.status === 401) {
                 const canRefresh =
                     allowRetry &&
@@ -407,14 +414,18 @@ class AdminApiService {
                     `401 Unauthorized: ${data.error || 'Authentication required'}`,
                     401,
                     data.code,
-                    data.requestId
+                    data.requestId,
+                    wafActionHeader,
+                    wafScore
                 );
             }
             throw new AdminApiError(
                 `${response.status} ${data.error || 'Request failed'}`,
                 response.status,
                 data.code,
-                data.requestId
+                data.requestId,
+                wafActionHeader,
+                wafScore
             );
         }
 
@@ -2161,7 +2172,9 @@ export class AdminApiError extends Error {
         message: string,
         public readonly status: number,
         public readonly code?: string,
-        public readonly requestId?: string
+        public readonly requestId?: string,
+        public readonly wafAction?: string,
+        public readonly wafScore?: number
     ) {
         super(message);
         this.name = 'AdminApiError';
