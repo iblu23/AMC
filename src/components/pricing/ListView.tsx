@@ -369,7 +369,7 @@ function ListViewImpl({
                     <tbody style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 1600px' }}>
                         {(() => {
                             let visibleProcedureIndex = 0;
-                            const visibleRowRange = null;
+                            const visibleRowRange = null as { from: number; to: number } | null;
 
                             return groupedSections.map((categorySection) => {
                                 const categoryExpanded = expandedCategoryKeys.includes(

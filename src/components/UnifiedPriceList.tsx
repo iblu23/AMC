@@ -74,7 +74,6 @@ import {
 } from '@/stores/cennikViewPreferencesStore';
 import { useCennikLiveStore, cennikLiveSelectors } from '@/stores/cennikLiveStore';
 import { useCennikUiStore, cennikUiSelectors } from '@/stores/cennikUiStore';
-import { shallow } from 'zustand/shallow';
 import {
     runChunked,
     scheduleBackgroundTask,
@@ -656,91 +655,48 @@ export function UnifiedPriceListClientIsland({
     const router = useRouter();
     const searchParams = useSearchParams();
     const { t, i18n } = useTranslation();
-    const {
-        hasHydrated,
-        setHasHydrated,
-        currencySwitchInFlight,
-        setCurrencySwitchInFlight,
-        listReady,
-        setListReady,
-    } = useCennikUiStore(
-        (state) => ({
-            hasHydrated: cennikUiSelectors.hasHydrated(state),
-            setHasHydrated: cennikUiSelectors.setHasHydrated(state),
-            currencySwitchInFlight: cennikUiSelectors.currencySwitchInFlight(state),
-            setCurrencySwitchInFlight: cennikUiSelectors.setCurrencySwitchInFlight(state),
-            listReady: cennikUiSelectors.listReady(state),
-            setListReady: cennikUiSelectors.setListReady(state),
-        }),
-        shallow
-    );
+    const hasHydrated = useCennikUiStore(cennikUiSelectors.hasHydrated);
+    const setHasHydrated = useCennikUiStore(cennikUiSelectors.setHasHydrated);
+    const currencySwitchInFlight = useCennikUiStore(cennikUiSelectors.currencySwitchInFlight);
+    const setCurrencySwitchInFlight = useCennikUiStore(cennikUiSelectors.setCurrencySwitchInFlight);
+    const listReady = useCennikUiStore(cennikUiSelectors.listReady);
+    const setListReady = useCennikUiStore(cennikUiSelectors.setListReady);
 
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
 
-    const { searchQuery, setSearchQuery } = useCennikFiltersStore(
-        (state) => ({
-            searchQuery: cennikFiltersSelectors.searchQuery(state),
-            setSearchQuery: cennikFiltersSelectors.setSearchQuery(state),
-        }),
-        shallow
-    );
+    const searchQuery = useCennikFiltersStore(cennikFiltersSelectors.searchQuery);
+    const setSearchQuery = useCennikFiltersStore(cennikFiltersSelectors.setSearchQuery);
     const [allExpanded] = useState(false);
-    const {
-        selectedDoctorId,
-        setSelectedDoctorId,
-        selectedCategoryKey,
-        setSelectedCategoryKey,
-        selectedSubcategoryKey,
-        setSelectedSubcategoryKey,
-        clearFilters,
-    } = useCennikFiltersStore(
-        (state) => ({
-            selectedDoctorId: cennikFiltersSelectors.selectedDoctorId(state),
-            setSelectedDoctorId: cennikFiltersSelectors.setSelectedDoctorId(state),
-            selectedCategoryKey: cennikFiltersSelectors.selectedCategoryKey(state),
-            setSelectedCategoryKey: cennikFiltersSelectors.setSelectedCategoryKey(state),
-            selectedSubcategoryKey: cennikFiltersSelectors.selectedSubcategoryKey(state),
-            setSelectedSubcategoryKey: cennikFiltersSelectors.setSelectedSubcategoryKey(state),
-            clearFilters: cennikFiltersSelectors.clearFilters(state),
-        }),
-        shallow
+    const selectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.selectedDoctorId);
+    const setSelectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.setSelectedDoctorId);
+    const selectedCategoryKey = useCennikFiltersStore(cennikFiltersSelectors.selectedCategoryKey);
+    const setSelectedCategoryKey = useCennikFiltersStore(cennikFiltersSelectors.setSelectedCategoryKey);
+    const selectedSubcategoryKey = useCennikFiltersStore(cennikFiltersSelectors.selectedSubcategoryKey);
+    const setSelectedSubcategoryKey = useCennikFiltersStore(
+        cennikFiltersSelectors.setSelectedSubcategoryKey
+    );
+    const clearFilters = useCennikFiltersStore(cennikFiltersSelectors.clearFilters);
+
+    const priceListView = useCennikViewPreferencesStore(cennikViewPreferencesSelectors.priceListView);
+    const setPriceListView = useCennikViewPreferencesStore(
+        cennikViewPreferencesSelectors.setPriceListView
     );
 
-    const { priceListView, setPriceListView } = useCennikViewPreferencesStore(
-        (state) => ({
-            priceListView: cennikViewPreferencesSelectors.priceListView(state),
-            setPriceListView: cennikViewPreferencesSelectors.setPriceListView(state),
-        }),
-        shallow
+    const liveUpdateNoticeVisible = useCennikLiveStore(cennikLiveSelectors.liveUpdateNoticeVisible);
+    const showLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.showLiveUpdateNotice);
+    const hideLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.hideLiveUpdateNotice);
+
+    const expandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.expandedSearchSubcategoryKeys
     );
-
-    const { liveUpdateNoticeVisible, showLiveUpdateNotice, hideLiveUpdateNotice } =
-        useCennikLiveStore(
-            (state) => ({
-                liveUpdateNoticeVisible: cennikLiveSelectors.liveUpdateNoticeVisible(state),
-                showLiveUpdateNotice: cennikLiveSelectors.showLiveUpdateNotice(state),
-                hideLiveUpdateNotice: cennikLiveSelectors.hideLiveUpdateNotice(state),
-            }),
-            shallow
-        );
-
-    const {
-        expandedSearchSubcategoryKeys,
-        setExpandedSearchSubcategoryKeys,
-        toggleSearchSubcategoryKey,
-        syncExpandedSearchSubcategoryKeys,
-    } = useCennikSearchExpansionStore(
-        (state) => ({
-            expandedSearchSubcategoryKeys:
-                cennikSearchExpansionSelectors.expandedSearchSubcategoryKeys(state),
-            setExpandedSearchSubcategoryKeys:
-                cennikSearchExpansionSelectors.setExpandedSearchSubcategoryKeys(state),
-            toggleSearchSubcategoryKey:
-                cennikSearchExpansionSelectors.toggleSearchSubcategoryKey(state),
-            syncExpandedSearchSubcategoryKeys:
-                cennikSearchExpansionSelectors.syncExpandedSearchSubcategoryKeys(state),
-        }),
-        shallow
+    const setExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.setExpandedSearchSubcategoryKeys
+    );
+    const toggleSearchSubcategoryKey = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.toggleSearchSubcategoryKey
+    );
+    const syncExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
+        cennikSearchExpansionSelectors.syncExpandedSearchSubcategoryKeys
     );
 
     const [, startListTransition] = useTransition();

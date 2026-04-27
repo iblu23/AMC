@@ -17,38 +17,55 @@ function currentTime(): number {
 }
 
 export function yieldToMain(priority: TaskPriority = 'background'): Promise<void> {
+    const scope = globalThis as typeof globalThis & {
+        scheduler?: PostTaskScheduler;
+        requestIdleCallback?: (
+            callback: () => void,
+            options?: { timeout?: number }
+        ) => number;
+    };
     if (typeof window === 'undefined') {
         return Promise.resolve();
     }
 
-    const scheduler = (window as Window & { scheduler?: PostTaskScheduler }).scheduler;
+    const scheduler = scope.scheduler;
     if (scheduler?.postTask) {
         return scheduler.postTask(() => undefined, { priority });
     }
 
     return new Promise((resolve) => {
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(() => resolve(), { timeout: 1200 });
+        if (typeof scope.requestIdleCallback === 'function') {
+            scope.requestIdleCallback(() => resolve(), { timeout: 1200 });
             return;
         }
 
-        window.setTimeout(resolve, 0);
+        setTimeout(resolve, 0);
     });
 }
 
 export function scheduleBackgroundTask(task: () => void, timeoutMs = 1200): () => void {
+    const scope = globalThis as typeof globalThis & {
+        requestIdleCallback?: (
+            callback: () => void,
+            options?: { timeout?: number }
+        ) => number;
+        cancelIdleCallback?: (id: number) => void;
+    };
     if (typeof window === 'undefined') {
         task();
         return () => {};
     }
 
-    if ('requestIdleCallback' in window) {
-        const idleId = window.requestIdleCallback(task, { timeout: timeoutMs });
-        return () => window.cancelIdleCallback(idleId);
+    if (
+        typeof scope.requestIdleCallback === 'function' &&
+        typeof scope.cancelIdleCallback === 'function'
+    ) {
+        const idleId = scope.requestIdleCallback(task, { timeout: timeoutMs });
+        return () => scope.cancelIdleCallback?.(idleId);
     }
 
-    const timeoutId = window.setTimeout(task, 180);
-    return () => window.clearTimeout(timeoutId);
+    const timeoutId = setTimeout(task, 180);
+    return () => clearTimeout(timeoutId);
 }
 
 export async function runChunked<T>({
