@@ -138,6 +138,39 @@ const getReorderErrorMessage = (fallback: string, error: unknown): string => {
     return `${fallback} (${error.message})`;
 };
 
+const getProcedureSaveErrorMessage = (error: unknown): string => {
+    if (!(error instanceof AdminApiError)) {
+        if (error instanceof Error && error.message.trim().length > 0) {
+            return error.message;
+        }
+        return 'Nie udało się zapisać zabiegu';
+    }
+
+    if (error.status === 403 && error.code === 'AUTH_FORBIDDEN') {
+        return 'Brak uprawnień do zapisu zabiegów. Zaloguj się kontem admin/superadmin.';
+    }
+
+    if (error.status === 403 && error.wafAction === 'challenge') {
+        return 'WAF wymaga dodatkowej weryfikacji sesji. Odśwież panel i spróbuj ponownie.';
+    }
+
+    if (error.status === 403 && error.wafAction === 'block') {
+        const scoreSuffix = typeof error.wafScore === 'number' ? ` (score=${error.wafScore})` : '';
+        return `WAF zablokował żądanie zapisu${scoreSuffix}. Skontaktuj się z administratorem.`;
+    }
+
+    const baseMessage = error.message
+        .replace(/^\d{3}\s+/u, '')
+        .replace(/\s*\(request_id:[^)]+\)\s*$/iu, '')
+        .trim();
+
+    if (baseMessage.length > 0) {
+        return baseMessage;
+    }
+
+    return `Błąd zapisu (${error.status})`;
+};
+
 const mergeOrderedNames = (previous: string[], preferred: string[]): string[] => {
     const preferredByKey = new Map<string, string>();
     for (const name of preferred) {
@@ -595,8 +628,11 @@ export default function ProceduresManager() {
         try {
             logger.debug('[ProceduresManager] Loading data...');
 
-            // Critical path: keep manager responsive even when non-critical calls are slow.
-            const [proceduresRes, categoriesRes] = await Promise.all([
+            // Critical path: procedures + managed categories must arrive together so
+            // the categoryOrder effect never fires with an empty managedCategories list
+            // (which would silently reset the display order to alphabetical before the
+            // real data lands, causing the "order reverts on reload" symptom).
+            const [proceduresRes, categoriesRes, managedCategoriesRes] = await Promise.all([
                 withTimeout(
                     adminApi.getProcedures({ activeOnly: true }),
                     CRITICAL_LOAD_TIMEOUT_MS,
@@ -607,6 +643,11 @@ export default function ProceduresManager() {
                     CRITICAL_LOAD_TIMEOUT_MS,
                     'procedure category stats'
                 ),
+                withTimeout(
+                    adminApi.getProcedureCategories(false),
+                    CRITICAL_LOAD_TIMEOUT_MS,
+                    'managed procedure categories'
+                ),
             ]);
             if (latestLoadRequestRef.current !== loadRequestId) return;
 
@@ -616,6 +657,7 @@ export default function ProceduresManager() {
 
             setProcedures(proceduresRes.data || []);
             setCategories(categoriesRes.data || []);
+            setManagedCategories(managedCategoriesRes.data || []);
 
             // Expand all categories by default as soon as procedure data lands.
             const allCategories = new Set(
@@ -625,14 +667,9 @@ export default function ProceduresManager() {
             setExpandedCategories(allCategories);
             setLoading(false);
 
-            // Secondary data should never block initial manager rendering.
-            const [staffRes, managedCategoriesRes] = await Promise.allSettled([
+            // Secondary data (staff) should never block initial manager rendering.
+            const [staffRes] = await Promise.allSettled([
                 withTimeout(adminApi.getStaff(false), SECONDARY_LOAD_TIMEOUT_MS, 'staff'),
-                withTimeout(
-                    adminApi.getProcedureCategories(false),
-                    SECONDARY_LOAD_TIMEOUT_MS,
-                    'managed procedure categories'
-                ),
             ]);
             if (latestLoadRequestRef.current !== loadRequestId) return;
 
@@ -646,21 +683,6 @@ export default function ProceduresManager() {
                             : new Error(String(staffRes.reason)),
                 });
                 setStaff([]);
-            }
-
-            if (managedCategoriesRes.status === 'fulfilled') {
-                setManagedCategories(managedCategoriesRes.value.data || []);
-            } else {
-                logger.warn(
-                    '[ProceduresManager] Failed to load managed categories (non-blocking):',
-                    {
-                        error:
-                            managedCategoriesRes.reason instanceof Error
-                                ? managedCategoriesRes.reason
-                                : new Error(String(managedCategoriesRes.reason)),
-                    }
-                );
-                setManagedCategories([]);
             }
         } catch (error) {
             if (latestLoadRequestRef.current !== loadRequestId) return;
@@ -835,8 +857,18 @@ export default function ProceduresManager() {
             data.append('is_featured', formData.is_featured ? 'true' : 'false');
 
             const resolvedSlug = (procedureSlug.trim() || generateSeoSlug(formData.name)).trim();
+            const generatedSlug = generateSeoSlug(formData.name).trim();
+            const hasManualSlugOverride =
+                Boolean(procedureSlug.trim()) && resolvedSlug !== generatedSlug;
             if (resolvedSlug) {
                 data.append('slug', resolvedSlug);
+                if (hasManualSlugOverride) {
+                    data.append('slug_override_confirmed', 'true');
+                    data.append(
+                        'slug_override_reason',
+                        'Manual override from ProceduresManager admin form'
+                    );
+                }
                 if (!procedureSlug.trim()) {
                     setProcedureSlug(resolvedSlug);
                 }
@@ -931,7 +963,10 @@ export default function ProceduresManager() {
             logger.error('Failed to save procedure:', {
                 error: error instanceof Error ? error : new Error(String(error)),
             });
-            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać zabiegu' });
+            setSaveStatus({
+                type: 'error',
+                message: getProcedureSaveErrorMessage(error),
+            });
         } finally {
             setSaving(false);
         }
