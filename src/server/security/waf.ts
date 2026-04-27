@@ -457,10 +457,16 @@ function evaluateCsrfBypass(request: NextRequest, authCookie: string | null): Wa
 }
 
 function evaluateSessionHijack(
+    request: NextRequest,
     userAgent: string,
     ipAddress: string,
     authCookie: string | null
 ): WafRuleMatch[] {
+    const unsafeMethod = !['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase());
+    if (!unsafeMethod) {
+        return [];
+    }
+
     if (!authCookie) {
         return [];
     }
@@ -842,7 +848,7 @@ export function evaluateWafRequest(
         // Bot signals - skip for login as it's a public endpoint
         ...(isLoginEndpoint ? [] : evaluateBotSignals(request, userAgent, hasChallengeBypass)),
         // Session hijack - not applicable for login (no session yet)
-        ...(isLoginEndpoint ? [] : evaluateSessionHijack(userAgent, clientIp, authCookie)),
+        ...(isLoginEndpoint ? [] : evaluateSessionHijack(request, userAgent, clientIp, authCookie)),
         // Geo-blocking - already exempted for login in evaluateGeoBlocking
         ...evaluateGeoBlocking(pathname, context.geoCountry),
         // Blocked IPs and high-risk countries - always check these for security

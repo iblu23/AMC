@@ -167,6 +167,21 @@ describe('procedures.repository legacy schema compatibility', () => {
         });
     });
 
+    it('orders procedures by managed category and subcategory indices before procedure order_index', async () => {
+        queryMock.mockResolvedValueOnce({ rows: [] });
+
+        await listProcedures(true);
+
+        expect(queryMock).toHaveBeenCalledTimes(1);
+        const sql = String(queryMock.mock.calls[0]?.[0]);
+        expect(sql).toContain('LEFT JOIN procedure_categories pc');
+        expect(sql).toContain('LEFT JOIN price_manager_subcategory_options pms');
+        expect(sql).toContain('pc.order_index ASC');
+        expect(sql).toContain('pms.order_index ASC');
+        expect(sql).toContain("LOWER('Ogólne')");
+        expect(sql).toContain('p.order_index ASC');
+    });
+
     it('falls back to a compatibility select when fetching a procedure by id hits missing modern columns', async () => {
         queryMock
             .mockRejectedValueOnce({

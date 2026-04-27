@@ -325,6 +325,84 @@ describe('evaluateWafRequest', () => {
         expect(result.matches.some((match) => match.category === 'owasp-sqli')).toBe(true);
     });
 
+    it('does not apply session-hijack blocking to read-only API requests', () => {
+        process.env.WAF_MODE = 'enforce';
+        process.env.WAF_ANOMALY_THRESHOLD = '50';
+
+        const first = evaluateWafRequest(
+            createRequest('https://example.com/api/procedures/categories', {
+                method: 'GET',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'x-forwarded-for': '198.51.100.40',
+                    cookie: 'admin_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            }),
+            { requestId: 'req-session-get-1', geoCountry: 'PL' }
+        );
+
+        const second = evaluateWafRequest(
+            createRequest('https://example.com/api/procedures/categories', {
+                method: 'GET',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                    'x-forwarded-for': '198.51.100.40',
+                    cookie: 'admin_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            }),
+            { requestId: 'req-session-get-2', geoCountry: 'PL' }
+        );
+
+        expect(first.action).toBe('allow');
+        expect(second.action).toBe('allow');
+        expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(false);
+    });
+
+    it('applies session-hijack detection to unsafe API methods', () => {
+        process.env.WAF_MODE = 'enforce';
+        process.env.WAF_ANOMALY_THRESHOLD = '50';
+
+        const first = evaluateWafRequest(
+            createRequest('https://example.com/api/procedures/categories', {
+                method: 'PUT',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'x-forwarded-for': '198.51.100.41',
+                    cookie: 'admin_token=0123456789abcdefghijklmnopqrstuvwxyz',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/pl/admin',
+                    'x-csrf-token': 'same-origin',
+                },
+            }),
+            { requestId: 'req-session-put-1', geoCountry: 'PL' }
+        );
+
+        const second = evaluateWafRequest(
+            createRequest('https://example.com/api/procedures/categories', {
+                method: 'PUT',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                    'x-forwarded-for': '198.51.100.41',
+                    cookie: 'admin_token=0123456789abcdefghijklmnopqrstuvwxyz',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/pl/admin',
+                    'x-csrf-token': 'same-origin',
+                },
+            }),
+            { requestId: 'req-session-put-2', geoCountry: 'PL' }
+        );
+
+        expect(first.action).toBe('allow');
+        expect(second.action).toBe('block');
+        expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(true);
+    });
+
     it('applies sliding-window rate limiting in enforce mode', () => {
         process.env.WAF_MODE = 'enforce';
         process.env.WAF_EHR_RATE_LIMIT = '1';
@@ -456,8 +534,8 @@ describe('evaluateWafRequest', () => {
             'user-agent': 'Mozilla/5.0',
             'x-forwarded-for': '198.51.100.200',
             'accept-language': 'en-US,en;q=0.9',
-            'origin': 'https://example.com',
-            'referer': 'https://example.com/pl/procedures',
+            origin: 'https://example.com',
+            referer: 'https://example.com/pl/procedures',
             'sec-fetch-site': 'same-origin',
             'sec-fetch-mode': 'cors',
         };
@@ -485,9 +563,9 @@ describe('evaluateWafRequest', () => {
 
         expect(first.action).toBe('allow');
         expect(second.action).toBe('allow');
-        expect(
-            second.matches.some((match) => match.ruleId === 'ddos-http-flood-api-burst')
-        ).toBe(false);
+        expect(second.matches.some((match) => match.ruleId === 'ddos-http-flood-api-burst')).toBe(
+            false
+        );
     });
 
     // Cloudflare WAF Rules Tests
