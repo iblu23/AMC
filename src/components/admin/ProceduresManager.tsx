@@ -675,14 +675,6 @@ export default function ProceduresManager() {
         setShowImagePicker(false);
     };
 
-    const toggleSelectAll = () => {
-        if (selectedProcedureIds.length === filteredProcedures.length) {
-            setSelectedProcedureIds([]);
-        } else {
-            setSelectedProcedureIds(filteredProcedures.map((p) => p.id));
-        }
-    };
-
     const toggleSelectProcedure = (id: number) => {
         setSelectedProcedureIds((prev) =>
             prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
@@ -880,6 +872,14 @@ export default function ProceduresManager() {
                 sensitivity: 'base',
             });
         });
+
+    const toggleSelectAll = () => {
+        if (selectedProcedureIds.length === filteredProcedures.length) {
+            setSelectedProcedureIds([]);
+        } else {
+            setSelectedProcedureIds(filteredProcedures.map((p) => p.id));
+        }
+    };
 
     const groupedProcedures = filteredProcedures.reduce(
         (acc, procedure) => {

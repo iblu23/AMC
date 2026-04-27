@@ -131,7 +131,6 @@ export function CurrencySelector({
         width: number;
         isMobileViewport: boolean;
     } | null>(null);
-
     const { rates, isLoading: ratesLoading, isError: ratesError, refresh } = useExchangeRates();
 
     // Build rate lookup { EUR: 0.23, USD: 0.25, ... } (PLN multipliers)
