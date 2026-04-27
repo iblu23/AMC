@@ -1,0 +1,1032 @@
+{
+  "nodes": [
+    {
+      "id": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "label": "StaffManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "staffmanager_toschemamarkupstring",
+      "label": "toSchemaMarkupString()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "staffmanager_extractstaffschemamarkup",
+      "label": "extractStaffSchemaMarkup()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L62"
+    },
+    {
+      "id": "staffmanager_islocalpreviewurl",
+      "label": "isLocalPreviewUrl()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L71"
+    },
+    {
+      "id": "staffmanager_buildstaffautofilltext",
+      "label": "buildStaffAutoFillText()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L118"
+    },
+    {
+      "id": "staffmanager_loadstaff",
+      "label": "loadStaff()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L173"
+    },
+    {
+      "id": "staffmanager_handleedit",
+      "label": "handleEdit()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L189"
+    },
+    {
+      "id": "staffmanager_handleinlineedit",
+      "label": "handleInlineEdit()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L233"
+    },
+    {
+      "id": "staffmanager_handlesaveallchanges",
+      "label": "handleSaveAllChanges()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L244"
+    },
+    {
+      "id": "staffmanager_handlenew",
+      "label": "handleNew()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L281"
+    },
+    {
+      "id": "staffmanager_handleimagechange",
+      "label": "handleImageChange()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L319"
+    },
+    {
+      "id": "staffmanager_handlesubmit",
+      "label": "handleSubmit()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L327"
+    },
+    {
+      "id": "staffmanager_handledelete",
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L428"
+    },
+    {
+      "id": "staffmanager_handledragend",
+      "label": "handleDragEnd()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L441"
+    },
+    {
+      "id": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "label": "StaffSeoFields.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "staffseofields_scoremeter",
+      "label": "ScoreMeter()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L88"
+    },
+    {
+      "id": "staffseofields_handleautogenerate",
+      "label": "handleAutoGenerate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L268"
+    },
+    {
+      "id": "staffseofields_handlegenerateslug",
+      "label": "handleGenerateSlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L293"
+    },
+    {
+      "id": "staffseofields_update",
+      "label": "update()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L303"
+    },
+    {
+      "id": "staffseofields_handleinjectschemamarkup",
+      "label": "handleInjectSchemaMarkup()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L307"
+    },
+    {
+      "id": "staffseofields_handleinjecthreflangeverywhere",
+      "label": "handleInjectHreflangEverywhere()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L336"
+    },
+    {
+      "id": "staffseofields_handleformatschemamarkup",
+      "label": "handleFormatSchemaMarkup()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L372"
+    },
+    {
+      "id": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "label": "StaffCalendarModal.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "staffcalendarmodal_loadcalendar",
+      "label": "loadCalendar()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L52"
+    },
+    {
+      "id": "staffcalendarmodal_getscheduleforday",
+      "label": "getScheduleForDay()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L75"
+    },
+    {
+      "id": "staffcalendarmodal_addtimeslot",
+      "label": "addTimeSlot()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L79"
+    },
+    {
+      "id": "staffcalendarmodal_updatetimeslot",
+      "label": "updateTimeSlot()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L89"
+    },
+    {
+      "id": "staffcalendarmodal_removetimeslot",
+      "label": "removeTimeSlot()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L95"
+    },
+    {
+      "id": "staffcalendarmodal_handlesaveschedule",
+      "label": "handleSaveSchedule()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L99"
+    },
+    {
+      "id": "staffcalendarmodal_handleaddblockedtime",
+      "label": "handleAddBlockedTime()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L122"
+    },
+    {
+      "id": "staffcalendarmodal_handledeleteblockedtime",
+      "label": "handleDeleteBlockedTime()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L154"
+    },
+    {
+      "id": "staffcalendarmodal_formatdatetime",
+      "label": "formatDateTime()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L166"
+    },
+    {
+      "id": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "label": "StaffCertificationsManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "staffcertificationsmanager_fetchphotos",
+      "label": "fetchPhotos()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L37"
+    },
+    {
+      "id": "staffcertificationsmanager_handlephotoupload",
+      "label": "handlePhotoUpload()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L55"
+    },
+    {
+      "id": "staffcertificationsmanager_handlephotodelete",
+      "label": "handlePhotoDelete()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L84"
+    },
+    {
+      "id": "staffcertificationsmanager_handledrop",
+      "label": "handleDrop()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L109"
+    },
+    {
+      "id": "staffcertificationsmanager_handledragover",
+      "label": "handleDragOver()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L118"
+    },
+    {
+      "id": "staffcertificationsmanager_handledragleave",
+      "label": "handleDragLeave()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L123"
+    },
+    {
+      "id": "home_iblu_amc_src_components_admin_staffformdata_ts",
+      "label": "staffFormData.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "staffformdata_appendstaffvalue",
+      "label": "appendStaffValue()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "staffformdata_buildstaffupdateformdata",
+      "label": "buildStaffUpdateFormData()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L28"
+    }
+  ],
+  "edges": [
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_lib_client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "image",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_services_adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_staffcalendarmodal",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_translationtabs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_aiformfillbutton",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_profilesmediauploader",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_staffcertificationsmanager",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_staffseofields",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_staffformdata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "home_iblu_amc_src_lib_staffseo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "sortable",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "utilities",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "objectserialization",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_toschemamarkupstring",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_extractstaffschemamarkup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L62",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_islocalpreviewurl",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_buildstaffautofilltext",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L118",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_loadstaff",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L173",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handleedit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L189",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handleinlineedit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L233",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handlesaveallchanges",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L244",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handlenew",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L281",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handleimagechange",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L319",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handlesubmit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L327",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handledelete",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L428",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "target": "staffmanager_handledragend",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L441",
+      "weight": 1.0
+    },
+    {
+      "source": "staffmanager_handleedit",
+      "target": "staffmanager_toschemamarkupstring",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L227",
+      "weight": 1.0
+    },
+    {
+      "source": "staffmanager_handleedit",
+      "target": "staffmanager_extractstaffschemamarkup",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L227",
+      "weight": 1.0
+    },
+    {
+      "source": "staffmanager_handlesubmit",
+      "target": "staffmanager_loadstaff",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L419",
+      "weight": 1.0
+    },
+    {
+      "source": "staffmanager_handledelete",
+      "target": "staffmanager_loadstaff",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L433",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "home_iblu_amc_src_lib_staffseo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "home_iblu_amc_src_lib_seosentinel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "home_iblu_amc_src_components_admin_seosentinel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_scoremeter",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L88",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_handleautogenerate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L268",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_handlegenerateslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L293",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_update",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L303",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_handleinjectschemamarkup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L307",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_handleinjecthreflangeverywhere",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L336",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "target": "staffseofields_handleformatschemamarkup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L372",
+      "weight": 1.0
+    },
+    {
+      "source": "staffseofields_handleinjectschemamarkup",
+      "target": "staffseofields_update",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L333",
+      "weight": 1.0
+    },
+    {
+      "source": "staffseofields_handleformatschemamarkup",
+      "target": "staffseofields_update",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffSeoFields.tsx",
+      "source_location": "L378",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "home_iblu_amc_src_services_adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_loadcalendar",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_getscheduleforday",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L75",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_addtimeslot",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L79",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_updatetimeslot",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L89",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_removetimeslot",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L95",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_handlesaveschedule",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L99",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_handleaddblockedtime",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L122",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_handledeleteblockedtime",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L154",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_formatdatetime",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L166",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "target": "staffcalendarmodal_formatdatetime",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCalendarModal.tsx",
+      "source_location": "L481",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "image",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "staffcertificationsmanager_fetchphotos",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "staffcertificationsmanager_handlephotoupload",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "staffcertificationsmanager_handlephotodelete",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L84",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "staffcertificationsmanager_handledrop",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "staffcertificationsmanager_handledragover",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L118",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "target": "staffcertificationsmanager_handledragleave",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L123",
+      "weight": 1.0
+    },
+    {
+      "source": "staffcertificationsmanager_handlephotoupload",
+      "target": "staffcertificationsmanager_fetchphotos",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L72",
+      "weight": 1.0
+    },
+    {
+      "source": "staffcertificationsmanager_handlephotodelete",
+      "target": "staffcertificationsmanager_fetchphotos",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L99",
+      "weight": 1.0
+    },
+    {
+      "source": "staffcertificationsmanager_handledrop",
+      "target": "staffcertificationsmanager_handlephotoupload",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffCertificationsManager.tsx",
+      "source_location": "L114",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffformdata_ts",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffformdata_ts",
+      "target": "staffformdata_appendstaffvalue",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_staffformdata_ts",
+      "target": "staffformdata_buildstaffupdateformdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "staffformdata_buildstaffupdateformdata",
+      "target": "staffformdata_appendstaffvalue",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/staffFormData.ts",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "staffmanager_handlesaveallchanges",
+      "target": "staffformdata_buildstaffupdateformdata",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+      "source_location": "L266",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

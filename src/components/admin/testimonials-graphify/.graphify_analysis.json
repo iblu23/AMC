@@ -1,0 +1,31 @@
+{
+  "communities": {
+    "0": [
+      "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "testimonialsmanager_handledelete",
+      "testimonialsmanager_handleedit",
+      "testimonialsmanager_handlenew",
+      "testimonialsmanager_handlesavetotalcount",
+      "testimonialsmanager_handlesubmit",
+      "testimonialsmanager_handletogglevisibility",
+      "testimonialsmanager_handletranslate",
+      "testimonialsmanager_loadsettings"
+    ],
+    "1": [
+      "testimonialsmanager_handlesync",
+      "testimonialsmanager_loadtestimonials"
+    ]
+  },
+  "gods": [
+    {
+      "id": "testimonialsmanager_loadtestimonials",
+      "label": "loadTestimonials()",
+      "degree": 2
+    },
+    {
+      "id": "testimonialsmanager_handlesync",
+      "label": "handleSync()",
+      "degree": 2
+    }
+  ]
+}

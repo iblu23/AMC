@@ -1,0 +1,631 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "PriceFilters.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceFilters.tsx",
+      "source_location": "L1",
+      "id": "pricefilters_tsx",
+      "community": 6,
+      "norm_label": "pricefilters.tsx"
+    },
+    {
+      "label": "PriceFilters()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceFilters.tsx",
+      "source_location": "L22",
+      "id": "pricefilters_pricefilters",
+      "community": 6,
+      "norm_label": "pricefilters()"
+    },
+    {
+      "label": "PriceManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L1",
+      "id": "pricemanager_tsx",
+      "community": 1,
+      "norm_label": "pricemanager.tsx"
+    },
+    {
+      "label": "sanitizePricingConfig()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L68",
+      "id": "pricemanager_sanitizepricingconfig",
+      "community": 1,
+      "norm_label": "sanitizepricingconfig()"
+    },
+    {
+      "label": "mapAdditionalFields()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L96",
+      "id": "pricemanager_mapadditionalfields",
+      "community": 1,
+      "norm_label": "mapadditionalfields()"
+    },
+    {
+      "label": "mapAdditionalCosts()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L152",
+      "id": "pricemanager_mapadditionalcosts",
+      "community": 1,
+      "norm_label": "mapadditionalcosts()"
+    },
+    {
+      "label": "saveDoctorAssignments()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L987",
+      "id": "pricemanager_savedoctorassignments",
+      "community": 1,
+      "norm_label": "savedoctorassignments()"
+    },
+    {
+      "label": "DefaultPricingConfigEditor()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L1334",
+      "id": "pricemanager_defaultpricingconfigeditor",
+      "community": 1,
+      "norm_label": "defaultpricingconfigeditor()"
+    },
+    {
+      "label": "async()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L1538",
+      "id": "pricemanager_async",
+      "community": 1,
+      "norm_label": "async()"
+    },
+    {
+      "label": "SubcategoryPanel.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L1",
+      "id": "subcategorypanel_tsx",
+      "community": 0,
+      "norm_label": "subcategorypanel.tsx"
+    },
+    {
+      "label": "handleSave()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L62",
+      "id": "subcategorypanel_handlesave",
+      "community": 0,
+      "norm_label": "handlesave()"
+    },
+    {
+      "label": "getUsageCount()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L252",
+      "id": "subcategorypanel_getusagecount",
+      "community": 0,
+      "norm_label": "getusagecount()"
+    },
+    {
+      "label": "getCategorySet()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L275",
+      "id": "subcategorypanel_getcategoryset",
+      "community": 0,
+      "norm_label": "getcategoryset()"
+    },
+    {
+      "label": "handleDragEnd()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L282",
+      "id": "subcategorypanel_handledragend",
+      "community": 0,
+      "norm_label": "handledragend()"
+    },
+    {
+      "label": "handleMoveUp()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L297",
+      "id": "subcategorypanel_handlemoveup",
+      "community": 0,
+      "norm_label": "handlemoveup()"
+    },
+    {
+      "label": "handleMoveDown()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L307",
+      "id": "subcategorypanel_handlemovedown",
+      "community": 0,
+      "norm_label": "handlemovedown()"
+    },
+    {
+      "label": "handleCreate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L317",
+      "id": "subcategorypanel_handlecreate",
+      "community": 0,
+      "norm_label": "handlecreate()"
+    },
+    {
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L332",
+      "id": "subcategorypanel_handledelete",
+      "community": 0,
+      "norm_label": "handledelete()"
+    },
+    {
+      "label": "handleUpdate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L346",
+      "id": "subcategorypanel_handleupdate",
+      "community": 0,
+      "norm_label": "handleupdate()"
+    },
+    {
+      "label": "PriceEntryList.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryList.tsx",
+      "source_location": "L1",
+      "id": "priceentrylist_tsx",
+      "community": 4,
+      "norm_label": "priceentrylist.tsx"
+    },
+    {
+      "label": "groupEntriesBySubcategory()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryList.tsx",
+      "source_location": "L46",
+      "id": "priceentrylist_groupentriesbysubcategory",
+      "community": 4,
+      "norm_label": "groupentriesbysubcategory()"
+    },
+    {
+      "label": "onSubcategoryReorder()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryList.tsx",
+      "source_location": "L584",
+      "id": "priceentrylist_onsubcategoryreorder",
+      "community": 4,
+      "norm_label": "onsubcategoryreorder()"
+    },
+    {
+      "label": "PriceBulkSelectionMenu.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceBulkSelectionMenu.tsx",
+      "source_location": "L1",
+      "id": "pricebulkselectionmenu_tsx",
+      "community": 5,
+      "norm_label": "pricebulkselectionmenu.tsx"
+    },
+    {
+      "label": "handlePointerDown()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceBulkSelectionMenu.tsx",
+      "source_location": "L26",
+      "id": "pricebulkselectionmenu_handlepointerdown",
+      "community": 5,
+      "norm_label": "handlepointerdown()"
+    },
+    {
+      "label": "handleEscape()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceBulkSelectionMenu.tsx",
+      "source_location": "L32",
+      "id": "pricebulkselectionmenu_handleescape",
+      "community": 5,
+      "norm_label": "handleescape()"
+    },
+    {
+      "label": "PriceEntryForm.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L1",
+      "id": "priceentryform_tsx",
+      "community": 2,
+      "norm_label": "priceentryform.tsx"
+    },
+    {
+      "label": "handlePointerDown()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L197",
+      "id": "priceentryform_handlepointerdown",
+      "community": 2,
+      "norm_label": "handlepointerdown()"
+    },
+    {
+      "label": "handleEscape()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L203",
+      "id": "priceentryform_handleescape",
+      "community": 2,
+      "norm_label": "handleescape()"
+    },
+    {
+      "label": "loadDoctorAssignments()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L467",
+      "id": "priceentryform_loaddoctorassignments",
+      "community": 2,
+      "norm_label": "loaddoctorassignments()"
+    },
+    {
+      "label": "PriceListSeoConfig.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L1",
+      "id": "pricelistseoconfig_tsx",
+      "community": 3,
+      "norm_label": "pricelistseoconfig.tsx"
+    },
+    {
+      "label": "prettyJson()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L44",
+      "id": "pricelistseoconfig_prettyjson",
+      "community": 3,
+      "norm_label": "prettyjson()"
+    },
+    {
+      "label": "stringifyAiJsonPayload()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L52",
+      "id": "pricelistseoconfig_stringifyaijsonpayload",
+      "community": 3,
+      "norm_label": "stringifyaijsonpayload()"
+    },
+    {
+      "label": "extractLocale()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L66",
+      "id": "pricelistseoconfig_extractlocale",
+      "community": 3,
+      "norm_label": "extractlocale()"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceFilters.tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_src": "pricefilters_tsx",
+      "_tgt": "pricefilters_pricefilters",
+      "source": "pricefilters_tsx",
+      "target": "pricefilters_pricefilters",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L68",
+      "weight": 1.0,
+      "_src": "pricemanager_tsx",
+      "_tgt": "pricemanager_sanitizepricingconfig",
+      "source": "pricemanager_tsx",
+      "target": "pricemanager_sanitizepricingconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L96",
+      "weight": 1.0,
+      "_src": "pricemanager_tsx",
+      "_tgt": "pricemanager_mapadditionalfields",
+      "source": "pricemanager_tsx",
+      "target": "pricemanager_mapadditionalfields",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L152",
+      "weight": 1.0,
+      "_src": "pricemanager_tsx",
+      "_tgt": "pricemanager_mapadditionalcosts",
+      "source": "pricemanager_tsx",
+      "target": "pricemanager_mapadditionalcosts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L987",
+      "weight": 1.0,
+      "_src": "pricemanager_tsx",
+      "_tgt": "pricemanager_savedoctorassignments",
+      "source": "pricemanager_tsx",
+      "target": "pricemanager_savedoctorassignments",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L1334",
+      "weight": 1.0,
+      "_src": "pricemanager_tsx",
+      "_tgt": "pricemanager_defaultpricingconfigeditor",
+      "source": "pricemanager_tsx",
+      "target": "pricemanager_defaultpricingconfigeditor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+      "source_location": "L1538",
+      "weight": 1.0,
+      "_src": "pricemanager_tsx",
+      "_tgt": "pricemanager_async",
+      "source": "pricemanager_tsx",
+      "target": "pricemanager_async",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handlesave",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handlesave",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L252",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_getusagecount",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_getusagecount",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L275",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_getcategoryset",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_getcategoryset",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L282",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handledragend",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handledragend",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L297",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handlemoveup",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handlemoveup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L307",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handlemovedown",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handlemovedown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L317",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handlecreate",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handlecreate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L332",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handledelete",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handledelete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/SubcategoryPanel.tsx",
+      "source_location": "L346",
+      "weight": 1.0,
+      "_src": "subcategorypanel_tsx",
+      "_tgt": "subcategorypanel_handleupdate",
+      "source": "subcategorypanel_tsx",
+      "target": "subcategorypanel_handleupdate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryList.tsx",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_src": "priceentrylist_tsx",
+      "_tgt": "priceentrylist_groupentriesbysubcategory",
+      "source": "priceentrylist_tsx",
+      "target": "priceentrylist_groupentriesbysubcategory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryList.tsx",
+      "source_location": "L584",
+      "weight": 1.0,
+      "_src": "priceentrylist_tsx",
+      "_tgt": "priceentrylist_onsubcategoryreorder",
+      "source": "priceentrylist_tsx",
+      "target": "priceentrylist_onsubcategoryreorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceBulkSelectionMenu.tsx",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_src": "pricebulkselectionmenu_tsx",
+      "_tgt": "pricebulkselectionmenu_handlepointerdown",
+      "source": "pricebulkselectionmenu_tsx",
+      "target": "pricebulkselectionmenu_handlepointerdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceBulkSelectionMenu.tsx",
+      "source_location": "L32",
+      "weight": 1.0,
+      "_src": "pricebulkselectionmenu_tsx",
+      "_tgt": "pricebulkselectionmenu_handleescape",
+      "source": "pricebulkselectionmenu_tsx",
+      "target": "pricebulkselectionmenu_handleescape",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L197",
+      "weight": 1.0,
+      "_src": "priceentryform_tsx",
+      "_tgt": "priceentryform_handlepointerdown",
+      "source": "priceentryform_tsx",
+      "target": "priceentryform_handlepointerdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L203",
+      "weight": 1.0,
+      "_src": "priceentryform_tsx",
+      "_tgt": "priceentryform_handleescape",
+      "source": "priceentryform_tsx",
+      "target": "priceentryform_handleescape",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceEntryForm.tsx",
+      "source_location": "L467",
+      "weight": 1.0,
+      "_src": "priceentryform_tsx",
+      "_tgt": "priceentryform_loaddoctorassignments",
+      "source": "priceentryform_tsx",
+      "target": "priceentryform_loaddoctorassignments",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_src": "pricelistseoconfig_tsx",
+      "_tgt": "pricelistseoconfig_prettyjson",
+      "source": "pricelistseoconfig_tsx",
+      "target": "pricelistseoconfig_prettyjson",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_src": "pricelistseoconfig_tsx",
+      "_tgt": "pricelistseoconfig_stringifyaijsonpayload",
+      "source": "pricelistseoconfig_tsx",
+      "target": "pricelistseoconfig_stringifyaijsonpayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L66",
+      "weight": 1.0,
+      "_src": "pricelistseoconfig_tsx",
+      "_tgt": "pricelistseoconfig_extractlocale",
+      "source": "pricelistseoconfig_tsx",
+      "target": "pricelistseoconfig_extractlocale",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/price-manager/PriceListSeoConfig.tsx",
+      "source_location": "L63",
+      "weight": 1.0,
+      "_src": "pricelistseoconfig_stringifyaijsonpayload",
+      "_tgt": "pricelistseoconfig_prettyjson",
+      "source": "pricelistseoconfig_prettyjson",
+      "target": "pricelistseoconfig_stringifyaijsonpayload",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}

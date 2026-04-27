@@ -1,0 +1,36 @@
+{
+  "communities": {
+    "0": [
+      "home_iblu_amc_src_components_admin_imagemanager_tsx",
+      "imagemanager_geterrormessage",
+      "imagemanager_handlefileselect"
+    ],
+    "1": [
+      "imagemanager_handledelete",
+      "imagemanager_loadcategories",
+      "imagemanager_loadimages"
+    ]
+  },
+  "gods": [
+    {
+      "id": "imagemanager_handledelete",
+      "label": "handleDelete()",
+      "degree": 4
+    },
+    {
+      "id": "imagemanager_geterrormessage",
+      "label": "getErrorMessage()",
+      "degree": 2
+    },
+    {
+      "id": "imagemanager_loadimages",
+      "label": "loadImages()",
+      "degree": 2
+    },
+    {
+      "id": "imagemanager_loadcategories",
+      "label": "loadCategories()",
+      "degree": 2
+    }
+  ]
+}

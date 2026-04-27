@@ -1,0 +1,219 @@
+{
+  "nodes": [
+    {
+      "id": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "label": "TestimonialsManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "testimonialsmanager_loadsettings",
+      "label": "loadSettings()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L97"
+    },
+    {
+      "id": "testimonialsmanager_handlesavetotalcount",
+      "label": "handleSaveTotalCount()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L108"
+    },
+    {
+      "id": "testimonialsmanager_loadtestimonials",
+      "label": "loadTestimonials()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L128"
+    },
+    {
+      "id": "testimonialsmanager_handlenew",
+      "label": "handleNew()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L139"
+    },
+    {
+      "id": "testimonialsmanager_handleedit",
+      "label": "handleEdit()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L145"
+    },
+    {
+      "id": "testimonialsmanager_handlesubmit",
+      "label": "handleSubmit()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L162"
+    },
+    {
+      "id": "testimonialsmanager_handledelete",
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L195"
+    },
+    {
+      "id": "testimonialsmanager_handletogglevisibility",
+      "label": "handleToggleVisibility()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L206"
+    },
+    {
+      "id": "testimonialsmanager_handletranslate",
+      "label": "handleTranslate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L217"
+    },
+    {
+      "id": "testimonialsmanager_handlesync",
+      "label": "handleSync()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L235"
+    }
+  ],
+  "edges": [
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "home_iblu_amc_src_services_adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_loadsettings",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L97",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handlesavetotalcount",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L108",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_loadtestimonials",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L128",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handlenew",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handleedit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L145",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handlesubmit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L162",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handledelete",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L195",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handletogglevisibility",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L206",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handletranslate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L217",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_testimonialsmanager_tsx",
+      "target": "testimonialsmanager_handlesync",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L235",
+      "weight": 1.0
+    },
+    {
+      "source": "testimonialsmanager_handlesync",
+      "target": "testimonialsmanager_loadtestimonials",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/TestimonialsManager.tsx",
+      "source_location": "L244",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": []
+}

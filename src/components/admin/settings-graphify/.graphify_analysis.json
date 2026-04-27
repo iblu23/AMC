@@ -1,0 +1,77 @@
+{
+  "communities": {
+    "0": [
+      "accountsettings_disabletwofactor",
+      "accountsettings_getmfaactionpayload",
+      "accountsettings_getprivilegedmfatoken",
+      "accountsettings_regeneraterecoverycodes",
+      "accountsettings_revokehardwarekey",
+      "accountsettings_validatemfaactioninput"
+    ],
+    "1": [
+      "accountsettings_refreshsecuritystate",
+      "accountsettings_refreshtwofactorstatus",
+      "accountsettings_refreshwebauthncredentials",
+      "accountsettings_registerhardwarekey",
+      "accountsettings_verifytwofactorsetup"
+    ],
+    "2": [
+      "accountsettings_handlesubmit",
+      "accountsettings_starttwofactorsetup",
+      "accountsettings_validate",
+      "home_iblu_amc_src_components_admin_accountsettings_tsx"
+    ]
+  },
+  "gods": [
+    {
+      "id": "accountsettings_refreshsecuritystate",
+      "label": "refreshSecurityState()",
+      "degree": 8
+    },
+    {
+      "id": "accountsettings_regeneraterecoverycodes",
+      "label": "regenerateRecoveryCodes()",
+      "degree": 5
+    },
+    {
+      "id": "accountsettings_disabletwofactor",
+      "label": "disableTwoFactor()",
+      "degree": 5
+    },
+    {
+      "id": "accountsettings_getprivilegedmfatoken",
+      "label": "getPrivilegedMfaToken()",
+      "degree": 4
+    },
+    {
+      "id": "accountsettings_revokehardwarekey",
+      "label": "revokeHardwareKey()",
+      "degree": 3
+    },
+    {
+      "id": "accountsettings_getmfaactionpayload",
+      "label": "getMfaActionPayload()",
+      "degree": 3
+    },
+    {
+      "id": "accountsettings_validatemfaactioninput",
+      "label": "validateMfaActionInput()",
+      "degree": 3
+    },
+    {
+      "id": "accountsettings_refreshtwofactorstatus",
+      "label": "refreshTwoFactorStatus()",
+      "degree": 2
+    },
+    {
+      "id": "accountsettings_refreshwebauthncredentials",
+      "label": "refreshWebauthnCredentials()",
+      "degree": 2
+    },
+    {
+      "id": "accountsettings_registerhardwarekey",
+      "label": "registerHardwareKey()",
+      "degree": 2
+    }
+  ]
+}

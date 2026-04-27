@@ -1,0 +1,146 @@
+{
+  "communities": {
+    "0": [
+      "home_iblu_amc_src_components_admin_staffcalendarmodal_tsx",
+      "staffcalendarmodal_addtimeslot",
+      "staffcalendarmodal_formatdatetime",
+      "staffcalendarmodal_getscheduleforday",
+      "staffcalendarmodal_handleaddblockedtime",
+      "staffcalendarmodal_handledeleteblockedtime",
+      "staffcalendarmodal_handlesaveschedule",
+      "staffcalendarmodal_loadcalendar",
+      "staffcalendarmodal_removetimeslot",
+      "staffcalendarmodal_updatetimeslot"
+    ],
+    "1": [
+      "home_iblu_amc_src_components_admin_staffseofields_tsx",
+      "staffseofields_handleautogenerate",
+      "staffseofields_handleformatschemamarkup",
+      "staffseofields_handlegenerateslug",
+      "staffseofields_handleinjecthreflangeverywhere",
+      "staffseofields_handleinjectschemamarkup",
+      "staffseofields_scoremeter",
+      "staffseofields_update"
+    ],
+    "2": [
+      "home_iblu_amc_src_components_admin_staffmanager_tsx",
+      "staffmanager_buildstaffautofilltext",
+      "staffmanager_handledragend",
+      "staffmanager_handleimagechange",
+      "staffmanager_handleinlineedit",
+      "staffmanager_handlenew",
+      "staffmanager_islocalpreviewurl"
+    ],
+    "3": [
+      "home_iblu_amc_src_components_admin_staffcertificationsmanager_tsx",
+      "staffcertificationsmanager_fetchphotos",
+      "staffcertificationsmanager_handledragleave",
+      "staffcertificationsmanager_handledragover",
+      "staffcertificationsmanager_handledrop",
+      "staffcertificationsmanager_handlephotodelete",
+      "staffcertificationsmanager_handlephotoupload"
+    ],
+    "4": [
+      "home_iblu_amc_src_components_admin_staffformdata_ts",
+      "staffformdata_appendstaffvalue",
+      "staffformdata_buildstaffupdateformdata",
+      "staffmanager_handlesaveallchanges"
+    ],
+    "5": [
+      "staffmanager_extractstaffschemamarkup",
+      "staffmanager_handleedit",
+      "staffmanager_toschemamarkupstring"
+    ],
+    "6": [
+      "staffmanager_handledelete",
+      "staffmanager_handlesubmit",
+      "staffmanager_loadstaff"
+    ]
+  },
+  "cohesion": {
+    "0": 0.2,
+    "1": 0.32,
+    "2": 0.29,
+    "3": 0.43,
+    "4": 0.67,
+    "5": 0.67,
+    "6": 0.67
+  },
+  "gods": [
+    {
+      "id": "staffmanager_loadstaff",
+      "label": "loadStaff()",
+      "degree": 3
+    },
+    {
+      "id": "staffmanager_handleedit",
+      "label": "handleEdit()",
+      "degree": 3
+    },
+    {
+      "id": "staffseofields_update",
+      "label": "update()",
+      "degree": 3
+    },
+    {
+      "id": "staffcertificationsmanager_fetchphotos",
+      "label": "fetchPhotos()",
+      "degree": 3
+    },
+    {
+      "id": "staffcertificationsmanager_handlephotoupload",
+      "label": "handlePhotoUpload()",
+      "degree": 3
+    },
+    {
+      "id": "staffformdata_buildstaffupdateformdata",
+      "label": "buildStaffUpdateFormData()",
+      "degree": 3
+    },
+    {
+      "id": "staffmanager_toschemamarkupstring",
+      "label": "toSchemaMarkupString()",
+      "degree": 2
+    },
+    {
+      "id": "staffmanager_extractstaffschemamarkup",
+      "label": "extractStaffSchemaMarkup()",
+      "degree": 2
+    },
+    {
+      "id": "staffmanager_handlesaveallchanges",
+      "label": "handleSaveAllChanges()",
+      "degree": 2
+    },
+    {
+      "id": "staffmanager_handlesubmit",
+      "label": "handleSubmit()",
+      "degree": 2
+    }
+  ],
+  "surprises": [
+    {
+      "source": "handleSaveAllChanges()",
+      "target": "buildStaffUpdateFormData()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/StaffManager.tsx",
+        "/home/iblu/AMC/src/components/admin/staffFormData.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `handleSaveAllChanges()` connect `Community 4` to `Community 2`?",
+      "why": "High betweenness centrality (0.048) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `loadStaff()` connect `Community 6` to `Community 2`?",
+      "why": "High betweenness centrality (0.001) - this node is a cross-community bridge."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "communities": {
+    "0": [
+      "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "newsmanager_handlevisibilitychange",
+      "newsmanager_hasseo",
+      "newsmanager_refreshnewslist",
+      "newsmanager_resolvepreviewimage"
+    ],
+    "1": [
+      "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "newsarticleeditor_fetcharticle",
+      "newsarticleeditor_mapapitoform",
+      "newsarticleeditor_newsarticleeditor",
+      "newsarticleeditor_savearticle"
+    ],
+    "2": [
+      "home_iblu_amc_src_components_admin_news_editor_newstranslationpanel_tsx",
+      "newstranslationpanel_load"
+    ],
+    "3": [
+      "home_iblu_amc_src_components_admin_news_editor_newsseopreviewbundle_tsx"
+    ]
+  },
+  "gods": [
+    {
+      "id": "newsmanager_refreshnewslist",
+      "label": "refreshNewsList()",
+      "degree": 2
+    },
+    {
+      "id": "newsmanager_handlevisibilitychange",
+      "label": "handleVisibilityChange()",
+      "degree": 2
+    }
+  ]
+}

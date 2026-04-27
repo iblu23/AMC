@@ -1,0 +1,247 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "NewsManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L1",
+      "id": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "community": 0,
+      "norm_label": "newsmanager.tsx"
+    },
+    {
+      "label": "refreshNewsList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L62",
+      "id": "newsmanager_refreshnewslist",
+      "community": 0,
+      "norm_label": "refreshnewslist()"
+    },
+    {
+      "label": "handleVisibilityChange()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L66",
+      "id": "newsmanager_handlevisibilitychange",
+      "community": 0,
+      "norm_label": "handlevisibilitychange()"
+    },
+    {
+      "label": "resolvePreviewImage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L155",
+      "id": "newsmanager_resolvepreviewimage",
+      "community": 0,
+      "norm_label": "resolvepreviewimage()"
+    },
+    {
+      "label": "hasSeo()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L161",
+      "id": "newsmanager_hasseo",
+      "community": 0,
+      "norm_label": "hasseo()"
+    },
+    {
+      "label": "NewsArticleEditor.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L1",
+      "id": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "community": 1,
+      "norm_label": "newsarticleeditor.tsx"
+    },
+    {
+      "label": "fetchArticle()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L93",
+      "id": "newsarticleeditor_fetcharticle",
+      "community": 1,
+      "norm_label": "fetcharticle()"
+    },
+    {
+      "label": "saveArticle()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L104",
+      "id": "newsarticleeditor_savearticle",
+      "community": 1,
+      "norm_label": "savearticle()"
+    },
+    {
+      "label": "mapApiToForm()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L151",
+      "id": "newsarticleeditor_mapapitoform",
+      "community": 1,
+      "norm_label": "mapapitoform()"
+    },
+    {
+      "label": "NewsArticleEditor()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L177",
+      "id": "newsarticleeditor_newsarticleeditor",
+      "community": 1,
+      "norm_label": "newsarticleeditor()"
+    },
+    {
+      "label": "NewsTranslationPanel.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsTranslationPanel.tsx",
+      "source_location": "L1",
+      "id": "home_iblu_amc_src_components_admin_news_editor_newstranslationpanel_tsx",
+      "community": 2,
+      "norm_label": "newstranslationpanel.tsx"
+    },
+    {
+      "label": "load()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsTranslationPanel.tsx",
+      "source_location": "L50",
+      "id": "newstranslationpanel_load",
+      "community": 2,
+      "norm_label": "load()"
+    },
+    {
+      "label": "NewsSeoPreviewBundle.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsSeoPreviewBundle.tsx",
+      "source_location": "L1",
+      "id": "home_iblu_amc_src_components_admin_news_editor_newsseopreviewbundle_tsx",
+      "community": 3,
+      "norm_label": "newsseopreviewbundle.tsx"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "_tgt": "newsmanager_refreshnewslist",
+      "source": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "target": "newsmanager_refreshnewslist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L66",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "_tgt": "newsmanager_handlevisibilitychange",
+      "source": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "target": "newsmanager_handlevisibilitychange",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L155",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "_tgt": "newsmanager_resolvepreviewimage",
+      "source": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "target": "newsmanager_resolvepreviewimage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L161",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "_tgt": "newsmanager_hasseo",
+      "source": "home_iblu_amc_src_components_admin_newsmanager_tsx",
+      "target": "newsmanager_hasseo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/NewsManager.tsx",
+      "source_location": "L68",
+      "weight": 1.0,
+      "_src": "newsmanager_handlevisibilitychange",
+      "_tgt": "newsmanager_refreshnewslist",
+      "source": "newsmanager_refreshnewslist",
+      "target": "newsmanager_handlevisibilitychange",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L93",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "_tgt": "newsarticleeditor_fetcharticle",
+      "source": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "target": "newsarticleeditor_fetcharticle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L104",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "_tgt": "newsarticleeditor_savearticle",
+      "source": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "target": "newsarticleeditor_savearticle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L151",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "_tgt": "newsarticleeditor_mapapitoform",
+      "source": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "target": "newsarticleeditor_mapapitoform",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
+      "source_location": "L177",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "_tgt": "newsarticleeditor_newsarticleeditor",
+      "source": "home_iblu_amc_src_components_admin_news_editor_newsarticleeditor_tsx",
+      "target": "newsarticleeditor_newsarticleeditor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/news-editor/NewsTranslationPanel.tsx",
+      "source_location": "L50",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_news_editor_newstranslationpanel_tsx",
+      "_tgt": "newstranslationpanel_load",
+      "source": "home_iblu_amc_src_components_admin_news_editor_newstranslationpanel_tsx",
+      "target": "newstranslationpanel_load",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}

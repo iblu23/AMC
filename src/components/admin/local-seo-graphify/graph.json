@@ -1,0 +1,202 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "ContentQualityPanel.tsx",
+      "file_type": "code",
+      "source_file": "local-seo/ContentQualityPanel.tsx",
+      "source_location": "L1",
+      "id": "local_seo_contentqualitypanel_tsx",
+      "community": 2,
+      "norm_label": "contentqualitypanel.tsx"
+    },
+    {
+      "label": "LocalSeoManagerContainer.tsx",
+      "file_type": "code",
+      "source_file": "local-seo/LocalSeoManagerContainer.tsx",
+      "source_location": "L1",
+      "id": "local_seo_localseomanagercontainer_tsx",
+      "community": 3,
+      "norm_label": "localseomanagercontainer.tsx"
+    },
+    {
+      "label": "GenerationQueuePanel.tsx",
+      "file_type": "code",
+      "source_file": "local-seo/GenerationQueuePanel.tsx",
+      "source_location": "L1",
+      "id": "local_seo_generationqueuepanel_tsx",
+      "community": 4,
+      "norm_label": "generationqueuepanel.tsx"
+    },
+    {
+      "label": "LocationGrid.tsx",
+      "file_type": "code",
+      "source_file": "local-seo/LocationGrid.tsx",
+      "source_location": "L1",
+      "id": "local_seo_locationgrid_tsx",
+      "community": 5,
+      "norm_label": "locationgrid.tsx"
+    },
+    {
+      "label": "seoScoringAdapter.ts",
+      "file_type": "code",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L1",
+      "id": "local_seo_seoscoringadapter_ts",
+      "community": 0,
+      "norm_label": "seoscoringadapter.ts"
+    },
+    {
+      "label": "getSchemaTypesForEntity()",
+      "file_type": "code",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L3",
+      "id": "seoscoringadapter_getschematypesforentity",
+      "community": 0,
+      "norm_label": "getschematypesforentity()"
+    },
+    {
+      "label": "validateLocalSeoSchema()",
+      "file_type": "code",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L11",
+      "id": "seoscoringadapter_validatelocalseoschema",
+      "community": 0,
+      "norm_label": "validatelocalseoschema()"
+    },
+    {
+      "label": "buildLocalSeoHreflangSnippet()",
+      "file_type": "code",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L26",
+      "id": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "community": 0,
+      "norm_label": "buildlocalseohreflangsnippet()"
+    },
+    {
+      "label": "types.ts",
+      "file_type": "code",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L1",
+      "id": "local_seo_types_ts",
+      "community": 1,
+      "norm_label": "types.ts"
+    },
+    {
+      "label": "statusColor()",
+      "file_type": "code",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L60",
+      "id": "types_statuscolor",
+      "community": 1,
+      "norm_label": "statuscolor()"
+    },
+    {
+      "label": "formatDate()",
+      "file_type": "code",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L77",
+      "id": "types_formatdate",
+      "community": 1,
+      "norm_label": "formatdate()"
+    },
+    {
+      "label": "formatEntityTypeLabel()",
+      "file_type": "code",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L88",
+      "id": "types_formatentitytypelabel",
+      "community": 1,
+      "norm_label": "formatentitytypelabel()"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "local_seo_seoscoringadapter_ts",
+      "_tgt": "seoscoringadapter_getschematypesforentity",
+      "source": "local_seo_seoscoringadapter_ts",
+      "target": "seoscoringadapter_getschematypesforentity",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "local_seo_seoscoringadapter_ts",
+      "_tgt": "seoscoringadapter_validatelocalseoschema",
+      "source": "local_seo_seoscoringadapter_ts",
+      "target": "seoscoringadapter_validatelocalseoschema",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_src": "local_seo_seoscoringadapter_ts",
+      "_tgt": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "source": "local_seo_seoscoringadapter_ts",
+      "target": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/seoScoringAdapter.ts",
+      "source_location": "L36",
+      "weight": 1.0,
+      "_src": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "_tgt": "seoscoringadapter_getschematypesforentity",
+      "source": "seoscoringadapter_getschematypesforentity",
+      "target": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L60",
+      "weight": 1.0,
+      "_src": "local_seo_types_ts",
+      "_tgt": "types_statuscolor",
+      "source": "local_seo_types_ts",
+      "target": "types_statuscolor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L77",
+      "weight": 1.0,
+      "_src": "local_seo_types_ts",
+      "_tgt": "types_formatdate",
+      "source": "local_seo_types_ts",
+      "target": "types_formatdate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "local-seo/types.ts",
+      "source_location": "L88",
+      "weight": 1.0,
+      "_src": "local_seo_types_ts",
+      "_tgt": "types_formatentitytypelabel",
+      "source": "local_seo_types_ts",
+      "target": "types_formatentitytypelabel",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}

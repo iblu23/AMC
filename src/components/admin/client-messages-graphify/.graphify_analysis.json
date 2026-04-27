@@ -1,0 +1,38 @@
+{
+  "communities": {
+    "0": [
+      "clientmessagesmanager_formatdatetime",
+      "clientmessagesmanager_getnextunreadcount",
+      "clientmessagesmanager_getsorticon",
+      "clientmessagesmanager_getstatusclasses",
+      "clientmessagesmanager_handledelete",
+      "clientmessagesmanager_handleexport",
+      "clientmessagesmanager_handlesort",
+      "clientmessagesmanager_loadmessages",
+      "clientmessagesmanager_truncatemessage",
+      "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx"
+    ],
+    "1": [
+      "clientmessagesmanager_handleselectmessage",
+      "clientmessagesmanager_handleupdatestatus",
+      "clientmessagesmanager_syncupdatedmessage"
+    ]
+  },
+  "gods": [
+    {
+      "id": "clientmessagesmanager_handleupdatestatus",
+      "label": "handleUpdateStatus()",
+      "degree": 3
+    },
+    {
+      "id": "clientmessagesmanager_syncupdatedmessage",
+      "label": "syncUpdatedMessage()",
+      "degree": 2
+    },
+    {
+      "id": "clientmessagesmanager_handleselectmessage",
+      "label": "handleSelectMessage()",
+      "degree": 2
+    }
+  ]
+}

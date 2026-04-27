@@ -1,0 +1,386 @@
+{
+  "nodes": [
+    {
+      "id": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "label": "GallerySectionsManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "gallerysectionsmanager_getphotourl",
+      "label": "getPhotoUrl()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L46"
+    },
+    {
+      "id": "gallerysectionsmanager_geterrormessage",
+      "label": "getErrorMessage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L178"
+    },
+    {
+      "id": "gallerysectionsmanager_handleupload",
+      "label": "handleUpload()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L362"
+    },
+    {
+      "id": "gallerysectionsmanager_handledelete",
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L403"
+    },
+    {
+      "id": "gallerysectionsmanager_toggleselect",
+      "label": "toggleSelect()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L442"
+    },
+    {
+      "id": "gallerysectionsmanager_selectall",
+      "label": "selectAll()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L454"
+    },
+    {
+      "id": "gallerysectionsmanager_deselectall",
+      "label": "deselectAll()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L455"
+    },
+    {
+      "id": "gallerysectionsmanager_handledeleteselected",
+      "label": "handleDeleteSelected()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L457"
+    },
+    {
+      "id": "gallerysectionsmanager_exitselectmode",
+      "label": "exitSelectMode()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L515"
+    },
+    {
+      "id": "gallerysectionsmanager_handledragend",
+      "label": "handleDragEnd()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L520"
+    },
+    {
+      "id": "gallerysectionsmanager_loadsections",
+      "label": "loadSections()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L824"
+    },
+    {
+      "id": "gallerysectionsmanager_handlecreatesection",
+      "label": "handleCreateSection()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L842"
+    }
+  ],
+  "edges": [
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "image",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_services_adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "sortable",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "utilities",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_sectionbackgroundsmanager",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_savestatusbar",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_utils_mediaurl",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_adminoperationprogresspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_adminstatuspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_batchuploadprogresspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_usebatchupload",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "home_iblu_amc_src_components_admin_founderphotosmanager",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_getphotourl",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_geterrormessage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L178",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_handleupload",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L362",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_handledelete",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L403",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_toggleselect",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L442",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_selectall",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L454",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_deselectall",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L455",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_handledeleteselected",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L457",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_exitselectmode",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L515",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_handledragend",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L520",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_loadsections",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L824",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx",
+      "target": "gallerysectionsmanager_handlecreatesection",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L842",
+      "weight": 1.0
+    },
+    {
+      "source": "gallerysectionsmanager_handleupload",
+      "target": "gallerysectionsmanager_geterrormessage",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L371",
+      "weight": 1.0
+    },
+    {
+      "source": "gallerysectionsmanager_handledelete",
+      "target": "gallerysectionsmanager_geterrormessage",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L431",
+      "weight": 1.0
+    },
+    {
+      "source": "gallerysectionsmanager_handledragend",
+      "target": "gallerysectionsmanager_geterrormessage",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L548",
+      "weight": 1.0
+    },
+    {
+      "source": "gallerysectionsmanager_handlecreatesection",
+      "target": "gallerysectionsmanager_loadsections",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/GallerySectionsManager.tsx",
+      "source_location": "L866",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": []
+}

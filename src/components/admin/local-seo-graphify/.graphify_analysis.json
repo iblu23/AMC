@@ -1,0 +1,40 @@
+{
+  "communities": {
+    "0": [
+      "local_seo_seoscoringadapter_ts",
+      "seoscoringadapter_buildlocalseohreflangsnippet",
+      "seoscoringadapter_getschematypesforentity",
+      "seoscoringadapter_validatelocalseoschema"
+    ],
+    "1": [
+      "local_seo_types_ts",
+      "types_formatdate",
+      "types_formatentitytypelabel",
+      "types_statuscolor"
+    ],
+    "2": [
+      "local_seo_contentqualitypanel_tsx"
+    ],
+    "3": [
+      "local_seo_localseomanagercontainer_tsx"
+    ],
+    "4": [
+      "local_seo_generationqueuepanel_tsx"
+    ],
+    "5": [
+      "local_seo_locationgrid_tsx"
+    ]
+  },
+  "gods": [
+    {
+      "id": "seoscoringadapter_getschematypesforentity",
+      "label": "getSchemaTypesForEntity()",
+      "degree": 2
+    },
+    {
+      "id": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "label": "buildLocalSeoHreflangSnippet()",
+      "degree": 2
+    }
+  ]
+}

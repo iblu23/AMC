@@ -1,0 +1,55 @@
+{
+  "communities": {
+    "0": [
+      "gallerysectionsmanager_deselectall",
+      "gallerysectionsmanager_exitselectmode",
+      "gallerysectionsmanager_getphotourl",
+      "gallerysectionsmanager_handledeleteselected",
+      "gallerysectionsmanager_selectall",
+      "gallerysectionsmanager_toggleselect",
+      "home_iblu_amc_src_components_admin_gallerysectionsmanager_tsx"
+    ],
+    "1": [
+      "gallerysectionsmanager_geterrormessage",
+      "gallerysectionsmanager_handledelete",
+      "gallerysectionsmanager_handledragend",
+      "gallerysectionsmanager_handleupload"
+    ],
+    "2": [
+      "gallerysectionsmanager_handlecreatesection",
+      "gallerysectionsmanager_loadsections"
+    ]
+  },
+  "gods": [
+    {
+      "id": "gallerysectionsmanager_geterrormessage",
+      "label": "getErrorMessage()",
+      "degree": 4
+    },
+    {
+      "id": "gallerysectionsmanager_handleupload",
+      "label": "handleUpload()",
+      "degree": 2
+    },
+    {
+      "id": "gallerysectionsmanager_handledelete",
+      "label": "handleDelete()",
+      "degree": 2
+    },
+    {
+      "id": "gallerysectionsmanager_handledragend",
+      "label": "handleDragEnd()",
+      "degree": 2
+    },
+    {
+      "id": "gallerysectionsmanager_loadsections",
+      "label": "loadSections()",
+      "degree": 2
+    },
+    {
+      "id": "gallerysectionsmanager_handlecreatesection",
+      "label": "handleCreateSection()",
+      "degree": 2
+    }
+  ]
+}

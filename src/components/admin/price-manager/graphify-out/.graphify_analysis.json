@@ -1,0 +1,80 @@
+{
+  "communities": {
+    "0": [
+      "subcategorypanel_getcategoryset",
+      "subcategorypanel_getusagecount",
+      "subcategorypanel_handlecreate",
+      "subcategorypanel_handledelete",
+      "subcategorypanel_handledragend",
+      "subcategorypanel_handlemovedown",
+      "subcategorypanel_handlemoveup",
+      "subcategorypanel_handlesave",
+      "subcategorypanel_handleupdate",
+      "subcategorypanel_tsx"
+    ],
+    "1": [
+      "pricemanager_async",
+      "pricemanager_defaultpricingconfigeditor",
+      "pricemanager_mapadditionalcosts",
+      "pricemanager_mapadditionalfields",
+      "pricemanager_sanitizepricingconfig",
+      "pricemanager_savedoctorassignments",
+      "pricemanager_tsx"
+    ],
+    "2": [
+      "priceentryform_handleescape",
+      "priceentryform_handlepointerdown",
+      "priceentryform_loaddoctorassignments",
+      "priceentryform_tsx"
+    ],
+    "3": [
+      "pricelistseoconfig_extractlocale",
+      "pricelistseoconfig_prettyjson",
+      "pricelistseoconfig_stringifyaijsonpayload",
+      "pricelistseoconfig_tsx"
+    ],
+    "4": [
+      "priceentrylist_groupentriesbysubcategory",
+      "priceentrylist_onsubcategoryreorder",
+      "priceentrylist_tsx"
+    ],
+    "5": [
+      "pricebulkselectionmenu_handleescape",
+      "pricebulkselectionmenu_handlepointerdown",
+      "pricebulkselectionmenu_tsx"
+    ],
+    "6": [
+      "pricefilters_pricefilters",
+      "pricefilters_tsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.2,
+    "1": 0.29,
+    "2": 0.5,
+    "3": 0.67,
+    "4": 0.67,
+    "5": 0.67,
+    "6": 1.0
+  },
+  "gods": [
+    {
+      "id": "pricelistseoconfig_prettyjson",
+      "label": "prettyJson()",
+      "degree": 2
+    },
+    {
+      "id": "pricelistseoconfig_stringifyaijsonpayload",
+      "label": "stringifyAiJsonPayload()",
+      "degree": 2
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}

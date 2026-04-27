@@ -1,0 +1,261 @@
+{
+  "nodes": [
+    {
+      "id": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "label": "ClientMessagesManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "clientmessagesmanager_formatdatetime",
+      "label": "formatDateTime()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L42"
+    },
+    {
+      "id": "clientmessagesmanager_truncatemessage",
+      "label": "truncateMessage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L49"
+    },
+    {
+      "id": "clientmessagesmanager_getstatusclasses",
+      "label": "getStatusClasses()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L53"
+    },
+    {
+      "id": "clientmessagesmanager_getnextunreadcount",
+      "label": "getNextUnreadCount()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L66"
+    },
+    {
+      "id": "clientmessagesmanager_loadmessages",
+      "label": "loadMessages()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L135"
+    },
+    {
+      "id": "clientmessagesmanager_handlesort",
+      "label": "handleSort()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L166"
+    },
+    {
+      "id": "clientmessagesmanager_getsorticon",
+      "label": "getSortIcon()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L176"
+    },
+    {
+      "id": "clientmessagesmanager_syncupdatedmessage",
+      "label": "syncUpdatedMessage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L188"
+    },
+    {
+      "id": "clientmessagesmanager_handleupdatestatus",
+      "label": "handleUpdateStatus()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L197"
+    },
+    {
+      "id": "clientmessagesmanager_handledelete",
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L235"
+    },
+    {
+      "id": "clientmessagesmanager_handleexport",
+      "label": "handleExport()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L290"
+    },
+    {
+      "id": "clientmessagesmanager_handleselectmessage",
+      "label": "handleSelectMessage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L323"
+    }
+  ],
+  "edges": [
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "react_i18next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "home_iblu_amc_src_services_adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_formatdatetime",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_truncatemessage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_getstatusclasses",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L53",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_getnextunreadcount",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_loadmessages",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L135",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_handlesort",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L166",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_getsorticon",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L176",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_syncupdatedmessage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L188",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_handleupdatestatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L197",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_handledelete",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L235",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_handleexport",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L290",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_components_admin_clientmessagesmanager_tsx",
+      "target": "clientmessagesmanager_handleselectmessage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L323",
+      "weight": 1.0
+    },
+    {
+      "source": "clientmessagesmanager_handleupdatestatus",
+      "target": "clientmessagesmanager_syncupdatedmessage",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L210",
+      "weight": 1.0
+    },
+    {
+      "source": "clientmessagesmanager_handleselectmessage",
+      "target": "clientmessagesmanager_handleupdatestatus",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ClientMessagesManager.tsx",
+      "source_location": "L326",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

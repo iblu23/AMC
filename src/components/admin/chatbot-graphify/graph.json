@@ -1,0 +1,178 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "ChatbotManager.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L1",
+      "id": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "community": 0,
+      "norm_label": "chatbotmanager.tsx"
+    },
+    {
+      "label": "isChatbotConfigPayload()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L49",
+      "id": "chatbotmanager_ischatbotconfigpayload",
+      "community": 1,
+      "norm_label": "ischatbotconfigpayload()"
+    },
+    {
+      "label": "handleSave()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L137",
+      "id": "chatbotmanager_handlesave",
+      "community": 1,
+      "norm_label": "handlesave()"
+    },
+    {
+      "label": "handleResetPrompt()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L194",
+      "id": "chatbotmanager_handleresetprompt",
+      "community": 0,
+      "norm_label": "handleresetprompt()"
+    },
+    {
+      "label": "handleResetAssistantPrompt()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L198",
+      "id": "chatbotmanager_handleresetassistantprompt",
+      "community": 0,
+      "norm_label": "handleresetassistantprompt()"
+    },
+    {
+      "label": "loadConversations()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L202",
+      "id": "chatbotmanager_loadconversations",
+      "community": 0,
+      "norm_label": "loadconversations()"
+    },
+    {
+      "label": "handleClearConversations()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L218",
+      "id": "chatbotmanager_handleclearconversations",
+      "community": 0,
+      "norm_label": "handleclearconversations()"
+    },
+    {
+      "label": "handleTestResponse()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L232",
+      "id": "chatbotmanager_handletestresponse",
+      "community": 0,
+      "norm_label": "handletestresponse()"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L49",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_ischatbotconfigpayload",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_ischatbotconfigpayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L137",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_handlesave",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_handlesave",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L194",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_handleresetprompt",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_handleresetprompt",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L198",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_handleresetassistantprompt",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_handleresetassistantprompt",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L202",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_loadconversations",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_loadconversations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L218",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_handleclearconversations",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_handleclearconversations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L232",
+      "weight": 1.0,
+      "_src": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "_tgt": "chatbotmanager_handletestresponse",
+      "source": "home_iblu_amc_src_components_admin_chatbotmanager_tsx",
+      "target": "chatbotmanager_handletestresponse",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ChatbotManager.tsx",
+      "source_location": "L169",
+      "weight": 1.0,
+      "_src": "chatbotmanager_handlesave",
+      "_tgt": "chatbotmanager_ischatbotconfigpayload",
+      "source": "chatbotmanager_ischatbotconfigpayload",
+      "target": "chatbotmanager_handlesave",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}
