@@ -19,43 +19,9 @@ interface ScriptConfig {
   required?: boolean;
 }
 
-const DEFERRED_SCRIPTS: ScriptConfig[] = [
-  // Analytics - load after interaction or idle
-  {
-    src: '/js/analytics.js',
-    priority: 'low',
-    loadTrigger: 'idle',
-    delay: 2000,
-    preload: false,
-    required: false
-  },
-  // Interactive widgets - load after user interaction
-  {
-    src: '/js/widgets.js', 
-    priority: 'medium',
-    loadTrigger: 'interaction',
-    preload: true,
-    required: false
-  },
-  // Admin tools - only load on admin routes
-  {
-    src: '/js/admin.js',
-    priority: 'low', 
-    loadTrigger: 'timer',
-    delay: 5000,
-    preload: false,
-    required: false
-  },
-  // Chat widget - load after page interaction
-  {
-    src: '/js/chat.js',
-    priority: 'low',
-    loadTrigger: 'timer',
-    delay: 3000,
-    preload: false,
-    required: false
-  }
-];
+// Keep empty by default to avoid 404s for non-existent legacy script endpoints.
+// Consumers can explicitly pass valid script configs via the `scripts` prop.
+const DEFERRED_SCRIPTS: ScriptConfig[] = [];
 
 interface JavaScriptOrchestratorProps {
   scripts?: ScriptConfig[];

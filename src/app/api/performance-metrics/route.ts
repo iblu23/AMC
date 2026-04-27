@@ -31,7 +31,16 @@ const metricsStore = new Map<string, PerformanceMetric[]>();
 
 export async function POST(request: NextRequest) {
   try {
-    const metric: PerformanceMetric = await request.json();
+    const rawBody = await request.text();
+    let metric: PerformanceMetric;
+    try {
+      metric = JSON.parse(rawBody) as PerformanceMetric;
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid JSON payload' },
+        { status: 400 }
+      );
+    }
     
     // Validate metric data
     if (!metric.metric || typeof metric.value !== 'number' || !metric.timestamp) {

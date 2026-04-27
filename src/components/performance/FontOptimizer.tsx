@@ -103,49 +103,8 @@ function generateFallbackFontCSS(): string {
  */
 function preloadCriticalFonts(): void {
   if (typeof document === 'undefined') return;
-
-  const criticalFonts = [
-    // Heading font - highest priority (used in hero)
-    {
-      href: '/_next/static/media/PoltawskiNowy-Bold.woff2',
-      weight: '700',
-      priority: 'high' as const
-    },
-    // Body font - regular weight
-    {
-      href: '/_next/static/media/Lato-Regular.woff2', 
-      weight: '400',
-      priority: 'high' as const
-    },
-    // Body font - medium weight (buttons, CTAs)
-    {
-      href: '/_next/static/media/Lato-Medium.woff2',
-      weight: '500', 
-      priority: 'low' as const
-    }
-  ];
-
-  criticalFonts.forEach(({ href, weight, priority }, index) => {
-    // Check if already preloaded
-    const existing = document.querySelector(`link[rel="preload"][href*="${href}"]`);
-    if (existing) return;
-
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'font';
-    link.type = 'font/woff2';
-    link.crossOrigin = 'anonymous';
-    link.fetchPriority = priority;
-    link.href = href;
-    
-    // Add to head with appropriate timing
-    if (priority === 'high') {
-      document.head.insertBefore(link, document.head.firstChild);
-    } else {
-      // Defer lower priority fonts slightly
-      setTimeout(() => document.head.appendChild(link), index * 50);
-    }
-  });
+  // Avoid hardcoding /_next/static/media font paths because hashed asset names
+  // vary per build and produce noisy 404s in production.
 }
 
 /**

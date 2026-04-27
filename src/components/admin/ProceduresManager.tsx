@@ -893,6 +893,14 @@ export default function ProceduresManager() {
         {} as Record<string, Record<string, Procedure[]>>
     );
 
+    const sensors = useSensors(
+        useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
+    const orderedCategories = categoryOrder
+        .filter((category) => groupedProcedures[category])
+        .map((category) => [category, groupedProcedures[category]] as const);
+
     if (loading) {
         return (
             <div className="flex justify-center py-12">
@@ -911,14 +919,6 @@ export default function ProceduresManager() {
             />
         );
     }
-
-    const sensors = useSensors(
-        useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-    );
-    const orderedCategories = categoryOrder
-        .filter((category) => groupedProcedures[category])
-        .map((category) => [category, groupedProcedures[category]] as const);
 
     return (
         <div>
