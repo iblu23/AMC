@@ -363,7 +363,8 @@ class AdminApiService {
     private async request<T>(
         endpoint: string,
         options: RequestInit = {},
-        allowRetry = true
+        allowRetry = true,
+        retryCount = 0
     ): Promise<ApiResponse<T>> {
         const headers = buildRequestHeaders(options, this.getStoredToken());
 
@@ -394,6 +395,15 @@ class AdminApiService {
                     ? Number(wafScoreHeader)
                     : undefined;
 
+            if (response.status === 429 && retryCount < 2) {
+                const retryAfterRaw = response.headers.get('Retry-After');
+                const retryAfterMs = retryAfterRaw
+                    ? Math.max(0, Number.parseInt(retryAfterRaw, 10) * 1000)
+                    : (retryCount + 1) * 300;
+                await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
+                return this.request<T>(endpoint, options, allowRetry, retryCount + 1);
+            }
+
             if (response.status === 401) {
                 const canRefresh =
                     allowRetry &&
@@ -405,7 +415,7 @@ class AdminApiService {
                 if (canRefresh) {
                     const refreshed = await this.refreshAccessToken();
                     if (refreshed) {
-                        return this.request<T>(endpoint, options, false);
+                        return this.request<T>(endpoint, options, false, 0);
                     }
                 }
 

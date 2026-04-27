@@ -1177,7 +1177,7 @@ export default function ProceduresManager() {
             if (orderedIds.length > 0) {
                 try {
                     await adminApi.reorderProcedureCategories(orderedIds);
-                    void loadData();
+                    await loadData();
                 } catch (error) {
                     // Roll back optimistic update on failure
                     setCategoryOrder((prev) => {
@@ -1226,7 +1226,7 @@ export default function ProceduresManager() {
             if (ids.length > 0) {
                 try {
                     await reorderSubcategories(ids);
-                    void loadData();
+                    await loadData();
                 } catch (error) {
                     // Roll back
                     setSubcategoryOrder((prev) => {
@@ -1262,7 +1262,7 @@ export default function ProceduresManager() {
             if (orderedIds.length === 0) return;
             try {
                 await adminApi.reorderProcedureCategories(orderedIds);
-                void loadData();
+                await loadData();
             } catch (error) {
                 setCategoryOrder(categoryOrder); // roll back
                 setSaveStatus({
@@ -1315,7 +1315,7 @@ export default function ProceduresManager() {
             if (ids.length === 0) return;
             try {
                 await reorderSubcategories(ids);
-                void loadData();
+                await loadData();
             } catch (error) {
                 setSubcategoryOrder(subcategoryOrder); // roll back
                 setSaveStatus({

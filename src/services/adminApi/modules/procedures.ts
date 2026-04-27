@@ -408,18 +408,27 @@ export const createProceduresModule = (
     },
 
     /**
-     * Persist a new category order by updating each category's order_index in parallel.
-     * orderedIds must contain the category IDs in the desired display order (index 0 = first).
+     * Persist category order sequentially to avoid production WAF/rate-limit bursts.
+     * orderedIds must contain category IDs in the desired display order (index 0 = first).
      */
-    reorderProcedureCategories(orderedIds: number[]) {
-        return Promise.all(
-            orderedIds.map((id, index) =>
-                client.request<ProcedureCategory>(`/procedure-categories/${id}`, {
+    async reorderProcedureCategories(orderedIds: number[]) {
+        const responses: ProcedureCategory[] = [];
+
+        for (let index = 0; index < orderedIds.length; index += 1) {
+            const id = orderedIds[index];
+            const response = await client.request<ProcedureCategory>(
+                `/procedure-categories/${id}`,
+                {
                     method: 'PUT',
                     body: JSON.stringify({ order_index: index }),
-                })
-            )
-        );
+                }
+            );
+            if (response.data) {
+                responses.push(response.data);
+            }
+        }
+
+        return responses;
     },
 
     uploadCategoryIcon(id: number, file: File) {
