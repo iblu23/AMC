@@ -369,6 +369,11 @@ class AdminApiService {
         const headers = buildRequestHeaders(options, this.getStoredToken());
 
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            // Admin panel always needs fresh data; prevent the browser from serving
+            // year-long cached responses (e.g. /api/procedure-categories returns
+            // Cache-Control: public, max-age=31536000, immutable for CDN performance,
+            // but that header must not affect live admin fetches).
+            cache: 'no-store',
             ...options,
             headers,
             credentials: 'include',
