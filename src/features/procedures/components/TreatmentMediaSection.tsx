@@ -33,7 +33,10 @@ function normalizeMediaUrlForKey(url: string): string {
         const normalizedPath = parsed.pathname.replace(/\/+$/, '').toLowerCase();
         return `${parsed.host.toLowerCase()}${normalizedPath}`;
     } catch {
-        return trimmed.replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+        return trimmed
+            .replace(/[?#].*$/, '')
+            .replace(/\/+$/, '')
+            .toLowerCase();
     }
 }
 
@@ -73,6 +76,8 @@ const TreatmentMediaVideo = memo(function TreatmentMediaVideo({
             preload="metadata"
             controls
             sources={sources}
+            enableLazyLoad
+            enableTouchGestures
         />
     );
 });

@@ -1,0 +1,2428 @@
+{
+  "communities": {
+    "0": [
+      "admin_analytics_analyticsmodel_ts",
+      "admin_medicaluploadprogress_tsx",
+      "admin_news_editor_block_editor_utils_html_serializer_ts",
+      "admin_observability_observabilitygpudashboard_tsx",
+      "admin_observability_observabilityreactdashboard_tsx",
+      "admin_seo_command_center_components_pagespeedlivepanel_tsx",
+      "admin_testimonialsmanager_tsx",
+      "admin_usebatchupload_ts",
+      "analyticsmodel_buildainarrative",
+      "analyticsmodel_buildforecastcomparison",
+      "analyticsmodel_buildhealthstatuses",
+      "analyticsmodel_buildkpicards",
+      "analyticsmodel_filterbyregion",
+      "analyticsmodel_formatcompactnumber",
+      "analyticsmodel_formatduration",
+      "analyticsmodel_formatpercent",
+      "analyticsmodel_formattrafficsource",
+      "analyticsmodel_getregionoptions",
+      "html_serializer_alignattr",
+      "html_serializer_escapehtml",
+      "html_serializer_serializeblock",
+      "html_serializer_serializeblockstohtml",
+      "medicaluploadprogress_medicaluploadprogress",
+      "observabilitygpudashboard_avg",
+      "observabilitygpudashboard_getstoregpu",
+      "observabilitygpudashboard_observabilitygpudashboard",
+      "observabilityreactdashboard_getpropsdiff",
+      "observabilityreactdashboard_getreason",
+      "observabilityreactdashboard_getroute",
+      "observabilityreactdashboard_onsort",
+      "observabilityreactdashboard_parseunnecessary",
+      "observabilityreactdashboard_round",
+      "observabilityreactdashboard_sortrows",
+      "observabilityreactdashboard_torows",
+      "observabilityreactdashboard_uniquesorted",
+      "pagespeedlivepanel_formatms",
+      "pagespeedlivepanel_pagespeedlivepanel",
+      "pagespeedlivepanel_scorebg",
+      "pagespeedlivepanel_scorecolor",
+      "performance_performancedashboard_tsx",
+      "performance_webvitalstracker_tsx",
+      "performancedashboard_checkoptimizations",
+      "performancedashboard_formatmetric",
+      "performancedashboard_getmetriccolor",
+      "performancedashboard_handlekeypress",
+      "performancedashboard_loadwebvitals",
+      "testimonialsmanager_handledelete",
+      "testimonialsmanager_handleedit",
+      "testimonialsmanager_handlenew",
+      "testimonialsmanager_handlesavetotalcount",
+      "testimonialsmanager_handlesubmit",
+      "testimonialsmanager_handlesync",
+      "testimonialsmanager_handletogglevisibility",
+      "testimonialsmanager_handletranslate",
+      "testimonialsmanager_loadsettings",
+      "testimonialsmanager_loadtestimonials",
+      "usebatchupload_createuploaditemid",
+      "usebatchupload_defaulterrormessage",
+      "usebatchupload_getbatchuploadstats",
+      "usebatchupload_summarizebatchuploaditems",
+      "usebatchupload_usebatchupload",
+      "webvitalstracker_analyzelcpbreakdown",
+      "webvitalstracker_getperformancerating",
+      "webvitalstracker_performancebudgetmonitor",
+      "webvitalstracker_sendtoanalytics",
+      "webvitalstracker_webvitalstracker"
+    ],
+    "1": [
+      "admin_adminlogin_tsx",
+      "admin_clientmessagesmanager_tsx",
+      "adminlogin_checkauth",
+      "adminlogin_formatlogininfrastructureerror",
+      "adminlogin_getdevicefingerprint",
+      "adminlogin_handlesubmit",
+      "adminlogin_mapreasontomessage",
+      "adminlogin_normalizebackupcode",
+      "adminlogin_normalizetotpcode",
+      "clientmessagesmanager_formatdatetime",
+      "clientmessagesmanager_getnextunreadcount",
+      "clientmessagesmanager_getsorticon",
+      "clientmessagesmanager_getstatusclasses",
+      "clientmessagesmanager_handledelete",
+      "clientmessagesmanager_handleexport",
+      "clientmessagesmanager_handleselectmessage",
+      "clientmessagesmanager_handlesort",
+      "clientmessagesmanager_handleupdatestatus",
+      "clientmessagesmanager_loadmessages",
+      "clientmessagesmanager_syncupdatedmessage",
+      "clientmessagesmanager_truncatemessage",
+      "header_landingheaderserver_tsx",
+      "landingheaderserver_landingheaderserver",
+      "medical_travel_phases_mobilitymappingphase_tsx",
+      "medical_travel_phases_recoverytimelinephase_tsx",
+      "mobilitymappingphase_run",
+      "physiciancomparison_stripfromprefix",
+      "pricelistfilters_buildpricelistfilterchips",
+      "pricelistfilters_derivepricelistfilterstate",
+      "pricelistfilters_usepricelistfilterurlsync",
+      "pricetag_pricetagimpl",
+      "pricetypography_pricelockupfontsize",
+      "pricing_physiciancomparison_tsx",
+      "pricing_pricelistfilters_tsx",
+      "pricing_pricetag_tsx",
+      "pricing_pricetypography_ts",
+      "pricing_supplementarylocalization_ts",
+      "privacy_privacypolicycontent_tsx",
+      "privacypolicycontent",
+      "privacypolicycontent_loadcompliancemetadata",
+      "privacypolicycontent_onsubmit",
+      "privacypolicycontent_tostatustranslationkey",
+      "recoverytimelinephase_t",
+      "supplementarylocalization_localizesupplementarycontent",
+      "supplementarylocalization_tosupplementarykey",
+      "supplementarylocalization_translatesegment",
+      "unifiedpricelist_stripfromprefix"
+    ],
+    "2": [
+      "admin_procedureeditor_tsx",
+      "categorygrouping_test_createprocedure",
+      "pricing_tests_categorygrouping_test_ts",
+      "procedureeditor_addstep",
+      "procedureeditor_confirmdeletestep",
+      "procedureeditor_executedeletestep",
+      "procedureeditor_fieldclassname",
+      "procedureeditor_generatetempid",
+      "procedureeditor_handlecancelphase10",
+      "procedureeditor_handledragend",
+      "procedureeditor_handledragleave",
+      "procedureeditor_handledragover",
+      "procedureeditor_handledragstart",
+      "procedureeditor_handledrop",
+      "procedureeditor_handleexportphase7payload",
+      "procedureeditor_handlegenerateallsections",
+      "procedureeditor_handlegeneratefaqsection",
+      "procedureeditor_handlegeneratephase3fields",
+      "procedureeditor_handlegeneratephase4outline",
+      "procedureeditor_handlegeneratephase7internallinking",
+      "procedureeditor_handlegeneratephase8eeatmodule",
+      "procedureeditor_handlegeneratesinglesection",
+      "procedureeditor_handleimagepickerselect",
+      "procedureeditor_handlemainimagechange",
+      "procedureeditor_handlephase10generateall",
+      "procedureeditor_handlerestoreorchestrationsnapshot",
+      "procedureeditor_handlesaveorchestrationsnapshot",
+      "procedureeditor_handlestepimagechange",
+      "procedureeditor_handlesubmit",
+      "procedureeditor_listtomultiline",
+      "procedureeditor_loaddata",
+      "procedureeditor_openimagepicker",
+      "procedureeditor_parsecsvlist",
+      "procedureeditor_parselistvalue",
+      "procedureeditor_removestepimage",
+      "procedureeditor_renderfieldlabel",
+      "procedureeditor_updatestep",
+      "procedurestructuredsectionseditor_builddefaultproceduresections"
+    ],
+    "3": [
+      "admin_doctorpriceoverridesmanager_tsx",
+      "admin_price_manager_pricemanager_tsx",
+      "admin_pricingdisplay_ts",
+      "admin_procedurepricingconfigeditor_tsx",
+      "doctorpriceoverridesmanager_createdoctorpriceformstate",
+      "doctorpriceoverridesmanager_getproceduredefaultconfig",
+      "doctorpriceoverridesmanager_handleprocedurechange",
+      "doctorpriceoverridesmanager_handlesubmit",
+      "doctorpriceoverridesmanager_loaddoctorprices",
+      "doctorpriceoverridesmanager_loaddoctors",
+      "doctorpriceoverridesmanager_opencreateform",
+      "doctorpriceoverridesmanager_openeditform",
+      "pricemanager_async",
+      "pricemanager_defaultpricingconfigeditor",
+      "pricemanager_mapadditionalcosts",
+      "pricemanager_mapadditionalfields",
+      "pricemanager_sanitizepricingconfig",
+      "pricemanager_savedoctorassignments",
+      "pricingdisplay_builddisplaypricetext",
+      "pricingdisplay_convertfromplnfordisplay",
+      "procedurepricingconfigeditor_buildeditorid",
+      "procedurepricingconfigeditor_createbasepricingcomponent",
+      "procedurepricingconfigeditor_createdefaultpricingconfig",
+      "procedurepricingconfigeditor_createlocalizedtext",
+      "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
+      "procedurepricingconfigeditor_procedurepricingconfigeditor",
+      "procedurepricingconfigeditor_syncbasepricingconfig"
+    ],
+    "4": [
+      "admin_news_editor_block_editor_utils_block_factory_ts",
+      "admin_news_editor_block_editor_utils_html_parser_ts",
+      "block_factory_createcode",
+      "block_factory_createdivider",
+      "block_factory_createembed",
+      "block_factory_createheading",
+      "block_factory_createimage",
+      "block_factory_createinfobox",
+      "block_factory_createlist",
+      "block_factory_createparagraph",
+      "block_factory_createquote",
+      "block_factory_createtable",
+      "block_factory_duplicateblock",
+      "block_factory_generateblockid",
+      "html_parser_gettextcontent",
+      "html_parser_iscomparisontable",
+      "html_parser_isexpertquote",
+      "html_parser_isinfobox",
+      "html_parser_issectionsummary",
+      "html_parser_parsehtmltoblocks",
+      "html_parser_parseinfoboxvariant",
+      "html_parser_parsetableelement"
+    ],
+    "5": [
+      "conciergechat_checkstatus",
+      "conciergechat_measure",
+      "conciergechat_updatedragconstraints",
+      "featuredprocedures_getitemsperview",
+      "featuredprocedures_getscrollstep",
+      "featuredprocedures_handleresize",
+      "featuredprocedures_handlescroll",
+      "featuredprocedures_loadfeaturedprocedures",
+      "featuredprocedures_plumborder",
+      "featuredprocedures_procedureskeletoncard",
+      "featuredprocedures_setcarouselposition",
+      "featuredprocedures_tsx",
+      "medical_travel_conciergechat_tsx",
+      "observability_timeline_tsx",
+      "timeline_layertop",
+      "timeline_onpointerdown",
+      "timeline_onpointerup",
+      "timeline_onwheel",
+      "timeline_spankind",
+      "timeline_topercent"
+    ],
+    "6": [
+      "admin_news_editor_block_editor_utils_selection_ts",
+      "selection_clearformatting",
+      "selection_execinlinecommand",
+      "selection_findancestor",
+      "selection_getactiveformats",
+      "selection_getcurrentlink",
+      "selection_getselectionrect",
+      "selection_hasselection",
+      "selection_insertlink",
+      "selection_removelink",
+      "selection_setfontsize",
+      "selection_sethighlightcolor",
+      "selection_settextalign",
+      "selection_settextcolor",
+      "selection_togglebold",
+      "selection_toggleinlinecode",
+      "selection_toggleitalic",
+      "selection_togglestrikethrough",
+      "selection_toggleunderline"
+    ],
+    "7": [
+      "admin_patientcontentmanager_tsx",
+      "patientcontentmanager_buildpatientcontenthreflangoverrides",
+      "patientcontentmanager_buildpatientcontentschema",
+      "patientcontentmanager_formatjsonfortextarea",
+      "patientcontentmanager_generateslug",
+      "patientcontentmanager_geticoncomponent",
+      "patientcontentmanager_handleaifill",
+      "patientcontentmanager_handledelete",
+      "patientcontentmanager_handleformatschemamarkup",
+      "patientcontentmanager_handleinjecthreflangeverywhere",
+      "patientcontentmanager_handleinjectschemamarkup",
+      "patientcontentmanager_handlereorder",
+      "patientcontentmanager_handlesave",
+      "patientcontentmanager_handletitlechange",
+      "patientcontentmanager_handletogglepublish",
+      "patientcontentmanager_opencreate",
+      "patientcontentmanager_openedit",
+      "patientcontentmanager_parsejsontextarea"
+    ],
+    "8": [
+      "hero_teamcarousel_test_intersectionobservermock",
+      "hero_teamcarousel_test_intersectionobservermock_constructor",
+      "hero_teamcarousel_test_intersectionobservermock_disconnect",
+      "hero_teamcarousel_test_intersectionobservermock_observe",
+      "hero_teamcarousel_test_intersectionobservermock_takerecords",
+      "hero_teamcarousel_test_intersectionobservermock_unobserve",
+      "hero_teamcarousel_test_localizehref",
+      "home_homemarketingbelowhero_tsx",
+      "homemarketingbelowhero_activate",
+      "homemarketingbelowhero_cleanup",
+      "performance_webvitalsmonitor_tsx",
+      "tests_hero_teamcarousel_test_tsx",
+      "webvitalsmonitor_derivedevicetype",
+      "webvitalsmonitor_derivegeoregion",
+      "webvitalsmonitor_getconnectionspeed",
+      "webvitalsmonitor_getrating",
+      "webvitalsmonitor_observewebvitals",
+      "webvitalsmonitor_webvitalsmonitor"
+    ],
+    "9": [
+      "admin_staffformdata_ts",
+      "admin_staffmanager_tsx",
+      "staffformdata_appendstaffvalue",
+      "staffformdata_buildstaffupdateformdata",
+      "staffmanager_buildstaffautofilltext",
+      "staffmanager_extractstaffschemamarkup",
+      "staffmanager_handledelete",
+      "staffmanager_handledragend",
+      "staffmanager_handleedit",
+      "staffmanager_handleimagechange",
+      "staffmanager_handleinlineedit",
+      "staffmanager_handlenew",
+      "staffmanager_handlesaveallchanges",
+      "staffmanager_handlesubmit",
+      "staffmanager_islocalpreviewurl",
+      "staffmanager_loadstaff",
+      "staffmanager_toschemamarkupstring"
+    ],
+    "10": [
+      "unifiedpricelist_buildnormalizedsearchtext",
+      "unifiedpricelist_buildsearchtokens",
+      "unifiedpricelist_deferredpricelistfootnotes",
+      "unifiedpricelist_hasfrompriceflag",
+      "unifiedpricelist_loadpricelisttracking",
+      "unifiedpricelist_matchesnormalizedsearchtext",
+      "unifiedpricelist_normalizesearchtext",
+      "unifiedpricelist_tocategorytranslationkey",
+      "unifiedpricelist_toggleexpand",
+      "unifiedpricelist_toproceduretranslationkey",
+      "unifiedpricelist_tosubcategorytranslationkey",
+      "unifiedpricelist_tovalidcurrency",
+      "unifiedpricelist_trackpricelistconsultationctadeferred",
+      "unifiedpricelist_trackpricelistfilterchangedeferred",
+      "unifiedpricelist_trackpricelistsearchdeferred",
+      "unifiedpricelist_tsx"
+    ],
+    "11": [
+      "accountsettings_disabletwofactor",
+      "accountsettings_getmfaactionpayload",
+      "accountsettings_getprivilegedmfatoken",
+      "accountsettings_handlesubmit",
+      "accountsettings_refreshsecuritystate",
+      "accountsettings_refreshtwofactorstatus",
+      "accountsettings_refreshwebauthncredentials",
+      "accountsettings_regeneraterecoverycodes",
+      "accountsettings_registerhardwarekey",
+      "accountsettings_revokehardwarekey",
+      "accountsettings_starttwofactorsetup",
+      "accountsettings_validate",
+      "accountsettings_validatemfaactioninput",
+      "accountsettings_verifytwofactorsetup",
+      "admin_accountsettings_tsx"
+    ],
+    "12": [
+      "pricelistviewmodel_computepopularityscore",
+      "pricelistviewmodel_flattencategoriestorows",
+      "pricelistviewmodel_getstartingpricepln",
+      "pricelistviewmodel_ispricelistsortmode",
+      "pricelistviewmodel_ispricelistview",
+      "pricelistviewmodel_sortpricelistrows",
+      "pricescopeheuristics_buildscopebadgemap",
+      "pricescopeheuristics_computespreadratio",
+      "pricescopeheuristics_derivescopebadge",
+      "pricescopeheuristics_derivescopebadgeforrow",
+      "pricescopeheuristics_resolvescopebadge",
+      "pricing_pricelistviewmodel_ts",
+      "pricing_pricescopeheuristics_ts"
+    ],
+    "13": [
+      "admin_gallerysectionsmanager_tsx",
+      "gallerysectionsmanager_deselectall",
+      "gallerysectionsmanager_exitselectmode",
+      "gallerysectionsmanager_geterrormessage",
+      "gallerysectionsmanager_getphotourl",
+      "gallerysectionsmanager_handlecreatesection",
+      "gallerysectionsmanager_handledelete",
+      "gallerysectionsmanager_handledeleteselected",
+      "gallerysectionsmanager_handledragend",
+      "gallerysectionsmanager_handleupload",
+      "gallerysectionsmanager_loadsections",
+      "gallerysectionsmanager_selectall",
+      "gallerysectionsmanager_toggleselect"
+    ],
+    "14": [
+      "admin_block_list_useblocklist_ts",
+      "admin_procedurestructuredsectionseditor_tsx",
+      "procedurestructuredsectionseditor_addcustomsection",
+      "procedurestructuredsectionseditor_addsectionfrompreset",
+      "procedurestructuredsectionseditor_buildsection",
+      "procedurestructuredsectionseditor_commit",
+      "procedurestructuredsectionseditor_emojiselector",
+      "procedurestructuredsectionseditor_handlemediaupload",
+      "procedurestructuredsectionseditor_ongeneratefaqs",
+      "procedurestructuredsectionseditor_reordersectionmedia",
+      "procedurestructuredsectionseditor_setsectionuploading",
+      "useblocklist_nextblockid",
+      "useblocklist_useblocklist"
+    ],
+    "15": [
+      "photogridcarousel_test_intersectionobservermock",
+      "photogridcarousel_test_intersectionobservermock_constructor",
+      "photogridcarousel_test_intersectionobservermock_disconnect",
+      "photogridcarousel_test_intersectionobservermock_observe",
+      "photogridcarousel_test_intersectionobservermock_takerecords",
+      "photogridcarousel_test_intersectionobservermock_unobserve",
+      "photogridcarousel_test_resizeobservermock",
+      "photogridcarousel_test_resizeobservermock_disconnect",
+      "photogridcarousel_test_resizeobservermock_observe",
+      "photogridcarousel_test_workermock",
+      "photogridcarousel_test_workermock_postmessage",
+      "photogridcarousel_test_workermock_terminate",
+      "tests_photogridcarousel_test_tsx"
+    ],
+    "16": [
+      "admin_founderphotosmanager_tsx",
+      "founderphotosmanager_deselectall",
+      "founderphotosmanager_exitselectmode",
+      "founderphotosmanager_geterrormessage",
+      "founderphotosmanager_getphotourl",
+      "founderphotosmanager_handledelete",
+      "founderphotosmanager_handledeleteselected",
+      "founderphotosmanager_handledragend",
+      "founderphotosmanager_handleedit",
+      "founderphotosmanager_handleupload",
+      "founderphotosmanager_selectall",
+      "founderphotosmanager_toggleselect"
+    ],
+    "17": [
+      "pricelisticons_baseicon",
+      "pricelisticons_chevrondownicon",
+      "pricelisticons_chevronrighticon",
+      "pricelisticons_closeicon",
+      "pricelisticons_foldertreeicon",
+      "pricelisticons_gridviewicon",
+      "pricelisticons_layoutlisticon",
+      "pricelisticons_rowsviewicon",
+      "pricelisticons_searchicon",
+      "pricelisticons_usericon",
+      "pricing_pricelisticons_tsx"
+    ],
+    "18": [
+      "admin_admindashboard_tsx",
+      "admindashboard_buildlocalizedpath",
+      "admindashboard_handlehashchange",
+      "admindashboard_handlelanguageswitch",
+      "admindashboard_handlenavclick",
+      "admindashboard_lazytabfallback",
+      "admindashboard_loadclientmessagesunreadcount",
+      "admindashboard_loaddashboard",
+      "admindashboard_loadrevenuereport",
+      "admindashboard_parsetabfromhash",
+      "admindashboard_prefetchtabs"
+    ],
+    "19": [
+      "admin_adminsessionmanager_tsx",
+      "adminsessionmanager_clearsessionclientdata",
+      "adminsessionmanager_gettimeoutminutes",
+      "adminsessionmanager_getwarningminutes",
+      "adminsessionmanager_handleactivityevent",
+      "adminsessionmanager_handlechannelmessage",
+      "adminsessionmanager_handlestoragemessage",
+      "adminsessionmanager_handlevisibilitychange",
+      "adminsessionmanager_isauthorizationerror",
+      "adminsessionmanager_resolveloginredirectreason",
+      "adminsessionmanager_verifysession"
+    ],
+    "20": [
+      "admin_agentplatformmanager_tsx",
+      "admin_news_editor_newsarticleeditor_tsx",
+      "agentplatformmanager_formatdatetime",
+      "agentplatformmanager_handlesubmit",
+      "agentplatformmanager_loadsnapshot",
+      "agentplatformmanager_parsejsonvalue",
+      "agentplatformmanager_toerrormessage",
+      "newsarticleeditor_fetcharticle",
+      "newsarticleeditor_mapapitoform",
+      "newsarticleeditor_newsarticleeditor",
+      "newsarticleeditor_savearticle"
+    ],
+    "21": [
+      "admin_staffcalendarmodal_tsx",
+      "staffcalendarmodal_addtimeslot",
+      "staffcalendarmodal_formatdatetime",
+      "staffcalendarmodal_getscheduleforday",
+      "staffcalendarmodal_handleaddblockedtime",
+      "staffcalendarmodal_handledeleteblockedtime",
+      "staffcalendarmodal_handlesaveschedule",
+      "staffcalendarmodal_loadcalendar",
+      "staffcalendarmodal_removetimeslot",
+      "staffcalendarmodal_updatetimeslot"
+    ],
+    "22": [
+      "admin_imagemanager_tsx",
+      "admin_procedureimagepicker_tsx",
+      "imagemanager_geterrormessage",
+      "imagemanager_handledelete",
+      "imagemanager_handlefileselect",
+      "imagemanager_loadcategories",
+      "imagemanager_loadimages",
+      "procedureimagepicker_handleconfirm",
+      "procedureimagepicker_handlepagechange",
+      "procedureimagepicker_handleuploadnew"
+    ],
+    "23": [
+      "admin_observability_observabilityvitalsdashboard_tsx",
+      "observabilityvitalsdashboard_average",
+      "observabilityvitalsdashboard_baselinefallback",
+      "observabilityvitalsdashboard_classifydevice",
+      "observabilityvitalsdashboard_formatmetric",
+      "observabilityvitalsdashboard_histogram",
+      "observabilityvitalsdashboard_metricdirection",
+      "observabilityvitalsdashboard_percentile",
+      "observabilityvitalsdashboard_series",
+      "observabilityvitalsdashboard_statusfromdelta"
+    ],
+    "24": [
+      "admin_price_manager_subcategorypanel_tsx",
+      "subcategorypanel_getcategoryset",
+      "subcategorypanel_getusagecount",
+      "subcategorypanel_handlecreate",
+      "subcategorypanel_handledelete",
+      "subcategorypanel_handledragend",
+      "subcategorypanel_handlemovedown",
+      "subcategorypanel_handlemoveup",
+      "subcategorypanel_handlesave",
+      "subcategorypanel_handleupdate"
+    ],
+    "25": [
+      "detailedprocedures_buildproceduresbasepath",
+      "detailedprocedures_extractfaqsfromtreatment",
+      "detailedprocedures_extractprocedureslugfrompath",
+      "detailedprocedures_fetchproceduremediaassets",
+      "detailedprocedures_formatprocedurestocategories",
+      "detailedprocedures_handleprocedureclickwithdata",
+      "detailedprocedures_normalizedoctorids",
+      "detailedprocedures_resolvelocalefrompathname",
+      "detailedprocedures_tsx"
+    ],
+    "26": [
+      "certificationsmodal_closephotoviewer",
+      "certificationsmodal_fetchcertifications",
+      "certificationsmodal_handlekeydown",
+      "certificationsmodal_iscertification",
+      "certificationsmodal_iscertificationphoto",
+      "certificationsmodal_navigatephoto",
+      "certificationsmodal_normalizecertifications",
+      "certificationsmodal_openphotoviewer",
+      "certificationsmodal_tsx"
+    ],
+    "27": [
+      "admin_adminusersmanager_tsx",
+      "adminusersmanager_getstepuptoken",
+      "adminusersmanager_handlecreateuser",
+      "adminusersmanager_handledeleteuser",
+      "adminusersmanager_handleresendverification",
+      "adminusersmanager_handleterminateusersessions",
+      "adminusersmanager_handletoggledetails",
+      "adminusersmanager_loadusers",
+      "adminusersmanager_loadusersessionoverview"
+    ],
+    "28": [
+      "admin_seo_command_center_panels_sitemappanel_tsx",
+      "sitemappanel_async",
+      "sitemappanel_handledeletecustom",
+      "sitemappanel_handledownload",
+      "sitemappanel_handlekeydown",
+      "sitemappanel_handlesave",
+      "sitemappanel_handlesavecustom",
+      "sitemappanel_ispreviewable",
+      "sitemappanel_togglesegment"
+    ],
+    "29": [
+      "deferredhomesections_getinitialnews",
+      "deferredhomesections_getinitialtestimonials",
+      "deferredhomesections_newssection",
+      "deferredhomesections_normalizearticle",
+      "deferredhomesections_resolvebaseurl",
+      "deferredhomesections_sectionfallback",
+      "deferredhomesections_testimonialssection",
+      "deferredhomesections_tsx"
+    ],
+    "30": [
+      "videoplayer_friendlytitle",
+      "videoplayer_handleloadedmetadata",
+      "videoplayer_handletimeupdate",
+      "videoplayer_requestfullscreen",
+      "videoplayer_retry",
+      "videoplayer_togglemute",
+      "videoplayer_toggleplay",
+      "videoplayer_tsx"
+    ],
+    "31": [
+      "decisionhelperconfig_getalldecisionproblems",
+      "decisionhelperconfig_isprocedurematchforproblem",
+      "decisionhelperconfig_resolvedecisionproblem",
+      "decisionhelpersearch_getalldecisionproblemsearchentries",
+      "decisionhelpersearch_isprocedurematchfordecisionproblem",
+      "decisionhelpersearch_normaliseformatch",
+      "pricing_decisionhelperconfig_ts",
+      "pricing_decisionhelpersearch_ts"
+    ],
+    "32": [
+      "admin_procedureseofields_tsx",
+      "procedureseofields_handleautogenerate",
+      "procedureseofields_handleformatschemamarkup",
+      "procedureseofields_handlegenerateslug",
+      "procedureseofields_handleinjecthreflangeverywhere",
+      "procedureseofields_handleinjectschemamarkup",
+      "procedureseofields_scoremeter",
+      "procedureseofields_update"
+    ],
+    "33": [
+      "admin_proceduresmanager_tsx",
+      "proceduresmanager_ensurearray",
+      "proceduresmanager_getproceduresaveerrormessage",
+      "proceduresmanager_getreordererrormessage",
+      "proceduresmanager_if",
+      "proceduresmanager_mergeorderednames",
+      "proceduresmanager_normalizeorderkey",
+      "proceduresmanager_withtimeout"
+    ],
+    "34": [
+      "admin_chatbotmanager_tsx",
+      "chatbotmanager_handleclearconversations",
+      "chatbotmanager_handleresetassistantprompt",
+      "chatbotmanager_handleresetprompt",
+      "chatbotmanager_handlesave",
+      "chatbotmanager_handletestresponse",
+      "chatbotmanager_ischatbotconfigpayload",
+      "chatbotmanager_loadconversations"
+    ],
+    "35": [
+      "admin_staffseofields_tsx",
+      "staffseofields_handleautogenerate",
+      "staffseofields_handleformatschemamarkup",
+      "staffseofields_handlegenerateslug",
+      "staffseofields_handleinjecthreflangeverywhere",
+      "staffseofields_handleinjectschemamarkup",
+      "staffseofields_scoremeter",
+      "staffseofields_update"
+    ],
+    "36": [
+      "errorboundary_componentdidcatch",
+      "errorboundary_componentdidupdate",
+      "errorboundary_componentwillunmount",
+      "errorboundary_constructor",
+      "errorboundary_getderivedstatefromerror",
+      "errorboundary_tsx",
+      "errorboundary_wrappedcomponent"
+    ],
+    "37": [
+      "currencyselector_createcurrencypillstyle",
+      "currencyselector_createcurrencysubtlestyle",
+      "currencyselector_handleoutside",
+      "currencyselector_loadpreference",
+      "currencyselector_measure",
+      "currencyselector_schedulemeasure",
+      "currencyselector_tsx"
+    ],
+    "38": [
+      "categorymetadata_getcategorymetadataentry",
+      "categorymetadata_normalizesubtitlefreetext",
+      "categorymetadata_normalizesubtitlewordtoken",
+      "categorymetadata_resolvecategorydisplayname",
+      "categorymetadata_resolvecategorysubtitle",
+      "categorymetadata_shouldpreferflathierarchy",
+      "pricing_categorymetadata_ts"
+    ],
+    "39": [
+      "admin_staffcertificationsmanager_tsx",
+      "staffcertificationsmanager_fetchphotos",
+      "staffcertificationsmanager_handledragleave",
+      "staffcertificationsmanager_handledragover",
+      "staffcertificationsmanager_handledrop",
+      "staffcertificationsmanager_handlephotodelete",
+      "staffcertificationsmanager_handlephotoupload"
+    ],
+    "40": [
+      "admin_pricemanager_tsx",
+      "pricemanager_handlebulkpricechange",
+      "pricemanager_handlebulkupdate",
+      "pricemanager_handleopenbulkupdate",
+      "pricemanager_handlesaveexchangerates",
+      "pricemanager_handlesaveratesettings",
+      "pricemanager_loaddata"
+    ],
+    "41": [
+      "admin_local_seo_types_ts",
+      "booking_types_ts",
+      "types_formatdate",
+      "types_formatentitytypelabel",
+      "types_getdaysinmonth",
+      "types_isdatedisabled",
+      "types_statuscolor"
+    ],
+    "42": [
+      "chatwidget_checkstatus",
+      "chatwidget_handlekeydown",
+      "chatwidget_measure",
+      "chatwidget_sendmessage",
+      "chatwidget_tsx",
+      "chatwidget_updatedragconstraints"
+    ],
+    "43": [
+      "webglerrorboundary_tsx",
+      "webglerrorboundary_webglerrorboundary",
+      "webglerrorboundary_webglerrorboundary_componentdidcatch",
+      "webglerrorboundary_webglerrorboundary_constructor",
+      "webglerrorboundary_webglerrorboundary_getderivedstatefromerror",
+      "webglerrorboundary_webglerrorboundary_render"
+    ],
+    "44": [
+      "doctordisplayordering_dedupedoctorsfordisplay",
+      "doctordisplayordering_doctoridentitykey",
+      "doctordisplayordering_isprioritydoctor",
+      "doctordisplayordering_normalizedoctorname",
+      "doctordisplayordering_sortdoctorsfordisplay",
+      "pricing_doctordisplayordering_ts"
+    ],
+    "45": [
+      "admin_categoryeditor_tsx",
+      "categoryeditor_handlebackgroundchange",
+      "categoryeditor_handledeletebackground",
+      "categoryeditor_handledeleteicon",
+      "categoryeditor_handleiconchange",
+      "categoryeditor_handlesubmit"
+    ],
+    "46": [
+      "admin_profilesmediauploader_tsx",
+      "profilesmediauploader_handledeletemedia",
+      "profilesmediauploader_handledescupload",
+      "profilesmediauploader_handledragover",
+      "profilesmediauploader_handledrop",
+      "profilesmediauploader_handleprofileupload"
+    ],
+    "47": [
+      "admin_sectionbackgroundsmanager_tsx",
+      "sectionbackgroundsmanager_getbackground",
+      "sectionbackgroundsmanager_getbackgroundurl",
+      "sectionbackgroundsmanager_handledelete",
+      "sectionbackgroundsmanager_handleupload",
+      "sectionbackgroundsmanager_loadbackgrounds"
+    ],
+    "48": [
+      "admin_local_seo_hooks_uselocalseodata_ts",
+      "admin_local_seo_hooks_uselocalseoderivedmetrics_ts",
+      "admin_local_seo_hooks_uselocalseofiltersstate_ts",
+      "uselocalseodata_uselocalseodata",
+      "uselocalseoderivedmetrics_uselocalseoderivedmetrics",
+      "uselocalseofiltersstate_uselocalseofiltersstate"
+    ],
+    "49": [
+      "admin_seo_command_center_pageseoaihelpers_ts",
+      "pageseoaihelpers_buildpageseooverridebreakdown",
+      "pageseoaihelpers_computecanonicalfallback",
+      "pageseoaihelpers_generatepageseowithai",
+      "pageseoaihelpers_stringifyaijsonpayload",
+      "pageseoaihelpers_toailang"
+    ],
+    "50": [
+      "admin_seo_command_center_panels_contentseopanel_tsx",
+      "contentseopanel_handlesaveconfig",
+      "contentseopanel_rowkey",
+      "contentseopanel_run",
+      "contentseopanel_save",
+      "contentseopanel_suggest"
+    ],
+    "51": [
+      "admin_seo_command_center_panels_bulkactionspanel_tsx",
+      "bulkactionspanel_decideapproval",
+      "bulkactionspanel_loadpreset",
+      "bulkactionspanel_previewfindreplace",
+      "bulkactionspanel_run",
+      "bulkactionspanel_savepreset"
+    ],
+    "52": [
+      "admin_news_editor_headingplanner_tsx",
+      "headingplanner_addheading",
+      "headingplanner_generateid",
+      "headingplanner_haskeyword",
+      "headingplanner_removeheading",
+      "headingplanner_updateheading"
+    ],
+    "53": [
+      "fontoptimizer_fontoptimizer",
+      "fontoptimizer_fontperformancemonitor",
+      "fontoptimizer_generatefallbackfontcss",
+      "fontoptimizer_implementfontloadingstrategy",
+      "fontoptimizer_preloadcriticalfonts",
+      "performance_fontoptimizer_tsx"
+    ],
+    "54": [
+      "booking_bookingcalendar_tsx",
+      "bookingcalendar_builddefaultslots",
+      "bookingcalendar_formatlongdate",
+      "bookingcalendar_getdaysinmonth",
+      "bookingcalendar_ornament",
+      "bookingcalendar_todatekey"
+    ],
+    "55": [
+      "header_landingheaderclient_tsx",
+      "landingheaderclient_createdropdownitemstyle",
+      "landingheaderclient_createnavpillstyle",
+      "landingheaderclient_mobilemenufallback",
+      "landingheaderclient_onclick",
+      "landingheaderclient_onkey"
+    ],
+    "56": [
+      "proceduremodalbridge_mapproceduretotreatment",
+      "proceduremodalbridge_proceduremodal",
+      "proceduremodalbridge_resolvelocalefrompathname",
+      "proceduremodalbridge_texttolist",
+      "proceduremodalbridge_tsx"
+    ],
+    "57": [
+      "heartbeatseparator_detecthardware",
+      "heartbeatseparator_hashstringtoseed",
+      "heartbeatseparator_nextrandom",
+      "heartbeatseparator_tsx",
+      "heartbeatseparator_useintersectionstate"
+    ],
+    "58": [
+      "testimonialsclient_handlekeydown",
+      "testimonialsclient_handletouchend",
+      "testimonialsclient_handletouchmove",
+      "testimonialsclient_handletouchstart",
+      "testimonialsclient_tsx"
+    ],
+    "59": [
+      "admin_adminnavigationaccess_ts",
+      "adminnavigationaccess_canviewadminnavitem",
+      "adminnavigationaccess_filteradminnavitems",
+      "adminnavigationaccess_getallowedrolesfornavitem",
+      "adminnavigationaccess_groupadminnavitems"
+    ],
+    "60": [
+      "admin_newsmanager_tsx",
+      "newsmanager_handlevisibilitychange",
+      "newsmanager_hasseo",
+      "newsmanager_refreshnewslist",
+      "newsmanager_resolvepreviewimage"
+    ],
+    "61": [
+      "admin_translationtabs_tsx",
+      "translationtabs_handleautotranslate",
+      "translationtabs_handlesave",
+      "translationtabs_handleverifyautotranslations",
+      "translationtabs_loadtranslations"
+    ],
+    "62": [
+      "admin_procedurefaqmoduleeditor_tsx",
+      "procedurefaqmoduleeditor_listvalue",
+      "procedurefaqmoduleeditor_normalizeprocedurefaqlocale",
+      "procedurefaqmoduleeditor_parselist",
+      "procedurefaqmoduleeditor_updatefaqmodule"
+    ],
+    "63": [
+      "admin_webanalyticsdashboard_tsx",
+      "webanalyticsdashboard_buildaireporttext",
+      "webanalyticsdashboard_getdefaultenddate",
+      "webanalyticsdashboard_getdefaultstartdate",
+      "webanalyticsdashboard_webanalyticsdashboard"
+    ],
+    "64": [
+      "admin_observability_observabilityassetsdashboard_tsx",
+      "observabilityassetsdashboard_flagmatches",
+      "observabilityassetsdashboard_formatbytes",
+      "observabilityassetsdashboard_groupmatches",
+      "observabilityassetsdashboard_observabilityassetsdashboard"
+    ],
+    "65": [
+      "admin_observability_observabilitytracesdashboard_tsx",
+      "observabilitytracesdashboard_buildrows",
+      "observabilitytracesdashboard_getstoretraces",
+      "observabilitytracesdashboard_observabilitytracesdashboard",
+      "observabilitytracesdashboard_spanend"
+    ],
+    "66": [
+      "admin_seo_command_center_panels_technicalseopanel_tsx",
+      "technicalseopanel_addrule",
+      "technicalseopanel_handlesave",
+      "technicalseopanel_removerule",
+      "technicalseopanel_updaterule"
+    ],
+    "67": [
+      "consultationpage_fetchavailablestaff",
+      "consultationpage_handlecontinue",
+      "consultationpage_t",
+      "consultationpage_tsx"
+    ],
+    "68": [
+      "safepremiumbackground_preloadmodule",
+      "safepremiumbackground_schedulepremiumbackgroundload",
+      "safepremiumbackground_shouldloadpremiumbackground",
+      "safepremiumbackground_tsx"
+    ],
+    "69": [
+      "protectedroute_protectedroute",
+      "protectedroute_resolvelocaleprefix",
+      "protectedroute_tsx",
+      "protectedroute_withlocaleprefix"
+    ],
+    "70": [
+      "bookingwidget_loadavailableslots",
+      "bookingwidget_loadservices",
+      "bookingwidget_stepskeleton",
+      "bookingwidget_tsx"
+    ],
+    "71": [
+      "images_smartimage_tsx",
+      "smartimage_isvectorasset",
+      "smartimage_normalizeaspectratio",
+      "smartimage_resolvesourcekey"
+    ],
+    "72": [
+      "observability_observabilityoverviewdashboard_tsx",
+      "observabilityoverviewdashboard_buildobservabilityreporttext",
+      "observabilityoverviewdashboard_observabilityoverviewdashboard",
+      "observabilityoverviewdashboard_toisodate"
+    ],
+    "73": [
+      "pricing_procedureadditionalfields_tsx",
+      "procedureadditionalfields_extractproceduresupplementaryfields",
+      "procedureadditionalfields_normalizefieldkey",
+      "procedureadditionalfields_readmappedfield"
+    ],
+    "74": [
+      "listview_expandchevron",
+      "listview_listviewimpl",
+      "listview_tosentencecaselabel",
+      "pricing_listview_tsx"
+    ],
+    "75": [
+      "admin_proceduredesignermodal_tsx",
+      "proceduredesignermodal_normalizetextlist",
+      "proceduredesignermodal_normalizeurl",
+      "proceduredesignermodal_proceduredesignermodal"
+    ],
+    "76": [
+      "actionmenu_handleescape",
+      "actionmenu_handlepointerdown",
+      "actionmenu_handlescroll",
+      "admin_actionmenu_tsx"
+    ],
+    "77": [
+      "admin_procedurenameselect_tsx",
+      "procedurenameselect_invalidateprocedurenamecache",
+      "procedurenameselect_normalizeprocedurenames",
+      "procedurenameselect_procedurenameselect"
+    ],
+    "78": [
+      "admin_proceduremediamanager_tsx",
+      "proceduremediamanager_formatbytes",
+      "proceduremediamanager_inferuploadmode",
+      "proceduremediamanager_proceduremediamanager"
+    ],
+    "79": [
+      "admin_observability_observabilitybudgetsdashboard_tsx",
+      "observabilitybudgetsdashboard_downloadjson",
+      "observabilitybudgetsdashboard_load",
+      "observabilitybudgetsdashboard_statustone"
+    ],
+    "80": [
+      "admin_observability_traceviewer_tsx",
+      "traceviewer_detectapicalls",
+      "traceviewer_detectdbqueries",
+      "traceviewer_summarize"
+    ],
+    "81": [
+      "admin_local_seo_seoscoringadapter_ts",
+      "seoscoringadapter_buildlocalseohreflangsnippet",
+      "seoscoringadapter_getschematypesforentity",
+      "seoscoringadapter_validatelocalseoschema"
+    ],
+    "82": [
+      "admin_seo_command_center_seocommandcenter_tsx",
+      "seocommandcenter_onhashchange",
+      "seocommandcenter_parsepanelfromhash",
+      "seocommandcenter_setpanelhash"
+    ],
+    "83": [
+      "admin_seo_command_center_panels_indexingpanel_tsx",
+      "indexingpanel_getstatusicon",
+      "indexingpanel_handlerefresh",
+      "indexingpanel_handlerequestindex"
+    ],
+    "84": [
+      "admin_news_editor_seoscorepanel_tsx",
+      "seoscorepanel_getscorecolor",
+      "seoscorepanel_getscoreringcolor",
+      "seoscorepanel_getstatusicon"
+    ],
+    "85": [
+      "admin_news_editor_block_editor_inlinetoolbar_tsx",
+      "inlinetoolbar_handleselectionchange",
+      "inlinetoolbar_toolbarbutton",
+      "inlinetoolbar_toolbardivider"
+    ],
+    "86": [
+      "admin_price_manager_priceentryform_tsx",
+      "priceentryform_handleescape",
+      "priceentryform_handlepointerdown",
+      "priceentryform_loaddoctorassignments"
+    ],
+    "87": [
+      "admin_price_manager_pricelistseoconfig_tsx",
+      "pricelistseoconfig_extractlocale",
+      "pricelistseoconfig_prettyjson",
+      "pricelistseoconfig_stringifyaijsonpayload"
+    ],
+    "88": [
+      "admin_analytics_analyticsdashboardview_tsx",
+      "analyticsdashboardview_onkeydown",
+      "analyticsdashboardview_shouldignoreshortcut",
+      "analyticsdashboardview_togglesection"
+    ],
+    "89": [
+      "javascriptorchestrator_criticaljavascriptdetector",
+      "javascriptorchestrator_javascriptorchestrator",
+      "javascriptorchestrator_resourcehintsoptimizer",
+      "performance_javascriptorchestrator_tsx"
+    ],
+    "90": [
+      "performance_serviceworkermanager_tsx",
+      "serviceworkermanager_cachewarmer",
+      "serviceworkermanager_networkstatusmonitor",
+      "serviceworkermanager_serviceworkermanager"
+    ],
+    "91": [
+      "header_mobilemenu_tsx",
+      "mobilemenu_createnavpillstyle",
+      "mobilemenu_localizehref",
+      "mobilemenu_usefocustrap"
+    ],
+    "92": [
+      "transitionlink_getlocaleprefix",
+      "transitionlink_localizepath",
+      "transitionlink_tsx"
+    ],
+    "93": [
+      "optimizedimage_handleerror",
+      "optimizedimage_handleload",
+      "optimizedimage_tsx"
+    ],
+    "94": [
+      "sectionintrobackground_sectionintrobackground",
+      "sectionintrobackground_tsx",
+      "sectionintrobackground_usedeferredcennikscene"
+    ],
+    "95": [
+      "procedurefilters_getcategoryicon",
+      "procedurefilters_islegacyiconurl",
+      "procedurefilters_tsx"
+    ],
+    "96": [
+      "photogridcarousel_getcarouselimagesource",
+      "photogridcarousel_photogridcarousel",
+      "photogridcarousel_tsx"
+    ],
+    "97": [
+      "staffmodal_loadrotatingimages",
+      "staffmodal_normalizelist",
+      "staffmodal_tsx"
+    ],
+    "98": [
+      "3d_premiumbackgroundfallback_tsx",
+      "premiumbackgroundfallback_premiumbackgroundfallback",
+      "premiumbackgroundfallback_registerhoudiniproperties"
+    ],
+    "99": [
+      "admin_procedurecategoryselect_tsx",
+      "procedurecategoryselect_invalidateprocedurecategorycache",
+      "procedurecategoryselect_procedurecategoryselect"
+    ],
+    "100": [
+      "admin_aiformfillbutton_tsx",
+      "aiformfillbutton_buildaipayload",
+      "aiformfillbutton_handlefill"
+    ],
+    "101": [
+      "admin_observability_spantimelinerenderer_tsx",
+      "spantimelinerenderer_computedepths",
+      "spantimelinerenderer_normalizespan"
+    ],
+    "102": [
+      "admin_procedure_manager_modal_proceduremanagerglassmodal_tsx",
+      "proceduremanagerglassmodal_handler",
+      "proceduremanagerglassmodal_proceduremanagerloadingskeleton"
+    ],
+    "103": [
+      "admin_seo_command_center_panels_advancedpanel_tsx",
+      "advancedpanel_handlechange",
+      "advancedpanel_handlesave"
+    ],
+    "104": [
+      "admin_seo_command_center_panels_mobileuxpanel_tsx",
+      "mobileuxpanel_copy",
+      "mobileuxpanel_handlesaveuxconfig"
+    ],
+    "105": [
+      "admin_news_editor_block_editor_blockeditor_tsx",
+      "blockeditor_handleclick",
+      "blockeditor_handlekeydown"
+    ],
+    "106": [
+      "admin_price_manager_priceentrylist_tsx",
+      "priceentrylist_groupentriesbysubcategory",
+      "priceentrylist_onsubcategoryreorder"
+    ],
+    "107": [
+      "admin_price_manager_pricebulkselectionmenu_tsx",
+      "pricebulkselectionmenu_handleescape",
+      "pricebulkselectionmenu_handlepointerdown"
+    ],
+    "108": [
+      "costcomparisonwidget_costcomparisonwidget",
+      "costcomparisonwidget_fmt",
+      "medical_travel_costcomparisonwidget_tsx"
+    ],
+    "109": [
+      "foundersection_pickrandomimage",
+      "foundersection_pickrandomsegment",
+      "ourcenter_foundersection_tsx"
+    ],
+    "110": [
+      "cookies_cookiesettingsmodal_tsx",
+      "cookiesettingsmodal_handlesave",
+      "cookiesettingsmodal_togglecategory"
+    ],
+    "111": [
+      "deferredstylesbundle_criticalcssoptimizer",
+      "deferredstylesbundle_cssloadingstrategy",
+      "performance_deferredstylesbundle_tsx"
+    ],
+    "112": [
+      "performance_pricelistwebvitalsclient_tsx",
+      "pricelistwebvitalsclient_pricelistwebvitalsclient",
+      "pricelistwebvitalsclient_shouldenablesampling"
+    ],
+    "113": [
+      "booking_detailsstep_tsx",
+      "detailsstep_formatdate",
+      "detailsstep_handledetailssubmit"
+    ],
+    "114": [
+      "footer_localizehref",
+      "footer_tsx"
+    ],
+    "115": [
+      "gallerymodal_handlekeydown",
+      "gallerymodal_tsx"
+    ],
+    "116": [
+      "pageintrobackground_pageintrobackground",
+      "pageintrobackground_tsx"
+    ],
+    "117": [
+      "gallery_getblurdataurl",
+      "gallery_tsx"
+    ],
+    "118": [
+      "forpatients_onkey",
+      "forpatients_tsx"
+    ],
+    "119": [
+      "photoeffects_getphotoeffect",
+      "photoeffects_tsx"
+    ],
+    "120": [
+      "newsclient_getnewslayoutkey",
+      "newsclient_tsx"
+    ],
+    "121": [
+      "adminlayout_adminlayout",
+      "adminlayout_tsx"
+    ],
+    "122": [
+      "skeletonloader_block",
+      "skeletonloader_tsx"
+    ],
+    "123": [
+      "futuristicheropanel_buildrevealstyle",
+      "futuristicheropanel_tsx"
+    ],
+    "124": [
+      "staffcarousel_getstafflayoutkey",
+      "staffcarousel_tsx"
+    ],
+    "125": [
+      "eatbyline_formatdate",
+      "eatbyline_tsx"
+    ],
+    "126": [
+      "images_responsiveimage_tsx",
+      "responsiveimage_responsiveimage"
+    ],
+    "127": [
+      "images_progressiveimage_tsx",
+      "progressiveimage_progressiveimage"
+    ],
+    "128": [
+      "documents_pdfviewer_tsx",
+      "pdfviewer_pdfviewer"
+    ],
+    "129": [
+      "cigatestatuscard_statustone",
+      "observability_cigatestatuscard_tsx"
+    ],
+    "130": [
+      "aisummarycard_renderlist",
+      "observability_aisummarycard_tsx"
+    ],
+    "131": [
+      "metricssummary_tone",
+      "observability_metricssummary_tsx"
+    ],
+    "132": [
+      "observability_observabilityexample_tsx",
+      "observabilityexample_observabilityexample"
+    ],
+    "133": [
+      "categorygrouping_groupproceduresbysubcategory",
+      "pricing_categorygrouping_ts"
+    ],
+    "134": [
+      "filtersummary_filterchippill",
+      "pricing_filtersummary_tsx"
+    ],
+    "135": [
+      "doctordisplayordering_test_createdoctorprice",
+      "pricing_doctordisplayordering_test_ts"
+    ],
+    "136": [
+      "pricelistinteractivepanel_selecteddoctorname",
+      "pricing_pricelistinteractivepanel_tsx"
+    ],
+    "137": [
+      "priceoverview_priceoverview",
+      "pricing_priceoverview_tsx"
+    ],
+    "138": [
+      "infotooltip_infotooltipimpl",
+      "pricing_infotooltip_tsx"
+    ],
+    "139": [
+      "pricelisthydrationskeleton_pricelisthydrationskeleton",
+      "pricing_pricelisthydrationskeleton_tsx"
+    ],
+    "140": [
+      "servicecard_getcardstyles",
+      "services_servicecard_tsx"
+    ],
+    "141": [
+      "international_pillarpageclient_tsx",
+      "pillarpageclient_pillarpageclient"
+    ],
+    "142": [
+      "international_satellitepageclient_tsx",
+      "satellitepageclient_satellitepageclient"
+    ],
+    "143": [
+      "galleryaboutlazy_galleryaboutlazy",
+      "landing_galleryaboutlazy_tsx"
+    ],
+    "144": [
+      "decorativeline_decorativeline",
+      "shared_decorativeline_tsx"
+    ],
+    "145": [
+      "luxurydivider_luxurydivider",
+      "shared_luxurydivider_tsx"
+    ],
+    "146": [
+      "sectionheader_sectionheader",
+      "shared_sectionheader_tsx"
+    ],
+    "147": [
+      "modal_getsizeclasses",
+      "shared_modal_tsx"
+    ],
+    "148": [
+      "glasspanel_glasspanel",
+      "shared_glasspanel_tsx"
+    ],
+    "149": [
+      "ui_virtualizedlist_tsx",
+      "virtualizedlist_virtualizedlist"
+    ],
+    "150": [
+      "admin_adminapp_tsx",
+      "adminapp_adminapp"
+    ],
+    "151": [
+      "admin_admincachenotice_tsx",
+      "admincachenotice_admincachenotice"
+    ],
+    "152": [
+      "admin_seosentinel_tsx",
+      "seosentinel_handlecopy"
+    ],
+    "153": [
+      "admin_pricemanagerunified_tsx",
+      "pricemanagerunified_pricemanagerunified"
+    ],
+    "154": [
+      "admin_localseomanager_tsx",
+      "localseomanager_localseomanager"
+    ],
+    "155": [
+      "admin_batchuploadprogresspanel_tsx",
+      "batchuploadprogresspanel_batchuploadprogresspanel"
+    ],
+    "156": [
+      "admin_procedurefieldsuggestions_tsx",
+      "procedurefieldsuggestions_onkeydown"
+    ],
+    "157": [
+      "admin_dashboard_tsx",
+      "dashboard_handlecardclick"
+    ],
+    "158": [
+      "admin_observability_gpurealtimegraph_tsx",
+      "gpurealtimegraph_buildpath"
+    ],
+    "159": [
+      "admin_observability_budgettrendcharts_tsx",
+      "budgettrendcharts_linepath"
+    ],
+    "160": [
+      "admin_local_seo_hooks_uselocalseoactions_ts",
+      "uselocalseoactions_uselocalseoactions"
+    ],
+    "161": [
+      "admin_procedure_manager_modal_renderdynamicfields_tsx",
+      "renderdynamicfields_renderdynamicfield"
+    ],
+    "162": [
+      "admin_procedure_manager_modal_usage_example_tsx",
+      "usage_example_proceduremanagermodalusageexample"
+    ],
+    "163": [
+      "admin_seo_command_center_components_httpstatusauditpanel_tsx",
+      "httpstatusauditpanel_togglegroup"
+    ],
+    "164": [
+      "admin_seo_command_center_components_robotsvalidator_tsx",
+      "robotsvalidator_handlecopypath"
+    ],
+    "165": [
+      "admin_seo_command_center_components_canonicalpresetseditor_tsx",
+      "canonicalpresetseditor_handlecopy"
+    ],
+    "166": [
+      "admin_seo_command_center_components_hreflangmatrixviewer_tsx",
+      "hreflangmatrixviewer_togglelocale"
+    ],
+    "167": [
+      "admin_seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "structureddatavalidatorpanel_toggle"
+    ],
+    "168": [
+      "admin_seo_command_center_components_redirectauditpanel_tsx",
+      "redirectauditpanel_handlecopy"
+    ],
+    "169": [
+      "admin_seo_command_center_panels_linkhealthpanel_tsx",
+      "linkhealthpanel_issuebadge"
+    ],
+    "170": [
+      "admin_seo_command_center_panels_basiconpagepanel_tsx",
+      "basiconpagepanel_basiconpagepanel"
+    ],
+    "171": [
+      "admin_seo_command_center_panels_globalspanel_tsx",
+      "globalspanel_globalspanel"
+    ],
+    "172": [
+      "admin_news_editor_newstranslationpanel_tsx",
+      "newstranslationpanel_load"
+    ],
+    "173": [
+      "admin_news_editor_block_editor_editablecontent_tsx",
+      "editablecontent_editablecontent"
+    ],
+    "174": [
+      "admin_news_editor_block_editor_hooks_useblockeditor_ts",
+      "useblockeditor_useblockeditor"
+    ],
+    "175": [
+      "admin_price_manager_pricefilters_tsx",
+      "pricefilters_pricefilters"
+    ],
+    "176": [
+      "admin_tests_usebatchupload_test_tsx",
+      "usebatchupload_test_createimagefile"
+    ],
+    "177": [
+      "admin_tests_pricemanagerunified_test_tsx",
+      "pricemanagerunified_test_jsonresponse"
+    ],
+    "178": [
+      "glassformelements_glassinput",
+      "medical_travel_shared_glassformelements_tsx"
+    ],
+    "179": [
+      "medical_travel_shared_phaselayout_tsx",
+      "phaselayout_handlenext"
+    ],
+    "180": [
+      "medical_travel_phases_medicalassessmentphase_tsx",
+      "medicalassessmentphase_loadprocedures"
+    ],
+    "181": [
+      "fivepillarssection_roomscene",
+      "ourcenter_fivepillarssection_tsx"
+    ],
+    "182": [
+      "icons_laryngologyicon_tsx",
+      "laryngologyicon_laryngologyicon"
+    ],
+    "183": [
+      "aestheticmedicineicon_aestheticmedicineicon",
+      "icons_aestheticmedicineicon_tsx"
+    ],
+    "184": [
+      "icons_orthopedicsicon_tsx",
+      "orthopedicsicon_orthopedicsicon"
+    ],
+    "185": [
+      "generalsurgeryicon_generalsurgeryicon",
+      "icons_generalsurgeryicon_tsx"
+    ],
+    "186": [
+      "aestheticgynecologyicon_aestheticgynecologyicon",
+      "icons_aestheticgynecologyicon_tsx"
+    ],
+    "187": [
+      "icons_plasticsurgeryicon_tsx",
+      "plasticsurgeryicon_plasticsurgeryicon"
+    ],
+    "188": [
+      "brandicons_facebook",
+      "icons_brandicons_tsx"
+    ],
+    "189": [
+      "cookies_cookiesettingstrigger_tsx",
+      "cookiesettingstrigger_cookiesettingstrigger"
+    ],
+    "190": [
+      "loading_thinkingoverlay_tsx",
+      "thinkingoverlay_createshuffledindices"
+    ],
+    "191": [
+      "imageskeleton_imageskeleton",
+      "loading_imageskeleton_tsx"
+    ],
+    "192": [
+      "loading_webglskeleton_tsx",
+      "webglskeleton_webgl3dskeleton"
+    ],
+    "193": [
+      "deferredfeaturedprocedures_deferredfeaturedprocedures",
+      "home_deferredfeaturedprocedures_tsx"
+    ],
+    "194": [
+      "deferredtestimonialsclient_revealwhenidle",
+      "home_deferredtestimonialsclient_tsx"
+    ],
+    "195": [
+      "deferrednewsclient_revealwhenidle",
+      "home_deferrednewsclient_tsx"
+    ],
+    "196": [
+      "criticalsection_criticalsection",
+      "performance_criticalsection_tsx"
+    ],
+    "197": [
+      "lcpimagepreloader_lcpimagepreloader",
+      "performance_lcpimagepreloader_tsx"
+    ],
+    "198": [
+      "deferredcssimport_deferredcssimport",
+      "performance_deferredcssimport_tsx"
+    ],
+    "199": [
+      "performance_webvitalsmonitorloader_tsx",
+      "webvitalsmonitorloader_webvitalsmonitorloader"
+    ],
+    "200": [
+      "deferredstyles_deferredstylesloader",
+      "performance_deferredstyles_tsx"
+    ],
+    "201": [
+      "performance_pricelistwebvitals_tsx",
+      "pricelistwebvitals_pricelistwebvitals"
+    ],
+    "202": [
+      "intentprefetchmanager_intentprefetchmanager",
+      "performance_intentprefetchmanager_tsx"
+    ],
+    "203": [
+      "performance_pricelistwebvitalsdebugportal_tsx",
+      "pricelistwebvitalsdebugportal_formatmetric"
+    ],
+    "204": [
+      "landingpreloadhints_landingpreloadhints",
+      "performance_landingpreloadhints_tsx"
+    ],
+    "205": [
+      "browserengineglassmanager_browserengineglassmanager",
+      "performance_browserengineglassmanager_tsx"
+    ],
+    "206": [
+      "perceivedroutemark_perceivedroutemark",
+      "performance_perceivedroutemark_tsx"
+    ],
+    "207": [
+      "booking_servicestep_tsx",
+      "servicestep_handleserviceselect"
+    ],
+    "208": [
+      "booking_confirmationstep_tsx",
+      "confirmationstep_confirmationstep"
+    ],
+    "209": [
+      "booking_datetimestep_tsx",
+      "datetimestep_datetimestep"
+    ],
+    "210": [
+      "effects_index_ts",
+      "index_getphotoeffect"
+    ],
+    "211": [
+      "faq_procedurefaqaccordion_tsx",
+      "procedurefaqaccordion_focusbutton"
+    ],
+    "212": [
+      "featuredprocedures_test_setcarouselmetrics",
+      "tests_featuredprocedures_test_tsx"
+    ],
+    "213": [
+      "errorboundary_test_throwerror",
+      "tests_errorboundary_test_tsx"
+    ],
+    "214": [
+      "contact_test_rendercontactform",
+      "tests_contact_test_tsx"
+    ],
+    "215": [
+      "analytics_googleanalyticsconsentloader_tsx",
+      "googleanalyticsconsentloader_googleanalyticsconsentloader"
+    ],
+    "216": [
+      "motion_sharedelement_tsx",
+      "sharedelement_sharedelement"
+    ],
+    "217": [
+      "motion_pagetransitionorchestrator_tsx",
+      "pagetransitionorchestrator_pagetransitionorchestrator"
+    ],
+    "218": [
+      "motion_scrollnarrativesection_tsx",
+      "scrollnarrativesection_scrollnarrativesection"
+    ],
+    "219": [
+      "facialsilhouette_tsx"
+    ],
+    "220": [
+      "featuredgallery_tsx"
+    ],
+    "221": [
+      "about_tsx"
+    ],
+    "222": [
+      "introglasspanel_tsx"
+    ],
+    "223": [
+      "newscontentrenderer_tsx"
+    ],
+    "224": [
+      "contact_tsx"
+    ],
+    "225": [
+      "facialsilhouettesvg_tsx"
+    ],
+    "226": [
+      "sectionintropanel_tsx"
+    ],
+    "227": [
+      "contactform_tsx"
+    ],
+    "228": [
+      "procedurecard_tsx"
+    ],
+    "229": [
+      "rotatingimages_tsx"
+    ],
+    "230": [
+      "hero_tsx"
+    ],
+    "231": [
+      "magneticbutton_tsx"
+    ],
+    "232": [
+      "partnersclient_tsx"
+    ],
+    "233": [
+      "services_tsx"
+    ],
+    "234": [
+      "proceduremodal_tsx"
+    ],
+    "235": [
+      "gallery3d_tsx"
+    ],
+    "236": [
+      "teamphotoscarousel_tsx"
+    ],
+    "237": [
+      "staff_tsx"
+    ],
+    "238": [
+      "contactinfo_tsx"
+    ],
+    "239": [
+      "structureddata_tsx"
+    ],
+    "240": [
+      "proceduresearchbar_tsx"
+    ],
+    "241": [
+      "aboutsection_tsx"
+    ],
+    "242": [
+      "newsmodal_tsx"
+    ],
+    "243": [
+      "ourcentercontent_tsx"
+    ],
+    "244": [
+      "images_tests_smartimage_test_tsx"
+    ],
+    "245": [
+      "observability_rootcausepanel_tsx"
+    ],
+    "246": [
+      "observability_observabilitybootstrap_tsx"
+    ],
+    "247": [
+      "observability_overviewheader_tsx"
+    ],
+    "248": [
+      "observability_timelineitem_tsx"
+    ],
+    "249": [
+      "observability_drilldownpanel_tsx"
+    ],
+    "250": [
+      "pricing_viewtoggle_tsx"
+    ],
+    "251": [
+      "pricing_refreshindicator_tsx"
+    ],
+    "252": [
+      "pricing_resultscounter_tsx"
+    ],
+    "253": [
+      "pricing_categorylist_tsx"
+    ],
+    "254": [
+      "pricing_pricelistfootnotes_tsx"
+    ],
+    "255": [
+      "pricing_pricelistintrosection_tsx"
+    ],
+    "256": [
+      "pricing_pricingheaderpanel_tsx"
+    ],
+    "257": [
+      "pricing_scopebadge_tsx"
+    ],
+    "258": [
+      "pricing_decisionhelper_tsx"
+    ],
+    "259": [
+      "pricing_doctorfilter_tsx"
+    ],
+    "260": [
+      "pricing_pricelistskeletonshell_tsx"
+    ],
+    "261": [
+      "pricing_categorycardheader_tsx"
+    ],
+    "262": [
+      "pricing_index_ts"
+    ],
+    "263": [
+      "pricing_doctorselectioncards_tsx"
+    ],
+    "264": [
+      "pricing_tests_categorymetadata_test_ts"
+    ],
+    "265": [
+      "international_patientjourneysection_tsx"
+    ],
+    "266": [
+      "international_accommodationrecoverysection_tsx"
+    ],
+    "267": [
+      "international_whypolandsection_tsx"
+    ],
+    "268": [
+      "international_internationaldata_ts"
+    ],
+    "269": [
+      "international_internationalgallerygridcarousel_tsx"
+    ],
+    "270": [
+      "international_internationalhero_tsx"
+    ],
+    "271": [
+      "international_pricingcomparison_tsx"
+    ],
+    "272": [
+      "international_internationalfaqsection_tsx"
+    ],
+    "273": [
+      "landing_galleryaboutsection_tsx"
+    ],
+    "274": [
+      "shared_herosection_tsx"
+    ],
+    "275": [
+      "shared_backgrounddecoration_tsx"
+    ],
+    "276": [
+      "gallery_optimizedgalleryimage_tsx"
+    ],
+    "277": [
+      "admin_adminstatuspanel_tsx"
+    ],
+    "278": [
+      "admin_savestatusbar_tsx"
+    ],
+    "279": [
+      "admin_sharedclasses_ts"
+    ],
+    "280": [
+      "admin_adminoperationprogresspanel_tsx"
+    ],
+    "281": [
+      "admin_managedsubcategoryfield_tsx"
+    ],
+    "282": [
+      "admin_procedureintegrationstrip_tsx"
+    ],
+    "283": [
+      "admin_procedureaiorchestrationpanel_tsx"
+    ],
+    "284": [
+      "admin_observability_observabilitydashboardbundle_tsx"
+    ],
+    "285": [
+      "admin_bundles_adminadvancedbundle_tsx"
+    ],
+    "286": [
+      "admin_bundles_admincorebundle_tsx"
+    ],
+    "287": [
+      "admin_bundles_admincontentbundle_tsx"
+    ],
+    "288": [
+      "admin_bundles_adminbusinessbundle_tsx"
+    ],
+    "289": [
+      "admin_block_list_blocklistcard_tsx"
+    ],
+    "290": [
+      "admin_block_list_index_ts"
+    ],
+    "291": [
+      "admin_local_seo_contentqualitypanel_tsx"
+    ],
+    "292": [
+      "admin_local_seo_localseomanagercontainer_tsx"
+    ],
+    "293": [
+      "admin_local_seo_generationqueuepanel_tsx"
+    ],
+    "294": [
+      "admin_local_seo_locationgrid_tsx"
+    ],
+    "295": [
+      "admin_procedure_manager_modal_index_ts"
+    ],
+    "296": [
+      "admin_seo_command_center_pageseoaiassistant_tsx"
+    ],
+    "297": [
+      "admin_seo_command_center_components_sslauditpanel_tsx"
+    ],
+    "298": [
+      "admin_seo_command_center_panels_offpagepanel_tsx"
+    ],
+    "299": [
+      "admin_seo_command_center_panels_overviewpanel_tsx"
+    ],
+    "300": [
+      "admin_seo_command_center_panels_types_ts"
+    ],
+    "301": [
+      "admin_seo_command_center_editors_pageseoeditor_tsx"
+    ],
+    "302": [
+      "admin_seo_command_center_tests_seocommandcenter_test_tsx"
+    ],
+    "303": [
+      "admin_news_editor_imageoptimizer_tsx"
+    ],
+    "304": [
+      "admin_news_editor_newsseopreviewbundle_tsx"
+    ],
+    "305": [
+      "admin_news_editor_richtexteditor_tsx"
+    ],
+    "306": [
+      "admin_news_editor_socialpreview_tsx"
+    ],
+    "307": [
+      "admin_news_editor_serppreview_tsx"
+    ],
+    "308": [
+      "admin_news_editor_block_editor_blockwrapper_tsx"
+    ],
+    "309": [
+      "admin_news_editor_block_editor_blockrenderer_tsx"
+    ],
+    "310": [
+      "admin_news_editor_block_editor_types_ts"
+    ],
+    "311": [
+      "admin_news_editor_block_editor_index_ts"
+    ],
+    "312": [
+      "admin_news_editor_tests_newsarticleeditor_test_tsx"
+    ],
+    "313": [
+      "admin_tests_staffformdata_test_ts"
+    ],
+    "314": [
+      "admin_tests_proceduredesignermodal_test_tsx"
+    ],
+    "315": [
+      "admin_tests_adminnavigationaccess_test_ts"
+    ],
+    "316": [
+      "admin_analytics_analyticsprimitives_tsx"
+    ],
+    "317": [
+      "medical_travel_wizardshell_tsx"
+    ],
+    "318": [
+      "medical_travel_medicaltravelwidget_tsx"
+    ],
+    "319": [
+      "medical_travel_wizardphaseindicator_tsx"
+    ],
+    "320": [
+      "medical_travel_traveldossier_tsx"
+    ],
+    "321": [
+      "medical_travel_index_ts"
+    ],
+    "322": [
+      "medical_travel_phases_temporalplanningphase_tsx"
+    ],
+    "323": [
+      "medical_travel_phases_destinationselectionphase_tsx"
+    ],
+    "324": [
+      "ourcenter_technologyfeatures_tsx"
+    ],
+    "325": [
+      "ourcenter_safetypillars_tsx"
+    ],
+    "326": [
+      "ourcenter_centergallery_tsx"
+    ],
+    "327": [
+      "ourcenter_facilitystats_tsx"
+    ],
+    "328": [
+      "ourcenter_tests_centergallery_test_tsx"
+    ],
+    "329": [
+      "icons_index_ts"
+    ],
+    "330": [
+      "cookies_cookiepolicycontent_tsx"
+    ],
+    "331": [
+      "cookies_cookiebanner_tsx"
+    ],
+    "332": [
+      "cookies_index_ts"
+    ],
+    "333": [
+      "loading_contentskeleton_tsx"
+    ],
+    "334": [
+      "loading_luxuryrouteloading_tsx"
+    ],
+    "335": [
+      "loading_index_ts"
+    ],
+    "336": [
+      "home_partnerlogosdata_ts"
+    ],
+    "337": [
+      "effects_velvetframe_tsx"
+    ],
+    "338": [
+      "effects_prismhover_tsx"
+    ],
+    "339": [
+      "effects_shared_ts"
+    ],
+    "340": [
+      "effects_parallaxdepth_tsx"
+    ],
+    "341": [
+      "effects_orchidbloom_tsx"
+    ],
+    "342": [
+      "effects_magnetictilt3d_tsx"
+    ],
+    "343": [
+      "effects_silkreveal_tsx"
+    ],
+    "344": [
+      "effects_glasselevation_tsx"
+    ],
+    "345": [
+      "effects_liquidmorph_tsx"
+    ],
+    "346": [
+      "faq_tests_procedurefaqaccordion_test_tsx"
+    ],
+    "347": [
+      "header_types_ts"
+    ],
+    "348": [
+      "tests_newscontentrenderer_test_tsx"
+    ],
+    "349": [
+      "tests_structureddata_test_tsx"
+    ],
+    "350": [
+      "tests_currencyselector_test_tsx"
+    ],
+    "351": [
+      "motion_scrollnarrativesectioninner_tsx"
+    ],
+    "352": [
+      "terms_termsofusecontent_tsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.03,
+    "1": 0.05,
+    "2": 0.06,
+    "3": 0.13,
+    "4": 0.21,
+    "5": 0.12,
+    "6": 0.19,
+    "7": 0.18,
+    "8": 0.12,
+    "9": 0.15,
+    "10": 0.16,
+    "11": 0.28,
+    "12": 0.21,
+    "13": 0.21,
+    "14": 0.22,
+    "15": 0.15,
+    "16": 0.21,
+    "17": 0.18,
+    "18": 0.25,
+    "19": 0.24,
+    "20": 0.25,
+    "21": 0.2,
+    "22": 0.27,
+    "23": 0.22,
+    "24": 0.2,
+    "25": 0.22,
+    "26": 0.31,
+    "27": 0.42,
+    "28": 0.22,
+    "29": 0.39,
+    "30": 0.25,
+    "31": 0.29,
+    "32": 0.32,
+    "33": 0.29,
+    "34": 0.29,
+    "35": 0.32,
+    "36": 0.29,
+    "37": 0.29,
+    "38": 0.43,
+    "39": 0.43,
+    "40": 0.33,
+    "41": 0.29,
+    "42": 0.47,
+    "43": 0.33,
+    "44": 0.53,
+    "45": 0.33,
+    "46": 0.47,
+    "47": 0.33,
+    "48": 0.33,
+    "49": 0.53,
+    "50": 0.47,
+    "51": 0.33,
+    "52": 0.4,
+    "53": 0.33,
+    "54": 0.33,
+    "55": 0.33,
+    "56": 0.5,
+    "57": 0.4,
+    "58": 0.4,
+    "59": 0.6,
+    "60": 0.5,
+    "61": 0.4,
+    "62": 0.4,
+    "63": 0.4,
+    "64": 0.4,
+    "65": 0.4,
+    "66": 0.4,
+    "67": 0.5,
+    "68": 0.5,
+    "69": 0.67,
+    "70": 0.5,
+    "71": 0.5,
+    "72": 0.5,
+    "73": 0.83,
+    "74": 0.5,
+    "75": 0.5,
+    "76": 0.5,
+    "77": 0.5,
+    "78": 0.67,
+    "79": 0.5,
+    "80": 0.83,
+    "81": 0.67,
+    "82": 0.67,
+    "83": 0.5,
+    "84": 0.5,
+    "85": 0.5,
+    "86": 0.5,
+    "87": 0.67,
+    "88": 0.67,
+    "89": 0.5,
+    "90": 0.5,
+    "91": 0.5,
+    "92": 0.67,
+    "93": 0.67,
+    "94": 1.0,
+    "95": 0.67,
+    "96": 0.67,
+    "97": 0.67,
+    "98": 0.67,
+    "99": 0.67,
+    "100": 1.0,
+    "101": 0.67,
+    "102": 0.67,
+    "103": 0.67,
+    "104": 0.67,
+    "105": 0.67,
+    "106": 0.67,
+    "107": 0.67,
+    "108": 0.67,
+    "109": 0.67,
+    "110": 0.67,
+    "111": 0.67,
+    "112": 0.67,
+    "113": 0.67,
+    "114": 1.0,
+    "115": 1.0,
+    "116": 1.0,
+    "117": 1.0,
+    "118": 1.0,
+    "119": 1.0,
+    "120": 1.0,
+    "121": 1.0,
+    "122": 1.0,
+    "123": 1.0,
+    "124": 1.0,
+    "125": 1.0,
+    "126": 1.0,
+    "127": 1.0,
+    "128": 1.0,
+    "129": 1.0,
+    "130": 1.0,
+    "131": 1.0,
+    "132": 1.0,
+    "133": 1.0,
+    "134": 1.0,
+    "135": 1.0,
+    "136": 1.0,
+    "137": 1.0,
+    "138": 1.0,
+    "139": 1.0,
+    "140": 1.0,
+    "141": 1.0,
+    "142": 1.0,
+    "143": 1.0,
+    "144": 1.0,
+    "145": 1.0,
+    "146": 1.0,
+    "147": 1.0,
+    "148": 1.0,
+    "149": 1.0,
+    "150": 1.0,
+    "151": 1.0,
+    "152": 1.0,
+    "153": 1.0,
+    "154": 1.0,
+    "155": 1.0,
+    "156": 1.0,
+    "157": 1.0,
+    "158": 1.0,
+    "159": 1.0,
+    "160": 1.0,
+    "161": 1.0,
+    "162": 1.0,
+    "163": 1.0,
+    "164": 1.0,
+    "165": 1.0,
+    "166": 1.0,
+    "167": 1.0,
+    "168": 1.0,
+    "169": 1.0,
+    "170": 1.0,
+    "171": 1.0,
+    "172": 1.0,
+    "173": 1.0,
+    "174": 1.0,
+    "175": 1.0,
+    "176": 1.0,
+    "177": 1.0,
+    "178": 1.0,
+    "179": 1.0,
+    "180": 1.0,
+    "181": 1.0,
+    "182": 1.0,
+    "183": 1.0,
+    "184": 1.0,
+    "185": 1.0,
+    "186": 1.0,
+    "187": 1.0,
+    "188": 1.0,
+    "189": 1.0,
+    "190": 1.0,
+    "191": 1.0,
+    "192": 1.0,
+    "193": 1.0,
+    "194": 1.0,
+    "195": 1.0,
+    "196": 1.0,
+    "197": 1.0,
+    "198": 1.0,
+    "199": 1.0,
+    "200": 1.0,
+    "201": 1.0,
+    "202": 1.0,
+    "203": 1.0,
+    "204": 1.0,
+    "205": 1.0,
+    "206": 1.0,
+    "207": 1.0,
+    "208": 1.0,
+    "209": 1.0,
+    "210": 1.0,
+    "211": 1.0,
+    "212": 1.0,
+    "213": 1.0,
+    "214": 1.0,
+    "215": 1.0,
+    "216": 1.0,
+    "217": 1.0,
+    "218": 1.0,
+    "219": 1.0,
+    "220": 1.0,
+    "221": 1.0,
+    "222": 1.0,
+    "223": 1.0,
+    "224": 1.0,
+    "225": 1.0,
+    "226": 1.0,
+    "227": 1.0,
+    "228": 1.0,
+    "229": 1.0,
+    "230": 1.0,
+    "231": 1.0,
+    "232": 1.0,
+    "233": 1.0,
+    "234": 1.0,
+    "235": 1.0,
+    "236": 1.0,
+    "237": 1.0,
+    "238": 1.0,
+    "239": 1.0,
+    "240": 1.0,
+    "241": 1.0,
+    "242": 1.0,
+    "243": 1.0,
+    "244": 1.0,
+    "245": 1.0,
+    "246": 1.0,
+    "247": 1.0,
+    "248": 1.0,
+    "249": 1.0,
+    "250": 1.0,
+    "251": 1.0,
+    "252": 1.0,
+    "253": 1.0,
+    "254": 1.0,
+    "255": 1.0,
+    "256": 1.0,
+    "257": 1.0,
+    "258": 1.0,
+    "259": 1.0,
+    "260": 1.0,
+    "261": 1.0,
+    "262": 1.0,
+    "263": 1.0,
+    "264": 1.0,
+    "265": 1.0,
+    "266": 1.0,
+    "267": 1.0,
+    "268": 1.0,
+    "269": 1.0,
+    "270": 1.0,
+    "271": 1.0,
+    "272": 1.0,
+    "273": 1.0,
+    "274": 1.0,
+    "275": 1.0,
+    "276": 1.0,
+    "277": 1.0,
+    "278": 1.0,
+    "279": 1.0,
+    "280": 1.0,
+    "281": 1.0,
+    "282": 1.0,
+    "283": 1.0,
+    "284": 1.0,
+    "285": 1.0,
+    "286": 1.0,
+    "287": 1.0,
+    "288": 1.0,
+    "289": 1.0,
+    "290": 1.0,
+    "291": 1.0,
+    "292": 1.0,
+    "293": 1.0,
+    "294": 1.0,
+    "295": 1.0,
+    "296": 1.0,
+    "297": 1.0,
+    "298": 1.0,
+    "299": 1.0,
+    "300": 1.0,
+    "301": 1.0,
+    "302": 1.0,
+    "303": 1.0,
+    "304": 1.0,
+    "305": 1.0,
+    "306": 1.0,
+    "307": 1.0,
+    "308": 1.0,
+    "309": 1.0,
+    "310": 1.0,
+    "311": 1.0,
+    "312": 1.0,
+    "313": 1.0,
+    "314": 1.0,
+    "315": 1.0,
+    "316": 1.0,
+    "317": 1.0,
+    "318": 1.0,
+    "319": 1.0,
+    "320": 1.0,
+    "321": 1.0,
+    "322": 1.0,
+    "323": 1.0,
+    "324": 1.0,
+    "325": 1.0,
+    "326": 1.0,
+    "327": 1.0,
+    "328": 1.0,
+    "329": 1.0,
+    "330": 1.0,
+    "331": 1.0,
+    "332": 1.0,
+    "333": 1.0,
+    "334": 1.0,
+    "335": 1.0,
+    "336": 1.0,
+    "337": 1.0,
+    "338": 1.0,
+    "339": 1.0,
+    "340": 1.0,
+    "341": 1.0,
+    "342": 1.0,
+    "343": 1.0,
+    "344": 1.0,
+    "345": 1.0,
+    "346": 1.0,
+    "347": 1.0,
+    "348": 1.0,
+    "349": 1.0,
+    "350": 1.0,
+    "351": 1.0,
+    "352": 1.0
+  },
+  "gods": [
+    {
+      "id": "html_parser_parsehtmltoblocks",
+      "label": "parseHtmlToBlocks()",
+      "degree": 18
+    },
+    {
+      "id": "recoverytimelinephase_t",
+      "label": "t()",
+      "degree": 18
+    },
+    {
+      "id": "observabilityreactdashboard_round",
+      "label": "round()",
+      "degree": 14
+    },
+    {
+      "id": "selection_execinlinecommand",
+      "label": "execInlineCommand()",
+      "degree": 12
+    },
+    {
+      "id": "block_factory_generateblockid",
+      "label": "generateBlockId()",
+      "degree": 12
+    },
+    {
+      "id": "accountsettings_refreshsecuritystate",
+      "label": "refreshSecurityState()",
+      "degree": 8
+    },
+    {
+      "id": "procedurepricingconfigeditor_createdefaultpricingconfig",
+      "label": "createDefaultPricingConfig()",
+      "degree": 6
+    },
+    {
+      "id": "patientcontentmanager_generateslug",
+      "label": "generateSlug()",
+      "degree": 6
+    },
+    {
+      "id": "doctorpriceoverridesmanager_createdoctorpriceformstate",
+      "label": "createDoctorPriceFormState()",
+      "degree": 6
+    },
+    {
+      "id": "photogridcarousel_test_intersectionobservermock",
+      "label": "IntersectionObserverMock",
+      "degree": 6
+    }
+  ],
+  "surprises": [
+    {
+      "source": "stripFromPrefix()",
+      "target": "t()",
+      "source_files": [
+        "UnifiedPriceList.tsx",
+        "medical-travel/phases/RecoveryTimelinePhase.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `stripFromPrefix()` unexpectedly reaches hub `t()`"
+    },
+    {
+      "source": "handleResize()",
+      "target": "measure()",
+      "source_files": [
+        "FeaturedProcedures.tsx",
+        "medical-travel/ConciergeChat.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `handleResize()` unexpectedly reaches hub `measure()`"
+    },
+    {
+      "source": "onPointerDown()",
+      "target": "measure()",
+      "source_files": [
+        "observability/Timeline.tsx",
+        "medical-travel/ConciergeChat.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `onPointerDown()` unexpectedly reaches hub `measure()`"
+    },
+    {
+      "source": "onPointerUp()",
+      "target": "measure()",
+      "source_files": [
+        "observability/Timeline.tsx",
+        "medical-travel/ConciergeChat.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `onPointerUp()` unexpectedly reaches hub `measure()`"
+    },
+    {
+      "source": "stripFromPrefix()",
+      "target": "t()",
+      "source_files": [
+        "pricing/PhysicianComparison.tsx",
+        "medical-travel/phases/RecoveryTimelinePhase.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `stripFromPrefix()` unexpectedly reaches hub `t()`"
+    }
+  ]
+}
