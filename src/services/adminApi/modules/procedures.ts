@@ -407,6 +407,21 @@ export const createProceduresModule = (
         return client.request<void>(`/procedure-categories/${id}`, { method: 'DELETE' });
     },
 
+    /**
+     * Persist a new category order by updating each category's order_index in parallel.
+     * orderedIds must contain the category IDs in the desired display order (index 0 = first).
+     */
+    reorderProcedureCategories(orderedIds: number[]) {
+        return Promise.all(
+            orderedIds.map((id, index) =>
+                client.request<ProcedureCategory>(`/procedure-categories/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ order_index: index }),
+                })
+            )
+        );
+    },
+
     uploadCategoryIcon(id: number, file: File) {
         const formData = new FormData();
         formData.append('icon', file);

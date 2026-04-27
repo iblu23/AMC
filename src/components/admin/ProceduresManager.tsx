@@ -19,6 +19,7 @@ import {
     Search,
     Filter,
     ChevronDown,
+    ChevronUp,
     ChevronRight,
     FileEdit,
     Image as ImageIcon,
@@ -1155,7 +1156,7 @@ export default function ProceduresManager() {
 
             if (orderedIds.length > 0) {
                 try {
-                    await adminApi.reorderManagedCategories(orderedIds);
+                    await adminApi.reorderProcedureCategories(orderedIds);
                     void loadData();
                 } catch {
                     // Roll back optimistic update on failure
@@ -1221,6 +1222,100 @@ export default function ProceduresManager() {
             }
         },
         [orderedManagedSubcategories, reorderSubcategories, subcategoryOrder, loadData]
+    );
+
+    // ── Shared helper: apply a category order change, persist it, roll back on error ──
+    const applyCategoryOrder = useCallback(
+        async (next: string[]) => {
+            setCategoryOrder(next);
+            const managedMap = new Map(
+                managedCategories.map((c) => [c.name.toLocaleLowerCase('pl-PL'), c.id] as const)
+            );
+            const orderedIds = next
+                .map((name) => managedMap.get(name.toLocaleLowerCase('pl-PL')))
+                .filter((id): id is number => typeof id === 'number');
+            if (orderedIds.length === 0) return;
+            try {
+                await adminApi.reorderProcedureCategories(orderedIds);
+                void loadData();
+            } catch {
+                setCategoryOrder(categoryOrder); // roll back
+                setSaveStatus({ type: 'error', message: 'Nie udało się zapisać kolejności kategorii' });
+                setTimeout(() => setSaveStatus(null), 4000);
+            }
+        },
+        [categoryOrder, managedCategories, loadData]
+    );
+
+    const handleMoveCategoryUp = useCallback(
+        async (name: string) => {
+            const idx = categoryOrder.indexOf(name);
+            if (idx <= 0) return;
+            const next = [...categoryOrder];
+            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+            await applyCategoryOrder(next);
+        },
+        [categoryOrder, applyCategoryOrder]
+    );
+
+    const handleMoveCategoryDown = useCallback(
+        async (name: string) => {
+            const idx = categoryOrder.indexOf(name);
+            if (idx < 0 || idx >= categoryOrder.length - 1) return;
+            const next = [...categoryOrder];
+            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+            await applyCategoryOrder(next);
+        },
+        [categoryOrder, applyCategoryOrder]
+    );
+
+    // ── Shared helper: apply a subcategory order change, persist it, roll back on error ──
+    const applySubcategoryOrder = useCallback(
+        async (next: string[]) => {
+            setSubcategoryOrder(next);
+            const managedByName = new Map(
+                orderedManagedSubcategories.map((item) => [
+                    item.name.toLocaleLowerCase('pl-PL'),
+                    item.id,
+                ] as const)
+            );
+            const ids = next
+                .map((name) => managedByName.get(name.toLocaleLowerCase('pl-PL')))
+                .filter((id): id is number => typeof id === 'number');
+            if (ids.length === 0) return;
+            try {
+                await reorderSubcategories(ids);
+                void loadData();
+            } catch {
+                setSubcategoryOrder(subcategoryOrder); // roll back
+                setSaveStatus({ type: 'error', message: 'Nie udało się zapisać kolejności podkategorii' });
+                setTimeout(() => setSaveStatus(null), 4000);
+            }
+        },
+        [subcategoryOrder, orderedManagedSubcategories, reorderSubcategories, loadData]
+    );
+
+    const handleMoveSubcategoryUp = useCallback(
+        async (name: string) => {
+            const idx = subcategoryOrder.indexOf(name);
+            // "Ogólne" is always pinned first (index 0); prevent moving it or past it
+            if (idx <= 1) return;
+            const next = [...subcategoryOrder];
+            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+            await applySubcategoryOrder(next);
+        },
+        [subcategoryOrder, applySubcategoryOrder]
+    );
+
+    const handleMoveSubcategoryDown = useCallback(
+        async (name: string) => {
+            const idx = subcategoryOrder.indexOf(name);
+            if (idx < 0 || idx >= subcategoryOrder.length - 1) return;
+            const next = [...subcategoryOrder];
+            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+            await applySubcategoryOrder(next);
+        },
+        [subcategoryOrder, applySubcategoryOrder]
     );
 
     // Ref so drag handler always reads the latest procedures without being recreated on every
@@ -1607,6 +1702,20 @@ export default function ProceduresManager() {
                             ariaLabel={`Akcje dla kategorii ${category}`}
                             items={[
                                 {
+                                    key: 'move-up',
+                                    label: 'Przesuń wyżej',
+                                    onSelect: () => void handleMoveCategoryUp(category),
+                                    icon: <ChevronUp size={14} />,
+                                    disabled: categoryOrder.indexOf(category) <= 0,
+                                },
+                                {
+                                    key: 'move-down',
+                                    label: 'Przesuń niżej',
+                                    onSelect: () => void handleMoveCategoryDown(category),
+                                    icon: <ChevronDown size={14} />,
+                                    disabled: categoryOrder.indexOf(category) >= categoryOrder.length - 1,
+                                },
+                                {
                                     key: 'edit-category',
                                     label: 'Edytuj kategorię',
                                     onSelect: () => handleEditCategory(category),
@@ -1655,6 +1764,20 @@ export default function ProceduresManager() {
                                                     ariaLabel={`Akcje dla podkategorii ${subcategory}`}
                                                     items={[
                                                         {
+                                                            key: 'sub-move-up',
+                                                            label: 'Przesuń wyżej',
+                                                            onSelect: () => void handleMoveSubcategoryUp(subcategory),
+                                                            icon: <ChevronUp size={14} />,
+                                                            disabled: subcategoryOrder.indexOf(subcategory) <= 1,
+                                                        },
+                                                        {
+                                                            key: 'sub-move-down',
+                                                            label: 'Przesuń niżej',
+                                                            onSelect: () => void handleMoveSubcategoryDown(subcategory),
+                                                            icon: <ChevronDown size={14} />,
+                                                            disabled: subcategoryOrder.indexOf(subcategory) >= subcategoryOrder.length - 1,
+                                                        },
+                                                        {
                                                             key: 'delete-subcategory',
                                                             label: 'Usuń podkategorię',
                                                             onSelect: () =>
@@ -1666,7 +1789,6 @@ export default function ProceduresManager() {
                                                             tone: 'danger',
                                                         },
                                                     ]}
-                                                    triggerClassName="rounded-lg p-1.5 text-red-500 hover:bg-red-50"
                                                 />
                                             </div>
                                         )}
