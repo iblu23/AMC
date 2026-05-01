@@ -403,6 +403,83 @@ describe('evaluateWafRequest', () => {
         expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(true);
     });
 
+    it('allows trusted multipart procedure updates for authenticated admin sessions', () => {
+        process.env.WAF_MODE = 'enforce';
+        process.env.WAF_ANOMALY_THRESHOLD = '60';
+
+        const desktopRequest = createRequest('https://example.com/api/procedures/399', {
+            method: 'PUT',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                'x-forwarded-for': '198.51.100.61',
+                cookie: 'admin_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'en-US,en;q=0.9',
+                'content-type': 'multipart/form-data; boundary=----WebKitFormBoundaryabc123',
+            },
+        });
+
+        const mobileRequest = createRequest('https://example.com/api/procedures/399', {
+            method: 'PUT',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                'x-forwarded-for': '198.51.100.61',
+                cookie: 'admin_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'en-US,en;q=0.9',
+                'content-type': 'multipart/form-data; boundary=----WebKitFormBoundaryxyz789',
+            },
+        });
+
+        const first = evaluateWafRequest(desktopRequest, {
+            requestId: 'req-procedures-multipart-1',
+            geoCountry: 'PL',
+        });
+        const second = evaluateWafRequest(mobileRequest, {
+            requestId: 'req-procedures-multipart-2',
+            geoCountry: 'PL',
+        });
+
+        expect(first.action).toBe('allow');
+        expect(second.action).toBe('allow');
+        expect(second.matches.some((match) => match.ruleId === 'owasp-sqli-001')).toBe(false);
+        expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(false);
+    });
+
+    it('does not exempt unauthenticated multipart procedure updates from header inspection', () => {
+        process.env.WAF_MODE = 'enforce';
+
+        const request = createRequest('https://example.com/api/procedures/399', {
+            method: 'PUT',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                'x-forwarded-for': '198.51.100.62',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'en-US,en;q=0.9',
+                'content-type': 'multipart/form-data; boundary=----WebKitFormBoundarynoAuth',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-procedures-multipart-no-auth',
+            geoCountry: 'PL',
+        });
+
+        expect(result.matches.some((match) => match.ruleId === 'owasp-sqli-001')).toBe(true);
+    });
+
     it('applies sliding-window rate limiting in enforce mode', () => {
         process.env.WAF_MODE = 'enforce';
         process.env.WAF_EHR_RATE_LIMIT = '1';

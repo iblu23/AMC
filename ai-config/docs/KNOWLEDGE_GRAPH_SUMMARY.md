@@ -1,367 +1,559 @@
 # AMC Platform - Knowledge Graph Summary
 
-**Generated:** 2026-04-23
+**Generated:** 2026-05-02 | **Updated:** All graphify results consolidated
 
 ---
 
-## Complete System Architecture
+# 🚀 LLM ROAD MAP (Quick Reference)
 
-### Source Code Graph (graphify-out/)
-
-| Area | Files | Words | Status |
-|------|-------|-------|--------|
-| `src/app` | 461 | 144K | ✅ Graphed |
-| `src/components` | 409 | 340K | ✅ Graphed |
-| `src/app/api` | 305 | 108K | ✅ Graphed |
-| `src/lib` | 154 | 73K | ✅ Graphed |
-| `src/server` | 175 | 129K | ✅ Graphed |
-| `src/features` | 123 | 50K | ✅ Graphed |
-| `src/design-system` | 60 | 8.8K | ✅ Graphed |
-| `src/hooks` | 48 | 21K | ✅ Graphed |
-| `src/utils` | 37 | 23K | ✅ Graphed |
-| `src/services` | 13 | 17K | ✅ Graphed |
-| `src/db` | 8 | 12K | ✅ Graphed |
-| `src/stores` | 7 | 2.8K | ✅ Graphed |
-| `src/middleware` | 3 | 2.6K | ✅ Graphed |
-| `src/contexts` | 5 | 3.4K | ✅ Graphed |
-| `src/types` | 3 | 1.1K | ✅ Graphed |
-| `src/data` | 6 | 17K | ✅ Graphed |
-| `src/workers` | 2 | 800 | ✅ Graphed |
-| **Total** | **2,163** | **1.17M** | ✅
-
----
-
-## API Routes (305 endpoints)
-
-### Core Resources
-- `procedures` - Medical procedures CRUD, price-list, doctor-prices
-- `bookings` - Appointments, available-slots, consultation
-- `staff` - Staff list, calendar, availability
-- `patients` - Patient records, bookings, communications
-
-### Security
-- `auth` - Login, logout, register, refresh, 2FA, password, users
-- `admin/security` - Security events, CSP reporting
-
-### Content
-- `news` - News articles with block editor
-- `services` - Service catalog
-- `testimonials` - Patient reviews
-- `specialties` - Medical specialties
-
-### SEO
-- `sitemap` - Procedures, staff, news, patients sitemaps
-- `admin/seo-command-center` - 40+ SEO management endpoints
-
-### Admin
-- `admin/redirects` - URL redirects
-- `admin/media` - Media management
-- `admin/page-seo` - Page SEO overrides
-
-### AI
-- `ai/agents` - Multi-agent platform
-- `ai/procedure-content-generator` - AI content generation
-- `ai/local-seo-assist` - Local SEO assistance
-
-### Finance
-- `exchange-rates` - NBP-powered currency rates
-- `price-management` - Price catalog CRUD
-
----
-
-## Components (409 files, 20 categories)
-
-### Core Categories
-
-| Category | Size | Key Components |
-|----------|------|----------------|
-| `admin` | 67 | ProceduresManager, PriceManagerUnified, BlockEditor |
-| `pricing` | 48 | UnifiedPriceList, CategoryList, DoctorFilter, PriceTag |
-| `3d` | 15 | Scene3D, PremiumBackground, ParticleField, Hero3D |
-| `effects` | 10 | SilkReveal, MagneticTilt3D, OrchidBloom, LiquidMorph |
-| `performance` | 11 | WebVitalsMonitor, CriticalSection, IntentPrefetchManager |
-| `observability` | 11 | ObservabilityOverviewDashboard, MetricsSummary |
-| `medical-travel` | 9 | WizardShell, ConciergeChat, TravelDossier |
-| `international` | 10 | InternationalHero, PatientJourneySection |
-
-### Hyperedge Systems
-
-1. **UnifiedPriceListSystem**: UnifiedPriceList → ServerWrapper → ClientIsland
-2. **3DRenderingSystem**: Scene3D → MedicalModel → ParticleField → AdaptiveQuality
-3. **MedicalTravelSuite**: WizardShell → ConciergeChat → TravelDossier → CostComparison
-4. **ProcedureManagementSuite**: ProceduresManager → ProcedureEditor → BlockEditor
-5. **PhotoEffectsLibrary**: SilkReveal, MagneticTilt3D, OrchidBloom, LiquidMorph
-
----
-
-## Hooks (48 hooks)
-
-### Performance Hooks
-- `useAdaptivePerformance` - GPU tier adaptation
-- `useHardwareCapabilities` - Device detection
-- `useGalleryPerformance` - Gallery quality config
-
-### API Hooks
-- `usePriceList` - Price list fetching with React Query
-- `useExchangeRates` - NBP currency rates
-- `useContactForm` - Form with validation + captcha
-
-### i18n Hooks
-- `useTranslatedContent` - Content language utilities
-- `useContentLang` - API language handling
-
-### SEO Hooks
-- `usePageLoad` - Page loading tracking
-- `useNews` - News with content normalization
-
----
-
-## Stores (7 zustand stores)
-
-| Store | Purpose |
-|-------|---------|
-| `cennikViewPreferencesStore` | Price list view mode (table/card/list) |
-| `cennikUiStore` | UI state: hydration, currency, ready state |
-| `cennikLiveStore` | SSE: connection status, revision tracking |
-| `cennikFiltersStore` | Filters: search, doctor, category, subcategory |
-| `visualStylesStore` | Typography, animation, glassmorphism config |
-| `medicalTravelWizardStore` | 4-phase wizard: assessment → destination → temporal → recovery |
-| `financialStore` | Costs, contingency rates, loading states |
-
----
-
-## Middleware (3 files)
-
-| Middleware | Purpose |
-|------------|----------|
-| `redirects` | In-memory redirect cache |
-| `rateLimiting` | Redis sliding window + token bucket fallback |
-
----
-
-## Types (theme system)
-
-| Type | Description |
-|------|-------------|
-| `HSLColor` | Hue, saturation, lightness, alpha |
-| `RGBAColor` | Red, green, blue, alpha |
-| `ColorPalette` | Primary, secondary, accent, warm, muted |
-| `ThemeConfig` | Complete theme configuration |
-| `ExtendedColorPalette` | Luxury beige-purple-white medical system |
-
----
-
-## Design System (src/design-system/, 60 files)
-
-| Module | Exports |
-|--------|---------|
-| `tokens` | brandTokens, typographyTokens, animationTokens, layoutTokens, lightTheme, darkTheme |
-| `primitives` | Button, buttonVariants |
-| `components` | GlassPanel, glassPanelVariants |
-| `a11y` | SkipToContent, VisuallyHidden, FocusTrap, LiveRegion |
-| `motion` | ScrollReveal, fadeUpVariants, fadeInVariants, slideInVariants |
-
----
-
-## Services (src/services/, 13 files)
-
-### Public API (apiService)
-- `submitContactForm`, `getPriceList`, `getCurrencyPreference`
-
-### Admin API (AdminApiService)
-Modular architecture with 40+ methods across:
-- `createStaffModule` - Staff CRUD, calendar, availability
-- `createNewsModule` - News CRUD
-- `createPricingModule` - Price management, exchange rates
-- `createProceduresModule` - Procedures, media, steps
-- `createSeoModule` - SEO command center (40+ methods)
-
----
-
-## Contexts (src/contexts/, 5 files)
-
-| Context | Purpose |
-|---------|---------|
-| `LoadingOverlayContext` | Page loading overlay state with progress tracking |
-
----
-
-## Workers (src/workers/, 2 files)
-
-| Worker | Purpose |
-|--------|---------|
-| `imageProcessingWorker` | Image format detection, metadata extraction |
-| `photoGridRowsWorker` | Photo grid layout calculations |
-
----
-
-## Utils (src/utils/, 37 files)
-
-| Category | Modules |
-|----------|---------|
-| Performance | PerformanceMonitor, WebVitalsMonitor, memoryMonitor |
-| Network | fetchWithRetry, debounce, throttle, batchRequests |
-| Workers | WorkerPoolManager |
-| Validation | formValidation, sanitize, RateLimiter |
-| Accessibility | checkColorContrast, createFocusTrap |
-
----
-
-## Data (src/data/, 6 files)
-
-| Constant | Purpose |
-|----------|---------|
-| `galleryImages` | Gallery image data |
-| `themePresets` | Theme configuration presets |
-| `newsData` | News content data |
-
----
-
-## Database Schema (93 tables)
-
-### Core Content
-- `staff`, `news`, `services`, `procedures`
-- `procedureCategories`, `procedureSteps`
-
-### SEO
-- `procedureSeoMetadata`, `pageSeoOverrides`
-- `redirects`, `sitemap`
-
-### Pricing
-- `priceCatalogEntries`, `priceCatalogDoctorOverrides`
-- `priceHistory`, `exchangeRates`
-
-### Bookings
-- `bookings`, `patients`, `patientBookings`
-- `patientCommunications`
-
-### Auth
-- `adminUsers`, `authSessions`, `authAuditLog`
-- `adminWebauthnCredentials`
-
-### Media
-- `images`, `gallerySections`, `procedureMediaAssets`
-
-### Patient Content
-- `patientContent`, `contentTranslations`
-- `locations`, `contentLocations`
-
----
-
-## AMC AI Platform
-
-### Agents (16)
-- **Core (5)**: Planner, Engineering, Performance, Reviewer, RAG
-- **Specialist (6)**: Security, Design, Medical, I18n, ContentWriter, UIFigma
-- **Subagents (4)**: Explore, Monitor, Memory, Researcher
-
-### Systems (21)
-- **Foundation**: System-01 (Tool wrapping), System-02 (Skills)
-- **Intelligence**: System-06-09 (Prompts, Memory, Security, SEO)
-- **Growth**: System-12-15 (CRO, E-E-A-T, Rich Snippets, Link Graph)
-- **Polish**: System-16-17-21 (Brand, Accessibility, Final Polish)
-
-### Infrastructure
-- ValidationPipeline with CheckRegistry, Crypto, Reporter
-- ParallelExecutionEngine for DAG execution
-
----
-
-## Cross-Cutting Flows
-
-### 1. Pricing Flow
+## HIGH-LEVEL ARCHITECTURE
 ```
-Admin → PriceManagerUnified → priceCatalogEntries 
-  → UnifiedPriceList → CategoryList → DoctorFilter → PriceTag
+Next.js 16 (App Router) + React 19 + TypeScript + Drizzle ORM + PostgreSQL
+├── /app         → Pages (461 files, 144K words)
+├── /api         → Routes (305 endpoints)  
+├── /components  → UI (409 files)
+├── /server      → Backend (175 files, 129K words)
+├── /features    → Feature modules (123 files)
+└── /design-system → Tokens (60 files)
 ```
 
-### 2. API Flow
+## KEY DIRECTORIES
+
+| Directory | Files | Purpose |
+|-----------|-------|---------|
+| `/src/app/api` | 305 | All API routes |
+| `/src/components` | 409+ | React components |
+| `/src/server` | 175 | Backend services/repos/controllers |
+| `/src/features/procedures` | 52 | Procedure management |
+
+## CORE MODULES
+
+### 1. Procedures Module - **238 nodes, 359 edges**
+- **God Node:** TreatmentProcedureModal (degree 17)
+- **Pipeline:** Editor → FAQ → SEO → Integration → Publish
+- **Bridge:** validateProcedureSeo() (betweenness 0.028)
+- **Key Functions:** normalizeProcedureFaqItems() (11 calls), buildFallbackItems()
+
+### 2. Components (Frontend) - **1,254 nodes, 1,118 edges, 353 communities**
+- **God Nodes:** parseHtmlToBlocks() (18), t() (18), round() (14)
+- **Top Communities:** Observability (66), Admin Auth (47), Procedure Editor (38)
+
+### 3. Backend Server - **1,371 nodes, 3,097 edges, 107 communities**
+- **God Nodes:** now() (63), assertSchemaReady() (34), handleError() (31)
+- **Services:** AdminApiService (162), priceManagementService (50), proceduresService (42)
+
+### 4. Home Page - **55 nodes, 48 edges**
+- **Orchestrator:** DeferredHomeSections (degree 7)
+- **Components:** Hero, Header, SEO, Deferred Loading
+
+### 5. Price Manager - **33 nodes, 27 edges**
+- **God Nodes:** prettyJson() (2), stringifyAiJsonPayload() (2)
+
+## API ENDPOINTS (305 TOTAL)
+
+| Category | Key Routes |
+|----------|------------|
+| **Core** | procedures, bookings, staff, patients |
+| **Security** | auth, admin/security |
+| **Content** | news, services, testimonials |
+| **SEO** | sitemap, admin/seo-command-center |
+| **AI** | ai/agents, ai/procedure-content-generator |
+| **Finance** | exchange-rates, price-management |
+
+## KEY PIPELINES
+
+### 1. Procedure Publishing Pipeline
 ```
-route.ts → controller → service → repository → drizzle-orm → db
+TreatmentProcedureModal → mapTreatmentToModalState()
+  → normalizeProcedureEditorFormData() 
+    → normalizeProcedureFaqItems() [11 calls]
+      → validateProcedureSeo() [GATEKEEPER]
+        → evaluateProcedureIntegration()
+          → runOrchestrationPipeline()
 ```
 
-### 3. Security Flow
+### 2. Home Page Load
 ```
-WAF → Auth → Encryption → Service → Repository → DB
-```
-
-### 4. SEO Flow
-```
-generatePageMetadata → medicalSchema → sitemap → robots.txt
-```
-
-### 5. 3D Rendering Flow
-```
-Scene3D → GPU Detection → Quality Mode → MedicalModel + ParticleField
+page.tsx → DeferredHomeSections (orchestrator)
+  → getInitialNews() → NewsSection()
+  → getInitialTestimonials() → TestimonialsSection()
+  → Hero (dynamic)
+  → SEO: pageSeoOverrides + jsonLd
 ```
 
-### 6. Performance Flow
+### 3. Backend Data Flow
 ```
-WebVitalsMonitor → Core Web Vitals → Adaptive Quality → Lazy Loading
+Controller → Service → Repository → Database
+  ↓            ↓           ↓
+  Cache ←──────┘           ↓
 ```
+
+## KEY BRIDGE NODES (HIGH BETWEENNESS)
+
+| Node | Betweenness | Connects |
+|------|-------------|----------|
+| validateProcedureSeo() | 0.028 | SEO ↔ FAQ ↔ Integration |
+| validateProcedureFaqModule() | 0.026 | FAQ ↔ SEO |
+| now() | (backend) | All time operations |
+| assertSchemaReady() | (backend) | DB schema checks |
+
+## ARCHITECTURE GAPS
+
+1. **Isolated Barrel Files:** 18 index.ts files (degree 0)
+2. **Low Cohesion:** TreatmentProcedureModal (0.12) - needs refactor
+3. **Disconnected Components:** Home page sections isolated
+4. **Pricing → SEO:** No connection between pricing and SEO
+
+## DEV COMMANDS
+
+```bash
+npm run lint && npm run typecheck && npm run build
+npm run db:migrate && npm run db:generate && npm run db:studio
+npm run test && npm run integration-test
+```
+
+## KEY FILES
+
+| File | Purpose |
+|------|---------|
+| `src/app/[locale]/(marketing)/page.tsx` | Home page |
+| `src/features/procedures/faqModule.ts` | FAQ normalization (most called) |
+| `src/features/procedures/validation/seoValidation.ts` | SEO gatekeeper |
+| `src/server/services/proceduresService.ts` | Backend procedure logic |
+| `DESIGN.md` | Visual tokens |
 
 ---
 
-## Key Hyperedges
+# 📊 DETAILED GRAPH ANALYSIS
 
-1. **Scheduling System**: bookings, staff, availability
-2. **Pricing System**: procedures, price_management, exchange_rates
-3. **Content Management**: admin, sitemap, translations
-4. **Security & Access**: auth, security, patients
-5. **AI Content Generation**: ai, chatbot, content_locations
-6. **Compliance**: privacy, consent, patients
-7. **Monitoring**: health, telemetry, internal
+## Consolidated Graph Statistics
 
----
-
-## CI/CD Workflows (.github/, 7 files)
-
-| Workflow | Purpose |
-|----------|----------|
-| `ci.yml` | CI Performance Gate: lint, typecheck, test, build, lighthouse |
-| `integration-test.yml` | Phase 8 Integration Test (nightly) |
-| `lighthouse.yml` | Lighthouse CI Route Budgets |
-| `performance-native-parity.yml` | Native browser parity testing |
-| `performance-regression.yml` | Multi-browser regression matrix |
+| Source | Nodes | Edges | Communities | Key Insight |
+|--------|-------|-------|-------------|-------------|
+| **ROOT GRAPH (full codebase)** | 7,587 | 16,857 | - | GETHandler() is hub (303°) |
+| **Components (Frontend)** | 1,254 | 1,118 | 353 | parseHtmlToBlocks() is hub |
+| **Server (Backend)** | 1,371 | 3,097 | 107 | now() bridges entire backend |
+| **Procedures** | 238 | 359 | 24 | validateProcedureSeo() is bridge |
+| **Home** | 55 | 48 | 18 | DeferredHomeSections orchestrator |
+| **Price Manager** | 33 | 27 | 7 | Minimal utility module |
+| **TOTAL (focused graphs)** | **2,951** | **4,649** | **509** | |
 
 ---
 
-## Agent Skills (.agents/, 7 files)
+## Frontend Components Analysis (`/src/components`)
 
-| Skill | Scope |
-|-------|--------|
-| `amc-engineering` | Next.js, Drizzle ORM, SSR/ISR, API routes |
-| `amc-design` | Glassmorphism, Tailwind, three.js, animations |
-| `amc-security` | WAF, JWT, Argon2, TOTP, RBAC, GDPR |
-| `amc-performance` | LCP ≤2s, INP ≤150ms, CLS ≤0.05, Lighthouse ≥90 |
-| `amc-medical` | Patient content, YMYL E-E-A-T, GDPR/HIPAA |
-| `ui-figma-pipeline` | Extract → normalize → snapshot → sync → enhance |
-| `antigravity-orchestrator` | Multi-step tasks, visual validation, sub-agent coordination |
+### Graph Statistics
+- **Nodes:** 1,254
+- **Edges:** 1,118
+- **Communities:** 353 (many single-node)
+
+### Top 20 God Nodes (by degree)
+
+| Degree | Node | Component |
+|--------|------|-----------|
+| 18 | parseHtmlToBlocks() | Block editor |
+| 18 | t() | i18n translation |
+| 14 | round() | Observability |
+| 12 | execInlineCommand() | Rich text |
+| 12 | generateBlockId() | Block ID |
+| 8 | refreshSecurityState() | Account settings |
+| 6 | createDefaultPricingConfig() | Pricing |
+| 6 | generateSlug() | Content |
+| 6 | createDoctorPriceFormState() | Doctor pricing |
+| 6 | IntersectionObserverMock | Testing |
+| 5 | createLocalizedText() | i18n |
+| 5 | handleEdit() | Staff management |
+| 5 | loadStaff() | Staff loading |
+| 4 | extractStaffSchemaMarkup() | SEO |
+| 4 | mapProcedureToTreatment() | Procedures |
+
+### Top 10 Communities
+
+| Community | Nodes | Focus Area |
+|-----------|-------|------------|
+| 0 | 66 | Observability Dashboard |
+| 1 | 47 | Admin Auth |
+| 2 | 38 | Procedure Editor |
+| 3 | 27 | Pricing Manager |
+| 4 | 22 | News Rich Text |
+| 5 | 20 | Drag/Measure |
+| 6 | 19 | Selection & Formatting |
+| 7 | 18 | Patient Content |
+| 8 | 17 | Staff Management |
+| 9 | 15 | Account Security |
+
+### Component Categories (409 files)
+
+| Category | Files | Key Components |
+|----------|-------|----------------|
+| admin | 67 | ProceduresManager, PriceManager, BlockEditor |
+| pricing | 48 | UnifiedPriceList, CategoryList, DoctorFilter |
+| 3d/effects | 25 | Scene3D, SilkReveal, MagneticTilt3D |
+| performance | 11 | WebVitalsMonitor, CriticalSection |
+| observability | 11 | GPU, React, Vitals dashboards |
+| medical-travel | 9 | WizardShell, ConciergeChat |
+
+### Key Patterns
+
+1. **Block Editor Hub**: parseHtmlToBlocks() (18) - central to news/content editing
+2. **i18n Hub**: t() (18) - used across all components
+3. **Observability**: round() (14) - metrics aggregation
+4. **Security**: refreshSecurityState() (8) - 2FA refresh in account settings
 
 ---
 
-## Kilocode Rules (.kilocode/, 9 files)
+## Backend Server Analysis (`/src/server`)
 
-| Rule | Purpose |
-|------|----------|
-| `code.md` | Code mode: minimal edits, strict typing |
-| `architect.md` | Architect mode: planning, backward compatibility |
-| `performance.md` | Performance mode: CWV protection, lazy loading |
-| `design.md` | Design mode: token reuse, glassmorphism |
-| `security.md` | Security mode: validation, PII safety |
-| `review.md` | Review mode: severity-ordered findings |
-| `debug.md` | Debug mode: reproduce, isolate, minimal fix |
-| `amc.md` | 21-System Mesh Orchestrator |
+### Graph Statistics
+- **Nodes:** 1,371
+- **Edges:** 3,097
+- **Communities:** 107
+
+### Top 20 God Nodes (by degree)
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 63 | now() | Time utility - **TOP BRIDGE** |
+| 34 | assertSchemaReady() | DB schema validation |
+| 31 | handleError() | Error handling |
+| 27 | getJwtSecret() | JWT secrets |
+| 26 | handleControllerError() | Controller errors |
+| 25 | toIsoString() | Date formatting |
+| 25 | getAuthToken() | Auth retrieval |
+| 25 | loginInService() | Login flow |
+| 23 | verifyAuthToken() | Token verification |
+| 21 | updateProcedureInService() | Procedure CRUD |
+| 20 | getPermissionsForRole() | RBAC |
+| 18 | getService() | Service lookup |
+| 17 | createStaff() | Staff creation |
+| 16 | recordPriceAuditEntry() | Price audit |
+| 15 | verifyTwoFactorSetupInService() | 2FA |
+| 15 | finishWebauthnAuthenticationInService() | WebAuthn |
+| 15 | now() | Time ops (duplicate) |
+
+### Backend Architecture
+
+```
+Services (574 nodes) ← Business Logic
+    ↓
+Controllers (196 nodes) ← HTTP Handlers
+    ↓
+Repositories (315 nodes) ← DB Operations
+    ↓
+Database (Drizzle ORM)
+```
+
+### Key Service Analysis
+
+| Service | Degree | Purpose |
+|---------|--------|---------|
+| AdminApiService | 162 | Admin API client |
+| priceManagementService | 50 | Price catalog logic |
+| proceduresService | 42 | Procedure CRUD |
+| legacy.ts (auth) | 77 | Core auth (highest complexity) |
+
+### Top 10 Communities
+
+| Community | Nodes | Focus |
+|-----------|-------|-------|
+| 0 | 155 | Auth Security |
+| 1 | 150 | Procedure Pricing |
+| 2 | 119 | Price Catalog |
+| 3 | 108 | Audit Sanitization |
+| 4 | 100 | Staff Procedures |
+| 5 | 88 | Startup Integration |
+| 6 | 73 | Image Upload |
+| 7 | 58 | Patient Booking |
+| 8 | 43 | Doctor Prices |
+| 9 | 41 | WebAuthn/Password |
+
+### Surprising Cross-Community Connections
+
+| Source | Target | Significance |
+|--------|--------|--------------|
+| getCurrentUserInService | getPermissionsForRole | User context → RBAC |
+| isFreshSource | now() | Agent platform → WAF |
+| login() | clearFailedAttemptsByIp() | Auth → Rate limiting |
+| createBookingInService | findActiveServiceById() | Booking validates availability |
+| createBookingInService | hasBookingConflict() | Conflict detection |
+
+### Data Flow Patterns
+
+1. **Auth Flow**: login() → verifyAuthToken() → getAuthToken()
+2. **Procedure Flow**: createProcedureInService → updateProcedureInService
+3. **Price Flow**: assertSchemaReady → priceManagementService → recordPriceAuditEntry
+
+### Cross-Community Edge Analysis
+
+| Communities | Edges | Significance |
+|-------------|-------|--------------|
+| Auth Security ↔ WebAuthn Password | 28 | Password/2FA flows |
+| Auth Security ↔ Price Catalog | 22 | Admin auth for prices |
+| Procedure Pricing ↔ Price Catalog | 22 | Pricing workflow |
+| Procedure Pricing ↔ Staff Procedures | 19 | Staff pricing |
+| Price Catalog ↔ Staff Procedures | 18 | Price list access |
+| Staff Procedures ↔ Doctor Prices | 17 | Doctor-specific |
+
+**Key Insight:** Auth Security (community 0) is the most connected - bridges to 9 other communities.
 
 ---
 
-## Build Scripts (scripts/, 54 files)
+## Procedures Module Analysis (`/src/features/procedures`)
 
-| Script | Purpose |
+### Graph Statistics
+- **Nodes:** 238
+- **Edges:** 359
+- **Communities:** 24
+- **Extracted:** 98%
+- **Inferred:** 2%
+
+### Edge Types
+
+| Type | Count | Purpose |
+|------|-------|---------|
+| contains | 244 | File/module containment (68%) |
+| calls | 100 | Function invocations (28%) |
+| imports_from | 4 | Import relationships |
+| implements | 4 | Implementation |
+| other | 7 | Various |
+
+### Most Called Functions
+
+| Calls | Function | Role |
+|-------|----------|------|
+| 11 | normalizeProcedureFaqItems() | FAQ normalization engine |
+| 10 | validateProcedureSeo() | SEO gatekeeper |
+| 9 | normalizeProcedureInternalLinkingPlan() | Internal link planner |
+| 6 | buildFallbackItems() | FAQ fallback builder |
+| 4 | normalizeProcedureEditorFormData() | Form state |
+
+### Community Labels
+
+| Community | Focus | Cohesion |
+|-----------|-------|----------|
+| 0 | FAQ Module | 0.33 |
+| 1 | TreatmentProcedureModal | 0.12 |
+| 2 | Pricing Service | 0.27 |
+| 3 | Internal Linking | 0.39 |
+| 4 | Modal FAQ Integration | 0.26 |
+| 5 | SEO Validation | 0.47 |
+| 6 | Form State Management | 0.56 |
+| 7 | Procedure Manager Modal | 0.39 |
+| 8 | AI Orchestration Pipeline | 0.52 |
+
+### Cross-Community Edges
+
+| From | To | Edges | Functions |
+|------|-----|-------|-----------|
+| FAQ Module | AI Orchestration | 2 | normalizeProcedureFaqItems→runOrchestrationPipeline |
+| FAQ Module | Modal FAQ | 1 | buildProcedureFaqJsonLd→buildProcedureFaqHtml |
+| FAQ Module | SEO Validation | 1 | validateProcedureFaqModule→validateProcedureSeo |
+| Procedure Integration | SEO Validation | 1 | evaluateProcedureIntegration→validateProcedureSeo |
+
+### Key Insights
+
+1. **Central Hub**: TreatmentProcedureModal (17 connections) - patient-facing modal
+2. **Low Cohesion**: Community 1 at 0.12 - needs refactoring
+3. **Bridge Node**: validateProcedureSeo() connects 3 communities
+
+---
+
+## Home Page Analysis (`/src/components/home`)
+
+### Graph Statistics
+- **Nodes:** 55
+- **Edges:** 48
+- **Communities:** 18
+- **Max Degree:** 11
+- **Avg Degree:** 1.75
+
+### Edge Types
+
+| Type | Count | Purpose |
+|------|-------|---------|
+| contains | 37 | File containment (77%) |
+| calls | 11 | Function invocations (23%) |
+
+### God Nodes (by degree)
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 11 | pageSeoOverrides.ts | SEO override file |
+| 7 | DeferredHomeSections.tsx | Main orchestrator |
+| 5 | LandingHeaderClient.tsx | Header client |
+| 5 | normalizePageSeoOverride() | SEO normalization |
+| 3 | resolveBaseUrl() | Base URL resolver |
+| 3 | getInitialNews() | News fetch |
+| 3 | getInitialTestimonials() | Testimonials fetch |
+
+### Call Graph
+
+```
+resolveBaseUrl() → getInitialNews() → NewsSection()
+resolveBaseUrl() → getInitialTestimonials() → TestimonialsSection()
+serializeJsonLd() → buildJsonLdScriptTag()
+normalizePageSeoOverride() ← coerceString/Boolean/RawJsonString
+```
+
+### Home Page Architecture
+
+```
+page.tsx
+  ├── DeferredHomeSections (orchestrator)
+  │     ├── DeferredFeaturedProcedures
+  │     ├── DeferredNewsClient  
+  │     └── DeferredTestimonialsClient
+  ├── Hero → FuturisticHeroPanel
+  ├── LandingHeader (Server + Client)
+  ├── CriticalSection
+  ├── LandingPreloadHints
+  └── SEO Layer (isolated)
+```
+
+### Isolated Components
+
+- Hero.tsx
+- FuturisticHeroPanel.tsx
+- CriticalSection.tsx
+- LandingPreloadHints.tsx
+- Medical Schema
+- SEO Config
+
+### Key Insight
+
+Low cross-component connectivity - each major section is isolated. DeferredHomeSections is main orchestrator.
+
+---
+
+## Price Manager Analysis (`/src/components/admin/price-manager`)
+
+### Graph Statistics
+- **Nodes:** 33
+- **Edges:** 27
+- **Communities:** 7
+
+### God Nodes
+
+| Degree | Function |
 |--------|----------|
-| `perf-check.mjs` | Lighthouse baseline regression validation |
-| `check-bundle-size.ts` | Bundle budget enforcement (500KB first load) |
+| 2 | prettyJson() |
+| 2 | stringifyAiJsonPayload() |
+
+### Key Components
+- PriceManager (main)
+- PriceFilters
+- SubcategoryPanel
+- PriceEntryList
+- PriceEntryForm
 
 ---
 
-*Graph generated by graphify on 2026-04-23*
+## Consolidated Architecture Gaps
+
+| Gap | Count | Severity | Action |
+|-----|-------|----------|--------|
+| Isolated index.ts files | 18 | 🔴 High | Add barrel exports |
+| Low cohesion TreatmentProcedureModal | 1 | 🔴 High | Refactor |
+| Disconnected home components | 5+ | 🟡 Medium | Connect sections |
+| No Pricing → SEO connection | - | 🟡 Medium | Add pipeline |
+| Single-node communities | 300+ | 🟢 Low | Expected |
+
+---
+
+## Security & Compliance
+
+- **Auth:** JWT + Argon2 + TOTP 2FA
+- **RBAC:** Role-based via getPermissionsForRole()
+- **PII:** Encryption via encryptSensitiveValue()
+- **GDPR:** Audit events, consent cookies
+- **WAF:** Cloudflare-backed
+
+---
+
+## I18n & Localization
+
+- **Locales:** pl, en, de via next-intl
+- **URLs:** /[locale]/... + country markets /uk/, /usa/, /germany/
+- **Hreflang:** Automatic
+
+---
+
+## Root Graph Analysis (`/home/iblu/AMC/graphify-out`)
+
+### Graph Statistics
+- **Nodes:** 7,587
+- **Edges:** 16,857
+- **Note:** Full codebase graph - primary reference
+
+### Top 30 God Nodes (by degree)
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 303 | GETHandler() | GET API routes |
+| 302 | .filter() | Array filtering |
+| 259 | .get() | Cache/object get |
+| 252 | POSTHandler() | POST API routes |
+| 214 | .set() | Cache/object set |
+| 188 | String() | Type coercion |
+| 175 | now() | Time utility |
+| 169 | error() | Error handling |
+| 162 | AdminApiService | Admin API client |
+| 144 | .request() | HTTP requests |
+| 132 | PUTHandler() | PUT API routes |
+| 128 | round() | Number rounding |
+| 122 | OperationLog | AI logging |
+| 122 | toIsoString() | Date formatting |
+| 118 | .has() | Cache check |
+| 114 | SubAgentEntry | AI sub-agents |
+| 113 | MultiProviderLLM | LLM provider |
+| 113 | WorkItem | Task work items |
+| 113 | SkillRegistry | AI skills |
+| 111 | HotConfig | Dynamic config |
+| 109 | TaskHistory | Task tracking |
+| 108 | SubAgentRegistry | Agent registry |
+| 107 | PromptTemplate | AI prompts |
+| 105 | LLMRequestQueue | Queue management |
+| 104 | TaskHistoryEntry | Task history |
+| 103 | LLMCircuitBreaker | Circuit breaker |
+| 102 | Orchestrator | AI orchestrator |
+| 101 | CircuitBreaker | Breaker pattern |
+| 101 | ComplianceGuard | Compliance |
+| 101 | HealthAggregator | Health metrics |
+
+### Key Insights from Root Graph
+
+1. **API Handlers dominate**: GETHandler (303°) and POSTHandler (252°) are the most connected
+2. **Cache operations**: .get() (259°), .set() (214°), .has() (118°) - cache is central
+3. **AI System**: MultiProviderLLM, SubAgentEntry, OperationLog - significant AI layer
+4. **Time utility**: now() (175°) - used everywhere for timestamps
+
+### Architecture Clusters Visible
+
+- **API Layer**: GETHandler, POSTHandler, PUTHandler, DELETEHandler
+- **Cache Layer**: .get(), .set(), .has(), error()
+- **AI Layer**: MultiProviderLLM, SubAgentEntry, Orchestrator
+- **Time Layer**: now(), toIsoString()
+
+---
+
+## All Graphify Directories Found
+
+| Directory | Status | Nodes | Edges |
+|-----------|--------|-------|-------|
+| `/graphify-out` (root) | ✅ Complete | 7,587 | 16,857 |
+| `/src/components` | ✅ Complete | 1,254 | 1,118 |
+| `/src/server` | ✅ Complete | 1,371 | 3,097 |
+| `/src/features/procedures` | ✅ Complete | 238 | 359 |
+| `/src/components/home` | ✅ Complete | 55 | 48 |
+| `/src/components/admin/price-manager` | ✅ Complete | 33 | 27 |
+| `/src/components/admin` | ⚠️ AST only | - | - |
+| `/src/components/admin/local-seo` | ⚠️ Empty | - | - |
+| `/src/components/admin/seo-command-center` | ⚠️ Empty | - | - |
+| `/src/app` | ⚠️ Empty | - | - |
+| `/src` | ⚠️ Empty | - | - |
+
+**Total Graphed: 9,538 nodes across 6 complete graphs**
+
+---
+
+*Last Updated: 2026-05-02 | All graphify results consolidated*

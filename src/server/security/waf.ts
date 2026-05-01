@@ -541,6 +541,37 @@ function evaluateBotSignals(
     return [];
 }
 
+function isTrustedProcedureMultipartMutation(
+    request: NextRequest,
+    authCookie: string | null
+): boolean {
+    if (!authCookie) {
+        return false;
+    }
+
+    const method = request.method.toUpperCase();
+    if (method !== 'PUT' && method !== 'PATCH') {
+        return false;
+    }
+
+    const pathname = request.nextUrl.pathname;
+    if (!pathname.startsWith('/api/procedures/')) {
+        return false;
+    }
+
+    const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
+    if (!contentType.includes('multipart/form-data')) {
+        return false;
+    }
+
+    const secFetchSite = (request.headers.get('sec-fetch-site') ?? '').toLowerCase();
+    if (secFetchSite && secFetchSite !== 'same-origin') {
+        return false;
+    }
+
+    return true;
+}
+
 function evaluateBlockedIps(clientIp: string): WafRuleMatch[] {
     // Check static blocked IPs (loaded at module initialization)
     if (BLOCKED_IPS.has(clientIp)) {
@@ -813,6 +844,10 @@ export function evaluateWafRequest(
         Boolean(request.headers.get(JS_CHALLENGE_BYPASS_HEADER)) ||
         Boolean(request.headers.get(CAPTCHA_HEADER)) ||
         readCookie(cookieHeader, 'amc_bot_challenge') === 'passed';
+    const trustedProcedureMultipartMutation = isTrustedProcedureMultipartMutation(
+        request,
+        authCookie
+    );
 
     const inspectionInput = formatInspectionSource(request, context.requestId);
 
@@ -837,18 +872,26 @@ export function evaluateWafRequest(
     // For login endpoint, skip OWASP rules that might false positive on credentials
     // Login has its own input validation and rate limiting
     const matches: WafRuleMatch[] = [
-        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, OWASP_RULES)),
-        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, PHI_AND_FHIR_RULES)),
+        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+            ? []
+            : runRegexRules(inspectionInput, OWASP_RULES)),
+        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+            ? []
+            : runRegexRules(inspectionInput, PHI_AND_FHIR_RULES)),
         ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, DDOS_SIGNATURE_RULES)),
         ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, VIRTUAL_PATCH_RULES)),
         // Cloudflare WAF: SQLi/XSS rules - skip for login, has its own validation
-        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, CLOUDFLARE_SQLI_RULES)),
+        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+            ? []
+            : runRegexRules(inspectionInput, CLOUDFLARE_SQLI_RULES)),
         // CSRF bypass check - already exempted for login in evaluateCsrfBypass
         ...evaluateCsrfBypass(request, authCookie),
         // Bot signals - skip for login as it's a public endpoint
         ...(isLoginEndpoint ? [] : evaluateBotSignals(request, userAgent, hasChallengeBypass)),
         // Session hijack - not applicable for login (no session yet)
-        ...(isLoginEndpoint ? [] : evaluateSessionHijack(request, userAgent, clientIp, authCookie)),
+        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+            ? []
+            : evaluateSessionHijack(request, userAgent, clientIp, authCookie)),
         // Geo-blocking - already exempted for login in evaluateGeoBlocking
         ...evaluateGeoBlocking(pathname, context.geoCountry),
         // Blocked IPs and high-risk countries - always check these for security
