@@ -526,9 +526,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 values[`sec__${section.key}__summary`] = section.summary;
             }
             if (section.bullets && section.bullets.filter(Boolean).length > 0) {
-                values[`sec__${section.key}__bullets`] = section.bullets
-                    .filter(Boolean)
-                    .join('\n');
+                values[`sec__${section.key}__bullets`] = section.bullets.filter(Boolean).join('\n');
             }
         }
 
@@ -2959,13 +2957,51 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 key: 'description',
                                 label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
                                 type: 'textarea',
-                                placeholder: 'Krótki opis wyświetlany na karcie i jako lead w modalu',
+                                placeholder:
+                                    'Krótki opis wyświetlany na karcie i jako lead w modalu',
                             },
                             {
                                 key: 'procedure_duration_display',
                                 label: '⏱ Czas zabiegu — chip w nagłówku modalu',
                                 type: 'text',
-                                placeholder: 'np. 45 min · 1–2 h (widoczne w nagłówku modalu i na karcie)',
+                                placeholder:
+                                    'np. 45 min · 1–2 h (widoczne w nagłówku modalu i na karcie)',
+                            },
+                            {
+                                key: 'about_procedure',
+                                label: '📄 O zabiegu — szczegółowy opis',
+                                type: 'textarea',
+                                placeholder: 'Szczegółowy opis zabiegu',
+                            },
+                            {
+                                key: 'indications',
+                                label: '✅ Wskazania — kiedy zabieg jest zalecany',
+                                type: 'textarea',
+                                placeholder: 'Wskazania do zabiegu',
+                            },
+                            {
+                                key: 'effects',
+                                label: '✨ Efekty zabiegu',
+                                type: 'textarea',
+                                placeholder: 'Opis oczekiwanych efektów',
+                            },
+                            {
+                                key: 'procedure_course',
+                                label: '🧭 Przebieg zabiegu',
+                                type: 'textarea',
+                                placeholder: 'Jak wygląda zabieg krok po kroku',
+                            },
+                            {
+                                key: 'preparation_for_procedure',
+                                label: '🧪 Przygotowanie do zabiegu',
+                                type: 'textarea',
+                                placeholder: 'Jak przygotować się do zabiegu',
+                            },
+                            {
+                                key: 'convalescence',
+                                label: '🩺 Rekonwalescencja',
+                                type: 'textarea',
+                                placeholder: 'Zalecenia po zabiegu i okres zdrowienia',
                             },
                             /* ── Sekcje opisu zabiegu — dynamiczne (generator sekcji) ── */
                             ...sectionTranslationFields,
@@ -2987,6 +3023,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             name: formData.name,
                             description: formData.description,
                             procedure_duration_display: treatmentData.duration,
+                            about_procedure: treatmentData.about_procedure,
+                            indications: treatmentData.indications,
+                            effects: treatmentData.effects,
+                            procedure_course: treatmentData.procedure_course,
+                            preparation_for_procedure: treatmentData.preparation_for_procedure,
+                            convalescence: treatmentData.convalescence,
                             ...sectionSourceValues,
                             seo_title: seoData.seo_title,
                             seo_description: seoData.seo_description,

@@ -38,8 +38,16 @@ class HuggingFaceTranslationError extends Error {
     }
 }
 
-function isAllowedTranslatableField(entityType: string, allowedFields: string[], field: string): boolean {
+function isAllowedTranslatableField(
+    entityType: string,
+    allowedFields: string[],
+    field: string
+): boolean {
     if (allowedFields.includes(field)) {
+        return true;
+    }
+
+    if (entityType === 'procedures' && /^sec__.+__(title|body|summary|bullets)$/.test(field)) {
         return true;
     }
 
@@ -368,7 +376,9 @@ ${JSON.stringify(fields, null, 2)}`;
                 }
 
                 const normalized: Record<string, string> = {};
-                for (const [fieldName, value] of Object.entries(parsed as Record<string, unknown>)) {
+                for (const [fieldName, value] of Object.entries(
+                    parsed as Record<string, unknown>
+                )) {
                     if (typeof value === 'string') {
                         normalized[fieldName] = value.trim();
                         continue;

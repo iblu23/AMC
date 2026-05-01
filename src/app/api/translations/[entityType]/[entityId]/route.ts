@@ -31,8 +31,16 @@ interface TranslationInputMetadata {
     verifiedBy?: number;
 }
 
-function isAllowedTranslatableField(entityType: string, allowedFields: string[], field: string): boolean {
+function isAllowedTranslatableField(
+    entityType: string,
+    allowedFields: string[],
+    field: string
+): boolean {
     if (allowedFields.includes(field)) {
+        return true;
+    }
+
+    if (entityType === 'procedures' && /^sec__.+__(title|body|summary|bullets)$/.test(field)) {
         return true;
     }
 
@@ -448,7 +456,10 @@ async function PUTHandler(
                 });
                 savedCount += 1;
 
-                if (entityType === 'price_catalog_entries' && fieldName === 'additional_cost_labels') {
+                if (
+                    entityType === 'price_catalog_entries' &&
+                    fieldName === 'additional_cost_labels'
+                ) {
                     await upsertIndexedAdditionalCostLabelTranslations({
                         entityId: parsedEntityId,
                         lang: localeMeta.lang,
