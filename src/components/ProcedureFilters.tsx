@@ -16,6 +16,7 @@ import {
 import ProcedureCard from './ProcedureCard';
 import SmartImage from '@/components/images/SmartImage';
 import { getProcedureCategoryMatchKey } from '@/lib/procedureCategoryVisuals';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
@@ -56,6 +57,7 @@ interface ProcedureFiltersProps {
         subCategoryKey: string | null,
         itemKey: string
     ) => void;
+    onPrefetchData?: (slug: string) => void;
 }
 
 const LEGACY_ICON_URLS = new Set(['/inne-icon.png']);
@@ -95,7 +97,9 @@ const getCategoryIcon = (category: Pick<ProcedureCategory, 'key' | 'name'>): Luc
 
 const CategoryIcon = ({ category }: { category: ProcedureCategory }) => {
     const customIconUrl =
-        category.iconUrl && !isLegacyIconUrl(category.iconUrl) ? category.iconUrl : null;
+        category.iconUrl && !isLegacyIconUrl(category.iconUrl)
+            ? resolveMediaUrl(category.iconUrl)
+            : null;
     const Icon = getCategoryIcon(category);
 
     return (
@@ -129,6 +133,7 @@ const SubcategorySection = memo(
         isExpanded,
         onToggle,
         onProcedureClick,
+        onPrefetchData,
     }: {
         sub: ProcedureSubcategoryView;
         categoryKey: string;
@@ -140,6 +145,7 @@ const SubcategorySection = memo(
             subKey: string | null,
             itemKey: string
         ) => void;
+        onPrefetchData?: (slug: string) => void;
     }) => {
         const { t } = useTranslation();
 
@@ -201,9 +207,8 @@ const SubcategorySection = memo(
                                             duration={item.duration}
                                             price={item.price}
                                             index={idx}
-                                            onClick={(e) =>
-                                                onProcedureClick(e, categoryKey, sub.key, item.key)
-                                            }
+                                            onClick={onProcedureClick}
+                                            onPrefetchData={onPrefetchData}
                                         />
                                     ))}
                                 </div>
@@ -226,6 +231,7 @@ const CategorySection = memo(
         onCategoryToggle,
         onSubcategoryToggle,
         onProcedureClick,
+        onPrefetchData,
         index,
     }: {
         category: ProcedureCategory;
@@ -239,12 +245,15 @@ const CategorySection = memo(
             subKey: string | null,
             itemKey: string
         ) => void;
+        onPrefetchData?: (slug: string) => void;
         index: number;
     }) => {
         const { t } = useTranslation();
         const sectionRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
-        const categoryImage = category.backgroundImageUrl;
+        const categoryImage = category.backgroundImageUrl
+            ? resolveMediaUrl(category.backgroundImageUrl)
+            : undefined;
         const categoryAccent =
             'from-[color:var(--beige-pearl-hex,#fbf7f1)]/90 via-[color:var(--beige-light-hex,#e8d9ca)]/70 to-[color:var(--beige-rich-hex,#d6b79a)]/60';
         const totalItems =
@@ -382,6 +391,7 @@ const CategorySection = memo(
                                                 isExpanded={expandedSubcategory.includes(sub.key)}
                                                 onToggle={() => onSubcategoryToggle(sub.key)}
                                                 onProcedureClick={onProcedureClick}
+                                                onPrefetchData={onPrefetchData}
                                             />
                                         ))}
                                     </div>
@@ -399,14 +409,8 @@ const CategorySection = memo(
                                                 duration={item.duration}
                                                 price={item.price}
                                                 index={idx}
-                                                onClick={(e) =>
-                                                    onProcedureClick(
-                                                        e,
-                                                        category.key,
-                                                        null,
-                                                        item.key
-                                                    )
-                                                }
+                                                onClick={onProcedureClick}
+                                                onPrefetchData={onPrefetchData}
                                             />
                                         ))}
                                     </div>
@@ -429,6 +433,7 @@ const ProcedureFilters = ({
     onCategoryToggle,
     onSubcategoryToggle,
     onProcedureClick,
+    onPrefetchData,
 }: ProcedureFiltersProps) => {
     return (
         <div className="space-y-5">
@@ -441,6 +446,7 @@ const ProcedureFilters = ({
                     onCategoryToggle={onCategoryToggle}
                     onSubcategoryToggle={onSubcategoryToggle}
                     onProcedureClick={onProcedureClick}
+                    onPrefetchData={onPrefetchData}
                     index={index}
                 />
             ))}

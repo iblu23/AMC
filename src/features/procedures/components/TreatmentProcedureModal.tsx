@@ -129,6 +129,8 @@ export interface TreatmentProcedureModalProps {
     lazyLoadHeavyContent?: boolean;
     onOpenChange?: (open: boolean) => void;
     className?: string;
+    /** True while full procedure data is being fetched after optimistic open. */
+    loading?: boolean;
 }
 
 function resolveMessage(messages: MessagesMap, key: string): string | undefined {
@@ -332,11 +334,13 @@ export function TreatmentProcedureModal({
     lazyLoadHeavyContent = false,
     onOpenChange,
     className = '',
+    loading = false,
 }: TreatmentProcedureModalProps) {
     const locale = useLocale() as SupportedLocale;
     const currentMessages = useMessages() as MessagesMap;
     const [mounted, setMounted] = useState(false);
     const [internalOpen, setInternalOpen] = useState(false);
+    const [heavyContentVisible, setHeavyContentVisible] = useState(!lazyLoadHeavyContent);
 
     const generatedId = useId();
     const triggerId = `treatment-modal-trigger-${generatedId}`;
@@ -406,6 +410,22 @@ export function TreatmentProcedureModal({
             }
         };
     }, [isOpen]);
+
+    useEffect(() => {
+        if (!isOpen || !lazyLoadHeavyContent) return;
+        // Double-RAF: first frame commits the modal skeleton to screen,
+        // second frame renders heavy sections after the browser has painted.
+        let outer: number;
+        let inner: number;
+        outer = requestAnimationFrame(() => {
+            inner = requestAnimationFrame(() => setHeavyContentVisible(true));
+        });
+        return () => {
+            cancelAnimationFrame(outer);
+            cancelAnimationFrame(inner);
+            setHeavyContentVisible(false);
+        };
+    }, [isOpen, lazyLoadHeavyContent]);
 
     // Derive modal content directly from props in render (useMemo) rather than via useEffect+setState.
     // The useEffect/setState approach creates a one-render lag: Chrome's React 18 concurrent
@@ -551,7 +571,7 @@ export function TreatmentProcedureModal({
             ? createPortal(
                   <div className="fixed inset-0 z-[9999] overflow-y-auto overscroll-contain amc-modal-overlay p-3 sm:p-6">
                       <div
-                          className="absolute inset-0 bg-[rgba(9,12,20,0.55)] backdrop-blur-xl"
+                          className="absolute inset-0 bg-[rgba(9,12,20,0.55)] backdrop-blur-xl amc-backdrop-enter"
                           aria-hidden="true"
                           onClick={closeModal}
                       />
@@ -570,7 +590,7 @@ export function TreatmentProcedureModal({
                                   aria-modal="true"
                                   aria-labelledby={titleId}
                                   aria-describedby={showHeaderSummary ? summaryId : undefined}
-                                  className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] isolate border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl amc-modal-max-h ${className}`}
+                                  className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] isolate border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl amc-modal-max-h amc-modal-enter ${className}`}
                                   onClick={(event) => event.stopPropagation()}
                               >
                                   <div
@@ -641,6 +661,16 @@ export function TreatmentProcedureModal({
                                           <SectionDivider />
                                       </div>
 
+                                      {loading && (!modalState?.content.structuredSections.length) ? (
+                                          <div className="space-y-4 py-2" aria-busy="true" aria-label="Loading procedure details">
+                                              <div className="h-3 w-3/4 rounded-full bg-slate-200/80 animate-pulse" />
+                                              <div className="h-3 w-full rounded-full bg-slate-200/80 animate-pulse" />
+                                              <div className="h-3 w-5/6 rounded-full bg-slate-200/80 animate-pulse" />
+                                              <div className="mt-6 h-24 w-full rounded-2xl bg-slate-100/90 animate-pulse" />
+                                              <div className="h-24 w-full rounded-2xl bg-slate-100/90 animate-pulse" />
+                                          </div>
+                                      ) : null}
+
                                       {sections ? (
                                           <div className="space-y-6 sm:space-y-8">
                                               {showOverviewSection ? (
@@ -708,7 +738,7 @@ export function TreatmentProcedureModal({
                                                   </section>
                                               ) : null}
 
-                                              {modalState.content.structuredSections.length > 0 ? (
+                                              {heavyContentVisible && modalState.content.structuredSections.length > 0 ? (
                                                   <>
                                                       {/* Separator between overview and structured blocks only. When overview is hidden, the divider under the header is enough—avoids a double line and empty band before the first clinical section. */}
                                                       {showOverviewSection ? (
@@ -785,7 +815,7 @@ export function TreatmentProcedureModal({
 
                                               <SectionDivider />
 
-                                              {modalState.content.doctors.length > 0 ? (
+                                              {heavyContentVisible && modalState.content.doctors.length > 0 ? (
                                                   <section
                                                       aria-label="Assigned doctors"
                                                       className="space-y-4"
@@ -897,7 +927,7 @@ export function TreatmentProcedureModal({
                                                   ) : null}
                                               </section>
 
-                                              {faqAccordionItems.length > 0 ? (
+                                              {heavyContentVisible && faqAccordionItems.length > 0 ? (
                                                   <>
                                                       <SectionDivider />
                                                       <section

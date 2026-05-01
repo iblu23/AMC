@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SmartImage from '@/components/images/SmartImage';
-import VideoPlayer from '@/components/VideoPlayer';
 import { safeMediaSrc } from '@/utils/mediaUrl';
 import type { TreatmentStructuredSectionMediaItem } from '@/features/procedures/utils/treatmentStructuredSections';
 
@@ -12,12 +12,39 @@ interface StructuredSectionImageCarouselProps {
     sectionTitle: string;
 }
 
-export default function StructuredSectionImageCarousel({
+const StructuredSectionImageCarousel = memo(function StructuredSectionImageCarousel({
     items,
     sectionTitle,
 }: StructuredSectionImageCarouselProps) {
     const safeItems = useMemo(() => items.filter((item) => item.url.trim().length > 0), [items]);
+
+    const hasVideo = useMemo(() => safeItems.some((i) => i.type === 'video'), [safeItems]);
+
+    // Only register the VideoPlayer dynamic chunk when the carousel actually contains
+    // video items — prevents the chunk from being fetched for image-only procedures.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const VideoPlayer = useMemo(
+        () => (hasVideo ? dynamic(() => import('@/components/VideoPlayer'), { ssr: false }) : null),
+        [hasVideo]
+    );
+
     const [activeIndex, setActiveIndex] = useState(0);
+
+    const canPaginate = safeItems.length > 1;
+
+    const goPrev = useCallback(() => {
+        if (!canPaginate) return;
+        setActiveIndex((prev) => (prev - 1 + safeItems.length) % safeItems.length);
+    }, [canPaginate, safeItems.length]);
+
+    const goNext = useCallback(() => {
+        if (!canPaginate) return;
+        setActiveIndex((prev) => (prev + 1) % safeItems.length);
+    }, [canPaginate, safeItems.length]);
+
+    const handleIndicatorClick = useCallback((index: number) => {
+        setActiveIndex(index);
+    }, []);
 
     if (safeItems.length === 0) {
         return null;
@@ -25,17 +52,6 @@ export default function StructuredSectionImageCarousel({
 
     const clampedIndex = Math.min(activeIndex, safeItems.length - 1);
     const activeItem = safeItems[clampedIndex];
-    const canPaginate = safeItems.length > 1;
-
-    const goPrev = () => {
-        if (!canPaginate) return;
-        setActiveIndex((prev) => (prev - 1 + safeItems.length) % safeItems.length);
-    };
-
-    const goNext = () => {
-        if (!canPaginate) return;
-        setActiveIndex((prev) => (prev + 1) % safeItems.length);
-    };
 
     return (
         <div className="space-y-3">
@@ -50,7 +66,7 @@ export default function StructuredSectionImageCarousel({
                 />
                 <div className="relative aspect-video p-2 sm:p-2.5">
                     <div className="relative h-full w-full overflow-hidden rounded-[0.95rem] border border-white/65 bg-[linear-gradient(165deg,rgba(255,255,255,0.92)_0%,rgba(245,248,252,0.8)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
-                        {activeItem.type === 'video' ? (
+                        {activeItem.type === 'video' && VideoPlayer ? (
                             <VideoPlayer
                                 src={safeMediaSrc(activeItem.url)}
                                 poster={
@@ -101,7 +117,7 @@ export default function StructuredSectionImageCarousel({
                         <button
                             key={`${item.url}-${index}`}
                             type="button"
-                            onClick={() => setActiveIndex(index)}
+                            onClick={() => handleIndicatorClick(index)}
                             aria-label={`Show image ${index + 1}`}
                             className={`h-2.5 rounded-full transition-all duration-200 ${
                                 index === clampedIndex
@@ -114,4 +130,6 @@ export default function StructuredSectionImageCarousel({
             ) : null}
         </div>
     );
-}
+});
+
+export default StructuredSectionImageCarousel;

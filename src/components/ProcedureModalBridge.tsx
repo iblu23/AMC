@@ -62,6 +62,7 @@ interface ProcedureItemLike {
 interface ProcedureModalBridgeProps {
     selectedItem: ProcedureItemLike | null;
     onClose: () => void;
+    loading?: boolean;
 }
 
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
@@ -168,7 +169,7 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
     };
 }
 
-export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgeProps) {
+export function ProcedureModal({ selectedItem, onClose, loading }: ProcedureModalBridgeProps) {
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
 
@@ -205,6 +206,7 @@ export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgePr
             open
             onClose={onClose}
             lazyLoadHeavyContent
+            loading={loading}
             className="max-w-6xl"
         />
     );

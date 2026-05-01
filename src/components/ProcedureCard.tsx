@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Clock, ArrowRight, Layers } from 'lucide-react';
@@ -50,6 +50,17 @@ const STATUS_CONFIG: Record<
     },
 };
 
+// ─── Modal prefetch ───────────────────────────────────────────────────────────
+
+let _modalChunkPrefetched = false;
+function prefetchModalChunk(): void {
+    if (_modalChunkPrefetched) return;
+    _modalChunkPrefetched = true;
+    import('./ProcedureModalBridge').catch(() => {
+        _modalChunkPrefetched = false;
+    });
+}
+
 // ─── StepProgress ─────────────────────────────────────────────────────────────
 
 const StepProgress = ({ count, max = 5 }: { count: number; max?: number }) => {
@@ -90,7 +101,14 @@ interface ProcedureCardProps {
     stepCount?: number;
     status?: ProcedureStatus;
     index?: number;
-    onClick: (e: React.MouseEvent) => void;
+    onClick: (
+        e: React.MouseEvent,
+        categoryKey: string,
+        subCategoryKey: string | null,
+        itemKey: string
+    ) => void;
+    /** Called on pointer enter to start pre-fetching procedure API data. */
+    onPrefetchData?: (slug: string) => void;
 }
 
 // ─── ProcedureCard ────────────────────────────────────────────────────────────
@@ -108,6 +126,7 @@ const ProcedureCard = ({
     status = 'available',
     index = 0,
     onClick,
+    onPrefetchData,
 }: ProcedureCardProps) => {
     const { t } = useTranslation();
     const cardRef = useRef<HTMLDivElement>(null);
@@ -156,11 +175,20 @@ const ProcedureCard = ({
                 whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.012 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
                 transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                onClick={onClick}
+                onPointerEnter={() => {
+                    prefetchModalChunk();
+                    onPrefetchData?.(itemKey);
+                }}
+                onClick={(e: React.MouseEvent) => onClick(e, categoryKey, subCategoryKey, itemKey)}
                 onKeyDown={(e: React.KeyboardEvent) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        onClick(e as unknown as React.MouseEvent);
+                        onClick(
+                            e as unknown as React.MouseEvent,
+                            categoryKey,
+                            subCategoryKey,
+                            itemKey
+                        );
                     }
                 }}
                 role="button"
@@ -412,4 +440,4 @@ const ProcedureCard = ({
     );
 };
 
-export default ProcedureCard;
+export default memo(ProcedureCard);

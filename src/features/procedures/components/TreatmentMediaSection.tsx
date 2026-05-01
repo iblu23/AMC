@@ -1,10 +1,15 @@
 'use client';
 
 import { memo, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { ReactVideoPlayer } from '@/lib/video-player';
 import type { VideoSource } from '@/lib/video-player/types';
 import { safeMediaSrc } from '@/utils/mediaUrl';
+
+const ReactVideoPlayer = dynamic(
+    () => import('@/lib/video-player').then((mod) => mod.ReactVideoPlayer),
+    { ssr: false }
+);
 
 export type TreatmentMediaType = 'image' | 'video' | 'document';
 
@@ -117,7 +122,7 @@ export default function TreatmentMediaSection({ title, items }: TreatmentMediaSe
                 {dedupedItems.map((media) => (
                     <article
                         key={media.id}
-                        className="overflow-hidden rounded-2xl border border-white/45 bg-white/70 p-3 shadow-[0_16px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+                        className="overflow-hidden rounded-2xl border border-white/45 bg-white/70 p-3 shadow-[0_16px_34px_rgba(15,23,42,0.16)] backdrop-blur-md [content-visibility:auto] [contain-intrinsic-size:320px]"
                     >
                         <div className="overflow-hidden rounded-xl border border-white/55 bg-slate-100">
                             {media.type === 'image' && (

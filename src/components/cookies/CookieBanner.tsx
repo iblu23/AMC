@@ -15,7 +15,7 @@ export function CookieBanner() {
     const [isReady, setIsReady] = useState(false);
     useEffect(() => {
         if (!showBanner && !showSettings) return;
-        const id = globalThis.setTimeout(() => setIsReady(true), 1200);
+        const id = globalThis.setTimeout(() => setIsReady(true), 3500);
         return () => globalThis.clearTimeout(id);
     }, [showBanner, showSettings]);
 

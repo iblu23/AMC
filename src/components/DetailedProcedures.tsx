@@ -9,17 +9,16 @@ import { useTranslation } from 'react-i18next';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
 import ProcedureCard from './ProcedureCard';
-import DoctorSelectionCards from './pricing/DoctorSelectionCards';
 import {
     adminApi,
     AdminApiError,
+    type ApiResponse,
     type ProcedureMediaAsset,
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
     type ProcedureStructuredSection,
 } from '../services/adminApi';
 import SectionIntroPanel from './SectionIntroPanel';
-import ProcedureSearchBar from './ProcedureSearchBar';
 import {
     buildProcedureCategoryVisualMap,
     getProcedureCategoryMatchKey,
@@ -29,11 +28,11 @@ import {
     mergeProcedureStructuredSectionsFromTreatment,
     normalizeStructuredSectionsForModal,
 } from '@/features/procedures/utils/treatmentStructuredSections';
-import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import { usePricingDoctors } from '@/hooks/useDoctorPricing';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import PricingHeaderPanel from './pricing/PricingHeaderPanel';
 import type { PriceListFilterChip } from './pricing/priceListFilters';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 const ProcedureModal = dynamic(
     () => import('./ProcedureModalBridge').then((mod) => mod.ProcedureModal),
@@ -267,6 +266,7 @@ const DetailedProcedures = memo(
         const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
         const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
         const deferredSearchQuery = useDeferredValue(searchQuery);
+        const debouncedSearchQuery = useDebouncedValue(deferredSearchQuery, 300);
         const [loading, setLoading] = useState(true);
         const [error, setError] = useState<string | null>(null);
         const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -274,6 +274,12 @@ const DetailedProcedures = memo(
         const initialSlugHandledRef = useRef(false);
         const latestLoadRequestRef = useRef(0);
         const latestProcedureRequestRef = useRef(0);
+        const [loadingProcedureDetail, setLoadingProcedureDetail] = useState(false);
+        // Keyed by slug — stores in-flight or resolved promises so pointer-enter
+        // prefetches are consumed immediately on click without a second fetch.
+        const dataPrefetchCache = useRef(
+            new Map<string, Promise<[ApiResponse<Procedure>, ProcedureMediaAsset[]]>>()
+        );
 
         const {
             selectedProcedure,
@@ -284,6 +290,20 @@ const DetailedProcedures = memo(
             handleSubcategoryToggle,
         } = useProcedureFiltering();
         const { doctors: pricingDoctors } = usePricingDoctors();
+
+        const prefetchProcedureData = useCallback(
+            (slug: string) => {
+                if (dataPrefetchCache.current.has(slug)) return;
+                const promise = Promise.all([
+                    adminApi.getProcedure(slug, currentLang),
+                    fetchProcedureMediaAssets(slug),
+                ]) as Promise<[ApiResponse<Procedure>, ProcedureMediaAsset[]]>;
+                dataPrefetchCache.current.set(slug, promise);
+                // Evict after 30 s so stale data is never served from cache.
+                setTimeout(() => dataPrefetchCache.current.delete(slug), 30_000);
+            },
+            [currentLang]
+        );
 
         const hash = typeof window !== 'undefined' ? window.location.hash : '';
 
@@ -320,7 +340,7 @@ const DetailedProcedures = memo(
                     adminApi.getProcedures({
                         activeOnly: true,
                         lang: currentLang,
-                        search: deferredSearchQuery.trim() || undefined,
+                        search: debouncedSearchQuery.trim() || undefined,
                     }),
                     adminApi.getProcedureCategories(true),
                 ]);
@@ -350,7 +370,7 @@ const DetailedProcedures = memo(
                     setHasLoadedOnce(true);
                 }
             }
-        }, [currentLang, deferredSearchQuery]);
+        }, [currentLang, debouncedSearchQuery]);
 
         useEffect(() => {
             loadProcedures();
@@ -376,8 +396,10 @@ const DetailedProcedures = memo(
                     categoryMap.set(categoryName, {
                         key: slug,
                         name: categoryName,
-                        iconUrl: dbCategory?.iconUrl,
-                        backgroundImageUrl: dbCategory?.backgroundImageUrl,
+                        iconUrl: dbCategory?.iconUrl ? resolveMediaUrl(dbCategory.iconUrl) : undefined,
+                        backgroundImageUrl: dbCategory?.backgroundImageUrl
+                            ? resolveMediaUrl(dbCategory.backgroundImageUrl)
+                            : undefined,
                         subcategories: [],
                         items: [],
                     });
@@ -435,16 +457,43 @@ const DetailedProcedures = memo(
                 const requestId = latestProcedureRequestRef.current + 1;
                 latestProcedureRequestRef.current = requestId;
                 openingSlugRef.current = procedureSlug;
+
                 if (options?.updateUrl) {
                     const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSlug}`;
                     updateBrowserPath(nextPath, options.replaceHistory);
                 }
 
+                // OPTIMISTIC OPEN — show the modal immediately with card summary data
+                // so the user sees a response on the same frame as the click.
+                if (procedureSummary) {
+                    setSelectedProcedure({
+                        slug: procedureSummary.key,
+                        title: procedureSummary.name || procedureSlug,
+                        description: procedureSummary.description || '',
+                        image: procedureSummary.image,
+                        duration: procedureSummary.duration,
+                        requirements: procedureSummary.requirements,
+                        preparations: procedureSummary.preparations,
+                        contraindications: procedureSummary.contraindications,
+                        adverseEvents: procedureSummary.adverseEvents,
+                        steps: [],
+                        mediaAssets: [],
+                        assignedStaff: [],
+                        faqs: [],
+                        structuredSections: [],
+                    });
+                    setLoadingProcedureDetail(true);
+                }
+
                 try {
-                    const [response, mediaAssets] = await Promise.all([
-                        adminApi.getProcedure(procedureSlug, currentLang),
-                        fetchProcedureMediaAssets(procedureSlug),
-                    ]);
+                    // Consume pre-fetched promise from pointer-enter cache, or start fresh.
+                    const cachedPromise = dataPrefetchCache.current.get(procedureSlug);
+                    dataPrefetchCache.current.delete(procedureSlug);
+                    const [response, mediaAssets] = await (cachedPromise ??
+                        (Promise.all([
+                            adminApi.getProcedure(procedureSlug, currentLang),
+                            fetchProcedureMediaAssets(procedureSlug),
+                        ]) as Promise<[ApiResponse<Procedure>, ProcedureMediaAsset[]]>));
 
                     if (latestProcedureRequestRef.current !== requestId || !response.data) {
                         return;
@@ -516,6 +565,7 @@ const DetailedProcedures = memo(
                         openingSlugRef.current === procedureSlug
                     ) {
                         openingSlugRef.current = null;
+                        setLoadingProcedureDetail(false);
                     }
                 }
             },
@@ -547,16 +597,19 @@ const DetailedProcedures = memo(
             [categories, openProcedureBySlug]
         );
 
-        const handleProcedureClickWithData = async (
-            e: React.MouseEvent,
-            categoryKey: string,
-            subCategoryKey: string | null,
-            itemKey: string
-        ) => {
-            e.stopPropagation();
+        const handleProcedureClickWithData = useCallback(
+            async (
+                e: React.MouseEvent,
+                categoryKey: string,
+                subCategoryKey: string | null,
+                itemKey: string
+            ) => {
+                e.stopPropagation();
 
-            await handleProcedureSelect(categoryKey, subCategoryKey, itemKey);
-        };
+                await handleProcedureSelect(categoryKey, subCategoryKey, itemKey);
+            },
+            [handleProcedureSelect]
+        );
 
         const routeProcedureSlug = useMemo(
             () =>
@@ -662,22 +715,24 @@ const DetailedProcedures = memo(
         }, [categoryConstrainedCategories]);
 
         useEffect(() => {
-            if (!selectedCategoryKey) return;
-            const stillAvailable = categoryOptions.some((category) => category.key === selectedCategoryKey);
-            if (!stillAvailable) {
-                setSelectedCategoryKey(null);
+            if (selectedCategoryKey) {
+                const categoryStillAvailable = categoryOptions.some(
+                    (category) => category.key === selectedCategoryKey
+                );
+                if (!categoryStillAvailable) {
+                    setSelectedCategoryKey(null);
+                }
             }
-        }, [categoryOptions, selectedCategoryKey]);
 
-        useEffect(() => {
-            if (!selectedSubcategoryKey) return;
-            const stillAvailable = subcategoryOptions.some(
-                (subcategory) => subcategory.key === selectedSubcategoryKey
-            );
-            if (!stillAvailable) {
-                setSelectedSubcategoryKey(null);
+            if (selectedSubcategoryKey) {
+                const subcategoryStillAvailable = subcategoryOptions.some(
+                    (subcategory) => subcategory.key === selectedSubcategoryKey
+                );
+                if (!subcategoryStillAvailable) {
+                    setSelectedSubcategoryKey(null);
+                }
             }
-        }, [selectedSubcategoryKey, subcategoryOptions]);
+        }, [categoryOptions, selectedCategoryKey, selectedSubcategoryKey, subcategoryOptions]);
 
         const taxonomyFilteredCategories = useMemo(() => {
             return categoryConstrainedCategories
@@ -698,7 +753,8 @@ const DetailedProcedures = memo(
                 })
                 .filter(
                     (category) =>
-                        (category.items?.length ?? 0) > 0 || (category.subcategories?.length ?? 0) > 0
+                        (category.items?.length ?? 0) > 0 ||
+                        (category.subcategories?.length ?? 0) > 0
                 );
         }, [categoryConstrainedCategories, selectedSubcategoryKey]);
 
@@ -735,7 +791,8 @@ const DetailedProcedures = memo(
                     (sum, category) =>
                         sum +
                         (category.items?.length ?? 0) +
-                        (category.subcategories?.reduce((acc, sub) => acc + sub.items.length, 0) ?? 0),
+                        (category.subcategories?.reduce((acc, sub) => acc + sub.items.length, 0) ??
+                            0),
                     0
                 ),
             [taxonomyFilteredCategories]
@@ -743,6 +800,7 @@ const DetailedProcedures = memo(
 
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);
+            setLoadingProcedureDetail(false);
             updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
         }, [currentLang, pathname, setSelectedProcedure, updateBrowserPath]);
 
@@ -757,7 +815,9 @@ const DetailedProcedures = memo(
             const chips: PriceListFilterChip[] = [];
 
             if (selectedDoctorId !== null) {
-                const selectedDoctor = pricingDoctors.find((doctor) => doctor.id === selectedDoctorId);
+                const selectedDoctor = pricingDoctors.find(
+                    (doctor) => doctor.id === selectedDoctorId
+                );
                 if (selectedDoctor) {
                     chips.push({
                         id: `doctor-${selectedDoctor.id}`,
@@ -776,8 +836,8 @@ const DetailedProcedures = memo(
 
             if (selectedCategoryKey) {
                 const categoryLabel =
-                    categoryOptions.find((category) => category.key === selectedCategoryKey)?.label ??
-                    selectedCategoryKey;
+                    categoryOptions.find((category) => category.key === selectedCategoryKey)
+                        ?.label ?? selectedCategoryKey;
                 chips.push({
                     id: `category-${selectedCategoryKey}`,
                     category: t('pricing.categoryFilterLabel', 'Category'),
@@ -795,8 +855,9 @@ const DetailedProcedures = memo(
 
             if (selectedSubcategoryKey) {
                 const subcategoryLabel =
-                    subcategoryOptions.find((subcategory) => subcategory.key === selectedSubcategoryKey)
-                        ?.label ?? selectedSubcategoryKey;
+                    subcategoryOptions.find(
+                        (subcategory) => subcategory.key === selectedSubcategoryKey
+                    )?.label ?? selectedSubcategoryKey;
                 chips.push({
                     id: `subcategory-${selectedSubcategoryKey}`,
                     category: t('pricing.subcategoryFilterLabel', 'Subcategory'),
@@ -992,14 +1053,8 @@ const DetailedProcedures = memo(
                                                 duration={item.duration}
                                                 price={item.price}
                                                 index={idx}
-                                                onClick={(e) =>
-                                                    handleProcedureClickWithData(
-                                                        e,
-                                                        categoryKey,
-                                                        subCategoryKey,
-                                                        item.key
-                                                    )
-                                                }
+                                                onClick={handleProcedureClickWithData}
+                                                onPrefetchData={prefetchProcedureData}
                                             />
                                         )
                                     )}
@@ -1012,6 +1067,7 @@ const DetailedProcedures = memo(
                                     onCategoryToggle={handleCategoryToggle}
                                     onSubcategoryToggle={handleSubcategoryToggle}
                                     onProcedureClick={handleProcedureClickWithData}
+                                    onPrefetchData={prefetchProcedureData}
                                 />
                             )}
                         </div>
@@ -1020,6 +1076,7 @@ const DetailedProcedures = memo(
                             <ProcedureModal
                                 selectedItem={selectedProcedure}
                                 onClose={handleModalClose}
+                                loading={loadingProcedureDetail}
                             />
                         )}
                     </LayoutGroup>

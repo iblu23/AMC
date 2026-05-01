@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/design-system/utils/cn';
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
@@ -54,16 +54,15 @@ export default function TreatmentStructuredSectionsPanel({
     expandLabel,
     collapseLabel,
 }: TreatmentStructuredSectionsPanelProps) {
-    const [expandedById, setExpandedById] = useState<Record<string, boolean>>({});
-
-    useEffect(() => {
+    // Lazy initializer — runs once at mount, not in an effect, so sections
+    // are expanded from the first paint with no collapsed→expanded flash.
+    const [expandedById, setExpandedById] = useState<Record<string, boolean>>(() => {
         const initial: Record<string, boolean> = {};
         for (const s of sections) {
-            // Modal opens with all clinical/description sections expanded by default.
             initial[s.id] = true;
         }
-        setExpandedById(initial);
-    }, [sections]);
+        return initial;
+    });
 
     if (sections.length === 0) {
         return null;

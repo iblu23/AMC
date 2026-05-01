@@ -201,6 +201,8 @@ const CSP_SCRIPT_HASH_SOURCES = [
     // Allow known-safe inline JSON-LD payloads on homepage without re-introducing dynamic nonce reads.
     "'sha256-kgrMx0TkHqeBFROhyo4efT90N7g2WRbFHrj/tMMmTdA='",
     "'sha256-BxK6zyiY6KncJ0duIkIBThQrhue5f+DPLnNYs5iTdcM='",
+    // Allow inline script in node_modules_0r1dwin bundle (Lighthouse audit: sha256-jzvW...).
+    "'sha256-jzvWBoD1rDQhQKCXh8K3Y08oBaK1+zWAGGRMBZhwLWo='",
 ];
 
 const CSP_REPORT_GROUP = 'csp-endpoint';
