@@ -671,7 +671,7 @@ export function TreatmentProcedureModal({
                                           </div>
                                       ) : null}
 
-                                      {sections ? (
+                                      {sections && !(loading && !modalState.content.structuredSections.length) ? (
                                           <div className="space-y-6 sm:space-y-8">
                                               {showOverviewSection ? (
                                                   <section
