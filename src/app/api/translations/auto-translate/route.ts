@@ -42,9 +42,11 @@ const REQUEST_DEADLINE_MS = 240_000;
 // degrades and retries explode once the payload crosses ~12 fields.
 const FIELDS_PER_CHUNK = 8;
 // Per-attempt HF call timeout. With temperature 0 + small chunks, a healthy
-// router responds in 4-12 s. 25 s gives headroom for cold routes; larger
-// values just delay failover to the next API key.
-const HF_ATTEMPT_TIMEOUT_MS = 25_000;
+// router responds in 4-12 s. 40 s gives headroom for cold routes and the
+// longer section/FAQ body translations (sections stage can have bodies of
+// 1 000–4 000 characters per field, which push response size toward 4 096
+// tokens and need more generation time than short core fields).
+const HF_ATTEMPT_TIMEOUT_MS = 40_000;
 // Retries per (apiKey, chunk). 1 retry = 2 attempts before failover.
 const HF_RETRIES_PER_KEY = 1;
 // Concurrency ceiling for DB upserts within one language to avoid pool exhaust.
@@ -594,7 +596,12 @@ async function translateChunkWithFailover(
                     // Temperature 0 produces strictly deterministic JSON,
                     // dramatically reducing parse failures vs. 0.2.
                     0,
-                    2048,
+                    // 4 096 tokens: sections / FAQ stages can contain long
+                    // Polish body content (1 000–4 000 chars per field); the
+                    // previous 2 048 limit caused response truncation and thus
+                    // invalid JSON for section-heavy chunks, permanently
+                    // failing stages 2 and 5.
+                    4096,
                     attemptController.signal
                 );
                 clearTimeout(timeoutId);
@@ -673,18 +680,15 @@ async function translateChunkWithFailover(
                         }
 
                         if (keyIndex < ctx.apiKeys.length - 1) {
-                            log.warn(
-                                'Hugging Face translation quota reached, switching API key',
-                                {
-                                    route: '/api/translations/auto-translate',
-                                    keyIndex,
-                                    totalKeys: ctx.apiKeys.length,
-                                    sourceLang,
-                                    targetLang,
-                                    chunkIndex,
-                                    totalChunks,
-                                }
-                            );
+                            log.warn('Hugging Face translation quota reached, switching API key', {
+                                route: '/api/translations/auto-translate',
+                                keyIndex,
+                                totalKeys: ctx.apiKeys.length,
+                                sourceLang,
+                                targetLang,
+                                chunkIndex,
+                                totalChunks,
+                            });
                             break;
                         }
                     }

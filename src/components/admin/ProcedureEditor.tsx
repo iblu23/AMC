@@ -560,6 +560,22 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         const sections = treatmentData.structured_sections;
         if (!sections) return values;
 
+        // Flat-field fallbacks: when a structured section's body has not yet
+        // been filled (e.g. before Phase 4 runs), fall back to the
+        // corresponding top-level treatmentData field so the translation stage
+        // still has real Polish content to send instead of an empty string.
+        const bodyFallback: Record<string, string> = {
+            about_procedure: treatmentData.about_procedure,
+            indications: treatmentData.indications,
+            effects: treatmentData.effects,
+            procedure_course: treatmentData.procedure_course,
+            consultation_and_qualification: treatmentData.consultation_and_qualification,
+            preparation_for_procedure: treatmentData.preparation_for_procedure,
+            convalescence: treatmentData.convalescence,
+            contraindications: treatmentData.contraindications,
+            possible_complications: treatmentData.possible_complications,
+        };
+
         for (const section of sections) {
             const secSlug = procedureStructuredSectionTranslationSlug(sections, section);
             if (!secSlug) continue;
@@ -576,7 +592,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             }
 
             values[`sec__${secSlug}__title`] = section.title ?? '';
-            values[`sec__${secSlug}__body`] = section.body ?? '';
+            // Use flat-field fallback when the structured section body is empty.
+            values[`sec__${secSlug}__body`] =
+                section.body || bodyFallback[section.key] || '';
             if (section.summary) {
                 values[`sec__${secSlug}__summary`] = section.summary;
             }
@@ -586,7 +604,18 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
 
         return values;
-    }, [treatmentData.structured_sections]);
+    }, [
+        treatmentData.structured_sections,
+        treatmentData.about_procedure,
+        treatmentData.indications,
+        treatmentData.effects,
+        treatmentData.procedure_course,
+        treatmentData.consultation_and_qualification,
+        treatmentData.preparation_for_procedure,
+        treatmentData.convalescence,
+        treatmentData.contraindications,
+        treatmentData.possible_complications,
+    ]);
 
     const procedureNameSuggestions = useMemo(
         () =>
