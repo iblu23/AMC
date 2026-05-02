@@ -1711,13 +1711,21 @@ class AdminApiService {
         entityType: string,
         entityId: number,
         sourceLang: string,
-        fields: Record<string, string>
+        fields: Record<string, string>,
+        options?: { signal?: AbortSignal; targetLangs?: string[] }
     ) {
         return this.request<Record<string, Record<string, string>>>(
             '/translations/auto-translate',
             {
                 method: 'POST',
-                body: JSON.stringify({ entityType, entityId, sourceLang, fields }),
+                body: JSON.stringify({
+                    entityType,
+                    entityId,
+                    sourceLang,
+                    fields,
+                    ...(options?.targetLangs ? { targetLangs: options.targetLangs } : {}),
+                }),
+                signal: options?.signal,
             }
         );
     }

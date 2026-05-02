@@ -152,7 +152,7 @@ describe('TranslationTabs', () => {
         });
     });
 
-    // ── 3. Auto-translate ────────────────────────────────────────────────────
+    // ── 3. Auto-translate (staged: per-language stages) ──────────────────────
 
     describe('auto-translate', () => {
         async function setup() {
@@ -162,34 +162,53 @@ describe('TranslationTabs', () => {
             return screen.getByRole('button', { name: /auto-tłumacz/i });
         }
 
-        it('calls adminApi.autoTranslate with all 8 core fields in the payload', async () => {
-            autoTranslateMock.mockResolvedValue({
-                success: true,
-                data: {
-                    en: { about_procedure: 'About procedure EN' },
-                    de: { about_procedure: 'About procedure DE' },
-                },
-            });
+        it('calls adminApi.autoTranslate once per target language stage with all core fields', async () => {
+            autoTranslateMock.mockImplementation(
+                (_entityType, _entityId, _sourceLang, _fields, options?: { targetLangs?: string[] }) => {
+                    const lang = options?.targetLangs?.[0] ?? 'en';
+                    return Promise.resolve({
+                        success: true,
+                        data: { [lang]: { about_procedure: `About procedure ${lang.toUpperCase()}` } },
+                    });
+                }
+            );
             const btn = await setup();
             await userEvent.click(btn);
-            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledOnce());
+            // Expect 2 stage calls (no FAQ fields → only content stages: EN, DE)
+            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(2));
 
-            const [, , , fieldsArg] = autoTranslateMock.mock.calls[0] as [
-                string,
-                number,
-                string,
-                Record<string, string>,
-            ];
-            for (const field of CORE_PROCEDURE_FIELDS) {
-                expect(Object.keys(fieldsArg)).toContain(field.key);
+            for (const call of autoTranslateMock.mock.calls) {
+                const [, , , fieldsArg, options] = call as [
+                    string,
+                    number,
+                    string,
+                    Record<string, string>,
+                    { targetLangs?: string[] } | undefined,
+                ];
+                // Each stage carries every core field (none are FAQ-tagged)
+                for (const field of CORE_PROCEDURE_FIELDS) {
+                    expect(Object.keys(fieldsArg)).toContain(field.key);
+                }
+                // Each stage targets exactly one language
+                expect(options?.targetLangs).toBeDefined();
+                expect(options?.targetLangs?.length).toBe(1);
             }
+            const targetedLangs = autoTranslateMock.mock.calls.map(
+                (c) => (c as unknown as [unknown, unknown, unknown, unknown, { targetLangs?: string[] }])[4]?.targetLangs?.[0]
+            );
+            expect(targetedLangs.sort()).toEqual(['de', 'en']);
         });
 
-        it('clears the translating spinner after successful autoTranslate', async () => {
-            autoTranslateMock.mockResolvedValue({
-                success: true,
-                data: { en: { name: 'Rhinoplasty' }, de: { name: 'Rhinoplastik' } },
-            });
+        it('clears the translating spinner after all stages complete', async () => {
+            autoTranslateMock.mockImplementation(
+                (_entityType, _entityId, _sourceLang, _fields, options?: { targetLangs?: string[] }) => {
+                    const lang = options?.targetLangs?.[0] ?? 'en';
+                    return Promise.resolve({
+                        success: true,
+                        data: { [lang]: { name: lang === 'en' ? 'Rhinoplasty' : 'Rhinoplastik' } },
+                    });
+                }
+            );
             const btn = await setup();
             await userEvent.click(btn);
             await waitFor(
@@ -200,23 +219,153 @@ describe('TranslationTabs', () => {
         });
 
         /**
-         * 90-second translate timeout guard: same spy approach as the load-timeout test.
-         * Avoids running real 90-second timeouts in CI.
+         * Per-stage Promise.race timeout guard: same spy approach as the
+         * load-timeout test — avoids running real 90-second timeouts in CI.
          */
-        it('constructs a Promise.race with the translate-timeout guard on button click', async () => {
+        it('constructs a Promise.race for each stage timeout guard', async () => {
             const raceSpy = vi.spyOn(Promise, 'race');
-            autoTranslateMock.mockResolvedValue({
-                success: true,
-                data: { en: { name: 'Rhinoplasty' } },
-            });
+            autoTranslateMock.mockImplementation(
+                (_entityType, _entityId, _sourceLang, _fields, options?: { targetLangs?: string[] }) => {
+                    const lang = options?.targetLangs?.[0] ?? 'en';
+                    return Promise.resolve({
+                        success: true,
+                        data: { [lang]: { name: 'X' } },
+                    });
+                }
+            );
             const btn = await setup();
-            // Reset spy AFTER setup() so we only catch the translate race, not the load race
+            // Reset spy AFTER setup() so we only catch the translate races, not the load race
             raceSpy.mockClear();
             await userEvent.click(btn);
-            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledOnce());
-            // A Promise.race must have been called for the translate call
+            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(2));
+            // One Promise.race per stage — at least the first stage should
+            // have constructed one. (Two stages = two races in this fixture.)
             expect(raceSpy).toHaveBeenCalled();
             raceSpy.mockRestore();
+        });
+    });
+
+    // ── 5. Stage validator (1–N stepper) ─────────────────────────────────────
+
+    describe('1–N stage validator', () => {
+        async function setup(extraFields?: typeof CORE_PROCEDURE_FIELDS) {
+            const allFields = extraFields
+                ? [...CORE_PROCEDURE_FIELDS, ...extraFields]
+                : CORE_PROCEDURE_FIELDS;
+            const sourceValuesWithExtras: Record<string, string> = { ...SOURCE_VALUES };
+            if (extraFields) {
+                for (const f of extraFields) sourceValuesWithExtras[f.key] = `Source ${f.key}`;
+            }
+            getTranslationsMock.mockResolvedValue(EMPTY_TRANSLATIONS_RESPONSE);
+            render(
+                <TranslationTabs
+                    entityType="procedures"
+                    entityId={42}
+                    fields={allFields}
+                    sourceValues={sourceValuesWithExtras}
+                    sourceLang="pl"
+                />
+            );
+            await waitForLoaded();
+            return screen.getByRole('button', { name: /auto-tłumacz/i });
+        }
+
+        it('renders 2 stages (EN content + DE content) when there are no FAQ fields', async () => {
+            await setup();
+            const stepper = await screen.findByTestId('translation-stepper');
+            expect(stepper).toBeDefined();
+            expect(screen.getByTestId('stage-en-content')).toBeDefined();
+            expect(screen.getByTestId('stage-de-content')).toBeDefined();
+            expect(screen.queryByTestId('stage-en-faq')).toBeNull();
+            expect(screen.queryByTestId('stage-de-faq')).toBeNull();
+        });
+
+        it('renders all 4 stages for a procedure with FAQ fields', async () => {
+            await setup([
+                { key: 'sec__faq__faq_0__q', label: 'FAQ 0 Q', type: 'textarea' },
+                { key: 'sec__faq__faq_0__a', label: 'FAQ 0 A', type: 'textarea' },
+            ]);
+            expect(screen.getByTestId('stage-en-content')).toBeDefined();
+            expect(screen.getByTestId('stage-en-faq')).toBeDefined();
+            expect(screen.getByTestId('stage-de-content')).toBeDefined();
+            expect(screen.getByTestId('stage-de-faq')).toBeDefined();
+        });
+
+        it('marks each stage as done in order and reports 4/4 when all succeed', async () => {
+            autoTranslateMock.mockImplementation(
+                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                    const lang = options?.targetLangs?.[0] ?? 'en';
+                    const out: Record<string, string> = {};
+                    for (const k of Object.keys(fields)) out[k] = `${k}-${lang}`;
+                    return Promise.resolve({ success: true, data: { [lang]: out } });
+                }
+            );
+            const btn = await setup([
+                { key: 'sec__faq__faq_0__q', label: 'FAQ 0 Q', type: 'textarea' },
+                { key: 'sec__faq__faq_0__a', label: 'FAQ 0 A', type: 'textarea' },
+            ]);
+            await userEvent.click(btn);
+            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(4));
+            // After completion, every stage should carry data-stage-status="done"
+            await waitFor(() => {
+                for (const id of ['en-content', 'en-faq', 'de-content', 'de-faq']) {
+                    const stage = screen.getByTestId(`stage-${id}`);
+                    expect(stage.getAttribute('data-stage-status')).toBe('done');
+                }
+            });
+            // Stage call ordering: EN content → EN FAQ → DE content → DE FAQ
+            const order = autoTranslateMock.mock.calls.map((c) => {
+                const [, , , fields, options] = c as unknown as [
+                    unknown,
+                    unknown,
+                    unknown,
+                    Record<string, string>,
+                    { targetLangs?: string[] },
+                ];
+                const lang = options?.targetLangs?.[0];
+                const isFaq = Object.keys(fields).some((k) => /^sec__.+__faq_\d+__[qa]$/.test(k));
+                return `${lang}-${isFaq ? 'faq' : 'content'}`;
+            });
+            expect(order).toEqual(['en-content', 'en-faq', 'de-content', 'de-faq']);
+        });
+
+        it('marks the failing stage as failed and continues with later stages', async () => {
+            autoTranslateMock.mockImplementation(
+                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                    const lang = options?.targetLangs?.[0] ?? 'en';
+                    // Fail only the EN-content stage; allow others to succeed
+                    const isFaq = Object.keys(fields).some((k) => /^sec__.+__faq_\d+__[qa]$/.test(k));
+                    if (lang === 'en' && !isFaq) {
+                        return Promise.resolve({ success: false, error: 'HF outage' });
+                    }
+                    const out: Record<string, string> = {};
+                    for (const k of Object.keys(fields)) out[k] = `${k}-${lang}`;
+                    return Promise.resolve({ success: true, data: { [lang]: out } });
+                }
+            );
+            const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+            const btn = await setup([
+                { key: 'sec__faq__faq_0__q', label: 'FAQ 0 Q', type: 'textarea' },
+                { key: 'sec__faq__faq_0__a', label: 'FAQ 0 A', type: 'textarea' },
+            ]);
+            await userEvent.click(btn);
+            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(4));
+            await waitFor(() => {
+                expect(
+                    screen.getByTestId('stage-en-content').getAttribute('data-stage-status')
+                ).toBe('failed');
+                expect(
+                    screen.getByTestId('stage-en-faq').getAttribute('data-stage-status')
+                ).toBe('done');
+                expect(
+                    screen.getByTestId('stage-de-content').getAttribute('data-stage-status')
+                ).toBe('done');
+                expect(
+                    screen.getByTestId('stage-de-faq').getAttribute('data-stage-status')
+                ).toBe('done');
+            });
+            expect(alertSpy).toHaveBeenCalled();
+            alertSpy.mockRestore();
         });
     });
 

@@ -1,0 +1,200 @@
+{
+  "communities": {
+    "0": [
+      "store_now",
+      "tracing_generatespanid",
+      "tracing_generatetraceid",
+      "tracing_gettracecontextheaders",
+      "tracing_propagateopentelemetrycontext",
+      "tracing_randomhex",
+      "tracing_startspan",
+      "tracing_totraceparent",
+      "tracing_ts"
+    ],
+    "1": [
+      "init_hashtrace",
+      "init_initializeobservability",
+      "init_makesession",
+      "init_parseboolean",
+      "init_parsesamplerate",
+      "init_patchhistory",
+      "init_shouldsample",
+      "init_ts"
+    ],
+    "2": [
+      "store_currentroute",
+      "store_observabilityprovider",
+      "store_safeconnection",
+      "store_safedeviceinfo",
+      "store_safenetworkinfo",
+      "store_ts"
+    ],
+    "3": [
+      "store_getorcreateobservabilitystore",
+      "store_pushmetric",
+      "store_useobservabilitystore",
+      "tracing_endspan"
+    ],
+    "4": [
+      "store_createbasestate",
+      "store_createobservabilitystore"
+    ],
+    "5": [
+      "schema_ts"
+    ]
+  },
+  "cohesion": {
+    "0": 0.42,
+    "1": 0.46,
+    "2": 0.4,
+    "3": 0.67,
+    "4": 1.0,
+    "5": 1.0
+  },
+  "gods": [
+    {
+      "id": "store_getorcreateobservabilitystore",
+      "label": "getOrCreateObservabilityStore()",
+      "degree": 8
+    },
+    {
+      "id": "init_initializeobservability",
+      "label": "initializeObservability()",
+      "degree": 8
+    },
+    {
+      "id": "tracing_generatespanid",
+      "label": "generateSpanId()",
+      "degree": 6
+    },
+    {
+      "id": "init_makesession",
+      "label": "makeSession()",
+      "degree": 6
+    },
+    {
+      "id": "store_now",
+      "label": "now()",
+      "degree": 5
+    },
+    {
+      "id": "tracing_startspan",
+      "label": "startSpan()",
+      "degree": 5
+    },
+    {
+      "id": "store_pushmetric",
+      "label": "pushMetric()",
+      "degree": 4
+    },
+    {
+      "id": "tracing_randomhex",
+      "label": "randomHex()",
+      "degree": 4
+    },
+    {
+      "id": "tracing_gettracecontextheaders",
+      "label": "getTraceContextHeaders()",
+      "degree": 4
+    },
+    {
+      "id": "tracing_endspan",
+      "label": "endSpan()",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "endSpan()",
+      "target": "now()",
+      "source_files": [
+        "/home/iblu/AMC/lib/observability/tracing.ts",
+        "/home/iblu/AMC/lib/observability/store.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "makeSession()",
+      "target": "now()",
+      "source_files": [
+        "/home/iblu/AMC/lib/observability/init.ts",
+        "/home/iblu/AMC/lib/observability/store.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "getTraceContextHeaders()",
+      "target": "getOrCreateObservabilityStore()",
+      "source_files": [
+        "/home/iblu/AMC/lib/observability/tracing.ts",
+        "/home/iblu/AMC/lib/observability/store.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "startSpan()",
+      "target": "getOrCreateObservabilityStore()",
+      "source_files": [
+        "/home/iblu/AMC/lib/observability/tracing.ts",
+        "/home/iblu/AMC/lib/observability/store.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "initializeObservability()",
+      "target": "getOrCreateObservabilityStore()",
+      "source_files": [
+        "/home/iblu/AMC/lib/observability/init.ts",
+        "/home/iblu/AMC/lib/observability/store.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `getOrCreateObservabilityStore()` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`, `Community 4`?",
+      "why": "High betweenness centrality (0.288) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `initializeObservability()` connect `Community 1` to `Community 0`, `Community 3`?",
+      "why": "High betweenness centrality (0.265) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `now()` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`?",
+      "why": "High betweenness centrality (0.145) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 4 inferred relationships involving `getOrCreateObservabilityStore()` (e.g. with `getTraceContextHeaders()` and `startSpan()`) actually correct?",
+      "why": "`getOrCreateObservabilityStore()` has 4 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 3 inferred relationships involving `initializeObservability()` (e.g. with `getOrCreateObservabilityStore()` and `generateSpanId()`) actually correct?",
+      "why": "`initializeObservability()` has 3 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 2 inferred relationships involving `generateSpanId()` (e.g. with `makeSession()` and `initializeObservability()`) actually correct?",
+      "why": "`generateSpanId()` has 2 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 3 inferred relationships involving `makeSession()` (e.g. with `generateTraceId()` and `now()`) actually correct?",
+      "why": "`makeSession()` has 3 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
+}

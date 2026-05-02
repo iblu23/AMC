@@ -46,14 +46,14 @@
       "id": "footer_tsx",
       "label": "Footer.tsx",
       "file_type": "code",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L1"
     },
     {
       "id": "footer_localizehref",
       "label": "localizeHref()",
       "file_type": "code",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L144"
     },
     {
@@ -81,99 +81,92 @@
       "id": "detailedprocedures_tsx",
       "label": "DetailedProcedures.tsx",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L1"
     },
     {
       "id": "detailedprocedures_normalizedoctorids",
       "label": "normalizeDoctorIds()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L75"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L73"
     },
     {
       "id": "detailedprocedures_resolvelocalefrompathname",
       "label": "resolveLocaleFromPathname()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L136"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L134"
     },
     {
       "id": "detailedprocedures_extractprocedureslugfrompath",
       "label": "extractProcedureSlugFromPath()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L152"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L150"
     },
     {
       "id": "detailedprocedures_buildproceduresbasepath",
       "label": "buildProceduresBasePath()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L172"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L170"
     },
     {
       "id": "detailedprocedures_extractfaqsfromtreatment",
       "label": "extractFaqsFromTreatment()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L193"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L191"
     },
     {
       "id": "detailedprocedures_fetchproceduremediaassets",
       "label": "fetchProcedureMediaAssets()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L227"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L225"
     },
     {
       "id": "detailedprocedures_formatprocedurestocategories",
       "label": "formatProceduresToCategories()",
       "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L359"
-    },
-    {
-      "id": "detailedprocedures_handleprocedureclickwithdata",
-      "label": "handleProcedureClickWithData()",
-      "file_type": "code",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L550"
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L391"
     },
     {
       "id": "proceduremodalbridge_tsx",
       "label": "ProcedureModalBridge.tsx",
       "file_type": "code",
-      "source_file": "ProcedureModalBridge.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
       "source_location": "L1"
     },
     {
       "id": "proceduremodalbridge_resolvelocalefrompathname",
       "label": "resolveLocaleFromPathname()",
       "file_type": "code",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L69"
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L70"
     },
     {
       "id": "proceduremodalbridge_texttolist",
       "label": "textToList()",
       "file_type": "code",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L85"
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L86"
     },
     {
       "id": "proceduremodalbridge_mapproceduretotreatment",
       "label": "mapProcedureToTreatment()",
       "file_type": "code",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L96"
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L97"
     },
     {
       "id": "proceduremodalbridge_proceduremodal",
       "label": "ProcedureModal()",
       "file_type": "code",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L171"
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L178"
     },
     {
       "id": "introglasspanel_tsx",
@@ -550,29 +543,36 @@
       "id": "sectionintrobackground_tsx",
       "label": "SectionIntroBackground.tsx",
       "file_type": "code",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L1"
     },
     {
       "id": "sectionintrobackground_usedeferredcennikscene",
       "label": "useDeferredCennikScene()",
       "file_type": "code",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L23"
     },
     {
-      "id": "sectionintrobackground_sectionintrobackground",
-      "label": "SectionIntroBackground()",
+      "id": "sectionintrobackground_canoptimizebackgroundurl",
+      "label": "canOptimizeBackgroundUrl()",
       "file_type": "code",
-      "source_file": "SectionIntroBackground.tsx",
-      "source_location": "L76"
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
+      "source_location": "L95"
     },
     {
       "id": "procedurecard_tsx",
       "label": "ProcedureCard.tsx",
       "file_type": "code",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "procedurecard_prefetchmodalchunk",
+      "label": "prefetchModalChunk()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
+      "source_location": "L56"
     },
     {
       "id": "gallery_tsx",
@@ -781,22 +781,22 @@
       "id": "procedurefilters_tsx",
       "label": "ProcedureFilters.tsx",
       "file_type": "code",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L1"
     },
     {
       "id": "procedurefilters_islegacyiconurl",
       "label": "isLegacyIconUrl()",
       "file_type": "code",
-      "source_file": "ProcedureFilters.tsx",
-      "source_location": "L84"
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
+      "source_location": "L86"
     },
     {
       "id": "procedurefilters_getcategoryicon",
       "label": "getCategoryIcon()",
       "file_type": "code",
-      "source_file": "ProcedureFilters.tsx",
-      "source_location": "L87"
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
+      "source_location": "L89"
     },
     {
       "id": "hero_tsx",
@@ -816,14 +816,14 @@
       "id": "newsclient_tsx",
       "label": "NewsClient.tsx",
       "file_type": "code",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L1"
     },
     {
       "id": "newsclient_getnewslayoutkey",
       "label": "getNewsLayoutKey()",
       "file_type": "code",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L38"
     },
     {
@@ -893,7 +893,7 @@
       "id": "services_tsx",
       "label": "Services.tsx",
       "file_type": "code",
-      "source_file": "Services.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Services.tsx",
       "source_location": "L1"
     },
     {
@@ -991,63 +991,63 @@
       "id": "featuredprocedures_tsx",
       "label": "FeaturedProcedures.tsx",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L1"
     },
     {
       "id": "featuredprocedures_getitemsperview",
       "label": "getItemsPerView()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L35"
     },
     {
       "id": "featuredprocedures_getscrollstep",
       "label": "getScrollStep()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L42"
     },
     {
       "id": "featuredprocedures_setcarouselposition",
       "label": "setCarouselPosition()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L44"
     },
     {
       "id": "featuredprocedures_plumborder",
       "label": "PlumBorder()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L59"
     },
     {
       "id": "featuredprocedures_procedureskeletoncard",
       "label": "ProcedureSkeletonCard()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L87"
     },
     {
       "id": "featuredprocedures_handlescroll",
       "label": "handleScroll()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L287"
     },
     {
       "id": "featuredprocedures_handleresize",
       "label": "handleResize()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L291"
     },
     {
       "id": "featuredprocedures_loadfeaturedprocedures",
       "label": "loadFeaturedProcedures()",
       "file_type": "code",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L340"
     },
     {
@@ -1229,7 +1229,7 @@
       "id": "aboutsection_tsx",
       "label": "AboutSection.tsx",
       "file_type": "code",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L1"
     },
     {
@@ -2507,25 +2507,11 @@
       "source_location": "L1"
     },
     {
-      "id": "proceduredesignermodal_normalizetextlist",
-      "label": "normalizeTextList()",
-      "file_type": "code",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureDesignerModal.tsx",
-      "source_location": "L28"
-    },
-    {
-      "id": "proceduredesignermodal_normalizeurl",
-      "label": "normalizeUrl()",
-      "file_type": "code",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureDesignerModal.tsx",
-      "source_location": "L31"
-    },
-    {
       "id": "proceduredesignermodal_proceduredesignermodal",
       "label": "ProcedureDesignerModal()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureDesignerModal.tsx",
-      "source_location": "L41"
+      "source_location": "L29"
     },
     {
       "id": "admin_adminnavigationaccess_ts",
@@ -2770,49 +2756,49 @@
       "label": "ScoreMeter()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L99"
+      "source_location": "L104"
     },
     {
       "id": "procedureseofields_handleautogenerate",
       "label": "handleAutoGenerate()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L248"
+      "source_location": "L254"
     },
     {
       "id": "procedureseofields_handlegenerateslug",
       "label": "handleGenerateSlug()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L261"
+      "source_location": "L268"
     },
     {
       "id": "procedureseofields_update",
       "label": "update()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L270"
+      "source_location": "L278"
     },
     {
       "id": "procedureseofields_handleinjecthreflangeverywhere",
       "label": "handleInjectHreflangEverywhere()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L274"
+      "source_location": "L282"
     },
     {
       "id": "procedureseofields_handleinjectschemamarkup",
       "label": "handleInjectSchemaMarkup()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L306"
+      "source_location": "L314"
     },
     {
       "id": "procedureseofields_handleformatschemamarkup",
       "label": "handleFormatSchemaMarkup()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L329"
+      "source_location": "L337"
     },
     {
       "id": "admin_adminapp_tsx",
@@ -2836,242 +2822,249 @@
       "source_location": "L1"
     },
     {
+      "id": "procedureeditor_procedurestructuredsectiontranslationslug",
+      "label": "procedureStructuredSectionTranslationSlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L117"
+    },
+    {
       "id": "procedureeditor_loaddata",
       "label": "loadData()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L565"
+      "source_location": "L619"
     },
     {
       "id": "procedureeditor_generatetempid",
       "label": "generateTempId()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L776"
+      "source_location": "L830"
     },
     {
       "id": "procedureeditor_addstep",
       "label": "addStep()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L778"
+      "source_location": "L832"
     },
     {
       "id": "procedureeditor_updatestep",
       "label": "updateStep()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L789"
+      "source_location": "L843"
     },
     {
       "id": "procedureeditor_handlestepimagechange",
       "label": "handleStepImageChange()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L793"
+      "source_location": "L847"
     },
     {
       "id": "procedureeditor_removestepimage",
       "label": "removeStepImage()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L800"
+      "source_location": "L854"
     },
     {
       "id": "procedureeditor_confirmdeletestep",
       "label": "confirmDeleteStep()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L808"
+      "source_location": "L862"
     },
     {
       "id": "procedureeditor_executedeletestep",
       "label": "executeDeleteStep()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L824"
+      "source_location": "L878"
     },
     {
       "id": "procedureeditor_handledragstart",
       "label": "handleDragStart()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L843"
+      "source_location": "L897"
     },
     {
       "id": "procedureeditor_handledragover",
       "label": "handleDragOver()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L847"
+      "source_location": "L901"
     },
     {
       "id": "procedureeditor_handledragleave",
       "label": "handleDragLeave()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L854"
+      "source_location": "L908"
     },
     {
       "id": "procedureeditor_handledrop",
       "label": "handleDrop()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L858"
+      "source_location": "L912"
     },
     {
       "id": "procedureeditor_handledragend",
       "label": "handleDragEnd()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L886"
+      "source_location": "L940"
     },
     {
       "id": "procedureeditor_handlemainimagechange",
       "label": "handleMainImageChange()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L891"
+      "source_location": "L945"
     },
     {
       "id": "procedureeditor_openimagepicker",
       "label": "openImagePicker()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L899"
+      "source_location": "L953"
     },
     {
       "id": "procedureeditor_handleimagepickerselect",
       "label": "handleImagePickerSelect()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L904"
+      "source_location": "L958"
     },
     {
       "id": "procedureeditor_parsecsvlist",
       "label": "parseCsvList()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L919"
+      "source_location": "L973"
     },
     {
       "id": "procedureeditor_parselistvalue",
       "label": "parseListValue()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L925"
+      "source_location": "L979"
     },
     {
       "id": "procedureeditor_listtomultiline",
       "label": "listToMultiline()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L931"
+      "source_location": "L985"
     },
     {
       "id": "procedureeditor_fieldclassname",
       "label": "fieldClassName()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L951"
+      "source_location": "L1005"
     },
     {
       "id": "procedureeditor_renderfieldlabel",
       "label": "renderFieldLabel()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L956"
+      "source_location": "L1010"
     },
     {
       "id": "procedureeditor_handlegeneratephase3fields",
       "label": "handleGeneratePhase3Fields()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1115"
+      "source_location": "L1169"
     },
     {
       "id": "procedureeditor_handlegeneratephase4outline",
       "label": "handleGeneratePhase4Outline()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1161"
+      "source_location": "L1215"
     },
     {
       "id": "procedureeditor_handlegeneratesinglesection",
       "label": "handleGenerateSingleSection()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1219"
+      "source_location": "L1273"
     },
     {
       "id": "procedureeditor_handlegeneratefaqsection",
       "label": "handleGenerateFaqSection()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1276"
+      "source_location": "L1330"
     },
     {
       "id": "procedureeditor_handlegenerateallsections",
       "label": "handleGenerateAllSections()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1342"
+      "source_location": "L1396"
     },
     {
       "id": "procedureeditor_handlesaveorchestrationsnapshot",
       "label": "handleSaveOrchestrationSnapshot()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1400"
+      "source_location": "L1454"
     },
     {
       "id": "procedureeditor_handlerestoreorchestrationsnapshot",
       "label": "handleRestoreOrchestrationSnapshot()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1419"
+      "source_location": "L1473"
     },
     {
       "id": "procedureeditor_handlecancelphase10",
       "label": "handleCancelPhase10()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1439"
+      "source_location": "L1493"
     },
     {
       "id": "procedureeditor_handlephase10generateall",
       "label": "handlePhase10GenerateAll()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1450"
+      "source_location": "L1504"
     },
     {
       "id": "procedureeditor_handlegeneratephase7internallinking",
       "label": "handleGeneratePhase7InternalLinking()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1689"
+      "source_location": "L1743"
     },
     {
       "id": "procedureeditor_handleexportphase7payload",
       "label": "handleExportPhase7Payload()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1748"
+      "source_location": "L1802"
     },
     {
       "id": "procedureeditor_handlegeneratephase8eeatmodule",
       "label": "handleGeneratePhase8EeatModule()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1792"
+      "source_location": "L1846"
     },
     {
       "id": "procedureeditor_handlesubmit",
       "label": "handleSubmit()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1885"
+      "source_location": "L1939"
     },
     {
       "id": "admin_medicaluploadprogress_tsx",
@@ -3239,21 +3232,21 @@
       "label": "handleAutoTranslate()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/TranslationTabs.tsx",
-      "source_location": "L148"
+      "source_location": "L159"
     },
     {
       "id": "translationtabs_handleverifyautotranslations",
       "label": "handleVerifyAutoTranslations()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/TranslationTabs.tsx",
-      "source_location": "L235"
+      "source_location": "L268"
     },
     {
       "id": "translationtabs_handlesave",
       "label": "handleSave()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/TranslationTabs.tsx",
-      "source_location": "L280"
+      "source_location": "L313"
     },
     {
       "id": "admin_actionmenu_tsx",
@@ -3337,7 +3330,7 @@
       "label": "if()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProceduresManager.tsx",
-      "source_location": "L1115"
+      "source_location": "L1122"
     },
     {
       "id": "admin_batchuploadprogresspanel_tsx",
@@ -4835,49 +4828,49 @@
       "label": "commit()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L176"
+      "source_location": "L187"
     },
     {
       "id": "procedurestructuredsectionseditor_setsectionuploading",
       "label": "setSectionUploading()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L198"
+      "source_location": "L209"
     },
     {
       "id": "procedurestructuredsectionseditor_reordersectionmedia",
       "label": "reorderSectionMedia()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L202"
+      "source_location": "L213"
     },
     {
       "id": "procedurestructuredsectionseditor_handlemediaupload",
       "label": "handleMediaUpload()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L224"
+      "source_location": "L235"
     },
     {
       "id": "procedurestructuredsectionseditor_addsectionfrompreset",
       "label": "addSectionFromPreset()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L326"
+      "source_location": "L337"
     },
     {
       "id": "procedurestructuredsectionseditor_addcustomsection",
       "label": "addCustomSection()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L332"
+      "source_location": "L343"
     },
     {
       "id": "procedurestructuredsectionseditor_ongeneratefaqs",
       "label": "onGenerateFaqs()",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L730"
+      "source_location": "L744"
     },
     {
       "id": "admin_procedureaiorchestrationpanel_tsx",
@@ -5102,6 +5095,55 @@
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/AgentPlatformManager.tsx",
       "source_location": "L84"
+    },
+    {
+      "id": "admin_procedure_utils_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "index_normalizetextlist",
+      "label": "normalizeTextList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "index_normalizeurl",
+      "label": "normalizeUrl()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "index_normalizeprocedurenames",
+      "label": "normalizeProcedureNames()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "index_normalizeorderkey",
+      "label": "normalizeOrderKey()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "index_normalizesimplifiedpricingconfig",
+      "label": "normalizeSimplifiedPricingConfig()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L34"
+    },
+    {
+      "id": "index_normalizeseoslug",
+      "label": "normalizeSeoSlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L50"
     },
     {
       "id": "admin_observability_spantimelinerenderer_tsx",
@@ -7113,6 +7155,41 @@
       "source_location": "L31"
     },
     {
+      "id": "admin_tests_translationtabs_test_tsx",
+      "label": "TranslationTabs.test.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "translationtabs_test_constructor",
+      "label": "constructor()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L32"
+    },
+    {
+      "id": "translationtabs_test_rendercomponent",
+      "label": "renderComponent()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L80"
+    },
+    {
+      "id": "translationtabs_test_waitforloaded",
+      "label": "waitForLoaded()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L93"
+    },
+    {
+      "id": "translationtabs_test_setup",
+      "label": "setup()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L158"
+    },
+    {
       "id": "admin_analytics_analyticsmodel_ts",
       "label": "analyticsModel.ts",
       "file_type": "code",
@@ -7222,6 +7299,48 @@
       "label": "AnalyticsPrimitives.tsx",
       "file_type": "code",
       "source_file": "/home/iblu/AMC/src/components/admin/analytics/AnalyticsPrimitives.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "admin_procedure_context_procedurecontext_tsx",
+      "label": "ProcedureContext.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "procedurecontext_procedureprovider",
+      "label": "ProcedureProvider()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L52"
+    },
+    {
+      "id": "procedurecontext_useprocedurecontext",
+      "label": "useProcedureContext()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L103"
+    },
+    {
+      "id": "procedurecontext_useprocedureform",
+      "label": "useProcedureForm()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L111"
+    },
+    {
+      "id": "procedurecontext_useprocedureseo",
+      "label": "useProcedureSeo()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L130"
+    },
+    {
+      "id": "admin_procedure_context_index_ts",
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/index.ts",
       "source_location": "L1"
     },
     {
@@ -7592,7 +7711,7 @@
       "id": "cookies_cookiebanner_tsx",
       "label": "CookieBanner.tsx",
       "file_type": "code",
-      "source_file": "cookies/CookieBanner.tsx",
+      "source_file": "/home/iblu/AMC/src/components/cookies/CookieBanner.tsx",
       "source_location": "L1"
     },
     {
@@ -7690,50 +7809,78 @@
       "id": "home_deferredfeaturedprocedures_tsx",
       "label": "DeferredFeaturedProcedures.tsx",
       "file_type": "code",
-      "source_file": "home/DeferredFeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "deferredfeaturedprocedures_featuredproceduresplaceholder",
+      "label": "FeaturedProceduresPlaceholder()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
+      "source_location": "L6"
     },
     {
       "id": "deferredfeaturedprocedures_deferredfeaturedprocedures",
       "label": "DeferredFeaturedProcedures()",
       "file_type": "code",
-      "source_file": "home/DeferredFeaturedProcedures.tsx",
-      "source_location": "L16"
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
+      "source_location": "L32"
     },
     {
       "id": "home_homemarketingbelowhero_tsx",
       "label": "HomeMarketingBelowHero.tsx",
       "file_type": "code",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "homemarketingbelowhero_galleryaboutplaceholder",
+      "label": "GalleryAboutPlaceholder()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L12"
+    },
+    {
+      "id": "homemarketingbelowhero_partnersplaceholder",
+      "label": "PartnersPlaceholder()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L29"
     },
     {
       "id": "homemarketingbelowhero_activate",
       "label": "activate()",
       "file_type": "code",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
-      "source_location": "L73"
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L89"
     },
     {
       "id": "homemarketingbelowhero_cleanup",
       "label": "cleanup()",
       "file_type": "code",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
-      "source_location": "L86"
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L102"
     },
     {
       "id": "home_deferredtestimonialsclient_tsx",
       "label": "DeferredTestimonialsClient.tsx",
       "file_type": "code",
-      "source_file": "home/DeferredTestimonialsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "deferredtestimonialsclient_testimonialsplaceholder",
+      "label": "TestimonialsPlaceholder()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
+      "source_location": "L11"
     },
     {
       "id": "deferredtestimonialsclient_revealwhenidle",
       "label": "revealWhenIdle()",
       "file_type": "code",
-      "source_file": "home/DeferredTestimonialsClient.tsx",
-      "source_location": "L46"
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
+      "source_location": "L61"
     },
     {
       "id": "home_partnerlogosdata_ts",
@@ -7746,15 +7893,22 @@
       "id": "home_deferrednewsclient_tsx",
       "label": "DeferredNewsClient.tsx",
       "file_type": "code",
-      "source_file": "home/DeferredNewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "deferrednewsclient_newsplaceholder",
+      "label": "NewsPlaceholder()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
+      "source_location": "L12"
     },
     {
       "id": "deferrednewsclient_revealwhenidle",
       "label": "revealWhenIdle()",
       "file_type": "code",
-      "source_file": "home/DeferredNewsClient.tsx",
-      "source_location": "L32"
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
+      "source_location": "L48"
     },
     {
       "id": "performance_criticalsection_tsx",
@@ -7853,6 +8007,13 @@
       "file_type": "code",
       "source_file": "performance/JavaScriptOrchestrator.tsx",
       "source_location": "L279"
+    },
+    {
+      "id": "performance_globalperformanceruntime_tsx",
+      "label": "GlobalPerformanceRuntime.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/performance/GlobalPerformanceRuntime.tsx",
+      "source_location": "L1"
     },
     {
       "id": "performance_webvitalsmonitor_tsx",
@@ -8397,15 +8558,15 @@
       "id": "faq_procedurefaqaccordion_tsx",
       "label": "ProcedureFaqAccordion.tsx",
       "file_type": "code",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
       "source_location": "L1"
     },
     {
       "id": "procedurefaqaccordion_focusbutton",
       "label": "focusButton()",
       "file_type": "code",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
-      "source_location": "L72"
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
+      "source_location": "L95"
     },
     {
       "id": "faq_tests_procedurefaqaccordion_test_tsx",
@@ -8900,16 +9061,16 @@
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
     {
       "source": "footer_tsx",
-      "target": "icons_brandicons",
+      "target": "home_iblu_amc_src_components_icons_brandicons",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -8918,7 +9079,7 @@
       "target": "link",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -8927,7 +9088,7 @@
       "target": "image",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -8936,7 +9097,7 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
@@ -8945,7 +9106,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L8",
       "weight": 1.0
     },
@@ -8954,16 +9115,16 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L9",
       "weight": 1.0
     },
     {
       "source": "footer_tsx",
-      "target": "motion_sharedelement",
+      "target": "home_iblu_amc_src_components_motion_sharedelement",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L10",
       "weight": 1.0
     },
@@ -8972,7 +9133,7 @@
       "target": "footer_localizehref",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "Footer.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Footer.tsx",
       "source_location": "L144",
       "weight": 1.0
     },
@@ -9107,7 +9268,7 @@
       "target": "client_logger",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L2",
       "weight": 1.0
     },
@@ -9116,7 +9277,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -9125,7 +9286,7 @@
       "target": "dynamic",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -9134,7 +9295,7 @@
       "target": "navigation",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -9143,8 +9304,17 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "detailedprocedures_tsx",
+      "target": "react_query",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -9152,71 +9322,62 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L8",
-      "weight": 1.0
-    },
-    {
-      "source": "detailedprocedures_tsx",
-      "target": "hooks_useprocedurefiltering",
-      "relation": "imports_from",
-      "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L9",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "procedurefilters",
+      "target": "queryclient",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L10",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "procedurecard",
+      "target": "home_iblu_amc_src_hooks_useprocedurefiltering",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L11",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "pricing_doctorselectioncards",
+      "target": "home_iblu_amc_src_components_procedurefilters",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L12",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "services_adminapi",
+      "target": "home_iblu_amc_src_components_procedurecard",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L13",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "sectionintropanel",
+      "target": "home_iblu_amc_src_services_adminapi",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L21",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "proceduresearchbar",
+      "target": "home_iblu_amc_src_components_sectionintropanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L22",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -9224,8 +9385,8 @@
       "target": "procedurecategoryvisuals",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L23",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -9233,17 +9394,8 @@
       "target": "treatmentstructuredsections",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L28",
-      "weight": 1.0
-    },
-    {
-      "source": "detailedprocedures_tsx",
-      "target": "proceduresearchbar",
-      "relation": "imports_from",
-      "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L32",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -9251,7 +9403,7 @@
       "target": "usedoctorpricing",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L33",
       "weight": 1.0
     },
@@ -9260,26 +9412,35 @@
       "target": "mediaurl",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L34",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "pricing_pricingheaderpanel",
+      "target": "home_iblu_amc_src_components_pricing_pricingheaderpanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L35",
       "weight": 1.0
     },
     {
       "source": "detailedprocedures_tsx",
-      "target": "pricing_pricelistfilters",
+      "target": "home_iblu_amc_src_components_pricing_pricelistfilters",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
       "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "detailedprocedures_tsx",
+      "target": "usedebouncedvalue",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -9287,8 +9448,8 @@
       "target": "detailedprocedures_normalizedoctorids",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L75",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L73",
       "weight": 1.0
     },
     {
@@ -9296,8 +9457,8 @@
       "target": "detailedprocedures_resolvelocalefrompathname",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L136",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L134",
       "weight": 1.0
     },
     {
@@ -9305,8 +9466,8 @@
       "target": "detailedprocedures_extractprocedureslugfrompath",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L152",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L150",
       "weight": 1.0
     },
     {
@@ -9314,8 +9475,8 @@
       "target": "detailedprocedures_buildproceduresbasepath",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L172",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -9323,8 +9484,8 @@
       "target": "detailedprocedures_extractfaqsfromtreatment",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L193",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L191",
       "weight": 1.0
     },
     {
@@ -9332,8 +9493,8 @@
       "target": "detailedprocedures_fetchproceduremediaassets",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L227",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L225",
       "weight": 1.0
     },
     {
@@ -9341,17 +9502,8 @@
       "target": "detailedprocedures_formatprocedurestocategories",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L359",
-      "weight": 1.0
-    },
-    {
-      "source": "detailedprocedures_tsx",
-      "target": "detailedprocedures_handleprocedureclickwithdata",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "DetailedProcedures.tsx",
-      "source_location": "L550",
+      "source_file": "/home/iblu/AMC/src/components/DetailedProcedures.tsx",
+      "source_location": "L391",
       "weight": 1.0
     },
     {
@@ -9359,7 +9511,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -9368,7 +9520,7 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -9377,7 +9529,7 @@
       "target": "navigation",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -9386,7 +9538,7 @@
       "target": "components",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -9395,7 +9547,7 @@
       "target": "treatmentstructuredsections",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
       "source_location": "L11",
       "weight": 1.0
     },
@@ -9404,8 +9556,8 @@
       "target": "proceduremodalbridge_resolvelocalefrompathname",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L69",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L70",
       "weight": 1.0
     },
     {
@@ -9413,8 +9565,8 @@
       "target": "proceduremodalbridge_texttolist",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L85",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L86",
       "weight": 1.0
     },
     {
@@ -9422,8 +9574,8 @@
       "target": "proceduremodalbridge_mapproceduretotreatment",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L96",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L97",
       "weight": 1.0
     },
     {
@@ -9431,8 +9583,8 @@
       "target": "proceduremodalbridge_proceduremodal",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L171",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L178",
       "weight": 1.0
     },
     {
@@ -9440,8 +9592,8 @@
       "target": "proceduremodalbridge_texttolist",
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureModalBridge.tsx",
-      "source_location": "L144",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureModalBridge.tsx",
+      "source_location": "L153",
       "weight": 1.0
     },
     {
@@ -10637,16 +10789,16 @@
       "target": "dynamic",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
     {
       "source": "sectionintrobackground_tsx",
-      "target": "hooks_usesectionbackground",
+      "target": "home_iblu_amc_src_hooks_usesectionbackground",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -10655,7 +10807,7 @@
       "target": "image",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -10664,7 +10816,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -10673,26 +10825,17 @@
       "target": "sectionintrobackground_usedeferredcennikscene",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
       "source_location": "L23",
       "weight": 1.0
     },
     {
       "source": "sectionintrobackground_tsx",
-      "target": "sectionintrobackground_sectionintrobackground",
+      "target": "sectionintrobackground_canoptimizebackgroundurl",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
-      "source_location": "L76",
-      "weight": 1.0
-    },
-    {
-      "source": "sectionintrobackground_sectionintrobackground",
-      "target": "sectionintrobackground_usedeferredcennikscene",
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "source_file": "SectionIntroBackground.tsx",
-      "source_location": "L80",
+      "source_file": "/home/iblu/AMC/src/components/SectionIntroBackground.tsx",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -10700,7 +10843,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -10709,7 +10852,7 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -10718,7 +10861,7 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -10727,16 +10870,16 @@
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
     {
       "source": "procedurecard_tsx",
-      "target": "motion_sharedelement",
+      "target": "home_iblu_amc_src_components_motion_sharedelement",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
@@ -10745,8 +10888,17 @@
       "target": "smartimage",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureCard.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
       "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "procedurecard_tsx",
+      "target": "procedurecard_prefetchmodalchunk",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureCard.tsx",
+      "source_location": "L56",
       "weight": 1.0
     },
     {
@@ -11474,7 +11626,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L1",
       "weight": 1.0
     },
@@ -11483,7 +11635,7 @@
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L2",
       "weight": 1.0
     },
@@ -11492,7 +11644,7 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -11501,25 +11653,25 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
     {
       "source": "procedurefilters_tsx",
-      "target": "icons",
+      "target": "home_iblu_amc_src_components_icons",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
     {
       "source": "procedurefilters_tsx",
-      "target": "procedurecard",
+      "target": "home_iblu_amc_src_components_procedurecard",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L16",
       "weight": 1.0
     },
@@ -11528,7 +11680,7 @@
       "target": "smartimage",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L17",
       "weight": 1.0
     },
@@ -11537,8 +11689,17 @@
       "target": "procedurecategoryvisuals",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
       "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "procedurefilters_tsx",
+      "target": "mediaurl",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -11546,8 +11707,8 @@
       "target": "procedurefilters_islegacyiconurl",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
-      "source_location": "L84",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
+      "source_location": "L86",
       "weight": 1.0
     },
     {
@@ -11555,8 +11716,8 @@
       "target": "procedurefilters_getcategoryicon",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "ProcedureFilters.tsx",
-      "source_location": "L87",
+      "source_file": "/home/iblu/AMC/src/components/ProcedureFilters.tsx",
+      "source_location": "L89",
       "weight": 1.0
     },
     {
@@ -11636,7 +11797,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -11645,7 +11806,7 @@
       "target": "link",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -11654,7 +11815,7 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -11663,7 +11824,7 @@
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -11672,7 +11833,7 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
@@ -11681,34 +11842,34 @@
       "target": "image",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L8",
       "weight": 1.0
     },
     {
       "source": "newsclient_tsx",
-      "target": "hooks_usenews",
+      "target": "home_iblu_amc_src_hooks_usenews",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L9",
       "weight": 1.0
     },
     {
       "source": "newsclient_tsx",
-      "target": "hooks_usereducedmotion",
+      "target": "home_iblu_amc_src_hooks_usereducedmotion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L10",
       "weight": 1.0
     },
     {
       "source": "newsclient_tsx",
-      "target": "motion_sharedelement",
+      "target": "home_iblu_amc_src_components_motion_sharedelement",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L11",
       "weight": 1.0
     },
@@ -11717,7 +11878,7 @@
       "target": "newsclient_getnewslayoutkey",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "NewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/NewsClient.tsx",
       "source_location": "L38",
       "weight": 1.0
     },
@@ -11852,7 +12013,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Services.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Services.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -11861,7 +12022,7 @@
       "target": "link",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Services.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Services.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -11870,7 +12031,7 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Services.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Services.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -11879,7 +12040,7 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "Services.tsx",
+      "source_file": "/home/iblu/AMC/src/components/Services.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -12338,7 +12499,7 @@
       "target": "client_logger",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L2",
       "weight": 1.0
     },
@@ -12347,7 +12508,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -12356,7 +12517,7 @@
       "target": "link",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -12365,7 +12526,7 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -12374,7 +12535,7 @@
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
@@ -12383,16 +12544,16 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L8",
       "weight": 1.0
     },
     {
       "source": "featuredprocedures_tsx",
-      "target": "optimizedimage",
+      "target": "home_iblu_amc_src_components_optimizedimage",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L9",
       "weight": 1.0
     },
@@ -12401,7 +12562,7 @@
       "target": "types",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L10",
       "weight": 1.0
     },
@@ -12410,16 +12571,16 @@
       "target": "publicapiclient",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L11",
       "weight": 1.0
     },
     {
       "source": "featuredprocedures_tsx",
-      "target": "utils_fetchwithretry",
+      "target": "home_iblu_amc_src_utils_fetchwithretry",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L12",
       "weight": 1.0
     },
@@ -12428,7 +12589,7 @@
       "target": "dombatch",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L13",
       "weight": 1.0
     },
@@ -12437,7 +12598,7 @@
       "target": "featuredprocedures_getitemsperview",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L35",
       "weight": 1.0
     },
@@ -12446,7 +12607,7 @@
       "target": "featuredprocedures_getscrollstep",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L42",
       "weight": 1.0
     },
@@ -12455,7 +12616,7 @@
       "target": "featuredprocedures_setcarouselposition",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L44",
       "weight": 1.0
     },
@@ -12464,7 +12625,7 @@
       "target": "featuredprocedures_plumborder",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L59",
       "weight": 1.0
     },
@@ -12473,7 +12634,7 @@
       "target": "featuredprocedures_procedureskeletoncard",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L87",
       "weight": 1.0
     },
@@ -12482,7 +12643,7 @@
       "target": "featuredprocedures_handlescroll",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L287",
       "weight": 1.0
     },
@@ -12491,7 +12652,7 @@
       "target": "featuredprocedures_handleresize",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L291",
       "weight": 1.0
     },
@@ -12500,7 +12661,7 @@
       "target": "featuredprocedures_loadfeaturedprocedures",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L340",
       "weight": 1.0
     },
@@ -13004,7 +13165,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -13013,7 +13174,7 @@
       "target": "link",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -13022,7 +13183,7 @@
       "target": "framer_motion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -13031,7 +13192,7 @@
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -13040,16 +13201,16 @@
       "target": "react_i18next",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
     {
       "source": "aboutsection_tsx",
-      "target": "hooks_usereducedmotion",
+      "target": "home_iblu_amc_src_hooks_usereducedmotion",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "AboutSection.tsx",
+      "source_file": "/home/iblu/AMC/src/components/AboutSection.tsx",
       "source_location": "L8",
       "weight": 1.0
     },
@@ -16862,20 +17023,11 @@
     },
     {
       "source": "admin_proceduredesignermodal_tsx",
-      "target": "proceduredesignermodal_normalizetextlist",
-      "relation": "contains",
+      "target": "home_iblu_amc_src_components_admin_procedure_utils",
+      "relation": "imports_from",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureDesignerModal.tsx",
-      "source_location": "L28",
-      "weight": 1.0
-    },
-    {
-      "source": "admin_proceduredesignermodal_tsx",
-      "target": "proceduredesignermodal_normalizeurl",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureDesignerModal.tsx",
-      "source_location": "L31",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -16884,7 +17036,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureDesignerModal.tsx",
-      "source_location": "L41",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -17496,7 +17648,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L99",
+      "source_location": "L104",
       "weight": 1.0
     },
     {
@@ -17505,7 +17657,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L248",
+      "source_location": "L254",
       "weight": 1.0
     },
     {
@@ -17514,7 +17666,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L261",
+      "source_location": "L268",
       "weight": 1.0
     },
     {
@@ -17523,7 +17675,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L270",
+      "source_location": "L278",
       "weight": 1.0
     },
     {
@@ -17532,7 +17684,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L274",
+      "source_location": "L282",
       "weight": 1.0
     },
     {
@@ -17541,7 +17693,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L306",
+      "source_location": "L314",
       "weight": 1.0
     },
     {
@@ -17550,7 +17702,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L329",
+      "source_location": "L337",
       "weight": 1.0
     },
     {
@@ -17559,7 +17711,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L324",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -17568,7 +17720,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureSeoFields.tsx",
-      "source_location": "L335",
+      "source_location": "L343",
       "weight": 1.0
     },
     {
@@ -17762,11 +17914,20 @@
     },
     {
       "source": "admin_procedureeditor_tsx",
+      "target": "procedureeditor_procedurestructuredsectiontranslationslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L117",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedureeditor_tsx",
       "target": "procedureeditor_loaddata",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L565",
+      "source_location": "L619",
       "weight": 1.0
     },
     {
@@ -17775,7 +17936,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L776",
+      "source_location": "L830",
       "weight": 1.0
     },
     {
@@ -17784,57 +17945,12 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L778",
+      "source_location": "L832",
       "weight": 1.0
     },
     {
       "source": "admin_procedureeditor_tsx",
       "target": "procedureeditor_updatestep",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L789",
-      "weight": 1.0
-    },
-    {
-      "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_handlestepimagechange",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L793",
-      "weight": 1.0
-    },
-    {
-      "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_removestepimage",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L800",
-      "weight": 1.0
-    },
-    {
-      "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_confirmdeletestep",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L808",
-      "weight": 1.0
-    },
-    {
-      "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_executedeletestep",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L824",
-      "weight": 1.0
-    },
-    {
-      "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_handledragstart",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
@@ -17843,7 +17959,7 @@
     },
     {
       "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_handledragover",
+      "target": "procedureeditor_handlestepimagechange",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
@@ -17852,7 +17968,7 @@
     },
     {
       "source": "admin_procedureeditor_tsx",
-      "target": "procedureeditor_handledragleave",
+      "target": "procedureeditor_removestepimage",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
@@ -17861,11 +17977,56 @@
     },
     {
       "source": "admin_procedureeditor_tsx",
+      "target": "procedureeditor_confirmdeletestep",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L862",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedureeditor_tsx",
+      "target": "procedureeditor_executedeletestep",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L878",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedureeditor_tsx",
+      "target": "procedureeditor_handledragstart",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L897",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedureeditor_tsx",
+      "target": "procedureeditor_handledragover",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L901",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedureeditor_tsx",
+      "target": "procedureeditor_handledragleave",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
+      "source_location": "L908",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedureeditor_tsx",
       "target": "procedureeditor_handledrop",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L858",
+      "source_location": "L912",
       "weight": 1.0
     },
     {
@@ -17874,7 +18035,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L886",
+      "source_location": "L940",
       "weight": 1.0
     },
     {
@@ -17883,7 +18044,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L891",
+      "source_location": "L945",
       "weight": 1.0
     },
     {
@@ -17892,7 +18053,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L899",
+      "source_location": "L953",
       "weight": 1.0
     },
     {
@@ -17901,7 +18062,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L904",
+      "source_location": "L958",
       "weight": 1.0
     },
     {
@@ -17910,7 +18071,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L919",
+      "source_location": "L973",
       "weight": 1.0
     },
     {
@@ -17919,7 +18080,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L925",
+      "source_location": "L979",
       "weight": 1.0
     },
     {
@@ -17928,7 +18089,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L931",
+      "source_location": "L985",
       "weight": 1.0
     },
     {
@@ -17937,7 +18098,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L951",
+      "source_location": "L1005",
       "weight": 1.0
     },
     {
@@ -17946,7 +18107,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L956",
+      "source_location": "L1010",
       "weight": 1.0
     },
     {
@@ -17955,7 +18116,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1115",
+      "source_location": "L1169",
       "weight": 1.0
     },
     {
@@ -17964,7 +18125,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1161",
+      "source_location": "L1215",
       "weight": 1.0
     },
     {
@@ -17973,7 +18134,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1219",
+      "source_location": "L1273",
       "weight": 1.0
     },
     {
@@ -17982,7 +18143,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1276",
+      "source_location": "L1330",
       "weight": 1.0
     },
     {
@@ -17991,7 +18152,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1342",
+      "source_location": "L1396",
       "weight": 1.0
     },
     {
@@ -18000,7 +18161,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1400",
+      "source_location": "L1454",
       "weight": 1.0
     },
     {
@@ -18009,7 +18170,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1419",
+      "source_location": "L1473",
       "weight": 1.0
     },
     {
@@ -18018,7 +18179,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1439",
+      "source_location": "L1493",
       "weight": 1.0
     },
     {
@@ -18027,7 +18188,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1450",
+      "source_location": "L1504",
       "weight": 1.0
     },
     {
@@ -18036,7 +18197,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1689",
+      "source_location": "L1743",
       "weight": 1.0
     },
     {
@@ -18045,7 +18206,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1748",
+      "source_location": "L1802",
       "weight": 1.0
     },
     {
@@ -18054,7 +18215,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1792",
+      "source_location": "L1846",
       "weight": 1.0
     },
     {
@@ -18063,7 +18224,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L1885",
+      "source_location": "L1939",
       "weight": 1.0
     },
     {
@@ -18072,7 +18233,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L780",
+      "source_location": "L834",
       "weight": 1.0
     },
     {
@@ -18081,7 +18242,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L796",
+      "source_location": "L850",
       "weight": 1.0
     },
     {
@@ -18090,7 +18251,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L801",
+      "source_location": "L855",
       "weight": 1.0
     },
     {
@@ -18099,7 +18260,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L833",
+      "source_location": "L887",
       "weight": 1.0
     },
     {
@@ -18108,7 +18269,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L909",
+      "source_location": "L963",
       "weight": 1.0
     },
     {
@@ -18117,7 +18278,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L2113",
+      "source_location": "L2170",
       "weight": 1.0
     },
     {
@@ -18495,7 +18656,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/TranslationTabs.tsx",
-      "source_location": "L148",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -18504,7 +18665,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/TranslationTabs.tsx",
-      "source_location": "L235",
+      "source_location": "L268",
       "weight": 1.0
     },
     {
@@ -18513,7 +18674,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/TranslationTabs.tsx",
-      "source_location": "L280",
+      "source_location": "L313",
       "weight": 1.0
     },
     {
@@ -18837,7 +18998,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProceduresManager.tsx",
-      "source_location": "L1115",
+      "source_location": "L1122",
       "weight": 1.0
     },
     {
@@ -18846,7 +19007,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProceduresManager.tsx",
-      "source_location": "L1526",
+      "source_location": "L1546",
       "weight": 1.0
     },
     {
@@ -18855,7 +19016,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProceduresManager.tsx",
-      "source_location": "L2325",
+      "source_location": "L2392",
       "weight": 1.0
     },
     {
@@ -22806,7 +22967,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L176",
+      "source_location": "L187",
       "weight": 1.0
     },
     {
@@ -22815,7 +22976,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L198",
+      "source_location": "L209",
       "weight": 1.0
     },
     {
@@ -22824,7 +22985,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L202",
+      "source_location": "L213",
       "weight": 1.0
     },
     {
@@ -22833,7 +22994,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L224",
+      "source_location": "L235",
       "weight": 1.0
     },
     {
@@ -22842,7 +23003,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L326",
+      "source_location": "L337",
       "weight": 1.0
     },
     {
@@ -22851,7 +23012,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L332",
+      "source_location": "L343",
       "weight": 1.0
     },
     {
@@ -22860,7 +23021,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L730",
+      "source_location": "L744",
       "weight": 1.0
     },
     {
@@ -22869,7 +23030,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L231",
+      "source_location": "L242",
       "weight": 1.0
     },
     {
@@ -22878,7 +23039,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L329",
+      "source_location": "L340",
       "weight": 1.0
     },
     {
@@ -22887,7 +23048,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L329",
+      "source_location": "L340",
       "weight": 1.0
     },
     {
@@ -22896,7 +23057,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L333",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -22905,7 +23066,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
-      "source_location": "L333",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -23356,6 +23517,60 @@
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/AgentPlatformManager.tsx",
       "source_location": "L114",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_utils_index_ts",
+      "target": "index_normalizetextlist",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_utils_index_ts",
+      "target": "index_normalizeurl",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_utils_index_ts",
+      "target": "index_normalizeprocedurenames",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_utils_index_ts",
+      "target": "index_normalizeorderkey",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_utils_index_ts",
+      "target": "index_normalizesimplifiedpricingconfig",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_utils_index_ts",
+      "target": "index_normalizeseoslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-utils/index.ts",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -28714,6 +28929,105 @@
       "weight": 1.0
     },
     {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "user_event",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "vitest",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "translationtabs_test_constructor",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "home_iblu_amc_src_components_admin_translationtabs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "translationtabs_test_rendercomponent",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L80",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "translationtabs_test_waitforloaded",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L93",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_tests_translationtabs_test_tsx",
+      "target": "translationtabs_test_setup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L158",
+      "weight": 1.0
+    },
+    {
+      "source": "translationtabs_test_setup",
+      "target": "translationtabs_test_rendercomponent",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L160",
+      "weight": 1.0
+    },
+    {
+      "source": "translationtabs_test_setup",
+      "target": "translationtabs_test_waitforloaded",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L161",
+      "weight": 1.0
+    },
+    {
       "source": "admin_analytics_analyticsmodel_ts",
       "target": "adminapi",
       "relation": "imports_from",
@@ -28936,6 +29250,69 @@
       "confidence": "EXTRACTED",
       "source_file": "/home/iblu/AMC/src/components/admin/analytics/AnalyticsPrimitives.tsx",
       "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_context_procedurecontext_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_context_procedurecontext_tsx",
+      "target": "procedurecontext_procedureprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_context_procedurecontext_tsx",
+      "target": "procedurecontext_useprocedurecontext",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L103",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_context_procedurecontext_tsx",
+      "target": "procedurecontext_useprocedureform",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_procedure_context_procedurecontext_tsx",
+      "target": "procedurecontext_useprocedureseo",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L130",
+      "weight": 1.0
+    },
+    {
+      "source": "procedurecontext_useprocedureform",
+      "target": "procedurecontext_useprocedurecontext",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L112",
+      "weight": 1.0
+    },
+    {
+      "source": "procedurecontext_useprocedureseo",
+      "target": "procedurecontext_useprocedurecontext",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/procedure-context/ProcedureContext.tsx",
+      "source_location": "L131",
       "weight": 1.0
     },
     {
@@ -30392,7 +30769,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "cookies/CookieBanner.tsx",
+      "source_file": "/home/iblu/AMC/src/components/cookies/CookieBanner.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -30401,7 +30778,7 @@
       "target": "link",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "cookies/CookieBanner.tsx",
+      "source_file": "/home/iblu/AMC/src/components/cookies/CookieBanner.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -30410,7 +30787,7 @@
       "target": "next_intl",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "cookies/CookieBanner.tsx",
+      "source_file": "/home/iblu/AMC/src/components/cookies/CookieBanner.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -30419,7 +30796,7 @@
       "target": "cookieconsentcontext",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "cookies/CookieBanner.tsx",
+      "source_file": "/home/iblu/AMC/src/components/cookies/CookieBanner.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -30428,7 +30805,7 @@
       "target": "cookiesettingsmodal",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "cookies/CookieBanner.tsx",
+      "source_file": "/home/iblu/AMC/src/components/cookies/CookieBanner.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
@@ -30563,7 +30940,7 @@
       "target": "dynamic",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredFeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -30572,8 +30949,17 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredFeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_deferredfeaturedprocedures_tsx",
+      "target": "deferredfeaturedprocedures_featuredproceduresplaceholder",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -30581,8 +30967,8 @@
       "target": "deferredfeaturedprocedures_deferredfeaturedprocedures",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredFeaturedProcedures.tsx",
-      "source_location": "L16",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredFeaturedProcedures.tsx",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -30590,7 +30976,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -30599,7 +30985,7 @@
       "target": "dynamic",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -30608,8 +30994,26 @@
       "target": "partnersclient",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_homemarketingbelowhero_tsx",
+      "target": "homemarketingbelowhero_galleryaboutplaceholder",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "home_homemarketingbelowhero_tsx",
+      "target": "homemarketingbelowhero_partnersplaceholder",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -30617,8 +31021,8 @@
       "target": "homemarketingbelowhero_activate",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
-      "source_location": "L73",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L89",
       "weight": 1.0
     },
     {
@@ -30626,8 +31030,8 @@
       "target": "homemarketingbelowhero_cleanup",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
-      "source_location": "L86",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -30635,8 +31039,8 @@
       "target": "homemarketingbelowhero_cleanup",
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "home/HomeMarketingBelowHero.tsx",
-      "source_location": "L77",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L93",
       "weight": 1.0
     },
     {
@@ -30644,7 +31048,7 @@
       "target": "dynamic",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredTestimonialsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -30653,8 +31057,17 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredTestimonialsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_deferredtestimonialsclient_tsx",
+      "target": "deferredtestimonialsclient_testimonialsplaceholder",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -30662,8 +31075,8 @@
       "target": "deferredtestimonialsclient_revealwhenidle",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredTestimonialsClient.tsx",
-      "source_location": "L46",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredTestimonialsClient.tsx",
+      "source_location": "L61",
       "weight": 1.0
     },
     {
@@ -30680,7 +31093,7 @@
       "target": "dynamic",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredNewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -30689,7 +31102,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredNewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -30698,8 +31111,17 @@
       "target": "newscontent",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredNewsClient.tsx",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_deferrednewsclient_tsx",
+      "target": "deferrednewsclient_newsplaceholder",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -30707,8 +31129,8 @@
       "target": "deferrednewsclient_revealwhenidle",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "home/DeferredNewsClient.tsx",
-      "source_location": "L32",
+      "source_file": "/home/iblu/AMC/src/components/home/DeferredNewsClient.tsx",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -30880,6 +31302,15 @@
       "confidence": "EXTRACTED",
       "source_file": "performance/JavaScriptOrchestrator.tsx",
       "source_location": "L279",
+      "weight": 1.0
+    },
+    {
+      "source": "performance_globalperformanceruntime_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/performance/GlobalPerformanceRuntime.tsx",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -31976,7 +32407,7 @@
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -31985,7 +32416,7 @@
       "target": "cn",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
@@ -31994,7 +32425,7 @@
       "target": "structureddata",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -32003,7 +32434,7 @@
       "target": "faqmodule",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
@@ -32012,8 +32443,8 @@
       "target": "procedurefaqaccordion_focusbutton",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "faq/ProcedureFaqAccordion.tsx",
-      "source_location": "L72",
+      "source_file": "/home/iblu/AMC/src/components/faq/ProcedureFaqAccordion.tsx",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -32959,7 +33390,7 @@
       "relation": "calls",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "FeaturedProcedures.tsx",
+      "source_file": "/home/iblu/AMC/src/components/FeaturedProcedures.tsx",
       "source_location": "L292",
       "weight": 1.0
     },
@@ -33120,7 +33551,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L703",
+      "source_location": "L757",
       "weight": 1.0
     },
     {
@@ -33130,7 +33561,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureEditor.tsx",
-      "source_location": "L2054",
+      "source_location": "L2111",
       "weight": 1.0
     },
     {
@@ -33494,6 +33925,16 @@
       "weight": 1.0
     },
     {
+      "source": "translationtabs_test_rendercomponent",
+      "target": "webglerrorboundary_webglerrorboundary_render",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/src/components/admin/__tests__/TranslationTabs.test.tsx",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
       "source": "analyticsmodel_formatduration",
       "target": "observabilityreactdashboard_round",
       "relation": "calls",
@@ -33529,8 +33970,8 @@
       "relation": "calls",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "home/HomeMarketingBelowHero.tsx",
-      "source_location": "L89",
+      "source_file": "/home/iblu/AMC/src/components/home/HomeMarketingBelowHero.tsx",
+      "source_location": "L105",
       "weight": 1.0
     },
     {

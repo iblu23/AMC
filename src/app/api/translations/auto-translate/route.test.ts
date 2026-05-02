@@ -424,4 +424,214 @@ describe('POST /api/translations/auto-translate', () => {
             expect(json.success).toBe(true);
         });
     });
+
+    // ── Root-cause-fix coverage: chunking, parallelism, partial success ───────
+    describe('procedure-editor scale: chunking + parallelism + partial success', () => {
+        // Build a payload roughly matching what ProcedureEditor sends for a
+        // procedure with multiple structured sections — this is the shape that
+        // used to time out under the old single-prompt sequential pipeline.
+        function buildLargeProcedurePayload(): Record<string, string> {
+            return {
+                name: 'Rinoplastyka',
+                description: 'Krótki opis',
+                about_procedure: 'O zabiegu',
+                indications: 'Wskazania',
+                effects: 'Efekty',
+                procedure_course: 'Przebieg',
+                preparation_for_procedure: 'Przygotowanie',
+                convalescence: 'Rekonwalescencja',
+                seo_title: 'Tytuł SEO',
+                seo_description: 'Opis SEO',
+                'sec__overview__title': 'Tytuł sekcji 1',
+                'sec__overview__body': 'Treść sekcji 1',
+                'sec__overview__summary': 'Lead 1',
+                'sec__overview__bullets': 'Punkt 1\nPunkt 2',
+                'sec__safety__title': 'Tytuł sekcji 2',
+                'sec__safety__body': 'Treść sekcji 2',
+                'sec__safety__summary': 'Lead 2',
+                'sec__safety__bullets': 'Punkt A\nPunkt B',
+                'sec__faq__faq_0__q': 'Pytanie 1',
+                'sec__faq__faq_0__a': 'Odpowiedź 1',
+                'sec__faq__faq_1__q': 'Pytanie 2',
+                'sec__faq__faq_1__a': 'Odpowiedź 2',
+            };
+        }
+
+        it('chunks a large procedure payload into multiple HF calls per language', async () => {
+            const fields = buildLargeProcedurePayload();
+            const fieldNames = Object.keys(fields);
+            // FIELDS_PER_CHUNK = 8, so 22 fields / 8 = 3 chunks per language.
+            // 2 target languages (en + de) => 6 HF calls total.
+            const expectedChunks = Math.ceil(fieldNames.length / 8);
+            const expectedHfCalls = expectedChunks * 2;
+
+            callHuggingFaceChatMock.mockImplementation((_apiKey, _model, messages) => {
+                const userMsg = (messages as Array<{ content: string }>)[0]?.content ?? '';
+                // Echo back every field name embedded in the prompt so chunks
+                // are re-merged correctly downstream.
+                const matches = userMsg.matchAll(/"([a-z_0-9]+)":\s*"/g);
+                const reply: Record<string, string> = {};
+                for (const m of matches) {
+                    reply[m[1]] = `Translated ${m[1]}`;
+                }
+                return Promise.resolve(JSON.stringify(reply));
+            });
+
+            const { POST } = await import('./route');
+            const res = await POST(
+                makeRequest({
+                    entityType: 'procedures',
+                    entityId: 100,
+                    sourceLang: 'pl',
+                    fields,
+                })
+            );
+            const json = await res.json();
+
+            expect(res.status).toBe(200);
+            expect(json.success).toBe(true);
+            expect(callHuggingFaceChatMock).toHaveBeenCalledTimes(expectedHfCalls);
+            // Both target languages should have produced merged results
+            // covering all fields, proving chunks are re-assembled correctly.
+            for (const lang of ['en', 'de']) {
+                const langData = json.data[lang] as Record<string, string>;
+                for (const fieldName of fieldNames) {
+                    expect(langData[fieldName]).toBe(`Translated ${fieldName}`);
+                }
+            }
+        });
+
+        it('runs target languages in parallel (overlapping HF calls)', async () => {
+            // Track concurrency by counting in-flight HF calls. With sequential
+            // per-language behaviour the max would be 1; with parallel langs we
+            // expect to observe at least 2 concurrent calls.
+            let inflight = 0;
+            let observedMaxInflight = 0;
+            callHuggingFaceChatMock.mockImplementation(async () => {
+                inflight += 1;
+                observedMaxInflight = Math.max(observedMaxInflight, inflight);
+                await new Promise((r) => setTimeout(r, 25));
+                inflight -= 1;
+                return JSON.stringify({ name: 'X' });
+            });
+
+            const { POST } = await import('./route');
+            await POST(
+                makeRequest({
+                    entityType: 'procedures',
+                    entityId: 200,
+                    sourceLang: 'pl',
+                    fields: { name: 'Rinoplastyka' },
+                })
+            );
+
+            expect(observedMaxInflight).toBeGreaterThanOrEqual(2);
+        });
+
+        it('returns partial success when one language fails and the other succeeds', async () => {
+            let callCount = 0;
+            callHuggingFaceChatMock.mockImplementation(() => {
+                callCount += 1;
+                // Fail every odd-indexed call (one of the parallel langs),
+                // succeed on the others.
+                if (callCount % 2 === 1) {
+                    return Promise.reject(new Error('Upstream HF outage'));
+                }
+                return Promise.resolve(JSON.stringify({ name: 'Translated name' }));
+            });
+
+            const { POST } = await import('./route');
+            const res = await POST(
+                makeRequest({
+                    entityType: 'procedures',
+                    entityId: 300,
+                    sourceLang: 'pl',
+                    fields: { name: 'Rinoplastyka' },
+                })
+            );
+            const json = await res.json();
+
+            expect(res.status).toBe(200);
+            expect(json.success).toBe(true);
+            const langs = Object.keys(json.data);
+            // Exactly one language should have an _error entry, the other a name.
+            const failed = langs.filter(
+                (lang) =>
+                    typeof json.data[lang] === 'object' &&
+                    json.data[lang] !== null &&
+                    '_error' in (json.data[lang] as object)
+            );
+            const succeeded = langs.filter(
+                (lang) =>
+                    typeof json.data[lang] === 'object' &&
+                    json.data[lang] !== null &&
+                    'name' in (json.data[lang] as Record<string, unknown>)
+            );
+            expect(failed.length).toBeGreaterThanOrEqual(1);
+            expect(succeeded.length).toBeGreaterThanOrEqual(1);
+        });
+
+        it('honors targetLangs filter (single-language stage)', async () => {
+            callHuggingFaceChatMock.mockResolvedValue(
+                JSON.stringify({ name: 'Translated name' })
+            );
+            const { POST } = await import('./route');
+            const res = await POST(
+                makeRequest({
+                    entityType: 'procedures',
+                    entityId: 500,
+                    sourceLang: 'pl',
+                    fields: { name: 'Rinoplastyka' },
+                    targetLangs: ['en'],
+                })
+            );
+            const json = await res.json();
+            expect(res.status).toBe(200);
+            expect(json.success).toBe(true);
+            // Only EN should be present — DE must be skipped entirely.
+            expect(Object.keys(json.data)).toEqual(['en']);
+            expect(callHuggingFaceChatMock).toHaveBeenCalledTimes(1);
+        });
+
+        it('returns 400 when targetLangs filter resolves to empty set', async () => {
+            const { POST } = await import('./route');
+            const res = await POST(
+                makeRequest({
+                    entityType: 'procedures',
+                    entityId: 501,
+                    sourceLang: 'pl',
+                    fields: { name: 'Rinoplastyka' },
+                    targetLangs: ['pl'], // source lang only → nothing to translate
+                })
+            );
+            const json = await res.json();
+            expect(res.status).toBe(400);
+            expect(json.error).toMatch(/No target languages/);
+        });
+
+        it('treats the HF "Sorry, I could not generate a response." fallback as a failed call', async () => {
+            // Old behaviour: tried to JSON-parse this string, surfacing a
+            // confusing "Invalid JSON" error to the user. New behaviour: clean
+            // failover within the existing retry budget, falling back to source.
+            callHuggingFaceChatMock.mockResolvedValue('Sorry, I could not generate a response.');
+
+            const { POST } = await import('./route');
+            const res = await POST(
+                makeRequest({
+                    entityType: 'procedures',
+                    entityId: 400,
+                    sourceLang: 'pl',
+                    fields: { name: 'Rinoplastyka' },
+                })
+            );
+            const json = await res.json();
+
+            expect(res.status).toBe(200);
+            expect(json.success).toBe(true);
+            for (const entry of Object.values(json.data as Record<string, unknown>)) {
+                expect(entry).toMatchObject({ _error: expect.any(String) });
+            }
+            expect(upsertContentTranslationMock).not.toHaveBeenCalled();
+        });
+    });
 });

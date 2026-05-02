@@ -1,0 +1,4850 @@
+{
+  "nodes": [
+    {
+      "id": "layout_tsx",
+      "label": "layout.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "layout_marketinglayout",
+      "label": "MarketingLayout()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L9"
+    },
+    {
+      "id": "marketingshelldeferred_tsx",
+      "label": "MarketingShellDeferred.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/MarketingShellDeferred.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "shell_tsx",
+      "label": "_shell.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "shell_revealchat",
+      "label": "revealChat()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L31"
+    },
+    {
+      "id": "shell_cleanup",
+      "label": "cleanup()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L38"
+    },
+    {
+      "id": "page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_withtimeout",
+      "label": "withTimeout()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L25"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L104"
+    },
+    {
+      "id": "modal_default_tsx",
+      "label": "default.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/default.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "default_marketingmodaldefault",
+      "label": "MarketingModalDefault()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/default.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "modal_staffslugmodal_tsx",
+      "label": "StaffSlugModal.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/StaffSlugModal.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "staffslugmodal_staffslugmodal",
+      "label": "StaffSlugModal()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/StaffSlugModal.tsx",
+      "source_location": "L11"
+    },
+    {
+      "id": "modal_zespol_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_parselist",
+      "label": "parseList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L7"
+    },
+    {
+      "id": "page_staffmodalinterceptpage",
+      "label": "StaffModalInterceptPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "modal_team_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)team/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "locations_slug_error_tsx",
+      "label": "error.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/error.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "error_locationhuberror",
+      "label": "LocationHubError()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/error.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "locations_slug_loading_tsx",
+      "label": "loading.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/loading.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "loading_locationhubloading",
+      "label": "LocationHubLoading()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/loading.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "locations_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_maplocationdata",
+      "label": "mapLocationData()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L19"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L51"
+    },
+    {
+      "id": "page_locationhubpage",
+      "label": "LocationHubPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L92"
+    },
+    {
+      "id": "polityka_cookies_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "page_cookiepolicypage",
+      "label": "CookiePolicyPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L28"
+    },
+    {
+      "id": "staff_slug_location_error_tsx",
+      "label": "error.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/error.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "error_stafflocationerror",
+      "label": "StaffLocationError()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/error.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "staff_slug_location_loading_tsx",
+      "label": "loading.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/loading.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "loading_stafflocationloading",
+      "label": "StaffLocationLoading()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/loading.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "staff_slug_location_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_tolocationdata",
+      "label": "toLocationData()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L29"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L61"
+    },
+    {
+      "id": "antigravity_test_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/antigravity-test/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_antigravitytestpage",
+      "label": "AntiGravityTestPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/antigravity-test/page.tsx",
+      "source_location": "L6"
+    },
+    {
+      "id": "plastic_surgery_uk_patients_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L12"
+    },
+    {
+      "id": "aktualnosci_client_tsx",
+      "label": "_client.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "client_getnewslayoutkey",
+      "label": "getNewsLayoutKey()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L24"
+    },
+    {
+      "id": "client_paginate",
+      "label": "paginate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L27"
+    },
+    {
+      "id": "aktualnosci_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "page_newspage",
+      "label": "NewsPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L34"
+    },
+    {
+      "id": "aktualnosci_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_toseometadata",
+      "label": "toSeoMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L27"
+    },
+    {
+      "id": "page_getnewsbyslug",
+      "label": "getNewsBySlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L39"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L51"
+    },
+    {
+      "id": "page_newsdetailpage",
+      "label": "NewsDetailPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L87"
+    },
+    {
+      "id": "zabiegi_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "page_procedurespage",
+      "label": "ProceduresPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "zabiegi_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_hasprocedureeatcolumns",
+      "label": "hasProcedureEatColumns()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L46"
+    },
+    {
+      "id": "page_getprocedurebyslug",
+      "label": "getProcedureBySlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L65"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L127"
+    },
+    {
+      "id": "zabiegi_slug_location_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_getprocedurecategory",
+      "label": "getProcedureCategory()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L124"
+    },
+    {
+      "id": "page_getprocedurebyslug",
+      "label": "getProcedureBySlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L133"
+    },
+    {
+      "id": "page_getlocationbyslug",
+      "label": "getLocationBySlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L147"
+    },
+    {
+      "id": "page_getcontentlocation",
+      "label": "getContentLocation()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L160"
+    },
+    {
+      "id": "page_toisodate",
+      "label": "toIsoDate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L203"
+    },
+    {
+      "id": "page_getlocationfaqs",
+      "label": "getLocationFAQs()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L217"
+    },
+    {
+      "id": "page_getstaffforprocedure",
+      "label": "getStaffForProcedure()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L232"
+    },
+    {
+      "id": "page_resolvecanonicalurl",
+      "label": "resolveCanonicalUrl()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L251"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L269"
+    },
+    {
+      "id": "medical_travel_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "page_medicaltravelpage",
+      "label": "MedicalTravelPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L34"
+    },
+    {
+      "id": "regulamin_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "page_termsofusepage",
+      "label": "TermsOfUsePage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L29"
+    },
+    {
+      "id": "team_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/team/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "team_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/team/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "blog_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_blogpage",
+      "label": "BlogPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/page.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "blog_slug_location_error_tsx",
+      "label": "error.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/error.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "error_bloglocationerror",
+      "label": "BlogLocationError()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/error.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "blog_slug_location_loading_tsx",
+      "label": "loading.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/loading.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "loading_bloglocationloading",
+      "label": "BlogLocationLoading()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/loading.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "blog_slug_location_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_maplocationdata",
+      "label": "mapLocationData()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L21"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L53"
+    },
+    {
+      "id": "dla_pacjentow_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L9"
+    },
+    {
+      "id": "page_forpatientspage",
+      "label": "ForPatientsPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L36"
+    },
+    {
+      "id": "dla_pacjentow_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_toseometadata",
+      "label": "toSeoMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L35"
+    },
+    {
+      "id": "page_getpatientcontentbyslug",
+      "label": "getPatientContentBySlug()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L47"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L66"
+    },
+    {
+      "id": "page_patientcontentdetailpage",
+      "label": "PatientContentDetailPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L101"
+    },
+    {
+      "id": "nasze_centrum_loading_tsx",
+      "label": "loading.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/loading.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "loading_ourcenterloading",
+      "label": "OurCenterLoading()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/loading.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "nasze_centrum_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L19"
+    },
+    {
+      "id": "contact_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/contact/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_contactroutepage",
+      "label": "ContactRoutePage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/contact/page.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "patients_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/patients/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "patients_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/patients/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "cennik_pricelistserver_tsx",
+      "label": "_PriceListServer.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "pricelistserver_pickfirstsearchparam",
+      "label": "pickFirstSearchParam()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L50"
+    },
+    {
+      "id": "pricelistserver_pickfirstpresentsearchparam",
+      "label": "pickFirstPresentSearchParam()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L55"
+    },
+    {
+      "id": "pricelistserver_runorchestratorpath",
+      "label": "runOrchestratorPath()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L68"
+    },
+    {
+      "id": "pricelistserver_runlegacypath",
+      "label": "runLegacyPath()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L104"
+    },
+    {
+      "id": "pricelistserver_haslikelydatafetchfailure",
+      "label": "hasLikelyDataFetchFailure()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L132"
+    },
+    {
+      "id": "pricelistserver_orchestratepricelistdatafetch",
+      "label": "orchestratePriceListDataFetch()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L140"
+    },
+    {
+      "id": "pricelistserver_pricelistserver",
+      "label": "PriceListServer()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L233"
+    },
+    {
+      "id": "cennik_pricelistwebvitalsdebugportalclient_tsx",
+      "label": "PriceListWebVitalsDebugPortalClient.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/PriceListWebVitalsDebugPortalClient.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "pricelistwebvitalsdebugportalclient_pricelistwebvitalsdebugportalclient",
+      "label": "PriceListWebVitalsDebugPortalClient()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/PriceListWebVitalsDebugPortalClient.tsx",
+      "source_location": "L17"
+    },
+    {
+      "id": "cennik_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_parsekeywordoverride",
+      "label": "parseKeywordOverride()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L72"
+    },
+    {
+      "id": "page_applymetaoverrides",
+      "label": "applyMetaOverrides()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L82"
+    },
+    {
+      "id": "page_applyhreflangoverridestometadata",
+      "label": "applyHreflangOverridesToMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L95"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L120"
+    },
+    {
+      "id": "page_resolvebaseurl",
+      "label": "resolveBaseUrl()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L148"
+    },
+    {
+      "id": "cennik_actions_ts",
+      "label": "actions.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/actions.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "actions_updatecurrencypreferenceaction",
+      "label": "updateCurrencyPreferenceAction()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/actions.ts",
+      "source_location": "L19"
+    },
+    {
+      "id": "galeria_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "page_gallerypage",
+      "label": "GalleryPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "konsultacje_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacje/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_konsultacjepage",
+      "label": "KonsultacjePage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacje/page.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "kontakt_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L13"
+    },
+    {
+      "id": "page_contactpage",
+      "label": "ContactPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L42"
+    },
+    {
+      "id": "procedures_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "procedures_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "news_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/news/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "news_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/news/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "polityka_prywatnosci_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "page_privacypolicypage",
+      "label": "PrivacyPolicyPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L29"
+    },
+    {
+      "id": "zespol_client_tsx",
+      "label": "_client.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "client_loadstaff",
+      "label": "loadStaff()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L38"
+    },
+    {
+      "id": "client_parselist",
+      "label": "parseList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L56"
+    },
+    {
+      "id": "zespol_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L16"
+    },
+    {
+      "id": "zespol_slug_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "page_staffdetailpage",
+      "label": "StaffDetailPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L55"
+    },
+    {
+      "id": "plastic_surgery_usa_patients_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L12"
+    },
+    {
+      "id": "international_plastic_surgery_poland_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L12"
+    },
+    {
+      "id": "konsultacja_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L9"
+    },
+    {
+      "id": "page_konsultacjapage",
+      "label": "KonsultacjaPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L35"
+    },
+    {
+      "id": "services_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/services/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_servicespage",
+      "label": "ServicesPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/services/page.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "plastic_surgery_germany_patients_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L12"
+    }
+  ],
+  "edges": [
+    {
+      "source": "layout_tsx",
+      "target": "landingheaderserver",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "safepremiumbackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "browserengineglassmanager",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "deferredstyles",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "intentprefetchmanager",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "home_iblu_amc_src_app_providers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_shell",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "layout_tsx",
+      "target": "layout_marketinglayout",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/layout.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "marketingshelldeferred_tsx",
+      "target": "footer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/MarketingShellDeferred.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "marketingshelldeferred_tsx",
+      "target": "chatwidget",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/MarketingShellDeferred.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "shell_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "shell_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "shell_tsx",
+      "target": "heartbeatseparator",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "shell_tsx",
+      "target": "shell_revealchat",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "shell_tsx",
+      "target": "shell_cleanup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "shell_revealchat",
+      "target": "shell_cleanup",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/_shell.tsx",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "deferredhomesections",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "partnerlogosdata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "criticalsection",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "landingpreloadhints",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "page_withtimeout",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_withtimeout",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_default_tsx",
+      "target": "default_marketingmodaldefault",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/default.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_staffslugmodal_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/StaffSlugModal.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_staffslugmodal_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/StaffSlugModal.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_staffslugmodal_tsx",
+      "target": "staffmodal",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/StaffSlugModal.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_staffslugmodal_tsx",
+      "target": "staffslugmodal_staffslugmodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/StaffSlugModal.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "staffmodal",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "staffpublicservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "mediaurl",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_modal_staffslugmodal",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "page_parselist",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "modal_zespol_slug_page_tsx",
+      "target": "page_staffmodalinterceptpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "page_staffmodalinterceptpage",
+      "target": "page_parselist",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/@modal/(.)zespol/[slug]/page.tsx",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_error_tsx",
+      "target": "error_locationhuberror",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/error.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_loading_tsx",
+      "target": "luxuryrouteloading",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/loading.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_loading_tsx",
+      "target": "loading_locationhubloading",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/loading.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "link",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "locationintersectionservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "page_maplocationdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "locations_slug_page_tsx",
+      "target": "page_locationhubpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L92",
+      "weight": 1.0
+    },
+    {
+      "source": "page_locationhubpage",
+      "target": "page_maplocationdata",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/locations/[slug]/page.tsx",
+      "source_location": "L105",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "cookiepolicycontent",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_cookies_page_tsx",
+      "target": "page_cookiepolicypage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-cookies/page.tsx",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_error_tsx",
+      "target": "error_stafflocationerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/error.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_loading_tsx",
+      "target": "luxuryrouteloading",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/loading.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_loading_tsx",
+      "target": "loading_stafflocationloading",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/loading.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "localseoog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "staffseo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "seoquality",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "schemamarkup",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "locationintersectionservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "page_tolocationdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "staff_slug_location_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/staff/[slug]/[location]/page.tsx",
+      "source_location": "L61",
+      "weight": 1.0
+    },
+    {
+      "source": "antigravity_test_page_tsx",
+      "target": "glasspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/antigravity-test/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "antigravity_test_page_tsx",
+      "target": "framer_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/antigravity-test/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "antigravity_test_page_tsx",
+      "target": "page_antigravitytestpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/antigravity-test/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "satellitepageclient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "internationaldata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_uk_patients_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "framer_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "image",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "react_i18next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "usenews",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "newsmodal",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "sectionintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "sectionintropanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "sharedelement",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "client_getnewslayoutkey",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_client_tsx",
+      "target": "client_paginate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/_client.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_aktualnosci_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_page_tsx",
+      "target": "page_newspage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/page.tsx",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "drizzle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "page_toseometadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "page_getnewsbyslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "aktualnosci_slug_page_tsx",
+      "target": "page_newsdetailpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L87",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_getnewsbyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L57",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_toseometadata",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L69",
+      "weight": 1.0
+    },
+    {
+      "source": "page_newsdetailpage",
+      "target": "page_getnewsbyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/aktualnosci/[slug]/page.tsx",
+      "source_location": "L89",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "detailedprocedures",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "structureddata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "queryproviders",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_page_tsx",
+      "target": "page_procedurespage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/page.tsx",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "drizzle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "localepublicpaths",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "schemamarkup",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "structureddata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "detailedprocedures",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "eatbyline",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "eatfields",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "queryproviders",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "page_hasprocedureeatcolumns",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "page_getprocedurebyslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L65",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L127",
+      "weight": 1.0
+    },
+    {
+      "source": "page_getprocedurebyslug",
+      "target": "page_hasprocedureeatcolumns",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_getprocedurebyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/page.tsx",
+      "source_location": "L133",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "link",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "structureddata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "drizzle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "localseoog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "schemamarkup",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "html",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "localepublicpaths",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "staffseo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_getprocedurecategory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L124",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_getprocedurebyslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L133",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_getlocationbyslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L147",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_getcontentlocation",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L160",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_toisodate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L203",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_getlocationfaqs",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L217",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_getstaffforprocedure",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L232",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_resolvecanonicalurl",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L251",
+      "weight": 1.0
+    },
+    {
+      "source": "zabiegi_slug_location_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L269",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_getprocedurebyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L277",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_getlocationbyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L278",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_getcontentlocation",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx",
+      "source_location": "L290",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "medicaltravelwidget",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "medical_travel_page_tsx",
+      "target": "page_medicaltravelpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/medical-travel/page.tsx",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "termsofusecontent",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "regulamin_page_tsx",
+      "target": "page_termsofusepage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/regulamin/page.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_page_tsx",
+      "target": "page_blogpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_error_tsx",
+      "target": "error_bloglocationerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/error.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_loading_tsx",
+      "target": "luxuryrouteloading",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/loading.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_loading_tsx",
+      "target": "loading_bloglocationloading",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/loading.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "localseoog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "seoquality",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "schemamarkup",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "locationintersectionservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "page_maplocationdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "blog_slug_location_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/blog/[slug]/[location]/page.tsx",
+      "source_location": "L53",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "forpatients",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_page_tsx",
+      "target": "page_forpatientspage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/page.tsx",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "drizzle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "structureddata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "eatbyline",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "eatfields",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "page_toseometadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "page_getpatientcontentbyslug",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "dla_pacjentow_slug_page_tsx",
+      "target": "page_patientcontentdetailpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_getpatientcontentbyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L72",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_toseometadata",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L84",
+      "weight": 1.0
+    },
+    {
+      "source": "page_patientcontentdetailpage",
+      "target": "page_getpatientcontentbyslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/dla-pacjentow/[slug]/page.tsx",
+      "source_location": "L107",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_loading_tsx",
+      "target": "skeletonloader",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/loading.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_loading_tsx",
+      "target": "loading_ourcenterloading",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/loading.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "ourcentercontent",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "skeletonloader",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "structureddata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "nasze_centrum_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/nasze-centrum/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "contact_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/contact/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "contact_page_tsx",
+      "target": "page_contactroutepage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/contact/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "server_only",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "unifiedpricelist",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistobservability",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "cennikorchestratorrollout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistlegacyfetcher",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistorchestratorservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_pickfirstsearchparam",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L50",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_pickfirstpresentsearchparam",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_runorchestratorpath",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L68",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_runlegacypath",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_haslikelydatafetchfailure",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L132",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_orchestratepricelistdatafetch",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L140",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistserver_tsx",
+      "target": "pricelistserver_pricelistserver",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L233",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_pickfirstpresentsearchparam",
+      "target": "pricelistserver_pickfirstsearchparam",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L60",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_runorchestratorpath",
+      "target": "pricelistserver_pickfirstsearchparam",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_runorchestratorpath",
+      "target": "pricelistserver_pickfirstpresentsearchparam",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L74",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_runlegacypath",
+      "target": "pricelistserver_pickfirstsearchparam",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_runlegacypath",
+      "target": "pricelistserver_pickfirstpresentsearchparam",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_orchestratepricelistdatafetch",
+      "target": "pricelistserver_runorchestratorpath",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L172",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_orchestratepricelistdatafetch",
+      "target": "pricelistserver_haslikelydatafetchfailure",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L177",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_orchestratepricelistdatafetch",
+      "target": "pricelistserver_runlegacypath",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L189",
+      "weight": 1.0
+    },
+    {
+      "source": "pricelistserver_pricelistserver",
+      "target": "pricelistserver_orchestratepricelistdatafetch",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/_PriceListServer.tsx",
+      "source_location": "L245",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistwebvitalsdebugportalclient_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/PriceListWebVitalsDebugPortalClient.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_pricelistwebvitalsdebugportalclient_tsx",
+      "target": "pricelistwebvitalsdebugportalclient_pricelistwebvitalsdebugportalclient",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/PriceListWebVitalsDebugPortalClient.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "pricelistseoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "pricelistseoconfig_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "perceivedroutemark",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "pricelistskeletonshell",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "landingpreloadhints",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "queryproviders",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_cennik_pricelistwebvitalsdebugportalclient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "pricelistwebvitalsclient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_cennik_pricelistserver",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "page_parsekeywordoverride",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L72",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "page_applymetaoverrides",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L82",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "page_applyhreflangoverridestometadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L95",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L120",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_page_tsx",
+      "target": "page_resolvebaseurl",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L148",
+      "weight": 1.0
+    },
+    {
+      "source": "page_applymetaoverrides",
+      "target": "page_parsekeywordoverride",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L87",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_applymetaoverrides",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L129",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_applyhreflangoverridestometadata",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/page.tsx",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_actions_ts",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/actions.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_actions_ts",
+      "target": "currency",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/actions.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_actions_ts",
+      "target": "currencypreferencesservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/actions.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "cennik_actions_ts",
+      "target": "actions_updatecurrencypreferenceaction",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/cennik/actions.ts",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "galeria_page_tsx",
+      "target": "page_gallerypage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/galeria/page.tsx",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacje_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacje/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacje_page_tsx",
+      "target": "page_konsultacjepage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacje/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "kontakt_page_tsx",
+      "target": "page_contactpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/kontakt/page.tsx",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "procedures_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "procedures_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "procedures_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "procedures_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "procedures_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/procedures/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "privacypolicycontent",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "polityka_prywatnosci_page_tsx",
+      "target": "page_privacypolicypage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/polityka-prywatnosci/page.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "framer_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "react_i18next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "mediaurl",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "staffmodal",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "staffcarousel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "staffapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "pageintrobackground",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "sectionintropanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "client_loadstaff",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_client_tsx",
+      "target": "client_parselist",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/_client.tsx",
+      "source_location": "L56",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "staffseo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "staffservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_zespol_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "staffpublicservice",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "home_iblu_amc_src_app_locale_marketing_zespol_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "zespol_slug_page_tsx",
+      "target": "page_staffdetailpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/zespol/[slug]/page.tsx",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "satellitepageclient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "internationaldata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_usa_patients_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "pillarpageclient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "internationaldata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "international_plastic_surgery_poland_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "consultationpage",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "konsultacja_page_tsx",
+      "target": "page_konsultacjapage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/konsultacja/page.tsx",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "services_page_tsx",
+      "target": "navigation",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/services/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "services_page_tsx",
+      "target": "page_servicespage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/services/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "headers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "satellitepageclient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "internationaldata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "plastic_surgery_germany_patients_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

@@ -1,6 +1,178 @@
 {
   "communities": {
     "0": [
+      "controllers_procedures_ts",
+      "legacy_verifytokenfromrequest",
+      "newsservice_generateslug",
+      "proceduredoctorprices_createproceduredoctorprice",
+      "proceduredoctorprices_deleteproceduredoctorprice",
+      "proceduredoctorprices_handleproceduredoctorpriceerror",
+      "proceduredoctorprices_listpricingdoctors",
+      "proceduredoctorprices_listproceduredoctorprices",
+      "proceduredoctorprices_updateproceduredoctorprice",
+      "proceduredoctorpricesservice_listpricingdoctorsinservice",
+      "procedures_assignprocedurestaff",
+      "procedures_buildprocedurepricingresponse",
+      "procedures_buildrequestauditcontext",
+      "procedures_bulkupdateprocedureprices",
+      "procedures_calculateprocedurepricingcontroller",
+      "procedures_convertadditionalfields",
+      "procedures_convertadditionalfieldvalue",
+      "procedures_convertpricevalue",
+      "procedures_createprocedure",
+      "procedures_createprocedurestep",
+      "procedures_createproceduretreatmentcomment",
+      "procedures_deleteproceduresbulk",
+      "procedures_deleteprocedurestep",
+      "procedures_exportprocedures",
+      "procedures_formatzoderrordetails",
+      "procedures_getpgcode",
+      "procedures_getpgconstraint",
+      "procedures_getpgmessage",
+      "procedures_getprocedure",
+      "procedures_getprocedurepricehistory",
+      "procedures_getprocedurepricing",
+      "procedures_getrequestedexchangerates",
+      "procedures_handleerror",
+      "procedures_importprocedures",
+      "procedures_islegacyprocedureschemamismatcherror",
+      "procedures_listfeaturedprocedures",
+      "procedures_listprocedurecategories",
+      "procedures_listprocedurepricelist",
+      "procedures_listprocedures",
+      "procedures_listproceduresteps",
+      "procedures_listproceduretreatmentcomments",
+      "procedures_listproceduretreatmentversions",
+      "procedures_matchessearchquery",
+      "procedures_normalizepricedescriptionkey",
+      "procedures_normalizesearchcandidate",
+      "procedures_normalizesearchquery",
+      "procedures_parsecreatepayload",
+      "procedures_parseformvalue",
+      "procedures_parsejsonnumberarray",
+      "procedures_parsenumericid",
+      "procedures_parseoptionaljsonobject",
+      "procedures_parseoptionalnullableformvalue",
+      "procedures_parseupdatepayload",
+      "procedures_removeprocedure",
+      "procedures_removeprocedurecategory",
+      "procedures_reorderprocedures",
+      "procedures_reorderproceduresteps",
+      "procedures_repository_addproceduretreatmentcomment",
+      "procedures_repository_assignstafftoprocedure",
+      "procedures_repository_bulkdeleteprocedures",
+      "procedures_repository_clearstaffassignments",
+      "procedures_repository_compactprocedurestepsorder",
+      "procedures_repository_countproceduresincategory",
+      "procedures_repository_createprocedure",
+      "procedures_repository_deletecategoryrecord",
+      "procedures_repository_deleteimage",
+      "procedures_repository_deleteprocedure",
+      "procedures_repository_deleteproceduresincategory",
+      "procedures_repository_deleteprocedureslugredirects",
+      "procedures_repository_deleteprocedurestep",
+      "procedures_repository_escapesqllikepattern",
+      "procedures_repository_findprocedurebyid",
+      "procedures_repository_findprocedurebyslug",
+      "procedures_repository_findprocedurebyslugorid",
+      "procedures_repository_findprocedurestepbyid",
+      "procedures_repository_findprocedurestepbyidfordelete",
+      "procedures_repository_getmaxproceduresteporder",
+      "procedures_repository_getpgerrorcode",
+      "procedures_repository_getpgerrormessage",
+      "procedures_repository_getproceduretreatmentbyprocedureid",
+      "procedures_repository_insertprocedureslugredirect",
+      "procedures_repository_insertprocedurestep",
+      "procedures_repository_insertprocedurewithlegacycolumns",
+      "procedures_repository_islegacyinsertcompatibilityerror",
+      "procedures_repository_islegacypricenotnullerror",
+      "procedures_repository_isundefinedcolumnerror",
+      "procedures_repository_listassignedstaffforprocedure",
+      "procedures_repository_listfeaturedprocedures",
+      "procedures_repository_listpricecatalogentrytranslations",
+      "procedures_repository_listpricehistoryforprocedure",
+      "procedures_repository_listpricelist",
+      "procedures_repository_listprocedurecategories",
+      "procedures_repository_listprocedurefieldtranslations",
+      "procedures_repository_listprocedures",
+      "procedures_repository_listprocedurestepids",
+      "procedures_repository_listprocedurestepwithimagebyid",
+      "procedures_repository_listproceduretranslations",
+      "procedures_repository_listproceduretreatmentcomments",
+      "procedures_repository_listproceduretreatmentversions",
+      "procedures_repository_liststepsforprocedure",
+      "procedures_repository_liststeptranslations",
+      "procedures_repository_reorderprocedurestep",
+      "procedures_repository_resolveprocedureredirect",
+      "procedures_repository_revertproceduretreatmentversion",
+      "procedures_repository_runprocedurereadwithlegacyfallback",
+      "procedures_repository_updateprocedureatomic",
+      "procedures_repository_updateprocedureorder",
+      "procedures_repository_updateprocedurestaffids",
+      "procedures_repository_updateprocedurestep",
+      "procedures_repository_updateproceduresteporderandcontent",
+      "procedures_repository_upsertproceduretreatment",
+      "procedures_revertproceduretreatmentversion",
+      "procedures_saveprocedurestepsbulk",
+      "procedures_topricelistcurrency",
+      "procedures_updateprocedure",
+      "procedures_updateprocedurestep",
+      "procedures_uploadstepimage",
+      "proceduresservice_addproceduretreatmentcommentinservice",
+      "proceduresservice_applystructuredsectiontranslations",
+      "proceduresservice_applytranslatedadditionalcostlabels",
+      "proceduresservice_applytranslatedsupplementaryfields",
+      "proceduresservice_applytranslations",
+      "proceduresservice_assignprocedurestaffinservice",
+      "proceduresservice_buildprocedurecanonicalurl",
+      "proceduresservice_bulkdeleteproceduresinservice",
+      "proceduresservice_createprocedureinservice",
+      "proceduresservice_createprocedurestepinservice",
+      "proceduresservice_deleteprocedureinservice",
+      "proceduresservice_deleteprocedurestepinservice",
+      "proceduresservice_detectproceduremetaduplicates",
+      "proceduresservice_ensureuniqueprocedureslug",
+      "proceduresservice_findglobalslugconflicts",
+      "proceduresservice_getprocedureinservice",
+      "proceduresservice_ismanualslugoverride",
+      "proceduresservice_ispricecatalogschemanotreadyerror",
+      "proceduresservice_istrianglesyncschemacompatibilityerror",
+      "proceduresservice_listcategoriesinservice",
+      "proceduresservice_listfeaturedproceduresinservice",
+      "proceduresservice_listpricelistinservice",
+      "proceduresservice_listprocedurepricehistoryinservice",
+      "proceduresservice_listproceduresinservice",
+      "proceduresservice_listprocedurestepsinservice",
+      "proceduresservice_listproceduretreatmentcommentsinservice",
+      "proceduresservice_listproceduretreatmentversionsinservice",
+      "proceduresservice_normalizeimageurl",
+      "proceduresservice_normalizeslug",
+      "proceduresservice_parserouteid",
+      "proceduresservice_parsestaffids",
+      "proceduresservice_proceduresdomainerror",
+      "proceduresservice_proceduresdomainerror_constructor",
+      "proceduresservice_removeprocedurecategoryinservice",
+      "proceduresservice_reorderproceduresinservice",
+      "proceduresservice_reorderprocedurestepsinservice",
+      "proceduresservice_resolvetreatmentruntimefieldvalues",
+      "proceduresservice_revertproceduretreatmentversioninservice",
+      "proceduresservice_saveprocedurestepsbulkinservice",
+      "proceduresservice_sectiontranslationslug",
+      "proceduresservice_syncpricemanagerprocedureoptions",
+      "proceduresservice_syncproceduretrianglebesteffort",
+      "proceduresservice_tobool",
+      "proceduresservice_updateprocedureinservice",
+      "proceduresservice_updateprocedurestepinservice",
+      "requestcurrencyresolver_derivedefaultcurrency",
+      "requestcurrencyresolver_getadminuserid",
+      "requestcurrencyresolver_resolverequestedcurrency",
+      "server_controllers_proceduredoctorprices_ts",
+      "server_repositories_procedures_repository_ts",
+      "server_services_requestcurrencyresolver_ts",
+      "services_proceduresservice_ts",
+      "task_result_cache_taskresultcache_get"
+    ],
+    "1": [
       "authsecurity_repository_clearfailedloginattemptsforuser",
       "authsecurity_repository_countsuperadminusers",
       "authsecurity_repository_createauthsession",
@@ -157,160 +329,7 @@
       "user_repository_updateadminuserpassword",
       "user_repository_updateadminuserrole"
     ],
-    "1": [
-      "legacy_verifytokenfromrequest",
-      "procedures_assignprocedurestaff",
-      "procedures_buildprocedurepricingresponse",
-      "procedures_buildrequestauditcontext",
-      "procedures_bulkupdateprocedureprices",
-      "procedures_calculateprocedurepricingcontroller",
-      "procedures_convertadditionalfields",
-      "procedures_convertadditionalfieldvalue",
-      "procedures_convertpricevalue",
-      "procedures_createprocedure",
-      "procedures_createprocedurestep",
-      "procedures_createproceduretreatmentcomment",
-      "procedures_deleteproceduresbulk",
-      "procedures_deleteprocedurestep",
-      "procedures_exportprocedures",
-      "procedures_getpgcode",
-      "procedures_getpgconstraint",
-      "procedures_getpgmessage",
-      "procedures_getprocedure",
-      "procedures_getprocedurepricehistory",
-      "procedures_getprocedurepricing",
-      "procedures_getrequestedexchangerates",
-      "procedures_handleerror",
-      "procedures_importprocedures",
-      "procedures_islegacyprocedureschemamismatcherror",
-      "procedures_listfeaturedprocedures",
-      "procedures_listprocedurecategories",
-      "procedures_listprocedures",
-      "procedures_listproceduresteps",
-      "procedures_listproceduretreatmentcomments",
-      "procedures_listproceduretreatmentversions",
-      "procedures_matchessearchquery",
-      "procedures_normalizepricedescriptionkey",
-      "procedures_normalizesearchcandidate",
-      "procedures_normalizesearchquery",
-      "procedures_parsecreatepayload",
-      "procedures_parseformvalue",
-      "procedures_parsejsonnumberarray",
-      "procedures_parsenumericid",
-      "procedures_parseoptionaljsonobject",
-      "procedures_parseoptionalnullableformvalue",
-      "procedures_parseupdatepayload",
-      "procedures_removeprocedure",
-      "procedures_removeprocedurecategory",
-      "procedures_reorderprocedures",
-      "procedures_reorderproceduresteps",
-      "procedures_repository_addproceduretreatmentcomment",
-      "procedures_repository_assignstafftoprocedure",
-      "procedures_repository_clearstaffassignments",
-      "procedures_repository_compactprocedurestepsorder",
-      "procedures_repository_countproceduresincategory",
-      "procedures_repository_createprocedure",
-      "procedures_repository_deletecategoryrecord",
-      "procedures_repository_deleteimage",
-      "procedures_repository_deleteprocedure",
-      "procedures_repository_deleteproceduresincategory",
-      "procedures_repository_deleteprocedureslugredirects",
-      "procedures_repository_deleteprocedurestep",
-      "procedures_repository_escapesqllikepattern",
-      "procedures_repository_findprocedurebyid",
-      "procedures_repository_findprocedurebyslug",
-      "procedures_repository_findprocedurebyslugorid",
-      "procedures_repository_findprocedurestepbyid",
-      "procedures_repository_findprocedurestepbyidfordelete",
-      "procedures_repository_getmaxproceduresteporder",
-      "procedures_repository_getpgerrorcode",
-      "procedures_repository_getpgerrormessage",
-      "procedures_repository_getproceduretreatmentbyprocedureid",
-      "procedures_repository_insertprocedureslugredirect",
-      "procedures_repository_insertprocedurestep",
-      "procedures_repository_insertprocedurewithlegacycolumns",
-      "procedures_repository_islegacyinsertcompatibilityerror",
-      "procedures_repository_islegacypricenotnullerror",
-      "procedures_repository_isundefinedcolumnerror",
-      "procedures_repository_listassignedstaffforprocedure",
-      "procedures_repository_listfeaturedprocedures",
-      "procedures_repository_listpricecatalogentrytranslations",
-      "procedures_repository_listpricehistoryforprocedure",
-      "procedures_repository_listpricelist",
-      "procedures_repository_listprocedurecategories",
-      "procedures_repository_listprocedurefieldtranslations",
-      "procedures_repository_listprocedures",
-      "procedures_repository_listprocedurestepids",
-      "procedures_repository_listprocedurestepwithimagebyid",
-      "procedures_repository_listproceduretranslations",
-      "procedures_repository_listproceduretreatmentcomments",
-      "procedures_repository_listproceduretreatmentversions",
-      "procedures_repository_liststepsforprocedure",
-      "procedures_repository_liststeptranslations",
-      "procedures_repository_reorderprocedurestep",
-      "procedures_repository_resolveprocedureredirect",
-      "procedures_repository_revertproceduretreatmentversion",
-      "procedures_repository_runprocedurereadwithlegacyfallback",
-      "procedures_repository_updateprocedureatomic",
-      "procedures_repository_updateprocedureorder",
-      "procedures_repository_updateprocedurestaffids",
-      "procedures_repository_updateprocedurestep",
-      "procedures_repository_updateproceduresteporderandcontent",
-      "procedures_repository_upsertproceduretreatment",
-      "procedures_revertproceduretreatmentversion",
-      "procedures_saveprocedurestepsbulk",
-      "procedures_topricelistcurrency",
-      "procedures_updateprocedure",
-      "procedures_updateprocedurestep",
-      "procedures_uploadstepimage",
-      "proceduresservice_addproceduretreatmentcommentinservice",
-      "proceduresservice_applytranslatedadditionalcostlabels",
-      "proceduresservice_applytranslatedsupplementaryfields",
-      "proceduresservice_applytranslations",
-      "proceduresservice_assignprocedurestaffinservice",
-      "proceduresservice_buildprocedurecanonicalurl",
-      "proceduresservice_createprocedureinservice",
-      "proceduresservice_createprocedurestepinservice",
-      "proceduresservice_deleteprocedureinservice",
-      "proceduresservice_deleteprocedurestepinservice",
-      "proceduresservice_detectproceduremetaduplicates",
-      "proceduresservice_ensureuniqueprocedureslug",
-      "proceduresservice_findglobalslugconflicts",
-      "proceduresservice_getprocedureinservice",
-      "proceduresservice_ismanualslugoverride",
-      "proceduresservice_ispricecatalogschemanotreadyerror",
-      "proceduresservice_istrianglesyncschemacompatibilityerror",
-      "proceduresservice_listcategoriesinservice",
-      "proceduresservice_listfeaturedproceduresinservice",
-      "proceduresservice_listpricelistinservice",
-      "proceduresservice_listprocedurepricehistoryinservice",
-      "proceduresservice_listproceduresinservice",
-      "proceduresservice_listprocedurestepsinservice",
-      "proceduresservice_listproceduretreatmentcommentsinservice",
-      "proceduresservice_listproceduretreatmentversionsinservice",
-      "proceduresservice_normalizeimageurl",
-      "proceduresservice_normalizeslug",
-      "proceduresservice_parserouteid",
-      "proceduresservice_parsestaffids",
-      "proceduresservice_proceduresdomainerror",
-      "proceduresservice_proceduresdomainerror_constructor",
-      "proceduresservice_removeprocedurecategoryinservice",
-      "proceduresservice_reorderproceduresinservice",
-      "proceduresservice_reorderprocedurestepsinservice",
-      "proceduresservice_resolvetreatmentruntimefieldvalues",
-      "proceduresservice_revertproceduretreatmentversioninservice",
-      "proceduresservice_saveprocedurestepsbulkinservice",
-      "proceduresservice_syncpricemanagerprocedureoptions",
-      "proceduresservice_syncproceduretrianglebesteffort",
-      "proceduresservice_tobool",
-      "proceduresservice_updateprocedureinservice",
-      "proceduresservice_updateprocedurestepinservice",
-      "server_controllers_procedures_ts",
-      "server_repositories_procedures_repository_ts",
-      "server_services_proceduresservice_ts"
-    ],
     "2": [
-      "priceauditservice_recordpriceauditentry",
       "pricecatalog_repository_assertschemaready",
       "pricecatalog_repository_createpricemanageradditionalcostlabel",
       "pricecatalog_repository_createpricemanagercategory",
@@ -319,6 +338,7 @@
       "pricecatalog_repository_deletepricemanagercategory",
       "pricecatalog_repository_deletepricemanagerprocedurename",
       "pricecatalog_repository_deletepricemanagersubcategory",
+      "pricecatalog_repository_findmissingcolumns",
       "pricecatalog_repository_getnextadditionalcostlabelorderindex",
       "pricecatalog_repository_getnextcategoryorderindex",
       "pricecatalog_repository_getnextsubcategoryorderindex",
@@ -342,6 +362,9 @@
       "pricecatalog_repository_upsertpricemanageradditionalcostlabeloption",
       "pricecatalog_repository_upsertpricemanagercategoryoption",
       "pricecatalog_repository_upsertpricemanagerprocedurenameoption",
+      "pricelistlegacyfetcher_buildpricelisturl",
+      "pricelistlegacyfetcher_fetchcennikdatalegacy",
+      "pricelistlegacyfetcher_fetchjson",
       "pricemanagementservice_buildmanagedprocedurenameentrydeleteconditions",
       "pricemanagementservice_bulkupdatepriceentries",
       "pricemanagementservice_comparemanagedorder",
@@ -397,8 +420,6 @@
       "procedurepricingsyncservice_normalizeoptionaltext",
       "procedurepricingsyncservice_resolvepricetext",
       "procedurepricingsyncservice_syncprocedurepricingfields",
-      "procedures_repository_bulkdeleteprocedures",
-      "proceduresservice_bulkdeleteproceduresinservice",
       "redirects_repository_bulkdeleteredirect",
       "redirects_repository_bulkimportredirects",
       "redirects_repository_bulkresethitcounts",
@@ -418,7 +439,7 @@
       "redirects_repository_updateredirect",
       "server_repositories_pricecatalog_repository_ts",
       "server_repositories_redirects_repository_ts",
-      "server_services_priceauditservice_ts",
+      "server_services_pricelistlegacyfetcher_ts",
       "server_services_pricemanagementservice_ts",
       "server_services_procedurepricingsyncservice_ts",
       "server_services_trianglesyncservice_ts",
@@ -431,39 +452,26 @@
       "trianglesyncservice_syncstafftoentry"
     ],
     "3": [
-      "auditsanitizer_sanitizeauditdetail",
-      "auditsanitizer_sanitizeobject",
-      "auditsanitizer_scrubstringvalue",
-      "booking_test_futuredate",
-      "client_buildserviceaccountjwt",
+      "circuit_breaker_circuitbreaker",
+      "circuit_breaker_circuitbreaker_constructor",
+      "circuit_breaker_circuitbreaker_currentstate",
+      "circuit_breaker_circuitbreaker_execute",
+      "circuit_breaker_circuitbreaker_onfailure",
+      "circuit_breaker_circuitbreaker_onsuccess",
+      "circuit_breaker_circuitbreaker_reset",
+      "circuit_breaker_circuitopenerror",
+      "circuit_breaker_circuitopenerror_constructor",
       "client_cachecrux",
-      "client_cachetoken",
-      "client_datacache",
       "client_extractmetrics",
       "client_fetchcruxrecord",
-      "client_getaccesstoken",
       "client_getcachedcrux",
-      "client_getcachedtoken",
-      "client_getfromcache",
-      "client_inspecturlindexstatus",
-      "client_inspecturlmobileusability",
       "client_iscruxconfigured",
-      "client_isga4configured",
-      "client_isgscconfigured",
-      "client_loadkey",
       "client_parsemetric",
-      "client_putincache",
       "client_querycruxdata",
-      "client_queryga4pagemetrics",
-      "client_querygscindexstatus",
-      "client_querygscmobileusability",
-      "client_querygscsearchperformance",
       "client_ratingcls",
       "client_ratingfcp",
       "client_ratinginp",
       "client_ratinglcp",
-      "client_requestindexing",
-      "client_urltopagekey",
       "distributedratelimit_checkdistributedauthlockout",
       "distributedratelimit_checkdistributedratelimit",
       "distributedratelimit_getorcreatelimiter",
@@ -471,34 +479,19 @@
       "distributedratelimit_l1check",
       "distributedratelimit_prunel1",
       "distributedratelimit_resetfortesting",
-      "exchangeratesservice_test_buildsnapshot",
       "gdpr_retention_policy_anonymizejsonfile",
       "gdpr_retention_policy_applystrategy",
       "gdpr_retention_policy_enforceretentionpolicies",
       "gdpr_retention_policy_listmatchingfiles",
       "gdpr_retention_policy_redactpii",
       "gdpr_retention_policy_test_createfile",
-      "memorystore_agentplatformmemorystore_add",
-      "pricelistobservability_addobservabilitylog",
-      "pricelistobservability_createtiercounters",
-      "pricelistobservability_getcennikcachestatssnapshot",
-      "pricelistobservability_recordcacheoutcome",
-      "pricelistobservability_recordorchestrationoutcome",
-      "pricelistobservability_recordrolloutdecision",
-      "pricelistobservability_recordtieroutcome",
-      "pricelistobservability_resetcennikobservabilitycountersfortests",
-      "pricelistorchestratorservice_createpricelistorchestratorservice",
-      "pricelistorchestratorservice_pricelistorchestratorservice",
-      "pricelistorchestratorservice_pricelistorchestratorservice_constructor",
-      "pricelistorchestratorservice_pricelistorchestratorservice_fetchrealtimepricelist",
-      "pricelistorchestratorservice_pricelistorchestratorservice_fetchsemistaticpricingdoctors",
-      "pricelistorchestratorservice_pricelistorchestratorservice_fetchsemistaticsectionbackground",
-      "pricelistorchestratorservice_pricelistorchestratorservice_fetchstaticprocedurecategories",
-      "pricelistorchestratorservice_pricelistorchestratorservice_fetchwithcacheoutcome",
-      "pricelistorchestratorservice_pricelistorchestratorservice_invalidateallpricelistcaches",
-      "pricelistorchestratorservice_pricelistorchestratorservice_orchestratepricelistfetch",
-      "pricelistorchestratorservice_runtier",
-      "pricelistorchestratorservice_withtimeout",
+      "latency_profiler_latencyprofiler",
+      "latency_profiler_latencyprofiler_clear",
+      "latency_profiler_latencyprofiler_detectoutliers",
+      "latency_profiler_latencyprofiler_phasebreakdown",
+      "latency_profiler_latencyprofiler_record",
+      "latency_profiler_latencyprofiler_snapshot",
+      "latency_profiler_latencyprofiler_time",
       "pricelistrepository_getpricingdoctorsfromdb",
       "pricelistrepository_getprocedurecategoriesfromdb",
       "pricelistrepository_getsectionbackgroundfromdb",
@@ -506,7 +499,6 @@
       "pricelistrepository_pricelistrepositoryimpl_getpricingdoctors",
       "pricelistrepository_pricelistrepositoryimpl_getprocedurecategories",
       "pricelistrepository_pricelistrepositoryimpl_getsectionbackground",
-      "pricelistrepository_toisostring",
       "securityeventaggregator_checkandemitalerts",
       "securityeventaggregator_emitratelimitsecurityevent",
       "securityeventaggregator_emitwafblocksecurityevent",
@@ -520,32 +512,27 @@
       "securityeventaggregator_recordapirequest",
       "securityeventaggregator_topn",
       "server_cache_task_result_cache_ts",
+      "server_cache_tests_task_result_cache_test_ts",
       "server_compliance_gdpr_retention_policy_ts",
       "server_compliance_tests_gdpr_retention_policy_test_ts",
       "server_integrations_crux_client_ts",
-      "server_integrations_google_search_console_client_ts",
-      "server_observability_pricelistobservability_ts",
+      "server_observability_latency_profiler_ts",
+      "server_orchestrator_circuit_breaker_ts",
       "server_repositories_pricelistrepository_ts",
-      "server_security_auditsanitizer_ts",
       "server_security_securityeventaggregator_ts",
-      "server_services_pricelistorchestratorservice_ts",
-      "server_services_tests_exchangeratesservice_test_ts",
       "server_utils_distributedratelimit_ts",
-      "server_validators_booking_test_ts",
       "task_result_cache_taskresultcache",
       "task_result_cache_taskresultcache_clear",
       "task_result_cache_taskresultcache_evictexpired",
       "task_result_cache_taskresultcache_invalidate",
       "task_result_cache_taskresultcache_keyfor",
       "task_result_cache_taskresultcache_size",
+      "task_result_cache_test_task",
       "waf_now"
     ],
     "4": [
-      "pricecatalog_repository_findmissingcolumns",
-      "procedures_listprocedurepricelist",
       "server_controllers_staff_ts",
       "server_repositories_staff_repository_ts",
-      "server_security_waf_ts",
       "server_services_staffservice_ts",
       "staff_addblockedtime",
       "staff_createstaff",
@@ -616,123 +603,10 @@
       "staffservice_tobool",
       "staffservice_updatecalendaravailabilityinservice",
       "staffservice_updateconsultationstatusinservice",
-      "staffservice_updatestaffinservice",
-      "task_result_cache_taskresultcache_get",
-      "waf_checkslidingwindow",
-      "waf_createrulematch",
-      "waf_evaluateblockedips",
-      "waf_evaluatebotsignals",
-      "waf_evaluatecloudflareapiratelimit",
-      "waf_evaluatecsrfbypass",
-      "waf_evaluateendpointratelimit",
-      "waf_evaluategeoblocking",
-      "waf_evaluatehighriskcountries",
-      "waf_evaluatehttpflood",
-      "waf_evaluatesessionhijack",
-      "waf_evaluateslowlorissignals",
-      "waf_evaluatewafrequest",
-      "waf_formatinspectionsource",
-      "waf_ispathcovered",
-      "waf_parseblockedips",
-      "waf_parsedisableloginexemptions",
-      "waf_parseinteger",
-      "waf_parselist",
-      "waf_parsevirtualpatchrules",
-      "waf_parsewafmode",
-      "waf_readcookie",
-      "waf_runregexrules"
+      "staffservice_updatestaffinservice"
     ],
     "5": [
-      "catalog_buildstartupchecklist",
-      "catalog_getagentplatformenvironment",
-      "catalog_getintegrationstatusbyname",
-      "catalog_getintegrationstatuses",
-      "chatbotservice_encodereply",
-      "chatbotservice_extractlocalefrompath",
-      "chatbotservice_getchatbotconfig",
-      "chatbotservice_localetolanguagename",
-      "chatbotservice_normalizelocale",
-      "chatbotservice_persistconversation",
-      "chatbotservice_processmessage",
-      "chatbotservice_processnewsdraft",
-      "chatbotservice_resolveadminlocale",
-      "chatbotservice_resolveparams",
-      "contextprovider_fetchclinicinfo",
-      "contextprovider_fetchprocedurecontext",
-      "contextprovider_fetchservicecontext",
-      "contextprovider_fetchteamcontext",
-      "contextprovider_getcliniccontext",
-      "contextprovider_matchesany",
-      "llmclient_callanthropic",
-      "llmclient_callmistral",
-      "llmclient_callnativeprovider",
-      "llmclient_callopenai",
-      "llmclient_clamptext",
-      "llmclient_generateplannernarrative",
-      "llmclient_generatereviewnarrative",
-      "llmclient_resolveselection",
-      "memorystore_agentplatformmemorystore",
-      "memorystore_agentplatformmemorystore_addhistory",
-      "memorystore_agentplatformmemorystore_listrecent",
-      "memorystore_agentplatformmemorystore_reset",
-      "memorystore_agentplatformmemorystore_search",
-      "memorystore_tokenize",
-      "newsdraftparser_createfallbacknewsdraft",
-      "newsdraftparser_extractbalancedjsonsegment",
-      "newsdraftparser_extractjsonobject",
-      "newsdraftparser_extractjsonstringfield",
-      "newsdraftparser_parsenewsdraft",
-      "newsdraftparser_repairnewsdraftwithmodel",
-      "newsdraftparser_stripcodefences",
-      "orchestrator_buildmonitorresult",
-      "orchestrator_buildsummary",
-      "orchestrator_createmessage",
-      "orchestrator_executeactions",
-      "orchestrator_getagentplatformsnapshot",
-      "orchestrator_inferdomain",
-      "orchestrator_isauthoritativehost",
-      "orchestrator_isfreshsource",
-      "orchestrator_orchestrateagenttask",
-      "orchestrator_planagenttask",
-      "orchestrator_posttoconnector",
-      "orchestrator_resetagentplatformruntime",
-      "orchestrator_retrieveknowledge",
-      "orchestrator_reviewrun",
-      "orchestrator_syncmemory",
-      "orchestrator_validatesources",
-      "promptbuilder_buildnewsdraftsuffix",
-      "promptbuilder_buildsystemprompt",
-      "providerclient_callhuggingfacechat",
-      "providerclient_callproviderwithkeyrotation",
-      "providerclient_gethuggingfacekeys",
-      "providerclient_resolvemodelforprovider",
-      "security_assertnopromptinjection",
-      "security_detectpromptinjectionattempts",
-      "security_encodeforcss",
-      "security_encodeforhtml",
-      "security_encodeforhtmlattribute",
-      "security_encodeforjavascript",
-      "security_encodeforurl",
-      "security_keepallowedtextcharacters",
-      "security_removecontrolcharacters",
-      "security_requestvalidationerror",
-      "security_requestvalidationerror_constructor",
-      "security_sanitizehtmlcontent",
-      "security_sanitizemultilinetext",
-      "security_sanitizeplaintext",
-      "security_sanitizesafeurl",
-      "server_services_agent_platform_catalog_ts",
-      "server_services_agent_platform_llmclient_ts",
-      "server_services_agent_platform_memorystore_ts",
-      "server_services_agent_platform_orchestrator_ts",
-      "server_services_chatbot_chatbotservice_ts",
-      "server_services_chatbot_contextprovider_ts",
-      "server_services_chatbot_newsdraftparser_ts",
-      "server_services_chatbot_promptbuilder_ts",
-      "server_services_chatbot_providerclient_ts",
-      "server_validators_security_ts"
-    ],
-    "6": [
+      "controllers_proceduremedia_ts",
       "imageuploadprocessing_abortmanagedmultipartupload",
       "imageuploadprocessing_completemanagedmultipartupload",
       "imageuploadprocessing_creategallerycarouselthumbnailbuffer",
@@ -802,10 +676,75 @@
       "proceduremediaservice_updatemediaquotapolicy",
       "proceduremediaservice_uploadproceduremediafiles",
       "proceduremediaservice_validateexistinguploadchunk",
-      "server_controllers_proceduremedia_ts",
       "server_repositories_proceduremedia_repository_ts",
       "server_services_imageuploadprocessing_ts",
       "server_services_proceduremediaservice_ts"
+    ],
+    "6": [
+      "booking_test_futuredate",
+      "client_buildserviceaccountjwt",
+      "client_cachetoken",
+      "client_datacache",
+      "client_getaccesstoken",
+      "client_getcachedtoken",
+      "client_getfromcache",
+      "client_inspecturlindexstatus",
+      "client_inspecturlmobileusability",
+      "client_isga4configured",
+      "client_isgscconfigured",
+      "client_loadkey",
+      "client_putincache",
+      "client_queryga4pagemetrics",
+      "client_querygscindexstatus",
+      "client_querygscmobileusability",
+      "client_querygscsearchperformance",
+      "client_requestindexing",
+      "client_urltopagekey",
+      "contactmessages_repository_buildwhereconditions",
+      "contactmessages_repository_countcontactmessages",
+      "contactmessages_repository_countunreadcontactmessages",
+      "contactmessages_repository_deletecontactmessage",
+      "contactmessages_repository_findduplicatecontactmessage",
+      "contactmessages_repository_insertcontactmessage",
+      "contactmessages_repository_listcontactmessages",
+      "contactmessages_repository_updatecontactmessagestatus",
+      "contactmessagesservice_buildsubmissionhash",
+      "contactmessagesservice_changeclientmessagestatus",
+      "contactmessagesservice_contactmessagesdomainerror",
+      "contactmessagesservice_contactmessagesdomainerror_constructor",
+      "contactmessagesservice_countunreadclientmessages",
+      "contactmessagesservice_listclientmessages",
+      "contactmessagesservice_removeclientmessage",
+      "contactmessagesservice_resolveexclusiveenddate",
+      "contactmessagesservice_resolvesortcolumn",
+      "contactmessagesservice_submitcontactmessage",
+      "contactmessagesservice_toclientmessage",
+      "exchangeratesservice_test_buildsnapshot",
+      "localseogenerationservice_buildcanonicalurl",
+      "localseogenerationservice_buildcontentvariant",
+      "localseogenerationservice_builddescriptionvariant",
+      "localseogenerationservice_buildemptygenerationreport",
+      "localseogenerationservice_buildrowsforentitytype",
+      "localseogenerationservice_deleteallgeneratedlocalseopages",
+      "localseogenerationservice_emptybyentitytypereport",
+      "localseogenerationservice_ensuretargetlocations",
+      "localseogenerationservice_fetchnewscandidates",
+      "localseogenerationservice_fetchpatientfaqcandidates",
+      "localseogenerationservice_fetchprocedurecandidates",
+      "localseogenerationservice_fetchstaffcandidates",
+      "localseogenerationservice_generatealllocalseopages",
+      "localseogenerationservice_hasnonemptytext",
+      "localseogenerationservice_insertcontentlocationrows",
+      "localseogenerationservice_insertrowsbyentitytype",
+      "localseogenerationservice_isschemacompatibilityerror",
+      "localseogenerationservice_prepareeligiblecandidates",
+      "pricelistrepository_toisostring",
+      "server_integrations_google_search_console_client_ts",
+      "server_repositories_contactmessages_repository_ts",
+      "server_services_contactmessagesservice_ts",
+      "server_services_localseogenerationservice_ts",
+      "server_services_tests_exchangeratesservice_test_ts",
+      "server_validators_booking_test_ts"
     ],
     "7": [
       "patient_addpatientbooking",
@@ -868,51 +807,115 @@
       "server_services_patientservice_ts"
     ],
     "8": [
-      "proceduredoctorprices_createproceduredoctorprice",
-      "proceduredoctorprices_deleteproceduredoctorprice",
-      "proceduredoctorprices_handleproceduredoctorpriceerror",
-      "proceduredoctorprices_listpricingdoctors",
-      "proceduredoctorprices_listproceduredoctorprices",
-      "proceduredoctorprices_repository_assertproceduredoctorpricingschemaready",
-      "proceduredoctorprices_repository_builddoctoroverridebasequery",
-      "proceduredoctorprices_repository_createproceduredoctorprice",
-      "proceduredoctorprices_repository_deleteproceduredoctorprice",
-      "proceduredoctorprices_repository_findmissingcolumns",
-      "proceduredoctorprices_repository_findproceduredoctorpricebyid",
-      "proceduredoctorprices_repository_findproceduredoctorpriceforstaffandprocedure",
-      "proceduredoctorprices_repository_getproceduredoctorpricingschemasnapshot",
-      "proceduredoctorprices_repository_hascompatibletable",
-      "proceduredoctorprices_repository_isfounderdoctor",
-      "proceduredoctorprices_repository_listpricingdoctors",
-      "proceduredoctorprices_repository_listproceduredoctorprices",
-      "proceduredoctorprices_repository_loadproceduredoctorpricingschemasnapshot",
-      "proceduredoctorprices_repository_normalizestaffnameforordering",
-      "proceduredoctorprices_repository_resolvepricecatalogentryforprocedureorentryid",
-      "proceduredoctorprices_repository_updateproceduredoctorprice",
-      "proceduredoctorprices_updateproceduredoctorprice",
-      "proceduredoctorpricesservice_applyproceduredoctorpriceoverride",
-      "proceduredoctorpricesservice_assertactivedoctor",
-      "proceduredoctorpricesservice_buildproceduredoctorpricingconfig",
-      "proceduredoctorpricesservice_createproceduredoctorpriceinservice",
-      "proceduredoctorpricesservice_deleteproceduredoctorpriceinservice",
-      "proceduredoctorpricesservice_findpricecatalogbaseentry",
-      "proceduredoctorpricesservice_getproceduredoctorpriceforstaffinservice",
-      "proceduredoctorpricesservice_listpricingdoctorsinservice",
-      "proceduredoctorpricesservice_listproceduredoctorpricesinservice",
-      "proceduredoctorpricesservice_normalizenumber",
-      "proceduredoctorpricesservice_normalizeoptionaltext",
-      "proceduredoctorpricesservice_normalizepricedescriptionkey",
-      "proceduredoctorpricesservice_proceduredoctorpricesdomainerror",
-      "proceduredoctorpricesservice_proceduredoctorpricesdomainerror_constructor",
-      "proceduredoctorpricesservice_syncbasepricefromdoctoroverrides",
-      "proceduredoctorpricesservice_updateproceduredoctorpriceinservice",
-      "server_controllers_proceduredoctorprices_ts",
-      "server_repositories_proceduredoctorprices_repository_ts",
-      "server_services_proceduredoctorpricesservice_ts",
-      "staff_repository_findstaffbyid",
-      "trianglesyncservice_syncentrystafftoprocedure"
+      "auditsanitizer_sanitizeauditdetail",
+      "auditsanitizer_sanitizeobject",
+      "auditsanitizer_scrubstringvalue",
+      "catalog_buildstartupchecklist",
+      "catalog_getagentplatformenvironment",
+      "catalog_getintegrationstatusbyname",
+      "catalog_getintegrationstatuses",
+      "llmclient_callanthropic",
+      "llmclient_callmistral",
+      "llmclient_callnativeprovider",
+      "llmclient_callopenai",
+      "llmclient_clamptext",
+      "llmclient_generateplannernarrative",
+      "llmclient_generatereviewnarrative",
+      "llmclient_resolveselection",
+      "memorystore_agentplatformmemorystore",
+      "memorystore_agentplatformmemorystore_add",
+      "memorystore_agentplatformmemorystore_addhistory",
+      "memorystore_agentplatformmemorystore_constructor",
+      "memorystore_agentplatformmemorystore_ensureloaded",
+      "memorystore_agentplatformmemorystore_listrecent",
+      "memorystore_agentplatformmemorystore_reset",
+      "memorystore_agentplatformmemorystore_save",
+      "memorystore_agentplatformmemorystore_search",
+      "memorystore_asrecord",
+      "memorystore_normalizehistoryentry",
+      "memorystore_normalizerun",
+      "memorystore_parsestoredhistoryentry",
+      "memorystore_parsestoredrun",
+      "memorystore_resolvepersistencepath",
+      "memorystore_safestring",
+      "memorystore_sanitizemetadata",
+      "memorystore_sanitizeunknownmetadata",
+      "memorystore_tokenize",
+      "orchestrator_buildmonitorresult",
+      "orchestrator_buildsummary",
+      "orchestrator_createmessage",
+      "orchestrator_executeactions",
+      "orchestrator_getagentplatformsnapshot",
+      "orchestrator_inferdomain",
+      "orchestrator_isauthoritativehost",
+      "orchestrator_isfreshsource",
+      "orchestrator_orchestrateagenttask",
+      "orchestrator_planagenttask",
+      "orchestrator_posttoconnector",
+      "orchestrator_resetagentplatformruntime",
+      "orchestrator_retrieveknowledge",
+      "orchestrator_reviewrun",
+      "orchestrator_syncmemory",
+      "orchestrator_validatesources",
+      "server_security_auditsanitizer_ts",
+      "server_services_agent_platform_catalog_ts",
+      "server_services_agent_platform_llmclient_ts",
+      "server_services_agent_platform_orchestrator_ts",
+      "services_agent_platform_memorystore_ts"
     ],
     "9": [
+      "chatbotservice_encodereply",
+      "chatbotservice_extractlocalefrompath",
+      "chatbotservice_getchatbotconfig",
+      "chatbotservice_localetolanguagename",
+      "chatbotservice_normalizelocale",
+      "chatbotservice_persistconversation",
+      "chatbotservice_processmessage",
+      "chatbotservice_processnewsdraft",
+      "chatbotservice_resolveadminlocale",
+      "chatbotservice_resolveparams",
+      "contextprovider_fetchclinicinfo",
+      "contextprovider_fetchprocedurecontext",
+      "contextprovider_fetchservicecontext",
+      "contextprovider_fetchteamcontext",
+      "contextprovider_getcliniccontext",
+      "contextprovider_matchesany",
+      "newsdraftparser_createfallbacknewsdraft",
+      "newsdraftparser_extractbalancedjsonsegment",
+      "newsdraftparser_extractjsonobject",
+      "newsdraftparser_extractjsonstringfield",
+      "newsdraftparser_parsenewsdraft",
+      "newsdraftparser_repairnewsdraftwithmodel",
+      "newsdraftparser_stripcodefences",
+      "promptbuilder_buildnewsdraftsuffix",
+      "promptbuilder_buildsystemprompt",
+      "providerclient_callhuggingfacechat",
+      "providerclient_callproviderwithkeyrotation",
+      "providerclient_gethuggingfacekeys",
+      "providerclient_resolvemodelforprovider",
+      "security_assertnopromptinjection",
+      "security_detectpromptinjectionattempts",
+      "security_encodeforcss",
+      "security_encodeforhtml",
+      "security_encodeforhtmlattribute",
+      "security_encodeforjavascript",
+      "security_encodeforurl",
+      "security_keepallowedtextcharacters",
+      "security_removecontrolcharacters",
+      "security_requestvalidationerror",
+      "security_requestvalidationerror_constructor",
+      "security_sanitizehtmlcontent",
+      "security_sanitizemultilinetext",
+      "security_sanitizeplaintext",
+      "security_sanitizesafeurl",
+      "server_services_chatbot_chatbotservice_ts",
+      "server_services_chatbot_contextprovider_ts",
+      "server_services_chatbot_newsdraftparser_ts",
+      "server_services_chatbot_promptbuilder_ts",
+      "server_services_chatbot_providerclient_ts",
+      "server_validators_security_ts"
+    ],
+    "10": [
       "auth_beginwebauthnauthentication",
       "auth_beginwebauthnregistration",
       "auth_changepassword",
@@ -955,7 +958,7 @@
       "ratelimit_getclientip",
       "server_controllers_auth_ts"
     ],
-    "10": [
+    "11": [
       "exchangerates_getexchangerates",
       "exchangerates_handleerror",
       "exchangerates_repository_listexchangerates",
@@ -998,45 +1001,46 @@
       "server_services_exchangeratesettingsservice_ts",
       "server_services_exchangeratesservice_ts"
     ],
-    "11": [
-      "news_buildrequestauditcontext",
-      "news_createnews",
-      "news_getnewsbyslug",
-      "news_handleerror",
-      "news_listnews",
-      "news_parsecreatepayload",
-      "news_parseformvalue",
-      "news_parsejsonfield",
-      "news_parseupdatepayload",
-      "news_readslug",
-      "news_removenews",
-      "news_repository_countnews",
-      "news_repository_createnews",
-      "news_repository_deletenews",
-      "news_repository_findnewsbyslug",
-      "news_repository_listnews",
-      "news_repository_listnewsbyslugorid",
-      "news_repository_listnewsfieldtranslations",
-      "news_repository_listnewstranslations",
-      "news_repository_updatenews",
-      "news_unsupporteduploadresponse",
-      "news_updatenews",
-      "newsservice_createnewsinservice",
-      "newsservice_deletenewsinservice",
-      "newsservice_generateslug",
-      "newsservice_getnewsbysluginservice",
-      "newsservice_isuniqueslugviolation",
-      "newsservice_listnewsinservice",
-      "newsservice_newsdomainerror",
-      "newsservice_newsdomainerror_constructor",
-      "newsservice_parserouteid",
-      "newsservice_tobool",
-      "newsservice_updatenewsinservice",
-      "server_controllers_news_ts",
-      "server_repositories_news_repository_ts",
-      "server_services_newsservice_ts"
-    ],
     "12": [
+      "priceauditservice_recordpriceauditentry",
+      "proceduredoctorprices_repository_assertproceduredoctorpricingschemaready",
+      "proceduredoctorprices_repository_builddoctoroverridebasequery",
+      "proceduredoctorprices_repository_createproceduredoctorprice",
+      "proceduredoctorprices_repository_deleteproceduredoctorprice",
+      "proceduredoctorprices_repository_findmissingcolumns",
+      "proceduredoctorprices_repository_findproceduredoctorpricebyid",
+      "proceduredoctorprices_repository_findproceduredoctorpriceforstaffandprocedure",
+      "proceduredoctorprices_repository_getproceduredoctorpricingschemasnapshot",
+      "proceduredoctorprices_repository_hascompatibletable",
+      "proceduredoctorprices_repository_isfounderdoctor",
+      "proceduredoctorprices_repository_listpricingdoctors",
+      "proceduredoctorprices_repository_listproceduredoctorprices",
+      "proceduredoctorprices_repository_loadproceduredoctorpricingschemasnapshot",
+      "proceduredoctorprices_repository_normalizestaffnameforordering",
+      "proceduredoctorprices_repository_resolvepricecatalogentryforprocedureorentryid",
+      "proceduredoctorprices_repository_updateproceduredoctorprice",
+      "proceduredoctorpricesservice_applyproceduredoctorpriceoverride",
+      "proceduredoctorpricesservice_assertactivedoctor",
+      "proceduredoctorpricesservice_buildproceduredoctorpricingconfig",
+      "proceduredoctorpricesservice_createproceduredoctorpriceinservice",
+      "proceduredoctorpricesservice_deleteproceduredoctorpriceinservice",
+      "proceduredoctorpricesservice_findpricecatalogbaseentry",
+      "proceduredoctorpricesservice_getproceduredoctorpriceforstaffinservice",
+      "proceduredoctorpricesservice_listproceduredoctorpricesinservice",
+      "proceduredoctorpricesservice_normalizenumber",
+      "proceduredoctorpricesservice_normalizeoptionaltext",
+      "proceduredoctorpricesservice_normalizepricedescriptionkey",
+      "proceduredoctorpricesservice_proceduredoctorpricesdomainerror",
+      "proceduredoctorpricesservice_proceduredoctorpricesdomainerror_constructor",
+      "proceduredoctorpricesservice_syncbasepricefromdoctoroverrides",
+      "proceduredoctorpricesservice_updateproceduredoctorpriceinservice",
+      "server_repositories_proceduredoctorprices_repository_ts",
+      "server_services_priceauditservice_ts",
+      "server_services_proceduredoctorpricesservice_ts",
+      "staff_repository_findstaffbyid",
+      "trianglesyncservice_syncentrystafftoprocedure"
+    ],
+    "13": [
       "server_controllers_services_ts",
       "server_repositories_services_repository_ts",
       "server_services_servicesservice_ts",
@@ -1073,7 +1077,44 @@
       "servicesservice_tobool",
       "servicesservice_updateserviceinservice"
     ],
-    "13": [
+    "14": [
+      "news_buildrequestauditcontext",
+      "news_createnews",
+      "news_getnewsbyslug",
+      "news_handleerror",
+      "news_listnews",
+      "news_parsecreatepayload",
+      "news_parseformvalue",
+      "news_parsejsonfield",
+      "news_parseupdatepayload",
+      "news_readslug",
+      "news_removenews",
+      "news_repository_countnews",
+      "news_repository_createnews",
+      "news_repository_deletenews",
+      "news_repository_findnewsbyslug",
+      "news_repository_listnews",
+      "news_repository_listnewsbyslugorid",
+      "news_repository_listnewsfieldtranslations",
+      "news_repository_listnewstranslations",
+      "news_repository_updatenews",
+      "news_unsupporteduploadresponse",
+      "news_updatenews",
+      "newsservice_createnewsinservice",
+      "newsservice_deletenewsinservice",
+      "newsservice_getnewsbysluginservice",
+      "newsservice_isuniqueslugviolation",
+      "newsservice_listnewsinservice",
+      "newsservice_newsdomainerror",
+      "newsservice_newsdomainerror_constructor",
+      "newsservice_parserouteid",
+      "newsservice_tobool",
+      "newsservice_updatenewsinservice",
+      "server_controllers_news_ts",
+      "server_repositories_news_repository_ts",
+      "server_services_newsservice_ts"
+    ],
+    "15": [
       "moduleregistry_repository_getaccessrow",
       "moduleregistry_repository_getaccessrowsforrole",
       "moduleregistry_repository_getallmodules",
@@ -1105,53 +1146,60 @@
       "server_security_rbac_ts",
       "server_services_moduleregistry_service_ts"
     ],
-    "14": [
-      "currencypreference_derivedefaultcurrency",
-      "currencypreference_getadminuserid",
-      "currencypreference_getcurrencypreferencecontroller",
-      "currencypreference_getrequestid",
-      "currencypreference_recordfallbackandmaybeescalate",
-      "currencypreference_setpreferencecookie",
-      "currencypreference_updatecurrencypreferencecontroller",
-      "currencypreferences_repository_getcurrencypreferencebyadminuserid",
-      "currencypreferences_repository_getcurrencypreferencebyvisitortoken",
-      "currencypreferences_repository_upsertcurrencypreferenceforadminuser",
-      "currencypreferences_repository_upsertcurrencypreferenceforvisitor",
-      "currencypreferencesservice_ensurevisitortoken",
-      "currencypreferencesservice_getcurrencypreference",
-      "currencypreferencesservice_setcurrencypreference",
-      "requestcurrencyresolver_derivedefaultcurrency",
-      "requestcurrencyresolver_getadminuserid",
-      "requestcurrencyresolver_resolverequestedcurrency",
-      "server_controllers_currencypreference_ts",
-      "server_repositories_currencypreferences_repository_ts",
-      "server_services_currencypreferencesservice_ts",
-      "server_services_requestcurrencyresolver_ts"
-    ],
-    "15": [
-      "contactmessages_repository_buildwhereconditions",
-      "contactmessages_repository_countcontactmessages",
-      "contactmessages_repository_countunreadcontactmessages",
-      "contactmessages_repository_deletecontactmessage",
-      "contactmessages_repository_findduplicatecontactmessage",
-      "contactmessages_repository_insertcontactmessage",
-      "contactmessages_repository_listcontactmessages",
-      "contactmessages_repository_updatecontactmessagestatus",
-      "contactmessagesservice_buildsubmissionhash",
-      "contactmessagesservice_changeclientmessagestatus",
-      "contactmessagesservice_contactmessagesdomainerror",
-      "contactmessagesservice_contactmessagesdomainerror_constructor",
-      "contactmessagesservice_countunreadclientmessages",
-      "contactmessagesservice_listclientmessages",
-      "contactmessagesservice_removeclientmessage",
-      "contactmessagesservice_resolveexclusiveenddate",
-      "contactmessagesservice_resolvesortcolumn",
-      "contactmessagesservice_submitcontactmessage",
-      "contactmessagesservice_toclientmessage",
-      "server_repositories_contactmessages_repository_ts",
-      "server_services_contactmessagesservice_ts"
-    ],
     "16": [
+      "security_waf_ts",
+      "waf_checkslidingwindow",
+      "waf_createrulematch",
+      "waf_evaluateblockedips",
+      "waf_evaluatebotsignals",
+      "waf_evaluatecloudflareapiratelimit",
+      "waf_evaluatecsrfbypass",
+      "waf_evaluateendpointratelimit",
+      "waf_evaluategeoblocking",
+      "waf_evaluatehighriskcountries",
+      "waf_evaluatehttpflood",
+      "waf_evaluatesessionhijack",
+      "waf_evaluateslowlorissignals",
+      "waf_evaluatewafrequest",
+      "waf_formatinspectionsource",
+      "waf_isexcludedproceduretrustpath",
+      "waf_ispathcovered",
+      "waf_istrustedadmincmswrite",
+      "waf_parseblockedips",
+      "waf_parsedisableloginexemptions",
+      "waf_parseinteger",
+      "waf_parselist",
+      "waf_parsevirtualpatchrules",
+      "waf_parsewafmode",
+      "waf_readadminsessioncookie",
+      "waf_readcookie",
+      "waf_runregexrules"
+    ],
+    "17": [
+      "pricelistobservability_addobservabilitylog",
+      "pricelistobservability_createtiercounters",
+      "pricelistobservability_getcennikcachestatssnapshot",
+      "pricelistobservability_recordcacheoutcome",
+      "pricelistobservability_recordorchestrationoutcome",
+      "pricelistobservability_recordrolloutdecision",
+      "pricelistobservability_recordtieroutcome",
+      "pricelistobservability_resetcennikobservabilitycountersfortests",
+      "pricelistorchestratorservice_createpricelistorchestratorservice",
+      "pricelistorchestratorservice_pricelistorchestratorservice",
+      "pricelistorchestratorservice_pricelistorchestratorservice_constructor",
+      "pricelistorchestratorservice_pricelistorchestratorservice_fetchrealtimepricelist",
+      "pricelistorchestratorservice_pricelistorchestratorservice_fetchsemistaticpricingdoctors",
+      "pricelistorchestratorservice_pricelistorchestratorservice_fetchsemistaticsectionbackground",
+      "pricelistorchestratorservice_pricelistorchestratorservice_fetchstaticprocedurecategories",
+      "pricelistorchestratorservice_pricelistorchestratorservice_fetchwithcacheoutcome",
+      "pricelistorchestratorservice_pricelistorchestratorservice_invalidateallpricelistcaches",
+      "pricelistorchestratorservice_pricelistorchestratorservice_orchestratepricelistfetch",
+      "pricelistorchestratorservice_runtier",
+      "pricelistorchestratorservice_withtimeout",
+      "server_observability_pricelistobservability_ts",
+      "server_services_pricelistorchestratorservice_ts"
+    ],
+    "18": [
       "locationaicontentservice_enqueuelocationaigeneration",
       "locationaicontentservice_generatenewslocationfallback",
       "locationaicontentservice_generatestafflocationfallback",
@@ -1172,46 +1220,26 @@
       "staffpublicservice_getactivestaffbyslug",
       "staffpublicservice_normalizelocale"
     ],
-    "17": [
-      "localseogenerationservice_buildcanonicalurl",
-      "localseogenerationservice_buildcontentvariant",
-      "localseogenerationservice_builddescriptionvariant",
-      "localseogenerationservice_buildemptygenerationreport",
-      "localseogenerationservice_buildrowsforentitytype",
-      "localseogenerationservice_deleteallgeneratedlocalseopages",
-      "localseogenerationservice_emptybyentitytypereport",
-      "localseogenerationservice_ensuretargetlocations",
-      "localseogenerationservice_fetchnewscandidates",
-      "localseogenerationservice_fetchpatientfaqcandidates",
-      "localseogenerationservice_fetchprocedurecandidates",
-      "localseogenerationservice_fetchstaffcandidates",
-      "localseogenerationservice_generatealllocalseopages",
-      "localseogenerationservice_hasnonemptytext",
-      "localseogenerationservice_insertcontentlocationrows",
-      "localseogenerationservice_insertrowsbyentitytype",
-      "localseogenerationservice_isschemacompatibilityerror",
-      "localseogenerationservice_prepareeligiblecandidates",
-      "server_services_localseogenerationservice_ts"
-    ],
-    "18": [
-      "ratelimit_checkfixedwindowratelimit",
-      "ratelimit_checkprogressiveratelimit",
-      "ratelimit_checkratelimit",
-      "ratelimit_checkslidingwindowratelimit",
-      "ratelimit_checktokenbucketratelimit",
-      "ratelimit_clearfailedattemptsbyip",
-      "ratelimit_isiplockedout",
-      "ratelimit_normalizeburstallowance",
-      "ratelimit_normalizelimit",
-      "ratelimit_normalizewindowms",
-      "ratelimit_nowms",
-      "ratelimit_pruneexpiredentries",
-      "ratelimit_pruneexpiredslidingwindowentries",
-      "ratelimit_pruneexpiredtokenbucketentries",
-      "ratelimit_recordfailedattemptbyip",
-      "server_utils_ratelimit_ts"
-    ],
     "19": [
+      "currencypreference_derivedefaultcurrency",
+      "currencypreference_getadminuserid",
+      "currencypreference_getcurrencypreferencecontroller",
+      "currencypreference_getrequestid",
+      "currencypreference_recordfallbackandmaybeescalate",
+      "currencypreference_setpreferencecookie",
+      "currencypreference_updatecurrencypreferencecontroller",
+      "currencypreferences_repository_getcurrencypreferencebyadminuserid",
+      "currencypreferences_repository_getcurrencypreferencebyvisitortoken",
+      "currencypreferences_repository_upsertcurrencypreferenceforadminuser",
+      "currencypreferences_repository_upsertcurrencypreferenceforvisitor",
+      "currencypreferencesservice_ensurevisitortoken",
+      "currencypreferencesservice_getcurrencypreference",
+      "currencypreferencesservice_setcurrencypreference",
+      "server_controllers_currencypreference_ts",
+      "server_repositories_currencypreferences_repository_ts",
+      "server_services_currencypreferencesservice_ts"
+    ],
+    "20": [
       "booking_createbooking",
       "booking_repository_findactiveservicebyid",
       "booking_repository_findbookingwithservicebyid",
@@ -1229,7 +1257,25 @@
       "validationresponses_validationerrorresponse",
       "validationresponses_zodissues"
     ],
-    "20": [
+    "21": [
+      "ratelimit_checkfixedwindowratelimit",
+      "ratelimit_checkprogressiveratelimit",
+      "ratelimit_checkratelimit",
+      "ratelimit_checkslidingwindowratelimit",
+      "ratelimit_checktokenbucketratelimit",
+      "ratelimit_clearfailedattemptsbyip",
+      "ratelimit_isiplockedout",
+      "ratelimit_normalizeburstallowance",
+      "ratelimit_normalizelimit",
+      "ratelimit_normalizewindowms",
+      "ratelimit_nowms",
+      "ratelimit_pruneexpiredentries",
+      "ratelimit_pruneexpiredslidingwindowentries",
+      "ratelimit_pruneexpiredtokenbucketentries",
+      "ratelimit_recordfailedattemptbyip",
+      "server_utils_ratelimit_ts"
+    ],
+    "22": [
       "client_buildmapsdirectionsurl",
       "client_detectimagecontenttypefrombytes",
       "client_fetchgooglemapsdirections",
@@ -1244,21 +1290,7 @@
       "client_striphtml",
       "server_integrations_google_maps_client_ts"
     ],
-    "21": [
-      "circuit_breaker_circuitbreaker",
-      "circuit_breaker_circuitbreaker_constructor",
-      "circuit_breaker_circuitbreaker_currentstate",
-      "circuit_breaker_circuitbreaker_execute",
-      "circuit_breaker_circuitbreaker_onfailure",
-      "circuit_breaker_circuitbreaker_onsuccess",
-      "circuit_breaker_circuitbreaker_reset",
-      "circuit_breaker_circuitopenerror",
-      "circuit_breaker_circuitopenerror_constructor",
-      "server_cache_tests_task_result_cache_test_ts",
-      "server_orchestrator_circuit_breaker_ts",
-      "task_result_cache_test_task"
-    ],
-    "22": [
+    "23": [
       "adaptive_sla_adaptivesla",
       "adaptive_sla_adaptivesla_computesla",
       "adaptive_sla_adaptivesla_hasregression",
@@ -1269,7 +1301,7 @@
       "server_orchestrator_adaptive_sla_ts",
       "server_orchestrator_tests_adaptive_sla_test_ts"
     ],
-    "23": [
+    "24": [
       "cennikorchestratorrollout_bucketof",
       "cennikorchestratorrollout_canhonourqueryoverride",
       "cennikorchestratorrollout_getcennikrolloutconfigsnapshot",
@@ -1278,16 +1310,6 @@
       "cennikorchestratorrollout_resolvecennikorchestratorrollout",
       "cennikorchestratorrollout_resolvequeryparam",
       "server_rollout_cennikorchestratorrollout_ts"
-    ],
-    "24": [
-      "latency_profiler_latencyprofiler",
-      "latency_profiler_latencyprofiler_clear",
-      "latency_profiler_latencyprofiler_detectoutliers",
-      "latency_profiler_latencyprofiler_phasebreakdown",
-      "latency_profiler_latencyprofiler_record",
-      "latency_profiler_latencyprofiler_snapshot",
-      "latency_profiler_latencyprofiler_time",
-      "server_observability_latency_profiler_ts"
     ],
     "25": [
       "news_striphtml",
@@ -1328,302 +1350,296 @@
       "server_orchestrator_adaptive_retry_ts"
     ],
     "31": [
-      "pricelistlegacyfetcher_buildpricelisturl",
-      "pricelistlegacyfetcher_fetchcennikdatalegacy",
-      "pricelistlegacyfetcher_fetchjson",
-      "server_services_pricelistlegacyfetcher_ts"
-    ],
-    "32": [
       "imageuploadprocessing_test_putobjectcommand",
       "imageuploadprocessing_test_putobjectcommand_constructor",
       "imageuploadprocessing_test_s3client",
       "server_services_tests_imageuploadprocessing_test_ts"
     ],
-    "33": [
+    "32": [
       "authenv_handleinvalidauthenv",
       "authenv_parseauthpositiveintenv",
       "server_security_authenv_ts"
     ],
-    "34": [
+    "33": [
       "procedures_ishttpurl",
       "procedures_issiterelativepath",
       "server_validators_procedures_ts"
     ],
-    "35": [
+    "34": [
       "client_test_createjpegbytes",
       "client_test_createpngbytes",
       "server_integrations_google_maps_client_test_ts"
     ],
-    "36": [
+    "35": [
       "circuit_breaker_test_fail",
       "circuit_breaker_test_succeed",
       "server_orchestrator_tests_circuit_breaker_test_ts"
     ],
-    "37": [
+    "36": [
       "cennikorchestratorrollout_test_env",
       "server_rollout_tests_cennikorchestratorrollout_test_ts"
     ],
-    "38": [
+    "37": [
       "crudfactory_crudfactory",
       "server_repositories_crudfactory_ts"
     ],
-    "39": [
+    "38": [
       "reorderableentity_reorderableentity",
       "server_repositories_reorderableentity_ts"
     ],
-    "40": [
+    "39": [
       "server_repositories_tests_user_repository_legacy_schema_test_ts",
       "user_repository_legacy_schema_test_createchain"
     ],
-    "41": [
+    "40": [
       "captcha_verifycaptchatoken",
       "server_security_captcha_ts"
     ],
-    "42": [
+    "41": [
       "ip_blocking_test_createrequest",
       "server_security_tests_ip_blocking_test_ts"
     ],
-    "43": [
-      "server_security_tests_waf_test_ts",
+    "42": [
+      "security_tests_waf_test_ts",
       "waf_test_createrequest"
     ],
-    "44": [
+    "43": [
       "booking_isdateinallowedrange",
       "server_validators_booking_ts"
     ],
-    "45": [
+    "44": [
       "server_utils_withlogging_ts",
       "withlogging_withlogging"
     ],
-    "46": [
+    "45": [
       "safeerror_safeerrormessage",
       "server_utils_safeerror_ts"
     ],
-    "47": [
+    "46": [
       "exchangerateservice_getexchangerates",
       "server_services_exchangerateservice_ts"
     ],
-    "48": [
+    "47": [
       "server_services_auth_core_session_ts",
       "session_createsessioncapability"
     ],
-    "49": [
+    "48": [
       "server_services_auth_core_webauthn_ts",
       "webauthn_createwebauthncapability"
     ],
-    "50": [
+    "49": [
       "emailverification_createemailverificationcapability",
       "server_services_auth_core_emailverification_ts"
     ],
-    "51": [
+    "50": [
       "pricelistorchestratorservice_test_makerepository",
       "server_services_tests_pricelistorchestratorservice_test_ts"
     ],
-    "52": [
+    "51": [
       "pricelistlegacyfetcher_test_mockendpoint",
       "server_services_tests_pricelistlegacyfetcher_test_ts"
     ],
-    "53": [
+    "52": [
       "server_observability_tests_pricelistobservability_test_ts"
     ],
-    "54": [
+    "53": [
       "server_repositories_bookingrepository_ts"
     ],
-    "55": [
+    "54": [
       "server_repositories_tests_proceduredoctorprices_repository_schema_compat_test_ts"
     ],
-    "56": [
+    "55": [
       "server_repositories_tests_procedures_repository_legacy_schema_test_ts"
     ],
-    "57": [
+    "56": [
       "server_repositories_tests_pricecatalog_repository_schema_compat_test_ts"
     ],
-    "58": [
+    "57": [
       "server_repositories_tests_pricelistrepository_test_ts"
     ],
-    "59": [
+    "58": [
       "server_repositories_tests_patient_repository_soft_delete_test_ts"
     ],
-    "60": [
+    "59": [
       "server_security_tests_auth_security_test_ts"
     ],
-    "61": [
+    "60": [
       "server_security_tests_env_validation_test_ts"
     ],
-    "62": [
+    "61": [
       "server_security_tests_captcha_test_ts"
     ],
-    "63": [
+    "62": [
       "server_security_tests_auditsanitizer_test_ts"
     ],
-    "64": [
+    "63": [
       "server_validators_proceduredoctorprices_ts"
     ],
-    "65": [
+    "64": [
       "server_validators_auth_ts"
     ],
-    "66": [
+    "65": [
       "server_validators_security_test_ts"
     ],
-    "67": [
+    "66": [
       "server_validators_services_ts"
     ],
-    "68": [
+    "67": [
       "server_validators_patient_ts"
     ],
-    "69": [
+    "68": [
       "server_validators_exchangerates_ts"
     ],
-    "70": [
+    "69": [
       "server_validators_currencypreference_ts"
     ],
-    "71": [
+    "70": [
       "server_validators_contactmessages_test_ts"
     ],
-    "72": [
+    "71": [
       "server_validators_exchangeratesettings_ts"
     ],
-    "73": [
+    "72": [
       "server_validators_staff_ts"
     ],
-    "74": [
+    "73": [
       "server_validators_proceduredoctorprices_test_ts"
     ],
-    "75": [
+    "74": [
       "server_validators_tests_procedures_seofoundationschema_test_ts"
     ],
-    "76": [
+    "75": [
       "server_validators_tests_procedures_runtimeworkflowschema_test_ts"
     ],
-    "77": [
+    "76": [
       "server_config_orchestrator_limits_ts"
     ],
-    "78": [
+    "77": [
       "server_orchestrator_tests_adaptive_retry_test_ts"
     ],
-    "79": [
+    "78": [
       "server_controllers_tests_auth_login_test_ts"
     ],
-    "80": [
+    "79": [
       "server_controllers_tests_auth_me_test_ts"
     ],
-    "81": [
+    "80": [
       "server_services_authservice_ts"
     ],
-    "82": [
+    "81": [
       "server_services_agent_platform_index_ts"
     ],
-    "83": [
-      "server_services_agent_platform_tests_orchestrator_test_ts"
+    "82": [
+      "services_agent_platform_tests_orchestrator_test_ts"
     ],
-    "84": [
+    "83": [
       "server_services_chatbot_types_ts"
     ],
-    "85": [
+    "84": [
       "server_services_chatbot_index_ts"
     ],
-    "86": [
+    "85": [
       "server_services_chatbot_tests_promptbuilder_test_ts"
     ],
-    "87": [
+    "86": [
       "server_services_chatbot_tests_newsdraftparser_test_ts"
     ],
-    "88": [
+    "87": [
       "server_services_chatbot_tests_providerclient_test_ts"
     ],
-    "89": [
+    "88": [
       "server_services_auth_index_ts"
     ],
-    "90": [
+    "89": [
       "server_services_auth_core_adapters_ts"
     ],
-    "91": [
+    "90": [
       "server_services_auth_core_index_ts"
     ],
-    "92": [
+    "91": [
       "server_services_auth_core_tests_webauthn_test_ts"
     ],
-    "93": [
+    "92": [
       "server_services_auth_core_tests_session_test_ts"
     ],
-    "94": [
+    "93": [
       "server_services_auth_core_tests_emailverification_test_ts"
     ],
-    "95": [
+    "94": [
       "server_services_tests_proceduresservice_pricecatalogschemafallback_test_ts"
     ],
-    "96": [
+    "95": [
       "server_services_tests_proceduresservice_pricelisttranslations_test_ts"
     ],
-    "97": [
+    "96": [
       "server_services_tests_exchangerateservice_test_ts"
     ],
-    "98": [
+    "97": [
       "server_services_tests_proceduresservice_seopublishblockers_test_ts"
     ],
-    "99": [
+    "98": [
       "server_services_tests_authservice_listadminusers_test_ts"
     ],
-    "100": [
+    "99": [
       "server_services_tests_patientservice_encryption_test_ts"
     ],
-    "101": [
+    "100": [
       "server_services_tests_proceduresservice_deletecleanup_test_ts"
     ],
-    "102": [
+    "101": [
       "server_services_tests_proceduresservice_runtimeworkflowmapping_test_ts"
     ],
-    "103": [
+    "102": [
       "server_services_tests_proceduredoctorpricesservice_test_ts"
     ],
-    "104": [
+    "103": [
       "server_services_tests_staffservice_createstafforder_test_ts"
     ],
-    "105": [
+    "104": [
       "server_services_tests_translationintegrityservice_test_ts"
     ],
-    "106": [
+    "105": [
       "server_services_tests_pricemanagementservice_test_ts"
     ]
   },
   "cohesion": {
-    "0": 0.04,
-    "1": 0.03,
+    "0": 0.03,
+    "1": 0.04,
     "2": 0.04,
     "3": 0.04,
-    "4": 0.04,
-    "5": 0.04,
+    "4": 0.05,
+    "5": 0.07,
     "6": 0.07,
     "7": 0.08,
-    "8": 0.11,
-    "9": 0.17,
-    "10": 0.1,
-    "11": 0.11,
-    "12": 0.11,
+    "8": 0.08,
+    "9": 0.07,
+    "10": 0.17,
+    "11": 0.1,
+    "12": 0.13,
     "13": 0.11,
-    "14": 0.2,
-    "15": 0.16,
-    "16": 0.24,
-    "17": 0.23,
-    "18": 0.3,
-    "19": 0.17,
-    "20": 0.26,
-    "21": 0.2,
-    "22": 0.28,
-    "23": 0.54,
-    "24": 0.29,
+    "14": 0.11,
+    "15": 0.11,
+    "16": 0.16,
+    "17": 0.14,
+    "18": 0.24,
+    "19": 0.25,
+    "20": 0.17,
+    "21": 0.3,
+    "22": 0.26,
+    "23": 0.28,
+    "24": 0.54,
     "25": 0.5,
     "26": 0.4,
     "27": 0.83,
     "28": 0.83,
     "29": 0.67,
     "30": 0.83,
-    "31": 0.83,
-    "32": 0.5,
-    "33": 1.0,
+    "31": 0.5,
+    "32": 1.0,
+    "33": 0.67,
     "34": 0.67,
     "35": 0.67,
-    "36": 0.67,
+    "36": 1.0,
     "37": 1.0,
     "38": 1.0,
     "39": 1.0,
@@ -1692,8 +1708,7 @@
     "102": 1.0,
     "103": 1.0,
     "104": 1.0,
-    "105": 1.0,
-    "106": 1.0
+    "105": 1.0
   },
   "gods": [
     {
@@ -1709,7 +1724,7 @@
     {
       "id": "procedures_handleerror",
       "label": "handleError()",
-      "degree": 31
+      "degree": 32
     },
     {
       "id": "legacy_getjwtsecret",
@@ -1717,14 +1732,14 @@
       "degree": 27
     },
     {
-      "id": "auth_handlecontrollererror",
-      "label": "handleControllerError()",
+      "id": "pricelistrepository_toisostring",
+      "label": "toIsoString()",
       "degree": 26
     },
     {
-      "id": "pricelistrepository_toisostring",
-      "label": "toIsoString()",
-      "degree": 25
+      "id": "auth_handlecontrollererror",
+      "label": "handleControllerError()",
+      "degree": 26
     },
     {
       "id": "auth_getauthtoken",
@@ -1742,66 +1757,103 @@
       "degree": 23
     },
     {
-      "id": "proceduresservice_updateprocedureinservice",
-      "label": "updateProcedureInService()",
+      "id": "waf_evaluatewafrequest",
+      "label": "evaluateWafRequest()",
       "degree": 21
     }
   ],
   "surprises": [
     {
-      "source": "getCurrentUserInService()",
-      "target": "getPermissionsForRole()",
-      "source_files": [
-        "server/services/auth/core/legacy.ts",
-        "server/security/rbac.ts"
-      ],
-      "confidence": "INFERRED",
-      "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; bridges separate communities; peripheral node `getPermissionsForRole()` unexpectedly reaches hub `getCurrentUserInService()`"
-    },
-    {
       "source": "isFreshSource()",
       "target": "now()",
       "source_files": [
         "server/services/agent-platform/orchestrator.ts",
-        "server/security/waf.ts"
+        "/home/iblu/AMC/src/server/security/waf.ts"
       ],
       "confidence": "INFERRED",
       "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; bridges separate communities; peripheral node `isFreshSource()` unexpectedly reaches hub `now()`"
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities; peripheral node `isFreshSource()` unexpectedly reaches hub `now()`"
     },
     {
-      "source": "login()",
-      "target": "clearFailedAttemptsByIp()",
+      "source": "getCennikCacheStatsSnapshot()",
+      "target": "now()",
       "source_files": [
-        "server/controllers/auth.ts",
-        "server/utils/rateLimit.ts"
+        "server/observability/priceListObservability.ts",
+        "/home/iblu/AMC/src/server/security/waf.ts"
       ],
       "confidence": "INFERRED",
       "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; bridges separate communities; peripheral node `clearFailedAttemptsByIp()` unexpectedly reaches hub `login()`"
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
     },
     {
-      "source": "createBookingInService()",
-      "target": "findActiveServiceById()",
+      "source": "listPriceListInService()",
+      "target": "listPriceCatalogEntryTranslations()",
       "source_files": [
-        "server/services/bookingService.ts",
-        "server/repositories/booking.repository.ts"
+        "/home/iblu/AMC/src/server/services/proceduresService.ts",
+        "server/repositories/procedures.repository.ts"
       ],
       "confidence": "INFERRED",
       "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; peripheral node `findActiveServiceById()` unexpectedly reaches hub `createBookingInService()`"
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `listPriceCatalogEntryTranslations()` unexpectedly reaches hub `listPriceListInService()`"
     },
     {
-      "source": "createBookingInService()",
-      "target": "hasBookingConflict()",
+      "source": "getProcedureInService()",
+      "target": "listAssignedStaffForProcedure()",
       "source_files": [
-        "server/services/bookingService.ts",
-        "server/repositories/booking.repository.ts"
+        "/home/iblu/AMC/src/server/services/proceduresService.ts",
+        "server/repositories/procedures.repository.ts"
       ],
       "confidence": "INFERRED",
       "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; peripheral node `hasBookingConflict()` unexpectedly reaches hub `createBookingInService()`"
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `listAssignedStaffForProcedure()` unexpectedly reaches hub `getProcedureInService()`"
+    },
+    {
+      "source": "getProcedureInService()",
+      "target": "listStepTranslations()",
+      "source_files": [
+        "/home/iblu/AMC/src/server/services/proceduresService.ts",
+        "server/repositories/procedures.repository.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `listStepTranslations()` unexpectedly reaches hub `getProcedureInService()`"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `now()` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 6`, `Community 8`, `Community 11`, `Community 13`, `Community 14`, `Community 16`, `Community 17`, `Community 19`, `Community 20`, `Community 21`?",
+      "why": "High betweenness centrality (0.214) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `verifyTokenFromRequest()` connect `Community 0` to `Community 1`, `Community 5`, `Community 10`, `Community 14`, `Community 15`, `Community 19`?",
+      "why": "High betweenness centrality (0.063) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `toIsoString()` connect `Community 6` to `Community 1`, `Community 3`, `Community 4`, `Community 8`, `Community 11`, `Community 14`, `Community 17`?",
+      "why": "High betweenness centrality (0.048) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 60 inferred relationships involving `now()` (e.g. with `.time()` and `getCennikCacheStatsSnapshot()`) actually correct?",
+      "why": "`now()` has 60 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 11 inferred relationships involving `assertSchemaReady()` (e.g. with `listPriceEntries()` and `managedReorderCategoryEntries()`) actually correct?",
+      "why": "`assertSchemaReady()` has 11 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 25 inferred relationships involving `getJwtSecret()` (e.g. with `checkJwtSecretAvailability()` and `login()`) actually correct?",
+      "why": "`getJwtSecret()` has 25 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 25 inferred relationships involving `toIsoString()` (e.g. with `getCennikCacheStatsSnapshot()` and `futureDate()`) actually correct?",
+      "why": "`toIsoString()` has 25 INFERRED edges - model-reasoned connections that need verification."
     }
   ]
 }

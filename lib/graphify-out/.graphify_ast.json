@@ -1,0 +1,799 @@
+{
+  "nodes": [
+    {
+      "id": "schema_ts",
+      "label": "schema.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/schema.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "store_ts",
+      "label": "store.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "store_now",
+      "label": "now()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L70"
+    },
+    {
+      "id": "store_safeconnection",
+      "label": "safeConnection()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L74"
+    },
+    {
+      "id": "store_safedeviceinfo",
+      "label": "safeDeviceInfo()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L84"
+    },
+    {
+      "id": "store_safenetworkinfo",
+      "label": "safeNetworkInfo()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L109"
+    },
+    {
+      "id": "store_currentroute",
+      "label": "currentRoute()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L121"
+    },
+    {
+      "id": "store_createbasestate",
+      "label": "createBaseState()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L126"
+    },
+    {
+      "id": "store_createobservabilitystore",
+      "label": "createObservabilityStore()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L140"
+    },
+    {
+      "id": "store_getorcreateobservabilitystore",
+      "label": "getOrCreateObservabilityStore()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L264"
+    },
+    {
+      "id": "store_observabilityprovider",
+      "label": "ObservabilityProvider()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L278"
+    },
+    {
+      "id": "store_useobservabilitystore",
+      "label": "useObservabilityStore()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L283"
+    },
+    {
+      "id": "store_pushmetric",
+      "label": "pushMetric()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L289"
+    },
+    {
+      "id": "tracing_ts",
+      "label": "tracing.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "tracing_randomhex",
+      "label": "randomHex()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "tracing_generatetraceid",
+      "label": "generateTraceId()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L25"
+    },
+    {
+      "id": "tracing_generatespanid",
+      "label": "generateSpanId()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L29"
+    },
+    {
+      "id": "tracing_totraceparent",
+      "label": "toTraceParent()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L33"
+    },
+    {
+      "id": "tracing_propagateopentelemetrycontext",
+      "label": "propagateOpenTelemetryContext()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L38"
+    },
+    {
+      "id": "tracing_gettracecontextheaders",
+      "label": "getTraceContextHeaders()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L58"
+    },
+    {
+      "id": "tracing_startspan",
+      "label": "startSpan()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L70"
+    },
+    {
+      "id": "tracing_endspan",
+      "label": "endSpan()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L97"
+    },
+    {
+      "id": "init_ts",
+      "label": "init.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "init_parseboolean",
+      "label": "parseBoolean()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "init_parsesamplerate",
+      "label": "parseSampleRate()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "init_hashtrace",
+      "label": "hashTrace()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L28"
+    },
+    {
+      "id": "init_shouldsample",
+      "label": "shouldSample()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L36"
+    },
+    {
+      "id": "init_makesession",
+      "label": "makeSession()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L43"
+    },
+    {
+      "id": "init_patchhistory",
+      "label": "patchHistory()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L57"
+    },
+    {
+      "id": "init_initializeobservability",
+      "label": "initializeObservability()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L86"
+    }
+  ],
+  "edges": [
+    {
+      "source": "store_ts",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "home_iblu_amc_lib_observability_schema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_now",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L70",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_safeconnection",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L74",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_safedeviceinfo",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L84",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_safenetworkinfo",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_currentroute",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L121",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_createbasestate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L126",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_createobservabilitystore",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L140",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L264",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_observabilityprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L278",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_useobservabilitystore",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L283",
+      "weight": 1.0
+    },
+    {
+      "source": "store_ts",
+      "target": "store_pushmetric",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L289",
+      "weight": 1.0
+    },
+    {
+      "source": "store_safenetworkinfo",
+      "target": "store_safeconnection",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "store_createobservabilitystore",
+      "target": "store_createbasestate",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L141",
+      "weight": 1.0
+    },
+    {
+      "source": "store_getorcreateobservabilitystore",
+      "target": "store_createobservabilitystore",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L266",
+      "weight": 1.0
+    },
+    {
+      "source": "store_useobservabilitystore",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L286",
+      "weight": 1.0
+    },
+    {
+      "source": "store_pushmetric",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/store.ts",
+      "source_location": "L294",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "home_iblu_amc_lib_observability_store",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_randomhex",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_generatetraceid",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_generatespanid",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_totraceparent",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_propagateopentelemetrycontext",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_gettracecontextheaders",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L58",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_startspan",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L70",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_ts",
+      "target": "tracing_endspan",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L97",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_generatetraceid",
+      "target": "tracing_randomhex",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_generatespanid",
+      "target": "tracing_randomhex",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_propagateopentelemetrycontext",
+      "target": "tracing_totraceparent",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_gettracecontextheaders",
+      "target": "tracing_generatespanid",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_gettracecontextheaders",
+      "target": "tracing_totraceparent",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L65",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_startspan",
+      "target": "tracing_generatespanid",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L74",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "home_iblu_amc_lib_observability_store",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "home_iblu_amc_lib_observability_schema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "home_iblu_amc_lib_observability_tracing",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_parseboolean",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_parsesamplerate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_hashtrace",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_shouldsample",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_makesession",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_patchhistory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L57",
+      "weight": 1.0
+    },
+    {
+      "source": "init_ts",
+      "target": "init_initializeobservability",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L86",
+      "weight": 1.0
+    },
+    {
+      "source": "init_shouldsample",
+      "target": "init_hashtrace",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "init_makesession",
+      "target": "init_shouldsample",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "init_parseboolean",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L91",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "init_parsesamplerate",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L92",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "init_makesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L100",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "init_patchhistory",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L107",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_randomhex",
+      "target": "store_now",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_gettracecontextheaders",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L59",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_startspan",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_startspan",
+      "target": "store_now",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L80",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_startspan",
+      "target": "store_pushmetric",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L85",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_endspan",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L98",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_endspan",
+      "target": "store_now",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L105",
+      "weight": 1.0
+    },
+    {
+      "source": "tracing_endspan",
+      "target": "store_pushmetric",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/tracing.ts",
+      "source_location": "L107",
+      "weight": 1.0
+    },
+    {
+      "source": "init_makesession",
+      "target": "tracing_generatetraceid",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "init_makesession",
+      "target": "store_now",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "init_makesession",
+      "target": "tracing_generatespanid",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "store_getorcreateobservabilitystore",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L94",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "tracing_generatespanid",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "init_initializeobservability",
+      "target": "tracing_propagateopentelemetrycontext",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/home/iblu/AMC/lib/observability/init.ts",
+      "source_location": "L105",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}
