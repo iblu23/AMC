@@ -1,0 +1,371 @@
+{
+  "nodes": [
+    {
+      "id": "ProceduresManager",
+      "label": "ProceduresManager",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx"
+    },
+    {
+      "id": "ProcedureEditor",
+      "label": "ProcedureEditor",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx"
+    },
+    {
+      "id": "ProcedureDesignerModal",
+      "label": "ProcedureDesignerModal",
+      "file_type": "code",
+      "source_file": "ProcedureDesignerModal.tsx"
+    },
+    {
+      "id": "ProcedureMediaManager",
+      "label": "ProcedureMediaManager",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx"
+    },
+    {
+      "id": "ProcedureStructuredSectionsEditor",
+      "label": "ProcedureStructuredSectionsEditor",
+      "file_type": "code",
+      "source_file": "ProcedureStructuredSectionsEditor.tsx"
+    },
+    {
+      "id": "ProcedureFaqModuleEditor",
+      "label": "ProcedureFaqModuleEditor",
+      "file_type": "code",
+      "source_file": "ProcedureFaqModuleEditor.tsx"
+    },
+    {
+      "id": "ProcedureSeoFields",
+      "label": "ProcedureSeoFields",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx"
+    },
+    {
+      "id": "ProcedureCategorySelect",
+      "label": "ProcedureCategorySelect",
+      "file_type": "code",
+      "source_file": "ProcedureCategorySelect.tsx"
+    },
+    {
+      "id": "ProcedureNameSelect",
+      "label": "ProcedureNameSelect",
+      "file_type": "code",
+      "source_file": "ProcedureNameSelect.tsx"
+    },
+    {
+      "id": "ProcedureImagePicker",
+      "label": "ProcedureImagePicker",
+      "file_type": "code",
+      "source_file": "ProcedureImagePicker.tsx"
+    },
+    {
+      "id": "ProcedureIntegrationStrip",
+      "label": "ProcedureIntegrationStrip",
+      "file_type": "code",
+      "source_file": "ProcedureIntegrationStrip.tsx"
+    },
+    {
+      "id": "ProcedureManagerGlassModal",
+      "label": "ProcedureManagerGlassModal",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx"
+    },
+    {
+      "id": "ProcedureAiOrchestrationPanel",
+      "label": "ProcedureAiOrchestrationPanel",
+      "file_type": "code",
+      "source_file": "ProcedureAiOrchestrationPanel.tsx"
+    },
+    {
+      "id": "ProcedureContext",
+      "label": "ProcedureContext",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx"
+    },
+    {
+      "id": "loadData",
+      "label": "loadData",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx"
+    },
+    {
+      "id": "handleSubmit",
+      "label": "handleSubmit",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx"
+    },
+    {
+      "id": "formData",
+      "label": "formData state",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx"
+    },
+    {
+      "id": "seoData",
+      "label": "seoData state",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx"
+    },
+    {
+      "id": "treatmentData",
+      "label": "treatmentData state",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx"
+    },
+    {
+      "id": "sections",
+      "label": "sections state",
+      "file_type": "code",
+      "source_file": "ProcedureStructuredSectionsEditor.tsx"
+    },
+    {
+      "id": "adminApi.getProcedures",
+      "label": "adminApi.getProcedures",
+      "file_type": "code",
+      "source_file": "services/adminApi"
+    },
+    {
+      "id": "adminApi.createProcedure",
+      "label": "adminApi.createProcedure",
+      "file_type": "code",
+      "source_file": "services/adminApi"
+    },
+    {
+      "id": "adminApi.updateProcedure",
+      "label": "adminApi.updateProcedure",
+      "file_type": "code",
+      "source_file": "services/adminApi"
+    }
+  ],
+  "edges": [
+    {
+      "source": "ProceduresManager",
+      "target": "loadData",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "loadData",
+      "target": "adminApi.getProcedures",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "loadData",
+      "target": "formData",
+      "relation": "updates_state_of",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "handleSubmit",
+      "target": "adminApi.createProcedure",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "handleSubmit",
+      "target": "adminApi.updateProcedure",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureEditor",
+      "target": "ProcedureContext",
+      "relation": "uses_context",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureEditor",
+      "target": "formData",
+      "relation": "reads_state_from",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureEditor",
+      "target": "seoData",
+      "relation": "reads_state_from",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureEditor",
+      "target": "treatmentData",
+      "relation": "reads_state_from",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureEditor",
+      "target": "adminApi.getProcedure",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureSeoFields",
+      "target": "seoData",
+      "relation": "updates_state_of",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureSeoFields",
+      "target": "ProcedureEditor",
+      "relation": "passes_handler_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8
+    },
+    {
+      "source": "ProcedureStructuredSectionsEditor",
+      "target": "sections",
+      "relation": "updates_state_of",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureStructuredSectionsEditor",
+      "target": "ProcedureEditor",
+      "relation": "passes_handler_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8
+    },
+    {
+      "source": "ProcedureMediaManager",
+      "target": "adminApi.listProcedureMedia",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureCategorySelect",
+      "target": "adminApi.getProcedureCategories",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureNameSelect",
+      "target": "adminApi.getPriceDropdownOptions",
+      "relation": "triggers_api",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "ProcedureEditor",
+      "relation": "contains",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7
+    },
+    {
+      "source": "ProcedureManagerGlassModal",
+      "target": "ProcedureDesignerModal",
+      "relation": "contains",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7
+    },
+    {
+      "source": "ProcedureContext",
+      "target": "formData",
+      "relation": "provides",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9
+    },
+    {
+      "source": "ProcedureContext",
+      "target": "seoData",
+      "relation": "provides",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "form_save_chain",
+      "label": "Form Save Chain",
+      "nodes": [
+        "ProceduresManager",
+        "formData",
+        "handleSubmit",
+        "adminApi.createProcedure",
+        "adminApi.updateProcedure"
+      ],
+      "relation": "participates_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "initial_data_load",
+      "label": "Initial Data Load",
+      "nodes": [
+        "ProceduresManager",
+        "loadData",
+        "adminApi.getProcedures",
+        "adminApi.getProcedureCategories"
+      ],
+      "relation": "participates_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "seo_validation_chain",
+      "label": "SEO Validation Chain",
+      "nodes": [
+        "ProcedureEditor",
+        "seoData",
+        "ProcedureSeoFields"
+      ],
+      "relation": "participates_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85
+    },
+    {
+      "id": "media_upload_chain",
+      "label": "Media Upload Chain",
+      "nodes": [
+        "ProcedureMediaManager",
+        "adminApi.uploadProcedureMedia",
+        "adminApi.initiateProcedureMediaUpload",
+        "adminApi.completeProcedureMediaUpload"
+      ],
+      "relation": "participates_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9
+    },
+    {
+      "id": "category_caching",
+      "label": "Category Caching",
+      "nodes": [
+        "ProcedureCategorySelect",
+        "adminApi.getProcedureCategories",
+        "cachedCategories"
+      ],
+      "relation": "participates_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85
+    },
+    {
+      "id": "procedure_edit_load",
+      "label": "Procedure Edit Load",
+      "nodes": [
+        "ProcedureEditor",
+        "adminApi.getProcedure",
+        "formData",
+        "treatmentData",
+        "seoData"
+      ],
+      "relation": "participates_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    }
+  ]
+}

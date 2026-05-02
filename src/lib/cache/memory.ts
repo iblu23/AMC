@@ -93,6 +93,7 @@ export const apiCache = new MemoryCache(200);
 
 export const CACHE_PREFIX = {
     PROCEDURES: 'api:procedures:',
+    PROCEDURE_DETAIL: 'api:procedures:detail:',
     NEWS: 'api:news:',
     STAFF: 'api:staff:',
     BOOKINGS: 'api:bookings:',
@@ -110,6 +111,8 @@ export const CACHE_PREFIX = {
 export const CACHE_TTL = {
     /** Procedures list — 5 minutes */
     PROCEDURES_LIST: 300,
+    /** Individual procedure detail — 5 minutes (kept in sync with PROCEDURES_LIST) */
+    PROCEDURE_DETAIL: 300,
     /** News list — 5 minutes */
     NEWS_LIST: 300,
     /** Staff list — 5 minutes */

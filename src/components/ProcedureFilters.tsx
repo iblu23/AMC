@@ -90,8 +90,12 @@ const CATEGORY_ICON_BY_MATCH_KEY: Readonly<Record<string, LucideIcon>> = {
     other: ClipboardList,
 };
 
-const isLegacyIconUrl = (iconUrl: string | undefined): boolean =>
-    Boolean(iconUrl && (iconUrl.startsWith('/icons/') || LEGACY_ICON_URLS.has(iconUrl)));
+const isLegacyIconUrl = (iconUrl: string | undefined): boolean => {
+    if (!iconUrl) return false;
+    // Only treat as legacy if it's a root-relative /icons/ path (not if /icons/ appears in R2 URL)
+    const isRootRelativeIcons = iconUrl.startsWith('/icons/') && !iconUrl.startsWith('//');
+    return isRootRelativeIcons || LEGACY_ICON_URLS.has(iconUrl);
+};
 
 const getCategoryIcon = (category: Pick<ProcedureCategory, 'key' | 'name'>): LucideIcon => {
     const matchKey = getProcedureCategoryMatchKey(category.name);
@@ -103,14 +107,18 @@ const getCategoryIcon = (category: Pick<ProcedureCategory, 'key' | 'name'>): Luc
 };
 
 const CategoryIcon = ({ category }: { category: ProcedureCategory }) => {
-    const customIconUrl =
-        category.iconUrl && !isLegacyIconUrl(category.iconUrl)
-            ? resolveMediaUrl(category.iconUrl)
-            : null;
+    // iconUrl is already resolved by DetailedProcedures.tsx formatProceduresToCategories
+    // Just check if it's valid and not a legacy icon
+    const hasCustomIcon = Boolean(category.iconUrl && !isLegacyIconUrl(category.iconUrl));
+    const customIconUrl = hasCustomIcon ? category.iconUrl : null;
     const Icon = getCategoryIcon(category);
 
     return (
-        <div className="p-2.5 sm:p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
+        <div
+            className="p-2.5 sm:p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60"
+            data-has-icon={hasCustomIcon}
+            data-icon-url={customIconUrl || 'none'}
+        >
             {customIconUrl ? (
                 <SmartImage
                     src={customIconUrl}

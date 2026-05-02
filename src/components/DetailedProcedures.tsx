@@ -15,25 +15,20 @@ import {
     adminApi,
     AdminApiError,
     type ApiResponse,
-    type ProcedureMediaAsset,
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
     type ProcedureStructuredSection,
 } from '../services/adminApi';
-import SectionIntroPanel from './SectionIntroPanel';
 import {
     buildProcedureCategoryVisualMap,
     getProcedureCategoryMatchKey,
     normalizeProcedureCategoryName,
 } from '@/lib/procedureCategoryVisuals';
 import {
-    resolveProcedureCategoryTitle,
-    resolveProcedureSubcategoryTitle,
-} from '@/lib/procedureTaxonomyI18n';
-import {
     mergeProcedureStructuredSectionsFromTreatment,
     normalizeStructuredSectionsForModal,
 } from '@/features/procedures/utils/treatmentStructuredSections';
+import SectionIntroPanel from './SectionIntroPanel';
 import { usePricingDoctors } from '@/hooks/useDoctorPricing';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import PricingHeaderPanel from './pricing/PricingHeaderPanel';
@@ -44,6 +39,19 @@ const ProcedureModal = dynamic(() => import('./ProcedureModalBridge'), {
     ssr: false,
     loading: () => null,
 });
+
+let procedureModalChunkPrefetched = false;
+
+const preloadProcedureModalChunk = (): void => {
+    if (procedureModalChunkPrefetched) {
+        return;
+    }
+
+    procedureModalChunkPrefetched = true;
+    void import('./ProcedureModalBridge').catch(() => {
+        procedureModalChunkPrefetched = false;
+    });
+};
 
 type ProcedureCategoryView = {
     key: string;
@@ -228,30 +236,148 @@ const extractFaqsFromTreatment = (
     return Array.from(deduped.values());
 };
 
-const fetchProcedureMediaAssets = async (slugOrId: string): Promise<ProcedureMediaAsset[]> => {
-    try {
-        const response = await fetch(`/api/procedures/${encodeURIComponent(slugOrId)}/media`, {
-            method: 'GET',
-            credentials: 'same-origin',
-        });
+type DetailedProceduresProps = {
+    initialProcedureSlug?: string | null;
+    initialProcedures?: Procedure[];
+    initialCategories?: DbProcedureCategory[];
+};
 
-        if (!response.ok) {
-            return [];
+const getProceduresQueryKey = (locale: string, search?: string) =>
+    ['procedures', locale, 'list', { activeOnly: true, search: search?.trim() || '' }] as const;
+
+const getProcedureCategoriesQueryKey = (locale: string) =>
+    ['procedures', locale, 'categories', { activeOnly: true }] as const;
+
+const DEFAULT_PROCEDURE_PREFETCH_LIMIT = 8;
+
+const PROCEDURE_PREFETCH_LIMIT = (() => {
+    const parsed = Number.parseInt(process.env.NEXT_PUBLIC_PROCEDURE_PREFETCH_LIMIT ?? '', 10);
+
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_PROCEDURE_PREFETCH_LIMIT;
+})();
+
+const isQueryFresh = (dataUpdatedAt: number | undefined, staleTime: number): boolean =>
+    typeof dataUpdatedAt === 'number' &&
+    dataUpdatedAt > 0 &&
+    Date.now() - dataUpdatedAt < staleTime;
+
+const buildSuccessResponse = <T,>(data: T): ApiResponse<T> => ({
+    success: true,
+    data,
+});
+
+const formatProceduresToCategories = (
+    procedures: Procedure[],
+    dbCats: DbProcedureCategory[]
+): ProcedureCategoryView[] => {
+    const categoryMap = new Map<string, ProcedureCategoryView>();
+    const dbCategoryVisuals = buildProcedureCategoryVisualMap(dbCats);
+
+    // First, populate all categories from API with their icons
+    // This ensures categories show even if matching logic fails
+    dbCats.forEach((dbCat) => {
+        const matchKey = getProcedureCategoryMatchKey(dbCat.name);
+        const categoryKey = dbCat.slug || matchKey.replace(/\s+/g, '-');
+        if (!categoryMap.has(categoryKey)) {
+            const resolvedIconUrl = dbCat.icon_url ? resolveMediaUrl(dbCat.icon_url) : undefined;
+            categoryMap.set(categoryKey, {
+                key: categoryKey,
+                name: normalizeProcedureCategoryName(dbCat.name),
+                canonicalName: normalizeProcedureCategoryName(dbCat.name),
+                iconUrl: resolvedIconUrl,
+                backgroundImageUrl: dbCat.background_image_url
+                    ? resolveMediaUrl(dbCat.background_image_url)
+                    : undefined,
+                subcategories: [],
+                items: [],
+            });
+        }
+    });
+
+    procedures.forEach((procedure) => {
+        const categoryCanonicalName = normalizeProcedureCategoryName(
+            procedure.category_canonical ?? procedure.category
+        );
+        const categoryDisplayName = normalizeProcedureCategoryName(procedure.category);
+        const subcategoryCanonicalName =
+            typeof procedure.subcategory_canonical === 'string' &&
+            procedure.subcategory_canonical.trim().length > 0
+                ? procedure.subcategory_canonical.trim()
+                : typeof procedure.subcategory === 'string' &&
+                    procedure.subcategory.trim().length > 0
+                  ? procedure.subcategory.trim()
+                  : null;
+        const subcategoryDisplayName =
+            typeof procedure.subcategory === 'string' && procedure.subcategory.trim().length > 0
+                ? procedure.subcategory.trim()
+                : subcategoryCanonicalName;
+
+        const matchKey = getProcedureCategoryMatchKey(categoryCanonicalName);
+        const dbCategory = dbCategoryVisuals.get(matchKey);
+        const categoryKey =
+            dbCategory?.key || categoryCanonicalName.toLowerCase().replace(/\s+/g, '-');
+
+        if (!categoryMap.has(categoryKey)) {
+            categoryMap.set(categoryKey, {
+                key: categoryKey,
+                name: categoryDisplayName,
+                canonicalName: categoryCanonicalName,
+                iconUrl: dbCategory?.iconUrl ? resolveMediaUrl(dbCategory.iconUrl) : undefined,
+                backgroundImageUrl: dbCategory?.backgroundImageUrl
+                    ? resolveMediaUrl(dbCategory.backgroundImageUrl)
+                    : undefined,
+                subcategories: [],
+                items: [],
+            });
         }
 
-        const body = (await response.json()) as {
-            success?: boolean;
-            data?: ProcedureMediaAsset[];
+        const category = categoryMap.get(categoryKey)!;
+
+        const item: ProcedureItemView = {
+            key: procedure.slug,
+            image: resolveMediaUrl(procedure.image_url || '') || '/images/procedures/general.png',
+            name: procedure.name,
+            description: procedure.description,
+            price: procedure.price,
+            duration: procedure.duration_minutes,
+            requirements: procedure.requirements,
+            preparations: procedure.preparations,
+            contraindications: procedure.contraindications,
+            adverseEvents: procedure.adverse_events,
+            doctorIds: normalizeDoctorIds(
+                procedure.assigned_staff_ids,
+                procedure.staff_ids,
+                (procedure.assigned_staff || []).map((staff) => staff.id)
+            ),
         };
 
-        return Array.isArray(body?.data) ? body.data : [];
-    } catch {
-        return [];
-    }
+        if (subcategoryCanonicalName) {
+            const normalizedSubcategoryKey = subcategoryCanonicalName
+                .toLowerCase()
+                .replace(/\s+/g, '-');
+            let subcategory = category.subcategories?.find(
+                (s) => s.key === normalizedSubcategoryKey
+            );
+            if (!subcategory) {
+                subcategory = {
+                    key: normalizedSubcategoryKey,
+                    name: subcategoryDisplayName ?? subcategoryCanonicalName,
+                    canonicalName: subcategoryCanonicalName,
+                    items: [],
+                };
+                category.subcategories!.push(subcategory);
+            }
+            subcategory.items.push(item);
+        } else {
+            category.items!.push(item);
+        }
+    });
+
+    return Array.from(categoryMap.values());
 };
 
 const DetailedProcedures = memo(
-    ({ initialProcedureSlug }: { initialProcedureSlug?: string | null }) => {
+    ({ initialProcedureSlug, initialProcedures, initialCategories }: DetailedProceduresProps) => {
         const { t, i18n } = useTranslation();
         const pathname = usePathname();
         const currentLang = useMemo(() => {
@@ -265,25 +391,53 @@ const DetailedProcedures = memo(
                 ? localeFromI18n
                 : 'pl';
         }, [i18n.language, i18n.resolvedLanguage, pathname]);
-        const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
+        const hasInitialListingData =
+            Array.isArray(initialProcedures) && Array.isArray(initialCategories);
+        const initialFormattedCategories = useMemo(
+            () =>
+                hasInitialListingData
+                    ? formatProceduresToCategories(initialProcedures, initialCategories)
+                    : [],
+            [hasInitialListingData, initialCategories, initialProcedures]
+        );
+        const [categories, setCategories] = useState<ProcedureCategoryView[]>(
+            () => initialFormattedCategories
+        );
         const [searchQuery, setSearchQuery] = useState('');
         const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
-        const [selectedCategoryKey, setSelectedCategoryKey] = useState<string | null>(null);
-        const [selectedSubcategoryKey, setSelectedSubcategoryKey] = useState<string | null>(null);
         const deferredSearchQuery = useDeferredValue(searchQuery);
         const debouncedSearchQuery = useDebouncedValue(deferredSearchQuery, 300);
-        const [loading, setLoading] = useState(true);
+        const [loading, setLoading] = useState(() => !hasInitialListingData);
         const [error, setError] = useState<string | null>(null);
-        const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+        const [hasLoadedOnce, setHasLoadedOnce] = useState(() => hasInitialListingData);
         const openingSlugRef = useRef<string | null>(null);
         const initialSlugHandledRef = useRef(false);
         const latestLoadRequestRef = useRef(0);
         const latestProcedureRequestRef = useRef(0);
         const [loadingProcedureDetail, setLoadingProcedureDetail] = useState(false);
         const queryClient = useQueryClient();
-        // Ref kept in sync each render — used in callbacks without closure staleness.
-        const categoriesRef = useRef<ProcedureCategoryView[]>([]);
-        categoriesRef.current = categories;
+        const initialListingSeededLocaleRef = useRef<string | null>(null);
+        const autoPrefetchedProcedureSlugsRef = useRef<Set<string>>(new Set());
+        const baseProceduresQueryKey = useMemo(
+            () => getProceduresQueryKey(currentLang),
+            [currentLang]
+        );
+        const procedureCategoriesQueryKey = useMemo(
+            () => getProcedureCategoriesQueryKey(currentLang),
+            [currentLang]
+        );
+
+        if (hasInitialListingData && initialListingSeededLocaleRef.current !== currentLang) {
+            queryClient.setQueryData(
+                baseProceduresQueryKey,
+                buildSuccessResponse(initialProcedures)
+            );
+            queryClient.setQueryData(
+                procedureCategoriesQueryKey,
+                buildSuccessResponse(initialCategories)
+            );
+            initialListingSeededLocaleRef.current = currentLang;
+        }
 
         const {
             selectedProcedure,
@@ -297,20 +451,15 @@ const DetailedProcedures = memo(
 
         const prefetchProcedureData = useCallback(
             (slug: string) => {
-                // Prefetch procedure detail — resolved instantly by ensureQueryData on click.
+                // Prefetch procedure detail with embedded media — resolved instantly by
+                // ensureQueryData on click. Single request covers both data and assets.
                 void queryClient.prefetchQuery({
                     queryKey: ['procedure', slug, currentLang],
-                    queryFn: () => adminApi.getProcedure(slug, currentLang),
-                    staleTime: STALE.content,
-                });
-                // Prefetch associated media.
-                void queryClient.prefetchQuery({
-                    queryKey: ['procedure-media', slug],
-                    queryFn: () => fetchProcedureMediaAssets(slug),
+                    queryFn: () => adminApi.getProcedure(slug, currentLang, { includeMedia: true }),
                     staleTime: STALE.content,
                 });
                 // Warm the browser image cache so the hero image renders instantly.
-                const allItems = categoriesRef.current.flatMap((c) => [
+                const allItems = categories.flatMap((c) => [
                     ...(c.items ?? []),
                     ...(c.subcategories ?? []).flatMap((s) => s.items),
                 ]);
@@ -350,17 +499,64 @@ const DetailedProcedures = memo(
         const loadProcedures = useCallback(async () => {
             const requestId = latestLoadRequestRef.current + 1;
             latestLoadRequestRef.current = requestId;
+            const trimmedSearch = debouncedSearchQuery.trim();
+            const proceduresQueryKey = getProceduresQueryKey(currentLang, trimmedSearch);
+            const categoriesQueryKey = getProcedureCategoriesQueryKey(currentLang);
+            const cachedProcedures =
+                queryClient.getQueryData<ApiResponse<Procedure[]>>(proceduresQueryKey);
+            const cachedDbCategories =
+                queryClient.getQueryData<ApiResponse<DbProcedureCategory[]>>(categoriesQueryKey);
+            const proceduresQueryState =
+                queryClient.getQueryState<ApiResponse<Procedure[]>>(proceduresQueryKey);
+            const categoriesQueryState =
+                queryClient.getQueryState<ApiResponse<DbProcedureCategory[]>>(categoriesQueryKey);
+            const hasCachedListing = Boolean(cachedProcedures && cachedDbCategories);
+            const hasRenderableData = categories.length > 0;
 
             try {
-                setLoading(true);
                 setError(null);
+
+                if (hasCachedListing) {
+                    const procedures = cachedProcedures?.data || [];
+                    const dbCats = cachedDbCategories?.data || [];
+                    setCategories(
+                        procedures.length > 0
+                            ? formatProceduresToCategories(procedures, dbCats)
+                            : []
+                    );
+                    setHasLoadedOnce(true);
+                }
+
+                const isListingFresh =
+                    hasCachedListing &&
+                    isQueryFresh(proceduresQueryState?.dataUpdatedAt, STALE.content) &&
+                    isQueryFresh(categoriesQueryState?.dataUpdatedAt, STALE.content);
+
+                if (isListingFresh) {
+                    setLoading(false);
+                    return;
+                }
+
+                if (!hasCachedListing && !hasRenderableData) {
+                    setLoading(true);
+                }
+
                 const [proceduresRes, dbCategoriesRes] = await Promise.all([
-                    adminApi.getProcedures({
-                        activeOnly: true,
-                        lang: currentLang,
-                        search: debouncedSearchQuery.trim() || undefined,
+                    queryClient.fetchQuery({
+                        queryKey: proceduresQueryKey,
+                        queryFn: () =>
+                            adminApi.getProcedures({
+                                activeOnly: true,
+                                lang: currentLang,
+                                search: trimmedSearch || undefined,
+                            }),
+                        staleTime: STALE.content,
                     }),
-                    adminApi.getProcedureCategories(true),
+                    queryClient.fetchQuery({
+                        queryKey: categoriesQueryKey,
+                        queryFn: () => adminApi.getProcedureCategories(true),
+                        staleTime: STALE.content,
+                    }),
                 ]);
 
                 if (latestLoadRequestRef.current !== requestId) {
@@ -388,134 +584,48 @@ const DetailedProcedures = memo(
                     setHasLoadedOnce(true);
                 }
             }
-        }, [currentLang, debouncedSearchQuery]);
-
-        const getCategoryLabel = useCallback(
-            (category: Pick<ProcedureCategoryView, 'key' | 'name' | 'canonicalName'>) =>
-                resolveProcedureCategoryTitle(
-                    t,
-                    [category.canonicalName, category.name, category.key],
-                    category.name
-                ),
-            [t]
-        );
-
-        const getSubcategoryLabel = useCallback(
-            (
-                category: Pick<ProcedureCategoryView, 'key' | 'canonicalName'>,
-                subcategory: Pick<ProcedureSubcategoryView, 'key' | 'name' | 'canonicalName'>
-            ) =>
-                resolveProcedureSubcategoryTitle(
-                    t,
-                    [
-                        subcategory.canonicalName,
-                        subcategory.name,
-                        subcategory.key,
-                        category.canonicalName,
-                    ],
-                    subcategory.name
-                ),
-            [t]
-        );
+        }, [currentLang, debouncedSearchQuery, queryClient]);
 
         useEffect(() => {
             loadProcedures();
         }, [loadProcedures]);
 
-        const formatProceduresToCategories = (
-            procedures: Procedure[],
-            dbCats: DbProcedureCategory[]
-        ): ProcedureCategoryView[] => {
-            const categoryMap = new Map<string, ProcedureCategoryView>();
-            const dbCategoryVisuals = buildProcedureCategoryVisualMap(dbCats);
+        useEffect(() => {
+            if (!hasLoadedOnce || typeof window === 'undefined') {
+                return;
+            }
 
-            procedures.forEach((procedure) => {
-                const categoryCanonicalName = normalizeProcedureCategoryName(
-                    procedure.category_canonical ?? procedure.category
-                );
-                const categoryDisplayName = normalizeProcedureCategoryName(procedure.category);
-                const subcategoryCanonicalName =
-                    typeof procedure.subcategory_canonical === 'string' &&
-                    procedure.subcategory_canonical.trim().length > 0
-                        ? procedure.subcategory_canonical.trim()
-                        : typeof procedure.subcategory === 'string' &&
-                            procedure.subcategory.trim().length > 0
-                          ? procedure.subcategory.trim()
-                          : null;
-                const subcategoryDisplayName =
-                    typeof procedure.subcategory === 'string' &&
-                    procedure.subcategory.trim().length > 0
-                        ? procedure.subcategory.trim()
-                        : subcategoryCanonicalName;
+            let timeoutId: ReturnType<typeof setTimeout> | undefined;
+            let idleId: number | undefined;
 
-                const dbCategory = dbCategoryVisuals.get(
-                    getProcedureCategoryMatchKey(categoryCanonicalName)
-                );
-                const categoryKey =
-                    dbCategory?.key || categoryCanonicalName.toLowerCase().replace(/\s+/g, '-');
+            const runPreload = () => {
+                preloadProcedureModalChunk();
+            };
 
-                if (!categoryMap.has(categoryKey)) {
-                    categoryMap.set(categoryKey, {
-                        key: categoryKey,
-                        name: categoryDisplayName,
-                        canonicalName: categoryCanonicalName,
-                        iconUrl: dbCategory?.iconUrl
-                            ? resolveMediaUrl(dbCategory.iconUrl)
-                            : undefined,
-                        backgroundImageUrl: dbCategory?.backgroundImageUrl
-                            ? resolveMediaUrl(dbCategory.backgroundImageUrl)
-                            : undefined,
-                        subcategories: [],
-                        items: [],
-                    });
-                }
-
-                const category = categoryMap.get(categoryKey)!;
-
-                const item: ProcedureItemView = {
-                    key: procedure.slug,
-                    image:
-                        resolveMediaUrl(procedure.image_url || '') ||
-                        '/images/procedures/general.png',
-                    name: procedure.name,
-                    description: procedure.description,
-                    price: procedure.price,
-                    duration: procedure.duration_minutes,
-                    requirements: procedure.requirements,
-                    preparations: procedure.preparations,
-                    contraindications: procedure.contraindications,
-                    adverseEvents: procedure.adverse_events,
-                    doctorIds: normalizeDoctorIds(
-                        procedure.assigned_staff_ids,
-                        procedure.staff_ids,
-                        (procedure.assigned_staff || []).map((staff) => staff.id)
-                    ),
-                };
-
-                if (subcategoryCanonicalName) {
-                    const normalizedSubcategoryKey = subcategoryCanonicalName
-                        .toLowerCase()
-                        .replace(/\s+/g, '-');
-                    let subcategory = category.subcategories?.find(
-                        (s) => s.key === normalizedSubcategoryKey
-                    );
-                    if (!subcategory) {
-                        subcategory = {
-                            key: normalizedSubcategoryKey,
-                            name: subcategoryDisplayName ?? subcategoryCanonicalName,
-                            canonicalName: subcategoryCanonicalName,
-                            items: [],
-                        };
-                        category.subcategories!.push(subcategory);
+            if ('requestIdleCallback' in window) {
+                idleId = (
+                    window as Window & {
+                        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
                     }
-                    subcategory.items.push(item);
-                } else {
-                    category.items!.push(item);
-                }
-            });
+                ).requestIdleCallback(runPreload, { timeout: 2000 });
+            } else {
+                timeoutId = setTimeout(runPreload, 0);
+            }
 
-            return Array.from(categoryMap.values());
-        };
+            return () => {
+                if (timeoutId) {
+                    clearTimeout(timeoutId);
+                }
+
+                if (typeof idleId === 'number' && 'cancelIdleCallback' in window) {
+                    (
+                        window as Window & {
+                            cancelIdleCallback: (id: number) => void;
+                        }
+                    ).cancelIdleCallback(idleId);
+                }
+            };
+        }, [hasLoadedOnce]);
 
         const openProcedureBySlug = useCallback(
             async (
@@ -556,19 +666,15 @@ const DetailedProcedures = memo(
 
                 try {
                     // Use TanStack cache (populated by pointer-enter prefetch) or fetch fresh.
-                    // If prefetched on hover, both calls resolve synchronously from cache (0 ms).
-                    const [response, mediaAssets] = await Promise.all([
-                        queryClient.ensureQueryData<ApiResponse<Procedure>>({
-                            queryKey: ['procedure', procedureSlug, currentLang],
-                            queryFn: () => adminApi.getProcedure(procedureSlug, currentLang),
-                            staleTime: STALE.content,
-                        }),
-                        queryClient.ensureQueryData<ProcedureMediaAsset[]>({
-                            queryKey: ['procedure-media', procedureSlug],
-                            queryFn: () => fetchProcedureMediaAssets(procedureSlug),
-                            staleTime: STALE.content,
-                        }),
-                    ]);
+                    // Media assets are embedded in the response via include_media=true.
+                    const response = await queryClient.ensureQueryData<ApiResponse<Procedure>>({
+                        queryKey: ['procedure', procedureSlug, currentLang],
+                        queryFn: () =>
+                            adminApi.getProcedure(procedureSlug, currentLang, {
+                                includeMedia: true,
+                            }),
+                        staleTime: STALE.content,
+                    });
 
                     if (latestProcedureRequestRef.current !== requestId || !response.data) {
                         return;
@@ -608,7 +714,7 @@ const DetailedProcedures = memo(
                             ...step,
                             image_url: resolveMediaUrl(step.image_url || '') || undefined,
                         })),
-                        mediaAssets: mediaAssets.map((asset) => ({
+                        mediaAssets: (fullProcedure.mediaAssets ?? []).map((asset) => ({
                             ...asset,
                             url: resolveMediaUrl(asset.url) || asset.url,
                             cdnUrl: resolveMediaUrl(asset.cdnUrl || '') || asset.cdnUrl,
@@ -762,83 +868,8 @@ const DetailedProcedures = memo(
                 );
         }, [categories, selectedDoctorId]);
 
-        const categoryOptions = useMemo(
-            () =>
-                filteredCategories.map((category) => ({
-                    key: category.key,
-                    label: getCategoryLabel(category),
-                })),
-            [filteredCategories, getCategoryLabel]
-        );
-
-        const categoryConstrainedCategories = useMemo(() => {
-            if (selectedCategoryKey === null) {
-                return filteredCategories;
-            }
-            return filteredCategories.filter((category) => category.key === selectedCategoryKey);
-        }, [filteredCategories, selectedCategoryKey]);
-
-        const subcategoryOptions = useMemo(() => {
-            const optionsMap = new Map<string, string>();
-            categoryConstrainedCategories.forEach((category) => {
-                (category.subcategories ?? []).forEach((subcategory) => {
-                    optionsMap.set(subcategory.key, getSubcategoryLabel(category, subcategory));
-                });
-            });
-
-            return Array.from(optionsMap.entries()).map(([key, label]) => ({ key, label }));
-        }, [categoryConstrainedCategories, getSubcategoryLabel]);
-
-        useEffect(() => {
-            if (selectedCategoryKey) {
-                const categoryStillAvailable = categoryOptions.some(
-                    (category) => category.key === selectedCategoryKey
-                );
-                if (!categoryStillAvailable) {
-                    setSelectedCategoryKey(null);
-                }
-            }
-
-            if (selectedSubcategoryKey) {
-                const subcategoryStillAvailable = subcategoryOptions.some(
-                    (subcategory) => subcategory.key === selectedSubcategoryKey
-                );
-                if (!subcategoryStillAvailable) {
-                    setSelectedSubcategoryKey(null);
-                }
-            }
-        }, [categoryOptions, selectedCategoryKey, selectedSubcategoryKey, subcategoryOptions]);
-
-        const taxonomyFilteredCategories = useMemo(() => {
-            return categoryConstrainedCategories
-                .map((category) => {
-                    if (!selectedSubcategoryKey) {
-                        return category;
-                    }
-
-                    const subcategories = (category.subcategories ?? []).filter(
-                        (subcategory) => subcategory.key === selectedSubcategoryKey
-                    );
-
-                    return {
-                        ...category,
-                        subcategories,
-                        items: selectedSubcategoryKey ? [] : category.items,
-                    };
-                })
-                .filter(
-                    (category) =>
-                        (category.items?.length ?? 0) > 0 ||
-                        (category.subcategories?.length ?? 0) > 0
-                );
-        }, [categoryConstrainedCategories, selectedSubcategoryKey]);
-
         const isSearchActive = deferredSearchQuery.trim().length > 0;
-        const hasActiveFilters =
-            isSearchActive ||
-            selectedDoctorId !== null ||
-            selectedCategoryKey !== null ||
-            selectedSubcategoryKey !== null;
+        const hasActiveFilters = isSearchActive || selectedDoctorId !== null;
 
         const flatSearchResults = useMemo(() => {
             if (!isSearchActive) return [];
@@ -847,7 +878,7 @@ const DetailedProcedures = memo(
                 subCategoryKey: string | null;
                 item: ProcedureItemView;
             }[] = [];
-            for (const category of taxonomyFilteredCategories) {
+            for (const category of filteredCategories) {
                 for (const item of category.items ?? []) {
                     results.push({ categoryKey: category.key, subCategoryKey: null, item });
                 }
@@ -858,11 +889,91 @@ const DetailedProcedures = memo(
                 }
             }
             return results;
-        }, [isSearchActive, taxonomyFilteredCategories]);
+        }, [isSearchActive, filteredCategories]);
+
+        const visibleProcedureSlugs = useMemo(() => {
+            const orderedSlugs = isSearchActive
+                ? flatSearchResults.map(({ item }) => item.key)
+                : filteredCategories.flatMap((category) => [
+                      ...(category.items ?? []).map((item) => item.key),
+                      ...(category.subcategories ?? []).flatMap((subcategory) =>
+                          subcategory.items.map((item) => item.key)
+                      ),
+                  ]);
+
+            return Array.from(new Set(orderedSlugs)).slice(0, PROCEDURE_PREFETCH_LIMIT);
+        }, [flatSearchResults, isSearchActive, filteredCategories]);
+
+        useEffect(() => {
+            if (!hasLoadedOnce || typeof window === 'undefined') {
+                return;
+            }
+
+            const queue = visibleProcedureSlugs.filter(
+                (slug) => !autoPrefetchedProcedureSlugsRef.current.has(slug)
+            );
+
+            if (queue.length === 0) {
+                return;
+            }
+
+            let timeoutId: ReturnType<typeof setTimeout> | undefined;
+            let idleId: number | undefined;
+            let cancelled = false;
+            let nextIndex = 0;
+
+            const scheduleNextPrefetch = () => {
+                if (cancelled || nextIndex >= queue.length) {
+                    return;
+                }
+
+                const runPrefetch = () => {
+                    if (cancelled || nextIndex >= queue.length) {
+                        return;
+                    }
+
+                    const slug = queue[nextIndex++];
+                    autoPrefetchedProcedureSlugsRef.current.add(slug);
+                    prefetchProcedureData(slug);
+                    scheduleNextPrefetch();
+                };
+
+                if ('requestIdleCallback' in window) {
+                    idleId = (
+                        window as Window & {
+                            requestIdleCallback: (
+                                cb: () => void,
+                                opts?: { timeout: number }
+                            ) => number;
+                        }
+                    ).requestIdleCallback(runPrefetch, { timeout: 2000 });
+                } else {
+                    timeoutId = setTimeout(runPrefetch, 0);
+                }
+            };
+
+            scheduleNextPrefetch();
+
+            return () => {
+                cancelled = true;
+
+                if (timeoutId) {
+                    clearTimeout(timeoutId);
+                }
+
+                if (typeof idleId === 'number' && 'cancelIdleCallback' in window) {
+                    (
+                        window as Window & {
+                            cancelIdleCallback: (id: number) => void;
+                        }
+                    ).cancelIdleCallback(idleId);
+                }
+            };
+        }, [hasLoadedOnce, prefetchProcedureData, visibleProcedureSlugs]);
 
         const totalProcedures = useMemo(
             () =>
-                taxonomyFilteredCategories.reduce(
+                filteredCategories.reduce(
                     (sum, category) =>
                         sum +
                         (category.items?.length ?? 0) +
@@ -870,7 +981,7 @@ const DetailedProcedures = memo(
                             0),
                     0
                 ),
-            [taxonomyFilteredCategories]
+            [filteredCategories]
         );
 
         const handleModalClose = useCallback(() => {
@@ -882,8 +993,6 @@ const DetailedProcedures = memo(
         const clearInteractiveFilters = useCallback(() => {
             setSearchQuery('');
             setSelectedDoctorId(null);
-            setSelectedCategoryKey(null);
-            setSelectedSubcategoryKey(null);
         }, []);
 
         const filterChips = useMemo<PriceListFilterChip[]>(() => {
@@ -909,42 +1018,6 @@ const DetailedProcedures = memo(
                 }
             }
 
-            if (selectedCategoryKey) {
-                const categoryLabel =
-                    categoryOptions.find((category) => category.key === selectedCategoryKey)
-                        ?.label ?? selectedCategoryKey;
-                chips.push({
-                    id: `category-${selectedCategoryKey}`,
-                    category: t('pricing.categoryFilterLabel', 'Category'),
-                    value: categoryLabel,
-                    removeAriaLabel: t('pricing.filterChip.removeAria', {
-                        defaultValue: 'Remove filter: {label}',
-                        label: categoryLabel,
-                    }),
-                    onRemove: () => {
-                        setSelectedCategoryKey(null);
-                        setSelectedSubcategoryKey(null);
-                    },
-                });
-            }
-
-            if (selectedSubcategoryKey) {
-                const subcategoryLabel =
-                    subcategoryOptions.find(
-                        (subcategory) => subcategory.key === selectedSubcategoryKey
-                    )?.label ?? selectedSubcategoryKey;
-                chips.push({
-                    id: `subcategory-${selectedSubcategoryKey}`,
-                    category: t('pricing.subcategoryFilterLabel', 'Subcategory'),
-                    value: subcategoryLabel,
-                    removeAriaLabel: t('pricing.filterChip.removeAria', {
-                        defaultValue: 'Remove filter: {label}',
-                        label: subcategoryLabel,
-                    }),
-                    onRemove: () => setSelectedSubcategoryKey(null),
-                });
-            }
-
             const trimmedSearch = searchQuery.trim();
             if (trimmedSearch.length > 0) {
                 chips.push({
@@ -960,16 +1033,7 @@ const DetailedProcedures = memo(
             }
 
             return chips;
-        }, [
-            categoryOptions,
-            pricingDoctors,
-            searchQuery,
-            selectedCategoryKey,
-            selectedDoctorId,
-            selectedSubcategoryKey,
-            subcategoryOptions,
-            t,
-        ]);
+        }, [pricingDoctors, searchQuery, selectedDoctorId, t]);
 
         if (loading && !hasLoadedOnce) {
             return (
@@ -1035,7 +1099,7 @@ const DetailedProcedures = memo(
             );
         }
 
-        const hasFilteredResults = taxonomyFilteredCategories.length > 0;
+        const hasFilteredResults = filteredCategories.length > 0;
 
         return (
             <section className="py-6 overflow-hidden bg-transparent">
@@ -1066,10 +1130,6 @@ const DetailedProcedures = memo(
                             pricingDoctors={pricingDoctors}
                             selectedCurrency="PLN"
                             selectedDoctorId={selectedDoctorId}
-                            selectedCategoryKey={selectedCategoryKey}
-                            selectedSubcategoryKey={selectedSubcategoryKey}
-                            categoryOptions={categoryOptions}
-                            subcategoryOptions={subcategoryOptions}
                             searchQuery={searchQuery}
                             priceListFetching={loading}
                             totalProcedures={totalProcedures}
@@ -1077,11 +1137,6 @@ const DetailedProcedures = memo(
                             onSearchChange={setSearchQuery}
                             onCurrencyChange={() => {}}
                             onDoctorSelect={setSelectedDoctorId}
-                            onCategorySelect={(categoryKey) => {
-                                setSelectedCategoryKey(categoryKey);
-                                setSelectedSubcategoryKey(null);
-                            }}
-                            onSubcategorySelect={setSelectedSubcategoryKey}
                             onPriceListViewChange={() => {}}
                             onClearFilters={clearInteractiveFilters}
                             filterChips={filterChips}
@@ -1136,7 +1191,7 @@ const DetailedProcedures = memo(
                                 </div>
                             ) : (
                                 <ProcedureFilters
-                                    categories={taxonomyFilteredCategories}
+                                    categories={filteredCategories}
                                     expandedCategory={expandedCategory}
                                     expandedSubcategory={expandedSubcategory}
                                     onCategoryToggle={handleCategoryToggle}

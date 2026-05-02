@@ -835,18 +835,39 @@ export async function getProcedure(request: NextRequest, slugOrId: string) {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
         const adminFresh = url.searchParams.get('admin_fresh') === 'true';
-        const result = await getProcedureInService(slugOrId, lang);
+        const includeMedia = url.searchParams.get('include_media') === 'true';
+
+        const shouldBypassCache =
+            adminFresh &&
+            (() => {
+                try {
+                    verifyTokenFromRequest(request);
+                    return true;
+                } catch {
+                    return false;
+                }
+            })();
+
+        let result: unknown;
+        if (shouldBypassCache) {
+            result = await getProcedureInService(slugOrId, lang, { includeMedia });
+        } else {
+            // Key encodes locale and media flag so variants are independent cache entries.
+            // Sub-prefix `detail:{slugOrId}:` lets invalidation bust all variants at once.
+            const cacheKey = buildCacheKey(`${CACHE_PREFIX.PROCEDURE_DETAIL}${slugOrId}:`, {
+                lang: lang ?? 'pl',
+                include_media: includeMedia ? 'true' : undefined,
+            });
+            result = await cacheFetch(
+                cacheKey,
+                () => getProcedureInService(slugOrId, lang, { includeMedia }),
+                { ttlSeconds: CACHE_TTL.PROCEDURE_DETAIL }
+            );
+        }
+
         const res = NextResponse.json({ success: true, data: result });
-        if (adminFresh) {
-            // Authenticated admin bypass: verify token then skip CDN caching so
-            // the editor always receives state written by the most recent PUT save.
-            try {
-                verifyTokenFromRequest(request);
-                res.headers.set('Cache-Control', 'no-store');
-            } catch {
-                // Token invalid — fall back to public CDN headers.
-                res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
-            }
+        if (shouldBypassCache) {
+            res.headers.set('Cache-Control', 'no-store');
         } else {
             // Public procedure data: CDN may cache for 5 min, serve stale while revalidating.
             res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');

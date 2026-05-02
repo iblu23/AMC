@@ -62,11 +62,12 @@ export const createProceduresModule = (
         return client.request<Procedure[]>(`/procedures/featured${query ? `?${query}` : ''}`);
     },
 
-    getProcedure(slugOrId: string | number, lang?: string) {
+    getProcedure(slugOrId: string | number, lang?: string, options?: { includeMedia?: boolean }) {
         // admin_fresh=true bypasses s-maxage CDN caching so saves are immediately
         // visible when the editor reloads after a PUT (see getProcedure controller).
         const searchParams = new URLSearchParams({ admin_fresh: 'true' });
         if (lang && lang !== 'pl') searchParams.append('lang', lang);
+        if (options?.includeMedia) searchParams.append('include_media', 'true');
         return client.request<Procedure>(`/procedures/${slugOrId}?${searchParams}`);
     },
 

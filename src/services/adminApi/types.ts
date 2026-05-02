@@ -937,6 +937,8 @@ export interface Procedure {
     schema_markup?: string | null;
     seo_data?: ProcedureSeoData;
     treatment?: ProcedureTreatment;
+    /** Embedded when the request includes `include_media=true`. */
+    mediaAssets?: ProcedureMediaAsset[];
     created_at: string;
     updated_at: string;
 }

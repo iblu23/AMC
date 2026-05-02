@@ -39,10 +39,6 @@ type PriceListInteractivePanelProps = {
     selectedDoctorId: number | null;
     rateSourceLabel: string | null;
     usingFallbackCurrency: boolean;
-    selectedCategoryKey: string | null;
-    selectedSubcategoryKey: string | null;
-    categoryOptions: Array<{ key: string; label: string }>;
-    subcategoryOptions: Array<{ key: string; label: string }>;
     searchQuery: string;
     priceListFetching: boolean;
     totalProcedures: number;
@@ -53,8 +49,6 @@ type PriceListInteractivePanelProps = {
     onSearchChange: (value: string) => void;
     onCurrencyChange: (currency: DisplayCurrency) => void;
     onDoctorSelect: (doctorId: number | null) => void;
-    onCategorySelect: (categoryKey: string | null) => void;
-    onSubcategorySelect: (subcategoryKey: string | null) => void;
     onPriceListViewChange: (view: PriceListView) => void;
     onClearFilters: () => void;
     onConsultationCtaClick: () => void;
@@ -93,10 +87,6 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     selectedDoctorId,
     rateSourceLabel,
     usingFallbackCurrency,
-    selectedCategoryKey,
-    selectedSubcategoryKey,
-    categoryOptions,
-    subcategoryOptions,
     searchQuery,
     priceListFetching,
     totalProcedures,
@@ -107,8 +97,6 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,
-    onCategorySelect,
-    onSubcategorySelect,
     onPriceListViewChange,
     onClearFilters,
     onConsultationCtaClick,
@@ -144,10 +132,6 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                     selectedDoctorId={selectedDoctorId}
                     rateSourceLabel={rateSourceLabel}
                     usingFallbackCurrency={usingFallbackCurrency}
-                    selectedCategoryKey={selectedCategoryKey}
-                    selectedSubcategoryKey={selectedSubcategoryKey}
-                    categoryOptions={categoryOptions}
-                    subcategoryOptions={subcategoryOptions}
                     searchQuery={searchQuery}
                     priceListFetching={priceListFetching}
                     totalProcedures={totalProcedures}
@@ -155,8 +139,6 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                     onSearchChange={onSearchChange}
                     onCurrencyChange={onCurrencyChange}
                     onDoctorSelect={onDoctorSelect}
-                    onCategorySelect={onCategorySelect}
-                    onSubcategorySelect={onSubcategorySelect}
                     onPriceListViewChange={onPriceListViewChange}
                     onClearFilters={onClearFilters}
                     onConsultationCtaClick={onConsultationCtaClick}
@@ -201,9 +183,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                 !error &&
                 totalProcedures === 0 &&
                 searchQuery.trim().length === 0 &&
-                selectedDoctorId === null &&
-                selectedCategoryKey === null &&
-                selectedSubcategoryKey === null && (
+                selectedDoctorId === null && (
                     <div
                         className="rounded-2xl px-8 py-12 text-center amc-glass"
                         style={{
@@ -222,9 +202,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
             {!isLoading &&
                 !error &&
                 totalProcedures === 0 &&
-                (selectedDoctorId !== null ||
-                    selectedCategoryKey !== null ||
-                    selectedSubcategoryKey !== null) &&
+                selectedDoctorId !== null &&
                 searchQuery.trim().length === 0 && (
                     <div
                         className="rounded-2xl px-8 py-12 text-center amc-glass"

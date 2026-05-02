@@ -669,12 +669,6 @@ export function UnifiedPriceListClientIsland({
     const [allExpanded] = useState(false);
     const selectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.selectedDoctorId);
     const setSelectedDoctorId = useCennikFiltersStore(cennikFiltersSelectors.setSelectedDoctorId);
-    const selectedCategoryKey = useCennikFiltersStore(cennikFiltersSelectors.selectedCategoryKey);
-    const setSelectedCategoryKey = useCennikFiltersStore(cennikFiltersSelectors.setSelectedCategoryKey);
-    const selectedSubcategoryKey = useCennikFiltersStore(cennikFiltersSelectors.selectedSubcategoryKey);
-    const setSelectedSubcategoryKey = useCennikFiltersStore(
-        cennikFiltersSelectors.setSelectedSubcategoryKey
-    );
     const clearFilters = useCennikFiltersStore(cennikFiltersSelectors.clearFilters);
 
     const priceListView = useCennikViewPreferencesStore(cennikViewPreferencesSelectors.priceListView);
@@ -993,16 +987,6 @@ export function UnifiedPriceListClientIsland({
             .filter((cat) => cat.procedures.length > 0);
     }, [unifiedCategories, selectedDoctorId]);
 
-    const categoryOptions = useMemo(() => {
-        return doctorFilteredCategories.map((category) => ({
-            key: category.category,
-            label: t(
-                `pricing.categoryLabels.${toCategoryTranslationKey(category.category)}`,
-                category.category
-            ),
-        }));
-    }, [doctorFilteredCategories, t]);
-
     const resolveSubcategoryLabel = useCallback(
         (procedure: UnifiedProcedureRow, fallbackLabel: string) => {
             const sourceLabel =
@@ -1032,94 +1016,12 @@ export function UnifiedPriceListClientIsland({
         [t]
     );
 
-    const subcategoryOptions = useMemo(() => {
-        const visibleCategories = selectedCategoryKey
-            ? doctorFilteredCategories.filter(
-                  (category) => category.category === selectedCategoryKey
-              )
-            : doctorFilteredCategories;
-
-        const fallbackLabel = t('pricing.otherProcedures', 'Other procedures');
-        const optionsMap = new Map<string, string>();
-
-        visibleCategories.forEach((category) => {
-            groupProceduresBySubcategory(
-                category.procedures,
-                fallbackLabel,
-                activeLang,
-                resolveSubcategoryLabel
-            ).forEach((group) => {
-                optionsMap.set(group.key, group.label);
-            });
-        });
-
-        return [...optionsMap.entries()].map(([key, label]) => ({ key, label }));
-    }, [doctorFilteredCategories, selectedCategoryKey, t, activeLang, resolveSubcategoryLabel]);
-
-    useEffect(() => {
-        if (!selectedCategoryKey) return;
-        const stillAvailable = categoryOptions.some(
-            (category) => category.key === selectedCategoryKey
-        );
-        if (!stillAvailable) {
-            setSelectedCategoryKey(null);
-        }
-    }, [categoryOptions, selectedCategoryKey]);
-
-    useEffect(() => {
-        if (!selectedSubcategoryKey) return;
-        const stillAvailable = subcategoryOptions.some(
-            (subcategory) => subcategory.key === selectedSubcategoryKey
-        );
-        if (!stillAvailable) {
-            setSelectedSubcategoryKey(null);
-        }
-    }, [subcategoryOptions, selectedSubcategoryKey]);
-
-    const categoryFilteredCategories = useMemo<UnifiedCategory[]>(() => {
-        if (!selectedCategoryKey) return doctorFilteredCategories;
-        return doctorFilteredCategories.filter(
-            (category) => category.category === selectedCategoryKey
-        );
-    }, [doctorFilteredCategories, selectedCategoryKey]);
-
     const deferredSearchTokens = useMemo(
         () => buildSearchTokens(deferredSearchQuery),
         [deferredSearchQuery]
     );
 
-    const filteredCategories = useMemo<UnifiedCategory[]>(() => {
-        if (!selectedSubcategoryKey) return categoryFilteredCategories;
-        const fallbackLabel = t('pricing.otherProcedures', 'Other procedures');
-
-        return categoryFilteredCategories
-            .map((category) => {
-                const matchingProcedureIds = new Set(
-                    groupProceduresBySubcategory(
-                        category.procedures,
-                        fallbackLabel,
-                        activeLang,
-                        resolveSubcategoryLabel
-                    )
-                        .find((group) => group.key === selectedSubcategoryKey)
-                        ?.procedures.map((procedure) => procedure.id) ?? []
-                );
-
-                return {
-                    ...category,
-                    procedures: category.procedures.filter((procedure) =>
-                        matchingProcedureIds.has(procedure.id)
-                    ),
-                };
-            })
-            .filter((category) => category.procedures.length > 0);
-    }, [
-        categoryFilteredCategories,
-        selectedSubcategoryKey,
-        t,
-        activeLang,
-        resolveSubcategoryLabel,
-    ]);
+    const filteredCategories = doctorFilteredCategories;
 
     // Normalized search text per procedure id — built off the main thread via the price worker.
     // Shows all procedures while the index is building (empty Map) to avoid a flash of empty results.
@@ -1337,41 +1239,6 @@ export function UnifiedPriceListClientIsland({
             });
         }
 
-        if (selectedCategoryKey) {
-            const categoryLabel =
-                categoryOptions.find((category) => category.key === selectedCategoryKey)?.label ??
-                selectedCategoryKey;
-            chips.push({
-                id: `category-${selectedCategoryKey}`,
-                category: t('pricing.categoryFilterLabel', 'Category'),
-                value: categoryLabel,
-                removeAriaLabel: t('pricing.filterChip.removeAria', {
-                    defaultValue: 'Remove filter: {label}',
-                    label: categoryLabel,
-                }),
-                onRemove: () => {
-                    setSelectedCategoryKey(null);
-                    setSelectedSubcategoryKey(null);
-                },
-            });
-        }
-
-        if (selectedSubcategoryKey) {
-            const subcategoryLabel =
-                subcategoryOptions.find((subcategory) => subcategory.key === selectedSubcategoryKey)
-                    ?.label ?? selectedSubcategoryKey;
-            chips.push({
-                id: `subcategory-${selectedSubcategoryKey}`,
-                category: t('pricing.subcategoryFilterLabel', 'Subcategory'),
-                value: subcategoryLabel,
-                removeAriaLabel: t('pricing.filterChip.removeAria', {
-                    defaultValue: 'Remove filter: {label}',
-                    label: subcategoryLabel,
-                }),
-                onRemove: () => setSelectedSubcategoryKey(null),
-            });
-        }
-
         const trimmedSearch = searchQuery.trim();
         if (trimmedSearch.length > 0) {
             chips.push({
@@ -1387,15 +1254,7 @@ export function UnifiedPriceListClientIsland({
         }
 
         return chips;
-    }, [
-        selectedDoctor,
-        selectedCategoryKey,
-        selectedSubcategoryKey,
-        categoryOptions,
-        subcategoryOptions,
-        searchQuery,
-        t,
-    ]);
+    }, [selectedDoctor, searchQuery, t]);
 
     const totalProcedures = useMemo(
         () => sortedFilteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
@@ -1603,10 +1462,6 @@ export function UnifiedPriceListClientIsland({
                         selectedDoctorId={selectedDoctorId}
                         rateSourceLabel={rateSourceLabel}
                         usingFallbackCurrency={usingFallbackCurrency}
-                        selectedCategoryKey={selectedCategoryKey}
-                        selectedSubcategoryKey={selectedSubcategoryKey}
-                        categoryOptions={categoryOptions}
-                        subcategoryOptions={subcategoryOptions}
                         searchQuery={searchQuery}
                         priceListFetching={priceListFetching}
                         totalProcedures={totalProcedures}
@@ -1617,8 +1472,6 @@ export function UnifiedPriceListClientIsland({
                         onSearchChange={setSearchQuery}
                         onCurrencyChange={handleCurrencyChange}
                         onDoctorSelect={setSelectedDoctorId}
-                        onCategorySelect={setSelectedCategoryKey}
-                        onSubcategorySelect={setSelectedSubcategoryKey}
                         onPriceListViewChange={setPriceListView}
                         onClearFilters={clearInteractiveFilters}
                         onConsultationCtaClick={handleConsultationCtaClick}
@@ -1640,7 +1493,7 @@ export function UnifiedPriceListClientIsland({
                         sortedFilteredCategories={sortedFilteredCategories}
                         allExpanded={allExpanded}
                         procedureCategories={procedureCategories}
-                        resultsMotionKey={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}|category=${selectedCategoryKey ?? 'all'}|subcategory=${selectedSubcategoryKey ?? 'all'}`}
+                        resultsMotionKey={`${priceListView}::${derivePriceListFilterState({ searchQuery, selectedDoctorId, decisionProblemId: null }).signature}`}
                         renderProcedureRow={renderProcedureRow}
                         resolveCategoryLabel={resolveCategoryLabel}
                         resolveSubcategoryLabel={resolveSubcategoryLabel}

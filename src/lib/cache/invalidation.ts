@@ -56,6 +56,15 @@ export function invalidateNewsContent(slug?: string): void {
 
 export function invalidateProceduresContent(slug?: string, procedureId?: number): void {
     invalidateBothTiers(CACHE_PREFIX.PROCEDURES);
+
+    // Bust detail cache entries (all locale variants) for the affected record.
+    if (slug) {
+        invalidateBothTiers(`${CACHE_PREFIX.PROCEDURE_DETAIL}${slug}:`);
+    }
+    if (procedureId) {
+        invalidateBothTiers(`${CACHE_PREFIX.PROCEDURE_DETAIL}${procedureId}:`);
+    }
+
     clearPriceListInFlightRequests();
     bumpPriceListRevision('procedures-content-invalidated');
 

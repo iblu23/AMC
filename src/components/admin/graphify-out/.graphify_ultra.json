@@ -1,0 +1,1066 @@
+{
+  "nodes": [
+    {
+      "id": "ProceduresManager",
+      "label": "ProceduresManager",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 514
+    },
+    {
+      "id": "loadData",
+      "label": "loadData",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 630
+    },
+    {
+      "id": "withTimeout",
+      "label": "withTimeout",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 84
+    },
+    {
+      "id": "CRITICAL_LOAD_TIMEOUT_MS",
+      "label": "CRITICAL_LOAD_TIMEOUT_MS",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 81
+    },
+    {
+      "id": "SECONDARY_LOAD_TIMEOUT_MS",
+      "label": "SECONDARY_LOAD_TIMEOUT_MS",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 82
+    },
+    {
+      "id": "handleCategoryDragEnd",
+      "label": "handleCategoryDragEnd",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1212
+    },
+    {
+      "id": "handleSubcategoryDragEnd",
+      "label": "handleSubcategoryDragEnd",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1262
+    },
+    {
+      "id": "handleProcedureDragEnd",
+      "label": "handleProcedureDragEnd",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1423
+    },
+    {
+      "id": "reorderQueueRef",
+      "label": "reorderQueueRef",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 605
+    },
+    {
+      "id": "latestLoadRequestRef",
+      "label": "latestLoadRequestRef",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 604
+    },
+    {
+      "id": "orderedManagedSubcategories",
+      "label": "orderedManagedSubcategories",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 607
+    },
+    {
+      "id": "filteredProcedures",
+      "label": "filteredProcedures",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1499
+    },
+    {
+      "id": "ProcedureEditor",
+      "label": "ProcedureEditor",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 155
+    },
+    {
+      "id": "slugCheckDebounce",
+      "label": "slugCheckDebounce",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 410
+    },
+    {
+      "id": "integrationReadinessDebounce",
+      "label": "integrationReadinessDebounce",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 1148
+    },
+    {
+      "id": "integrationSession",
+      "label": "integrationSession",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 1061
+    },
+    {
+      "id": "sectionTranslationFields",
+      "label": "sectionTranslationFields",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 494
+    },
+    {
+      "id": "sectionSourceValues",
+      "label": "sectionSourceValues",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 570
+    },
+    {
+      "id": "ProcedureDesignerModal",
+      "label": "ProcedureDesignerModal",
+      "file_type": "code",
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 29
+    },
+    {
+      "id": "runSave",
+      "label": "runSave",
+      "file_type": "code",
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 96
+    },
+    {
+      "id": "retryLogic",
+      "label": "retryLogic",
+      "file_type": "code",
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 192
+    },
+    {
+      "id": "validationErrors",
+      "label": "validationErrors",
+      "file_type": "code",
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 75
+    },
+    {
+      "id": "ProcedureMediaManager",
+      "label": "ProcedureMediaManager",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 39
+    },
+    {
+      "id": "loadAssets",
+      "label": "loadAssets",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 56
+    },
+    {
+      "id": "uploadResumable",
+      "label": "uploadResumable",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 105
+    },
+    {
+      "id": "uploadDirect",
+      "label": "uploadDirect",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 134
+    },
+    {
+      "id": "uploadFiles",
+      "label": "uploadFiles",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 143
+    },
+    {
+      "id": "CHUNK_SIZE_BYTES",
+      "label": "CHUNK_SIZE_BYTES",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 17
+    },
+    {
+      "id": "inferUploadMode",
+      "label": "inferUploadMode",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 31
+    },
+    {
+      "id": "filteredAssets",
+      "label": "filteredAssets",
+      "file_type": "code",
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 94
+    },
+    {
+      "id": "ProcedureSeoFields",
+      "label": "ProcedureSeoFields",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 188
+    },
+    {
+      "id": "analyzeSeo",
+      "label": "analyzeSeo",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 224
+    },
+    {
+      "id": "buildSeoSentinelReport",
+      "label": "buildSeoSentinelReport",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 238
+    },
+    {
+      "id": "handleAutoGenerate",
+      "label": "handleAutoGenerate",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 254
+    },
+    {
+      "id": "handleGenerateSlug",
+      "label": "handleGenerateSlug",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 268
+    },
+    {
+      "id": "schemaMarkupValidation",
+      "label": "schemaMarkupValidation",
+      "file_type": "code",
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 240
+    },
+    {
+      "id": "ProcedureStructuredSectionsEditor",
+      "label": "ProcedureStructuredSectionsEditor",
+      "file_type": "code",
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 172
+    },
+    {
+      "id": "handleMediaUpload",
+      "label": "handleMediaUpload",
+      "file_type": "code",
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 235
+    },
+    {
+      "id": "buildSection",
+      "label": "buildSection",
+      "file_type": "code",
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 89
+    },
+    {
+      "id": "buildDefaultProcedureSections",
+      "label": "buildDefaultProcedureSections",
+      "file_type": "code",
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 142
+    },
+    {
+      "id": "ProcedureCategorySelect",
+      "label": "ProcedureCategorySelect",
+      "file_type": "code",
+      "source_file": "ProcedureCategorySelect.tsx",
+      "source_location": 24
+    },
+    {
+      "id": "cachedCategories",
+      "label": "cachedCategories",
+      "file_type": "code",
+      "source_file": "ProcedureCategorySelect.tsx",
+      "source_location": 15
+    },
+    {
+      "id": "CACHE_TTL_MS",
+      "label": "CACHE_TTL_MS",
+      "file_type": "code",
+      "source_file": "ProcedureCategorySelect.tsx",
+      "source_location": 17
+    },
+    {
+      "id": "invalidateProcedureCategoryCache",
+      "label": "invalidateProcedureCategoryCache",
+      "file_type": "code",
+      "source_file": "ProcedureCategorySelect.tsx",
+      "source_location": 86
+    },
+    {
+      "id": "ProcedureImagePicker",
+      "label": "ProcedureImagePicker",
+      "file_type": "code",
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 27
+    },
+    {
+      "id": "loadImages",
+      "label": "loadImages",
+      "file_type": "code",
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 44
+    },
+    {
+      "id": "loadCategories",
+      "label": "loadCategories",
+      "file_type": "code",
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 59
+    },
+    {
+      "id": "filteredImages",
+      "label": "filteredImages",
+      "file_type": "code",
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 107
+    },
+    {
+      "id": "ProcedureManagerGlassModal",
+      "label": "ProcedureManagerGlassModal",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 70
+    },
+    {
+      "id": "useFocusTrap",
+      "label": "useFocusTrap",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 93
+    },
+    {
+      "id": "onSyncDraft",
+      "label": "onSyncDraft",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 149
+    },
+    {
+      "id": "primaryAlert",
+      "label": "primaryAlert",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 206
+    },
+    {
+      "id": "ProcedureContext",
+      "label": "ProcedureContext",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 50
+    },
+    {
+      "id": "ProcedureProvider",
+      "label": "ProcedureProvider",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 52
+    },
+    {
+      "id": "useProcedureContext",
+      "label": "useProcedureContext",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 103
+    },
+    {
+      "id": "useProcedureForm",
+      "label": "useProcedureForm",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 111
+    },
+    {
+      "id": "useProcedureSeo",
+      "label": "useProcedureSeo",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 130
+    },
+    {
+      "id": "formData",
+      "label": "formData",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 53
+    },
+    {
+      "id": "isDirty",
+      "label": "isDirty",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 54
+    },
+    {
+      "id": "seoData",
+      "label": "seoData",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 55
+    },
+    {
+      "id": "triggerAutoSave",
+      "label": "triggerAutoSave",
+      "file_type": "code",
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 74
+    },
+    {
+      "id": "ProcedureFieldSuggestions",
+      "label": "ProcedureFieldSuggestions",
+      "file_type": "code",
+      "source_file": "ProcedureFieldSuggestions.tsx",
+      "source_location": 19
+    },
+    {
+      "id": "blurDebounce",
+      "label": "blurDebounce",
+      "file_type": "code",
+      "source_file": "ProcedureFieldSuggestions.tsx",
+      "source_location": 122
+    }
+  ],
+  "edges": [
+    {
+      "source": "loadData",
+      "target": "withTimeout",
+      "relation": "wraps",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 642
+    },
+    {
+      "source": "loadData",
+      "target": "Promise.all",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 641
+    },
+    {
+      "source": "loadData",
+      "target": "adminApi.getProcedures",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 643
+    },
+    {
+      "source": "loadData",
+      "target": "adminApi.getProcedureCategories",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 653
+    },
+    {
+      "source": "loadData",
+      "target": "adminApi.getStaff",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 684
+    },
+    {
+      "source": "loadData",
+      "target": "latestLoadRequestRef",
+      "relation": "guards",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 631
+    },
+    {
+      "source": "handleCategoryDragEnd",
+      "target": "setCategoryOrder",
+      "relation": "optimistic_update",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1222
+    },
+    {
+      "source": "handleCategoryDragEnd",
+      "target": "adminApi.reorderProcedureCategories",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1238
+    },
+    {
+      "source": "handleCategoryDragEnd",
+      "target": "setCategoryOrder",
+      "relation": "rolls_back",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1242
+    },
+    {
+      "source": "handleProcedureDragEnd",
+      "target": "setProcedures",
+      "relation": "optimistic_update",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1442
+    },
+    {
+      "source": "handleProcedureDragEnd",
+      "target": "adminApi.reorderProcedures",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1457
+    },
+    {
+      "source": "handleProcedureDragEnd",
+      "target": "setProcedures",
+      "relation": "rolls_back",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1462
+    },
+    {
+      "source": "orderedManagedSubcategories",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 607
+    },
+    {
+      "source": "filteredProcedures",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProceduresManager.tsx",
+      "source_location": 1499
+    },
+    {
+      "source": "slugCheckDebounce",
+      "target": "setTimeout",
+      "relation": "debounces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 410
+    },
+    {
+      "source": "slugCheckDebounce",
+      "target": "fetch",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 410
+    },
+    {
+      "source": "integrationReadinessDebounce",
+      "target": "setTimeout",
+      "relation": "debounces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 1148
+    },
+    {
+      "source": "integrationSession",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 1061
+    },
+    {
+      "source": "sectionTranslationFields",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 494
+    },
+    {
+      "source": "sectionSourceValues",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureEditor.tsx",
+      "source_location": 570
+    },
+    {
+      "source": "runSave",
+      "target": "setTimeout",
+      "relation": "backoff",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 194
+    },
+    {
+      "source": "runSave",
+      "target": "adminApi.updateProcedure",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 180
+    },
+    {
+      "source": "runSave",
+      "target": "onOptimisticChange",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 169
+    },
+    {
+      "source": "validationErrors",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureDesignerModal.tsx",
+      "source_location": 75
+    },
+    {
+      "source": "loadAssets",
+      "target": "Promise.all",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 59
+    },
+    {
+      "source": "loadAssets",
+      "target": "adminApi.listProcedureMedia",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 60
+    },
+    {
+      "source": "uploadResumable",
+      "target": "adminApi.initiateProcedureMediaUpload",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 108
+    },
+    {
+      "source": "uploadResumable",
+      "target": "adminApi.uploadProcedureMediaChunk",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 125
+    },
+    {
+      "source": "uploadResumable",
+      "target": "adminApi.completeProcedureMediaUpload",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 129
+    },
+    {
+      "source": "uploadDirect",
+      "target": "adminApi.uploadProcedureMedia",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 136
+    },
+    {
+      "source": "uploadFiles",
+      "target": "inferUploadMode",
+      "relation": "branch",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 153
+    },
+    {
+      "source": "uploadFiles",
+      "target": "uploadResumable",
+      "relation": "conditionally_calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 154
+    },
+    {
+      "source": "uploadFiles",
+      "target": "uploadDirect",
+      "relation": "conditionally_calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 160
+    },
+    {
+      "source": "filteredAssets",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 94
+    },
+    {
+      "source": "inferUploadMode",
+      "target": "file.size",
+      "relation": "guards",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ProcedureMediaManager.tsx",
+      "source_location": 32
+    },
+    {
+      "source": "analyzeSeo",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 224
+    },
+    {
+      "source": "buildSeoSentinelReport",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 238
+    },
+    {
+      "source": "schemaMarkupValidation",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureSeoFields.tsx",
+      "source_location": 240
+    },
+    {
+      "source": "handleMediaUpload",
+      "target": "adminApi.uploadImages",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 248
+    },
+    {
+      "source": "handleMediaUpload",
+      "target": "adminApi.initiateProcedureMediaUpload",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 269
+    },
+    {
+      "source": "handleMediaUpload",
+      "target": "procedureId",
+      "relation": "guards",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 256
+    },
+    {
+      "source": "buildSection",
+      "target": "nextBlockId",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 95
+    },
+    {
+      "source": "buildDefaultProcedureSections",
+      "target": "buildSection",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureStructuredSectionsEditor.tsx",
+      "source_location": 142
+    },
+    {
+      "source": "cachedCategories",
+      "target": "cacheTimestamp",
+      "relation": "guards",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureCategorySelect.tsx",
+      "source_location": 35
+    },
+    {
+      "source": "invalidateProcedureCategoryCache",
+      "target": "cachedCategories",
+      "relation": "clears",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureCategorySelect.tsx",
+      "source_location": 87
+    },
+    {
+      "source": "loadImages",
+      "target": "adminApi.getImages",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 47
+    },
+    {
+      "source": "loadCategories",
+      "target": "adminApi.getImageCategories",
+      "relation": "awaits",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 61
+    },
+    {
+      "source": "filteredImages",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureImagePicker.tsx",
+      "source_location": 107
+    },
+    {
+      "source": "useFocusTrap",
+      "target": "modalRef",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 93
+    },
+    {
+      "source": "useEffect",
+      "target": "body.style.overflow",
+      "relation": "sets_scroll_lock",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 110
+    },
+    {
+      "source": "onSyncDraft",
+      "target": "setTimeout",
+      "relation": "debounces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 149
+    },
+    {
+      "source": "primaryAlert",
+      "target": "useMemo",
+      "relation": "memoizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "source_location": 206
+    },
+    {
+      "source": "ProcedureProvider",
+      "target": "formData",
+      "relation": "provides",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 53
+    },
+    {
+      "source": "ProcedureProvider",
+      "target": "seoData",
+      "relation": "provides",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 55
+    },
+    {
+      "source": "useProcedureContext",
+      "target": "ProcedureContext",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 103
+    },
+    {
+      "source": "useProcedureForm",
+      "target": "useProcedureContext",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 112
+    },
+    {
+      "source": "useProcedureSeo",
+      "target": "useProcedureContext",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "procedure-context/ProcedureContext.tsx",
+      "source_location": 130
+    },
+    {
+      "source": "blurDebounce",
+      "target": "setTimeout",
+      "relation": "debounces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "ProcedureFieldSuggestions.tsx",
+      "source_location": 122
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "load_sequence",
+      "label": "Data Load Sequence",
+      "nodes": [
+        "loadData",
+        "Promise.all",
+        "adminApi.getProcedures",
+        "adminApi.getProcedureCategories",
+        "adminApi.getStaff",
+        "withTimeout"
+      ],
+      "relation": "participates_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "optimistic_reorder",
+      "label": "Optimistic Reorder Pattern",
+      "nodes": [
+        "handleCategoryDragEnd",
+        "setCategoryOrder",
+        "adminApi.reorderProcedureCategories"
+      ],
+      "relation": "optimistic_update",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "slug_check",
+      "label": "Slug Validation Debounce",
+      "nodes": [
+        "slugCheckDebounce",
+        "generateSeoSlug",
+        "fetch",
+        "setSlugCheck"
+      ],
+      "relation": "temporal_sequence",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "retry_save",
+      "label": "Retry with Backoff Save",
+      "nodes": [
+        "runSave",
+        "onOptimisticChange",
+        "adminApi.updateProcedure",
+        "setTimeout"
+      ],
+      "relation": "retry_pattern",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "upload_mode_selection",
+      "label": "Upload Mode Selection",
+      "nodes": [
+        "uploadFiles",
+        "inferUploadMode",
+        "uploadResumable",
+        "uploadDirect"
+      ],
+      "relation": "conditional_branch",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "category_cache",
+      "label": "Category Cache TTL",
+      "nodes": [
+        "cachedCategories",
+        "cacheTimestamp",
+        "CACHE_TTL_MS",
+        "invalidateProcedureCategoryCache"
+      ],
+      "relation": "cache_management",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "memoization_chain",
+      "label": "Memoization Chain",
+      "nodes": [
+        "orderedManagedSubcategories",
+        "filteredProcedures",
+        "sectionTranslationFields",
+        "integrationSession",
+        "primaryAlert"
+      ],
+      "relation": "optimization",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

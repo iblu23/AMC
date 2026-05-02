@@ -1,3 +1,4 @@
+import { listProcedureMediaAssets } from '@/server/repositories/procedureMedia.repository';
 import {
     assignStaffToProcedure,
     clearStaffAssignments,
@@ -1207,7 +1208,11 @@ export async function createProcedureInService(
     return findProcedureById(procedureId);
 }
 
-export async function getProcedureInService(slugOrId: string, lang?: string) {
+export async function getProcedureInService(
+    slugOrId: string,
+    lang?: string,
+    options?: { includeMedia?: boolean }
+) {
     const procedure = (await findProcedureBySlugOrId(slugOrId, parseRouteId(slugOrId))) as
         | (Record<string, unknown> & { id: number })
         | null;
@@ -1216,9 +1221,13 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
         throw new ProceduresDomainError('Procedure not found', 404);
     }
 
-    const [assignedStaff, steps] = await Promise.all([
+    const [assignedStaff, steps, rawTreatment, rawMediaAssets] = await Promise.all([
         listAssignedStaffForProcedure(procedure.id),
         listStepsForProcedure(procedure.id),
+        getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl'),
+        options?.includeMedia
+            ? listProcedureMediaAssets({ procedureId: procedure.id })
+            : Promise.resolve(undefined),
     ]);
 
     const staffIdsStr = procedure.assigned_staff_ids as string | null;
@@ -1241,9 +1250,10 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
         staff_ids: staffIds,
         assigned_staff: assignedStaff,
         steps,
+        ...(rawMediaAssets !== undefined ? { mediaAssets: rawMediaAssets } : {}),
     };
 
-    let treatment = await getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl');
+    let treatment = rawTreatment;
 
     // Editorial procedure_treatments rows are normally only authored in PL. For EN/DE
     // requests, fall back to the PL row's structured_sections skeleton when the

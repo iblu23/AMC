@@ -1503,6 +1503,14 @@ export async function listProcedureCategories() {
 
     const rows = await db
         .select({
+            id: procedureCategories.id,
+            name: procedureCategories.name,
+            slug: procedureCategories.slug,
+            description: procedureCategories.description,
+            icon_url: procedureCategories.iconUrl,
+            background_image_url: procedureCategories.backgroundImageUrl,
+            order_index: procedureCategories.orderIndex,
+            is_active: sql<boolean>`${procedureCategories.isActive} = 1`.as('is_active'),
             category: procedureCategories.name,
             subcategory: sql<null>`NULL`.as('subcategory'),
             count: sql<number>`COALESCE(${countSubquery.c}, 0)`.as('count'),
