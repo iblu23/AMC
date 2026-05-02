@@ -18,6 +18,7 @@ import {
     validateProcedureFaqModule,
     type ProcedureFaqGeneratorInput,
 } from '@/features/procedures/faqModule';
+import { PROCEDURE_FAQ_AI_SYSTEM_PROMPT } from '@/features/procedures/procedureFaqAiSystemPrompt';
 import {
     normalizeProcedureInternalLinkingPlan,
     type ProcedureAiInternalLinkingInput,
@@ -43,6 +44,11 @@ const faqInputSchema = z.object({
     existingQuestions: z.array(z.string().trim().min(1).max(260)).max(20).optional().default([]),
     targetPagePath: z.string().trim().min(1).max(260),
     constraints: z.string().trim().max(2000).optional().default(''),
+});
+
+const faqClinicContextSchema = z.object({
+    pricingSummary: z.string().trim().max(3000).optional().default(''),
+    surgeonsSummary: z.string().trim().max(6000).optional().default(''),
 });
 
 const structuredDataInputSchema = z.object({
@@ -132,16 +138,6 @@ const phase8InputSchema = z.object({
     blockVariant: z.enum(['meta', 'standard', 'longform']).default('standard'),
 });
 
-const BASE_PROMPT_10008 = `Prompt 10008 base template:
-Create a structured FAQ module for a premium medical procedure page.
-Return ONLY a JSON array with 3-12 unique FAQ items.
-Each item must include: question, answer, keywords, intent, difficultyScore, internalLinks, urlSlug.
-Questions must cover distinct long-tail intents and related subtopics.
-Answers must be medically safe, consultation-led, and never guarantee results.
-Use locale-appropriate wording, punctuation, and terminology.
-Internal links must be relative internal paths only.
-URL slugs must be lowercase and hyphenated.`;
-
 const BASE_PROMPT_10010 = `Prompt 10010 base template:
 Create one cohesive Schema.org JSON-LD graph for a premium medical page.
 Return ONLY valid JSON with this shape:
@@ -222,6 +218,8 @@ const requestSchema = z.object({
     internalLinkingInput: internalLinkingInputSchema.optional(),
     eeatInput: phase8InputSchema.optional(),
     faqInput: faqInputSchema.optional(),
+    /** Snapshot from authoring UI (pricing + assigned staff); never fabricated server-side */
+    faqClinicContext: faqClinicContextSchema.optional(),
     sections: z.array(sectionSchema).optional().default([]),
     sectionId: z.string().trim().max(120).optional(),
 });
@@ -292,6 +290,21 @@ function ensureSectionHeader(title: string, content: string): string {
         return trimmed;
     }
     return `${title}\n\n${trimmed}`;
+}
+
+function buildFaqClinicContextBlock(payload: z.infer<typeof requestSchema>): string {
+    const ctx = payload.faqClinicContext;
+    const pricing = ctx?.pricingSummary?.trim() ?? '';
+    const surgeons = ctx?.surgeonsSummary?.trim() ?? '';
+    return [
+        'Clinic data snapshot (authoritative when non-empty for names and numeric hints; never invent beyond this block):',
+        `Pricing (indicative language only; if empty, omit figures and use consultation-led phrasing): ${
+            pricing || 'None supplied.'
+        }`,
+        `Surgeons / specialists (if empty, omit named mentions; never fabricate identities): ${
+            surgeons || 'None supplied.'
+        }`,
+    ].join('\n');
 }
 
 function buildPromptContext(payload: z.infer<typeof requestSchema>): string {
@@ -671,30 +684,51 @@ async function generatePhase5Faqs(payload: z.infer<typeof requestSchema>, apiKey
         locale: payload.faqInput.locale || payload.locale,
     };
     const prompt = `
-${BASE_PROMPT_10008}
+Procedure name (primary): ${payload.pageTopic}
 
-Page topic: ${payload.pageTopic}
-Topic: ${faqInput.topic}
-Locale: ${faqInput.locale}
-Tone: ${faqInput.tone}
-Seed keywords: ${faqInput.seedKeywords.join(', ') || 'none provided'}
-Existing questions to avoid: ${faqInput.existingQuestions.join(' | ') || 'none provided'}
-Target page path: ${faqInput.targetPagePath}
-Optional constraints: ${faqInput.constraints || 'none'}
+FAQ editorial focus topic: ${faqInput.topic}
 
-Additional guidance:
-- Answers must be at least 40 words.
-- Use one of these intents only: informational, navigational, transactional.
-- difficultyScore must be an integer from 1 to 100.
-- internalLinks must contain relative internal paths only.
-- urlSlug must be lowercase-hyphenated and unique.
-- Cover related subtopics without repeating the same question framing.
+Locale / language context: ${faqInput.locale}
+Tone guideline: ${faqInput.tone}
+Seed keywords (optional cues): ${faqInput.seedKeywords.join(', ') || 'none provided'}
+
+Existing FAQ questions to avoid duplicating:
+${faqInput.existingQuestions.join(' | ') || 'none provided'}
+
+Canonical target page path (prefer linking here when relevant): ${faqInput.targetPagePath}
+
+Optional authoring constraints:
+${faqInput.constraints || 'none'}
+
+${buildFaqClinicContextBlock(payload)}
+
+Supplementary editorial PROMPT slots (often empty — still read if present):
 
 ${buildPromptContext(payload)}
+
+Technical integration requirements (these override prose formatting preferences for this response):
+
+- Respond with ONLY a single valid JSON array. No markdown fences, no commentary before or after the array.
+
+- Exactly 8 to 12 unique objects covering the thematic scope described in system instructions.
+
+- Each object MUST have:
+  • "question" — clear patient-facing wording matching the refinement level in system instructions,
+  • "answer" — 2–5 sentences in plain text inside the JSON string (no markdown headings required inside the string); must be medically safe and consultation-led; typically at least 45 words so downstream validation succeeds,
+  • "keywords" — array of 3–8 short strings,
+  • "intent" — one of: "informational", "navigational", "transactional",
+  • "difficultyScore" — integer 1–100,
+  • "internalLinks" — non-empty array of relative internal paths only (for example "${faqInput.targetPagePath}", "/kontakt", "/zespol" when locale-appropriate),
+  • "urlSlug" — unique lowercase hyphenated slug derived from the question.
+
+- If no pricing snapshot was supplied above, FAQ answers discussing cost must use the elegant consultation-only phrasing from your standing rules (never fabricated amounts).
+
+- If no surgeon snapshot was supplied, do not invent named surgeons.
 `.trim();
 
     const raw = await callHuggingFaceWithRetries(apiKey, prompt, {
-        maxOutputTokens: 2200,
+        systemPrompt: PROCEDURE_FAQ_AI_SYSTEM_PROMPT,
+        maxOutputTokens: 4500,
         temperature: 0.35,
     });
 
@@ -1152,6 +1186,14 @@ async function POSTHandler(request: NextRequest) {
             prompt10011: sanitizeMultilineText(payload.prompts.prompt10011, 6000),
             prompt10012: sanitizeMultilineText(payload.prompts.prompt10012, 6000),
             faqTopic: sanitizeMultilineText(payload.faqInput?.topic ?? '', 300),
+            faqPricingSummary: sanitizeMultilineText(
+                payload.faqClinicContext?.pricingSummary ?? '',
+                3000
+            ),
+            faqSurgeonsSummary: sanitizeMultilineText(
+                payload.faqClinicContext?.surgeonsSummary ?? '',
+                6000
+            ),
             faqTone: sanitizeMultilineText(payload.faqInput?.tone ?? '', 160),
             faqConstraints: sanitizeMultilineText(payload.faqInput?.constraints ?? '', 2000),
             faqKeywords: sanitizeMultilineText(

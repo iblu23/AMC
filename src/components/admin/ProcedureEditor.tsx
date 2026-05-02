@@ -47,6 +47,7 @@ import {
     normalizeProcedureEditorFormData,
     type ProcedureEditorFormData,
 } from '@/features/procedures/procedureEditorFormState';
+import { buildProcedureFaqClinicContext } from '@/features/procedures/buildProcedureFaqClinicContext';
 import {
     createIntegrationCorrelationId,
     evaluateProcedureIntegration,
@@ -1396,6 +1397,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     prompt10008: faqModule.prompt10008 || '',
                 },
                 faqInput: faqModule.generatorInput,
+                faqClinicContext: buildProcedureFaqClinicContext(formData, staff),
             });
 
             const generatedFaqs = normalizeProcedureFaqItems(

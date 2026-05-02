@@ -32,6 +32,8 @@ export class HuggingFaceError extends Error {
 export interface HuggingFaceConfig {
     maxOutputTokens?: number;
     temperature?: number;
+    /** When set, sent as chat `system` role (user message stays `prompt`). */
+    systemPrompt?: string;
 }
 
 export async function getHuggingFaceApiKey(): Promise<string | null> {
@@ -71,10 +73,19 @@ export async function callHuggingFaceWithRetries(
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
+                const systemPrompt = config?.systemPrompt?.trim();
+                const messages =
+                    systemPrompt && systemPrompt.length > 0
+                        ? [
+                              { role: 'system', content: systemPrompt },
+                              { role: 'user', content: prompt },
+                          ]
+                        : [{ role: 'user', content: prompt }];
+
                 const text = await callHuggingFaceChat(
                     activeKey,
                     model,
-                    [{ role: 'user', content: prompt }],
+                    messages,
                     config?.temperature ?? 0.1,
                     config?.maxOutputTokens ?? 2048,
                     controller.signal

@@ -1844,6 +1844,10 @@ class AdminApiService {
             targetPagePath: string;
             constraints?: string;
         };
+        faqClinicContext?: {
+            pricingSummary?: string;
+            surgeonsSummary?: string;
+        };
         sections?: Array<{
             id: string;
             key: string;
