@@ -20,6 +20,8 @@ import { buildPageSeoOverrideBreakdown, generatePageSeoWithAi } from '../pageSeo
 
 export type PageSeoEditorSection =
     | 'basic'
+    /** Title, meta description, canonical, focus keywords — no H1 (Technical SEO panel). */
+    | 'technical-manual'
     | 'indexing'
     | 'social'
     | 'schema'
@@ -391,6 +393,75 @@ export default function PageSeoEditor({
                             disabled={!canManage}
                             className={inputClass}
                             placeholder="https://advanced.com.pl/..."
+                        />
+                    </Field>
+                </fieldset>
+            ) : null}
+
+            {show('technical-manual') ? (
+                <fieldset className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-4">
+                    <legend className="px-2 text-sm font-semibold text-[#1D1F26]">
+                        Manual — title, meta, canonical & keywords
+                    </legend>
+                    <Field
+                        label="Title tag"
+                        hint={`${titleLen}/60 characters recommended`}
+                        tone={
+                            titleLen > 0 && titleLen <= 60 ? 'good' : titleLen === 0 ? 'muted' : 'warn'
+                        }
+                    >
+                        <input
+                            type="text"
+                            value={draft.titleTag}
+                            onChange={(e) => handleChange('titleTag', e.target.value)}
+                            disabled={!canManage}
+                            maxLength={200}
+                            className={inputClass}
+                            placeholder="e.g. Advanced Medical Clinic – Kraków"
+                        />
+                    </Field>
+                    <Field
+                        label="Meta description"
+                        hint={`${descLen}/160 characters recommended`}
+                        tone={
+                            descLen >= 120 && descLen <= 160
+                                ? 'good'
+                                : descLen === 0
+                                  ? 'muted'
+                                  : 'warn'
+                        }
+                    >
+                        <textarea
+                            rows={3}
+                            value={draft.metaDescription}
+                            onChange={(e) => handleChange('metaDescription', e.target.value)}
+                            disabled={!canManage}
+                            maxLength={400}
+                            className={inputClass}
+                            placeholder="120–160 characters summarising what the page offers."
+                        />
+                    </Field>
+                    <Field label="Canonical URL">
+                        <input
+                            type="url"
+                            value={draft.canonicalUrl}
+                            onChange={(e) => handleChange('canonicalUrl', e.target.value)}
+                            disabled={!canManage}
+                            className={inputClass}
+                            placeholder="https://advanced.com.pl/..."
+                        />
+                    </Field>
+                    <Field
+                        label="Focus keywords"
+                        hint="Comma-separated; kept natural — avoid stuffing."
+                    >
+                        <input
+                            type="text"
+                            value={draft.focusKeywords}
+                            onChange={(e) => handleChange('focusKeywords', e.target.value)}
+                            disabled={!canManage}
+                            className={inputClass}
+                            placeholder="medycyna estetyczna, chirurgia plastyczna, Kraków"
                         />
                     </Field>
                 </fieldset>

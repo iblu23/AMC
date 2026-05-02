@@ -5,6 +5,7 @@ import { adminApi } from '@/services/adminApi';
 import type { RobotsTxtConfig, RobotsUserAgentRule } from '@/lib/globalSeoConfig';
 import { createDefaultRobotsTxtConfig, normalizeRobotsTxtConfig } from '@/lib/globalSeoConfig';
 import PageSeoAiAssistant from '../PageSeoAiAssistant';
+import PageSeoEditor from '../editors/PageSeoEditor';
 import RobotsValidator from '../components/RobotsValidator';
 import CanonicalPresetsEditor from '../components/CanonicalPresetsEditor';
 import HreflangMatrixViewer from '../components/HreflangMatrixViewer';
@@ -108,6 +109,21 @@ export default function TechnicalSeoPanel({
                 onStatus={setStatusMessage}
                 onError={setErrorMessage}
             />
+
+            <div className="space-y-3">
+                <p className="text-sm text-[#5A6A7E]">
+                    Edit title tag, meta description, canonical URL, and focus keywords per page and
+                    locale. Blank fields keep each page&apos;s hardcoded defaults. Uses the same DB
+                    overrides as <strong>Basic On-Page</strong>.
+                </p>
+                <PageSeoEditor
+                    locale={locale}
+                    canManage={canManage}
+                    sections={['technical-manual']}
+                    onStatus={setStatusMessage}
+                    onError={setErrorMessage}
+                />
+            </div>
 
             {/* ─── Robots.txt Editor ──────────────────────────────────────────── */}
             <div className="rounded-lg border border-[#E2E6EA] bg-white p-4 space-y-3">
@@ -355,7 +371,8 @@ export default function TechnicalSeoPanel({
                     <li>
                         Canonical tags: Generated automatically by{' '}
                         <span className="font-mono">generatePageMetadata()</span>; override per page
-                        in <strong>Basic On-Page</strong>.
+                        in <strong>Basic On-Page</strong> or <strong>Technical SEO</strong> (manual
+                        overrides above).
                     </li>
                     <li>
                         Page speed: Use the{' '}
