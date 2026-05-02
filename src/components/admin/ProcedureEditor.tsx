@@ -3024,43 +3024,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 placeholder:
                                     'Krótki opis wyświetlany na karcie i jako lead w modalu',
                             },
-                            /* ── Treści szczegółowe zabiegu (modal „O zabiegu") ── */
-                            {
-                                key: 'about_procedure',
-                                label: '🏥 O zabiegu — sekcja informacyjna w modalu',
-                                type: 'textarea',
-                                placeholder: 'Opis zabiegu widoczny w sekcji „O zabiegu"',
-                            },
-                            {
-                                key: 'indications',
-                                label: '✅ Wskazania — dla kogo jest zabieg',
-                                type: 'textarea',
-                                placeholder: 'Wskazania medyczne do zabiegu',
-                            },
-                            {
-                                key: 'effects',
-                                label: '✨ Efekty — oczekiwane rezultaty',
-                                type: 'textarea',
-                                placeholder: 'Opis spodziewanych efektów zabiegu',
-                            },
-                            {
-                                key: 'procedure_course',
-                                label: '🔬 Przebieg zabiegu — jak wygląda procedura',
-                                type: 'textarea',
-                                placeholder: 'Opis przebiegu zabiegu krok po kroku',
-                            },
-                            {
-                                key: 'preparation_for_procedure',
-                                label: '📋 Przygotowanie do zabiegu',
-                                type: 'textarea',
-                                placeholder: 'Wskazówki dla pacjenta przed zabiegiem',
-                            },
-                            {
-                                key: 'convalescence',
-                                label: '🏠 Rekonwalescencja — opieka po zabiegu',
-                                type: 'textarea',
-                                placeholder: 'Zalecenia pooperacyjne i czas rekonwalescencji',
-                            },
                             /* ── Sekcje opisu zabiegu — dynamiczne (generator sekcji) ── */
                             ...sectionTranslationFields,
                             /* ── SEO — widoczne w wynikach wyszukiwania ─────────── */
@@ -3080,12 +3043,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         sourceValues={{
                             name: formData.name,
                             description: formData.description,
-                            about_procedure: treatmentData.about_procedure,
-                            indications: treatmentData.indications,
-                            effects: treatmentData.effects,
-                            procedure_course: treatmentData.procedure_course,
-                            preparation_for_procedure: treatmentData.preparation_for_procedure,
-                            convalescence: treatmentData.convalescence,
                             ...sectionSourceValues,
                             seo_title: seoData.seo_title,
                             seo_description: seoData.seo_description,
