@@ -898,7 +898,9 @@ export interface Procedure {
     name: string;
     slug: string;
     category?: string;
+    category_canonical?: string;
     subcategory?: string;
+    subcategory_canonical?: string;
     description?: string;
     detailed_description?: string;
     requirements?: string;

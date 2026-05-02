@@ -31,21 +31,24 @@ export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
         'best_procedures',
         'bio',
     ],
+    // Modern procedure surface only — legacy editorial fields
+    // (`detailed_description`, `requirements`, `preparations`, `adverse_events`,
+    //  `procedure_duration_display`) are intentionally excluded so the auto-translate
+    // pipeline and admin Translations panel stop offering / writing translations
+    // for content that no longer drives the patient-facing modal. Modern copy
+    // lives in `about_procedure`, `indications`, `effects`, `procedure_course`,
+    // `preparation_for_procedure`, `convalescence`, plus `sec__*` structured
+    // sections (allowed via the regex in route handlers).
     procedures: [
         'name',
         'description',
-        'detailed_description',
         'about_procedure',
         'indications',
         'effects',
         'procedure_course',
         'preparation_for_procedure',
         'convalescence',
-        'requirements',
-        'preparations',
-        'procedure_duration_display',
         'contraindications',
-        'adverse_events',
         'category',
         'subcategory',
         'price_text',

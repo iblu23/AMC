@@ -812,6 +812,45 @@
         "procedure": "procedure",
         "procedures": "procedures"
     },
+    "proceduresDetailed": {
+        "categoryTitles": {
+            "chirurgia_plastyczna": "Plastic Surgery",
+            "medycyna_estetyczna": "Aesthetic Medicine",
+            "ginekologia_estetyczna": "Aesthetic Gynecology",
+            "laryngologia": "Laryngology",
+            "ortopedia": "Orthopedics",
+            "chirurgia_ogolna": "General Surgery",
+            "konsultacje": "Consultations",
+            "inne": "Other Procedures",
+            "twarz": "Face",
+            "piersi": "Breasts",
+            "cialo": "Body"
+        },
+        "categoryDescriptions": {
+            "chirurgia_plastyczna": "Precision procedures for facial harmony and body contouring.",
+            "medycyna_estetyczna": "Targeted rejuvenation treatments and skin-quality enhancement.",
+            "ginekologia_estetyczna": "Specialized procedures focused on comfort, confidence, and intimate wellbeing.",
+            "laryngologia": "Modern ear, nose, and throat treatments tailored to function and comfort.",
+            "ortopedia": "Joint, injury, and mobility care supported by advanced orthopedic planning.",
+            "chirurgia_ogolna": "Selected surgical procedures delivered with a safety-first clinical standard.",
+            "konsultacje": "Initial visits and qualification consultations to plan the right treatment path.",
+            "inne": "Additional procedures available as part of the AMC treatment offer.",
+            "twarz": "Facial procedures designed to refine features and restore proportion.",
+            "piersi": "Breast procedures tailored to shape, symmetry, and proportion.",
+            "cialo": "Body-contouring procedures focused on silhouette refinement and balance.",
+            "iniekcje": "Injectable treatments for volume, contour, and refreshed skin quality.",
+            "zabiegi_na_skorę": "Skin-focused procedures supporting regeneration, texture, and radiance."
+        },
+        "subcategoryTitles": {
+            "piersi": "Breasts",
+            "twarz": "Face",
+            "cialo": "Body",
+            "iniekcje": "Injectables",
+            "zabiegi_na_skorę": "Skin Treatments",
+            "konsultacje": "Consultations",
+            "chirurgia_plastyczna": "Plastic Surgery"
+        }
+    },
     "staff": {
         "title": "Our",
         "titleHighlight": "Team",

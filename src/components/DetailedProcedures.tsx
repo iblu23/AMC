@@ -27,6 +27,10 @@ import {
     normalizeProcedureCategoryName,
 } from '@/lib/procedureCategoryVisuals';
 import {
+    resolveProcedureCategoryTitle,
+    resolveProcedureSubcategoryTitle,
+} from '@/lib/procedureTaxonomyI18n';
+import {
     mergeProcedureStructuredSectionsFromTreatment,
     normalizeStructuredSectionsForModal,
 } from '@/features/procedures/utils/treatmentStructuredSections';
@@ -44,6 +48,7 @@ const ProcedureModal = dynamic(() => import('./ProcedureModalBridge'), {
 type ProcedureCategoryView = {
     key: string;
     name: string;
+    canonicalName: string;
     iconUrl?: string;
     backgroundImageUrl?: string;
     subcategories?: ProcedureSubcategoryView[];
@@ -53,6 +58,7 @@ type ProcedureCategoryView = {
 type ProcedureSubcategoryView = {
     key: string;
     name: string;
+    canonicalName: string;
     items: ProcedureItemView[];
 };
 
@@ -384,6 +390,34 @@ const DetailedProcedures = memo(
             }
         }, [currentLang, debouncedSearchQuery]);
 
+        const getCategoryLabel = useCallback(
+            (category: Pick<ProcedureCategoryView, 'key' | 'name' | 'canonicalName'>) =>
+                resolveProcedureCategoryTitle(
+                    t,
+                    [category.canonicalName, category.name, category.key],
+                    category.name
+                ),
+            [t]
+        );
+
+        const getSubcategoryLabel = useCallback(
+            (
+                category: Pick<ProcedureCategoryView, 'key' | 'canonicalName'>,
+                subcategory: Pick<ProcedureSubcategoryView, 'key' | 'name' | 'canonicalName'>
+            ) =>
+                resolveProcedureSubcategoryTitle(
+                    t,
+                    [
+                        subcategory.canonicalName,
+                        subcategory.name,
+                        subcategory.key,
+                        category.canonicalName,
+                    ],
+                    subcategory.name
+                ),
+            [t]
+        );
+
         useEffect(() => {
             loadProcedures();
         }, [loadProcedures]);
@@ -396,18 +430,35 @@ const DetailedProcedures = memo(
             const dbCategoryVisuals = buildProcedureCategoryVisualMap(dbCats);
 
             procedures.forEach((procedure) => {
-                const categoryName = normalizeProcedureCategoryName(procedure.category);
-                const subcategoryKey = procedure.subcategory;
+                const categoryCanonicalName = normalizeProcedureCategoryName(
+                    procedure.category_canonical ?? procedure.category
+                );
+                const categoryDisplayName = normalizeProcedureCategoryName(procedure.category);
+                const subcategoryCanonicalName =
+                    typeof procedure.subcategory_canonical === 'string' &&
+                    procedure.subcategory_canonical.trim().length > 0
+                        ? procedure.subcategory_canonical.trim()
+                        : typeof procedure.subcategory === 'string' &&
+                            procedure.subcategory.trim().length > 0
+                          ? procedure.subcategory.trim()
+                          : null;
+                const subcategoryDisplayName =
+                    typeof procedure.subcategory === 'string' &&
+                    procedure.subcategory.trim().length > 0
+                        ? procedure.subcategory.trim()
+                        : subcategoryCanonicalName;
 
-                if (!categoryMap.has(categoryName)) {
-                    const dbCategory = dbCategoryVisuals.get(
-                        getProcedureCategoryMatchKey(categoryName)
-                    );
-                    const slug = dbCategory?.key || categoryName.toLowerCase().replace(/\s+/g, '-');
+                const dbCategory = dbCategoryVisuals.get(
+                    getProcedureCategoryMatchKey(categoryCanonicalName)
+                );
+                const categoryKey =
+                    dbCategory?.key || categoryCanonicalName.toLowerCase().replace(/\s+/g, '-');
 
-                    categoryMap.set(categoryName, {
-                        key: slug,
-                        name: categoryName,
+                if (!categoryMap.has(categoryKey)) {
+                    categoryMap.set(categoryKey, {
+                        key: categoryKey,
+                        name: categoryDisplayName,
+                        canonicalName: categoryCanonicalName,
                         iconUrl: dbCategory?.iconUrl
                             ? resolveMediaUrl(dbCategory.iconUrl)
                             : undefined,
@@ -419,7 +470,7 @@ const DetailedProcedures = memo(
                     });
                 }
 
-                const category = categoryMap.get(categoryName)!;
+                const category = categoryMap.get(categoryKey)!;
 
                 const item: ProcedureItemView = {
                     key: procedure.slug,
@@ -441,14 +492,18 @@ const DetailedProcedures = memo(
                     ),
                 };
 
-                if (subcategoryKey) {
+                if (subcategoryCanonicalName) {
+                    const normalizedSubcategoryKey = subcategoryCanonicalName
+                        .toLowerCase()
+                        .replace(/\s+/g, '-');
                     let subcategory = category.subcategories?.find(
-                        (s) => s.name === subcategoryKey
+                        (s) => s.key === normalizedSubcategoryKey
                     );
                     if (!subcategory) {
                         subcategory = {
-                            key: subcategoryKey.toLowerCase().replace(/\s+/g, '-'),
-                            name: subcategoryKey,
+                            key: normalizedSubcategoryKey,
+                            name: subcategoryDisplayName ?? subcategoryCanonicalName,
+                            canonicalName: subcategoryCanonicalName,
                             items: [],
                         };
                         category.subcategories!.push(subcategory);
@@ -711,9 +766,9 @@ const DetailedProcedures = memo(
             () =>
                 filteredCategories.map((category) => ({
                     key: category.key,
-                    label: category.name,
+                    label: getCategoryLabel(category),
                 })),
-            [filteredCategories]
+            [filteredCategories, getCategoryLabel]
         );
 
         const categoryConstrainedCategories = useMemo(() => {
@@ -727,12 +782,12 @@ const DetailedProcedures = memo(
             const optionsMap = new Map<string, string>();
             categoryConstrainedCategories.forEach((category) => {
                 (category.subcategories ?? []).forEach((subcategory) => {
-                    optionsMap.set(subcategory.key, subcategory.name);
+                    optionsMap.set(subcategory.key, getSubcategoryLabel(category, subcategory));
                 });
             });
 
             return Array.from(optionsMap.entries()).map(([key, label]) => ({ key, label }));
-        }, [categoryConstrainedCategories]);
+        }, [categoryConstrainedCategories, getSubcategoryLabel]);
 
         useEffect(() => {
             if (selectedCategoryKey) {

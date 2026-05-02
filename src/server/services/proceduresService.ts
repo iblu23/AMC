@@ -652,9 +652,7 @@ function sectionTranslationSlug(
     sections: Array<{ key?: unknown; id?: unknown; order?: unknown }>,
     section: { key?: unknown; id?: unknown }
 ): string | null {
-    const sorted = [...sections].sort(
-        (a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)
-    );
+    const sorted = [...sections].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
     const keyFreq = new Map<string, number>();
     for (const s of sorted) {
         const k = String(s.key || '').trim();
@@ -824,18 +822,28 @@ export async function listProceduresInService(
     activeOnly?: boolean,
     search?: string
 ) {
-    const rows = (await listProcedures(activeOnly, search)) as Array<
-        Record<string, unknown> & { id: number }
-    >;
+    const rows = (
+        (await listProcedures(activeOnly, search)) as Array<
+            Record<string, unknown> & { id: number }
+        >
+    ).map((row) => ({
+        ...row,
+        category_canonical:
+            typeof row.category === 'string' && row.category.trim().length > 0
+                ? row.category
+                : null,
+        subcategory_canonical:
+            typeof row.subcategory === 'string' && row.subcategory.trim().length > 0
+                ? row.subcategory
+                : null,
+    }));
 
     if (lang && lang !== 'pl' && rows.length > 0) {
         const translations = await listProcedureTranslations(
             lang,
             rows.map((row) => row.id)
         );
-        // Keep structural grouping fields canonical across locales to avoid
-        // locale-specific duplicate categories/subcategories and icon drift.
-        return applyTranslations(rows, translations, ['category', 'subcategory']);
+        return applyTranslations(rows, translations);
     }
 
     return rows;

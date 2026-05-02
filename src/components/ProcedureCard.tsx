@@ -3,52 +3,13 @@
 import { memo, useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Clock, ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
 import { SharedElement } from './motion/SharedElement';
 import SmartImage from '@/components/images/SmartImage';
 
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-export type ProcedureStatus = 'new' | 'popular' | 'featured' | 'available';
-
-// ─── Badge config ─────────────────────────────────────────────────────────────
-
-const STATUS_CONFIG: Record<
-    ProcedureStatus,
-    { labelKey: string; defaultLabel: string; classes: string; dotClass: string }
-> = {
-    new: {
-        labelKey: 'procedures.status.new',
-        defaultLabel: 'Nowość',
-        classes:
-            'bg-[rgba(206,163,120,0.22)] border-[rgba(206,163,120,0.50)] text-[#7a4f2a] dark:bg-[rgba(206,163,120,0.18)] dark:border-[rgba(206,163,120,0.35)] dark:text-[#d4a572]',
-        dotClass: 'bg-[#cea378]',
-    },
-    popular: {
-        labelKey: 'procedures.status.popular',
-        defaultLabel: 'Popularne',
-        classes:
-            'bg-[rgba(119,82,98,0.16)] border-[rgba(119,82,98,0.38)] text-[#5b3b4a] dark:bg-[rgba(174,145,157,0.18)] dark:border-[rgba(174,145,157,0.35)] dark:text-[#c5a0b0]',
-        dotClass: 'bg-[#775262]',
-    },
-    featured: {
-        labelKey: 'procedures.status.featured',
-        defaultLabel: 'Polecane',
-        classes:
-            'bg-[rgba(91,59,74,0.14)] border-[rgba(91,59,74,0.40)] text-[#3f212e] dark:bg-[rgba(119,82,98,0.22)] dark:border-[rgba(119,82,98,0.50)] dark:text-[#e0b8c8]',
-        dotClass: 'bg-[#5b3b4a]',
-    },
-    available: {
-        labelKey: 'procedures.status.available',
-        defaultLabel: 'Dostępne',
-        classes:
-            'bg-[rgba(180,210,190,0.22)] border-[rgba(120,170,140,0.40)] text-[#2d5a3e] dark:bg-[rgba(80,140,100,0.18)] dark:border-[rgba(100,175,130,0.35)] dark:text-[#7ec8a0]',
-        dotClass: 'bg-[#4a9e6b]',
-    },
-};
 
 // ─── Modal prefetch ───────────────────────────────────────────────────────────
 
@@ -99,7 +60,7 @@ interface ProcedureCardProps {
     duration?: number;
     price?: number;
     stepCount?: number;
-    status?: ProcedureStatus;
+
     index?: number;
     onClick: (
         e: React.MouseEvent,
@@ -123,7 +84,7 @@ const ProcedureCard = ({
     duration,
     price: _price,
     stepCount,
-    status = 'available',
+
     index = 0,
     onClick,
     onPrefetchData,
@@ -141,7 +102,7 @@ const ProcedureCard = ({
                 : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}.name`
         );
 
-    const badge = STATUS_CONFIG[status];
+
     const previewText = description
         ? `${description.trim().replace(/\s+/g, ' ').slice(0, 72)}${
               description.trim().replace(/\s+/g, ' ').length > 72 ? '...' : ''
@@ -296,41 +257,7 @@ const ProcedureCard = ({
                         />
                     )}
 
-                    {/* Status badge — top-left */}
-                    <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10">
-                        <span
-                            className={[
-                                'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5',
-                                'text-[0.6rem] sm:text-[0.65rem] font-semibold tracking-[0.12em] uppercase',
-                                'backdrop-blur-[8px]',
-                                badge.classes,
-                            ].join(' ')}
-                        >
-                            <span
-                                className={`block w-1.5 h-1.5 rounded-full ${badge.dotClass} flex-shrink-0`}
-                                aria-hidden="true"
-                            />
-                            {t(badge.labelKey, badge.defaultLabel)}
-                        </span>
-                    </div>
 
-                    {/* Duration chip — top-right */}
-                    {duration && (
-                        <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10">
-                            <span
-                                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.6rem] sm:text-[0.65rem] font-semibold backdrop-blur-[10px] bg-[linear-gradient(135deg,rgba(255,253,250,0.95),rgba(250,244,236,0.88))] border-[rgba(206,163,120,0.38)] text-[rgba(63,33,46,0.85)] shadow-[0_8px_18px_rgba(63,33,46,0.12),inset_0_1px_0_rgba(255,255,255,0.7)] dark:bg-[rgba(30,18,25,0.88)] dark:border-[rgba(119,82,98,0.42)] dark:text-[rgba(243,232,225,0.88)]"
-                                style={{ fontFamily: procedureAndCategoryNameFontFamily }}
-                            >
-                                <Clock
-                                    size={9}
-                                    strokeWidth={2.5}
-                                    className="flex-shrink-0 text-[rgba(119,82,98,0.9)] dark:text-[rgba(174,145,157,0.92)]"
-                                    aria-hidden="true"
-                                />
-                                <span>{duration}&nbsp;min</span>
-                            </span>
-                        </div>
-                    )}
                 </div>
 
                 {/* ── Content section ────────────────────────────────── */}

@@ -16,6 +16,11 @@ import {
 import ProcedureCard from './ProcedureCard';
 import SmartImage from '@/components/images/SmartImage';
 import { getProcedureCategoryMatchKey } from '@/lib/procedureCategoryVisuals';
+import {
+    resolveProcedureCategoryDescription,
+    resolveProcedureCategoryTitle,
+    resolveProcedureSubcategoryTitle,
+} from '@/lib/procedureTaxonomyI18n';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 const procedureAndCategoryNameFontFamily =
@@ -24,6 +29,7 @@ const procedureAndCategoryNameFontFamily =
 interface ProcedureCategory {
     key: string;
     name: string;
+    canonicalName?: string;
     iconUrl?: string;
     backgroundImageUrl?: string;
     subcategories?: ProcedureSubcategoryView[];
@@ -33,6 +39,7 @@ interface ProcedureCategory {
 interface ProcedureSubcategoryView {
     key: string;
     name: string;
+    canonicalName?: string;
     items: ProcedureItemView[];
 }
 
@@ -151,6 +158,9 @@ const SubcategorySection = memo(
 
         return (
             <div className="group/sub-section">
+                {(() => {
+                    return null;
+                })()}
                 <button
                     onClick={onToggle}
                     className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.75)] dark:focus-visible:ring-offset-[rgba(30,18,25,0.75)] rounded-2xl"
@@ -163,9 +173,10 @@ const SubcategorySection = memo(
                                 className="truncate text-lg sm:text-xl lg:text-[1.375rem] font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
                                 style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                             >
-                                {t(
-                                    `proceduresDetailed.categories.${categoryKey}.subcategories.${sub.key}.title`,
-                                    { defaultValue: sub.name }
+                                {resolveProcedureSubcategoryTitle(
+                                    t,
+                                    [sub.canonicalName, sub.name, sub.key, categoryKey],
+                                    sub.name
                                 )}
                             </h4>
                             <span className="shrink-0 rounded-full border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-[color:var(--beige-pearl-hex,#fbf7f1)]/72 px-2 py-0.5 text-[13px] sm:text-sm text-[color:var(--beige-dark-hex,#6f5542)]/90 font-semibold">
@@ -259,6 +270,16 @@ const CategorySection = memo(
         const totalItems =
             (category.items?.length || 0) +
             (category.subcategories?.reduce((sum, sub) => sum + sub.items.length, 0) || 0);
+        const categoryTitle = resolveProcedureCategoryTitle(
+            t,
+            [category.canonicalName, category.name, category.key],
+            category.name
+        );
+        const categoryDescription = resolveProcedureCategoryDescription(t, [
+            category.canonicalName,
+            category.name,
+            category.key,
+        ]);
 
         return (
             <motion.div
@@ -322,9 +343,7 @@ const CategorySection = memo(
                                         className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
                                         style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                                     >
-                                        {t(`proceduresDetailed.categories.${category.key}.title`, {
-                                            defaultValue: category.name,
-                                        })}
+                                        {categoryTitle}
                                     </h3>
                                     <p className="text-[color:var(--beige-dark-hex,#6f5542)] text-sm sm:text-base mt-0.5">
                                         {totalItems} {totalItems === 1 ? 'zabieg' : 'zabiegów'}
@@ -369,14 +388,9 @@ const CategorySection = memo(
                         >
                             <div className="pt-4 sm:pt-5 pb-4 space-y-4 sm:space-y-5">
                                 {/* Category description */}
-                                {t(`proceduresDetailed.categories.${category.key}.description`, {
-                                    defaultValue: '',
-                                }) && (
+                                {categoryDescription && (
                                     <p className="text-base text-[color:var(--beige-dark-hex,#6f5542)] leading-relaxed px-1 max-w-3xl">
-                                        {t(
-                                            `proceduresDetailed.categories.${category.key}.description`,
-                                            { defaultValue: '' }
-                                        )}
+                                        {categoryDescription}
                                     </p>
                                 )}
 

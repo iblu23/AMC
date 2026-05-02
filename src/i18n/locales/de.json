@@ -803,6 +803,45 @@
         "procedure": "Eingriff",
         "procedures": "Eingriffe"
     },
+    "proceduresDetailed": {
+        "categoryTitles": {
+            "chirurgia_plastyczna": "Plastische Chirurgie",
+            "medycyna_estetyczna": "Ästhetische Medizin",
+            "ginekologia_estetyczna": "Ästhetische Gynäkologie",
+            "laryngologia": "Laryngologie",
+            "ortopedia": "Orthopädie",
+            "chirurgia_ogolna": "Allgemeinchirurgie",
+            "konsultacje": "Beratungen",
+            "inne": "Weitere Eingriffe",
+            "twarz": "Gesicht",
+            "piersi": "Brüste",
+            "cialo": "Körper"
+        },
+        "categoryDescriptions": {
+            "chirurgia_plastyczna": "Präzise Eingriffe zur Verfeinerung von Gesichtszügen und Körperkonturen.",
+            "medycyna_estetyczna": "Gezielte Verjüngungsbehandlungen und moderne Verbesserung der Hautqualität.",
+            "ginekologia_estetyczna": "Spezialisierte Verfahren für Komfort, Selbstvertrauen und intimes Wohlbefinden.",
+            "laryngologia": "Moderne Hals-Nasen-Ohren-Behandlungen mit Fokus auf Funktion und Komfort.",
+            "ortopedia": "Behandlung von Gelenken, Verletzungen und Beweglichkeit mit fortschrittlicher orthopädischer Planung.",
+            "chirurgia_ogolna": "Ausgewählte chirurgische Eingriffe mit einem konsequent sicherheitsorientierten Standard.",
+            "konsultacje": "Ersttermine und qualifizierende Beratungen zur Planung des passenden Behandlungswegs.",
+            "inne": "Weitere Eingriffe aus dem Behandlungsspektrum des AMC.",
+            "twarz": "Gesichtsbehandlungen zur Verfeinerung von Proportionen und Konturen.",
+            "piersi": "Brustbehandlungen, abgestimmt auf Form, Symmetrie und Proportion.",
+            "cialo": "Körperformende Eingriffe mit Fokus auf Silhouette und Balance.",
+            "iniekcje": "Injektionsbehandlungen für Volumen, Kontur und frische Hautqualität.",
+            "zabiegi_na_skorę": "Hautorientierte Verfahren zur Unterstützung von Regeneration, Struktur und Ausstrahlung."
+        },
+        "subcategoryTitles": {
+            "piersi": "Brüste",
+            "twarz": "Gesicht",
+            "cialo": "Körper",
+            "iniekcje": "Injektionen",
+            "zabiegi_na_skorę": "Hautbehandlungen",
+            "konsultacje": "Beratungen",
+            "chirurgia_plastyczna": "Plastische Chirurgie"
+        }
+    },
     "staff": {
         "title": "Unser",
         "titleHighlight": "Team",

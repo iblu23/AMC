@@ -47,7 +47,6 @@ import {
 import {
     mergeProcedureMirrorFromTreatment,
     normalizeProcedureEditorFormData,
-    parseDurationMinutesFromTreatmentText,
     type ProcedureEditorFormData,
 } from '@/features/procedures/procedureEditorFormState';
 import {
@@ -1989,10 +1988,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         try {
             // First, save the main procedure
             const procedureFormData = new FormData();
-            const normalizedDurationMinutes = parseDurationMinutesFromTreatmentText(
-                treatmentData.duration,
-                formData.duration_minutes
-            );
             const resolvedSlug = (
                 procedureSlug.trim() ||
                 _procedure?.slug ||
@@ -2020,7 +2015,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('preparations', treatmentData.preparation_for_procedure);
             procedureFormData.append('contraindications', treatmentData.contraindications);
             procedureFormData.append('adverse_events', treatmentData.possible_complications);
-            procedureFormData.append('duration_minutes', String(normalizedDurationMinutes));
+            procedureFormData.append('duration_minutes', String(formData.duration_minutes));
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
             procedureFormData.append('is_featured', formData.is_featured ? 'true' : 'false');

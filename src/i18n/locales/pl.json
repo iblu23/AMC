@@ -803,6 +803,45 @@
         "procedure": "zabieg",
         "procedures": "zabiegi"
     },
+    "proceduresDetailed": {
+        "categoryTitles": {
+            "chirurgia_plastyczna": "Chirurgia Plastyczna",
+            "medycyna_estetyczna": "Medycyna Estetyczna",
+            "ginekologia_estetyczna": "Ginekologia Estetyczna",
+            "laryngologia": "Laryngologia",
+            "ortopedia": "Ortopedia",
+            "chirurgia_ogolna": "Chirurgia Ogólna",
+            "konsultacje": "Konsultacje",
+            "inne": "Pozostałe Zabiegi",
+            "twarz": "Twarz",
+            "piersi": "Piersi",
+            "cialo": "Ciało"
+        },
+        "categoryDescriptions": {
+            "chirurgia_plastyczna": "Precyzyjne zabiegi modelujące sylwetkę i rysy twarzy.",
+            "medycyna_estetyczna": "Celowane terapie odmładzające i poprawiające jakość skóry.",
+            "ginekologia_estetyczna": "Specjalistyczne procedury wspierające komfort, pewność siebie i dobrostan intymny.",
+            "laryngologia": "Nowoczesne zabiegi w obrębie nosa, gardła i uszu z naciskiem na funkcję i komfort.",
+            "ortopedia": "Opieka nad stawami, urazami i mobilnością oparta na zaawansowanym planowaniu ortopedycznym.",
+            "chirurgia_ogolna": "Wybrane procedury chirurgiczne prowadzone w standardzie safety-first.",
+            "konsultacje": "Pierwsze wizyty i konsultacje kwalifikacyjne pomagające zaplanować właściwą ścieżkę leczenia.",
+            "inne": "Dodatkowe procedury dostępne w ramach oferty zabiegowej AMC.",
+            "twarz": "Zabiegi twarzy zaprojektowane z myślą o harmonii rysów i proporcji.",
+            "piersi": "Procedury piersi dopasowane do kształtu, symetrii i proporcji.",
+            "cialo": "Zabiegi modelujące ciało z naciskiem na sylwetkę i równowagę.",
+            "iniekcje": "Zabiegi iniekcyjne wspierające objętość, kontur i świeży wygląd skóry.",
+            "zabiegi_na_skorę": "Procedury skoncentrowane na regeneracji, strukturze i blasku skóry."
+        },
+        "subcategoryTitles": {
+            "piersi": "Piersi",
+            "twarz": "Twarz",
+            "cialo": "Ciało",
+            "iniekcje": "Iniekcje",
+            "zabiegi_na_skorę": "Zabiegi na skórę",
+            "konsultacje": "Konsultacje",
+            "chirurgia_plastyczna": "Chirurgia Plastyczna"
+        }
+    },
     "staff": {
         "title": "Nasz",
         "titleHighlight": "Zespół",

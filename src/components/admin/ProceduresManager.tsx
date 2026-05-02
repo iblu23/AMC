@@ -15,10 +15,9 @@ import {
     X,
     Save,
     Upload,
-    Clock,
     Users,
     Search,
-    Filter,
+
     ChevronDown,
     ChevronUp,
     ChevronRight,
@@ -410,10 +409,6 @@ function SortableProcedureCard({
                         <span className="flex items-center gap-1" title="Liczba kroków">
                             <Layers size={13} className="text-[#8FA0B4]" />
                             {procedure.step_count || 0} kroków
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <Clock size={13} className="text-[#8FA0B4]" />
-                            {procedure.duration_minutes} min
                         </span>
                     </div>
                     <button
@@ -1664,54 +1659,6 @@ export default function ProceduresManager() {
                         className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                     />
                 </div>
-                <div className="relative">
-                    <Filter
-                        size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
-                    />
-                    <select
-                        value={categoryFilter}
-                        onChange={(e) => {
-                            setCategoryFilter(e.target.value);
-                            setSubcategoryFilter('');
-                        }}
-                        className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
-                    >
-                        <option value="">Wszystkie kategorie</option>
-                        {categoryOrder
-                            .filter(
-                                (name) =>
-                                    managedCategories.some((c) => c.name === name) ||
-                                    procedures.some((p) => p.category === name)
-                            )
-                            .map((name) => (
-                                <option key={name} value={name}>
-                                    {name}
-                                </option>
-                            ))}
-                    </select>
-                </div>
-
-                {categoryFilter && subcategoriesInSelectedCategory.length > 1 && (
-                    <div className="relative">
-                        <Filter
-                            size={18}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
-                        />
-                        <select
-                            value={subcategoryFilter}
-                            onChange={(e) => setSubcategoryFilter(e.target.value)}
-                            className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
-                        >
-                            <option value="">Wszystkie podkategorie</option>
-                            {subcategoriesInSelectedCategory.map((name) => (
-                                <option key={name} value={name}>
-                                    {name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                )}
             </div>
 
             <p className="mb-6 rounded-xl border border-[#DDE2E8] bg-[#F9FBFD] px-4 py-3 text-sm text-[#5A6A7E]">
