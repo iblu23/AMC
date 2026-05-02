@@ -361,7 +361,9 @@ ${JSON.stringify(fields, null, 2)}`;
     for (let keyIndex = 0; keyIndex < apiKeys.length; keyIndex += 1) {
         for (let attempt = 0; attempt <= maxRetriesPerKey; attempt += 1) {
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 45000);
+            // 15 s per attempt × 3 attempts ≈ 50 s total, safely within the
+            // 90-second client-side Promise.race budget in TranslationTabs.
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
             try {
                 const text = await callHuggingFaceChat(
                     apiKeys[keyIndex],

@@ -244,11 +244,21 @@ export default function TranslationTabs({
                 alert(`Część tłumaczeń nie powiodła się:\n\n${translationErrors.join('\n')}`);
             }
         } catch (error) {
-            logger.error('Auto-translate failed:', { error: error });
             const message =
                 error instanceof Error
                     ? error.message
                     : 'Automatyczne tłumaczenie nie powiodło się';
+
+            // Timeout is already surfaced via the alert below — skip console noise.
+            // Only log unexpected (non-timeout) failures so developers notice real bugs.
+            const isTimeoutError = /timeout|czas oczekiwania/i.test(message);
+            if (!isTimeoutError) {
+                logger.debug('Auto-translate failed', {
+                    operation: 'auto-translate',
+                    errorMessage: message,
+                });
+            }
+
             alert(`Automatyczne tłumaczenie nie powiodło się.\n\n${message}`);
         } finally {
             setTranslating(false);
