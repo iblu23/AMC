@@ -11,9 +11,19 @@ const GA4_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
 // ─── Types ─────────────────────────────────────────────────────────────────
 
 interface ServiceAccountKey {
+    type: 'service_account';
     client_email: string;
     private_key: string;
 }
+
+interface OAuthAuthorizedUserCredentials {
+    type: 'authorized_user';
+    client_id: string;
+    client_secret: string;
+    refresh_token: string;
+}
+
+type GoogleCredentials = ServiceAccountKey | OAuthAuthorizedUserCredentials;
 
 interface AccessTokenPayload {
     access_token: string;
@@ -101,7 +111,12 @@ export function loadKey(): ServiceAccountKey | null {
     const raw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON?.trim();
     if (!raw) return null;
     try {
-        return JSON.parse(Buffer.from(raw, 'base64').toString('utf-8')) as ServiceAccountKey;
+        const parsed = JSON.parse(Buffer.from(raw, 'base64').toString('utf-8')) as GoogleCredentials;
+        // Only return service account keys (not OAuth authorized_user credentials)
+        if (parsed.type === 'service_account') {
+            return parsed as ServiceAccountKey;
+        }
+        return null;
     } catch {
         log.warn('GSC: failed to parse GOOGLE_SERVICE_ACCOUNT_KEY_JSON', {
             route: 'server/integrations/google-search-console/client',
@@ -110,12 +125,33 @@ export function loadKey(): ServiceAccountKey | null {
     }
 }
 
+export function loadOAuthCredentials(): OAuthAuthorizedUserCredentials | null {
+    const raw = process.env.GOOGLE_OAUTH_CREDENTIALS_JSON?.trim();
+    if (!raw) return null;
+    try {
+        const parsed = JSON.parse(Buffer.from(raw, 'base64').toString('utf-8')) as GoogleCredentials;
+        if (parsed.type === 'authorized_user') {
+            return parsed as OAuthAuthorizedUserCredentials;
+        }
+        return null;
+    } catch {
+        log.warn('GSC: failed to parse GOOGLE_OAUTH_CREDENTIALS_JSON', {
+            route: 'server/integrations/google-search-console/client',
+        });
+        return null;
+    }
+}
+
 export function isGscConfigured(): boolean {
-    return Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON?.trim() && process.env.GSC_SITE_URL?.trim());
+    const hasServiceAccount = Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON?.trim());
+    const hasOAuth = Boolean(process.env.GOOGLE_OAUTH_CREDENTIALS_JSON?.trim());
+    return Boolean((hasServiceAccount || hasOAuth) && process.env.GSC_SITE_URL?.trim());
 }
 
 export function isGa4Configured(): boolean {
-    return Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON?.trim() && process.env.GA4_PROPERTY_ID?.trim());
+    const hasServiceAccount = Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON?.trim());
+    const hasOAuth = Boolean(process.env.GOOGLE_OAUTH_CREDENTIALS_JSON?.trim());
+    return Boolean((hasServiceAccount || hasOAuth) && process.env.GA4_PROPERTY_ID?.trim());
 }
 
 // ─── JWT / OAuth2 ─────────────────────────────────────────────────────────
@@ -130,6 +166,37 @@ function buildServiceAccountJwt(key: ServiceAccountKey, scopes: string[]): strin
     const signer = createSign('RSA-SHA256');
     signer.update(input, 'utf8');
     return `${input}.${signer.sign(key.private_key, 'base64url')}`;
+}
+
+async function exchangeRefreshTokenForAccessToken(
+    credentials: OAuthAuthorizedUserCredentials,
+    scopes: string[]
+): Promise<string> {
+    const res = await fetch(TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            grant_type: 'refresh_token',
+            client_id: credentials.client_id,
+            client_secret: credentials.client_secret,
+            refresh_token: credentials.refresh_token,
+            scope: scopes.join(' '),
+        }),
+        signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        log.warn('GSC: OAuth refresh token exchange failed', {
+            route: 'server/integrations/google-search-console/client',
+            status: res.status,
+            body: body.slice(0, 400),
+        });
+        throw new Error(`OAuth token exchange failed: HTTP ${res.status}`);
+    }
+
+    const payload = (await res.json()) as AccessTokenPayload;
+    return payload.access_token;
 }
 
 export async function getAccessToken(key: ServiceAccountKey, scopes: string[]): Promise<string> {
@@ -157,6 +224,31 @@ export async function getAccessToken(key: ServiceAccountKey, scopes: string[]): 
     const payload = (await res.json()) as AccessTokenPayload;
     cacheToken(payload.access_token, payload.expires_in);
     return payload.access_token;
+}
+
+/**
+ * Get access token using either service account or OAuth credentials.
+ * Automatically detects which credential type is available.
+ */
+export async function getAccessTokenAuto(scopes: string[]): Promise<string> {
+    const cached = getCachedToken();
+    if (cached) return cached;
+
+    // Try OAuth credentials first (newer env var)
+    const oauthCreds = loadOAuthCredentials();
+    if (oauthCreds) {
+        const token = await exchangeRefreshTokenForAccessToken(oauthCreds, scopes);
+        cacheToken(token, 3600); // OAuth tokens typically last 1 hour
+        return token;
+    }
+
+    // Fall back to service account
+    const serviceKey = loadKey();
+    if (serviceKey) {
+        return getAccessToken(serviceKey, scopes);
+    }
+
+    throw new Error('No Google credentials configured');
 }
 
 // ─── Mobile Usability types ───────────────────────────────────────────────
@@ -248,13 +340,10 @@ export async function queryGscSearchPerformance(requestId?: string): Promise<Gsc
     const cached = getFromCache<GscSearchPerformanceResult>(cacheKey);
     if (cached) return cached;
 
-    const key = loadKey();
-    if (!key) return null;
-
     const siteUrl = process.env.GSC_SITE_URL!.trim();
 
     try {
-        const token = await getAccessToken(key, [GSC_SCOPE]);
+        const token = await getAccessTokenAuto([GSC_SCOPE]);
 
         const end = new Date();
         const start = new Date(end);
@@ -353,9 +442,6 @@ export async function queryGa4PageMetrics(requestId?: string): Promise<Ga4PageMe
     const cached = getFromCache<Ga4PageMetricsResult>(cacheKey);
     if (cached) return cached;
 
-    const key = loadKey();
-    if (!key) return null;
-
     const propertyId = process.env.GA4_PROPERTY_ID!.trim();
     const siteOrigin = (() => {
         try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
@@ -363,7 +449,7 @@ export async function queryGa4PageMetrics(requestId?: string): Promise<Ga4PageMe
     })();
 
     try {
-        const token = await getAccessToken(key, [GA4_SCOPE]);
+        const token = await getAccessTokenAuto([GA4_SCOPE]);
 
         const res = await fetch(`${GA4_BASE}/v1beta/properties/${propertyId}:runReport`, {
             method: 'POST',
@@ -723,9 +809,6 @@ export async function queryGscIndexStatus(
     const cached = getFromCache<GscIndexStatusResult>(cacheKey);
     if (cached) return cached;
 
-    const key = loadKey();
-    if (!key) return null;
-
     const siteUrl = process.env.GSC_SITE_URL!.trim();
     const siteOrigin = (() => {
         try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
@@ -733,7 +816,7 @@ export async function queryGscIndexStatus(
     })();
 
     try {
-        const token = await getAccessToken(key, [GSC_SCOPE]);
+        const token = await getAccessTokenAuto([GSC_SCOPE]);
 
         const settled = await Promise.allSettled(
             INDEX_STATUS_PAGES.map((p) =>
@@ -794,9 +877,6 @@ export async function queryGscMobileUsability(
     const cached = getFromCache<GscMobileUsabilityResult>(cacheKey);
     if (cached) return cached;
 
-    const key = loadKey();
-    if (!key) return null;
-
     const siteUrl = process.env.GSC_SITE_URL!.trim();
     const siteOrigin = (() => {
         try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
@@ -804,7 +884,7 @@ export async function queryGscMobileUsability(
     })();
 
     try {
-        const token = await getAccessToken(key, [GSC_SCOPE]);
+        const token = await getAccessTokenAuto([GSC_SCOPE]);
 
         const settled = await Promise.allSettled(
             MOBILE_USABILITY_PAGES.map((p) =>

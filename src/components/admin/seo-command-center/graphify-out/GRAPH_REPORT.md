@@ -1,18 +1,17 @@
 # Graph Report - /home/iblu/AMC/src/components/admin/seo-command-center  (2026-05-02)
 
 ## Corpus Check
-- 26 files · ~28,275 words
-- Verdict: corpus is large enough that graph structure adds value.
+- Corpus is ~28,760 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 76 nodes · 56 edges · 3 communities detected
+- 73 nodes · 53 edges · 3 communities detected
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 1|Community 1]]
-- [[_COMMUNITY_Community 2|Community 2]]
-- [[_COMMUNITY_Community 6|Community 6]]
+- [[_COMMUNITY_AI Page SEO Generation|AI Page SEO Generation]]
+- [[_COMMUNITY_Content SEO Panel|Content SEO Panel]]
+- [[_COMMUNITY_Technical SEO Panel|Technical SEO Panel]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `generatePageSeoWithAi()` - 4 edges
@@ -30,20 +29,20 @@
 
 ## Communities
 
-### Community 1 - "Community 1"
+### Community 1 - "AI Page SEO Generation"
 Cohesion: 0.53
 Nodes (4): computeCanonicalFallback(), generatePageSeoWithAi(), stringifyAiJsonPayload(), toAiLang()
 
-### Community 2 - "Community 2"
+### Community 2 - "Content SEO Panel"
 Cohesion: 0.47
 Nodes (3): rowKey(), save(), suggest()
 
-### Community 6 - "Community 6"
+### Community 5 - "Technical SEO Panel"
 Cohesion: 0.67
 Nodes (2): onHashChange(), parsePanelFromHash()
 
 ## Knowledge Gaps
-- **Thin community `Community 6`** (4 nodes): `SeoCommandCenter.tsx`, `onHashChange()`, `parsePanelFromHash()`, `setPanelHash()`
+- **Thin community `Technical SEO Panel`** (4 nodes): `SeoCommandCenter.tsx`, `onHashChange()`, `parsePanelFromHash()`, `setPanelHash()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions

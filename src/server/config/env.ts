@@ -113,6 +113,12 @@ const serverEnvSchema = z.object({
     // ── Google Maps ────────────────────────────────────────────────────
     GOOGLE_MAPS_API_KEY: optionalString,
 
+    // ── Google Search Console / GA4 ─────────────────────────────────────
+    GOOGLE_SERVICE_ACCOUNT_KEY_JSON: optionalString,
+    GOOGLE_OAUTH_CREDENTIALS_JSON: optionalString,
+    GSC_SITE_URL: optionalString,
+    GA4_PROPERTY_ID: optionalString,
+
     // ── Vercel ─────────────────────────────────────────────────────────
     VERCEL: optionalString,
     VERCEL_URL: optionalString,

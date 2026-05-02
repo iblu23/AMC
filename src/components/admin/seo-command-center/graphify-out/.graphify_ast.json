@@ -393,39 +393,18 @@
       "source_location": "L4"
     },
     {
-      "id": "seo_command_center_panels_technicalseopanel_tsx",
+      "id": "panels_technicalseopanel_tsx",
       "label": "TechnicalSeoPanel.tsx",
       "file_type": "code",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L1"
     },
     {
-      "id": "technicalseopanel_addrule",
-      "label": "addRule()",
+      "id": "technicalseopanel_technicalseopanel",
+      "label": "TechnicalSeoPanel()",
       "file_type": "code",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L57"
-    },
-    {
-      "id": "technicalseopanel_removerule",
-      "label": "removeRule()",
-      "file_type": "code",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L64"
-    },
-    {
-      "id": "technicalseopanel_updaterule",
-      "label": "updateRule()",
-      "file_type": "code",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L71"
-    },
-    {
-      "id": "technicalseopanel_handlesave",
-      "label": "handleSave()",
-      "file_type": "code",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L78"
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L19"
     },
     {
       "id": "seo_command_center_panels_sitemappanel_tsx",
@@ -519,10 +498,10 @@
       "source_location": "L1"
     },
     {
-      "id": "seo_command_center_editors_pageseoeditor_tsx",
+      "id": "editors_pageseoeditor_tsx",
       "label": "PageSeoEditor.tsx",
       "file_type": "code",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L1"
     },
     {
@@ -1759,174 +1738,156 @@
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "source": "panels_technicalseopanel_tsx",
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L1",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "source": "panels_technicalseopanel_tsx",
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L2",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "source": "panels_technicalseopanel_tsx",
       "target": "adminapi",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "source": "panels_technicalseopanel_tsx",
       "target": "globalseoconfig",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "source": "panels_technicalseopanel_tsx",
       "target": "globalseoconfig",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_pageseoaiassistant",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_pageseoaiassistant",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_robotsvalidator",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_editors_pageseoeditor",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L8",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_canonicalpresetseditor",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_robotsvalidator",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L9",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_hreflangmatrixviewer",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_canonicalpresetseditor",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L10",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_redirectauditpanel",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_hreflangmatrixviewer",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L11",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_httpstatusauditpanel",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_redirectauditpanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L12",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_structureddatavalidatorpanel",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_httpstatusauditpanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L13",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_sslauditpanel",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_structureddatavalidatorpanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L14",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_components_pagespeedlivepanel",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_sslauditpanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L15",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "seo_command_center_panels_types",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_components_pagespeedlivepanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
       "source_location": "L16",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "technicalseopanel_addrule",
-      "relation": "contains",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_panels_types",
+      "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L57",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "technicalseopanel_removerule",
+      "source": "panels_technicalseopanel_tsx",
+      "target": "technicalseopanel_technicalseopanel",
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L64",
-      "weight": 1.0
-    },
-    {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "technicalseopanel_updaterule",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L71",
-      "weight": 1.0
-    },
-    {
-      "source": "seo_command_center_panels_technicalseopanel_tsx",
-      "target": "technicalseopanel_handlesave",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
-      "source_location": "L78",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -2173,65 +2134,65 @@
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "source": "editors_pageseoeditor_tsx",
       "target": "react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L1",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "source": "editors_pageseoeditor_tsx",
       "target": "lucide_react",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L2",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "source": "editors_pageseoeditor_tsx",
       "target": "seoscorepanel",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L4",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "source": "editors_pageseoeditor_tsx",
       "target": "client_logger",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "source": "editors_pageseoeditor_tsx",
       "target": "adminapi",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L6",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "source": "editors_pageseoeditor_tsx",
       "target": "pageseooverrides",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L7",
       "weight": 1.0
     },
     {
-      "source": "seo_command_center_editors_pageseoeditor_tsx",
-      "target": "seo_command_center_pageseoaihelpers",
+      "source": "editors_pageseoeditor_tsx",
+      "target": "home_iblu_amc_src_components_admin_seo_command_center_pageseoaihelpers",
       "relation": "imports_from",
       "confidence": "EXTRACTED",
-      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/editors/PageSeoEditor.tsx",
       "source_location": "L19",
       "weight": 1.0
     },

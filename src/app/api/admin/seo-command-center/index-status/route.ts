@@ -13,6 +13,7 @@ import {
     inspectUrlIndexStatus,
     loadKey,
     getAccessToken,
+    getAccessTokenAuto,
     GSC_SCOPE,
 } from '@/server/integrations/google-search-console/client';
 import { eq, and } from 'drizzle-orm';
@@ -52,15 +53,14 @@ async function GETHandler(request: NextRequest) {
 
             // Fetch fresh from GSC if configured
             if (isGscConfigured()) {
-                const key = loadKey();
-                if (key) {
-                    const siteUrl = process.env.GSC_SITE_URL!.trim();
-                    const siteOrigin = (() => {
-                        try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
-                        catch { return 'https://artmedicalcenter.pl'; }
-                    })();
+                const siteUrl = process.env.GSC_SITE_URL!.trim();
+                const siteOrigin = (() => {
+                    try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://artmedicalcenter.pl').origin; }
+                    catch { return 'https://artmedicalcenter.pl'; }
+                })();
 
-                    const token = await getAccessToken(key, [GSC_SCOPE]);
+                try {
+                    const token = await getAccessTokenAuto([GSC_SCOPE]);
                     const path = pageKey === 'home' ? '/' : `/${pageKey.replace(/-/g, '/')}`;
                     const fresh = await inspectUrlIndexStatus(
                         `${siteOrigin}${path}`,
@@ -123,6 +123,8 @@ async function GETHandler(request: NextRequest) {
                             configured: true,
                         });
                     }
+                } catch (tokenErr) {
+                    log.warn('Failed to get GSC access token', { route: ROUTE, error: tokenErr });
                 }
             }
 
@@ -208,13 +210,8 @@ async function POSTHandler(request: NextRequest) {
             return error('Google Search Console not configured', 503);
         }
 
-        const key = loadKey();
-        if (!key) {
-            return error('Failed to load GSC credentials', 500);
-        }
-
         const siteUrl = process.env.GSC_SITE_URL!.trim();
-        const token = await getAccessToken(key, [GSC_SCOPE]);
+        const token = await getAccessTokenAuto([GSC_SCOPE]);
 
         const result = await requestIndexing(url, siteUrl, token, requestId);
 

@@ -43,65 +43,62 @@
       "seo_command_center_components_pagespeedlivepanel_tsx"
     ],
     "5": [
-      "seo_command_center_panels_technicalseopanel_tsx",
-      "technicalseopanel_addrule",
-      "technicalseopanel_handlesave",
-      "technicalseopanel_removerule",
-      "technicalseopanel_updaterule"
-    ],
-    "6": [
       "seo_command_center_seocommandcenter_tsx",
       "seocommandcenter_onhashchange",
       "seocommandcenter_parsepanelfromhash",
       "seocommandcenter_setpanelhash"
     ],
-    "7": [
+    "6": [
       "indexingpanel_getstatusicon",
       "indexingpanel_handlerefresh",
       "indexingpanel_handlerequestindex",
       "seo_command_center_panels_indexingpanel_tsx"
     ],
-    "8": [
+    "7": [
       "advancedpanel_handlechange",
       "advancedpanel_handlesave",
       "seo_command_center_panels_advancedpanel_tsx"
     ],
-    "9": [
+    "8": [
       "mobileuxpanel_copy",
       "mobileuxpanel_handlesaveuxconfig",
       "seo_command_center_panels_mobileuxpanel_tsx"
     ],
-    "10": [
+    "9": [
       "httpstatusauditpanel_togglegroup",
       "seo_command_center_components_httpstatusauditpanel_tsx"
     ],
-    "11": [
+    "10": [
       "robotsvalidator_handlecopypath",
       "seo_command_center_components_robotsvalidator_tsx"
     ],
-    "12": [
+    "11": [
       "canonicalpresetseditor_handlecopy",
       "seo_command_center_components_canonicalpresetseditor_tsx"
     ],
-    "13": [
+    "12": [
       "hreflangmatrixviewer_togglelocale",
       "seo_command_center_components_hreflangmatrixviewer_tsx"
     ],
-    "14": [
+    "13": [
       "seo_command_center_components_structureddatavalidatorpanel_tsx",
       "structureddatavalidatorpanel_toggle"
     ],
-    "15": [
+    "14": [
       "redirectauditpanel_handlecopy",
       "seo_command_center_components_redirectauditpanel_tsx"
     ],
-    "16": [
+    "15": [
       "linkhealthpanel_issuebadge",
       "seo_command_center_panels_linkhealthpanel_tsx"
     ],
-    "17": [
+    "16": [
       "basiconpagepanel_basiconpagepanel",
       "seo_command_center_panels_basiconpagepanel_tsx"
+    ],
+    "17": [
+      "panels_technicalseopanel_tsx",
+      "technicalseopanel_technicalseopanel"
     ],
     "18": [
       "globalspanel_globalspanel",
@@ -123,7 +120,7 @@
       "panels_types_ts"
     ],
     "24": [
-      "seo_command_center_editors_pageseoeditor_tsx"
+      "editors_pageseoeditor_tsx"
     ],
     "25": [
       "tests_seocommandcenter_test_tsx"
@@ -135,11 +132,11 @@
     "2": 0.47,
     "3": 0.33,
     "4": 0.4,
-    "5": 0.4,
-    "6": 0.67,
-    "7": 0.5,
+    "5": 0.67,
+    "6": 0.5,
+    "7": 0.67,
     "8": 0.67,
-    "9": 0.67,
+    "9": 1.0,
     "10": 1.0,
     "11": 1.0,
     "12": 1.0,
