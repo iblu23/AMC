@@ -1,14 +1,6 @@
 'use client';
 
-import {
-    useCallback,
-    useEffect,
-    useId,
-    useMemo,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useMessages } from 'next-intl';
 import { Clock, X } from 'lucide-react';
@@ -131,6 +123,51 @@ export interface TreatmentProcedureModalProps {
     className?: string;
     /** True while full procedure data is being fetched after optimistic open. */
     loading?: boolean;
+}
+
+type ModalContent = ModalState['content'];
+
+export interface ProcedureModalContentVisibility {
+    showHeaderSummary: boolean;
+    showOverviewSummary: boolean;
+    showLegacyIndicationsColumn: boolean;
+    showOverviewSection: boolean;
+    showStructuredSections: boolean;
+    showLegacySafetySection: boolean;
+    showLegacyNotesArticle: boolean;
+    showAssignedDoctors: boolean;
+    showAdditionalDetailsSection: boolean;
+    showLoadingSkeleton: boolean;
+}
+
+export function getProcedureModalContentVisibility(
+    content: ModalContent | null,
+    loading: boolean,
+    heavyContentVisible: boolean
+): ProcedureModalContentVisibility {
+    const hasStructuredSections = Boolean(content?.structuredSections.length);
+    const showLoadingSkeleton = Boolean(loading && !hasStructuredSections);
+    const allowLegacyFallback = Boolean(content && !hasStructuredSections && !showLoadingSkeleton);
+    const hasSummary = Boolean(content?.summary.trim());
+    const hasIndications = Boolean(content?.indications.length);
+    const hasSideEffects = Boolean(content?.sideEffects.length);
+    const hasNotes = Boolean(content?.notes.trim());
+    const showOverviewSummary = allowLegacyFallback && hasSummary;
+    const showLegacyIndicationsColumn = allowLegacyFallback && hasIndications;
+    const showLegacyNotesArticle = allowLegacyFallback && hasNotes;
+
+    return {
+        showHeaderSummary: showOverviewSummary,
+        showOverviewSummary,
+        showLegacyIndicationsColumn,
+        showOverviewSection: showOverviewSummary || showLegacyIndicationsColumn,
+        showStructuredSections: hasStructuredSections,
+        showLegacySafetySection: allowLegacyFallback && hasSideEffects,
+        showLegacyNotesArticle,
+        showAssignedDoctors: Boolean(heavyContentVisible && content?.doctors.length),
+        showAdditionalDetailsSection: showLegacyNotesArticle,
+        showLoadingSkeleton,
+    };
 }
 
 function resolveMessage(messages: MessagesMap, key: string): string | undefined {
@@ -415,9 +452,8 @@ export function TreatmentProcedureModal({
         if (!isOpen || !lazyLoadHeavyContent) return;
         // Double-RAF: first frame commits the modal skeleton to screen,
         // second frame renders heavy sections after the browser has painted.
-        let outer: number;
         let inner: number;
-        outer = requestAnimationFrame(() => {
+        const outer = requestAnimationFrame(() => {
             inner = requestAnimationFrame(() => setHeavyContentVisible(true));
         });
         return () => {
@@ -496,45 +532,27 @@ export function TreatmentProcedureModal({
 
     const resolvedFaqPagePath = faqPagePath?.trim() || '/';
 
-    // Single-pass over structuredSections replacing 4 separate .some() iterations.
-    // Early-exits once all flags are found; O(n) instead of O(4n).
-    const {
-        hideLegacyIndicationsColumn,
-        hideLegacySideEffectsColumn,
-        hideLegacyNotesArticle,
-        hasAboutStructuredSection,
-    } = useMemo(() => {
-        const ss = modalState?.content.structuredSections;
-        if (!ss?.length) {
-            return {
-                hideLegacyIndicationsColumn: false,
-                hideLegacySideEffectsColumn: false,
-                hideLegacyNotesArticle: false,
-                hasAboutStructuredSection: false,
-            };
-        }
-        let hasIndications = false;
-        let hasEffects = false;
-        let hasAbout = false;
-        let hasNotes = false;
-        for (const s of ss) {
-            if (s.type === 'indications') hasIndications = true;
-            if (s.type === 'effects') hasEffects = true;
-            if (s.type === 'about') hasAbout = true;
-            if (!hasNotes && (s.type === 'about' || s.type === 'preparation' || s.type === 'recovery' || s.type === 'course')) hasNotes = true;
-            if (hasIndications && hasEffects && hasAbout && hasNotes) break;
-        }
-        return {
-            hideLegacyIndicationsColumn: hasIndications,
-            hideLegacySideEffectsColumn: hasEffects,
-            hideLegacyNotesArticle: hasNotes,
-            hasAboutStructuredSection: hasAbout,
-        };
-    }, [modalState?.content.structuredSections]);
+    const contentVisibility = useMemo(
+        () =>
+            getProcedureModalContentVisibility(
+                modalState?.content ?? null,
+                loading,
+                heavyContentVisible
+            ),
+        [heavyContentVisible, loading, modalState?.content]
+    );
 
-    const showHeaderSummary = !hasAboutStructuredSection;
-    const showOverviewSummary = !hasAboutStructuredSection;
-    const showOverviewSection = showOverviewSummary || !hideLegacyIndicationsColumn;
+    const {
+        showHeaderSummary,
+        showOverviewSummary,
+        showLegacyIndicationsColumn,
+        showOverviewSection,
+        showStructuredSections,
+        showLegacySafetySection,
+        showAdditionalDetailsSection,
+        showAssignedDoctors,
+        showLoadingSkeleton,
+    } = contentVisibility;
 
     const sections = useMemo(() => {
         if (!modalState) {
@@ -661,8 +679,12 @@ export function TreatmentProcedureModal({
                                           <SectionDivider />
                                       </div>
 
-                                      {loading && (!modalState?.content.structuredSections.length) ? (
-                                          <div className="space-y-4 py-2" aria-busy="true" aria-label="Loading procedure details">
+                                      {showLoadingSkeleton ? (
+                                          <div
+                                              className="space-y-4 py-2"
+                                              aria-busy="true"
+                                              aria-label="Loading procedure details"
+                                          >
                                               <div className="h-3 w-3/4 rounded-full bg-slate-200/80 animate-pulse" />
                                               <div className="h-3 w-full rounded-full bg-slate-200/80 animate-pulse" />
                                               <div className="h-3 w-5/6 rounded-full bg-slate-200/80 animate-pulse" />
@@ -671,7 +693,7 @@ export function TreatmentProcedureModal({
                                           </div>
                                       ) : null}
 
-                                      {sections && !(loading && !modalState.content.structuredSections.length) ? (
+                                      {sections && !showLoadingSkeleton ? (
                                           <div className="space-y-6 sm:space-y-8">
                                               {showOverviewSection ? (
                                                   <section
@@ -680,7 +702,7 @@ export function TreatmentProcedureModal({
                                                   >
                                                       <div
                                                           className={
-                                                              hideLegacyIndicationsColumn ||
+                                                              !showLegacyIndicationsColumn ||
                                                               !showOverviewSummary
                                                                   ? 'grid grid-cols-1 gap-4'
                                                                   : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
@@ -689,8 +711,13 @@ export function TreatmentProcedureModal({
                                                           {showOverviewSummary ? (
                                                               <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
                                                                   <GlassSectionTitle
-                                                                      label={sections.overview.summaryLabel}
-                                                                      fontFamily={procedureAndCategoryNameFontFamily}
+                                                                      label={
+                                                                          sections.overview
+                                                                              .summaryLabel
+                                                                      }
+                                                                      fontFamily={
+                                                                          procedureAndCategoryNameFontFamily
+                                                                      }
                                                                   />
                                                                   <GlassSectionDescription>
                                                                       <p
@@ -708,11 +735,16 @@ export function TreatmentProcedureModal({
                                                                   </GlassSectionDescription>
                                                               </article>
                                                           ) : null}
-                                                          {!hideLegacyIndicationsColumn ? (
+                                                          {showLegacyIndicationsColumn ? (
                                                               <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
                                                                   <GlassSectionTitle
-                                                                      label={sections.overview.indicationsLabel}
-                                                                      fontFamily={procedureAndCategoryNameFontFamily}
+                                                                      label={
+                                                                          sections.overview
+                                                                              .indicationsLabel
+                                                                      }
+                                                                      fontFamily={
+                                                                          procedureAndCategoryNameFontFamily
+                                                                      }
                                                                   />
                                                                   <GlassSectionDescription>
                                                                       <ul className="m-0 list-none space-y-2.5 p-0">
@@ -738,7 +770,7 @@ export function TreatmentProcedureModal({
                                                   </section>
                                               ) : null}
 
-                                              {heavyContentVisible && modalState.content.structuredSections.length > 0 ? (
+                                              {heavyContentVisible && showStructuredSections ? (
                                                   <>
                                                       {/* Separator between overview and structured blocks only. When overview is hidden, the divider under the header is enough—avoids a double line and empty band before the first clinical section. */}
                                                       {showOverviewSection ? (
@@ -762,9 +794,9 @@ export function TreatmentProcedureModal({
                                                   </>
                                               ) : null}
 
-                                              <SectionDivider />
+                                              {showLegacySafetySection ? <SectionDivider /> : null}
 
-                                              {hideLegacySideEffectsColumn ? null : (
+                                              {showLegacySafetySection ? (
                                                   <section
                                                       aria-label="Treatment safety"
                                                       className="space-y-4"
@@ -772,12 +804,15 @@ export function TreatmentProcedureModal({
                                                       <div className="grid grid-cols-1 gap-4">
                                                           <article className="rounded-2xl border border-rose-200/70 bg-rose-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
                                                               <GlassSectionTitle
-                                                                  label={sections.safety.sideEffectsLabel}
-                                                                  fontFamily={procedureAndCategoryNameFontFamily}
+                                                                  label={
+                                                                      sections.safety
+                                                                          .sideEffectsLabel
+                                                                  }
+                                                                  fontFamily={
+                                                                      procedureAndCategoryNameFontFamily
+                                                                  }
                                                               />
-                                                              <GlassSectionDescription
-                                                                  variant="safety"
-                                                              >
+                                                              <GlassSectionDescription variant="safety">
                                                                   {modalState.content.sideEffects
                                                                       .length > 0 ? (
                                                                       <ul className="m-0 list-none space-y-2.5 p-0">
@@ -811,11 +846,14 @@ export function TreatmentProcedureModal({
                                                           </article>
                                                       </div>
                                                   </section>
-                                              )}
+                                              ) : null}
 
-                                              <SectionDivider />
+                                              {showAssignedDoctors ||
+                                              showAdditionalDetailsSection ? (
+                                                  <SectionDivider />
+                                              ) : null}
 
-                                              {heavyContentVisible && modalState.content.doctors.length > 0 ? (
+                                              {showAssignedDoctors ? (
                                                   <section
                                                       aria-label="Assigned doctors"
                                                       className="space-y-4"
@@ -901,16 +939,17 @@ export function TreatmentProcedureModal({
                                                   </section>
                                               ) : null}
 
-                                              <section
-                                                  aria-label="Additional details"
-                                                  className="space-y-4"
-                                              >
-                                                  {!hideLegacyNotesArticle ||
-                                                  modalState.content.notes.trim().length > 0 ? (
+                                              {showAdditionalDetailsSection ? (
+                                                  <section
+                                                      aria-label="Additional details"
+                                                      className="space-y-4"
+                                                  >
                                                       <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
                                                           <GlassSectionTitle
                                                               label={sections.additional.notesLabel}
-                                                              fontFamily={procedureAndCategoryNameFontFamily}
+                                                              fontFamily={
+                                                                  procedureAndCategoryNameFontFamily
+                                                              }
                                                           />
                                                           <GlassSectionDescription>
                                                               <p
@@ -920,14 +959,15 @@ export function TreatmentProcedureModal({
                                                                           procedureAndCategoryNameFontFamily,
                                                                   }}
                                                               >
-                                                                  {modalState.content.notes || '—'}
+                                                                  {modalState.content.notes}
                                                               </p>
                                                           </GlassSectionDescription>
                                                       </article>
-                                                  ) : null}
-                                              </section>
+                                                  </section>
+                                              ) : null}
 
-                                              {heavyContentVisible && faqAccordionItems.length > 0 ? (
+                                              {heavyContentVisible &&
+                                              faqAccordionItems.length > 0 ? (
                                                   <>
                                                       <SectionDivider />
                                                       <section

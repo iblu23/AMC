@@ -96,12 +96,20 @@ function textToList(value?: string): string[] {
 
 function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string): Treatment {
     const structuredSections = item.structuredSections ?? [];
-    const legacy = stripLegacyProcedureFieldsOverlappingStructuredSections(structuredSections, {
-        requirements: item.requirements,
-        adverseEvents: item.adverseEvents,
-        longDescription: item.longDescription,
-        preparations: item.preparations,
-    });
+    const hasStructuredSections = structuredSections.length > 0;
+    const legacy = hasStructuredSections
+        ? {
+              requirements: '',
+              adverseEvents: '',
+              longDescription: '',
+              preparations: '',
+          }
+        : stripLegacyProcedureFieldsOverlappingStructuredSections(structuredSections, {
+              requirements: item.requirements,
+              adverseEvents: item.adverseEvents,
+              longDescription: item.longDescription,
+              preparations: item.preparations,
+          });
 
     const media: TreatmentMedia[] = [];
 
@@ -141,15 +149,13 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
     return {
         id: item.slug || item.title.toLowerCase().replace(/\s+/g, '-'),
         name: item.title,
-        summary: item.description,
+        summary: hasStructuredSections ? '' : item.description,
         indications: textToList(legacy.requirements),
         dosage: '',
         administrationRoute: '',
         duration:
             item.durationDisplay?.trim() ||
-            (item.duration != null && item.duration > 0
-                ? `${item.duration} ${minutesLabel}`
-                : ''),
+            (item.duration != null && item.duration > 0 ? `${item.duration} ${minutesLabel}` : ''),
         contraindications: textToList(item.contraindications),
         sideEffects: textToList(legacy.adverseEvents),
         notes: legacy.longDescription || legacy.preparations || '',

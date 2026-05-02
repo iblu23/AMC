@@ -111,6 +111,8 @@ const SECTION_TYPE_EMOJI: Record<ProcedureSectionType, string> = {
     custom: '📝',
 };
 
+const PROCEDURE_H1_MAX_LENGTH = 200;
+
 /** Middle segment of `sec__${middle}__title` etc.: unique `key` when only one section uses it (legacy), else `key__id`. */
 function procedureStructuredSectionTranslationSlug(
     sections: ProcedureStructuredSection[],
@@ -1943,6 +1945,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         if (!formData.h1.trim()) {
             nextErrors.h1 = 'H1 jest wymagane';
         }
+        if (formData.h1.trim().length > PROCEDURE_H1_MAX_LENGTH) {
+            nextErrors.h1 = `H1 może mieć maksymalnie ${PROCEDURE_H1_MAX_LENGTH} znaków (obecnie ${formData.h1.trim().length})`;
+        }
 
         if (Object.keys(nextErrors).length > 0) {
             setValidationErrors(nextErrors);
@@ -2321,9 +2326,13 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     onChange={(e) =>
                                         setFormData((prev) => ({ ...prev, h1: e.target.value }))
                                     }
+                                    maxLength={PROCEDURE_H1_MAX_LENGTH}
                                     className={fieldClassName('h1')}
                                     placeholder="Naglowek H1 widoczny na stronie"
                                 />
+                                <p className="mt-1 text-xs text-[#5A6A7E]">
+                                    {formData.h1.length}/{PROCEDURE_H1_MAX_LENGTH}
+                                </p>
                                 <button
                                     type="button"
                                     onClick={() => {

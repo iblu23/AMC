@@ -1,0 +1,215 @@
+{
+  "communities": {
+    "0": [
+      "seo_command_center_panels_sitemappanel_tsx",
+      "sitemappanel_async",
+      "sitemappanel_handledeletecustom",
+      "sitemappanel_handledownload",
+      "sitemappanel_handlekeydown",
+      "sitemappanel_handlesave",
+      "sitemappanel_handlesavecustom",
+      "sitemappanel_ispreviewable",
+      "sitemappanel_togglesegment"
+    ],
+    "1": [
+      "pageseoaihelpers_buildpageseooverridebreakdown",
+      "pageseoaihelpers_computecanonicalfallback",
+      "pageseoaihelpers_generatepageseowithai",
+      "pageseoaihelpers_stringifyaijsonpayload",
+      "pageseoaihelpers_toailang",
+      "pageseoaihelpers_ts"
+    ],
+    "2": [
+      "contentseopanel_handlesaveconfig",
+      "contentseopanel_rowkey",
+      "contentseopanel_run",
+      "contentseopanel_save",
+      "contentseopanel_suggest",
+      "seo_command_center_panels_contentseopanel_tsx"
+    ],
+    "3": [
+      "bulkactionspanel_decideapproval",
+      "bulkactionspanel_loadpreset",
+      "bulkactionspanel_previewfindreplace",
+      "bulkactionspanel_run",
+      "bulkactionspanel_savepreset",
+      "seo_command_center_panels_bulkactionspanel_tsx"
+    ],
+    "4": [
+      "pagespeedlivepanel_formatms",
+      "pagespeedlivepanel_pagespeedlivepanel",
+      "pagespeedlivepanel_scorebg",
+      "pagespeedlivepanel_scorecolor",
+      "seo_command_center_components_pagespeedlivepanel_tsx"
+    ],
+    "5": [
+      "seo_command_center_panels_technicalseopanel_tsx",
+      "technicalseopanel_addrule",
+      "technicalseopanel_handlesave",
+      "technicalseopanel_removerule",
+      "technicalseopanel_updaterule"
+    ],
+    "6": [
+      "seo_command_center_seocommandcenter_tsx",
+      "seocommandcenter_onhashchange",
+      "seocommandcenter_parsepanelfromhash",
+      "seocommandcenter_setpanelhash"
+    ],
+    "7": [
+      "indexingpanel_getstatusicon",
+      "indexingpanel_handlerefresh",
+      "indexingpanel_handlerequestindex",
+      "seo_command_center_panels_indexingpanel_tsx"
+    ],
+    "8": [
+      "advancedpanel_handlechange",
+      "advancedpanel_handlesave",
+      "seo_command_center_panels_advancedpanel_tsx"
+    ],
+    "9": [
+      "mobileuxpanel_copy",
+      "mobileuxpanel_handlesaveuxconfig",
+      "seo_command_center_panels_mobileuxpanel_tsx"
+    ],
+    "10": [
+      "httpstatusauditpanel_togglegroup",
+      "seo_command_center_components_httpstatusauditpanel_tsx"
+    ],
+    "11": [
+      "robotsvalidator_handlecopypath",
+      "seo_command_center_components_robotsvalidator_tsx"
+    ],
+    "12": [
+      "canonicalpresetseditor_handlecopy",
+      "seo_command_center_components_canonicalpresetseditor_tsx"
+    ],
+    "13": [
+      "hreflangmatrixviewer_togglelocale",
+      "seo_command_center_components_hreflangmatrixviewer_tsx"
+    ],
+    "14": [
+      "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "structureddatavalidatorpanel_toggle"
+    ],
+    "15": [
+      "redirectauditpanel_handlecopy",
+      "seo_command_center_components_redirectauditpanel_tsx"
+    ],
+    "16": [
+      "linkhealthpanel_issuebadge",
+      "seo_command_center_panels_linkhealthpanel_tsx"
+    ],
+    "17": [
+      "basiconpagepanel_basiconpagepanel",
+      "seo_command_center_panels_basiconpagepanel_tsx"
+    ],
+    "18": [
+      "globalspanel_globalspanel",
+      "seo_command_center_panels_globalspanel_tsx"
+    ],
+    "19": [
+      "seo_command_center_pageseoaiassistant_tsx"
+    ],
+    "20": [
+      "seo_command_center_components_sslauditpanel_tsx"
+    ],
+    "21": [
+      "seo_command_center_panels_offpagepanel_tsx"
+    ],
+    "22": [
+      "seo_command_center_panels_overviewpanel_tsx"
+    ],
+    "23": [
+      "panels_types_ts"
+    ],
+    "24": [
+      "seo_command_center_editors_pageseoeditor_tsx"
+    ],
+    "25": [
+      "tests_seocommandcenter_test_tsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.22,
+    "1": 0.53,
+    "2": 0.47,
+    "3": 0.33,
+    "4": 0.4,
+    "5": 0.4,
+    "6": 0.67,
+    "7": 0.5,
+    "8": 0.67,
+    "9": 0.67,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0,
+    "24": 1.0,
+    "25": 1.0
+  },
+  "gods": [
+    {
+      "id": "pageseoaihelpers_generatepageseowithai",
+      "label": "generatePageSeoWithAi()",
+      "degree": 4
+    },
+    {
+      "id": "contentseopanel_rowkey",
+      "label": "rowKey()",
+      "degree": 3
+    },
+    {
+      "id": "pageseoaihelpers_toailang",
+      "label": "toAiLang()",
+      "degree": 2
+    },
+    {
+      "id": "pageseoaihelpers_computecanonicalfallback",
+      "label": "computeCanonicalFallback()",
+      "degree": 2
+    },
+    {
+      "id": "pageseoaihelpers_stringifyaijsonpayload",
+      "label": "stringifyAiJsonPayload()",
+      "degree": 2
+    },
+    {
+      "id": "seocommandcenter_parsepanelfromhash",
+      "label": "parsePanelFromHash()",
+      "degree": 2
+    },
+    {
+      "id": "seocommandcenter_onhashchange",
+      "label": "onHashChange()",
+      "degree": 2
+    },
+    {
+      "id": "contentseopanel_save",
+      "label": "save()",
+      "degree": 2
+    },
+    {
+      "id": "contentseopanel_suggest",
+      "label": "suggest()",
+      "degree": 2
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}

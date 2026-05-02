@@ -55,6 +55,31 @@ type AdminApiModuleMethods = StaffModuleMethods &
     ProceduresModuleMethods &
     SeoModuleMethods;
 
+function getApiErrorDetailsSummary(rawDetails: unknown): string | null {
+    if (!rawDetails) return null;
+
+    if (typeof rawDetails === 'string') {
+        const normalized = rawDetails.trim();
+        return normalized.length > 0 ? normalized : null;
+    }
+
+    if (Array.isArray(rawDetails) && rawDetails.length > 0) {
+        const first = rawDetails[0] as {
+            path?: unknown;
+            message?: unknown;
+            code?: unknown;
+        };
+        const path = typeof first.path === 'string' && first.path.length > 0 ? first.path : null;
+        const message =
+            typeof first.message === 'string' && first.message.length > 0 ? first.message : null;
+        if (!path && !message) return null;
+        if (path && message) return `${path}: ${message}`;
+        return path ?? message;
+    }
+
+    return null;
+}
+
 export * from './types';
 
 export interface GallerySection {
@@ -393,6 +418,9 @@ class AdminApiService {
         }
 
         if (!response.ok) {
+            const detailsSummary = getApiErrorDetailsSummary(
+                (data as { details?: unknown } | null | undefined)?.details
+            );
             const wafActionHeader = response.headers.get('x-waf-action') ?? undefined;
             const wafScoreHeader = response.headers.get('x-waf-score');
             const wafScore =
@@ -426,7 +454,7 @@ class AdminApiService {
 
                 this.clearToken();
                 throw new AdminApiError(
-                    `401 Unauthorized: ${data.error || 'Authentication required'}`,
+                    `401 Unauthorized: ${data.error || 'Authentication required'}${detailsSummary ? ` (${detailsSummary})` : ''}`,
                     401,
                     data.code,
                     data.requestId,
@@ -435,7 +463,7 @@ class AdminApiService {
                 );
             }
             throw new AdminApiError(
-                `${response.status} ${data.error || 'Request failed'}`,
+                `${response.status} ${data.error || 'Request failed'}${detailsSummary ? ` (${detailsSummary})` : ''}`,
                 response.status,
                 data.code,
                 data.requestId,

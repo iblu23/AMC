@@ -7,6 +7,10 @@ import SmartImage from '@/components/images/SmartImage';
 import { safeMediaSrc } from '@/utils/mediaUrl';
 import type { TreatmentStructuredSectionMediaItem } from '@/features/procedures/utils/treatmentStructuredSections';
 
+const VideoPlayer = dynamic(() => import('@/components/VideoPlayer'), {
+    ssr: false,
+});
+
 interface StructuredSectionImageCarouselProps {
     items: TreatmentStructuredSectionMediaItem[];
     sectionTitle: string;
@@ -19,14 +23,6 @@ const StructuredSectionImageCarousel = memo(function StructuredSectionImageCarou
     const safeItems = useMemo(() => items.filter((item) => item.url.trim().length > 0), [items]);
 
     const hasVideo = useMemo(() => safeItems.some((i) => i.type === 'video'), [safeItems]);
-
-    // Only register the VideoPlayer dynamic chunk when the carousel actually contains
-    // video items — prevents the chunk from being fetched for image-only procedures.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const VideoPlayer = useMemo(
-        () => (hasVideo ? dynamic(() => import('@/components/VideoPlayer'), { ssr: false }) : null),
-        [hasVideo]
-    );
 
     const [activeIndex, setActiveIndex] = useState(0);
 
@@ -66,7 +62,7 @@ const StructuredSectionImageCarousel = memo(function StructuredSectionImageCarou
                 />
                 <div className="relative aspect-video p-2 sm:p-2.5">
                     <div className="relative h-full w-full overflow-hidden rounded-[0.95rem] border border-white/65 bg-[linear-gradient(165deg,rgba(255,255,255,0.92)_0%,rgba(245,248,252,0.8)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
-                        {activeItem.type === 'video' && VideoPlayer ? (
+                        {activeItem.type === 'video' && hasVideo ? (
                             <VideoPlayer
                                 src={safeMediaSrc(activeItem.url)}
                                 poster={

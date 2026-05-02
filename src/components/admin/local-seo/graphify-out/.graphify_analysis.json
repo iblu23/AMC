@@ -1,0 +1,108 @@
+{
+  "communities": {
+    "0": [
+      "hooks_uselocalseodata_ts",
+      "hooks_uselocalseoderivedmetrics_ts",
+      "hooks_uselocalseofiltersstate_ts",
+      "uselocalseodata_uselocalseodata",
+      "uselocalseoderivedmetrics_uselocalseoderivedmetrics",
+      "uselocalseofiltersstate_uselocalseofiltersstate"
+    ],
+    "1": [
+      "local_seo_seoscoringadapter_ts",
+      "seoscoringadapter_buildlocalseohreflangsnippet",
+      "seoscoringadapter_getschematypesforentity",
+      "seoscoringadapter_validatelocalseoschema"
+    ],
+    "2": [
+      "local_seo_types_ts",
+      "types_formatdate",
+      "types_formatentitytypelabel",
+      "types_statuscolor"
+    ],
+    "3": [
+      "hooks_uselocalseoactions_ts",
+      "uselocalseoactions_uselocalseoactions"
+    ],
+    "4": [
+      "local_seo_contentqualitypanel_tsx"
+    ],
+    "5": [
+      "local_seo_localseomanagercontainer_tsx"
+    ],
+    "6": [
+      "local_seo_generationqueuepanel_tsx"
+    ],
+    "7": [
+      "local_seo_locationgrid_tsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.33,
+    "1": 0.67,
+    "2": 0.5,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0
+  },
+  "gods": [
+    {
+      "id": "uselocalseodata_uselocalseodata",
+      "label": "useLocalSeoData()",
+      "degree": 3
+    },
+    {
+      "id": "seoscoringadapter_getschematypesforentity",
+      "label": "getSchemaTypesForEntity()",
+      "degree": 2
+    },
+    {
+      "id": "seoscoringadapter_buildlocalseohreflangsnippet",
+      "label": "buildLocalSeoHreflangSnippet()",
+      "degree": 2
+    },
+    {
+      "id": "uselocalseoderivedmetrics_uselocalseoderivedmetrics",
+      "label": "useLocalSeoDerivedMetrics()",
+      "degree": 2
+    },
+    {
+      "id": "uselocalseofiltersstate_uselocalseofiltersstate",
+      "label": "useLocalSeoFiltersState()",
+      "degree": 2
+    }
+  ],
+  "surprises": [
+    {
+      "source": "useLocalSeoData()",
+      "target": "useLocalSeoDerivedMetrics()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/local-seo/hooks/useLocalSeoData.ts",
+        "/home/iblu/AMC/src/components/admin/local-seo/hooks/useLocalSeoDerivedMetrics.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    },
+    {
+      "source": "useLocalSeoData()",
+      "target": "useLocalSeoFiltersState()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/local-seo/hooks/useLocalSeoData.ts",
+        "/home/iblu/AMC/src/components/admin/local-seo/hooks/useLocalSeoFiltersState.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    }
+  ],
+  "questions": [
+    {
+      "type": "verify_inferred",
+      "question": "Are the 2 inferred relationships involving `useLocalSeoData()` (e.g. with `useLocalSeoFiltersState()` and `useLocalSeoDerivedMetrics()`) actually correct?",
+      "why": "`useLocalSeoData()` has 2 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
+}

@@ -1,0 +1,964 @@
+{
+  "communities": {
+    "0": [
+      "admin_check_slug_route_ts",
+      "admin_module_registry_route_ts",
+      "admin_security_events_route_ts",
+      "admin_seo_command_center_content_freshness_route_ts",
+      "admin_seo_command_center_core_web_vitals_route_ts",
+      "admin_seo_command_center_cwv_budgets_route_ts",
+      "admin_seo_command_center_hreflang_route_ts",
+      "admin_seo_command_center_http_status_audit_route_ts",
+      "admin_seo_command_center_keyword_cannibalization_route_ts",
+      "admin_seo_command_center_mobile_usability_route_ts",
+      "admin_seo_command_center_overview_route_ts",
+      "admin_seo_command_center_pages_key_audit_route_ts",
+      "admin_seo_command_center_pages_route_ts",
+      "admin_seo_command_center_pagespeed_live_route_ts",
+      "admin_seo_command_center_readability_route_ts",
+      "admin_seo_command_center_redirect_audit_route_ts",
+      "admin_seo_command_center_search_performance_route_ts",
+      "admin_seo_command_center_sitemap_dry_run_route_ts",
+      "admin_seo_command_center_sitemap_preview_route_ts",
+      "admin_seo_command_center_sitemap_route_ts",
+      "admin_seo_command_center_sitemap_validate_route_ts",
+      "admin_seo_command_center_ssl_audit_route_ts",
+      "admin_seo_command_center_structured_data_route_ts",
+      "ai_form_schemas_route_ts",
+      "auth_2fa_status_route_ts",
+      "auth_audit_logs_route_ts",
+      "auth_email_verification_verify_route_ts",
+      "auth_users_route_ts",
+      "auth_webauthn_credentials_route_ts",
+      "chatbot_status_route_ts",
+      "content_locations_id_route_ts",
+      "dashboard_analytics_route_ts",
+      "dashboard_revenue_route_ts",
+      "dashboard_stats_route_ts",
+      "documents_stream_route_ts",
+      "gallery_sections_photos_all_route_ts",
+      "images_categories_route_ts",
+      "images_route_ts",
+      "internal_cennik_cache_stats_route_ts",
+      "medieval_travel_audit_feed_route_ts",
+      "optimize_image_route_ts",
+      "price_catalog_id_detail_route_ts",
+      "price_management_audit_route_ts",
+      "price_management_export_route_ts",
+      "price_management_route_ts",
+      "procedures_categories_route_ts",
+      "procedures_check_slug_route_ts",
+      "procedures_doctors_route_ts",
+      "procedures_export_route_ts",
+      "procedures_featured_route_ts",
+      "procedures_slugorid_price_history_route_ts",
+      "profiles_media_entitytype_entityid_route_ts",
+      "route_adddays",
+      "route_asdateinput",
+      "route_auditlocale",
+      "route_buildemptyanalyticspayload",
+      "route_builderror",
+      "route_calculateretentionbyperiod",
+      "route_collectentityhealth",
+      "route_collectkeywordsources",
+      "route_convertpricevalue",
+      "route_countwords",
+      "route_extracttokenfromquery",
+      "route_formatisodate",
+      "route_formatrow",
+      "route_generatexmlforsegment",
+      "route_getdatedifferenceindays",
+      "route_getdatefilter",
+      "route_gethandler",
+      "route_getmonthdifference",
+      "route_getrequestid",
+      "route_getsegmentcounts",
+      "route_getstartofmonth",
+      "route_getstartofweek",
+      "route_hasenoughwords",
+      "route_isallowedremote",
+      "route_isauthorized",
+      "route_isschemacompatibilityerror",
+      "route_isserverexchangeratecurrency",
+      "route_loadimagesource",
+      "route_loadlocalpdf",
+      "route_loadremotepdf",
+      "route_matchescanonical",
+      "route_normalizekeyword",
+      "route_normalizelabel",
+      "route_optionshandler",
+      "route_parsefieldsparam",
+      "route_parsenumber",
+      "route_parsepositiveint",
+      "route_readlastassertionresults",
+      "route_readlhrcbudgets",
+      "route_resolvemaxlocationurlsperprocedure",
+      "route_runcount",
+      "route_toerrorresponse",
+      "route_ts",
+      "section_backgrounds_route_ts",
+      "services_categories_route_ts",
+      "sitemap_index_route_ts",
+      "sitemap_news_route_ts",
+      "sitemap_patients_route_ts",
+      "sitemap_procedures_route_ts",
+      "sitemap_staff_route_ts",
+      "staff_available_at_route_ts",
+      "staff_available_route_ts",
+      "staff_id_available_dates_route_ts",
+      "staff_id_available_slots_route_ts",
+      "staff_id_calendar_route_ts",
+      "translations_config_route_ts"
+    ],
+    "1": [
+      "admin_exchange_rates_refresh_route_ts",
+      "admin_procedures_integration_readiness_route_ts",
+      "admin_seo_command_center_bulk_approvals_route_ts",
+      "admin_seo_command_center_bulk_route_ts",
+      "admin_seo_command_center_image_alts_route_ts",
+      "admin_seo_command_center_image_alts_suggest_route_ts",
+      "admin_seo_command_center_index_status_route_ts",
+      "admin_seo_command_center_link_health_route_ts",
+      "admin_seo_command_center_link_suggestions_route_ts",
+      "admin_seo_command_center_sitemap_ping_route_ts",
+      "admin_seo_command_center_weekly_digest_route_ts",
+      "ai_agents_route_ts",
+      "ai_analytics_report_route_ts",
+      "ai_fill_form_multilingual_route_ts",
+      "ai_fill_form_route_ts",
+      "ai_observability_summary_route_ts",
+      "auth_2fa_disable_route_ts",
+      "auth_2fa_recovery_codes_route_ts",
+      "auth_2fa_setup_route_ts",
+      "auth_2fa_verify_route_ts",
+      "auth_email_verification_resend_route_ts",
+      "auth_webauthn_authenticate_options_route_ts",
+      "auth_webauthn_authenticate_verify_route_ts",
+      "auth_webauthn_credentials_revoke_route_ts",
+      "auth_webauthn_register_options_route_ts",
+      "auth_webauthn_register_verify_route_ts",
+      "chatbot_message_route_ts",
+      "consent_route_ts",
+      "content_locations_bulk_route_ts",
+      "content_locations_id_revisions_route_ts",
+      "data_route_ts",
+      "founder_photos_route_ts",
+      "gallery_sections_route_ts",
+      "gallery_sections_sectionkey_photos_route_ts",
+      "images_bulk_delete_route_ts",
+      "images_upload_multiple_route_ts",
+      "images_upload_route_ts",
+      "news_route_ts",
+      "patient_content_route_ts",
+      "price_management_duplicate_route_ts",
+      "procedures_doctor_prices_route_ts",
+      "procedures_import_route_ts",
+      "procedures_route_ts",
+      "procedures_slugorid_media_route_ts",
+      "procedures_slugorid_media_uploads_initiate_route_ts",
+      "procedures_slugorid_media_uploads_uploadid_abort_route_ts",
+      "procedures_slugorid_media_uploads_uploadid_complete_route_ts",
+      "procedures_slugorid_pricing_route_ts",
+      "procedures_slugorid_steps_route_ts",
+      "procedures_slugorid_treatment_versions_route_ts",
+      "procedures_slugorid_treatment_versions_versionid_revert_route_ts",
+      "profiles_media_entitytype_entityid_desc_route_ts",
+      "profiles_media_entitytype_entityid_profile_route_ts",
+      "route_builddigestpayload",
+      "route_buildpageindex",
+      "route_chatboterror",
+      "route_chatbotsuccess",
+      "route_creatependingapproval",
+      "route_escapesqllike",
+      "route_escapesqlstr",
+      "route_fetchlegacysectionphotos",
+      "route_generateslug",
+      "route_gethuggingfaceapikeys",
+      "route_getretrydelayms",
+      "route_huggingfacetranslationerror",
+      "route_huggingfacetranslationerror_constructor",
+      "route_insertsectionphotowithcompatibility",
+      "route_invalidateall",
+      "route_isallowedtranslatablefield",
+      "route_isdatabaseschemaerror",
+      "route_ismissingcolumnerror",
+      "route_ismultipartparsingerror",
+      "route_ispayloadtoolargeerror",
+      "route_iss3uploaderror",
+      "route_isstorageconfigerror",
+      "route_istrackablepath",
+      "route_isvalidaction",
+      "route_logaction",
+      "route_normalizenullableint",
+      "route_normalizenullablevalue",
+      "route_normalizesource",
+      "route_normalizevalue",
+      "route_posthandler",
+      "route_revalidatetranslatedcontentlocation",
+      "route_sanitize",
+      "route_sleep",
+      "route_translatewithhuggingface",
+      "route_withagentsecurityheaders",
+      "route_withchatbotsecurityheaders",
+      "services_route_ts",
+      "specialties_route_ts",
+      "staff_id_blocked_times_route_ts",
+      "staff_route_ts",
+      "testimonials_id_translate_route_ts",
+      "testimonials_route_ts",
+      "testimonials_sync_route_ts",
+      "translations_auto_translate_route_ts",
+      "translations_batch_route_ts",
+      "visits_route_ts"
+    ],
+    "2": [
+      "admin_media_quotas_route_ts",
+      "admin_page_seo_cennik_route_ts",
+      "admin_seo_command_center_bulk_changelog_route_ts",
+      "admin_seo_command_center_bulk_presets_route_ts",
+      "admin_seo_command_center_content_seo_config_route_ts",
+      "admin_seo_command_center_globals_route_ts",
+      "admin_seo_command_center_mobile_ux_config_route_ts",
+      "admin_seo_command_center_pages_key_route_ts",
+      "admin_seo_command_center_robots_route_ts",
+      "admin_seo_command_center_schema_defaults_route_ts",
+      "auth_users_id_email_route_ts",
+      "auth_users_id_password_route_ts",
+      "auth_users_id_role_route_ts",
+      "auth_users_id_route_ts",
+      "chatbot_config_route_ts",
+      "chatbot_conversations_route_ts",
+      "content_locations_generate_all_route_ts",
+      "dashboard_client_messages_id_route_ts",
+      "exchange_rates_route_ts",
+      "exchange_rates_settings_route_ts",
+      "founder_photos_id_route_ts",
+      "founder_photos_lib_ts",
+      "gallery_sections_lib_ts",
+      "gallery_sections_sectionkey_photos_photoid_route_ts",
+      "gallery_sections_sectionkey_route_ts",
+      "images_id_route_ts",
+      "lib_pickpreferredgallerythumbnail",
+      "lib_pickpreferredgalleryurl",
+      "lib_toapirow",
+      "lib_tofounderphotoapirow",
+      "lib_togalleryphotoapirow",
+      "lib_togallerysectionapirow",
+      "lib_topatientcontentapirow",
+      "news_slug_route_ts",
+      "patient_content_id_route_ts",
+      "patient_content_lib_ts",
+      "price_management_delete_route_ts",
+      "procedure_categories_id_background_route_ts",
+      "procedure_categories_id_icon_route_ts",
+      "procedure_categories_id_route_ts",
+      "procedure_categories_lib_ts",
+      "procedure_categories_route_ts",
+      "procedures_bulk_route_ts",
+      "procedures_categories_category_route_ts",
+      "procedures_doctor_prices_id_route_ts",
+      "procedures_slugorid_media_mediaid_route_ts",
+      "procedures_slugorid_media_uploads_uploadid_chunk_chunkindex_route_ts",
+      "procedures_slugorid_route_ts",
+      "procedures_slugorid_steps_bulk_route_ts",
+      "procedures_slugorid_steps_stepid_route_ts",
+      "route_deletehandler",
+      "route_extractuserid",
+      "route_fetchpricecatalogadditionalcostlabels",
+      "route_getcertificationcategory",
+      "route_getpgcode",
+      "route_loadpresets",
+      "route_maskkey",
+      "route_parsecreatepayload",
+      "route_parseid",
+      "route_parseidornull",
+      "route_parseissues",
+      "route_parselocales",
+      "route_parsetranslationvalue",
+      "route_puthandler",
+      "route_savepresets",
+      "route_splitadditionalcostlabels",
+      "route_tobool",
+      "route_tospecialtyresponse",
+      "route_upsertindexedadditionalcostlabeltranslations",
+      "route_validateconfig",
+      "route_validateoverride",
+      "route_verifyadmin",
+      "section_backgrounds_pagekey_route_ts",
+      "services_slug_route_ts",
+      "specialties_id_route_ts",
+      "specialties_reorder_route_ts",
+      "staff_id_blocked_times_blockedtimeid_route_ts",
+      "staff_id_certifications_photos_photoid_route_ts",
+      "staff_id_certifications_photos_route_ts",
+      "staff_id_route_ts",
+      "testimonials_id_route_ts",
+      "testimonials_settings_route_ts",
+      "translations_entitytype_entityid_route_ts",
+      "translations_lib_upsertcontenttranslation_ts",
+      "upsertcontenttranslation_buildupsertquery",
+      "upsertcontenttranslation_getcontenttranslationcolumns",
+      "upsertcontenttranslation_upsertcontenttranslation",
+      "user_preferences_currency_route_ts"
+    ],
+    "3": [
+      "auth_requireadmin",
+      "auth_requirefounderphotosmanage",
+      "auth_requirepricemanage",
+      "founder_photos_auth_ts",
+      "founder_photos_reorder_route_ts",
+      "gallery_sections_sectionkey_photos_reorder_route_ts",
+      "lib_totestimonialapirow",
+      "patient_content_auth_ts",
+      "price_management_auth_ts",
+      "price_management_bulk_update_route_ts",
+      "price_management_id_route_ts",
+      "procedure_categories_auth_ts",
+      "procedures_bulk_price_update_route_ts",
+      "procedures_reorder_route_ts",
+      "procedures_slugorid_assign_staff_route_ts",
+      "procedures_slugorid_steps_reorder_route_ts",
+      "profiles_media_entitytype_entityid_reorder_route_ts",
+      "profiles_media_item_id_route_ts",
+      "rbac_hasexplicitpermission",
+      "rbac_hastranslationpermission",
+      "rbac_inheritsfromcontentpermission",
+      "rbac_issupportedtranslationentity",
+      "rbac_parsetranslationentityid",
+      "rbac_requiretranslationpermission",
+      "route_patchhandler",
+      "staff_id_calendar_availability_route_ts",
+      "staff_id_consultation_status_route_ts",
+      "staff_reorder_route_ts",
+      "testimonials_id_visibility_route_ts",
+      "testimonials_lib_ts",
+      "translations_auth_ts",
+      "translations_rbac_ts"
+    ],
+    "4": [
+      "adminauth_verifyadmintoken",
+      "auth_optionalauth",
+      "auth_users_id_sessions_route_ts",
+      "lib_methodnotallowed_ts",
+      "medieval_travel_entities_entity_id_route_ts",
+      "methodnotallowed_methodnotallowed",
+      "performance_metrics_route_ts",
+      "procedures_price_list_route_ts",
+      "procedures_price_list_search_route_ts",
+      "procedures_price_list_updates_route_ts",
+      "route_buildpricelistcachekey",
+      "route_calculateetag",
+      "route_calculaterelevance",
+      "route_checksessionratelimit",
+      "route_enrichservercontext",
+      "route_extractauditlimit",
+      "route_get",
+      "route_getipaddress",
+      "route_getsessionmetadata",
+      "route_percentile",
+      "route_post",
+      "route_resolvesearchparam",
+      "route_resolvestaffidparam",
+      "route_routeeventstobackends",
+      "route_tossechunk",
+      "route_validateevent",
+      "route_writeauditevent",
+      "telemetry_ingest_route_ts",
+      "testimonials_auth_ts"
+    ],
+    "5": [
+      "ai_huggingface_core_ts",
+      "ai_procedure_content_generator_route_ts",
+      "huggingface_core_callhuggingfacewithretries",
+      "huggingface_core_getconfiguredhfmodel",
+      "huggingface_core_gethuggingfaceapikey",
+      "huggingface_core_gethuggingfaceapikeys",
+      "huggingface_core_huggingfaceerror",
+      "huggingface_core_huggingfaceerror_constructor",
+      "route_buildauthorityblock",
+      "route_buildphase3outputtext",
+      "route_buildphase4document",
+      "route_buildpromptcontext",
+      "route_computereliability",
+      "route_ensuresectionheader",
+      "route_generatephase3fields",
+      "route_generatephase4outline",
+      "route_generatephase5faqs",
+      "route_generatephase6structureddata",
+      "route_generatephase7internallinking",
+      "route_generatephase8eeatmodule",
+      "route_generatesinglesection",
+      "route_normalizeslug",
+      "route_normalizewordrange",
+      "route_pickfallbacksources",
+      "route_safejsonstring",
+      "route_safestring",
+      "route_topicalignmentscore",
+      "route_trimtowordlimit"
+    ],
+    "6": [
+      "adminauth_buildauthorizationresponse",
+      "adminauth_denyauthorization",
+      "adminauth_getauthtoken",
+      "adminauth_getbearertoken",
+      "adminauth_getclientip",
+      "adminauth_getcookietoken",
+      "adminauth_getdefaultrolefailuremessage",
+      "adminauth_loadactiveadminuser",
+      "adminauth_logauthorizationfailure",
+      "adminauth_requireadminrole",
+      "adminauth_requireauthenticatedadmincontext",
+      "adminauth_requirepermission",
+      "adminauth_requirerbacpermission",
+      "adminauth_requirerole",
+      "adminauth_requiresuperadminonly",
+      "adminauth_verifytokensignature",
+      "auth_requireadminmanage",
+      "auth_requireexchangeratesmanage",
+      "auth_requireimagesmanage",
+      "data_auth_ts",
+      "exchange_rates_auth_ts",
+      "gallery_sections_auth_ts",
+      "lib_adminauth_ts"
+    ],
+    "7": [
+      "ai_auth_ts",
+      "auth_haspermission",
+      "auth_requirenewsmanage",
+      "auth_requirepermission",
+      "auth_requireproceduresmanage",
+      "auth_requireservicesmanage",
+      "auth_requiresettingsadmin",
+      "auth_verifytoken",
+      "bookings_auth_ts",
+      "news_auth_ts",
+      "patients_auth_ts",
+      "procedures_auth_ts",
+      "services_auth_ts",
+      "specialties_auth_ts",
+      "staff_auth_ts"
+    ],
+    "8": [
+      "ai_local_seo_assist_route_ts",
+      "route_asrecord",
+      "route_asstring",
+      "route_buildcontextblock",
+      "route_generatecontentonlyprompt",
+      "route_generateprompt",
+      "route_generatestructuredonlyprompt",
+      "route_insightsprompt",
+      "route_parseschemalike",
+      "route_sanitizegenerateresult",
+      "route_sanitizeinsightsresult",
+      "route_withogfallbacks"
+    ],
+    "9": [
+      "dashboard_seo_qa_route_ts",
+      "route_buildlocalizedurl",
+      "route_buildseoqapayload",
+      "route_evaluatessrmetadata",
+      "route_extractissues",
+      "route_fetchhtml",
+      "route_getaiinsights",
+      "route_isoptionalschemaerror",
+      "route_normalizepath",
+      "route_parsebooleanflag",
+      "route_parselimit",
+      "route_queryoptionalrows"
+    ],
+    "10": [
+      "authorize_authorizationerror",
+      "authorize_authorize",
+      "authorize_createauthorizedroutehandlers",
+      "authorize_extractrequestuser",
+      "authorize_isrequestusercandidate",
+      "authorize_withauthorization",
+      "cron_exchange_rates_route_ts",
+      "lib_authorize_ts",
+      "route_handler"
+    ],
+    "11": [
+      "procedures_slugorid_internal_linking_export_route_ts",
+      "route_buildcontentplanningpayload",
+      "route_buildsitemaptoolingpayload",
+      "route_deriveclusterarticleurl",
+      "route_deriverelatedprocedureurl",
+      "route_normalizerelativepath",
+      "route_slugify",
+      "route_totext"
+    ],
+    "12": [
+      "data_store_ts",
+      "store_createitem",
+      "store_deleteitem",
+      "store_getitembyid",
+      "store_getitems",
+      "store_updateitem"
+    ],
+    "13": [
+      "locations_route_ts",
+      "locations_slug_route_ts",
+      "route_parseoptionalintegerfield",
+      "route_resolveuniquelocationslug"
+    ],
+    "14": [
+      "ai_generate_location_content_route_ts",
+      "route_buildprompt",
+      "route_fetchentitydata",
+      "route_fetchlocationdata"
+    ],
+    "15": [
+      "medical_travel_dossier_email_route_ts",
+      "route_sanitizeemailtext",
+      "route_stripcontrolcharacters",
+      "route_writeauditlog"
+    ],
+    "16": [
+      "dashboard_client_messages_export_route_ts",
+      "medieval_travel_audit_export_route_ts",
+      "route_renderpdf",
+      "route_tocsvvalue"
+    ],
+    "17": [
+      "bookings_consultation_route_ts",
+      "route_generatebookingreference",
+      "route_resolveconsultationservice"
+    ],
+    "18": [
+      "privacy_requests_route_ts",
+      "route_createduedate",
+      "route_createrequestreference"
+    ],
+    "19": [
+      "route_test_makerequest",
+      "translations_auto_translate_route_test_ts"
+    ],
+    "20": [
+      "authorize_test_createrequest",
+      "lib_tests_authorize_test_ts"
+    ],
+    "21": [
+      "route_normalizecspreports",
+      "security_csp_report_route_ts"
+    ],
+    "22": [
+      "admin_redirects_stats_route_ts",
+      "route_generaterecommendations"
+    ],
+    "23": [
+      "medical_travel_dossier_email_route_test_ts",
+      "route_test_builddossierpayload"
+    ],
+    "24": [
+      "auth_lib_webauthnheaders_ts",
+      "webauthnheaders_withwebauthnsecurityheaders"
+    ],
+    "25": [
+      "cennik_routes_caching_test_makenextrequest",
+      "tests_cennik_routes_caching_test_ts"
+    ],
+    "26": [
+      "cennik_observability_test_findmetric",
+      "tests_cennik_observability_test_ts"
+    ],
+    "27": [
+      "price_management_route_test_ts"
+    ],
+    "28": [
+      "translations_constants_ts"
+    ],
+    "29": [
+      "bookings_route_test_ts"
+    ],
+    "30": [
+      "bookings_route_ts"
+    ],
+    "31": [
+      "bookings_id_route_ts"
+    ],
+    "32": [
+      "bookings_id_status_route_ts"
+    ],
+    "33": [
+      "bookings_available_slots_route_ts"
+    ],
+    "34": [
+      "bookings_bulk_delete_route_ts"
+    ],
+    "35": [
+      "health_route_ts"
+    ],
+    "36": [
+      "health_ready_route_ts"
+    ],
+    "37": [
+      "locations_route_test_ts"
+    ],
+    "38": [
+      "locations_slug_staff_route_ts"
+    ],
+    "39": [
+      "locations_slug_content_route_ts"
+    ],
+    "40": [
+      "content_locations_route_ts"
+    ],
+    "41": [
+      "gallery_sections_auth_test_ts"
+    ],
+    "42": [
+      "gallery_sections_sectionkey_photos_route_test_ts"
+    ],
+    "43": [
+      "gallery_sections_sectionkey_photos_reorder_route_test_ts"
+    ],
+    "44": [
+      "gallery_sections_photos_all_route_test_ts"
+    ],
+    "45": [
+      "ai_huggingface_ts"
+    ],
+    "46": [
+      "ai_schemas_ts"
+    ],
+    "47": [
+      "availability_route_ts"
+    ],
+    "48": [
+      "admin_redirects_route_ts"
+    ],
+    "49": [
+      "admin_redirects_id_route_ts"
+    ],
+    "50": [
+      "medical_travel_maps_static_route_route_ts"
+    ],
+    "51": [
+      "medical_travel_maps_route_estimate_route_ts"
+    ],
+    "52": [
+      "medical_travel_maps_street_view_route_ts"
+    ],
+    "53": [
+      "contact_route_ts"
+    ],
+    "54": [
+      "patients_route_ts"
+    ],
+    "55": [
+      "patients_patientid_route_ts"
+    ],
+    "56": [
+      "patients_patientid_send_email_route_ts"
+    ],
+    "57": [
+      "patients_patientid_bookings_route_ts"
+    ],
+    "58": [
+      "patients_patientid_bookings_bookingid_route_ts"
+    ],
+    "59": [
+      "patients_patientid_communications_route_ts"
+    ],
+    "60": [
+      "patients_patientid_send_sms_route_ts"
+    ],
+    "61": [
+      "chatbot_message_route_test_ts"
+    ],
+    "62": [
+      "auth_logout_route_ts"
+    ],
+    "63": [
+      "auth_password_route_ts"
+    ],
+    "64": [
+      "auth_me_route_test_ts"
+    ],
+    "65": [
+      "auth_me_route_ts"
+    ],
+    "66": [
+      "auth_login_route_test_ts"
+    ],
+    "67": [
+      "auth_login_route_ts"
+    ],
+    "68": [
+      "auth_register_route_ts"
+    ],
+    "69": [
+      "auth_refresh_route_ts"
+    ],
+    "70": [
+      "procedures_route_test_ts"
+    ],
+    "71": [
+      "procedures_doctor_prices_route_test_ts"
+    ],
+    "72": [
+      "procedures_price_list_route_test_ts"
+    ],
+    "73": [
+      "testimonials_route_test_ts"
+    ],
+    "74": [
+      "visits_route_test_ts"
+    ],
+    "75": [
+      "medieval_travel_lib_config_ts"
+    ],
+    "76": [
+      "medieval_travel_audit_route_ts"
+    ],
+    "77": [
+      "medieval_travel_audit_archive_route_ts"
+    ],
+    "78": [
+      "medieval_travel_entities_entity_route_ts"
+    ],
+    "79": [
+      "dashboard_client_messages_route_ts"
+    ],
+    "80": [
+      "dashboard_client_messages_unread_count_route_ts"
+    ],
+    "81": [
+      "dashboard_prerequisites_route_ts"
+    ],
+    "82": [
+      "tests_public_route_imports_test_ts"
+    ]
+  },
+  "cohesion": {
+    "0": 0.03,
+    "1": 0.03,
+    "2": 0.04,
+    "3": 0.08,
+    "4": 0.11,
+    "5": 0.14,
+    "6": 0.16,
+    "7": 0.2,
+    "8": 0.26,
+    "9": 0.26,
+    "10": 0.33,
+    "11": 0.39,
+    "12": 0.33,
+    "13": 0.67,
+    "14": 0.5,
+    "15": 0.67,
+    "16": 0.5,
+    "17": 0.67,
+    "18": 0.67,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0,
+    "24": 1.0,
+    "25": 1.0,
+    "26": 1.0,
+    "27": 1.0,
+    "28": 1.0,
+    "29": 1.0,
+    "30": 1.0,
+    "31": 1.0,
+    "32": 1.0,
+    "33": 1.0,
+    "34": 1.0,
+    "35": 1.0,
+    "36": 1.0,
+    "37": 1.0,
+    "38": 1.0,
+    "39": 1.0,
+    "40": 1.0,
+    "41": 1.0,
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0,
+    "47": 1.0,
+    "48": 1.0,
+    "49": 1.0,
+    "50": 1.0,
+    "51": 1.0,
+    "52": 1.0,
+    "53": 1.0,
+    "54": 1.0,
+    "55": 1.0,
+    "56": 1.0,
+    "57": 1.0,
+    "58": 1.0,
+    "59": 1.0,
+    "60": 1.0,
+    "61": 1.0,
+    "62": 1.0,
+    "63": 1.0,
+    "64": 1.0,
+    "65": 1.0,
+    "66": 1.0,
+    "67": 1.0,
+    "68": 1.0,
+    "69": 1.0,
+    "70": 1.0,
+    "71": 1.0,
+    "72": 1.0,
+    "73": 1.0,
+    "74": 1.0,
+    "75": 1.0,
+    "76": 1.0,
+    "77": 1.0,
+    "78": 1.0,
+    "79": 1.0,
+    "80": 1.0,
+    "81": 1.0,
+    "82": 1.0
+  },
+  "gods": [
+    {
+      "id": "route_gethandler",
+      "label": "GETHandler()",
+      "degree": 191
+    },
+    {
+      "id": "route_posthandler",
+      "label": "POSTHandler()",
+      "degree": 161
+    },
+    {
+      "id": "route_puthandler",
+      "label": "PUTHandler()",
+      "degree": 73
+    },
+    {
+      "id": "route_deletehandler",
+      "label": "DELETEHandler()",
+      "degree": 55
+    },
+    {
+      "id": "route_get",
+      "label": "GET()",
+      "degree": 34
+    },
+    {
+      "id": "route_patchhandler",
+      "label": "PATCHHandler()",
+      "degree": 27
+    },
+    {
+      "id": "adminauth_requireadminrole",
+      "label": "requireAdminRole()",
+      "degree": 17
+    },
+    {
+      "id": "auth_requirepermission",
+      "label": "requirePermission()",
+      "degree": 14
+    },
+    {
+      "id": "auth_requireadmin",
+      "label": "requireAdmin()",
+      "degree": 11
+    },
+    {
+      "id": "huggingface_core_callhuggingfacewithretries",
+      "label": "callHuggingFaceWithRetries()",
+      "degree": 10
+    }
+  ],
+  "surprises": [
+    {
+      "source": "GETHandler()",
+      "target": "parseIssues()",
+      "source_files": [
+        "/home/iblu/AMC/src/app/api/services/[slug]/route.ts",
+        "/home/iblu/AMC/src/app/api/translations/[entityType]/[entityId]/route.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities; peripheral node `parseIssues()` unexpectedly reaches hub `GETHandler()`"
+    },
+    {
+      "source": "GETHandler()",
+      "target": "fetchLegacySectionPhotos()",
+      "source_files": [
+        "/home/iblu/AMC/src/app/api/services/[slug]/route.ts",
+        "/home/iblu/AMC/src/app/api/gallery-sections/[sectionKey]/photos/route.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities; peripheral node `fetchLegacySectionPhotos()` unexpectedly reaches hub `GETHandler()`"
+    },
+    {
+      "source": "GETHandler()",
+      "target": "requirePriceManage()",
+      "source_files": [
+        "/home/iblu/AMC/src/app/api/services/[slug]/route.ts",
+        "/home/iblu/AMC/src/app/api/price-management/auth.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "GETHandler()",
+      "target": "GET()",
+      "source_files": [
+        "/home/iblu/AMC/src/app/api/services/[slug]/route.ts",
+        "/home/iblu/AMC/src/app/api/performance-metrics/route.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "GETHandler()",
+      "target": "requireTranslationPermission()",
+      "source_files": [
+        "/home/iblu/AMC/src/app/api/services/[slug]/route.ts",
+        "/home/iblu/AMC/src/app/api/translations/rbac.ts"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `POSTHandler()` connect `Community 1` to `Community 0`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 11`?",
+      "why": "High betweenness centrality (0.338) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `GETHandler()` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 6`, `Community 7`, `Community 9`?",
+      "why": "High betweenness centrality (0.338) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `GET()` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 6`, `Community 7`, `Community 9`, `Community 10`?",
+      "why": "High betweenness centrality (0.105) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 18 inferred relationships involving `GETHandler()` (e.g. with `requirePriceManage()` and `GET()`) actually correct?",
+      "why": "`GETHandler()` has 18 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 24 inferred relationships involving `POSTHandler()` (e.g. with `requirePriceManage()` and `GET()`) actually correct?",
+      "why": "`POSTHandler()` has 24 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 22 inferred relationships involving `PUTHandler()` (e.g. with `requireImagesManage()` and `isSupportedTranslationEntity()`) actually correct?",
+      "why": "`PUTHandler()` has 22 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 16 inferred relationships involving `DELETEHandler()` (e.g. with `requirePriceManage()` and `GET()`) actually correct?",
+      "why": "`DELETEHandler()` has 16 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
+}

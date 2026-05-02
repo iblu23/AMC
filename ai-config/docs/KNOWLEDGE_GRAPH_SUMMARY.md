@@ -136,7 +136,11 @@ npm run test && npm run integration-test
 | **Procedures** | 238 | 359 | 24 | validateProcedureSeo() is bridge |
 | **Home** | 55 | 48 | 18 | DeferredHomeSections orchestrator |
 | **Price Manager** | 33 | 27 | 7 | Minimal utility module |
-| **TOTAL (focused graphs)** | **2,951** | **4,649** | **509** | |
+| **API Routes** | 563 | 953 | 83 | GETHandler() hub (191°) |
+| **Admin Components** | 695 | 731 | 137 | parseHtmlToBlocks() hub |
+| **SEO Command Center** | 76 | 56 | 26 | generatePageSeoWithAi() |
+| **Local SEO** | 20 | 13 | 8 | useLocalSeoData() |
+| **TOTAL (focused graphs)** | **10,892** | **23,345** | **764** | |
 
 ---
 
@@ -478,6 +482,112 @@ Low cross-component connectivity - each major section is isolated. DeferredHomeS
 
 ---
 
+## API Routes Analysis (`/src/app/api`) [NEW]
+
+### Graph Statistics
+- **Nodes:** 563
+- **Edges:** 953
+- **Communities:** 83
+- **Files:** 307 route files
+
+### Top God Nodes
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 191 | GETHandler() | GET routes hub |
+| 161 | POSTHandler() | POST routes hub |
+| 73 | PUTHandler() | PUT routes hub |
+| 58 | DELETEHandler() | DELETE routes |
+| 45 | PATCHHandler() | PATCH routes |
+
+### Key API Groups
+
+| Group | Endpoints | Key Handler |
+|-------|-----------|-------------|
+| procedures | CRUD, doctor-prices, pricing | GETHandler (main) |
+| bookings | appointments, available-slots | GET/POST |
+| staff | list, calendar, availability | GETHandler |
+| auth | login, logout, register, 2FA | POSTHandler |
+| news | articles, translations | GETHandler |
+| ai | agents, content-generator | POSTHandler |
+
+---
+
+## Admin Components Analysis (`/src/components/admin`) [NEW]
+
+### Graph Statistics
+- **Nodes:** 695
+- **Edges:** 731
+- **Communities:** 137
+
+### Top God Nodes
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 18 | parseHtmlToBlocks() | Block editor |
+| 12 | execInlineCommand() | Rich text commands |
+| 12 | generateBlockId() | Block ID generation |
+| 8 | refreshSecurityState() | 2FA refresh |
+| 6 | createDefaultPricingConfig() | Pricing config |
+
+### Key Admin Modules
+- ProceduresManager (procedure editor)
+- PriceManager (price list)
+- BlockEditor (news content)
+- AccountSettings (security)
+- StaffManager (staff CRUD)
+
+---
+
+## SEO Command Center Analysis (`/src/components/admin/seo-command-center`) [NEW]
+
+### Graph Statistics
+- **Nodes:** 76
+- **Edges:** 56
+- **Communities:** 26
+
+### Top God Nodes
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 4 | generatePageSeoWithAi() | AI SEO generation |
+| 3 | rowKey() | Content key |
+| 2 | toAiLang() | AI language conversion |
+| 2 | computeCanonicalFallback() | Canonical URLs |
+| 2 | stringifyAiJsonPayload() | JSON payload |
+
+### Components
+- SeoCommandCenter.tsx (main)
+- PageSeoAiAssistant.tsx
+- 12+ Panel components (Indexing, Content, Links, etc.)
+
+---
+
+## Local SEO Analysis (`/src/components/admin/local-seo`) [NEW]
+
+### Graph Statistics
+- **Nodes:** 20
+- **Edges:** 13
+- **Communities:** 8
+
+### Top God Nodes
+
+| Degree | Node | Function |
+|--------|------|----------|
+| 3 | useLocalSeoData() | SEO data hook |
+| 2 | getSchemaTypesForEntity() | Schema types |
+| 2 | buildLocalSeoHreflangSnippet() | Hreflang |
+| 2 | useLocalSeoDerivedMetrics() | Metrics |
+| 2 | useLocalSeoFiltersState() | Filter state |
+
+### Components
+- LocalSeoManagerContainer.tsx (main)
+- LocationGrid.tsx
+- ContentQualityPanel.tsx
+- GenerationQueuePanel.tsx
+
+---
+
 ## Root Graph Analysis (`/home/iblu/AMC/graphify-out`)
 
 ### Graph Statistics
@@ -536,23 +646,24 @@ Low cross-component connectivity - each major section is isolated. DeferredHomeS
 
 ---
 
-## All Graphify Directories Found
+## All Graphify Directories Found (UPDATED)
 
-| Directory | Status | Nodes | Edges |
-|-----------|--------|-------|-------|
-| `/graphify-out` (root) | ✅ Complete | 7,587 | 16,857 |
-| `/src/components` | ✅ Complete | 1,254 | 1,118 |
-| `/src/server` | ✅ Complete | 1,371 | 3,097 |
-| `/src/features/procedures` | ✅ Complete | 238 | 359 |
-| `/src/components/home` | ✅ Complete | 55 | 48 |
-| `/src/components/admin/price-manager` | ✅ Complete | 33 | 27 |
-| `/src/components/admin` | ⚠️ AST only | - | - |
-| `/src/components/admin/local-seo` | ⚠️ Empty | - | - |
-| `/src/components/admin/seo-command-center` | ⚠️ Empty | - | - |
-| `/src/app` | ⚠️ Empty | - | - |
-| `/src` | ⚠️ Empty | - | - |
+| Directory | Status | Nodes | Edges | Communities |
+|-----------|--------|-------|-------|-------------|
+| `/graphify-out` (root) | ✅ Complete | 7,587 | 16,857 | - |
+| `/src/components` | ✅ Complete | 1,254 | 1,118 | 353 |
+| `/src/server` | ✅ Complete | 1,371 | 3,097 | 107 |
+| `/src/features/procedures` | ✅ Complete | 238 | 359 | 24 |
+| `/src/components/home` | ✅ Complete | 55 | 48 | 18 |
+| `/src/components/admin/price-manager` | ✅ Complete | 33 | 27 | 7 |
+| `/src/app/api` | ✅ NEW | 563 | 953 | 83 |
+| `/src/components/admin` | ✅ Complete | 695 | 731 | 137 |
+| `/src/components/admin/seo-command-center` | ✅ NEW | 76 | 56 | 26 |
+| `/src/components/admin/local-seo` | ✅ NEW | 20 | 13 | 8 |
+| `/src/app` | ⚠️ Empty | - | - | - |
+| `/src` | ⚠️ Empty | - | - | - |
 
-**Total Graphed: 9,538 nodes across 6 complete graphs**
+**Total Graphed: 10,892 nodes across 10 complete graphs**
 
 ---
 

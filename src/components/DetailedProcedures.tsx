@@ -36,13 +36,10 @@ import PricingHeaderPanel from './pricing/PricingHeaderPanel';
 import type { PriceListFilterChip } from './pricing/priceListFilters';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
-const ProcedureModal = dynamic(
-    () => import('./ProcedureModalBridge').then((mod) => mod.ProcedureModal),
-    {
-        ssr: false,
-        loading: () => null,
-    }
-);
+const ProcedureModal = dynamic(() => import('./ProcedureModalBridge'), {
+    ssr: false,
+    loading: () => null,
+});
 
 type ProcedureCategoryView = {
     key: string;

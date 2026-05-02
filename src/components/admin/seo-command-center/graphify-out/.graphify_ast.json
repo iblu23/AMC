@@ -1,0 +1,2268 @@
+{
+  "nodes": [
+    {
+      "id": "seo_command_center_pageseoaiassistant_tsx",
+      "label": "PageSeoAiAssistant.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "pageseoaihelpers_ts",
+      "label": "pageSeoAiHelpers.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "pageseoaihelpers_toailang",
+      "label": "toAiLang()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L31"
+    },
+    {
+      "id": "pageseoaihelpers_computecanonicalfallback",
+      "label": "computeCanonicalFallback()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L38"
+    },
+    {
+      "id": "pageseoaihelpers_stringifyaijsonpayload",
+      "label": "stringifyAiJsonPayload()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L48"
+    },
+    {
+      "id": "pageseoaihelpers_buildpageseooverridebreakdown",
+      "label": "buildPageSeoOverrideBreakdown()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L75"
+    },
+    {
+      "id": "pageseoaihelpers_generatepageseowithai",
+      "label": "generatePageSeoWithAi()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L201"
+    },
+    {
+      "id": "seo_command_center_seocommandcenter_tsx",
+      "label": "SeoCommandCenter.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "seocommandcenter_parsepanelfromhash",
+      "label": "parsePanelFromHash()",
+      "file_type": "code",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L141"
+    },
+    {
+      "id": "seocommandcenter_setpanelhash",
+      "label": "setPanelHash()",
+      "file_type": "code",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L150"
+    },
+    {
+      "id": "seocommandcenter_onhashchange",
+      "label": "onHashChange()",
+      "file_type": "code",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L187"
+    },
+    {
+      "id": "seo_command_center_components_httpstatusauditpanel_tsx",
+      "label": "HttpStatusAuditPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "httpstatusauditpanel_togglegroup",
+      "label": "toggleGroup()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L80"
+    },
+    {
+      "id": "seo_command_center_components_robotsvalidator_tsx",
+      "label": "RobotsValidator.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "robotsvalidator_handlecopypath",
+      "label": "handleCopyPath()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L30"
+    },
+    {
+      "id": "seo_command_center_components_canonicalpresetseditor_tsx",
+      "label": "CanonicalPresetsEditor.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/CanonicalPresetsEditor.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "canonicalpresetseditor_handlecopy",
+      "label": "handleCopy()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/CanonicalPresetsEditor.tsx",
+      "source_location": "L20"
+    },
+    {
+      "id": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "label": "PageSpeedLivePanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "pagespeedlivepanel_scorecolor",
+      "label": "scoreColor()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L21"
+    },
+    {
+      "id": "pagespeedlivepanel_scorebg",
+      "label": "scoreBg()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L26"
+    },
+    {
+      "id": "pagespeedlivepanel_formatms",
+      "label": "formatMs()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L31"
+    },
+    {
+      "id": "pagespeedlivepanel_pagespeedlivepanel",
+      "label": "PageSpeedLivePanel()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L37"
+    },
+    {
+      "id": "seo_command_center_components_hreflangmatrixviewer_tsx",
+      "label": "HreflangMatrixViewer.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "hreflangmatrixviewer_togglelocale",
+      "label": "toggleLocale()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L46"
+    },
+    {
+      "id": "seo_command_center_components_sslauditpanel_tsx",
+      "label": "SslAuditPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/SslAuditPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "label": "StructuredDataValidatorPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "structureddatavalidatorpanel_toggle",
+      "label": "toggle()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L29"
+    },
+    {
+      "id": "seo_command_center_components_redirectauditpanel_tsx",
+      "label": "RedirectAuditPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "redirectauditpanel_handlecopy",
+      "label": "handleCopy()",
+      "file_type": "code",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L34"
+    },
+    {
+      "id": "seo_command_center_panels_contentseopanel_tsx",
+      "label": "ContentSeoPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "contentseopanel_handlesaveconfig",
+      "label": "handleSaveConfig()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L95"
+    },
+    {
+      "id": "contentseopanel_run",
+      "label": "run()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L438"
+    },
+    {
+      "id": "contentseopanel_rowkey",
+      "label": "rowKey()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L557"
+    },
+    {
+      "id": "contentseopanel_save",
+      "label": "save()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L559"
+    },
+    {
+      "id": "contentseopanel_suggest",
+      "label": "suggest()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L578"
+    },
+    {
+      "id": "seo_command_center_panels_indexingpanel_tsx",
+      "label": "IndexingPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "indexingpanel_getstatusicon",
+      "label": "getStatusIcon()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L33"
+    },
+    {
+      "id": "indexingpanel_handlerefresh",
+      "label": "handleRefresh()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L244"
+    },
+    {
+      "id": "indexingpanel_handlerequestindex",
+      "label": "handleRequestIndex()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L251"
+    },
+    {
+      "id": "seo_command_center_panels_linkhealthpanel_tsx",
+      "label": "LinkHealthPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "linkhealthpanel_issuebadge",
+      "label": "IssueBadge()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "seo_command_center_panels_bulkactionspanel_tsx",
+      "label": "BulkActionsPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "bulkactionspanel_run",
+      "label": "run()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L120"
+    },
+    {
+      "id": "bulkactionspanel_previewfindreplace",
+      "label": "previewFindReplace()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L149"
+    },
+    {
+      "id": "bulkactionspanel_savepreset",
+      "label": "savePreset()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L174"
+    },
+    {
+      "id": "bulkactionspanel_loadpreset",
+      "label": "loadPreset()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L196"
+    },
+    {
+      "id": "bulkactionspanel_decideapproval",
+      "label": "decideApproval()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L208"
+    },
+    {
+      "id": "seo_command_center_panels_advancedpanel_tsx",
+      "label": "AdvancedPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "advancedpanel_handlechange",
+      "label": "handleChange()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L37"
+    },
+    {
+      "id": "advancedpanel_handlesave",
+      "label": "handleSave()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L51"
+    },
+    {
+      "id": "seo_command_center_panels_offpagepanel_tsx",
+      "label": "OffPagePanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/OffPagePanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "seo_command_center_panels_mobileuxpanel_tsx",
+      "label": "MobileUxPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "mobileuxpanel_handlesaveuxconfig",
+      "label": "handleSaveUxConfig()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L76"
+    },
+    {
+      "id": "mobileuxpanel_copy",
+      "label": "copy()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L756"
+    },
+    {
+      "id": "seo_command_center_panels_basiconpagepanel_tsx",
+      "label": "BasicOnPagePanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BasicOnPagePanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "basiconpagepanel_basiconpagepanel",
+      "label": "BasicOnPagePanel()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/BasicOnPagePanel.tsx",
+      "source_location": "L4"
+    },
+    {
+      "id": "seo_command_center_panels_technicalseopanel_tsx",
+      "label": "TechnicalSeoPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "technicalseopanel_addrule",
+      "label": "addRule()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L57"
+    },
+    {
+      "id": "technicalseopanel_removerule",
+      "label": "removeRule()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L64"
+    },
+    {
+      "id": "technicalseopanel_updaterule",
+      "label": "updateRule()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L71"
+    },
+    {
+      "id": "technicalseopanel_handlesave",
+      "label": "handleSave()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L78"
+    },
+    {
+      "id": "seo_command_center_panels_sitemappanel_tsx",
+      "label": "SitemapPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "sitemappanel_ispreviewable",
+      "label": "isPreviewable()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "sitemappanel_togglesegment",
+      "label": "toggleSegment()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L86"
+    },
+    {
+      "id": "sitemappanel_handlesave",
+      "label": "handleSave()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L98"
+    },
+    {
+      "id": "sitemappanel_async",
+      "label": "async()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L311"
+    },
+    {
+      "id": "sitemappanel_handlekeydown",
+      "label": "handleKeyDown()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L591"
+    },
+    {
+      "id": "sitemappanel_handlesavecustom",
+      "label": "handleSaveCustom()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L598"
+    },
+    {
+      "id": "sitemappanel_handledeletecustom",
+      "label": "handleDeleteCustom()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L624"
+    },
+    {
+      "id": "sitemappanel_handledownload",
+      "label": "handleDownload()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L652"
+    },
+    {
+      "id": "seo_command_center_panels_overviewpanel_tsx",
+      "label": "OverviewPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/OverviewPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "seo_command_center_panels_globalspanel_tsx",
+      "label": "GlobalsPanel.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "globalspanel_globalspanel",
+      "label": "GlobalsPanel()",
+      "file_type": "code",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L13"
+    },
+    {
+      "id": "panels_types_ts",
+      "label": "types.ts",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "seo_command_center_editors_pageseoeditor_tsx",
+      "label": "PageSeoEditor.tsx",
+      "file_type": "code",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "tests_seocommandcenter_test_tsx",
+      "label": "SeoCommandCenter.test.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/__tests__/SeoCommandCenter.test.tsx",
+      "source_location": "L1"
+    }
+  ],
+  "edges": [
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "seoscorepanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_pageseoaiassistant_tsx",
+      "target": "seo_command_center_pageseoaihelpers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/PageSeoAiAssistant.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "pageseoaihelpers_toailang",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "pageseoaihelpers_computecanonicalfallback",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "pageseoaihelpers_stringifyaijsonpayload",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L48",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "pageseoaihelpers_buildpageseooverridebreakdown",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L75",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_ts",
+      "target": "pageseoaihelpers_generatepageseowithai",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L201",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_generatepageseowithai",
+      "target": "pageseoaihelpers_computecanonicalfallback",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L220",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_generatepageseowithai",
+      "target": "pageseoaihelpers_toailang",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L240",
+      "weight": 1.0
+    },
+    {
+      "source": "pageseoaihelpers_generatepageseowithai",
+      "target": "pageseoaihelpers_stringifyaijsonpayload",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/pageSeoAiHelpers.ts",
+      "source_location": "L256",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_overviewpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_basiconpagepanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_technicalseopanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_mobileuxpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_contentseopanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_indexingpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_offpagepanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_advancedpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_sitemappanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_globalspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_bulkactionspanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seo_command_center_panels_linkhealthpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seocommandcenter_parsepanelfromhash",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L141",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seocommandcenter_setpanelhash",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L150",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_seocommandcenter_tsx",
+      "target": "seocommandcenter_onhashchange",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L187",
+      "weight": 1.0
+    },
+    {
+      "source": "seocommandcenter_onhashchange",
+      "target": "seocommandcenter_parsepanelfromhash",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/SeoCommandCenter.tsx",
+      "source_location": "L187",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_httpstatusauditpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_httpstatusauditpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_httpstatusauditpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_httpstatusauditpanel_tsx",
+      "target": "httpstatusaudit",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_httpstatusauditpanel_tsx",
+      "target": "httpstatusauditpanel_togglegroup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HttpStatusAuditPanel.tsx",
+      "source_location": "L80",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_robotsvalidator_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_robotsvalidator_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_robotsvalidator_tsx",
+      "target": "globalseoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_robotsvalidator_tsx",
+      "target": "robotsvalidator",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_robotsvalidator_tsx",
+      "target": "robotsvalidator_handlecopypath",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RobotsValidator.tsx",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_canonicalpresetseditor_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/CanonicalPresetsEditor.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_canonicalpresetseditor_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/CanonicalPresetsEditor.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_canonicalpresetseditor_tsx",
+      "target": "canonicalpresets",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/CanonicalPresetsEditor.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_canonicalpresetseditor_tsx",
+      "target": "canonicalpresetseditor_handlecopy",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/CanonicalPresetsEditor.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "pagespeedlivepanel_scorecolor",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "pagespeedlivepanel_scorebg",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "pagespeedlivepanel_formatms",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_pagespeedlivepanel_tsx",
+      "target": "pagespeedlivepanel_pagespeedlivepanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/PageSpeedLivePanel.tsx",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_hreflangmatrixviewer_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_hreflangmatrixviewer_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_hreflangmatrixviewer_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_hreflangmatrixviewer_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_hreflangmatrixviewer_tsx",
+      "target": "hreflangmatrixviewer_togglelocale",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/HreflangMatrixViewer.tsx",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_sslauditpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/SslAuditPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_sslauditpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/SslAuditPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_sslauditpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/SslAuditPanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_sslauditpanel_tsx",
+      "target": "sslaudit",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/SslAuditPanel.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "target": "structureddatavalidator",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_structureddatavalidatorpanel_tsx",
+      "target": "structureddatavalidatorpanel_toggle",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/StructuredDataValidatorPanel.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_redirectauditpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_redirectauditpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_redirectauditpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_redirectauditpanel_tsx",
+      "target": "redirectaudit",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_components_redirectauditpanel_tsx",
+      "target": "redirectauditpanel_handlecopy",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/components/RedirectAuditPanel.tsx",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "seo_command_center_editors_pageseoeditor",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "contentseopanel_handlesaveconfig",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L95",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "contentseopanel_run",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L438",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "contentseopanel_rowkey",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L557",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "contentseopanel_save",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L559",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_contentseopanel_tsx",
+      "target": "contentseopanel_suggest",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L578",
+      "weight": 1.0
+    },
+    {
+      "source": "contentseopanel_save",
+      "target": "contentseopanel_rowkey",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L560",
+      "weight": 1.0
+    },
+    {
+      "source": "contentseopanel_suggest",
+      "target": "contentseopanel_rowkey",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/ContentSeoPanel.tsx",
+      "source_location": "L579",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "seo_command_center_editors_pageseoeditor",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "indexingpanel_getstatusicon",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "indexingpanel_handlerefresh",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L244",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_indexingpanel_tsx",
+      "target": "indexingpanel_handlerequestindex",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/IndexingPanel.tsx",
+      "source_location": "L251",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_linkhealthpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_linkhealthpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_linkhealthpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_linkhealthpanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_linkhealthpanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_linkhealthpanel_tsx",
+      "target": "linkhealthpanel_issuebadge",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/LinkHealthPanel.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "bulkactionspanel_run",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L120",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "bulkactionspanel_previewfindreplace",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L149",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "bulkactionspanel_savepreset",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L174",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "bulkactionspanel_loadpreset",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L196",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_bulkactionspanel_tsx",
+      "target": "bulkactionspanel_decideapproval",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BulkActionsPanel.tsx",
+      "source_location": "L208",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_advancedpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_advancedpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_advancedpanel_tsx",
+      "target": "seo_command_center_editors_pageseoeditor",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_advancedpanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_advancedpanel_tsx",
+      "target": "advancedpanel_handlechange",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_advancedpanel_tsx",
+      "target": "advancedpanel_handlesave",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/AdvancedPanel.tsx",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_offpagepanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OffPagePanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_offpagepanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OffPagePanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "mobileuxpanel_handlesaveuxconfig",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L76",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_mobileuxpanel_tsx",
+      "target": "mobileuxpanel_copy",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/MobileUxPanel.tsx",
+      "source_location": "L756",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_basiconpagepanel_tsx",
+      "target": "seo_command_center_editors_pageseoeditor",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BasicOnPagePanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_basiconpagepanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BasicOnPagePanel.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_basiconpagepanel_tsx",
+      "target": "basiconpagepanel_basiconpagepanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/BasicOnPagePanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "globalseoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "globalseoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_pageseoaiassistant",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_robotsvalidator",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_canonicalpresetseditor",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_hreflangmatrixviewer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_redirectauditpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_httpstatusauditpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_structureddatavalidatorpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_sslauditpanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_components_pagespeedlivepanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "technicalseopanel_addrule",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L57",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "technicalseopanel_removerule",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L64",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "technicalseopanel_updaterule",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_technicalseopanel_tsx",
+      "target": "technicalseopanel_handlesave",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/TechnicalSeoPanel.tsx",
+      "source_location": "L78",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "globalseoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_ispreviewable",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_togglesegment",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L86",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_handlesave",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L98",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_async",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L311",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_async",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L361",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_handlekeydown",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L591",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_handlesavecustom",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L598",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_handledeletecustom",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L624",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_sitemappanel_tsx",
+      "target": "sitemappanel_handledownload",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/SitemapPanel.tsx",
+      "source_location": "L652",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_overviewpanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OverviewPanel.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_overviewpanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OverviewPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_overviewpanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OverviewPanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_overviewpanel_tsx",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OverviewPanel.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_overviewpanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/OverviewPanel.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_globalspanel_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_globalspanel_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_globalspanel_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_globalspanel_tsx",
+      "target": "globalseoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_globalspanel_tsx",
+      "target": "seo_command_center_panels_types",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_panels_globalspanel_tsx",
+      "target": "globalspanel_globalspanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/panels/GlobalsPanel.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "panels_types_ts",
+      "target": "seo",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/panels/types.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "seoscorepanel",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "client_logger",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "adminapi",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "seo_command_center_editors_pageseoeditor_tsx",
+      "target": "seo_command_center_pageseoaihelpers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "seo-command-center/editors/PageSeoEditor.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "tests_seocommandcenter_test_tsx",
+      "target": "react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/__tests__/SeoCommandCenter.test.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "tests_seocommandcenter_test_tsx",
+      "target": "vitest",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/__tests__/SeoCommandCenter.test.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "tests_seocommandcenter_test_tsx",
+      "target": "seocommandcenter",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/admin/seo-command-center/__tests__/SeoCommandCenter.test.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

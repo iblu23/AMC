@@ -14,7 +14,7 @@ import {
     montserratFont,
 } from '@/lib/fonts';
 import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
-import { GlobalPerformanceRuntime } from '@/components/performance/GlobalPerformanceRuntime';
+import { GlobalPerformanceRuntime } from '../components/performance/GlobalPerformanceRuntime';
 import { VercelInsights } from './components/VercelInsights';
 
 const ROOT_SOCIAL_IMAGE = {

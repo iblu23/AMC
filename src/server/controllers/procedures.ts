@@ -354,6 +354,14 @@ function normalizePriceDescriptionKey(value: string | null | undefined) {
     return normalized.length > 0 ? normalized : '__default__';
 }
 
+function formatZodErrorDetails(error: ZodError) {
+    return error.issues.slice(0, 10).map((issue) => ({
+        path: issue.path.map(String).join('.'),
+        message: issue.message,
+        code: issue.code,
+    }));
+}
+
 async function buildProcedurePricingResponse(input: {
     procedure: Record<string, unknown>;
     lang?: string;
@@ -592,7 +600,14 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
     }
 
     if (error instanceof ZodError) {
-        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Invalid payload',
+                details: formatZodErrorDetails(error),
+            },
+            { status: 400 }
+        );
     }
 
     if (error instanceof ProceduresDomainError) {

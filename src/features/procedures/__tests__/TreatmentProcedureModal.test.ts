@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { mapTreatmentToModalState, type Treatment } from '@/features/procedures/components';
+import {
+    getProcedureModalContentVisibility,
+    mapTreatmentToModalState,
+    type Treatment,
+} from '@/features/procedures/components';
 
 describe('mapTreatmentToModalState', () => {
     it('maps treatment content and falls back by locale: current -> pl -> en', () => {
@@ -83,6 +87,92 @@ describe('mapTreatmentToModalState', () => {
             id: 'media-1',
             alt: 'Alt PL',
             caption: 'Caption EN',
+        });
+    });
+});
+
+describe('getProcedureModalContentVisibility', () => {
+    const legacyTreatment: Treatment = {
+        id: 'legacy-procedure',
+        name: 'Legacy procedure',
+        summary: 'Legacy short description',
+        indications: ['Legacy requirement'],
+        dosage: '',
+        administrationRoute: '',
+        duration: '',
+        contraindications: [],
+        sideEffects: ['Legacy adverse event'],
+        notes: 'Legacy detailed description',
+    };
+
+    it('hides every legacy content block when structured sections are present', () => {
+        const state = mapTreatmentToModalState(
+            {
+                ...legacyTreatment,
+                structuredSections: [
+                    {
+                        id: 'section-about',
+                        type: 'about',
+                        title: 'O zabiegu',
+                        summary: '',
+                        body: 'Modern structured body',
+                        bullets: [],
+                        cta: '',
+                        order: 0,
+                        isCollapsed: false,
+                        media: [],
+                    },
+                ],
+            },
+            'pl',
+            'trigger-modern'
+        );
+
+        const visibility = getProcedureModalContentVisibility(state.content, false, true);
+
+        expect(visibility).toMatchObject({
+            showHeaderSummary: false,
+            showOverviewSummary: false,
+            showLegacyIndicationsColumn: false,
+            showOverviewSection: false,
+            showStructuredSections: true,
+            showLegacySafetySection: false,
+            showLegacyNotesArticle: false,
+            showAdditionalDetailsSection: false,
+            showLoadingSkeleton: false,
+        });
+    });
+
+    it('shows a loading skeleton instead of optimistic legacy copy while details load', () => {
+        const state = mapTreatmentToModalState(legacyTreatment, 'pl', 'trigger-loading');
+
+        const visibility = getProcedureModalContentVisibility(state.content, true, true);
+
+        expect(visibility).toMatchObject({
+            showHeaderSummary: false,
+            showOverviewSection: false,
+            showStructuredSections: false,
+            showLegacySafetySection: false,
+            showLegacyNotesArticle: false,
+            showLoadingSkeleton: true,
+        });
+    });
+
+    it('keeps legacy content as a fallback only when no structured sections exist', () => {
+        const state = mapTreatmentToModalState(legacyTreatment, 'pl', 'trigger-legacy');
+
+        const visibility = getProcedureModalContentVisibility(state.content, false, true);
+
+        expect(visibility).toMatchObject({
+            showHeaderSummary: true,
+            showOverviewSummary: true,
+            showLegacyIndicationsColumn: true,
+            showOverviewSection: true,
+            showStructuredSections: false,
+            showLegacySafetySection: true,
+            showLegacyNotesArticle: true,
+            showAdditionalDetailsSection: true,
+            showLoadingSkeleton: false,
         });
     });
 });
