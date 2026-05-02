@@ -794,20 +794,13 @@
                     }
                 }
             }
-        }
-    },
-    "procedures": {
-        "chooseCategory": "Kategorie auswählen",
-        "chooseCategoryDesc": "Entdecken Sie verfügbare Eingriffe in der gewählten Kategorie.",
-        "details": "Details",
-        "procedure": "Eingriff",
-        "procedures": "Eingriffe"
-    },
-    "proceduresDetailed": {
+        },
         "categoryTitles": {
             "chirurgia_plastyczna": "Plastische Chirurgie",
             "medycyna_estetyczna": "Ästhetische Medizin",
             "ginekologia_estetyczna": "Ästhetische Gynäkologie",
+            "ginekologia": "Gynäkologie",
+            "urologia": "Urologie",
             "laryngologia": "Laryngologie",
             "ortopedia": "Orthopädie",
             "chirurgia_ogolna": "Allgemeinchirurgie",
@@ -821,6 +814,8 @@
             "chirurgia_plastyczna": "Präzise Eingriffe zur Verfeinerung von Gesichtszügen und Körperkonturen.",
             "medycyna_estetyczna": "Gezielte Verjüngungsbehandlungen und moderne Verbesserung der Hautqualität.",
             "ginekologia_estetyczna": "Spezialisierte Verfahren für Komfort, Selbstvertrauen und intimes Wohlbefinden.",
+            "ginekologia": "Umfassende gynäkologische Versorgung mit Diagnostik, Behandlung und ganzheitlicher Betreuung.",
+            "urologia": "Umfassende Behandlung urologischer Erkrankungen mit modernster Technologie.",
             "laryngologia": "Moderne Hals-Nasen-Ohren-Behandlungen mit Fokus auf Funktion und Komfort.",
             "ortopedia": "Behandlung von Gelenken, Verletzungen und Beweglichkeit mit fortschrittlicher orthopädischer Planung.",
             "chirurgia_ogolna": "Ausgewählte chirurgische Eingriffe mit einem konsequent sicherheitsorientierten Standard.",
@@ -841,6 +836,13 @@
             "konsultacje": "Beratungen",
             "chirurgia_plastyczna": "Plastische Chirurgie"
         }
+    },
+    "procedures": {
+        "chooseCategory": "Kategorie auswählen",
+        "chooseCategoryDesc": "Entdecken Sie verfügbare Eingriffe in der gewählten Kategorie.",
+        "details": "Details",
+        "procedure": "Eingriff",
+        "procedures": "Eingriffe"
     },
     "staff": {
         "title": "Unser",

@@ -803,20 +803,13 @@
                     }
                 }
             }
-        }
-    },
-    "procedures": {
-        "chooseCategory": "Choose a category",
-        "chooseCategoryDesc": "Explore available procedures in the selected category.",
-        "details": "Details",
-        "procedure": "procedure",
-        "procedures": "procedures"
-    },
-    "proceduresDetailed": {
+        },
         "categoryTitles": {
             "chirurgia_plastyczna": "Plastic Surgery",
             "medycyna_estetyczna": "Aesthetic Medicine",
             "ginekologia_estetyczna": "Aesthetic Gynecology",
+            "ginekologia": "Gynecology",
+            "urologia": "Urology",
             "laryngologia": "Laryngology",
             "ortopedia": "Orthopedics",
             "chirurgia_ogolna": "General Surgery",
@@ -830,6 +823,8 @@
             "chirurgia_plastyczna": "Precision procedures for facial harmony and body contouring.",
             "medycyna_estetyczna": "Targeted rejuvenation treatments and skin-quality enhancement.",
             "ginekologia_estetyczna": "Specialized procedures focused on comfort, confidence, and intimate wellbeing.",
+            "ginekologia": "Comprehensive gynaecological care combining diagnostics, treatment, and patient wellbeing.",
+            "urologia": "Comprehensive treatment for urological conditions with state-of-the-art technology.",
             "laryngologia": "Modern ear, nose, and throat treatments tailored to function and comfort.",
             "ortopedia": "Joint, injury, and mobility care supported by advanced orthopedic planning.",
             "chirurgia_ogolna": "Selected surgical procedures delivered with a safety-first clinical standard.",
@@ -850,6 +845,13 @@
             "konsultacje": "Consultations",
             "chirurgia_plastyczna": "Plastic Surgery"
         }
+    },
+    "procedures": {
+        "chooseCategory": "Choose a category",
+        "chooseCategoryDesc": "Explore available procedures in the selected category.",
+        "details": "Details",
+        "procedure": "procedure",
+        "procedures": "procedures"
     },
     "staff": {
         "title": "Our",

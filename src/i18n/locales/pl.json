@@ -794,20 +794,13 @@
                     }
                 }
             }
-        }
-    },
-    "procedures": {
-        "chooseCategory": "Wybierz kategorię",
-        "chooseCategoryDesc": "Poznaj dostępne zabiegi w wybranej kategorii.",
-        "details": "Szczegóły",
-        "procedure": "zabieg",
-        "procedures": "zabiegi"
-    },
-    "proceduresDetailed": {
+        },
         "categoryTitles": {
             "chirurgia_plastyczna": "Chirurgia Plastyczna",
             "medycyna_estetyczna": "Medycyna Estetyczna",
             "ginekologia_estetyczna": "Ginekologia Estetyczna",
+            "ginekologia": "Ginekologia",
+            "urologia": "Urologia",
             "laryngologia": "Laryngologia",
             "ortopedia": "Ortopedia",
             "chirurgia_ogolna": "Chirurgia Ogólna",
@@ -821,6 +814,8 @@
             "chirurgia_plastyczna": "Precyzyjne zabiegi modelujące sylwetkę i rysy twarzy.",
             "medycyna_estetyczna": "Celowane terapie odmładzające i poprawiające jakość skóry.",
             "ginekologia_estetyczna": "Specjalistyczne procedury wspierające komfort, pewność siebie i dobrostan intymny.",
+            "ginekologia": "Kompleksowa opieka ginekologiczna łącząca diagnostykę, leczenie i troskę o dobrostanie pacjentki.",
+            "urologia": "Kompleksowe leczenie schorzeń urologicznych z zastosowaniem nowoczesnych technologii.",
             "laryngologia": "Nowoczesne zabiegi w obrębie nosa, gardła i uszu z naciskiem na funkcję i komfort.",
             "ortopedia": "Opieka nad stawami, urazami i mobilnością oparta na zaawansowanym planowaniu ortopedycznym.",
             "chirurgia_ogolna": "Wybrane procedury chirurgiczne prowadzone w standardzie safety-first.",
@@ -841,6 +836,13 @@
             "konsultacje": "Konsultacje",
             "chirurgia_plastyczna": "Chirurgia Plastyczna"
         }
+    },
+    "procedures": {
+        "chooseCategory": "Wybierz kategorię",
+        "chooseCategoryDesc": "Poznaj dostępne zabiegi w wybranej kategorii.",
+        "details": "Szczegóły",
+        "procedure": "zabieg",
+        "procedures": "zabiegi"
     },
     "staff": {
         "title": "Nasz",
