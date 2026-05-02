@@ -40,12 +40,16 @@ Core responsibilities:
 
 const HUGGINGFACE_MODELS = [
     { value: 'Qwen/Qwen2.5-72B-Instruct', label: 'Qwen 2.5 72B Instruct (Recommended)' },
+    { value: 'openai/gpt-oss-120b', label: 'OpenAI GPT-OSS 120B (Open Source via HF)' },
     { value: 'openai/gpt-oss-20b', label: 'OpenAI GPT-OSS 20B (Open Source via HF)' },
     { value: 'deepseek-ai/DeepSeek-R1-Distill-Qwen-32B', label: 'DeepSeek R1 Distill Qwen 32B' },
     { value: 'Qwen/Qwen2.5-7B-Instruct', label: 'Qwen 2.5 7B Instruct (Fast + Lower Cost)' },
     { value: 'meta-llama/Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
     { value: 'Qwen/Qwen3-8B', label: 'Qwen 3 8B' },
     { value: 'Qwen/Qwen2.5-1.5B-Instruct', label: 'Qwen 2.5 1.5B Instruct (Fast)' },
+    { value: 'zai-org/GLM-4.7-Flash', label: 'GLM 4.7 Flash (Fast)' },
+    { value: 'MiniMaxAI/MiniMax-M2.7', label: 'MiniMax M2.7 (MoE)' },
+    { value: 'google/gemma-7b-it', label: 'Google Gemma 7B Instruct' },
 ];
 
 function isChatbotConfigPayload(value: unknown): value is ChatbotConfig {
