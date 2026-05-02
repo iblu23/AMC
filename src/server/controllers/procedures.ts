@@ -815,10 +815,23 @@ export async function getProcedure(request: NextRequest, slugOrId: string) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
+        const adminFresh = url.searchParams.get('admin_fresh') === 'true';
         const result = await getProcedureInService(slugOrId, lang);
         const res = NextResponse.json({ success: true, data: result });
-        // Public procedure data: CDN may cache for 5 min, serve stale while revalidating.
-        res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
+        if (adminFresh) {
+            // Authenticated admin bypass: verify token then skip CDN caching so
+            // the editor always receives state written by the most recent PUT save.
+            try {
+                verifyTokenFromRequest(request);
+                res.headers.set('Cache-Control', 'no-store');
+            } catch {
+                // Token invalid — fall back to public CDN headers.
+                res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
+            }
+        } else {
+            // Public procedure data: CDN may cache for 5 min, serve stale while revalidating.
+            res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
+        }
         return res;
     } catch (error) {
         return handleError(error, 'Failed to fetch procedure');
@@ -849,7 +862,12 @@ export async function updateProcedure(request: NextRequest, slugOrId: string) {
                   ? ((result as Record<string, unknown>).slug as string)
                   : undefined;
 
-        invalidateProceduresContent(currentSlug);
+        const numericProcedureId =
+            typeof (result as Record<string, unknown>).id === 'number'
+                ? ((result as Record<string, unknown>).id as number)
+                : undefined;
+
+        invalidateProceduresContent(currentSlug, numericProcedureId);
         if (previousSlug && previousSlug !== currentSlug) {
             invalidateProceduresContent(previousSlug);
         }

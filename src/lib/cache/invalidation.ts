@@ -54,7 +54,7 @@ export function invalidateNewsContent(slug?: string): void {
     revalidateTag('news', { expire: 0 });
 }
 
-export function invalidateProceduresContent(slug?: string): void {
+export function invalidateProceduresContent(slug?: string, procedureId?: number): void {
     invalidateBothTiers(CACHE_PREFIX.PROCEDURES);
     clearPriceListInFlightRequests();
     bumpPriceListRevision('procedures-content-invalidated');
@@ -75,6 +75,14 @@ export function invalidateProceduresContent(slug?: string): void {
     revalidatePath('/api/procedures/featured');
     revalidatePath('/api/procedures/price-list');
     revalidatePath('/api/procedure-categories');
+    // Purge individual procedure cache entries so admin GET fetches fresh state
+    // immediately after a PUT save (bypasses the s-maxage=300 CDN window).
+    if (slug) {
+        revalidatePath(`/api/procedures/${slug}`);
+    }
+    if (procedureId) {
+        revalidatePath(`/api/procedures/${procedureId}`);
+    }
 
     // Price list page — shares the PROCEDURES cache prefix
     revalidatePath('/cennik');

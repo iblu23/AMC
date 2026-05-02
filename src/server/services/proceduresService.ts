@@ -1744,6 +1744,18 @@ export async function updateProcedureInService(
         throw new ProceduresDomainError('Failed to update procedure', 500);
     }
 
+    // Normalise assigned_staff_ids from the STRING_AGG comma-string returned by
+    // findProcedureById into a number[] so the PUT response matches the shape
+    // that GET /api/procedures/:id returns after normalisation in getProcedureInService.
+    const rawAssignedIds = (updated as Record<string, unknown>).assigned_staff_ids;
+    if (typeof rawAssignedIds === 'string') {
+        (updated as Record<string, unknown>).assigned_staff_ids = rawAssignedIds.trim()
+            ? rawAssignedIds.split(',').map(Number).filter(Number.isFinite)
+            : [];
+    } else if (rawAssignedIds == null) {
+        (updated as Record<string, unknown>).assigned_staff_ids = [];
+    }
+
     await syncPriceManagerProcedureOptions({
         category: (updated.category as string | null | undefined) ?? null,
         procedureName: (updated.name as string | null | undefined) ?? null,

@@ -1012,7 +1012,12 @@ export async function findProcedureById(id: number) {
         context: 'findProcedureById',
         modernSql: `
             SELECT
-                ${MODERN_PROCEDURE_SELECT_COLUMNS}
+                ${MODERN_PROCEDURE_SELECT_COLUMNS},
+                (
+                    SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
+                    FROM staff_procedures sp
+                    WHERE sp.procedure_id = p.id
+                ) AS assigned_staff_ids
             FROM procedures p
             WHERE p.id = $1
             LIMIT 1
@@ -1020,7 +1025,12 @@ export async function findProcedureById(id: number) {
         modernParams: [id],
         legacySql: `
             SELECT
-                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS}
+                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
+                (
+                    SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
+                    FROM staff_procedures sp
+                    WHERE sp.procedure_id = p.id
+                ) AS assigned_staff_ids
             FROM procedures p
             WHERE p.id = $1
             LIMIT 1
