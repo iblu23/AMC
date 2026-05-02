@@ -17,17 +17,12 @@ import {
     type ApiResponse,
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
-    type ProcedureStructuredSection,
 } from '../services/adminApi';
 import {
     buildProcedureCategoryVisualMap,
     getProcedureCategoryMatchKey,
     normalizeProcedureCategoryName,
 } from '@/lib/procedureCategoryVisuals';
-import {
-    mergeProcedureStructuredSectionsFromTreatment,
-    normalizeStructuredSectionsForModal,
-} from '@/features/procedures/utils/treatmentStructuredSections';
 import SectionIntroPanel from './SectionIntroPanel';
 import { usePricingDoctors } from '@/hooks/useDoctorPricing';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
@@ -200,40 +195,6 @@ const buildProceduresBasePath = (pathname: string | null, fallbackLocale: string
     }
 
     return `/${fallbackLocale}/procedures`;
-};
-
-const extractFaqsFromTreatment = (
-    structuredSections?: ProcedureStructuredSection[],
-    runtimeFieldValues?: Record<string, unknown> | null
-): Array<{ question: string; answer: string }> => {
-    const sectionsFromRuntime = Array.isArray(runtimeFieldValues?.structured_sections)
-        ? (runtimeFieldValues!.structured_sections as ProcedureStructuredSection[])
-        : undefined;
-    const mergedSections =
-        Array.isArray(structuredSections) && structuredSections.length > 0
-            ? structuredSections
-            : Array.isArray(sectionsFromRuntime) && sectionsFromRuntime.length > 0
-              ? sectionsFromRuntime
-              : (structuredSections ?? sectionsFromRuntime ?? []);
-
-    const fromStructured = mergedSections
-        .filter((section) => section.type === 'faq' && section.faqModule?.items?.length)
-        .flatMap((section) => section.faqModule?.items || [])
-        .map((item) => ({
-            question: (item.question || '').trim(),
-            answer: (item.answer || '').trim(),
-        }));
-
-    const deduped = new Map<string, { question: string; answer: string }>();
-    for (const faq of fromStructured) {
-        if (!faq.question || !faq.answer) continue;
-        const key = `${faq.question.toLowerCase()}::${faq.answer.toLowerCase()}`;
-        if (!deduped.has(key)) {
-            deduped.set(key, faq);
-        }
-    }
-
-    return Array.from(deduped.values());
 };
 
 type DetailedProceduresProps = {
@@ -681,13 +642,8 @@ const DetailedProcedures = memo(
                     }
 
                     const fullProcedure = response.data;
-                    const faqs = extractFaqsFromTreatment(
-                        fullProcedure.treatment?.structured_sections,
-                        fullProcedure.treatment?.runtime_field_values
-                    );
-                    const structuredSections = normalizeStructuredSectionsForModal(
-                        mergeProcedureStructuredSectionsFromTreatment(fullProcedure.treatment)
-                    );
+                    const faqs = fullProcedure.normalizedFaqs ?? [];
+                    const structuredSections = fullProcedure.normalizedStructuredSections ?? [];
                     setSelectedProcedure({
                         slug: fullProcedure.slug,
                         title: fullProcedure.name,

@@ -1,32 +1,45 @@
-import type { ProcedureStructuredSection, ProcedureSectionEmoji } from '@/services/adminApi/types';
+import type {
+    ProcedureStructuredSection,
+    TreatmentStructuredSection,
+    TreatmentStructuredSectionMediaItem,
+} from '@/services/adminApi/types';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 
+export type { TreatmentStructuredSection, TreatmentStructuredSectionMediaItem };
 export type TreatmentStructuredSectionType = ProcedureStructuredSection['type'];
 
-export interface TreatmentStructuredSectionMediaItem {
-    url: string;
-    alt: string;
-    type?: 'image' | 'video';
-    mimeType?: string;
-    posterUrl?: string;
-    captions?: Array<{ src: string; srclang: string; label: string; default?: boolean }>;
-}
+export function extractFaqsFromTreatment(
+    structuredSections?: ProcedureStructuredSection[],
+    runtimeFieldValues?: Record<string, unknown> | null
+): Array<{ question: string; answer: string }> {
+    const sectionsFromRuntime = Array.isArray(runtimeFieldValues?.structured_sections)
+        ? (runtimeFieldValues!.structured_sections as ProcedureStructuredSection[])
+        : undefined;
+    const mergedSections =
+        Array.isArray(structuredSections) && structuredSections.length > 0
+            ? structuredSections
+            : Array.isArray(sectionsFromRuntime) && sectionsFromRuntime.length > 0
+              ? sectionsFromRuntime
+              : (structuredSections ?? sectionsFromRuntime ?? []);
 
-export interface TreatmentStructuredSection {
-    id: string;
-    type: TreatmentStructuredSectionType;
-    title: string;
-    summary: string;
-    body: string;
-    bullets: string[];
-    cta: string;
-    order: number;
-    isCollapsed: boolean;
-    media: TreatmentStructuredSectionMediaItem[];
-    emoji?: ProcedureSectionEmoji;
-    trustStatement?: string;
-    openBulletStyle?: boolean;
-    seoKeywords?: string[];
+    const fromStructured = mergedSections
+        .filter((section) => section.type === 'faq' && section.faqModule?.items?.length)
+        .flatMap((section) => section.faqModule?.items || [])
+        .map((item) => ({
+            question: (item.question || '').trim(),
+            answer: (item.answer || '').trim(),
+        }));
+
+    const deduped = new Map<string, { question: string; answer: string }>();
+    for (const faq of fromStructured) {
+        if (!faq.question || !faq.answer) continue;
+        const key = `${faq.question.toLowerCase()}::${faq.answer.toLowerCase()}`;
+        if (!deduped.has(key)) {
+            deduped.set(key, faq);
+        }
+    }
+
+    return Array.from(deduped.values());
 }
 
 /**

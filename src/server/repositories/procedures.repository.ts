@@ -1490,7 +1490,7 @@ export async function listFeaturedProcedures(limit?: number) {
     });
 }
 
-export async function listProcedureCategories() {
+export async function listProcedureCategories(activeOnly = false) {
     const countSubquery = db
         .select({
             category: procedures.category,
@@ -1501,7 +1501,7 @@ export async function listProcedureCategories() {
         .groupBy(procedures.category)
         .as('cnt');
 
-    const rows = await db
+    const base = db
         .select({
             id: procedureCategories.id,
             name: procedureCategories.name,
@@ -1516,8 +1516,12 @@ export async function listProcedureCategories() {
             count: sql<number>`COALESCE(${countSubquery.c}, 0)`.as('count'),
         })
         .from(procedureCategories)
-        .leftJoin(countSubquery, eq(countSubquery.category, procedureCategories.name))
-        .orderBy(asc(procedureCategories.orderIndex), asc(procedureCategories.name));
+        .leftJoin(countSubquery, eq(countSubquery.category, procedureCategories.name));
+
+    const rows = await (activeOnly
+        ? base.where(eq(procedureCategories.isActive, 1))
+        : base
+    ).orderBy(asc(procedureCategories.orderIndex), asc(procedureCategories.name));
     return rows;
 }
 

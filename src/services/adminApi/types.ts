@@ -474,6 +474,34 @@ export interface ProcedureStructuredSection {
     } | null;
 }
 
+/** Media item inside a normalized structured section (URL already resolved server-side). */
+export interface TreatmentStructuredSectionMediaItem {
+    url: string;
+    alt: string;
+    type?: 'image' | 'video';
+    mimeType?: string;
+    posterUrl?: string;
+    captions?: Array<{ src: string; srclang: string; label: string; default?: boolean }>;
+}
+
+/** Structured section normalized for modal display: FAQs excluded, empty rows filtered, media URLs resolved. */
+export interface TreatmentStructuredSection {
+    id: string;
+    type: ProcedureStructuredSection['type'];
+    title: string;
+    summary: string;
+    body: string;
+    bullets: string[];
+    cta: string;
+    order: number;
+    isCollapsed: boolean;
+    media: TreatmentStructuredSectionMediaItem[];
+    emoji?: ProcedureSectionEmoji;
+    trustStatement?: string;
+    openBulletStyle?: boolean;
+    seoKeywords?: string[];
+}
+
 export interface ProcedureAiPhase3Result {
     fields: {
         h1: string;
@@ -939,6 +967,10 @@ export interface Procedure {
     treatment?: ProcedureTreatment;
     /** Embedded when the request includes `include_media=true`. */
     mediaAssets?: ProcedureMediaAsset[];
+    /** Pre-computed server-side: FAQs extracted and deduplicated from structured_sections. */
+    normalizedFaqs?: Array<{ question: string; answer: string }>;
+    /** Pre-computed server-side: sections normalized for modal display (FAQs excluded, empty rows filtered, URLs resolved). */
+    normalizedStructuredSections?: TreatmentStructuredSection[];
     created_at: string;
     updated_at: string;
 }

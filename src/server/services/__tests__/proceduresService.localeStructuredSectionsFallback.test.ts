@@ -141,7 +141,7 @@ describe('getProcedureInService — localized structured sections fallback', () 
         ]);
         listStepTranslationsMock.mockResolvedValue([]);
 
-        const result = (await getProcedureInService('implanty-twarzy', 'en')) as Record<
+        const result = (await getProcedureInService('implanty-twarzy', 'en')) as unknown as Record<
             string,
             unknown
         > & {

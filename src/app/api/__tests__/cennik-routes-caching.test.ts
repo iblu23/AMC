@@ -108,7 +108,7 @@ describe('Phase 3 — /cennik route caching headers', () => {
         vi.resetModules();
     });
 
-    it('TIER 1: /api/procedure-categories applies static caching on success', async () => {
+    it('TIER 1b: /api/procedure-categories applies semi-static caching on success', async () => {
         const { GET } = await import('@/app/api/procedure-categories/route');
 
         const request = makeNextRequest('https://amc.test/api/procedure-categories');
@@ -116,10 +116,10 @@ describe('Phase 3 — /cennik route caching headers', () => {
 
         expect(response.status).toBe(200);
         expect(response.headers.get('cache-control')).toBe(
-            'public, max-age=31536000, immutable'
+            'public, max-age=300, s-maxage=3600, stale-while-revalidate=600'
         );
         expect(response.headers.get('cdn-cache-control')).toBe(
-            'max-age=31536000, immutable'
+            'max-age=3600, stale-while-revalidate=600'
         );
         expect(response.headers.get('x-cache-tag')).toBe(
             'price-list:procedure-categories'

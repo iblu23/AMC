@@ -12,20 +12,19 @@ import {
 import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import { applyStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
+import { applySemiStaticContentCaching } from '@/lib/cache/cachingStrategyAdapter';
 import { PRICE_LIST_CACHE_CONFIG } from '@/server/services/priceListOrchestratorService';
 import { recordCacheOutcome } from '@/server/observability/priceListObservability';
+import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 export const runtime = 'nodejs';
 
 /**
- * Performance Orchestrator — TIER 1 (Static Content)
+ * Performance Orchestrator — TIER 2 (Semi-static taxonomy)
  *
- * Procedure categories are low-volatility reference data. Route stays
- * `force-dynamic` so admin mutations + `?activeOnly=true` variants keep
- * working; the CDN/browser cache layer is driven entirely by explicit
- * `Cache-Control` headers applied on the success path. Admin mutations call
- * `invalidateProceduresContent()` which busts the tag and forces edge
- * revalidation on the next request.
+ * Categories change in admin occasionally; browsers/CDN must never hold
+ * `immutable` payloads (stale ghosts after deletes). Semi-static ISR + admin
+ * `invalidateProceduresContent()` keeps `/zabiegi` client refetches aligned
+ * with the database.
  */
 export const dynamic = 'force-dynamic';
 
@@ -148,7 +147,10 @@ async function GETHandler(request: NextRequest) {
 
         const response = success(rows.map(toApiRow));
 
-        applyStaticContentCaching(response, {
+        applySemiStaticContentCaching(response, {
+            revalidateSeconds: PRICE_LIST_CACHE_CONFIG.PROCEDURE_CATEGORIES.revalidateSeconds,
+            browserMaxAgeSeconds: 300,
+            staleWhileRevalidateSeconds: 600,
             tag: PRICE_LIST_CACHE_CONFIG.PROCEDURE_CATEGORIES.tag,
             vary: 'Accept-Language, Accept-Encoding',
         });
@@ -211,6 +213,7 @@ async function POSTHandler(request: NextRequest) {
             })
             .returning();
 
+        invalidateProceduresContent();
         return Response.json({ success: true, data: toApiRow(row) }, { status: 201 });
     } catch (e) {
         if (e instanceof UnsupportedImageFormatError) {

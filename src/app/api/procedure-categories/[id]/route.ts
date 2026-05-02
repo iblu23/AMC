@@ -149,6 +149,7 @@ async function DELETEHandler(
         }
 
         await db.delete(procedureCategories).where(eq(procedureCategories.id, categoryId));
+        invalidateProceduresContent();
         return success({ message: 'Category deleted successfully' });
     } catch (e) {
         log.error('Error deleting procedure category', {

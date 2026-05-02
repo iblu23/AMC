@@ -840,7 +840,8 @@
     "procedures": {
         "chooseCategory": "Kategorie auswählen",
         "chooseCategoryDesc": "Entdecken Sie verfügbare Eingriffe in der gewählten Kategorie.",
-        "details": "Details",
+        "details": "Einzelheiten",
+        "detailsWithName": "Einzelheiten: {{name}}",
         "procedure": "Eingriff",
         "procedures": "Eingriffe"
     },

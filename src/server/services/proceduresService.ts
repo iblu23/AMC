@@ -75,6 +75,11 @@ import {
     PROCEDURE_SEO_RULES,
     validateProcedureSeo,
 } from '@/features/procedures/validation/seoValidation';
+import {
+    extractFaqsFromTreatment,
+    mergeProcedureStructuredSectionsFromTreatment,
+    normalizeStructuredSectionsForModal,
+} from '@/features/procedures/utils/treatmentStructuredSections';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
@@ -246,8 +251,8 @@ export async function listPriceListInService(lang?: string) {
     return mapPricingConfig(rows);
 }
 
-export async function listCategoriesInService() {
-    return repoListCategories();
+export async function listCategoriesInService(activeOnly = false) {
+    return repoListCategories(activeOnly);
 }
 
 export async function reorderProceduresInService(
@@ -1385,7 +1390,19 @@ export async function getProcedureInService(
         }
     }
 
-    return result;
+    const treatmentForNorm = result.treatment as
+        | { structured_sections?: unknown; runtime_field_values?: Record<string, unknown> | null }
+        | undefined;
+
+    const normalizedFaqs = extractFaqsFromTreatment(
+        treatmentForNorm?.structured_sections as Parameters<typeof extractFaqsFromTreatment>[0],
+        treatmentForNorm?.runtime_field_values
+    );
+    const normalizedStructuredSections = normalizeStructuredSectionsForModal(
+        mergeProcedureStructuredSectionsFromTreatment(treatmentForNorm)
+    );
+
+    return { ...result, normalizedFaqs, normalizedStructuredSections };
 }
 
 export async function updateProcedureInService(

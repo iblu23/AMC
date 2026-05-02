@@ -329,12 +329,11 @@ const ProcedureCard = ({
                                 'active:scale-95',
                                 'transition-all duration-200 ease-out will-change-transform',
                             ].join(' ')}
-                            aria-label={t('procedures.learnMore', {
+                            aria-label={t('procedures.detailsWithName', {
                                 name: displayName,
-                                defaultValue: `Szczegóły: ${displayName}`,
                             })}
                         >
-                            {t('procedures.learn', { defaultValue: 'Szczegóły' })}
+                            {t('procedures.details')}
                             <ArrowRight
                                 size={10}
                                 strokeWidth={2.5}

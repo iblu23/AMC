@@ -41,12 +41,12 @@ import type { ProcedureCategory } from '@/services/adminApi';
  * Defines TTL and revalidation intervals for each data tier
  */
 export const PRICE_LIST_CACHE_CONFIG = {
-    // TIER 1: Static Content (immutable, cached aggressively)
+    // TIER 1b: Semi-static taxonomy (same HTTP strategy as doctors; avoids immutable browser/CDN pinning)
     PROCEDURE_CATEGORIES: {
         ttlSeconds: 86400,
         revalidateSeconds: 3600,
         tag: 'price-list:procedure-categories',
-        description: 'Immutable category structure',
+        description: 'Procedure category rows (edited in admin)',
     },
 
     // TIER 2a: Semi-static — doctors (ISR)

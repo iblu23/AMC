@@ -194,6 +194,88 @@
         "relation": "upload_state_machine",
         "confidence": "EXTRACTED",
         "confidence_score": 1.0
+      },
+      {
+        "id": "proceduresmanager_ui_tree",
+        "label": "ProceduresManager UI Tree",
+        "nodes": [
+          "PM_Spinner",
+          "PM_SearchBar",
+          "PM_DndContext",
+          "PM_SortableContext",
+          "PM_SortableProcedureCard",
+          "PM_SortableProcedureGroup",
+          "PM_SaveStatusBar",
+          "PM_ProcedureDesignerModal",
+          "PM_StaffModal",
+          "PM_CategoryEditor"
+        ],
+        "relation": "component_tree",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "procedureeditor_ui_tree",
+        "label": "ProcedureEditor UI Tree",
+        "nodes": [
+          "PE_MainInfoCard",
+          "PE_SeoCard",
+          "PE_IntegrationCard",
+          "PE_EditorialCard",
+          "PE_StaffCard",
+          "PE_StepsCard",
+          "PE_TranslationsCard",
+          "PE_ProcedureMediaManager",
+          "PE_ProcedureImagePicker"
+        ],
+        "relation": "component_tree",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "glassmodal_ui_tree",
+        "label": "GlassModal UI Tree",
+        "nodes": [
+          "PGM_ModalShell",
+          "PGM_LoadingSkeleton",
+          "PGM_PreviewPanel",
+          "PGM_PrimaryAlert",
+          "PGM_SimpleListBlock",
+          "PGM_WorkflowInputsBlock",
+          "PGM_AttachmentsBlock"
+        ],
+        "relation": "component_tree",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "error_handling_patterns",
+        "label": "Error Handling Patterns",
+        "nodes": [
+          "loadData",
+          "handleSubmit",
+          "handleDelete",
+          "ErrorDisplay",
+          "retrying",
+          "RetryUI"
+        ],
+        "relation": "error_flow",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "accessibility_stack",
+        "label": "Accessibility Stack",
+        "nodes": [
+          "FocusTrap",
+          "KeyboardNav",
+          "ARIA_Live",
+          "role=dialog",
+          "aria-modal"
+        ],
+        "relation": "a11y_implementation",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
       }
     ]
   },
@@ -204,7 +286,7 @@
       "source_file": "ProcedureDesignerModal.tsx",
       "source_location": "L1",
       "id": "proceduredesignermodal_tsx",
-      "community": 14,
+      "community": 4,
       "norm_label": "proceduredesignermodal.tsx"
     },
     {
@@ -213,7 +295,7 @@
       "source_file": "ProcedureDesignerModal.tsx",
       "source_location": "L29",
       "id": "proceduredesignermodal_proceduredesignermodal",
-      "community": 14,
+      "community": 4,
       "norm_label": "proceduredesignermodal()"
     },
     {
@@ -222,7 +304,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedurepricingconfigeditor_tsx",
-      "community": 4,
+      "community": 6,
       "norm_label": "procedurepricingconfigeditor.tsx"
     },
     {
@@ -231,7 +313,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L8",
       "id": "procedurepricingconfigeditor_buildeditorid",
-      "community": 4,
+      "community": 6,
       "norm_label": "buildeditorid()"
     },
     {
@@ -240,7 +322,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L12",
       "id": "procedurepricingconfigeditor_createlocalizedtext",
-      "community": 4,
+      "community": 6,
       "norm_label": "createlocalizedtext()"
     },
     {
@@ -249,7 +331,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L16",
       "id": "procedurepricingconfigeditor_createbasepricingcomponent",
-      "community": 4,
+      "community": 6,
       "norm_label": "createbasepricingcomponent()"
     },
     {
@@ -258,7 +340,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L31",
       "id": "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
-      "community": 4,
+      "community": 6,
       "norm_label": "normalizesimplifiedpricingconfig()"
     },
     {
@@ -267,7 +349,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L72",
       "id": "procedurepricingconfigeditor_createdefaultpricingconfig",
-      "community": 4,
+      "community": 6,
       "norm_label": "createdefaultpricingconfig()"
     },
     {
@@ -276,7 +358,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L95",
       "id": "procedurepricingconfigeditor_syncbasepricingconfig",
-      "community": 4,
+      "community": 6,
       "norm_label": "syncbasepricingconfig()"
     },
     {
@@ -285,7 +367,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedurePricingConfigEditor.tsx",
       "source_location": "L124",
       "id": "procedurepricingconfigeditor_procedurepricingconfigeditor",
-      "community": 4,
+      "community": 6,
       "norm_label": "procedurepricingconfigeditor()"
     },
     {
@@ -294,7 +376,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureImagePicker.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedureimagepicker_tsx",
-      "community": 9,
+      "community": 12,
       "norm_label": "procedureimagepicker.tsx"
     },
     {
@@ -303,7 +385,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureImagePicker.tsx",
       "source_location": "L78",
       "id": "procedureimagepicker_handlepagechange",
-      "community": 9,
+      "community": 12,
       "norm_label": "handlepagechange()"
     },
     {
@@ -312,7 +394,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureImagePicker.tsx",
       "source_location": "L84",
       "id": "procedureimagepicker_handleconfirm",
-      "community": 9,
+      "community": 12,
       "norm_label": "handleconfirm()"
     },
     {
@@ -321,7 +403,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureImagePicker.tsx",
       "source_location": "L90",
       "id": "procedureimagepicker_handleuploadnew",
-      "community": 9,
+      "community": 12,
       "norm_label": "handleuploadnew()"
     },
     {
@@ -330,7 +412,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L1",
       "id": "procedureseofields_tsx",
-      "community": 5,
+      "community": 7,
       "norm_label": "procedureseofields.tsx"
     },
     {
@@ -339,7 +421,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L104",
       "id": "procedureseofields_scoremeter",
-      "community": 5,
+      "community": 7,
       "norm_label": "scoremeter()"
     },
     {
@@ -348,7 +430,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L254",
       "id": "procedureseofields_handleautogenerate",
-      "community": 5,
+      "community": 7,
       "norm_label": "handleautogenerate()"
     },
     {
@@ -357,7 +439,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L268",
       "id": "procedureseofields_handlegenerateslug",
-      "community": 5,
+      "community": 7,
       "norm_label": "handlegenerateslug()"
     },
     {
@@ -366,7 +448,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L278",
       "id": "procedureseofields_update",
-      "community": 5,
+      "community": 7,
       "norm_label": "update()"
     },
     {
@@ -375,7 +457,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L282",
       "id": "procedureseofields_handleinjecthreflangeverywhere",
-      "community": 5,
+      "community": 7,
       "norm_label": "handleinjecthreflangeverywhere()"
     },
     {
@@ -384,7 +466,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L314",
       "id": "procedureseofields_handleinjectschemamarkup",
-      "community": 5,
+      "community": 7,
       "norm_label": "handleinjectschemamarkup()"
     },
     {
@@ -393,7 +475,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": "L337",
       "id": "procedureseofields_handleformatschemamarkup",
-      "community": 5,
+      "community": 7,
       "norm_label": "handleformatschemamarkup()"
     },
     {
@@ -429,7 +511,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": "L659",
       "id": "procedureeditor_loaddata",
-      "community": 1,
+      "community": 2,
       "norm_label": "loaddata()"
     },
     {
@@ -726,7 +808,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": "L1979",
       "id": "procedureeditor_handlesubmit",
-      "community": 1,
+      "community": 2,
       "norm_label": "handlesubmit()"
     },
     {
@@ -735,7 +817,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureCategorySelect.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedurecategoryselect_tsx",
-      "community": 15,
+      "community": 16,
       "norm_label": "procedurecategoryselect.tsx"
     },
     {
@@ -744,7 +826,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureCategorySelect.tsx",
       "source_location": "L24",
       "id": "procedurecategoryselect_procedurecategoryselect",
-      "community": 15,
+      "community": 16,
       "norm_label": "procedurecategoryselect()"
     },
     {
@@ -753,7 +835,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureCategorySelect.tsx",
       "source_location": "L86",
       "id": "procedurecategoryselect_invalidateprocedurecategorycache",
-      "community": 15,
+      "community": 16,
       "norm_label": "invalidateprocedurecategorycache()"
     },
     {
@@ -762,7 +844,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L1",
       "id": "proceduresmanager_tsx",
-      "community": 6,
+      "community": 8,
       "norm_label": "proceduresmanager.tsx"
     },
     {
@@ -771,7 +853,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L84",
       "id": "proceduresmanager_withtimeout",
-      "community": 6,
+      "community": 8,
       "norm_label": "withtimeout()"
     },
     {
@@ -780,7 +862,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L103",
       "id": "proceduresmanager_ensurearray",
-      "community": 6,
+      "community": 8,
       "norm_label": "ensurearray()"
     },
     {
@@ -789,7 +871,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L127",
       "id": "proceduresmanager_normalizeorderkey",
-      "community": 6,
+      "community": 8,
       "norm_label": "normalizeorderkey()"
     },
     {
@@ -798,7 +880,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L129",
       "id": "proceduresmanager_getreordererrormessage",
-      "community": 6,
+      "community": 8,
       "norm_label": "getreordererrormessage()"
     },
     {
@@ -807,7 +889,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L150",
       "id": "proceduresmanager_getproceduresaveerrormessage",
-      "community": 6,
+      "community": 8,
       "norm_label": "getproceduresaveerrormessage()"
     },
     {
@@ -816,7 +898,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L183",
       "id": "proceduresmanager_mergeorderednames",
-      "community": 6,
+      "community": 8,
       "norm_label": "_mergeorderednames()"
     },
     {
@@ -825,7 +907,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": "L1127",
       "id": "proceduresmanager_if",
-      "community": 6,
+      "community": 8,
       "norm_label": "if()"
     },
     {
@@ -834,7 +916,7 @@
       "source_file": "procedureDesignerTokens.ts",
       "source_location": "L1",
       "id": "proceduredesignertokens_ts",
-      "community": 21,
+      "community": 23,
       "norm_label": "proceduredesignertokens.ts"
     },
     {
@@ -843,7 +925,7 @@
       "source_file": "ProcedureFaqModuleEditor.tsx",
       "source_location": "L1",
       "id": "procedurefaqmoduleeditor_tsx",
-      "community": 7,
+      "community": 9,
       "norm_label": "procedurefaqmoduleeditor.tsx"
     },
     {
@@ -852,7 +934,7 @@
       "source_file": "ProcedureFaqModuleEditor.tsx",
       "source_location": "L51",
       "id": "procedurefaqmoduleeditor_parselist",
-      "community": 7,
+      "community": 9,
       "norm_label": "parselist()"
     },
     {
@@ -861,7 +943,7 @@
       "source_file": "ProcedureFaqModuleEditor.tsx",
       "source_location": "L58",
       "id": "procedurefaqmoduleeditor_listvalue",
-      "community": 7,
+      "community": 9,
       "norm_label": "listvalue()"
     },
     {
@@ -870,7 +952,7 @@
       "source_file": "ProcedureFaqModuleEditor.tsx",
       "source_location": "L112",
       "id": "procedurefaqmoduleeditor_updatefaqmodule",
-      "community": 7,
+      "community": 9,
       "norm_label": "updatefaqmodule()"
     },
     {
@@ -879,7 +961,7 @@
       "source_file": "ProcedureFaqModuleEditor.tsx",
       "source_location": "L186",
       "id": "procedurefaqmoduleeditor_normalizeprocedurefaqlocale",
-      "community": 7,
+      "community": 9,
       "norm_label": "normalizeprocedurefaqlocale()"
     },
     {
@@ -888,7 +970,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureNameSelect.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedurenameselect_tsx",
-      "community": 10,
+      "community": 13,
       "norm_label": "procedurenameselect.tsx"
     },
     {
@@ -897,7 +979,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureNameSelect.tsx",
       "source_location": "L19",
       "id": "procedurenameselect_normalizeprocedurenames",
-      "community": 10,
+      "community": 13,
       "norm_label": "normalizeprocedurenames()"
     },
     {
@@ -906,7 +988,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureNameSelect.tsx",
       "source_location": "L40",
       "id": "procedurenameselect_procedurenameselect",
-      "community": 10,
+      "community": 13,
       "norm_label": "procedurenameselect()"
     },
     {
@@ -915,7 +997,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureNameSelect.tsx",
       "source_location": "L107",
       "id": "procedurenameselect_invalidateprocedurenamecache",
-      "community": 10,
+      "community": 13,
       "norm_label": "invalidateprocedurenamecache()"
     },
     {
@@ -924,7 +1006,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureFieldSuggestions.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedurefieldsuggestions_tsx",
-      "community": 17,
+      "community": 18,
       "norm_label": "procedurefieldsuggestions.tsx"
     },
     {
@@ -933,7 +1015,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureFieldSuggestions.tsx",
       "source_location": "L97",
       "id": "procedurefieldsuggestions_onkeydown",
-      "community": 17,
+      "community": 18,
       "norm_label": "onkeydown()"
     },
     {
@@ -942,7 +1024,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureIntegrationStrip.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedureintegrationstrip_tsx",
-      "community": 22,
+      "community": 24,
       "norm_label": "procedureintegrationstrip.tsx"
     },
     {
@@ -951,7 +1033,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureMediaManager.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_proceduremediamanager_tsx",
-      "community": 11,
+      "community": 14,
       "norm_label": "proceduremediamanager.tsx"
     },
     {
@@ -960,7 +1042,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureMediaManager.tsx",
       "source_location": "L19",
       "id": "proceduremediamanager_formatbytes",
-      "community": 11,
+      "community": 14,
       "norm_label": "formatbytes()"
     },
     {
@@ -969,7 +1051,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureMediaManager.tsx",
       "source_location": "L31",
       "id": "proceduremediamanager_inferuploadmode",
-      "community": 11,
+      "community": 14,
       "norm_label": "inferuploadmode()"
     },
     {
@@ -978,7 +1060,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureMediaManager.tsx",
       "source_location": "L39",
       "id": "proceduremediamanager_proceduremediamanager",
-      "community": 11,
+      "community": 14,
       "norm_label": "proceduremediamanager()"
     },
     {
@@ -987,7 +1069,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedurestructuredsectionseditor_tsx",
-      "community": 1,
+      "community": 2,
       "norm_label": "procedurestructuredsectionseditor.tsx"
     },
     {
@@ -996,7 +1078,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L89",
       "id": "procedurestructuredsectionseditor_buildsection",
-      "community": 1,
+      "community": 2,
       "norm_label": "buildsection()"
     },
     {
@@ -1005,7 +1087,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L113",
       "id": "procedurestructuredsectionseditor_emojiselector",
-      "community": 1,
+      "community": 2,
       "norm_label": "emojiselector()"
     },
     {
@@ -1014,7 +1096,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L142",
       "id": "procedurestructuredsectionseditor_builddefaultproceduresections",
-      "community": 1,
+      "community": 2,
       "norm_label": "builddefaultproceduresections()"
     },
     {
@@ -1023,7 +1105,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L187",
       "id": "procedurestructuredsectionseditor_commit",
-      "community": 1,
+      "community": 2,
       "norm_label": "commit()"
     },
     {
@@ -1032,7 +1114,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L209",
       "id": "procedurestructuredsectionseditor_setsectionuploading",
-      "community": 1,
+      "community": 2,
       "norm_label": "setsectionuploading()"
     },
     {
@@ -1041,7 +1123,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L213",
       "id": "procedurestructuredsectionseditor_reordersectionmedia",
-      "community": 1,
+      "community": 2,
       "norm_label": "reordersectionmedia()"
     },
     {
@@ -1050,7 +1132,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L235",
       "id": "procedurestructuredsectionseditor_handlemediaupload",
-      "community": 1,
+      "community": 2,
       "norm_label": "handlemediaupload()"
     },
     {
@@ -1059,7 +1141,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L337",
       "id": "procedurestructuredsectionseditor_addsectionfrompreset",
-      "community": 1,
+      "community": 2,
       "norm_label": "addsectionfrompreset()"
     },
     {
@@ -1068,7 +1150,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L343",
       "id": "procedurestructuredsectionseditor_addcustomsection",
-      "community": 1,
+      "community": 2,
       "norm_label": "addcustomsection()"
     },
     {
@@ -1077,7 +1159,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx",
       "source_location": "L744",
       "id": "procedurestructuredsectionseditor_ongeneratefaqs",
-      "community": 1,
+      "community": 2,
       "norm_label": "ongeneratefaqs()"
     },
     {
@@ -1086,7 +1168,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/ProcedureAiOrchestrationPanel.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedureaiorchestrationpanel_tsx",
-      "community": 23,
+      "community": 25,
       "norm_label": "procedureaiorchestrationpanel.tsx"
     },
     {
@@ -1095,7 +1177,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_procedure_manager_modal_proceduremanagerglassmodal_tsx",
-      "community": 12,
+      "community": 11,
       "norm_label": "proceduremanagerglassmodal.tsx"
     },
     {
@@ -1104,7 +1186,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": "L56",
       "id": "proceduremanagerglassmodal_proceduremanagerloadingskeleton",
-      "community": 12,
+      "community": 11,
       "norm_label": "proceduremanagerloadingskeleton()"
     },
     {
@@ -1113,7 +1195,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": "L136",
       "id": "proceduremanagerglassmodal_handler",
-      "community": 12,
+      "community": 11,
       "norm_label": "handler()"
     },
     {
@@ -1122,7 +1204,7 @@
       "source_file": "/home/iblu/AMC/src/components/admin/__tests__/ProcedureDesignerModal.test.tsx",
       "source_location": "L1",
       "id": "home_iblu_amc_src_components_admin_tests_proceduredesignermodal_test_tsx",
-      "community": 18,
+      "community": 19,
       "norm_label": "proceduredesignermodal.test.tsx"
     },
     {
@@ -1131,7 +1213,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": "L1",
       "id": "procedure_context_procedurecontext_tsx",
-      "community": 8,
+      "community": 10,
       "norm_label": "procedurecontext.tsx"
     },
     {
@@ -1140,7 +1222,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": "L52",
       "id": "procedurecontext_procedureprovider",
-      "community": 8,
+      "community": 10,
       "norm_label": "procedureprovider()"
     },
     {
@@ -1149,7 +1231,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": "L103",
       "id": "procedurecontext_useprocedurecontext",
-      "community": 8,
+      "community": 10,
       "norm_label": "useprocedurecontext()"
     },
     {
@@ -1158,7 +1240,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": "L111",
       "id": "procedurecontext_useprocedureform",
-      "community": 8,
+      "community": 10,
       "norm_label": "useprocedureform()"
     },
     {
@@ -1167,7 +1249,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": "L130",
       "id": "procedurecontext_useprocedureseo",
-      "community": 8,
+      "community": 10,
       "norm_label": "useprocedureseo()"
     },
     {
@@ -1176,7 +1258,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 514,
       "id": "ProceduresManager",
-      "community": 2,
+      "community": 1,
       "norm_label": "proceduresmanager"
     },
     {
@@ -1185,7 +1267,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 630,
       "id": "loadData",
-      "community": 2,
+      "community": 1,
       "norm_label": "loaddata"
     },
     {
@@ -1194,7 +1276,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 84,
       "id": "withTimeout",
-      "community": 2,
+      "community": 1,
       "norm_label": "withtimeout"
     },
     {
@@ -1203,7 +1285,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 81,
       "id": "CRITICAL_LOAD_TIMEOUT_MS",
-      "community": 24,
+      "community": 26,
       "norm_label": "critical_load_timeout_ms"
     },
     {
@@ -1212,7 +1294,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 82,
       "id": "SECONDARY_LOAD_TIMEOUT_MS",
-      "community": 25,
+      "community": 27,
       "norm_label": "secondary_load_timeout_ms"
     },
     {
@@ -1221,7 +1303,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 1212,
       "id": "handleCategoryDragEnd",
-      "community": 26,
+      "community": 28,
       "norm_label": "handlecategorydragend"
     },
     {
@@ -1230,7 +1312,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 1262,
       "id": "handleSubcategoryDragEnd",
-      "community": 27,
+      "community": 29,
       "norm_label": "handlesubcategorydragend"
     },
     {
@@ -1239,7 +1321,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 1423,
       "id": "handleProcedureDragEnd",
-      "community": 28,
+      "community": 30,
       "norm_label": "handleproceduredragend"
     },
     {
@@ -1248,7 +1330,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 605,
       "id": "reorderQueueRef",
-      "community": 29,
+      "community": 31,
       "norm_label": "reorderqueueref"
     },
     {
@@ -1257,7 +1339,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 604,
       "id": "latestLoadRequestRef",
-      "community": 2,
+      "community": 1,
       "norm_label": "latestloadrequestref"
     },
     {
@@ -1266,7 +1348,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 607,
       "id": "orderedManagedSubcategories",
-      "community": 30,
+      "community": 32,
       "norm_label": "orderedmanagedsubcategories"
     },
     {
@@ -1275,7 +1357,7 @@
       "source_file": "ProceduresManager.tsx",
       "source_location": 1499,
       "id": "filteredProcedures",
-      "community": 31,
+      "community": 33,
       "norm_label": "filteredprocedures"
     },
     {
@@ -1284,7 +1366,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": 155,
       "id": "ProcedureEditor",
-      "community": 2,
+      "community": 3,
       "norm_label": "procedureeditor"
     },
     {
@@ -1293,7 +1375,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": 410,
       "id": "slugCheckDebounce",
-      "community": 32,
+      "community": 34,
       "norm_label": "slugcheckdebounce"
     },
     {
@@ -1302,7 +1384,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": 1148,
       "id": "integrationReadinessDebounce",
-      "community": 33,
+      "community": 35,
       "norm_label": "integrationreadinessdebounce"
     },
     {
@@ -1311,7 +1393,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": 1061,
       "id": "integrationSession",
-      "community": 34,
+      "community": 36,
       "norm_label": "integrationsession"
     },
     {
@@ -1320,7 +1402,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": 494,
       "id": "sectionTranslationFields",
-      "community": 35,
+      "community": 37,
       "norm_label": "sectiontranslationfields"
     },
     {
@@ -1329,7 +1411,7 @@
       "source_file": "ProcedureEditor.tsx",
       "source_location": 570,
       "id": "sectionSourceValues",
-      "community": 36,
+      "community": 38,
       "norm_label": "sectionsourcevalues"
     },
     {
@@ -1338,7 +1420,7 @@
       "source_file": "ProcedureDesignerModal.tsx",
       "source_location": 29,
       "id": "ProcedureDesignerModal",
-      "community": 18,
+      "community": 19,
       "norm_label": "proceduredesignermodal"
     },
     {
@@ -1347,7 +1429,7 @@
       "source_file": "ProcedureDesignerModal.tsx",
       "source_location": 96,
       "id": "runSave",
-      "community": 37,
+      "community": 39,
       "norm_label": "runsave"
     },
     {
@@ -1356,7 +1438,7 @@
       "source_file": "ProcedureDesignerModal.tsx",
       "source_location": 192,
       "id": "retryLogic",
-      "community": 38,
+      "community": 40,
       "norm_label": "retrylogic"
     },
     {
@@ -1365,7 +1447,7 @@
       "source_file": "ProcedureDesignerModal.tsx",
       "source_location": 75,
       "id": "validationErrors",
-      "community": 39,
+      "community": 41,
       "norm_label": "validationerrors"
     },
     {
@@ -1374,7 +1456,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 39,
       "id": "ProcedureMediaManager",
-      "community": 3,
+      "community": 5,
       "norm_label": "proceduremediamanager"
     },
     {
@@ -1383,7 +1465,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 56,
       "id": "loadAssets",
-      "community": 3,
+      "community": 5,
       "norm_label": "loadassets"
     },
     {
@@ -1392,7 +1474,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 105,
       "id": "uploadResumable",
-      "community": 3,
+      "community": 5,
       "norm_label": "uploadresumable"
     },
     {
@@ -1401,7 +1483,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 134,
       "id": "uploadDirect",
-      "community": 3,
+      "community": 5,
       "norm_label": "uploaddirect"
     },
     {
@@ -1410,7 +1492,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 143,
       "id": "uploadFiles",
-      "community": 3,
+      "community": 5,
       "norm_label": "uploadfiles"
     },
     {
@@ -1419,7 +1501,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 17,
       "id": "CHUNK_SIZE_BYTES",
-      "community": 40,
+      "community": 42,
       "norm_label": "chunk_size_bytes"
     },
     {
@@ -1428,7 +1510,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 31,
       "id": "inferUploadMode",
-      "community": 3,
+      "community": 5,
       "norm_label": "inferuploadmode"
     },
     {
@@ -1437,7 +1519,7 @@
       "source_file": "ProcedureMediaManager.tsx",
       "source_location": 94,
       "id": "filteredAssets",
-      "community": 41,
+      "community": 43,
       "norm_label": "filteredassets"
     },
     {
@@ -1455,7 +1537,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": 224,
       "id": "analyzeSeo",
-      "community": 42,
+      "community": 44,
       "norm_label": "analyzeseo"
     },
     {
@@ -1464,7 +1546,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": 238,
       "id": "buildSeoSentinelReport",
-      "community": 43,
+      "community": 45,
       "norm_label": "buildseosentinelreport"
     },
     {
@@ -1473,7 +1555,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": 254,
       "id": "handleAutoGenerate",
-      "community": 44,
+      "community": 46,
       "norm_label": "handleautogenerate"
     },
     {
@@ -1482,7 +1564,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": 268,
       "id": "handleGenerateSlug",
-      "community": 45,
+      "community": 47,
       "norm_label": "handlegenerateslug"
     },
     {
@@ -1491,7 +1573,7 @@
       "source_file": "ProcedureSeoFields.tsx",
       "source_location": 240,
       "id": "schemaMarkupValidation",
-      "community": 46,
+      "community": 48,
       "norm_label": "schemamarkupvalidation"
     },
     {
@@ -1500,7 +1582,7 @@
       "source_file": "ProcedureStructuredSectionsEditor.tsx",
       "source_location": 172,
       "id": "ProcedureStructuredSectionsEditor",
-      "community": 7,
+      "community": 9,
       "norm_label": "procedurestructuredsectionseditor"
     },
     {
@@ -1509,7 +1591,7 @@
       "source_file": "ProcedureStructuredSectionsEditor.tsx",
       "source_location": 235,
       "id": "handleMediaUpload",
-      "community": 47,
+      "community": 49,
       "norm_label": "handlemediaupload"
     },
     {
@@ -1518,7 +1600,7 @@
       "source_file": "ProcedureStructuredSectionsEditor.tsx",
       "source_location": 89,
       "id": "buildSection",
-      "community": 19,
+      "community": 20,
       "norm_label": "buildsection"
     },
     {
@@ -1527,7 +1609,7 @@
       "source_file": "ProcedureStructuredSectionsEditor.tsx",
       "source_location": 142,
       "id": "buildDefaultProcedureSections",
-      "community": 19,
+      "community": 20,
       "norm_label": "builddefaultproceduresections"
     },
     {
@@ -1545,7 +1627,7 @@
       "source_file": "ProcedureCategorySelect.tsx",
       "source_location": 15,
       "id": "cachedCategories",
-      "community": 20,
+      "community": 21,
       "norm_label": "cachedcategories"
     },
     {
@@ -1554,7 +1636,7 @@
       "source_file": "ProcedureCategorySelect.tsx",
       "source_location": 17,
       "id": "CACHE_TTL_MS",
-      "community": 48,
+      "community": 50,
       "norm_label": "cache_ttl_ms"
     },
     {
@@ -1563,7 +1645,7 @@
       "source_file": "ProcedureCategorySelect.tsx",
       "source_location": 86,
       "id": "invalidateProcedureCategoryCache",
-      "community": 20,
+      "community": 21,
       "norm_label": "invalidateprocedurecategorycache"
     },
     {
@@ -1572,7 +1654,7 @@
       "source_file": "ProcedureImagePicker.tsx",
       "source_location": 27,
       "id": "ProcedureImagePicker",
-      "community": 49,
+      "community": 51,
       "norm_label": "procedureimagepicker"
     },
     {
@@ -1581,7 +1663,7 @@
       "source_file": "ProcedureImagePicker.tsx",
       "source_location": 44,
       "id": "loadImages",
-      "community": 50,
+      "community": 52,
       "norm_label": "loadimages"
     },
     {
@@ -1590,7 +1672,7 @@
       "source_file": "ProcedureImagePicker.tsx",
       "source_location": 59,
       "id": "loadCategories",
-      "community": 51,
+      "community": 53,
       "norm_label": "loadcategories"
     },
     {
@@ -1599,7 +1681,7 @@
       "source_file": "ProcedureImagePicker.tsx",
       "source_location": 107,
       "id": "filteredImages",
-      "community": 52,
+      "community": 54,
       "norm_label": "filteredimages"
     },
     {
@@ -1608,7 +1690,7 @@
       "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": 70,
       "id": "ProcedureManagerGlassModal",
-      "community": 14,
+      "community": 4,
       "norm_label": "proceduremanagerglassmodal"
     },
     {
@@ -1617,7 +1699,7 @@
       "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": 93,
       "id": "useFocusTrap",
-      "community": 12,
+      "community": 11,
       "norm_label": "usefocustrap"
     },
     {
@@ -1626,7 +1708,7 @@
       "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": 149,
       "id": "onSyncDraft",
-      "community": 53,
+      "community": 55,
       "norm_label": "onsyncdraft"
     },
     {
@@ -1635,7 +1717,7 @@
       "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
       "source_location": 206,
       "id": "primaryAlert",
-      "community": 54,
+      "community": 22,
       "norm_label": "primaryalert"
     },
     {
@@ -1644,7 +1726,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 50,
       "id": "ProcedureContext",
-      "community": 13,
+      "community": 15,
       "norm_label": "procedurecontext"
     },
     {
@@ -1653,7 +1735,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 52,
       "id": "ProcedureProvider",
-      "community": 16,
+      "community": 17,
       "norm_label": "procedureprovider"
     },
     {
@@ -1662,7 +1744,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 103,
       "id": "useProcedureContext",
-      "community": 13,
+      "community": 15,
       "norm_label": "useprocedurecontext"
     },
     {
@@ -1671,7 +1753,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 111,
       "id": "useProcedureForm",
-      "community": 13,
+      "community": 15,
       "norm_label": "useprocedureform"
     },
     {
@@ -1680,7 +1762,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 130,
       "id": "useProcedureSeo",
-      "community": 13,
+      "community": 15,
       "norm_label": "useprocedureseo"
     },
     {
@@ -1689,7 +1771,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 53,
       "id": "formData",
-      "community": 16,
+      "community": 17,
       "norm_label": "formdata"
     },
     {
@@ -1698,7 +1780,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 54,
       "id": "isDirty",
-      "community": 55,
+      "community": 56,
       "norm_label": "isdirty"
     },
     {
@@ -1707,7 +1789,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 55,
       "id": "seoData",
-      "community": 16,
+      "community": 17,
       "norm_label": "seodata"
     },
     {
@@ -1716,7 +1798,7 @@
       "source_file": "procedure-context/ProcedureContext.tsx",
       "source_location": 74,
       "id": "triggerAutoSave",
-      "community": 56,
+      "community": 57,
       "norm_label": "triggerautosave"
     },
     {
@@ -1734,288 +1816,531 @@
       "source_file": "ProcedureFieldSuggestions.tsx",
       "source_location": 122,
       "id": "blurDebounce",
-      "community": 57,
+      "community": 58,
       "norm_label": "blurdebounce"
     },
     {
       "label": "loading (ProceduresManager)",
       "file_type": "code",
       "id": "PM_loading",
-      "community": 2,
+      "community": 1,
       "norm_label": "loading (proceduresmanager)"
     },
     {
       "label": "saving",
       "file_type": "code",
       "id": "PM_saving",
-      "community": 2,
+      "community": 1,
       "norm_label": "saving"
     },
     {
       "label": "showForm",
       "file_type": "code",
       "id": "PM_showForm",
-      "community": 58,
+      "community": 59,
       "norm_label": "showform"
     },
     {
       "label": "showStaffModal",
       "file_type": "code",
       "id": "PM_showStaffModal",
-      "community": 59,
+      "community": 60,
       "norm_label": "showstaffmodal"
     },
     {
       "label": "showCategoryEditor",
       "file_type": "code",
       "id": "PM_showCategoryEditor",
-      "community": 60,
+      "community": 61,
       "norm_label": "showcategoryeditor"
     },
     {
       "label": "deletingCategory",
       "file_type": "code",
       "id": "PM_deletingCategory",
-      "community": 61,
+      "community": 62,
       "norm_label": "deletingcategory"
     },
     {
       "label": "deletingProcedureId",
       "file_type": "code",
       "id": "PM_deletingProcedureId",
-      "community": 62,
+      "community": 63,
       "norm_label": "deletingprocedureid"
     },
     {
       "label": "creatingProcedureName",
       "file_type": "code",
       "id": "PM_creatingProcedureName",
-      "community": 63,
+      "community": 64,
       "norm_label": "creatingprocedurename"
     },
     {
       "label": "showImagePicker",
       "file_type": "code",
       "id": "PM_showImagePicker",
-      "community": 64,
+      "community": 65,
       "norm_label": "showimagepicker"
     },
     {
       "label": "editorView.show",
       "file_type": "code",
       "id": "PM_editorView_show",
-      "community": 65,
+      "community": 66,
       "norm_label": "editorview.show"
     },
     {
       "label": "designerModal.open",
       "file_type": "code",
       "id": "PM_designerModal_open",
-      "community": 66,
+      "community": 67,
       "norm_label": "designermodal.open"
     },
     {
       "label": "saveStatus",
       "file_type": "code",
       "id": "PM_saveStatus",
-      "community": 2,
+      "community": 1,
       "norm_label": "savestatus"
     },
     {
       "label": "expandedCategories",
       "file_type": "code",
       "id": "PM_expandedCategories",
-      "community": 67,
+      "community": 68,
       "norm_label": "expandedcategories"
     },
     {
       "label": "expandedSubcategories",
       "file_type": "code",
       "id": "PM_expandedSubcategories",
-      "community": 68,
+      "community": 69,
       "norm_label": "expandedsubcategories"
     },
     {
       "label": "loading (ProcedureEditor)",
       "file_type": "code",
       "id": "PE_loading",
-      "community": 2,
+      "community": 1,
       "norm_label": "loading (procedureeditor)"
     },
     {
       "label": "saving",
       "file_type": "code",
       "id": "PE_saving",
-      "community": 69,
+      "community": 70,
       "norm_label": "saving"
     },
     {
       "label": "generatingPhase3",
       "file_type": "code",
       "id": "PE_generatingPhase3",
-      "community": 70,
+      "community": 71,
       "norm_label": "generatingphase3"
     },
     {
       "label": "generatingOutline",
       "file_type": "code",
       "id": "PE_generatingOutline",
-      "community": 71,
+      "community": 72,
       "norm_label": "generatingoutline"
     },
     {
       "label": "generatingAllSections",
       "file_type": "code",
       "id": "PE_generatingAllSections",
-      "community": 72,
+      "community": 73,
       "norm_label": "generatingallsections"
     },
     {
       "label": "generatingSectionId",
       "file_type": "code",
       "id": "PE_generatingSectionId",
-      "community": 73,
+      "community": 74,
       "norm_label": "generatingsectionid"
     },
     {
       "label": "generatingFaqSectionId",
       "file_type": "code",
       "id": "PE_generatingFaqSectionId",
-      "community": 74,
+      "community": 75,
       "norm_label": "generatingfaqsectionid"
     },
     {
       "label": "generatingPhase7",
       "file_type": "code",
       "id": "PE_generatingPhase7",
-      "community": 75,
+      "community": 76,
       "norm_label": "generatingphase7"
     },
     {
       "label": "generatingPhase8",
       "file_type": "code",
       "id": "PE_generatingPhase8",
-      "community": 76,
+      "community": 77,
       "norm_label": "generatingphase8"
     },
     {
       "label": "savingPhase7Export",
       "file_type": "code",
       "id": "PE_savingPhase7Export",
-      "community": 77,
+      "community": 78,
       "norm_label": "savingphase7export"
     },
     {
       "label": "orchestrationRunning",
       "file_type": "code",
       "id": "PE_orchestrationRunning",
-      "community": 2,
+      "community": 3,
       "norm_label": "orchestrationrunning"
     },
     {
       "label": "error",
       "file_type": "code",
       "id": "PE_error",
-      "community": 78,
+      "community": 79,
       "norm_label": "error"
     },
     {
       "label": "success",
       "file_type": "code",
       "id": "PE_success",
-      "community": 79,
+      "community": 80,
       "norm_label": "success"
     },
     {
       "label": "deleteConfirm",
       "file_type": "code",
       "id": "PE_deleteConfirm",
-      "community": 80,
+      "community": 81,
       "norm_label": "deleteconfirm"
     },
     {
       "label": "showImagePicker",
       "file_type": "code",
       "id": "PE_showImagePicker",
-      "community": 81,
+      "community": 82,
       "norm_label": "showimagepicker"
     },
     {
       "label": "manualSeoEditorOpen",
       "file_type": "code",
       "id": "PE_manualSeoEditorOpen",
-      "community": 82,
+      "community": 83,
       "norm_label": "manualseoeditoropen"
     },
     {
       "label": "draggedStep",
       "file_type": "code",
       "id": "PE_draggedStep",
-      "community": 83,
+      "community": 84,
       "norm_label": "draggedstep"
     },
     {
       "label": "dragOverStep",
       "file_type": "code",
       "id": "PE_dragOverStep",
-      "community": 84,
+      "community": 85,
       "norm_label": "dragoverstep"
     },
     {
       "label": "h1FieldExpanded",
       "file_type": "code",
       "id": "PE_h1FieldExpanded",
-      "community": 85,
+      "community": 86,
       "norm_label": "h1fieldexpanded"
     },
     {
       "label": "slugOverrideConfirmed",
       "file_type": "code",
       "id": "PE_slugOverrideConfirmed",
-      "community": 86,
+      "community": 87,
       "norm_label": "slugoverrideconfirmed"
     },
     {
       "label": "workflowData.editorial_status",
       "file_type": "code",
       "id": "PE_workflowData_editorial_status",
-      "community": 2,
+      "community": 3,
       "norm_label": "workflowdata.editorial_status"
     },
     {
       "label": "loading (MediaManager)",
       "file_type": "code",
       "id": "PMM_loading",
-      "community": 3,
+      "community": 5,
       "norm_label": "loading (mediamanager)"
     },
     {
       "label": "dragActive",
       "file_type": "code",
       "id": "PMM_dragActive",
-      "community": 3,
+      "community": 5,
       "norm_label": "dragactive"
     },
     {
       "label": "uploadProgress",
       "file_type": "code",
       "id": "PMM_uploadProgress",
-      "community": 3,
+      "community": 5,
       "norm_label": "uploadprogress"
     },
     {
       "label": "uploadLabel",
       "file_type": "code",
       "id": "PMM_uploadLabel",
-      "community": 87,
+      "community": 88,
       "norm_label": "uploadlabel"
     },
     {
       "label": "savingQuota",
       "file_type": "code",
       "id": "PMM_savingQuota",
-      "community": 88,
+      "community": 89,
       "norm_label": "savingquota"
+    },
+    {
+      "label": "Loading Spinner",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_Spinner",
+      "community": 1,
+      "norm_label": "loading spinner"
+    },
+    {
+      "label": "Search Bar",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_SearchBar",
+      "community": 1,
+      "norm_label": "search bar"
+    },
+    {
+      "label": "DndContext (drag-drop)",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_DndContext",
+      "community": 1,
+      "norm_label": "dndcontext (drag-drop)"
+    },
+    {
+      "label": "SortableContext",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_SortableContext",
+      "community": 1,
+      "norm_label": "sortablecontext"
+    },
+    {
+      "label": "SortableProcedureCard",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_SortableProcedureCard",
+      "community": 1,
+      "norm_label": "sortableprocedurecard"
+    },
+    {
+      "label": "SortableProcedureGroup",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_SortableProcedureGroup",
+      "community": 1,
+      "norm_label": "sortableproceduregroup"
+    },
+    {
+      "label": "SaveStatusBar",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_SaveStatusBar",
+      "community": 1,
+      "norm_label": "savestatusbar"
+    },
+    {
+      "label": "ProcedureDesignerModal (lazy)",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_ProcedureDesignerModal",
+      "community": 1,
+      "norm_label": "proceduredesignermodal (lazy)"
+    },
+    {
+      "label": "Staff Modal",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_StaffModal",
+      "community": 1,
+      "norm_label": "staff modal"
+    },
+    {
+      "label": "CategoryEditor (lazy)",
+      "file_type": "code",
+      "source_file": "ProceduresManager.tsx",
+      "id": "PM_CategoryEditor",
+      "community": 1,
+      "norm_label": "categoryeditor (lazy)"
+    },
+    {
+      "label": "Main Info Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_MainInfoCard",
+      "community": 3,
+      "norm_label": "main info card"
+    },
+    {
+      "label": "SEO Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_SeoCard",
+      "community": 3,
+      "norm_label": "seo card"
+    },
+    {
+      "label": "Integration Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_IntegrationCard",
+      "community": 3,
+      "norm_label": "integration card"
+    },
+    {
+      "label": "Editorial Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_EditorialCard",
+      "community": 3,
+      "norm_label": "editorial card"
+    },
+    {
+      "label": "Staff Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_StaffCard",
+      "community": 3,
+      "norm_label": "staff card"
+    },
+    {
+      "label": "Steps Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_StepsCard",
+      "community": 3,
+      "norm_label": "steps card"
+    },
+    {
+      "label": "Translations Card",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_TranslationsCard",
+      "community": 3,
+      "norm_label": "translations card"
+    },
+    {
+      "label": "ProcedureMediaManager",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_ProcedureMediaManager",
+      "community": 3,
+      "norm_label": "proceduremediamanager"
+    },
+    {
+      "label": "ProcedureImagePicker (lazy)",
+      "file_type": "code",
+      "source_file": "ProcedureEditor.tsx",
+      "id": "PE_ProcedureImagePicker",
+      "community": 3,
+      "norm_label": "procedureimagepicker (lazy)"
+    },
+    {
+      "label": "Modal Shell",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_ModalShell",
+      "community": 4,
+      "norm_label": "modal shell"
+    },
+    {
+      "label": "ProcedureManagerLoadingSkeleton",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_LoadingSkeleton",
+      "community": 4,
+      "norm_label": "proceduremanagerloadingskeleton"
+    },
+    {
+      "label": "Live Preview Panel",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_PreviewPanel",
+      "community": 4,
+      "norm_label": "live preview panel"
+    },
+    {
+      "label": "Primary Alert",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_PrimaryAlert",
+      "community": 4,
+      "norm_label": "primary alert"
+    },
+    {
+      "label": "SimpleListBlock",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_SimpleListBlock",
+      "community": 4,
+      "norm_label": "simplelistblock"
+    },
+    {
+      "label": "WorkflowInputsBlock",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_WorkflowInputsBlock",
+      "community": 4,
+      "norm_label": "workflowinputsblock"
+    },
+    {
+      "label": "AttachmentsBlock",
+      "file_type": "code",
+      "source_file": "procedure-manager-modal/ProcedureManagerGlassModal.tsx",
+      "id": "PGM_AttachmentsBlock",
+      "community": 4,
+      "norm_label": "attachmentsblock"
+    },
+    {
+      "label": "Error Display",
+      "file_type": "code",
+      "id": "ErrorDisplay",
+      "community": 1,
+      "norm_label": "error display"
+    },
+    {
+      "label": "Retry UI",
+      "file_type": "code",
+      "id": "RetryUI",
+      "community": 4,
+      "norm_label": "retry ui"
+    },
+    {
+      "label": "Focus Trap",
+      "file_type": "code",
+      "id": "FocusTrap",
+      "community": 11,
+      "norm_label": "focus trap"
+    },
+    {
+      "label": "Keyboard Navigation",
+      "file_type": "code",
+      "id": "KeyboardNav",
+      "community": 90,
+      "norm_label": "keyboard navigation"
+    },
+    {
+      "label": "ARIA Live Region",
+      "file_type": "code",
+      "id": "ARIA_Live",
+      "community": 22,
+      "norm_label": "aria live region"
     }
   ],
   "links": [
@@ -3043,7 +3368,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ProceduresManager.tsx",
-      "source_location": "L1551",
+      "source_location": "L1127",
       "weight": 1.0,
       "_src": "proceduresmanager_tsx",
       "_tgt": "proceduresmanager_if",
@@ -3547,6 +3872,69 @@
       "target": "PM_saveStatus"
     },
     {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_Spinner",
+      "source": "ProceduresManager",
+      "target": "PM_Spinner"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_SearchBar",
+      "source": "ProceduresManager",
+      "target": "PM_SearchBar"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_DndContext",
+      "source": "ProceduresManager",
+      "target": "PM_DndContext"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_SaveStatusBar",
+      "source": "ProceduresManager",
+      "target": "PM_SaveStatusBar"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_ProcedureDesignerModal",
+      "source": "ProceduresManager",
+      "target": "PM_ProcedureDesignerModal"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_StaffModal",
+      "source": "ProceduresManager",
+      "target": "PM_StaffModal"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProceduresManager",
+      "_tgt": "PM_CategoryEditor",
+      "source": "ProceduresManager",
+      "target": "PM_CategoryEditor"
+    },
+    {
       "relation": "wraps",
       "confidence": "EXTRACTED",
       "confidence_score": 0.95,
@@ -3596,6 +3984,15 @@
       "target": "PE_loading"
     },
     {
+      "relation": "shows_on_error",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "loadData",
+      "_tgt": "ErrorDisplay",
+      "source": "loadData",
+      "target": "ErrorDisplay"
+    },
+    {
       "relation": "has_state",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -3621,6 +4018,87 @@
       "_tgt": "PE_workflowData_editorial_status",
       "source": "ProcedureEditor",
       "target": "PE_workflowData_editorial_status"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_MainInfoCard",
+      "source": "ProcedureEditor",
+      "target": "PE_MainInfoCard"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_SeoCard",
+      "source": "ProcedureEditor",
+      "target": "PE_SeoCard"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_IntegrationCard",
+      "source": "ProcedureEditor",
+      "target": "PE_IntegrationCard"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_EditorialCard",
+      "source": "ProcedureEditor",
+      "target": "PE_EditorialCard"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_StaffCard",
+      "source": "ProcedureEditor",
+      "target": "PE_StaffCard"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_StepsCard",
+      "source": "ProcedureEditor",
+      "target": "PE_StepsCard"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_TranslationsCard",
+      "source": "ProcedureEditor",
+      "target": "PE_TranslationsCard"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_ProcedureMediaManager",
+      "source": "ProcedureEditor",
+      "target": "PE_ProcedureMediaManager"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureEditor",
+      "_tgt": "PE_ProcedureImagePicker",
+      "source": "ProcedureEditor",
+      "target": "PE_ProcedureImagePicker"
     },
     {
       "relation": "has_state",
@@ -3723,6 +4201,42 @@
       "target": "invalidateProcedureCategoryCache"
     },
     {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureManagerGlassModal",
+      "_tgt": "PGM_ModalShell",
+      "source": "ProcedureManagerGlassModal",
+      "target": "PGM_ModalShell"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ProcedureManagerGlassModal",
+      "_tgt": "RetryUI",
+      "source": "ProcedureManagerGlassModal",
+      "target": "RetryUI"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "useFocusTrap",
+      "_tgt": "FocusTrap",
+      "source": "useFocusTrap",
+      "target": "FocusTrap"
+    },
+    {
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "primaryAlert",
+      "_tgt": "ARIA_Live",
+      "source": "primaryAlert",
+      "target": "ARIA_Live"
+    },
+    {
       "relation": "uses",
       "confidence": "EXTRACTED",
       "confidence_score": 0.95,
@@ -3776,6 +4290,87 @@
       "_tgt": "useProcedureContext",
       "source": "useProcedureContext",
       "target": "useProcedureSeo"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PM_DndContext",
+      "_tgt": "PM_SortableContext",
+      "source": "PM_DndContext",
+      "target": "PM_SortableContext"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PM_SortableContext",
+      "_tgt": "PM_SortableProcedureCard",
+      "source": "PM_SortableContext",
+      "target": "PM_SortableProcedureCard"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PM_SortableContext",
+      "_tgt": "PM_SortableProcedureGroup",
+      "source": "PM_SortableContext",
+      "target": "PM_SortableProcedureGroup"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PGM_ModalShell",
+      "_tgt": "PGM_LoadingSkeleton",
+      "source": "PGM_ModalShell",
+      "target": "PGM_LoadingSkeleton"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PGM_ModalShell",
+      "_tgt": "PGM_PreviewPanel",
+      "source": "PGM_ModalShell",
+      "target": "PGM_PreviewPanel"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PGM_ModalShell",
+      "_tgt": "PGM_PrimaryAlert",
+      "source": "PGM_ModalShell",
+      "target": "PGM_PrimaryAlert"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PGM_ModalShell",
+      "_tgt": "PGM_SimpleListBlock",
+      "source": "PGM_ModalShell",
+      "target": "PGM_SimpleListBlock"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PGM_ModalShell",
+      "_tgt": "PGM_WorkflowInputsBlock",
+      "source": "PGM_ModalShell",
+      "target": "PGM_WorkflowInputsBlock"
+    },
+    {
+      "relation": "renders_conditionally",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PGM_ModalShell",
+      "_tgt": "PGM_AttachmentsBlock",
+      "source": "PGM_ModalShell",
+      "target": "PGM_AttachmentsBlock"
     }
   ],
   "hyperedges": [
@@ -3968,6 +4563,88 @@
         "PMM_savingQuota"
       ],
       "relation": "upload_state_machine",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "proceduresmanager_ui_tree",
+      "label": "ProceduresManager UI Tree",
+      "nodes": [
+        "PM_Spinner",
+        "PM_SearchBar",
+        "PM_DndContext",
+        "PM_SortableContext",
+        "PM_SortableProcedureCard",
+        "PM_SortableProcedureGroup",
+        "PM_SaveStatusBar",
+        "PM_ProcedureDesignerModal",
+        "PM_StaffModal",
+        "PM_CategoryEditor"
+      ],
+      "relation": "component_tree",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "procedureeditor_ui_tree",
+      "label": "ProcedureEditor UI Tree",
+      "nodes": [
+        "PE_MainInfoCard",
+        "PE_SeoCard",
+        "PE_IntegrationCard",
+        "PE_EditorialCard",
+        "PE_StaffCard",
+        "PE_StepsCard",
+        "PE_TranslationsCard",
+        "PE_ProcedureMediaManager",
+        "PE_ProcedureImagePicker"
+      ],
+      "relation": "component_tree",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "glassmodal_ui_tree",
+      "label": "GlassModal UI Tree",
+      "nodes": [
+        "PGM_ModalShell",
+        "PGM_LoadingSkeleton",
+        "PGM_PreviewPanel",
+        "PGM_PrimaryAlert",
+        "PGM_SimpleListBlock",
+        "PGM_WorkflowInputsBlock",
+        "PGM_AttachmentsBlock"
+      ],
+      "relation": "component_tree",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "error_handling_patterns",
+      "label": "Error Handling Patterns",
+      "nodes": [
+        "loadData",
+        "handleSubmit",
+        "handleDelete",
+        "ErrorDisplay",
+        "retrying",
+        "RetryUI"
+      ],
+      "relation": "error_flow",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "accessibility_stack",
+      "label": "Accessibility Stack",
+      "nodes": [
+        "FocusTrap",
+        "KeyboardNav",
+        "ARIA_Live",
+        "role=dialog",
+        "aria-modal"
+      ],
+      "relation": "a11y_implementation",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0
     }

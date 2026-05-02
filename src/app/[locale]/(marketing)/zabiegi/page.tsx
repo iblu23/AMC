@@ -28,7 +28,10 @@ import {
 function getCachedProcedureListing(locale: string) {
     return unstable_cache(
         () =>
-            Promise.all([listProceduresInService(locale, true), listCategoriesInService()]).then(
+            Promise.all([
+                listProceduresInService(locale, true),
+                listCategoriesInService(true),
+            ]).then(
                 ([procedures, categories]) => ({ procedures, categories })
             ),
         ['procedures-listing', locale],

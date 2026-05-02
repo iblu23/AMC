@@ -850,6 +850,7 @@
         "chooseCategory": "Choose a category",
         "chooseCategoryDesc": "Explore available procedures in the selected category.",
         "details": "Details",
+        "detailsWithName": "Details: {{name}}",
         "procedure": "procedure",
         "procedures": "procedures"
     },

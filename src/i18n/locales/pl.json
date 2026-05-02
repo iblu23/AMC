@@ -841,6 +841,7 @@
         "chooseCategory": "Wybierz kategorię",
         "chooseCategoryDesc": "Poznaj dostępne zabiegi w wybranej kategorii.",
         "details": "Szczegóły",
+        "detailsWithName": "Szczegóły: {{name}}",
         "procedure": "zabieg",
         "procedures": "zabiegi"
     },

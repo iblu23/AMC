@@ -84,6 +84,7 @@ export function invalidateProceduresContent(slug?: string, procedureId?: number)
     revalidatePath('/api/procedures/featured');
     revalidatePath('/api/procedures/price-list');
     revalidatePath('/api/procedure-categories');
+    revalidateTag('price-list:procedure-categories', { expire: 0 });
     // Purge individual procedure cache entries so admin GET fetches fresh state
     // immediately after a PUT save (bypasses the s-maxage=300 CDN window).
     if (slug) {
