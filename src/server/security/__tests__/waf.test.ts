@@ -458,21 +458,24 @@ describe('evaluateWafRequest', () => {
         process.env.WAF_MODE = 'enforce';
         process.env.WAF_ANOMALY_THRESHOLD = '60';
 
-        const desktopRequest = createRequest('https://example.com/api/translations/auto-translate', {
-            method: 'POST',
-            headers: {
-                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-                'x-forwarded-for': '198.51.100.61',
-                cookie: 'admin_token=abcdefghijklmnopqrstuvwxyz0123456789',
-                origin: 'https://example.com',
-                referer: 'https://example.com/pl/admin',
-                'x-csrf-token': 'same-origin',
-                'sec-fetch-site': 'same-origin',
-                'sec-fetch-mode': 'cors',
-                'accept-language': 'en-US,en;q=0.9',
-                'content-type': 'application/json',
-            },
-        });
+        const desktopRequest = createRequest(
+            'https://example.com/api/translations/auto-translate',
+            {
+                method: 'POST',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'x-forwarded-for': '198.51.100.61',
+                    cookie: 'admin_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/pl/admin',
+                    'x-csrf-token': 'same-origin',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'content-type': 'application/json',
+                },
+            }
+        );
 
         const mobileRequest = createRequest('https://example.com/api/translations/auto-translate', {
             method: 'POST',
@@ -508,21 +511,24 @@ describe('evaluateWafRequest', () => {
         process.env.WAF_MODE = 'enforce';
         process.env.WAF_ANOMALY_THRESHOLD = '60';
 
-        const desktopRequest = createRequest('https://example.com/api/translations/auto-translate', {
-            method: 'POST',
-            headers: {
-                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-                'x-forwarded-for': '198.51.100.71',
-                cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
-                origin: 'https://example.com',
-                referer: 'https://example.com/pl/admin',
-                'x-csrf-token': 'same-origin',
-                'sec-fetch-site': 'same-site',
-                'sec-fetch-mode': 'cors',
-                'accept-language': 'en-US,en;q=0.9',
-                'content-type': 'application/json',
-            },
-        });
+        const desktopRequest = createRequest(
+            'https://example.com/api/translations/auto-translate',
+            {
+                method: 'POST',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'x-forwarded-for': '198.51.100.71',
+                    cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/pl/admin',
+                    'x-csrf-token': 'same-origin',
+                    'sec-fetch-site': 'same-site',
+                    'sec-fetch-mode': 'cors',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'content-type': 'application/json',
+                },
+            }
+        );
 
         const mobileRequest = createRequest('https://example.com/api/translations/auto-translate', {
             method: 'POST',

@@ -377,7 +377,9 @@ function readCookie(cookieHeader: string, key: string): string | null {
 
 /** Prefer access token when present (often earlier in the Cookie header than admin_token). */
 function readAdminSessionCookie(cookieHeader: string): string | null {
-    return readCookie(cookieHeader, 'admin_access_token') ?? readCookie(cookieHeader, 'admin_token');
+    return (
+        readCookie(cookieHeader, 'admin_access_token') ?? readCookie(cookieHeader, 'admin_token')
+    );
 }
 
 function formatInspectionSource(request: NextRequest, requestId: string): string {
