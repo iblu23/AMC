@@ -1235,7 +1235,46 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
         steps,
     };
 
-    const treatment = await getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl');
+    let treatment = await getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl');
+
+    // Editorial procedure_treatments rows are normally only authored in PL. For EN/DE
+    // requests, fall back to the PL row's structured_sections skeleton when the
+    // localized row is missing or empty — content_translations `sec__*` patches below
+    // localise titles/bodies/bullets/FAQs onto that skeleton. Without this fallback,
+    // EN/DE clients receive an empty `structured_sections` array and the modal degrades
+    // to the legacy description view (PL-only modern rendering bug).
+    if (lang && lang !== 'pl') {
+        const localizedRuntime = (treatment?.runtimeFieldValues ?? null) as {
+            structured_sections?: unknown;
+        } | null;
+        const localizedSections = Array.isArray(localizedRuntime?.structured_sections)
+            ? (localizedRuntime!.structured_sections as unknown[])
+            : [];
+        if (localizedSections.length === 0) {
+            const fallback = await getProcedureTreatmentByProcedureId(procedure.id, 'pl');
+            const fallbackRuntime = (fallback?.runtimeFieldValues ?? null) as {
+                structured_sections?: unknown;
+            } | null;
+            const fallbackSections = Array.isArray(fallbackRuntime?.structured_sections)
+                ? (fallbackRuntime!.structured_sections as unknown[])
+                : [];
+            if (fallback && fallbackSections.length > 0) {
+                if (!treatment) {
+                    treatment = { ...fallback, locale: lang };
+                } else {
+                    treatment = {
+                        ...treatment,
+                        runtimeFieldValues: {
+                            ...((treatment.runtimeFieldValues as Record<string, unknown> | null) ??
+                                {}),
+                            structured_sections: fallbackSections,
+                        },
+                    };
+                }
+            }
+        }
+    }
+
     if (treatment) {
         const runtimeFieldValues = treatment.runtimeFieldValues as Record<string, unknown> | null;
         const structuredSectionsFromRuntime = Array.isArray(runtimeFieldValues?.structured_sections)

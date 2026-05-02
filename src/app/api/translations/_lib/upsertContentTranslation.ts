@@ -58,7 +58,7 @@ export interface UpsertContentTranslationInput extends OptionalTranslationColumn
     value: string;
 }
 
-async function getContentTranslationColumns(forceRefresh = false): Promise<Set<string>> {
+export async function getContentTranslationColumns(forceRefresh = false): Promise<Set<string>> {
     if (contentTranslationColumnsCache && !forceRefresh) {
         return contentTranslationColumnsCache;
     }

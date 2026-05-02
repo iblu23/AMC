@@ -11,7 +11,7 @@ import {
     normalizeLocaleMetadata,
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
-import { upsertContentTranslation } from '../../_lib/upsertContentTranslation';
+import { upsertContentTranslation, getContentTranslationColumns } from '../../_lib/upsertContentTranslation';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
@@ -602,16 +602,8 @@ async function PATCHHandler(
         });
         if (!auth.allowed) return auth.response;
 
-        const paramsList: Array<string | number | string[] | null> = [
-            entityType,
-            parsedEntityId,
-            body.verificationNotes?.trim() || null,
-            auth.user.id,
-        ];
-
-        let whereSql =
-            'WHERE entity_type = $1 AND entity_id = $2 AND auto_translated = 1 AND human_verified = 0';
-
+        // Validate lang before fetching DB columns so we can return 400 early.
+        let normalizedLang: string | null = null;
         if (body.lang) {
             const localeMeta = normalizeLocaleMetadata(body.lang, body.lang);
             if (!SUPPORTED_LANGS.includes(localeMeta.lang as (typeof SUPPORTED_LANGS)[number])) {
@@ -620,10 +612,10 @@ async function PATCHHandler(
                     { status: 400 }
                 );
             }
-            paramsList.push(localeMeta.lang);
-            whereSql += ` AND lang = $${paramsList.length}`;
+            normalizedLang = localeMeta.lang;
         }
 
+        let filteredFields: string[] | null = null;
         if (!body.verifyAllAutoTranslated) {
             const fields = Array.isArray(body.fields)
                 ? body.fields.filter((field) =>
@@ -640,21 +632,71 @@ async function PATCHHandler(
                     { status: 400 }
                 );
             }
+            filteredFields = fields;
+        }
 
-            paramsList.push(fields);
-            whereSql += ` AND field_name = ANY($${paramsList.length}::text[])`;
+        // Build SET and WHERE clauses defensively — optional columns
+        // (verified_by, verified_at, verification_notes, auto_translated,
+        // updated_at) may not exist in older DB deployments. Mirror the same
+        // column-existence check used by upsertContentTranslation.
+        const availableColumns = await getContentTranslationColumns();
+
+        if (!availableColumns.has('human_verified')) {
+            // Table predates the human_verified column; nothing to mark verified.
+            return NextResponse.json({
+                success: true,
+                data: { verifiedCount: 0, verified: {} },
+            });
+        }
+
+        // Params list: $1 = entityType, $2 = entityId, then dynamically appended.
+        const queryParams: Array<string | number | string[] | null> = [
+            entityType,
+            parsedEntityId,
+        ];
+
+        const setClauses: string[] = ['human_verified = 1'];
+
+        if (availableColumns.has('verification_notes')) {
+            queryParams.push(body.verificationNotes?.trim() || null);
+            setClauses.push(`verification_notes = $${queryParams.length}`);
+        }
+
+        if (availableColumns.has('verified_by')) {
+            queryParams.push(auth.user.id);
+            setClauses.push(`verified_by = $${queryParams.length}`);
+        }
+
+        if (availableColumns.has('verified_at')) {
+            setClauses.push('verified_at = CURRENT_TIMESTAMP');
+        }
+
+        if (availableColumns.has('updated_at')) {
+            setClauses.push('updated_at = CURRENT_TIMESTAMP');
+        }
+
+        let whereSql = 'WHERE entity_type = $1 AND entity_id = $2 AND human_verified = 0';
+
+        if (availableColumns.has('auto_translated')) {
+            whereSql += ' AND auto_translated = 1';
+        }
+
+        if (normalizedLang) {
+            queryParams.push(normalizedLang);
+            whereSql += ` AND lang = $${queryParams.length}`;
+        }
+
+        if (filteredFields) {
+            queryParams.push(filteredFields);
+            whereSql += ` AND field_name = ANY($${queryParams.length}::text[])`;
         }
 
         const { rows } = await query<{ lang: string; field_name: string }>(
             `UPDATE content_translations
-             SET human_verified = 1,
-                 verification_notes = $3,
-                 verified_at = CURRENT_TIMESTAMP,
-                 verified_by = $4,
-                 updated_at = CURRENT_TIMESTAMP
+             SET ${setClauses.join(', ')}
              ${whereSql}
              RETURNING lang, field_name`,
-            paramsList
+            queryParams
         );
 
         const verified: Record<string, string[]> = {};

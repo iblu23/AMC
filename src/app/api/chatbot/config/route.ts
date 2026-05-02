@@ -16,6 +16,27 @@ export const dynamic = 'force-dynamic';
 
 type Role = 'superadmin' | 'admin' | 'staff' | string;
 type JwtPayload = { id: number; email: string; role: Role; exp?: number };
+type ChatbotConfigRequest = {
+    enabled?: unknown;
+    model?: unknown;
+    systemPrompt?: unknown;
+    assistantSystemPrompt?: unknown;
+    maxTokens?: unknown;
+    temperature?: unknown;
+    welcomeMessage?: unknown;
+    huggingfaceApiKey?: unknown;
+    huggingfaceApiKeys?: unknown;
+};
+
+function asFiniteNumber(value: unknown): number | null {
+    const normalized = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(normalized) ? normalized : null;
+}
+
+function asSafeString(value: unknown, fallback = ''): string {
+    if (typeof value !== 'string') return fallback;
+    return value;
+}
 
 function verifyAdmin(authHeader?: string | null): JwtPayload | null {
     const jwtSecret = getJwtSecret({
@@ -89,11 +110,16 @@ async function PUTHandler(request: NextRequest) {
     if (!user) return error('Unauthorized', 401);
 
     try {
-        const body = (await request.json()) as Record<string, unknown>;
+        const body = (await request.json()) as ChatbotConfigRequest;
         const existing = await getChatbotConfig();
 
         const provider = 'huggingface' as ChatbotProvider;
         const requestedModel = body.model ?? existing?.model;
+
+        const maxTokens =
+            asFiniteNumber(body.maxTokens) ?? asFiniteNumber(existing?.maxTokens) ?? 500;
+        const temperature =
+            asFiniteNumber(body.temperature) ?? asFiniteNumber(existing?.temperature) ?? 0.7;
 
         const newConfig = {
             enabled: body.enabled ?? existing?.enabled ?? false,
@@ -113,13 +139,17 @@ async function PUTHandler(request: NextRequest) {
                     : existing?.huggingfaceApiKey) || ''
             ),
             model: resolveHuggingFaceModel(requestedModel),
-            systemPrompt: body.systemPrompt || existing?.systemPrompt || '',
-            assistantSystemPrompt:
-                body.assistantSystemPrompt || existing?.assistantSystemPrompt || '',
-            maxTokens: body.maxTokens || existing?.maxTokens || 500,
-            temperature: body.temperature ?? existing?.temperature ?? 0.7,
-            welcomeMessage:
-                body.welcomeMessage ?? existing?.welcomeMessage ?? DEFAULT_CONFIG.welcomeMessage,
+            systemPrompt: asSafeString(body.systemPrompt, existing?.systemPrompt ?? ''),
+            assistantSystemPrompt: asSafeString(
+                body.assistantSystemPrompt,
+                existing?.assistantSystemPrompt ?? ''
+            ),
+            maxTokens,
+            temperature,
+            welcomeMessage: asSafeString(
+                body.welcomeMessage,
+                asSafeString(existing?.welcomeMessage, DEFAULT_CONFIG.welcomeMessage)
+            ),
         };
 
         const value = JSON.stringify(newConfig);
@@ -138,7 +168,14 @@ async function PUTHandler(request: NextRequest) {
             await db.insert(siteSettings).values({ key: 'chatbot_config', value });
         }
 
-        invalidateChatbotConfigCache();
+        try {
+            invalidateChatbotConfigCache();
+        } catch (cacheError) {
+            log.warn('Chatbot config saved but cache invalidation failed', {
+                route: '/api/chatbot/config',
+                error: cacheError,
+            });
+        }
 
         const responseConfig = {
             ...newConfig,
@@ -150,9 +187,21 @@ async function PUTHandler(request: NextRequest) {
 
         return success(responseConfig);
     } catch (e) {
+        if ((e as { name?: string }).name === 'DatabaseCircuitOpenError') {
+            log.warn('Chatbot config save blocked — database circuit breaker open', {
+                route: '/api/chatbot/config',
+            });
+            return error('Service temporarily unavailable', 503);
+        }
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        const errorCause =
+            e instanceof Error && (e as Error & { cause?: unknown }).cause != null
+                ? String((e as Error & { cause?: unknown }).cause)
+                : undefined;
         log.error('Error updating chatbot config', {
             route: '/api/chatbot/config',
-            error: e,
+            error: errorMessage,
+            ...(errorCause !== undefined ? { cause: errorCause } : {}),
         });
         return error('Failed to update chatbot configuration', 500);
     }
