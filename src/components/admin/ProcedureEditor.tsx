@@ -1,7 +1,7 @@
 'use client';
 
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import Image from 'next/image';
 import {
     adminApi,
@@ -30,7 +30,7 @@ import {
     Film,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
-import ProcedureImagePicker from './ProcedureImagePicker';
+const ProcedureImagePicker = lazy(() => import('./ProcedureImagePicker'));
 import AdminStatusPanel from './AdminStatusPanel';
 import ProcedureSeoFields, { type SeoFormData } from './ProcedureSeoFields';
 import TranslationTabs from './TranslationTabs';
@@ -70,7 +70,7 @@ import {
     type TypingSuggestion,
     phase10Strings,
 } from '@/features/procedures/aiOrchestration';
-import ProcedureIntegrationStrip from './ProcedureIntegrationStrip';
+const ProcedureIntegrationStrip = lazy(() => import('./ProcedureIntegrationStrip'));
 import ProcedureMediaManager from './ProcedureMediaManager';
 import ProcedureFieldSuggestions, {
     useProcedureFieldSuggestionKeyboard,
@@ -2707,10 +2707,16 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             </span>
                         </summary>
                         <div className="mt-4">
-                            <ProcedureIntegrationStrip
-                                integration={procedureIntegration}
-                                serverSynced={integrationFromServer !== null}
-                            />
+                            <Suspense
+                                fallback={
+                                    <div className="h-16 animate-pulse bg-[#F0F4F8] rounded-lg" />
+                                }
+                            >
+                                <ProcedureIntegrationStrip
+                                    integration={procedureIntegration}
+                                    serverSynced={integrationFromServer !== null}
+                                />
+                            </Suspense>
                         </div>
                     </details>
 
@@ -3128,11 +3134,19 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
 
             {/* Image Picker Modal */}
             {showImagePicker && (
-                <ProcedureImagePicker
-                    onSelect={handleImagePickerSelect}
-                    onClose={() => setShowImagePicker(false)}
-                    category="procedure"
-                />
+                <Suspense
+                    fallback={
+                        <div className="fixed inset-0 flex items-center justify-center">
+                            <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+                        </div>
+                    }
+                >
+                    <ProcedureImagePicker
+                        onSelect={handleImagePickerSelect}
+                        onClose={() => setShowImagePicker(false)}
+                        category="procedure"
+                    />
+                </Suspense>
             )}
 
             {/* Delete Step Confirmation Modal */}

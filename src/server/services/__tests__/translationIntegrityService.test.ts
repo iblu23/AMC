@@ -45,6 +45,27 @@ describe('translationIntegrityService', () => {
         expect(result.issues).toContain('encoding_replacement_character_detected');
     });
 
+    it('accepts a translation that equals the source text (content already in target language)', () => {
+        // Regression test for the procedure-editor auto-translate bug:
+        // English procedure names ("Rhinoplasty") and default section titles
+        // ("About Procedure") are stored with sourceLang='pl' but are already
+        // in English.  HuggingFace correctly returns them unchanged.  The old
+        // code pushed 'translation_equals_source_text' to issues, making
+        // isValid:false and causing the entire core/sections stage to fail.
+        const result = validateTranslationQuality({
+            sourceValue: 'Rhinoplasty',
+            translatedValue: 'Rhinoplasty',
+            sourceLang: 'pl',
+            targetLang: 'en',
+            targetLocale: 'en-GB',
+        });
+
+        expect(result.isValid).toBe(true);
+        expect(result.issues).not.toContain('translation_equals_source_text');
+        // Cultural score is still penalised so the signal is preserved.
+        expect(result.culturalScore).toBeLessThan(100);
+    });
+
     it('builds SEO slug with locale-aware normalization and length guard', () => {
         const slug = generateLocalizedSlug('Ästhetische Chirurgie – Premium Ergebnis!', 'de-DE');
 

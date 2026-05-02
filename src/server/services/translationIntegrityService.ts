@@ -169,7 +169,16 @@ export function validateTranslationQuality(input: {
         normalizedSourceLang !== normalizedTargetLang &&
         sourceValue.trim().toLowerCase() === translatedValue.trim().toLowerCase()
     ) {
-        issues.push('translation_equals_source_text');
+        // Intentionally NOT pushed to `issues` so `isValid` stays true.
+        //
+        // Rationale: content already in the target language (e.g. an English
+        // procedure name being "translated" from pl → en, or default English
+        // section titles like "About Procedure") is correctly returned unchanged
+        // by the HF model.  Treating equality as a hard rejection caused the
+        // core and sections translation stages to fail in their entirety
+        // whenever any field was already in English — while FAQ stages (authored
+        // in Polish) continued to succeed.  Score-only demotion preserves the
+        // quality signal without blocking a valid no-op translation.
         culturalScore -= 30;
     }
 

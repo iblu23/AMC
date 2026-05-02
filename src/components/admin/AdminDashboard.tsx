@@ -47,17 +47,11 @@ const AdminUsersManager = lazy(() =>
     import('./bundles/AdminCoreBundle').then((module) => ({ default: module.AdminUsersManager }))
 );
 
-const StaffManager = lazy(() =>
-    import('./bundles/AdminBusinessBundle').then((module) => ({ default: module.StaffManager }))
-);
-const ProceduresManager = lazy(() =>
-    import('./bundles/AdminBusinessBundle').then((module) => ({
-        default: module.ProceduresManager,
-    }))
-);
-const PriceManager = lazy(() =>
-    import('./bundles/AdminBusinessBundle').then((module) => ({ default: module.PriceManager }))
-);
+// Each business manager in its own async chunk — prevents co-loading StaffManager +
+// PriceManager when only the Procedures tab is opened, and vice-versa.
+const StaffManager = lazy(() => import('./StaffManager'));
+const ProceduresManager = lazy(() => import('./ProceduresManager'));
+const PriceManager = lazy(() => import('./PriceManagerUnified'));
 
 const NewsManager = lazy(() =>
     import('./bundles/AdminContentBundle').then((module) => ({ default: module.NewsManager }))

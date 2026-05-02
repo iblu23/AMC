@@ -1,5 +1,14 @@
 import { logger } from '../../lib/client-logger';
-import { useState, useEffect, useDeferredValue, useMemo, useCallback, useRef } from 'react';
+import {
+    useState,
+    useEffect,
+    useDeferredValue,
+    useMemo,
+    useCallback,
+    useRef,
+    lazy,
+    Suspense,
+} from 'react';
 import Image from 'next/image';
 import {
     adminApi,
@@ -17,7 +26,6 @@ import {
     Upload,
     Users,
     Search,
-
     ChevronDown,
     ChevronUp,
     ChevronRight,
@@ -49,21 +57,23 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import ActionMenu from './ActionMenu';
-import ProcedureEditor from './ProcedureEditor';
-import TranslationTabs from '../../components/admin/TranslationTabs';
-import AIFormFillButton from '../../components/admin/AIFormFillButton';
+// Heavy components — loaded lazily so the Procedures list view is not blocked
+const ProcedureEditor = lazy(() => import('./ProcedureEditor'));
+const TranslationTabs = lazy(() => import('../../components/admin/TranslationTabs'));
+const AIFormFillButton = lazy(() => import('../../components/admin/AIFormFillButton'));
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
-import CategoryEditor from '../../components/admin/CategoryEditor';
+const CategoryEditor = lazy(() => import('../../components/admin/CategoryEditor'));
 import ProcedureCategorySelect, {
     invalidateProcedureCategoryCache,
 } from '../../components/admin/ProcedureCategorySelect';
 import ProcedureNameSelect, {
     invalidateProcedureNameCache,
 } from '../../components/admin/ProcedureNameSelect';
-import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
-import ProcedureImagePicker from '../../components/admin/ProcedureImagePicker';
+import type { SeoFormData } from '../../components/admin/ProcedureSeoFields';
+const ProcedureSeoFields = lazy(() => import('../../components/admin/ProcedureSeoFields'));
+const ProcedureImagePicker = lazy(() => import('../../components/admin/ProcedureImagePicker'));
 import ManagedSubcategoryField from '../../components/admin/ManagedSubcategoryField';
-import ProcedureDesignerModal from '../../components/admin/ProcedureDesignerModal';
+const ProcedureDesignerModal = lazy(() => import('../../components/admin/ProcedureDesignerModal'));
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
@@ -1576,11 +1586,19 @@ export default function ProceduresManager() {
     // Show full editor if editorView is active
     if (editorView.show) {
         return (
-            <ProcedureEditor
-                procedureId={editorView.procedureId}
-                onBack={() => setEditorView({ show: false })}
-                onSave={() => void loadData()}
-            />
+            <Suspense
+                fallback={
+                    <div className="flex justify-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+                    </div>
+                }
+            >
+                <ProcedureEditor
+                    procedureId={editorView.procedureId}
+                    onBack={() => setEditorView({ show: false })}
+                    onSave={() => void loadData()}
+                />
+            </Suspense>
         );
     }
 
@@ -1921,13 +1939,15 @@ export default function ProceduresManager() {
                 errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
             />
 
-            <ProcedureDesignerModal
-                isOpen={designerModal.open}
-                procedureId={designerModal.procedureId}
-                onClose={() => setDesignerModal({ open: false })}
-                onOptimisticChange={handleOptimisticDesignerChange}
-                onPersisted={handleDesignerPersisted}
-            />
+            <Suspense fallback={null}>
+                <ProcedureDesignerModal
+                    isOpen={designerModal.open}
+                    procedureId={designerModal.procedureId}
+                    onClose={() => setDesignerModal({ open: false })}
+                    onOptimisticChange={handleOptimisticDesignerChange}
+                    onPersisted={handleDesignerPersisted}
+                />
+            </Suspense>
 
             {/* Form Modal */}
             {showForm && (
@@ -1938,75 +1958,81 @@ export default function ProceduresManager() {
                                 <h3 className="text-xl font-bold">
                                     {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}
                                 </h3>
-                                <AIFormFillButton
-                                    formType="procedure"
-                                    onFill={(data) => {
-                                        const newName = String(data.name || '');
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            name: String(data.name || prev.name),
-                                            category: String(data.category || prev.category),
-                                            subcategory: String(
-                                                data.subcategory || prev.subcategory
-                                            ),
-                                            description: String(
-                                                data.description || prev.description
-                                            ),
-                                            requirements: String(
-                                                data.requirements || prev.requirements
-                                            ),
-                                            preparations: String(
-                                                data.preparations || prev.preparations
-                                            ),
-                                            contraindications: String(
-                                                data.contraindications || prev.contraindications
-                                            ),
-                                            adverse_events: String(
-                                                data.adverse_events || prev.adverse_events
-                                            ),
-                                            duration_minutes:
-                                                Number(data.duration_minutes) ||
-                                                prev.duration_minutes,
-                                        }));
-                                        // Auto-generate SEO from AI-filled data
-                                        if (newName) {
-                                            const slug = generateSeoSlug(newName);
-                                            setProcedureSlug(slug);
-                                            const desc = String(data.description || '');
-                                            const cat = String(data.category || '');
-                                            const seoTitle =
-                                                `${newName} | Art Medical Center`.substring(0, 60);
-                                            const seoDesc = desc
-                                                ? desc
-                                                      .replace(/\n+/g, ' ')
-                                                      .replace(/\s+/g, ' ')
-                                                      .trim()
-                                                      .substring(0, 160)
-                                                : `${newName} — profesjonalny zabieg w Art Medical Center.`.substring(
-                                                      0,
-                                                      160
-                                                  );
-                                            const keywords = [
-                                                newName,
-                                                cat,
-                                                'zabieg',
-                                                'Art Medical Center',
-                                            ]
-                                                .filter(Boolean)
-                                                .join(', ');
-                                            setSeoData((prev) => ({
+                                <Suspense fallback={null}>
+                                    <AIFormFillButton
+                                        formType="procedure"
+                                        onFill={(data) => {
+                                            const newName = String(data.name || '');
+                                            setFormData((prev) => ({
                                                 ...prev,
-                                                seo_title: prev.seo_title || seoTitle,
-                                                seo_description: prev.seo_description || seoDesc,
-                                                seo_keywords: prev.seo_keywords || keywords,
-                                                og_title: prev.og_title || seoTitle,
-                                                og_description: prev.og_description || seoDesc,
-                                                canonical_url:
-                                                    prev.canonical_url || `/zabiegi/${slug}`,
+                                                name: String(data.name || prev.name),
+                                                category: String(data.category || prev.category),
+                                                subcategory: String(
+                                                    data.subcategory || prev.subcategory
+                                                ),
+                                                description: String(
+                                                    data.description || prev.description
+                                                ),
+                                                requirements: String(
+                                                    data.requirements || prev.requirements
+                                                ),
+                                                preparations: String(
+                                                    data.preparations || prev.preparations
+                                                ),
+                                                contraindications: String(
+                                                    data.contraindications || prev.contraindications
+                                                ),
+                                                adverse_events: String(
+                                                    data.adverse_events || prev.adverse_events
+                                                ),
+                                                duration_minutes:
+                                                    Number(data.duration_minutes) ||
+                                                    prev.duration_minutes,
                                             }));
-                                        }
-                                    }}
-                                />
+                                            // Auto-generate SEO from AI-filled data
+                                            if (newName) {
+                                                const slug = generateSeoSlug(newName);
+                                                setProcedureSlug(slug);
+                                                const desc = String(data.description || '');
+                                                const cat = String(data.category || '');
+                                                const seoTitle =
+                                                    `${newName} | Art Medical Center`.substring(
+                                                        0,
+                                                        60
+                                                    );
+                                                const seoDesc = desc
+                                                    ? desc
+                                                          .replace(/\n+/g, ' ')
+                                                          .replace(/\s+/g, ' ')
+                                                          .trim()
+                                                          .substring(0, 160)
+                                                    : `${newName} — profesjonalny zabieg w Art Medical Center.`.substring(
+                                                          0,
+                                                          160
+                                                      );
+                                                const keywords = [
+                                                    newName,
+                                                    cat,
+                                                    'zabieg',
+                                                    'Art Medical Center',
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(', ');
+                                                setSeoData((prev) => ({
+                                                    ...prev,
+                                                    seo_title: prev.seo_title || seoTitle,
+                                                    seo_description:
+                                                        prev.seo_description || seoDesc,
+                                                    seo_keywords: prev.seo_keywords || keywords,
+                                                    og_title: prev.og_title || seoTitle,
+                                                    og_description: prev.og_description || seoDesc,
+                                                    canonical_url:
+                                                        prev.canonical_url || `/zabiegi/${slug}`,
+                                                }));
+                                            }
+                                        }}
+                                    />
+                                </Suspense>
                             </div>
                             <button
                                 onClick={closeForm}
@@ -2369,18 +2395,24 @@ export default function ProceduresManager() {
                             </div>
 
                             {/* SEO & Meta Fields */}
-                            <ProcedureSeoFields
-                                mode="full"
-                                name={formData.name}
-                                slug={procedureSlug || generateSeoSlug(formData.name)}
-                                description={formData.description}
-                                category={formData.category}
-                                hasImage={Boolean(imagePreview)}
-                                imageUrl={imagePreview || undefined}
-                                seoData={seoData}
-                                onSeoChange={setSeoData}
-                                onSlugChange={setProcedureSlug}
-                            />
+                            <Suspense
+                                fallback={
+                                    <div className="h-48 animate-pulse bg-[#F0F4F8] rounded-lg" />
+                                }
+                            >
+                                <ProcedureSeoFields
+                                    mode="full"
+                                    name={formData.name}
+                                    slug={procedureSlug || generateSeoSlug(formData.name)}
+                                    description={formData.description}
+                                    category={formData.category}
+                                    hasImage={Boolean(imagePreview)}
+                                    imageUrl={imagePreview || undefined}
+                                    seoData={seoData}
+                                    onSeoChange={setSeoData}
+                                    onSlugChange={setProcedureSlug}
+                                />
+                            </Suspense>
 
                             {/* Translations — unlocked immediately after first save */}
                             {savedProcedureId && (
@@ -2395,55 +2427,63 @@ export default function ProceduresManager() {
                                     </div>
                                 </div>
                             )}
-                            <TranslationTabs
-                                entityType="procedures"
-                                entityId={savedProcedureId ?? editingProcedure?.id ?? null}
-                                fields={[
-                                    /* ── Widoczne na karcie zabiegu (/zabiegi) ── */
-                                    {
-                                        key: 'name',
-                                        label: '📋 Nazwa zabiegu — karta + nagłówek modalu',
-                                        type: 'text',
-                                        placeholder: 'Nazwa widoczna na karcie i w nagłówku modalu',
-                                    },
-                                    {
-                                        key: 'description',
-                                        label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
-                                        type: 'textarea',
-                                        placeholder:
-                                            'Krótki opis wyświetlany na karcie i jako lead w modalu',
-                                    },
-                                    {
-                                        key: 'procedure_duration_display',
-                                        label: '⏱ Czas zabiegu — chip w nagłówku modalu',
-                                        type: 'text',
-                                        placeholder:
-                                            'np. 45 min · 1–2 h (widoczne w nagłówku modalu)',
-                                    },
-                                    /* ── SEO — wpływa na wyniki wyszukiwania ── */
-                                    {
-                                        key: 'seo_title',
-                                        label: '🔍 Tytuł SEO — zakładka przeglądarki + wyniki Google',
-                                        type: 'text',
-                                        placeholder:
-                                            'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
-                                    },
-                                    {
-                                        key: 'seo_description',
-                                        label: '🔍 Meta description — opis pod tytułem w Google',
-                                        type: 'textarea',
-                                        placeholder:
-                                            'Krótki opis wyświetlany pod tytułem w Google (max 160 znaków)',
-                                    },
-                                ]}
-                                sourceValues={{
-                                    name: formData.name,
-                                    description: formData.description,
-                                    procedure_duration_display: formData.procedure_duration_display,
-                                    seo_title: seoData.seo_title,
-                                    seo_description: seoData.seo_description,
-                                }}
-                            />
+                            <Suspense
+                                fallback={
+                                    <div className="h-20 animate-pulse bg-[#F0F4F8] rounded-lg" />
+                                }
+                            >
+                                <TranslationTabs
+                                    entityType="procedures"
+                                    entityId={savedProcedureId ?? editingProcedure?.id ?? null}
+                                    fields={[
+                                        /* ── Widoczne na karcie zabiegu (/zabiegi) ── */
+                                        {
+                                            key: 'name',
+                                            label: '📋 Nazwa zabiegu — karta + nagłówek modalu',
+                                            type: 'text',
+                                            placeholder:
+                                                'Nazwa widoczna na karcie i w nagłówku modalu',
+                                        },
+                                        {
+                                            key: 'description',
+                                            label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
+                                            type: 'textarea',
+                                            placeholder:
+                                                'Krótki opis wyświetlany na karcie i jako lead w modalu',
+                                        },
+                                        {
+                                            key: 'procedure_duration_display',
+                                            label: '⏱ Czas zabiegu — chip w nagłówku modalu',
+                                            type: 'text',
+                                            placeholder:
+                                                'np. 45 min · 1–2 h (widoczne w nagłówku modalu)',
+                                        },
+                                        /* ── SEO — wpływa na wyniki wyszukiwania ── */
+                                        {
+                                            key: 'seo_title',
+                                            label: '🔍 Tytuł SEO — zakładka przeglądarki + wyniki Google',
+                                            type: 'text',
+                                            placeholder:
+                                                'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
+                                        },
+                                        {
+                                            key: 'seo_description',
+                                            label: '🔍 Meta description — opis pod tytułem w Google',
+                                            type: 'textarea',
+                                            placeholder:
+                                                'Krótki opis wyświetlany pod tytułem w Google (max 160 znaków)',
+                                        },
+                                    ]}
+                                    sourceValues={{
+                                        name: formData.name,
+                                        description: formData.description,
+                                        procedure_duration_display:
+                                            formData.procedure_duration_display,
+                                        seo_title: seoData.seo_title,
+                                        seo_description: seoData.seo_description,
+                                    }}
+                                />
+                            </Suspense>
 
                             <div className="flex justify-end gap-3 pt-4">
                                 <button
@@ -2548,11 +2588,19 @@ export default function ProceduresManager() {
 
             {/* Category Editor Modal */}
             {showCategoryEditor && (
-                <CategoryEditor
-                    category={editingCategory}
-                    onClose={handleCategoryEditorClose}
-                    onSave={handleCategoryEditorSave}
-                />
+                <Suspense
+                    fallback={
+                        <div className="fixed inset-0 flex items-center justify-center">
+                            <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+                        </div>
+                    }
+                >
+                    <CategoryEditor
+                        category={editingCategory}
+                        onClose={handleCategoryEditorClose}
+                        onSave={handleCategoryEditorSave}
+                    />
+                </Suspense>
             )}
 
             {/* Delete Category Confirmation Modal */}
@@ -2666,11 +2714,19 @@ export default function ProceduresManager() {
 
             {/* Image Picker Modal */}
             {showImagePicker && (
-                <ProcedureImagePicker
-                    onSelect={handleImagePickerSelect}
-                    onClose={() => setShowImagePicker(false)}
-                    category="procedure"
-                />
+                <Suspense
+                    fallback={
+                        <div className="fixed inset-0 flex items-center justify-center">
+                            <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+                        </div>
+                    }
+                >
+                    <ProcedureImagePicker
+                        onSelect={handleImagePickerSelect}
+                        onClose={() => setShowImagePicker(false)}
+                        category="procedure"
+                    />
+                </Suspense>
             )}
         </div>
     );
