@@ -304,7 +304,8 @@ export default function TranslationTabs({
     /**
      * Execute a single stage end-to-end (HF call + state merge + per-stage
      * timeout). Shared between the full run (handleAutoTranslate) and the
-     * per-stage retry (handleRetryStage), so the recovery flow is exactly the
+     * per-stage independent handler (handleRunStageIndependently), so the
+     * recovery flow is exactly the
      * same code path as the original attempt — no behavioural drift between
      * "first try" and "manual retry".
      *
@@ -592,11 +593,12 @@ export default function TranslationTabs({
     }, []);
 
     /**
-     * Manually re-trigger a single failed/skipped/cancelled stage. Uses an
-     * independent AbortController so it can be invoked while a previous run
-     * is fully settled, and never interferes with the staged orchestrator.
+     * Run a single stage independently — used for both the first-time
+     * "Uruchom" button (pending stages) and the "Ponów" retry button
+     * (failed / skipped / cancelled / done stages). Uses an independent
+     * AbortController so it never interferes with the staged orchestrator.
      */
-    const handleRetryStage = useCallback(
+    const handleRunStageIndependently = useCallback(
         async (stage: TranslationStage) => {
             if (!entityId) return;
             if (translating) return; // Guard: never run while a full run is mid-flight.
@@ -608,10 +610,9 @@ export default function TranslationTabs({
             try {
                 const outcome = await runStage(stage, controller.signal);
                 if (outcome.kind === 'failed') {
-                    // Surface a small targeted alert only when the retry
-                    // genuinely failed. Cancel-during-retry is silent — the
-                    // stage badge already reflects the cancelled state.
-                    alert(`Ponowny etap "${stage.label}" nie powiódł się: ${outcome.message}`);
+                    // Surface a small targeted alert only on genuine failures.
+                    // Cancel is silent — the stage badge already reflects it.
+                    alert(`Etap "${stage.label}" nie powiódł się: ${outcome.message}`);
                 }
             } finally {
                 setActiveStageId(null);
@@ -946,7 +947,7 @@ export default function TranslationTabs({
                                     {status === 'pending' && (
                                         <button
                                             type="button"
-                                            onClick={() => handleRetryStage(stage)}
+                                            onClick={() => handleRunStageIndependently(stage)}
                                             disabled={translating}
                                             data-testid={`run-stage-${stage.id}`}
                                             aria-label={`Uruchom etap ${stepNumber}: ${stage.label}`}
@@ -963,7 +964,7 @@ export default function TranslationTabs({
                                         status === 'done') && (
                                         <button
                                             type="button"
-                                            onClick={() => handleRetryStage(stage)}
+                                            onClick={() => handleRunStageIndependently(stage)}
                                             disabled={translating}
                                             data-testid={`retry-stage-${stage.id}`}
                                             aria-label={`Ponów etap ${stepNumber}: ${stage.label}`}

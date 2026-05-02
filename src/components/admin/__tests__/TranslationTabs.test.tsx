@@ -164,11 +164,19 @@ describe('TranslationTabs', () => {
 
         it('calls adminApi.autoTranslate once per target language stage with all core fields', async () => {
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, _fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    _fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
                     return Promise.resolve({
                         success: true,
-                        data: { [lang]: { about_procedure: `About procedure ${lang.toUpperCase()}` } },
+                        data: {
+                            [lang]: { about_procedure: `About procedure ${lang.toUpperCase()}` },
+                        },
                     });
                 }
             );
@@ -194,14 +202,29 @@ describe('TranslationTabs', () => {
                 expect(options?.targetLangs?.length).toBe(1);
             }
             const targetedLangs = autoTranslateMock.mock.calls.map(
-                (c) => (c as unknown as [unknown, unknown, unknown, unknown, { targetLangs?: string[] }])[4]?.targetLangs?.[0]
+                (c) =>
+                    (
+                        c as unknown as [
+                            unknown,
+                            unknown,
+                            unknown,
+                            unknown,
+                            { targetLangs?: string[] },
+                        ]
+                    )[4]?.targetLangs?.[0]
             );
             expect(targetedLangs.sort()).toEqual(['de', 'en']);
         });
 
         it('clears the translating spinner after all stages complete', async () => {
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, _fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    _fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
                     return Promise.resolve({
                         success: true,
@@ -225,7 +248,13 @@ describe('TranslationTabs', () => {
         it('constructs a Promise.race for each stage timeout guard', async () => {
             const raceSpy = vi.spyOn(Promise, 'race');
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, _fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    _fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
                     return Promise.resolve({
                         success: true,
@@ -322,7 +351,13 @@ describe('TranslationTabs', () => {
 
         it('marks each stage as done in order and runs all 6 stages with sections present', async () => {
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
                     const out: Record<string, string> = {};
                     for (const k of Object.keys(fields)) out[k] = `${k}-${lang}`;
@@ -380,12 +415,20 @@ describe('TranslationTabs', () => {
             ]);
         });
 
-        it('shows a "Ponów" retry button only on failed/skipped stages', async () => {
+        it('shows a "Ponów" retry button on failed stages and also on done stages', async () => {
             // First call fails for EN core; everything else succeeds.
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
-                    const isFaq = Object.keys(fields).some((k) => /^sec__.+__faq_\d+__[qa]$/.test(k));
+                    const isFaq = Object.keys(fields).some((k) =>
+                        /^sec__.+__faq_\d+__[qa]$/.test(k)
+                    );
                     if (lang === 'en' && !isFaq) {
                         return Promise.resolve({ success: false, error: 'HF outage' });
                     }
@@ -400,13 +443,14 @@ describe('TranslationTabs', () => {
             ]);
             await userEvent.click(btn);
             await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(4));
-            // The failed stage exposes a retry button; the done stages do not.
+            // The failed stage exposes a retry button; done stages now also expose it
+            // so any completed phase can be individually re-run.
             await waitFor(() => {
                 expect(screen.getByTestId('retry-stage-en-core')).toBeDefined();
             });
-            expect(screen.queryByTestId('retry-stage-en-faq')).toBeNull();
-            expect(screen.queryByTestId('retry-stage-de-core')).toBeNull();
-            expect(screen.queryByTestId('retry-stage-de-faq')).toBeNull();
+            expect(screen.getByTestId('retry-stage-en-faq')).toBeDefined();
+            expect(screen.getByTestId('retry-stage-de-core')).toBeDefined();
+            expect(screen.getByTestId('retry-stage-de-faq')).toBeDefined();
             alertSpy.mockRestore();
         });
 
@@ -416,10 +460,18 @@ describe('TranslationTabs', () => {
             // is the retry of EN core and should succeed.
             let callCount = 0;
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     callCount += 1;
                     const lang = options?.targetLangs?.[0] ?? 'en';
-                    const isFaq = Object.keys(fields).some((k) => /^sec__.+__faq_\d+__[qa]$/.test(k));
+                    const isFaq = Object.keys(fields).some((k) =>
+                        /^sec__.+__faq_\d+__[qa]$/.test(k)
+                    );
                     // Initial run: fail EN core only.
                     if (callCount <= 4 && lang === 'en' && !isFaq) {
                         return Promise.resolve({ success: false, error: 'HF outage' });
@@ -436,9 +488,9 @@ describe('TranslationTabs', () => {
             await userEvent.click(btn);
             await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(4));
             // EN core is failed at this point — confirm before retry.
-            expect(
-                screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-            ).toBe('failed');
+            expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                'failed'
+            );
 
             const retryBtn = screen.getByTestId('retry-stage-en-core');
             await userEvent.click(retryBtn);
@@ -459,21 +511,30 @@ describe('TranslationTabs', () => {
                 expect(/^sec__.+__(title|body|summary|bullets)$/.test(k)).toBe(false);
             }
 
-            // Stage now reports done; the retry button vanishes.
+            // Stage now reports done; the retry/re-run button is still visible
+            // so the user can re-translate this phase if needed.
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('done');
-                expect(screen.queryByTestId('retry-stage-en-core')).toBeNull();
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
+                expect(screen.getByTestId('retry-stage-en-core')).toBeDefined();
             });
             alertSpy.mockRestore();
         });
 
         it('keeps the retry button on a stage when its retry also fails', async () => {
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
-                    const isFaq = Object.keys(fields).some((k) => /^sec__.+__faq_\d+__[qa]$/.test(k));
+                    const isFaq = Object.keys(fields).some((k) =>
+                        /^sec__.+__faq_\d+__[qa]$/.test(k)
+                    );
                     if (lang === 'en' && !isFaq) {
                         return Promise.resolve({ success: false, error: 'HF still down' });
                     }
@@ -494,9 +555,9 @@ describe('TranslationTabs', () => {
             await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(5));
             // Still failed → button still rendered for another attempt.
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('failed');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'failed'
+                );
                 expect(screen.getByTestId('retry-stage-en-core')).toBeDefined();
             });
             // The retry-only failure path emits an alert (different copy from
@@ -507,10 +568,18 @@ describe('TranslationTabs', () => {
 
         it('marks the failing stage as failed and continues with later stages', async () => {
             autoTranslateMock.mockImplementation(
-                (_entityType, _entityId, _sourceLang, fields, options?: { targetLangs?: string[] }) => {
+                (
+                    _entityType,
+                    _entityId,
+                    _sourceLang,
+                    fields,
+                    options?: { targetLangs?: string[] }
+                ) => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
                     // Fail only the EN-core stage; allow others to succeed
-                    const isFaq = Object.keys(fields).some((k) => /^sec__.+__faq_\d+__[qa]$/.test(k));
+                    const isFaq = Object.keys(fields).some((k) =>
+                        /^sec__.+__faq_\d+__[qa]$/.test(k)
+                    );
                     if (lang === 'en' && !isFaq) {
                         return Promise.resolve({ success: false, error: 'HF outage' });
                     }
@@ -527,18 +596,18 @@ describe('TranslationTabs', () => {
             await userEvent.click(btn);
             await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(4));
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('failed');
-                expect(
-                    screen.getByTestId('stage-en-faq').getAttribute('data-stage-status')
-                ).toBe('done');
-                expect(
-                    screen.getByTestId('stage-de-core').getAttribute('data-stage-status')
-                ).toBe('done');
-                expect(
-                    screen.getByTestId('stage-de-faq').getAttribute('data-stage-status')
-                ).toBe('done');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'failed'
+                );
+                expect(screen.getByTestId('stage-en-faq').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
+                expect(screen.getByTestId('stage-de-core').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
+                expect(screen.getByTestId('stage-de-faq').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
             });
             expect(alertSpy).toHaveBeenCalled();
             alertSpy.mockRestore();
@@ -595,9 +664,7 @@ describe('TranslationTabs', () => {
                 success: true,
                 data: { en: { name: 'Rhinoplasty' } },
             });
-            await waitFor(() =>
-                expect(screen.queryByTestId('stop-translation')).toBeNull()
-            );
+            await waitFor(() => expect(screen.queryByTestId('stop-translation')).toBeNull());
         });
 
         it('clicking Stop marks active + remaining stages as cancelled and aborts the in-flight fetch', async () => {
@@ -631,9 +698,7 @@ describe('TranslationTabs', () => {
                     }
                     // DE: hang until aborted/explicitly resolved
                     options?.signal?.addEventListener('abort', () => {
-                        deferredDe.reject(
-                            new DOMException('Aborted by stop', 'AbortError')
-                        );
+                        deferredDe.reject(new DOMException('Aborted by stop', 'AbortError'));
                     });
                     return deferredDe.promise;
                 }
@@ -644,12 +709,12 @@ describe('TranslationTabs', () => {
 
             // Wait for DE core to be the active stage (EN core finished, DE is in flight)
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('done');
-                expect(
-                    screen.getByTestId('stage-de-core').getAttribute('data-stage-status')
-                ).toBe('active');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
+                expect(screen.getByTestId('stage-de-core').getAttribute('data-stage-status')).toBe(
+                    'active'
+                );
             });
 
             const stopBtn = screen.getByTestId('stop-translation');
@@ -659,12 +724,12 @@ describe('TranslationTabs', () => {
             //   * EN core stays 'done' (not regressed)
             //   * DE core flips to 'cancelled' (was active)
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-de-core').getAttribute('data-stage-status')
-                ).toBe('cancelled');
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('done');
+                expect(screen.getByTestId('stage-de-core').getAttribute('data-stage-status')).toBe(
+                    'cancelled'
+                );
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
             });
 
             // The DE call's AbortSignal must have been aborted (signal propagation)
@@ -698,9 +763,7 @@ describe('TranslationTabs', () => {
                         // Hang EN core — wire abort to AbortError rejection
                         options?.signal?.addEventListener('abort', () => {
                             resolveEnCore?.(
-                                Promise.reject(
-                                    new DOMException('Aborted by stop', 'AbortError')
-                                )
+                                Promise.reject(new DOMException('Aborted by stop', 'AbortError'))
                             );
                         });
                         return enCorePromise;
@@ -721,18 +784,18 @@ describe('TranslationTabs', () => {
 
             // Wait for EN core to be active (other stages are still pending)
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('active');
-                expect(
-                    screen.getByTestId('stage-en-faq').getAttribute('data-stage-status')
-                ).toBe('pending');
-                expect(
-                    screen.getByTestId('stage-de-core').getAttribute('data-stage-status')
-                ).toBe('pending');
-                expect(
-                    screen.getByTestId('stage-de-faq').getAttribute('data-stage-status')
-                ).toBe('pending');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'active'
+                );
+                expect(screen.getByTestId('stage-en-faq').getAttribute('data-stage-status')).toBe(
+                    'pending'
+                );
+                expect(screen.getByTestId('stage-de-core').getAttribute('data-stage-status')).toBe(
+                    'pending'
+                );
+                expect(screen.getByTestId('stage-de-faq').getAttribute('data-stage-status')).toBe(
+                    'pending'
+                );
             });
 
             await userEvent.click(screen.getByTestId('stop-translation'));
@@ -770,11 +833,7 @@ describe('TranslationTabs', () => {
                     const lang = options?.targetLangs?.[0] ?? 'en';
                     if (lang === 'en') {
                         options?.signal?.addEventListener('abort', () => {
-                            resolveEn?.(
-                                Promise.reject(
-                                    new DOMException('Aborted', 'AbortError')
-                                )
-                            );
+                            resolveEn?.(Promise.reject(new DOMException('Aborted', 'AbortError')));
                         });
                         return enPromise;
                     }
@@ -786,16 +845,16 @@ describe('TranslationTabs', () => {
             await userEvent.click(btn);
 
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('active');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'active'
+                );
             });
             await userEvent.click(screen.getByTestId('stop-translation'));
 
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('cancelled');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'cancelled'
+                );
                 expect(screen.getByTestId('retry-stage-en-core')).toBeDefined();
                 expect(screen.getByTestId('retry-stage-de-core')).toBeDefined();
             });
@@ -822,9 +881,7 @@ describe('TranslationTabs', () => {
                         if (enCallCount === 1) {
                             options?.signal?.addEventListener('abort', () => {
                                 resolveFirstEn?.(
-                                    Promise.reject(
-                                        new DOMException('Aborted', 'AbortError')
-                                    )
+                                    Promise.reject(new DOMException('Aborted', 'AbortError'))
                                 );
                             });
                             return firstEnPromise;
@@ -843,30 +900,29 @@ describe('TranslationTabs', () => {
             await userEvent.click(btn);
 
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('active');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'active'
+                );
             });
             await userEvent.click(screen.getByTestId('stop-translation'));
 
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('cancelled');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'cancelled'
+                );
             });
 
             // Now retry just EN-core — single additional call
             const callsBefore = autoTranslateMock.mock.calls.length;
             await userEvent.click(screen.getByTestId('retry-stage-en-core'));
-            await waitFor(() =>
-                expect(autoTranslateMock).toHaveBeenCalledTimes(callsBefore + 1)
-            );
+            await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(callsBefore + 1));
 
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('done');
-                expect(screen.queryByTestId('retry-stage-en-core')).toBeNull();
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
+                // 'done' stages now show 'Ponów' so the user can re-translate.
+                expect(screen.getByTestId('retry-stage-en-core')).toBeDefined();
             });
         });
 
@@ -909,12 +965,12 @@ describe('TranslationTabs', () => {
             // behaviour.
             await waitFor(() => expect(autoTranslateMock).toHaveBeenCalledTimes(2));
             await waitFor(() => {
-                expect(
-                    screen.getByTestId('stage-en-core').getAttribute('data-stage-status')
-                ).toBe('failed');
-                expect(
-                    screen.getByTestId('stage-de-core').getAttribute('data-stage-status')
-                ).toBe('done');
+                expect(screen.getByTestId('stage-en-core').getAttribute('data-stage-status')).toBe(
+                    'failed'
+                );
+                expect(screen.getByTestId('stage-de-core').getAttribute('data-stage-status')).toBe(
+                    'done'
+                );
             });
             alertSpy.mockRestore();
         });
