@@ -43,6 +43,11 @@ interface StaffItemRow extends BaseItemRow {
     name?: string | null;
 }
 
+interface LocationItemRow extends BaseItemRow {
+    name: string | null;
+    is_active: number;
+}
+
 interface ProcedureImageRow extends BaseItemRow {
     image_url: string | null;
     name: string | null;
@@ -215,6 +220,18 @@ async function loadStaff(locale: Locale) {
     return dedupeBySlug(translated);
 }
 
+async function loadLocations() {
+    const { rows } = await query<LocationItemRow>(
+        `SELECT id, slug, updated_at, name, is_active
+         FROM locations
+         WHERE is_active = 1
+           AND slug IS NOT NULL
+           AND TRIM(slug) <> ''
+         ORDER BY name ASC`
+    );
+    return dedupeBySlug(rows);
+}
+
 function urlTag(
     siteUrl: string,
     loc: string,
@@ -237,12 +254,20 @@ function xmlEscape(value: string): string {
 }
 
 export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
-    const [procedures, news, patients, staff] = await Promise.all([
-        loadProcedures(locale),
-        loadNews(locale),
-        loadPatients(locale),
-        loadStaff(locale),
-    ]);
+    const [proceduresResult, newsResult, patientsResult, staffResult, locationsResult] =
+        await Promise.allSettled([
+            loadProcedures(locale),
+            loadNews(locale),
+            loadPatients(locale),
+            loadStaff(locale),
+            loadLocations(),
+        ]);
+
+    const procedures = proceduresResult.status === 'fulfilled' ? proceduresResult.value : [];
+    const news = newsResult.status === 'fulfilled' ? newsResult.value : [];
+    const patients = patientsResult.status === 'fulfilled' ? patientsResult.value : [];
+    const staff = staffResult.status === 'fulfilled' ? staffResult.value : [];
+    const locations = locationsResult.status === 'fulfilled' ? locationsResult.value : [];
 
     const today = new Date().toISOString().split('T')[0];
     const siteUrl = getSiteUrlForLocale(locale);
@@ -287,6 +312,54 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
             '0.9',
             'weekly',
             buildSitemapHreflangXml('/team')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/konsultacja', locale),
+            today,
+            '0.9',
+            'weekly',
+            buildSitemapHreflangXml('/konsultacja')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/nasze-centrum', locale),
+            today,
+            '0.8',
+            'monthly',
+            buildSitemapHreflangXml('/nasze-centrum')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/kontakt', locale),
+            today,
+            '0.8',
+            'weekly',
+            buildSitemapHreflangXml('/kontakt')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/cennik', locale),
+            today,
+            '0.85',
+            'weekly',
+            buildSitemapHreflangXml('/cennik')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/galeria', locale),
+            today,
+            '0.7',
+            'monthly',
+            buildSitemapHreflangXml('/galeria')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/medical-travel', locale),
+            today,
+            '0.85',
+            'weekly',
+            buildSitemapHreflangXml('/medical-travel')
         ),
     ];
 
@@ -342,6 +415,20 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
                 '0.8',
                 'monthly',
                 buildSitemapHreflangXml(`/team/${item.slug}`)
+            )
+        );
+    }
+
+    for (const item of locations) {
+        const itemDate = new Date(item.updated_at).toISOString().split('T')[0];
+        urls.push(
+            urlTag(
+                siteUrl,
+                toLocalePrefixedPath(`/locations/${item.slug}`, locale),
+                itemDate,
+                '0.75',
+                'weekly',
+                buildSitemapHreflangXml(`/locations/${item.slug}`)
             )
         );
     }
@@ -430,7 +517,7 @@ interface TestimonialVideoRow {
 }
 
 export async function buildVideoSitemapXml(): Promise<string> {
-    const [assetRows, testimonialRows] = await Promise.all([
+    const [assetResult, testimonialResult] = await Promise.allSettled([
         query<VideoAssetRow>(
             `SELECT p.slug AS procedure_slug, p.name AS procedure_name,
                     pma.url, pma.poster_url, pma.duration_seconds, pma.original_name, pma.updated_at
@@ -454,10 +541,13 @@ export async function buildVideoSitemapXml(): Promise<string> {
         ),
     ]);
 
+    const assetRows = assetResult.status === 'fulfilled' ? assetResult.value.rows : [];
+    const testimonialRows = testimonialResult.status === 'fulfilled' ? testimonialResult.value.rows : [];
+
     const plSiteUrl = getSiteUrlForLocale('pl');
     const urls: string[] = [];
 
-    for (const row of assetRows.rows) {
+    for (const row of assetRows) {
         const loc = `${plSiteUrl}${toLocalePrefixedPath(`/procedures/${row.procedure_slug}`, 'pl')}`;
         const title = xmlEscape(row.original_name || row.procedure_name || row.procedure_slug);
         const thumbnail = row.poster_url ? `\n      <video:thumbnail_loc>${xmlEscape(row.poster_url)}</video:thumbnail_loc>` : '';
@@ -465,7 +555,7 @@ export async function buildVideoSitemapXml(): Promise<string> {
         urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`${row.procedure_name} - Art Medical Center`)}</video:description>${thumbnail}${duration}\n    </video:video>\n  </url>`);
     }
 
-    for (const row of testimonialRows.rows) {
+    for (const row of testimonialRows) {
         const loc = `${plSiteUrl}${toLocalePrefixedPath(`/locations/${row.location_slug}`, 'pl')}`;
         const title = xmlEscape(`${row.patient_name} - ${row.procedure_name || 'Testimonial'}`);
         urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.video_url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`Patient testimonial - Art Medical Center`)}</video:description>\n    </video:video>\n  </url>`);
@@ -504,26 +594,31 @@ export async function buildImageSitemapXml(): Promise<string> {
            AND TRIM(image_url) <> ''`
     );
 
-    const [procedureRows, newsRows, staffRows, patientRows] = await Promise.all([
+    const [procedureResult, newsResult, staffResult, patientResult] = await Promise.allSettled([
         procedureRowsPromise,
         newsRowsPromise,
         staffRowsPromise,
         patientRowsPromise,
     ]);
 
+    const procedureRows = procedureResult.status === 'fulfilled' ? procedureResult.value.rows : [];
+    const newsRows = newsResult.status === 'fulfilled' ? newsResult.value.rows : [];
+    const staffRows = staffResult.status === 'fulfilled' ? staffResult.value.rows : [];
+    const patientRows = patientResult.status === 'fulfilled' ? patientResult.value.rows : [];
+
     const urls: string[] = [];
     const plSiteUrl = getSiteUrlForLocale('pl');
 
-    for (const item of procedureRows.rows) {
+    for (const item of procedureRows) {
         urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/procedures/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n    </image:image>\n  </url>`);
     }
-    for (const item of newsRows.rows) {
+    for (const item of newsRows) {
         urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/news/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String((item as NewsItemRow & { image_url?: string | null }).image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n    </image:image>\n  </url>`);
     }
-    for (const item of staffRows.rows) {
+    for (const item of staffRows) {
         urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/team/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n    </image:image>\n  </url>`);
     }
-    for (const item of patientRows.rows) {
+    for (const item of patientRows) {
         urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/patients/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n    </image:image>\n  </url>`);
     }
 
