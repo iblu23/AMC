@@ -11,6 +11,7 @@ import {
     RefreshCw,
     XCircle,
     Square,
+    Play,
 } from 'lucide-react';
 
 interface TranslationField {
@@ -223,10 +224,7 @@ export default function TranslationTabs({
         [onTranslationsChange]
     );
 
-    const targetLangs = useMemo(
-        () => LANGUAGES.filter((l) => l.code !== sourceLang),
-        [sourceLang]
-    );
+    const targetLangs = useMemo(() => LANGUAGES.filter((l) => l.code !== sourceLang), [sourceLang]);
 
     // 1–N step plan. The full procedure flow expands to SIX stages:
     //   EN core → EN sections → EN FAQ → DE core → DE sections → DE FAQ
@@ -318,10 +316,7 @@ export default function TranslationTabs({
      * so a single stage timeout cannot cascade-kill subsequent stages.
      */
     const runStage = useCallback(
-        async (
-            stage: TranslationStage,
-            parentSignal: AbortSignal
-        ): Promise<StageRunOutcome> => {
+        async (stage: TranslationStage, parentSignal: AbortSignal): Promise<StageRunOutcome> => {
             if (!entityId) {
                 return { kind: 'failed', message: 'Brak entityId' };
             }
@@ -387,9 +382,7 @@ export default function TranslationTabs({
                 ])) as Awaited<ReturnType<typeof adminApi.autoTranslate>>;
 
                 if (!response.success) {
-                    throw new Error(
-                        response.error || 'Automatyczne tłumaczenie nie powiodło się'
-                    );
+                    throw new Error(response.error || 'Automatyczne tłumaczenie nie powiodło się');
                 }
 
                 const langData = response.data?.[stage.targetLang];
@@ -491,10 +484,7 @@ export default function TranslationTabs({
      * presses Stop and when the editor unmounts mid-run.
      */
     const markRemainingStagesCancelled = useCallback(
-        (
-            allStages: TranslationStage[],
-            statusesAfterRun: Record<string, StageStatus>
-        ) => {
+        (allStages: TranslationStage[], statusesAfterRun: Record<string, StageStatus>) => {
             const updates: Record<string, StageStatus> = {};
             const errorUpdates: Record<string, string> = {};
             for (const stage of allStages) {
@@ -705,9 +695,7 @@ export default function TranslationTabs({
     const hasAnyTranslation = targetLangs.some((lang) =>
         fields.some((field) => translations[lang.code]?.[field.key]?.trim())
     );
-    const completedStageCount = stages.filter(
-        (stage) => stageStatuses[stage.id] === 'done'
-    ).length;
+    const completedStageCount = stages.filter((stage) => stageStatuses[stage.id] === 'done').length;
     const hasStageActivity = stages.some(
         (stage) => stage.id in stageStatuses && stageStatuses[stage.id] !== 'pending'
     );
@@ -838,8 +826,7 @@ export default function TranslationTabs({
                     </div>
                     <ol className="flex items-stretch gap-1" aria-live="polite">
                         {stages.map((stage, index) => {
-                            const status: StageStatus =
-                                stageStatuses[stage.id] || 'pending';
+                            const status: StageStatus = stageStatuses[stage.id] || 'pending';
                             const isLast = index === stages.length - 1;
                             const stepNumber = index + 1;
 
@@ -875,8 +862,7 @@ export default function TranslationTabs({
                                       : status === 'cancelled'
                                         ? 'bg-amber-300'
                                         : 'bg-[#DDE2E8]';
-                            const ariaCurrent =
-                                status === 'active' ? 'step' : undefined;
+                            const ariaCurrent = status === 'active' ? 'step' : undefined;
                             const ariaLabel = `Etap ${stepNumber} z ${stages.length}: ${stage.label} — ${
                                 status === 'done'
                                     ? 'ukończony'
@@ -957,9 +943,24 @@ export default function TranslationTabs({
                                             </span>
                                         )}
                                     </div>
+                                    {status === 'pending' && (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRetryStage(stage)}
+                                            disabled={translating}
+                                            data-testid={`run-stage-${stage.id}`}
+                                            aria-label={`Uruchom etap ${stepNumber}: ${stage.label}`}
+                                            title={`Uruchom etap ${stepNumber}: ${stage.label}`}
+                                            className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-[#1D5394] bg-white border border-[#1D5394]/30 rounded-md hover:bg-[#EAF1FB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
+                                        >
+                                            <Play size={12} aria-hidden="true" />
+                                            Uruchom
+                                        </button>
+                                    )}
                                     {(status === 'failed' ||
                                         status === 'skipped' ||
-                                        status === 'cancelled') && (
+                                        status === 'cancelled' ||
+                                        status === 'done') && (
                                         <button
                                             type="button"
                                             onClick={() => handleRetryStage(stage)}
