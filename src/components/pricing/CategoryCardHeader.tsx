@@ -106,7 +106,7 @@ function CategoryCardHeaderImpl({
                         {title}
                     </h3>
 
-                    {subtitle ? (
+                    {subtitle && !expanded ? (
                         <p
                             className="mt-1 leading-snug"
                             style={{

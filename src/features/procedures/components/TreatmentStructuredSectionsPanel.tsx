@@ -99,9 +99,6 @@ export default function TreatmentStructuredSectionsPanel({
                                                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgba(107,58,107,0.30)] bg-gradient-to-r from-[rgba(107,58,107,0.10)] via-[rgba(201,176,146,0.12)] to-[rgba(206,163,120,0.10)] px-3 py-[5px] text-[0.63rem] font-bold uppercase tracking-[0.22em] text-[#5b3b4a] shadow-[0_2px_10px_rgba(107,58,107,0.08),inset_0_1px_0_rgba(255,255,255,0.82)] backdrop-blur-[8px]"
                                                 style={{ fontFamily }}
                                             >
-                                                <span className="text-[#6B3A6B]" aria-hidden="true">
-                                                    {SYMBOL_SECTION}
-                                                </span>
                                                 {resolveSectionTitle(section)}
                                                 {section.emoji && (
                                                     <span aria-hidden="true">{section.emoji}</span>
