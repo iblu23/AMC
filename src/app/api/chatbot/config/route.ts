@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
+import { siteSettings } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import { invalidateChatbotConfigCache } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
 import { resolveHuggingFaceModel } from '@/ai/huggingface';
@@ -121,20 +123,19 @@ async function PUTHandler(request: NextRequest) {
         };
 
         const value = JSON.stringify(newConfig);
-        const { rows } = await query(
-            "SELECT id FROM site_settings WHERE setting_key = 'chatbot_config'"
-        );
+        const existingRow = await db
+            .select({ id: siteSettings.id })
+            .from(siteSettings)
+            .where(eq(siteSettings.key, 'chatbot_config'))
+            .limit(1);
 
-        if (rows[0]) {
-            await query(
-                "UPDATE site_settings SET setting_value = $1, updated_by = $2, updated_at = CURRENT_TIMESTAMP WHERE setting_key = 'chatbot_config'",
-                [value, user.id]
-            );
+        if (existingRow[0]) {
+            await db
+                .update(siteSettings)
+                .set({ value, updatedAt: new Date() })
+                .where(eq(siteSettings.key, 'chatbot_config'));
         } else {
-            await query(
-                "INSERT INTO site_settings (setting_key, setting_value, updated_by) VALUES ('chatbot_config', $1, $2)",
-                [value, user.id]
-            );
+            await db.insert(siteSettings).values({ key: 'chatbot_config', value });
         }
 
         invalidateChatbotConfigCache();

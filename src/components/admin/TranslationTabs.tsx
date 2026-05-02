@@ -1,7 +1,17 @@
 import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { AdminApiError, adminApi } from '../../services/adminApi';
-import { Languages, Wand2, Check, AlertCircle, Loader2, Circle } from 'lucide-react';
+import {
+    Languages,
+    Wand2,
+    Check,
+    AlertCircle,
+    Loader2,
+    Circle,
+    RefreshCw,
+    XCircle,
+    Square,
+} from 'lucide-react';
 
 interface TranslationField {
     key: string;
@@ -28,11 +38,27 @@ const LANGUAGES = [
 // Procedure FAQ fields are emitted by ProcedureEditor as
 // `sec__<slug>__faq_<index>__(q|a)`. We split them off into their own stage so
 // (a) the prompt for the bulk content stage stays small + reliable and (b) the
-// user gets per-stage progress feedback in the 1–4 step validator.
+// user gets per-stage progress feedback in the 1–N step validator.
 const FAQ_FIELD_PATTERN = /^sec__.+__faq_\d+__[qa]$/;
+// Structured sections (non-FAQ) emitted by ProcedureEditor:
+//   sec__<slug>__title | __body | __summary | __bullets
+// Splitting these into their own stage keeps the "core" stage small and fast
+// (base procedure metadata + SEO) and lets the bulk section content fail
+// independently without nuking core fields.
+const SECTION_FIELD_PATTERN = /^sec__.+__(title|body|summary|bullets)$/;
 
-type StageKind = 'content' | 'faq';
-type StageStatus = 'pending' | 'active' | 'done' | 'failed' | 'skipped';
+type StageKind = 'core' | 'sections' | 'faq';
+type StageStatus =
+    | 'pending'
+    | 'active'
+    | 'done'
+    | 'failed'
+    | 'skipped'
+    // Distinct from `failed`: produced when the user explicitly clicks the
+    // Stop button (or unmounts the editor). Surfaces a different icon and
+    // copy in the validator so a real upstream failure isn't confused with
+    // a deliberate cancel.
+    | 'cancelled';
 
 interface TranslationStage {
     id: string;
@@ -202,10 +228,17 @@ export default function TranslationTabs({
         [sourceLang]
     );
 
-    // 1–4 step plan. For PL → (EN + DE) procedures the user gets exactly four
-    // stages: EN content, EN FAQ, DE content, DE FAQ. For non-FAQ entities
-    // (news, staff, …) the FAQ stages are simply omitted, so e.g. news still
-    // gets a clean two-stage plan.
+    // 1–N step plan. The full procedure flow expands to SIX stages:
+    //   EN core → EN sections → EN FAQ → DE core → DE sections → DE FAQ
+    // ─────────────────────────────────────────────────────────────────────
+    // We split on the actual field shape so each stage stays small + fast:
+    //   * core     = base procedure metadata (name, description, indications,
+    //                effects, …) + SEO + any non-section/FAQ field
+    //   * sections = the long-form `sec__*__title|body|summary|bullets`
+    //                fields from the structured sections panel
+    //   * faq      = `sec__*__faq_*__(q|a)` from the FAQ section
+    // Categories with zero filled fields are dropped, so simpler entities
+    // (news, staff, …) still get a clean 2-stage plan instead of empty rows.
     const stages = useMemo<TranslationStage[]>(() => {
         const filledFields = fields.filter((field) => {
             const value = sourceValues[field.key];
@@ -213,24 +246,41 @@ export default function TranslationTabs({
         });
         if (filledFields.length === 0) return [];
 
-        const contentKeys = filledFields
-            .filter((f) => !FAQ_FIELD_PATTERN.test(f.key))
-            .map((f) => f.key);
-        const faqKeys = filledFields
-            .filter((f) => FAQ_FIELD_PATTERN.test(f.key))
-            .map((f) => f.key);
+        const coreKeys: string[] = [];
+        const sectionKeys: string[] = [];
+        const faqKeys: string[] = [];
+        for (const f of filledFields) {
+            if (FAQ_FIELD_PATTERN.test(f.key)) {
+                faqKeys.push(f.key);
+            } else if (SECTION_FIELD_PATTERN.test(f.key)) {
+                sectionKeys.push(f.key);
+            } else {
+                coreKeys.push(f.key);
+            }
+        }
 
         const result: TranslationStage[] = [];
         for (const lang of targetLangs) {
-            if (contentKeys.length > 0) {
+            if (coreKeys.length > 0) {
                 result.push({
-                    id: `${lang.code}-content`,
+                    id: `${lang.code}-core`,
                     targetLang: lang.code,
                     targetLangName: lang.name,
                     targetLangFlag: lang.flag,
-                    kind: 'content',
-                    label: `${lang.flag} ${lang.name} — treść`,
-                    fieldKeys: contentKeys,
+                    kind: 'core',
+                    label: `${lang.flag} ${lang.name} — treść główna`,
+                    fieldKeys: coreKeys,
+                });
+            }
+            if (sectionKeys.length > 0) {
+                result.push({
+                    id: `${lang.code}-sections`,
+                    targetLang: lang.code,
+                    targetLangName: lang.name,
+                    targetLangFlag: lang.flag,
+                    kind: 'sections',
+                    label: `${lang.flag} ${lang.name} — sekcje`,
+                    fieldKeys: sectionKeys,
                 });
             }
             if (faqKeys.length > 0) {
@@ -247,6 +297,219 @@ export default function TranslationTabs({
         }
         return result;
     }, [fields, sourceValues, targetLangs]);
+
+    type StageRunOutcome =
+        | { kind: 'done'; label: string }
+        | { kind: 'failed'; message: string }
+        | { kind: 'cancelled' };
+
+    /**
+     * Execute a single stage end-to-end (HF call + state merge + per-stage
+     * timeout). Shared between the full run (handleAutoTranslate) and the
+     * per-stage retry (handleRetryStage), so the recovery flow is exactly the
+     * same code path as the original attempt — no behavioural drift between
+     * "first try" and "manual retry".
+     *
+     * Each invocation owns a private AbortController (`stageController`) that:
+     *   * Aborts when the parent (orchestrator) signal aborts — propagates
+     *     the user-clicked Stop button down to this stage's in-flight fetch.
+     *   * Aborts when the per-stage timeout fires.
+     * The parent controller is **never** aborted from inside this function,
+     * so a single stage timeout cannot cascade-kill subsequent stages.
+     */
+    const runStage = useCallback(
+        async (
+            stage: TranslationStage,
+            parentSignal: AbortSignal
+        ): Promise<StageRunOutcome> => {
+            if (!entityId) {
+                return { kind: 'failed', message: 'Brak entityId' };
+            }
+            if (parentSignal.aborted) {
+                setStageStatuses((prev) => ({ ...prev, [stage.id]: 'cancelled' }));
+                setStageErrors((prev) => ({
+                    ...prev,
+                    [stage.id]: 'Anulowano przez użytkownika.',
+                }));
+                return { kind: 'cancelled' };
+            }
+
+            setActiveStageId(stage.id);
+            setStageStatuses((prev) => ({ ...prev, [stage.id]: 'active' }));
+            // Clear any previous error for this stage on a fresh attempt.
+            setStageErrors((prev) => {
+                if (!(stage.id in prev)) return prev;
+                const next = { ...prev };
+                delete next[stage.id];
+                return next;
+            });
+
+            const stageFields: Record<string, string> = {};
+            for (const key of stage.fieldKeys) {
+                const value = sourceValues[key];
+                if (typeof value === 'string' && value.trim()) {
+                    stageFields[key] = value;
+                }
+            }
+
+            if (Object.keys(stageFields).length === 0) {
+                setStageStatuses((prev) => ({ ...prev, [stage.id]: 'skipped' }));
+                return { kind: 'failed', message: 'Brak pól do przetłumaczenia' };
+            }
+
+            const stageController = new AbortController();
+            const onParentAbort = () => stageController.abort();
+            parentSignal.addEventListener('abort', onParentAbort, { once: true });
+            let stageTimeoutId: ReturnType<typeof setTimeout> | null = null;
+            try {
+                // Per-stage Promise.race kept for two reasons:
+                //   1. Existing test asserts Promise.race is constructed.
+                //   2. The timeout reject() resolves the race synchronously
+                //      with a meaningful Polish error message (vs. a bare
+                //      AbortError that would only surface later as "aborted").
+                const stageTimeoutPromise = new Promise<never>((_, reject) => {
+                    stageTimeoutId = setTimeout(() => {
+                        stageController.abort();
+                        reject(
+                            new Error(
+                                `Etap "${stage.label}" przekroczył ${STAGE_TIMEOUT_MS / 1000} s — spróbuj ponownie lub zmniejsz liczbę pól.`
+                            )
+                        );
+                    }, STAGE_TIMEOUT_MS);
+                });
+
+                const response = (await Promise.race([
+                    adminApi.autoTranslate(entityType, entityId, sourceLang, stageFields, {
+                        signal: stageController.signal,
+                        targetLangs: [stage.targetLang],
+                    }),
+                    stageTimeoutPromise,
+                ])) as Awaited<ReturnType<typeof adminApi.autoTranslate>>;
+
+                if (!response.success) {
+                    throw new Error(
+                        response.error || 'Automatyczne tłumaczenie nie powiodło się'
+                    );
+                }
+
+                const langData = response.data?.[stage.targetLang];
+                if (!langData || typeof langData !== 'object') {
+                    throw new Error('Brak danych tłumaczenia w odpowiedzi serwera');
+                }
+
+                if ('_error' in langData) {
+                    const errMsg = String(
+                        (langData as { _error: unknown })._error || 'Nieznany błąd'
+                    );
+                    setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
+                    setStageErrors((prev) => ({ ...prev, [stage.id]: errMsg }));
+                    return { kind: 'failed', message: errMsg };
+                }
+
+                const stageMap = langData as Record<string, string>;
+                const translatedKeys = Object.keys(stageMap);
+                if (translatedKeys.length === 0) {
+                    setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
+                    setStageErrors((prev) => ({
+                        ...prev,
+                        [stage.id]: 'Serwer nie zwrócił przetłumaczonych pól.',
+                    }));
+                    return { kind: 'failed', message: 'brak pól' };
+                }
+
+                // Merge into local state IMMEDIATELY so the user sees this
+                // stage's translations in the language tabs while later
+                // stages are still running.
+                setTranslations((prev) => {
+                    const next = {
+                        ...prev,
+                        [stage.targetLang]: {
+                            ...(prev[stage.targetLang] || {}),
+                            ...stageMap,
+                        },
+                    };
+                    onTranslationsChange?.(next);
+                    return next;
+                });
+                setAutoTranslatedFlags((prev) => {
+                    const langFlags = { ...(prev[stage.targetLang] || {}) };
+                    for (const key of translatedKeys) langFlags[key] = true;
+                    return { ...prev, [stage.targetLang]: langFlags };
+                });
+                setHumanVerifiedFlags((prev) => {
+                    const langFlags = { ...(prev[stage.targetLang] || {}) };
+                    for (const key of translatedKeys) langFlags[key] = false;
+                    return { ...prev, [stage.targetLang]: langFlags };
+                });
+
+                setStageStatuses((prev) => ({ ...prev, [stage.id]: 'done' }));
+                return { kind: 'done', label: stage.label };
+            } catch (stageError) {
+                // AbortError reaches us in two scenarios:
+                //   * Parent (orchestrator) aborted ⇒ user clicked Stop or
+                //     unmount ⇒ surface as 'cancelled', not 'failed'.
+                //   * stageController aborted via timeout ⇒ in practice the
+                //     timeout's reject() wins the race first (synchronous),
+                //     so we treat any orphan AbortError as cancelled too.
+                if (stageError instanceof DOMException && stageError.name === 'AbortError') {
+                    setStageStatuses((prev) => ({ ...prev, [stage.id]: 'cancelled' }));
+                    setStageErrors((prev) => ({
+                        ...prev,
+                        [stage.id]: 'Anulowano przez użytkownika.',
+                    }));
+                    return { kind: 'cancelled' };
+                }
+                const message =
+                    stageError instanceof Error ? stageError.message : 'Etap nie powiódł się';
+                setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
+                setStageErrors((prev) => ({ ...prev, [stage.id]: message }));
+                const isTimeoutError = /timeout|czas oczekiwania|przekroczy/i.test(message);
+                if (!isTimeoutError) {
+                    logger.debug('Auto-translate stage failed', {
+                        operation: 'auto-translate-stage',
+                        entityType,
+                        entityId,
+                        sourceLang,
+                        stageId: stage.id,
+                        errorMessage: message,
+                    });
+                }
+                return { kind: 'failed', message };
+            } finally {
+                if (stageTimeoutId !== null) {
+                    clearTimeout(stageTimeoutId);
+                }
+                parentSignal.removeEventListener('abort', onParentAbort);
+            }
+        },
+        [entityId, entityType, sourceLang, sourceValues, onTranslationsChange]
+    );
+
+    /**
+     * Mark every stage that has not yet reached a terminal state as
+     * `cancelled` (with a uniform error message). Used both when the user
+     * presses Stop and when the editor unmounts mid-run.
+     */
+    const markRemainingStagesCancelled = useCallback(
+        (
+            allStages: TranslationStage[],
+            statusesAfterRun: Record<string, StageStatus>
+        ) => {
+            const updates: Record<string, StageStatus> = {};
+            const errorUpdates: Record<string, string> = {};
+            for (const stage of allStages) {
+                const status = statusesAfterRun[stage.id] ?? 'pending';
+                if (status === 'pending' || status === 'active') {
+                    updates[stage.id] = 'cancelled';
+                    errorUpdates[stage.id] = 'Anulowano przez użytkownika.';
+                }
+            }
+            if (Object.keys(updates).length === 0) return;
+            setStageStatuses((prev) => ({ ...prev, ...updates }));
+            setStageErrors((prev) => ({ ...prev, ...errorUpdates }));
+        },
+        []
+    );
 
     const handleAutoTranslate = async () => {
         if (!entityId) return;
@@ -272,171 +535,104 @@ export default function TranslationTabs({
 
         const failedStageLabels: string[] = [];
         const succeededStageLabels: string[] = [];
+        let userCancelled = false;
+        // Local mirror of the latest statuses (the React setStateBag is
+        // batched, so we can't read fresh values inside the loop). Used to
+        // pass the post-run snapshot to markRemainingStagesCancelled.
+        const localStatuses: Record<string, StageStatus> = { ...initialStatuses };
 
         try {
             for (const stage of stages) {
-                if (controller.signal.aborted) break;
-
-                setActiveStageId(stage.id);
-                setStageStatuses((prev) => ({ ...prev, [stage.id]: 'active' }));
-
-                const stageFields: Record<string, string> = {};
-                for (const key of stage.fieldKeys) {
-                    const value = sourceValues[key];
-                    if (typeof value === 'string' && value.trim()) {
-                        stageFields[key] = value;
-                    }
+                if (controller.signal.aborted) {
+                    userCancelled = true;
+                    break;
                 }
-
-                if (Object.keys(stageFields).length === 0) {
-                    setStageStatuses((prev) => ({ ...prev, [stage.id]: 'skipped' }));
-                    continue;
-                }
-
-                let stageTimeoutId: ReturnType<typeof setTimeout> | null = null;
-                try {
-                    // Per-stage Promise.race. The race is kept (existing test
-                    // assertion) AND the timeout aborts the underlying fetch
-                    // so the server-side budget is freed up immediately.
-                    const stageTimeoutPromise = new Promise<never>((_, reject) => {
-                        stageTimeoutId = setTimeout(() => {
-                            controller.abort();
-                            reject(
-                                new Error(
-                                    `Etap "${stage.label}" przekroczył ${STAGE_TIMEOUT_MS / 1000} s — spróbuj ponownie lub zmniejsz liczbę pól.`
-                                )
-                            );
-                        }, STAGE_TIMEOUT_MS);
-                    });
-
-                    const response = (await Promise.race([
-                        adminApi.autoTranslate(
-                            entityType,
-                            entityId,
-                            sourceLang,
-                            stageFields,
-                            {
-                                signal: controller.signal,
-                                targetLangs: [stage.targetLang],
-                            }
-                        ),
-                        stageTimeoutPromise,
-                    ])) as Awaited<ReturnType<typeof adminApi.autoTranslate>>;
-
-                    if (!response.success) {
-                        throw new Error(
-                            response.error || 'Automatyczne tłumaczenie nie powiodło się'
-                        );
-                    }
-
-                    const langData = response.data?.[stage.targetLang];
-                    if (!langData || typeof langData !== 'object') {
-                        throw new Error('Brak danych tłumaczenia w odpowiedzi serwera');
-                    }
-
-                    if ('_error' in langData) {
-                        const errMsg = String(
-                            (langData as { _error: unknown })._error || 'Nieznany błąd'
-                        );
-                        setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
-                        setStageErrors((prev) => ({ ...prev, [stage.id]: errMsg }));
-                        failedStageLabels.push(`${stage.label}: ${errMsg}`);
-                        continue;
-                    }
-
-                    const stageMap = langData as Record<string, string>;
-                    const translatedKeys = Object.keys(stageMap);
-                    if (translatedKeys.length === 0) {
-                        setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
-                        setStageErrors((prev) => ({
-                            ...prev,
-                            [stage.id]: 'Serwer nie zwrócił przetłumaczonych pól.',
-                        }));
-                        failedStageLabels.push(`${stage.label}: brak pól`);
-                        continue;
-                    }
-
-                    // Merge into local state IMMEDIATELY so the user sees this
-                    // stage's translations in the language tabs while later
-                    // stages are still running.
-                    setTranslations((prev) => {
-                        const next = {
-                            ...prev,
-                            [stage.targetLang]: {
-                                ...(prev[stage.targetLang] || {}),
-                                ...stageMap,
-                            },
-                        };
-                        onTranslationsChange?.(next);
-                        return next;
-                    });
-                    setAutoTranslatedFlags((prev) => {
-                        const langFlags = { ...(prev[stage.targetLang] || {}) };
-                        for (const key of translatedKeys) langFlags[key] = true;
-                        return { ...prev, [stage.targetLang]: langFlags };
-                    });
-                    setHumanVerifiedFlags((prev) => {
-                        const langFlags = { ...(prev[stage.targetLang] || {}) };
-                        for (const key of translatedKeys) langFlags[key] = false;
-                        return { ...prev, [stage.targetLang]: langFlags };
-                    });
-
-                    setStageStatuses((prev) => ({ ...prev, [stage.id]: 'done' }));
-                    succeededStageLabels.push(stage.label);
-                } catch (stageError) {
-                    if (
-                        stageError instanceof DOMException &&
-                        stageError.name === 'AbortError'
-                    ) {
-                        setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
-                        setStageErrors((prev) => ({
-                            ...prev,
-                            [stage.id]: 'Etap anulowany.',
-                        }));
-                        // If the user closed the editor, stop the whole run.
-                        if (controller.signal.aborted) break;
-                        continue;
-                    }
-                    const message =
-                        stageError instanceof Error
-                            ? stageError.message
-                            : 'Etap nie powiódł się';
-                    setStageStatuses((prev) => ({ ...prev, [stage.id]: 'failed' }));
-                    setStageErrors((prev) => ({ ...prev, [stage.id]: message }));
-                    failedStageLabels.push(`${stage.label}: ${message}`);
-                    const isTimeoutError = /timeout|czas oczekiwania|przekroczy/i.test(message);
-                    if (!isTimeoutError) {
-                        logger.debug('Auto-translate stage failed', {
-                            operation: 'auto-translate-stage',
-                            entityType,
-                            entityId,
-                            sourceLang,
-                            stageId: stage.id,
-                            errorMessage: message,
-                        });
-                    }
-                } finally {
-                    if (stageTimeoutId !== null) {
-                        clearTimeout(stageTimeoutId);
-                    }
+                const outcome = await runStage(stage, controller.signal);
+                if (outcome.kind === 'done') {
+                    succeededStageLabels.push(outcome.label);
+                    localStatuses[stage.id] = 'done';
+                } else if (outcome.kind === 'cancelled') {
+                    userCancelled = true;
+                    localStatuses[stage.id] = 'cancelled';
+                    break;
+                } else {
+                    failedStageLabels.push(`${stage.label}: ${outcome.message}`);
+                    localStatuses[stage.id] = 'failed';
+                    // Keep iterating: a single stage failure must not block
+                    // the remaining stages (the whole point of the staged
+                    // pipeline). User-initiated stop is the only thing that
+                    // breaks the loop — caught above.
                 }
             }
         } finally {
             setActiveStageId(null);
+            if (userCancelled) {
+                markRemainingStagesCancelled(stages, localStatuses);
+            }
             if (translateAbortRef.current === controller) {
                 translateAbortRef.current = null;
             }
             setTranslating(false);
         }
 
+        if (userCancelled) {
+            // Don't spam an alert on a deliberate cancel — the stepper
+            // already shows the cancelled stages with the right copy.
+            return;
+        }
+
         if (failedStageLabels.length > 0) {
             alert(
                 `Część etapów nie powiodła się (${failedStageLabels.length}/${stages.length}):\n\n${failedStageLabels.join(
                     '\n'
-                )}\n\nUkończone etapy: ${succeededStageLabels.length || 0}.`
+                )}\n\nUkończone etapy: ${succeededStageLabels.length || 0}.\n\nMożesz ponowić każdy nieudany etap przyciskiem "Ponów" przy danym etapie.`
             );
         }
     };
+
+    /**
+     * Cancel any in-flight staged translation. Aborts the orchestrator's
+     * AbortController, which cascades to the active stage's per-stage
+     * controller (which then aborts the underlying fetch). The orchestrator's
+     * finally-block marks any pending/active stages as `cancelled`.
+     */
+    const handleStopTranslation = useCallback(() => {
+        if (!translateAbortRef.current) return;
+        translateAbortRef.current.abort();
+    }, []);
+
+    /**
+     * Manually re-trigger a single failed/skipped/cancelled stage. Uses an
+     * independent AbortController so it can be invoked while a previous run
+     * is fully settled, and never interferes with the staged orchestrator.
+     */
+    const handleRetryStage = useCallback(
+        async (stage: TranslationStage) => {
+            if (!entityId) return;
+            if (translating) return; // Guard: never run while a full run is mid-flight.
+
+            translateAbortRef.current?.abort();
+            const controller = new AbortController();
+            translateAbortRef.current = controller;
+            setTranslating(true);
+            try {
+                const outcome = await runStage(stage, controller.signal);
+                if (outcome.kind === 'failed') {
+                    // Surface a small targeted alert only when the retry
+                    // genuinely failed. Cancel-during-retry is silent — the
+                    // stage badge already reflects the cancelled state.
+                    alert(`Ponowny etap "${stage.label}" nie powiódł się: ${outcome.message}`);
+                }
+            } finally {
+                setActiveStageId(null);
+                if (translateAbortRef.current === controller) {
+                    translateAbortRef.current = null;
+                }
+                setTranslating(false);
+            }
+        },
+        [entityId, translating, runStage]
+    );
 
     const handleVerifyAutoTranslations = async () => {
         if (!entityId) return;
@@ -556,6 +752,19 @@ export default function TranslationTabs({
                                 : 'Auto-tłumacz (Hugging Face)'}
                         </button>
                     )}
+                    {entityId && translating && (
+                        <button
+                            type="button"
+                            onClick={handleStopTranslation}
+                            data-testid="stop-translation"
+                            aria-label="Zatrzymaj tłumaczenie"
+                            title="Zatrzymaj bieżące tłumaczenie"
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-red-700 border border-red-300 rounded-lg hover:bg-red-50 transition-colors"
+                        >
+                            <Square size={12} aria-hidden="true" />
+                            Zatrzymaj
+                        </button>
+                    )}
                     {entityId && unverifiedAutoCount > 0 && (
                         <button
                             type="button"
@@ -643,7 +852,9 @@ export default function TranslationTabs({
                                         ? 'bg-[#1D5394] text-white border-[#1D5394]'
                                         : status === 'skipped'
                                           ? 'bg-[#F1F4F8] text-[#8FA0B4] border-[#DDE2E8]'
-                                          : 'bg-white text-[#5A6A7E] border-[#DDE2E8]';
+                                          : status === 'cancelled'
+                                            ? 'bg-amber-50 text-amber-700 border-amber-300'
+                                            : 'bg-white text-[#5A6A7E] border-[#DDE2E8]';
                             const labelColor =
                                 status === 'done'
                                     ? 'text-[#0F7A52]'
@@ -653,13 +864,17 @@ export default function TranslationTabs({
                                         ? 'text-[#1D5394]'
                                         : status === 'skipped'
                                           ? 'text-[#8FA0B4]'
-                                          : 'text-[#5A6A7E]';
+                                          : status === 'cancelled'
+                                            ? 'text-amber-700'
+                                            : 'text-[#5A6A7E]';
                             const connectorColor =
                                 status === 'done'
                                     ? 'bg-[#0F7A52]'
                                     : status === 'failed'
                                       ? 'bg-red-300'
-                                      : 'bg-[#DDE2E8]';
+                                      : status === 'cancelled'
+                                        ? 'bg-amber-300'
+                                        : 'bg-[#DDE2E8]';
                             const ariaCurrent =
                                 status === 'active' ? 'step' : undefined;
                             const ariaLabel = `Etap ${stepNumber} z ${stages.length}: ${stage.label} — ${
@@ -671,7 +886,9 @@ export default function TranslationTabs({
                                         ? 'w toku'
                                         : status === 'skipped'
                                           ? 'pominięty'
-                                          : 'oczekuje'
+                                          : status === 'cancelled'
+                                            ? 'anulowany'
+                                            : 'oczekuje'
                             }`;
 
                             return (
@@ -695,6 +912,8 @@ export default function TranslationTabs({
                                             <Loader2 size={14} className="animate-spin" />
                                         ) : status === 'skipped' ? (
                                             <Circle size={10} />
+                                        ) : status === 'cancelled' ? (
+                                            <XCircle size={14} />
                                         ) : (
                                             stepNumber
                                         )}
@@ -712,6 +931,13 @@ export default function TranslationTabs({
                                                 title={stageErrors[stage.id]}
                                             >
                                                 {stageErrors[stage.id]}
+                                            </span>
+                                        ) : status === 'cancelled' ? (
+                                            <span
+                                                className="text-[10px] text-amber-700 truncate"
+                                                title={stageErrors[stage.id] || 'Anulowano'}
+                                            >
+                                                Anulowano
                                             </span>
                                         ) : status === 'done' ? (
                                             <span className="text-[10px] text-[#5A6A7E]">
@@ -731,6 +957,22 @@ export default function TranslationTabs({
                                             </span>
                                         )}
                                     </div>
+                                    {(status === 'failed' ||
+                                        status === 'skipped' ||
+                                        status === 'cancelled') && (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRetryStage(stage)}
+                                            disabled={translating}
+                                            data-testid={`retry-stage-${stage.id}`}
+                                            aria-label={`Ponów etap ${stepNumber}: ${stage.label}`}
+                                            title={`Ponów etap ${stepNumber}: ${stage.label}`}
+                                            className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-[#1D5394] bg-white border border-[#1D5394]/30 rounded-md hover:bg-[#EAF1FB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
+                                        >
+                                            <RefreshCw size={12} aria-hidden="true" />
+                                            Ponów
+                                        </button>
+                                    )}
                                     {!isLast && (
                                         <span
                                             className={`hidden md:block h-0.5 w-6 lg:w-10 rounded-full transition-colors ${connectorColor}`}

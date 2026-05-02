@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
+import jwt from 'jsonwebtoken';
 import { success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -18,7 +19,26 @@ import {
     MAX_CHATBOT_MESSAGE_LENGTH,
     MAX_CHATBOT_HISTORY_ITEMS,
 } from '@/server/services/chatbot';
+import { getJwtSecret } from '@/server/security/jwtSecret';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+
+function isAdminRequest(authHeader: string | null): boolean {
+    if (!authHeader?.startsWith('Bearer ')) return false;
+    const jwtSecret = getJwtSecret({
+        context: 'api-chatbot-message-admin-bypass',
+        allowDevelopmentFallback: true,
+        throwOnMissingInProduction: false,
+    });
+    if (!jwtSecret) return false;
+    try {
+        const payload = jwt.verify(authHeader.split(' ')[1], jwtSecret) as {
+            role?: string;
+        };
+        return payload.role === 'superadmin' || payload.role === 'admin';
+    } catch {
+        return false;
+    }
+}
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -122,7 +142,9 @@ async function POSTHandler(request: NextRequest) {
 
         /* Load config */
         const config = await getChatbotConfig();
-        if (!config || !config.enabled) {
+        const adminBypass =
+            body.source === 'admin' && isAdminRequest(request.headers.get('authorization'));
+        if (!config || (!config.enabled && !adminBypass)) {
             return chatbotError('Chatbot is not enabled', 503);
         }
 
