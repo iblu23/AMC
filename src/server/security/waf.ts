@@ -620,6 +620,11 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
     }
 
     if (method === 'PUT' || method === 'PATCH') {
+        // Chatbot config: large JSON system-prompt bodies can trip XSS/PHI heuristics;
+        // admins often switch UA or access from CDN IPs causing session-fingerprint drift.
+        if (normalizedPath === '/api/chatbot/config') {
+            return true;
+        }
         if (!pathname.startsWith('/api/procedures/')) {
             return false;
         }
