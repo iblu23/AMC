@@ -64,6 +64,11 @@ interface ProcedureSeoFieldsProps {
     onSeoChange: (data: SeoFormData) => void;
     onSlugChange?: (slug: string) => void;
     /**
+     * Optional callback triggered when SEO fields are auto-generated.
+     * Use to trigger auto-save workflow.
+     */
+    onAutoGenerate?: () => void;
+    /**
      * Defaults to `procedureEditor` (compact: no duplicate score grid/slug/sentinel).
      * Use `full` for legacy flows that need slug + full checklist in one column (e.g. list modal).
      */
@@ -256,6 +261,7 @@ export default function ProcedureSeoFields({
             og_description: generated.ogDescription,
             canonical_url: generated.canonicalUrl,
         });
+        onAutoGenerate?.();
     };
 
     const handleGenerateSlug = () => {
@@ -265,6 +271,7 @@ export default function ProcedureSeoFields({
             ...seoData,
             canonical_url: generateCanonicalUrl(newSlug),
         });
+        onAutoGenerate?.();
     };
 
     const update = (field: keyof SeoFormData, value: string) => {

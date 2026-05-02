@@ -8,6 +8,7 @@ import {
     type ProcedureManagerViewModel,
 } from '@/features/procedures/procedureManagerModal';
 import { ProcedureManagerGlassModal } from '@/components/admin/procedure-manager-modal/ProcedureManagerGlassModal';
+import { normalizeTextList, normalizeUrl } from './procedure-utils';
 
 type ProcedureMode = 'create' | 'update';
 
@@ -24,19 +25,6 @@ interface ProcedureDesignerModalProps {
     onOptimisticChange?: (args: SaveArgs) => () => void;
     onPersisted?: (procedure: Procedure) => void;
 }
-
-const normalizeTextList = (rows: string[]) =>
-    rows.map((row) => row.trim()).filter((row) => row.length > 0);
-
-const normalizeUrl = (value: string) => {
-    try {
-        const parsed = new URL(value);
-        if (parsed.protocol !== 'https:') return '';
-        return parsed.toString();
-    } catch {
-        return '';
-    }
-};
 
 export default function ProcedureDesignerModal({
     isOpen,

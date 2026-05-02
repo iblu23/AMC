@@ -38,12 +38,6 @@
       "pagespeedlivepanel_pagespeedlivepanel",
       "pagespeedlivepanel_scorebg",
       "pagespeedlivepanel_scorecolor",
-      "price_manager_pricemanager_tsx",
-      "pricemanager_async",
-      "pricemanager_defaultpricingconfigeditor",
-      "pricemanager_mapadditionalcosts",
-      "pricemanager_mapadditionalfields",
-      "pricemanager_sanitizepricingconfig",
       "seo_command_center_components_pagespeedlivepanel_tsx",
       "testimonialsmanager_handlesavetotalcount",
       "usebatchupload_createuploaditemid",
@@ -85,6 +79,7 @@
       "procedureeditor_openimagepicker",
       "procedureeditor_parsecsvlist",
       "procedureeditor_parselistvalue",
+      "procedureeditor_procedurestructuredsectiontranslationslug",
       "procedureeditor_removestepimage",
       "procedureeditor_renderfieldlabel",
       "procedureeditor_tsx",
@@ -92,30 +87,33 @@
       "procedurestructuredsectionseditor_builddefaultproceduresections"
     ],
     "2": [
-      "AccessibilityQA",
-      "BrandAlignment",
-      "Breakpoints",
-      "ColorPalette",
-      "CrossBrowserTesting",
-      "DarkMode",
-      "DataIntegrity",
-      "ElevationGlass",
-      "GlassModalDesign",
-      "KeyboardAccessibility",
-      "PersistenceNote",
-      "ProcedureManagerGlassModal",
-      "Radii",
-      "RegressionAutomation",
-      "ScreenReaderSupport",
-      "Spacing",
-      "TouchMobile",
-      "Typography",
-      "VisualContrast",
-      "WCAG2_1_AA",
-      "proceduredesignermodal_normalizetextlist",
-      "proceduredesignermodal_normalizeurl",
-      "proceduredesignermodal_proceduredesignermodal",
-      "proceduredesignermodal_tsx"
+      "doctorpriceoverridesmanager_createdoctorpriceformstate",
+      "doctorpriceoverridesmanager_getproceduredefaultconfig",
+      "doctorpriceoverridesmanager_handleprocedurechange",
+      "doctorpriceoverridesmanager_handlesubmit",
+      "doctorpriceoverridesmanager_loaddoctorprices",
+      "doctorpriceoverridesmanager_loaddoctors",
+      "doctorpriceoverridesmanager_opencreateform",
+      "doctorpriceoverridesmanager_openeditform",
+      "doctorpriceoverridesmanager_tsx",
+      "price_manager_pricemanager_tsx",
+      "pricemanager_async",
+      "pricemanager_defaultpricingconfigeditor",
+      "pricemanager_mapadditionalcosts",
+      "pricemanager_mapadditionalfields",
+      "pricemanager_sanitizepricingconfig",
+      "pricemanager_savedoctorassignments",
+      "pricingdisplay_builddisplaypricetext",
+      "pricingdisplay_convertfromplnfordisplay",
+      "pricingdisplay_ts",
+      "procedurepricingconfigeditor_buildeditorid",
+      "procedurepricingconfigeditor_createbasepricingcomponent",
+      "procedurepricingconfigeditor_createdefaultpricingconfig",
+      "procedurepricingconfigeditor_createlocalizedtext",
+      "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
+      "procedurepricingconfigeditor_procedurepricingconfigeditor",
+      "procedurepricingconfigeditor_syncbasepricingconfig",
+      "procedurepricingconfigeditor_tsx"
     ],
     "3": [
       "block_factory_createcode",
@@ -142,29 +140,6 @@
       "news_editor_block_editor_utils_html_parser_ts"
     ],
     "4": [
-      "doctorpriceoverridesmanager_createdoctorpriceformstate",
-      "doctorpriceoverridesmanager_getproceduredefaultconfig",
-      "doctorpriceoverridesmanager_handleprocedurechange",
-      "doctorpriceoverridesmanager_handlesubmit",
-      "doctorpriceoverridesmanager_loaddoctorprices",
-      "doctorpriceoverridesmanager_loaddoctors",
-      "doctorpriceoverridesmanager_opencreateform",
-      "doctorpriceoverridesmanager_openeditform",
-      "doctorpriceoverridesmanager_tsx",
-      "pricemanager_savedoctorassignments",
-      "pricingdisplay_builddisplaypricetext",
-      "pricingdisplay_convertfromplnfordisplay",
-      "pricingdisplay_ts",
-      "procedurepricingconfigeditor_buildeditorid",
-      "procedurepricingconfigeditor_createbasepricingcomponent",
-      "procedurepricingconfigeditor_createdefaultpricingconfig",
-      "procedurepricingconfigeditor_createlocalizedtext",
-      "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
-      "procedurepricingconfigeditor_procedurepricingconfigeditor",
-      "procedurepricingconfigeditor_syncbasepricingconfig",
-      "procedurepricingconfigeditor_tsx"
-    ],
-    "5": [
       "news_editor_block_editor_utils_selection_ts",
       "selection_clearformatting",
       "selection_execinlinecommand",
@@ -185,7 +160,7 @@
       "selection_togglestrikethrough",
       "selection_toggleunderline"
     ],
-    "6": [
+    "5": [
       "patientcontentmanager_buildpatientcontenthreflangoverrides",
       "patientcontentmanager_buildpatientcontentschema",
       "patientcontentmanager_formatjsonfortextarea",
@@ -205,7 +180,7 @@
       "patientcontentmanager_parsejsontextarea",
       "patientcontentmanager_tsx"
     ],
-    "7": [
+    "6": [
       "staffformdata_appendstaffvalue",
       "staffformdata_buildstaffupdateformdata",
       "staffformdata_ts",
@@ -224,7 +199,7 @@
       "staffmanager_toschemamarkupstring",
       "staffmanager_tsx"
     ],
-    "8": [
+    "7": [
       "accountsettings_disabletwofactor",
       "accountsettings_getmfaactionpayload",
       "accountsettings_getprivilegedmfatoken",
@@ -241,7 +216,7 @@
       "accountsettings_validatemfaactioninput",
       "accountsettings_verifytwofactorsetup"
     ],
-    "9": [
+    "8": [
       "gallerysectionsmanager_deselectall",
       "gallerysectionsmanager_exitselectmode",
       "gallerysectionsmanager_geterrormessage",
@@ -256,7 +231,7 @@
       "gallerysectionsmanager_toggleselect",
       "gallerysectionsmanager_tsx"
     ],
-    "10": [
+    "9": [
       "block_list_useblocklist_ts",
       "procedurestructuredsectionseditor_addcustomsection",
       "procedurestructuredsectionseditor_addsectionfrompreset",
@@ -271,7 +246,7 @@
       "useblocklist_nextblockid",
       "useblocklist_useblocklist"
     ],
-    "11": [
+    "10": [
       "clientmessagesmanager_formatdatetime",
       "clientmessagesmanager_getnextunreadcount",
       "clientmessagesmanager_getsorticon",
@@ -286,7 +261,7 @@
       "clientmessagesmanager_truncatemessage",
       "clientmessagesmanager_tsx"
     ],
-    "12": [
+    "11": [
       "founderphotosmanager_deselectall",
       "founderphotosmanager_exitselectmode",
       "founderphotosmanager_geterrormessage",
@@ -300,7 +275,7 @@
       "founderphotosmanager_toggleselect",
       "founderphotosmanager_tsx"
     ],
-    "13": [
+    "12": [
       "admindashboard_buildlocalizedpath",
       "admindashboard_handlehashchange",
       "admindashboard_handlelanguageswitch",
@@ -313,7 +288,7 @@
       "admindashboard_prefetchtabs",
       "admindashboard_tsx"
     ],
-    "14": [
+    "13": [
       "adminsessionmanager_clearsessionclientdata",
       "adminsessionmanager_gettimeoutminutes",
       "adminsessionmanager_getwarningminutes",
@@ -326,7 +301,7 @@
       "adminsessionmanager_tsx",
       "adminsessionmanager_verifysession"
     ],
-    "15": [
+    "14": [
       "agentplatformmanager_formatdatetime",
       "agentplatformmanager_handlesubmit",
       "agentplatformmanager_loadsnapshot",
@@ -339,7 +314,7 @@
       "newsarticleeditor_newsarticleeditor",
       "newsarticleeditor_savearticle"
     ],
-    "16": [
+    "15": [
       "imagemanager_geterrormessage",
       "imagemanager_handledelete",
       "imagemanager_handlefileselect",
@@ -351,7 +326,7 @@
       "procedureimagepicker_handleuploadnew",
       "procedureimagepicker_tsx"
     ],
-    "17": [
+    "16": [
       "testimonialsmanager_handledelete",
       "testimonialsmanager_handleedit",
       "testimonialsmanager_handlenew",
@@ -363,7 +338,7 @@
       "testimonialsmanager_loadtestimonials",
       "testimonialsmanager_tsx"
     ],
-    "18": [
+    "17": [
       "staffcalendarmodal_addtimeslot",
       "staffcalendarmodal_formatdatetime",
       "staffcalendarmodal_getscheduleforday",
@@ -375,7 +350,7 @@
       "staffcalendarmodal_tsx",
       "staffcalendarmodal_updatetimeslot"
     ],
-    "19": [
+    "18": [
       "price_manager_subcategorypanel_tsx",
       "subcategorypanel_getcategoryset",
       "subcategorypanel_getusagecount",
@@ -387,7 +362,7 @@
       "subcategorypanel_handlesave",
       "subcategorypanel_handleupdate"
     ],
-    "20": [
+    "19": [
       "adminusersmanager_getstepuptoken",
       "adminusersmanager_handlecreateuser",
       "adminusersmanager_handledeleteuser",
@@ -398,7 +373,7 @@
       "adminusersmanager_loadusersessionoverview",
       "adminusersmanager_tsx"
     ],
-    "21": [
+    "20": [
       "observability_observabilityvitalsdashboard_tsx",
       "observabilityvitalsdashboard_average",
       "observabilityvitalsdashboard_baselinefallback",
@@ -409,7 +384,7 @@
       "observabilityvitalsdashboard_series",
       "observabilityvitalsdashboard_statusfromdelta"
     ],
-    "22": [
+    "21": [
       "seo_command_center_panels_sitemappanel_tsx",
       "sitemappanel_async",
       "sitemappanel_handledeletecustom",
@@ -420,7 +395,7 @@
       "sitemappanel_ispreviewable",
       "sitemappanel_togglesegment"
     ],
-    "23": [
+    "22": [
       "adminlogin_checkauth",
       "adminlogin_formatlogininfrastructureerror",
       "adminlogin_getdevicefingerprint",
@@ -430,7 +405,7 @@
       "adminlogin_normalizetotpcode",
       "adminlogin_tsx"
     ],
-    "24": [
+    "23": [
       "procedureseofields_handleautogenerate",
       "procedureseofields_handleformatschemamarkup",
       "procedureseofields_handlegenerateslug",
@@ -440,7 +415,7 @@
       "procedureseofields_tsx",
       "procedureseofields_update"
     ],
-    "25": [
+    "24": [
       "proceduresmanager_ensurearray",
       "proceduresmanager_getproceduresaveerrormessage",
       "proceduresmanager_getreordererrormessage",
@@ -450,7 +425,7 @@
       "proceduresmanager_tsx",
       "proceduresmanager_withtimeout"
     ],
-    "26": [
+    "25": [
       "chatbotmanager_handleclearconversations",
       "chatbotmanager_handleresetassistantprompt",
       "chatbotmanager_handleresetprompt",
@@ -460,7 +435,7 @@
       "chatbotmanager_loadconversations",
       "chatbotmanager_tsx"
     ],
-    "27": [
+    "26": [
       "staffseofields_handleautogenerate",
       "staffseofields_handleformatschemamarkup",
       "staffseofields_handlegenerateslug",
@@ -470,7 +445,7 @@
       "staffseofields_tsx",
       "staffseofields_update"
     ],
-    "28": [
+    "27": [
       "staffcertificationsmanager_fetchphotos",
       "staffcertificationsmanager_handledragleave",
       "staffcertificationsmanager_handledragover",
@@ -479,7 +454,7 @@
       "staffcertificationsmanager_handlephotoupload",
       "staffcertificationsmanager_tsx"
     ],
-    "29": [
+    "28": [
       "pricemanager_handlebulkpricechange",
       "pricemanager_handlebulkupdate",
       "pricemanager_handleopenbulkupdate",
@@ -488,7 +463,7 @@
       "pricemanager_loaddata",
       "pricemanager_tsx"
     ],
-    "30": [
+    "29": [
       "categoryeditor_handlebackgroundchange",
       "categoryeditor_handledeletebackground",
       "categoryeditor_handledeleteicon",
@@ -496,7 +471,7 @@
       "categoryeditor_handlesubmit",
       "categoryeditor_tsx"
     ],
-    "31": [
+    "30": [
       "profilesmediauploader_handledeletemedia",
       "profilesmediauploader_handledescupload",
       "profilesmediauploader_handledragover",
@@ -504,7 +479,7 @@
       "profilesmediauploader_handleprofileupload",
       "profilesmediauploader_tsx"
     ],
-    "32": [
+    "31": [
       "sectionbackgroundsmanager_getbackground",
       "sectionbackgroundsmanager_getbackgroundurl",
       "sectionbackgroundsmanager_handledelete",
@@ -512,7 +487,7 @@
       "sectionbackgroundsmanager_loadbackgrounds",
       "sectionbackgroundsmanager_tsx"
     ],
-    "33": [
+    "32": [
       "local_seo_hooks_uselocalseodata_ts",
       "local_seo_hooks_uselocalseoderivedmetrics_ts",
       "local_seo_hooks_uselocalseofiltersstate_ts",
@@ -520,7 +495,7 @@
       "uselocalseoderivedmetrics_uselocalseoderivedmetrics",
       "uselocalseofiltersstate_uselocalseofiltersstate"
     ],
-    "34": [
+    "33": [
       "pageseoaihelpers_buildpageseooverridebreakdown",
       "pageseoaihelpers_computecanonicalfallback",
       "pageseoaihelpers_generatepageseowithai",
@@ -528,7 +503,7 @@
       "pageseoaihelpers_toailang",
       "seo_command_center_pageseoaihelpers_ts"
     ],
-    "35": [
+    "34": [
       "contentseopanel_handlesaveconfig",
       "contentseopanel_rowkey",
       "contentseopanel_run",
@@ -536,7 +511,7 @@
       "contentseopanel_suggest",
       "seo_command_center_panels_contentseopanel_tsx"
     ],
-    "36": [
+    "35": [
       "bulkactionspanel_decideapproval",
       "bulkactionspanel_loadpreset",
       "bulkactionspanel_previewfindreplace",
@@ -544,7 +519,7 @@
       "bulkactionspanel_savepreset",
       "seo_command_center_panels_bulkactionspanel_tsx"
     ],
-    "37": [
+    "36": [
       "headingplanner_addheading",
       "headingplanner_generateid",
       "headingplanner_haskeyword",
@@ -552,495 +527,508 @@
       "headingplanner_updateheading",
       "news_editor_headingplanner_tsx"
     ],
-    "38": [
+    "37": [
       "adminnavigationaccess_canviewadminnavitem",
       "adminnavigationaccess_filteradminnavitems",
       "adminnavigationaccess_getallowedrolesfornavitem",
       "adminnavigationaccess_groupadminnavitems",
       "adminnavigationaccess_ts"
     ],
-    "39": [
+    "38": [
       "newsmanager_handlevisibilitychange",
       "newsmanager_hasseo",
       "newsmanager_refreshnewslist",
       "newsmanager_resolvepreviewimage",
       "newsmanager_tsx"
     ],
-    "40": [
+    "39": [
       "translationtabs_handleautotranslate",
       "translationtabs_handlesave",
       "translationtabs_handleverifyautotranslations",
       "translationtabs_loadtranslations",
       "translationtabs_tsx"
     ],
-    "41": [
+    "40": [
       "procedurefaqmoduleeditor_listvalue",
       "procedurefaqmoduleeditor_normalizeprocedurefaqlocale",
       "procedurefaqmoduleeditor_parselist",
       "procedurefaqmoduleeditor_tsx",
       "procedurefaqmoduleeditor_updatefaqmodule"
     ],
-    "42": [
+    "41": [
       "webanalyticsdashboard_buildaireporttext",
       "webanalyticsdashboard_getdefaultenddate",
       "webanalyticsdashboard_getdefaultstartdate",
       "webanalyticsdashboard_tsx",
       "webanalyticsdashboard_webanalyticsdashboard"
     ],
-    "43": [
+    "42": [
       "observability_observabilityassetsdashboard_tsx",
       "observabilityassetsdashboard_flagmatches",
       "observabilityassetsdashboard_formatbytes",
       "observabilityassetsdashboard_groupmatches",
       "observabilityassetsdashboard_observabilityassetsdashboard"
     ],
-    "44": [
+    "43": [
       "observability_observabilitytracesdashboard_tsx",
       "observabilitytracesdashboard_buildrows",
       "observabilitytracesdashboard_getstoretraces",
       "observabilitytracesdashboard_observabilitytracesdashboard",
       "observabilitytracesdashboard_spanend"
     ],
-    "45": [
+    "44": [
       "seo_command_center_panels_technicalseopanel_tsx",
       "technicalseopanel_addrule",
       "technicalseopanel_handlesave",
       "technicalseopanel_removerule",
       "technicalseopanel_updaterule"
     ],
+    "45": [
+      "tests_translationtabs_test_tsx",
+      "translationtabs_test_constructor",
+      "translationtabs_test_rendercomponent",
+      "translationtabs_test_setup",
+      "translationtabs_test_waitforloaded"
+    ],
     "46": [
+      "proceduredesignermodal_normalizetextlist",
+      "proceduredesignermodal_normalizeurl",
+      "proceduredesignermodal_proceduredesignermodal",
+      "proceduredesignermodal_tsx"
+    ],
+    "47": [
       "actionmenu_handleescape",
       "actionmenu_handlepointerdown",
       "actionmenu_handlescroll",
       "actionmenu_tsx"
     ],
-    "47": [
+    "48": [
       "procedurenameselect_invalidateprocedurenamecache",
       "procedurenameselect_normalizeprocedurenames",
       "procedurenameselect_procedurenameselect",
       "procedurenameselect_tsx"
     ],
-    "48": [
+    "49": [
       "proceduremediamanager_formatbytes",
       "proceduremediamanager_inferuploadmode",
       "proceduremediamanager_proceduremediamanager",
       "proceduremediamanager_tsx"
     ],
-    "49": [
+    "50": [
       "observability_observabilitybudgetsdashboard_tsx",
       "observabilitybudgetsdashboard_downloadjson",
       "observabilitybudgetsdashboard_load",
       "observabilitybudgetsdashboard_statustone"
     ],
-    "50": [
+    "51": [
       "observability_traceviewer_tsx",
       "traceviewer_detectapicalls",
       "traceviewer_detectdbqueries",
       "traceviewer_summarize"
     ],
-    "51": [
+    "52": [
       "local_seo_seoscoringadapter_ts",
       "seoscoringadapter_buildlocalseohreflangsnippet",
       "seoscoringadapter_getschematypesforentity",
       "seoscoringadapter_validatelocalseoschema"
     ],
-    "52": [
+    "53": [
       "local_seo_types_ts",
       "types_formatdate",
       "types_formatentitytypelabel",
       "types_statuscolor"
     ],
-    "53": [
+    "54": [
       "seo_command_center_seocommandcenter_tsx",
       "seocommandcenter_onhashchange",
       "seocommandcenter_parsepanelfromhash",
       "seocommandcenter_setpanelhash"
     ],
-    "54": [
+    "55": [
       "indexingpanel_getstatusicon",
       "indexingpanel_handlerefresh",
       "indexingpanel_handlerequestindex",
       "seo_command_center_panels_indexingpanel_tsx"
     ],
-    "55": [
+    "56": [
       "news_editor_seoscorepanel_tsx",
       "seoscorepanel_getscorecolor",
       "seoscorepanel_getscoreringcolor",
       "seoscorepanel_getstatusicon"
     ],
-    "56": [
+    "57": [
       "inlinetoolbar_handleselectionchange",
       "inlinetoolbar_toolbarbutton",
       "inlinetoolbar_toolbardivider",
       "news_editor_block_editor_inlinetoolbar_tsx"
     ],
-    "57": [
+    "58": [
       "price_manager_priceentryform_tsx",
       "priceentryform_handleescape",
       "priceentryform_handlepointerdown",
       "priceentryform_loaddoctorassignments"
     ],
-    "58": [
+    "59": [
       "price_manager_pricelistseoconfig_tsx",
       "pricelistseoconfig_extractlocale",
       "pricelistseoconfig_prettyjson",
       "pricelistseoconfig_stringifyaijsonpayload"
     ],
-    "59": [
+    "60": [
       "analytics_analyticsdashboardview_tsx",
       "analyticsdashboardview_onkeydown",
       "analyticsdashboardview_shouldignoreshortcut",
       "analyticsdashboardview_togglesection"
     ],
-    "60": [
+    "61": [
       "procedurecategoryselect_invalidateprocedurecategorycache",
       "procedurecategoryselect_procedurecategoryselect",
       "procedurecategoryselect_tsx"
     ],
-    "61": [
+    "62": [
       "aiformfillbutton_buildaipayload",
       "aiformfillbutton_handlefill",
       "aiformfillbutton_tsx"
     ],
-    "62": [
+    "63": [
       "observability_spantimelinerenderer_tsx",
       "spantimelinerenderer_computedepths",
       "spantimelinerenderer_normalizespan"
     ],
-    "63": [
+    "64": [
       "procedure_manager_modal_proceduremanagerglassmodal_tsx",
       "proceduremanagerglassmodal_handler",
       "proceduremanagerglassmodal_proceduremanagerloadingskeleton"
     ],
-    "64": [
+    "65": [
       "advancedpanel_handlechange",
       "advancedpanel_handlesave",
       "seo_command_center_panels_advancedpanel_tsx"
     ],
-    "65": [
+    "66": [
       "mobileuxpanel_copy",
       "mobileuxpanel_handlesaveuxconfig",
       "seo_command_center_panels_mobileuxpanel_tsx"
     ],
-    "66": [
+    "67": [
       "blockeditor_handleclick",
       "blockeditor_handlekeydown",
       "news_editor_block_editor_blockeditor_tsx"
     ],
-    "67": [
+    "68": [
       "price_manager_priceentrylist_tsx",
       "priceentrylist_groupentriesbysubcategory",
       "priceentrylist_onsubcategoryreorder"
     ],
-    "68": [
+    "69": [
       "price_manager_pricebulkselectionmenu_tsx",
       "pricebulkselectionmenu_handleescape",
       "pricebulkselectionmenu_handlepointerdown"
     ],
-    "69": [
+    "70": [
       "adminapp_adminapp",
       "adminapp_tsx"
     ],
-    "70": [
+    "71": [
       "admincachenotice_admincachenotice",
       "admincachenotice_tsx"
     ],
-    "71": [
+    "72": [
       "seosentinel_handlecopy",
       "seosentinel_tsx"
     ],
-    "72": [
+    "73": [
       "pricemanagerunified_pricemanagerunified",
       "pricemanagerunified_tsx"
     ],
-    "73": [
+    "74": [
       "localseomanager_localseomanager",
       "localseomanager_tsx"
     ],
-    "74": [
+    "75": [
       "batchuploadprogresspanel_batchuploadprogresspanel",
       "batchuploadprogresspanel_tsx"
     ],
-    "75": [
+    "76": [
       "procedurefieldsuggestions_onkeydown",
       "procedurefieldsuggestions_tsx"
     ],
-    "76": [
+    "77": [
       "dashboard_handlecardclick",
       "dashboard_tsx"
     ],
-    "77": [
+    "78": [
       "gpurealtimegraph_buildpath",
       "observability_gpurealtimegraph_tsx"
     ],
-    "78": [
+    "79": [
       "budgettrendcharts_linepath",
       "observability_budgettrendcharts_tsx"
     ],
-    "79": [
+    "80": [
       "local_seo_hooks_uselocalseoactions_ts",
       "uselocalseoactions_uselocalseoactions"
     ],
-    "80": [
+    "81": [
       "procedure_manager_modal_renderdynamicfields_tsx",
       "renderdynamicfields_renderdynamicfield"
     ],
-    "81": [
+    "82": [
       "procedure_manager_modal_usage_example_tsx",
       "usage_example_proceduremanagermodalusageexample"
     ],
-    "82": [
+    "83": [
       "httpstatusauditpanel_togglegroup",
       "seo_command_center_components_httpstatusauditpanel_tsx"
     ],
-    "83": [
+    "84": [
       "robotsvalidator_handlecopypath",
       "seo_command_center_components_robotsvalidator_tsx"
     ],
-    "84": [
+    "85": [
       "canonicalpresetseditor_handlecopy",
       "seo_command_center_components_canonicalpresetseditor_tsx"
     ],
-    "85": [
+    "86": [
       "hreflangmatrixviewer_togglelocale",
       "seo_command_center_components_hreflangmatrixviewer_tsx"
     ],
-    "86": [
+    "87": [
       "seo_command_center_components_structureddatavalidatorpanel_tsx",
       "structureddatavalidatorpanel_toggle"
     ],
-    "87": [
+    "88": [
       "redirectauditpanel_handlecopy",
       "seo_command_center_components_redirectauditpanel_tsx"
     ],
-    "88": [
+    "89": [
       "linkhealthpanel_issuebadge",
       "seo_command_center_panels_linkhealthpanel_tsx"
     ],
-    "89": [
+    "90": [
       "basiconpagepanel_basiconpagepanel",
       "seo_command_center_panels_basiconpagepanel_tsx"
     ],
-    "90": [
+    "91": [
       "globalspanel_globalspanel",
       "seo_command_center_panels_globalspanel_tsx"
     ],
-    "91": [
+    "92": [
       "news_editor_newstranslationpanel_tsx",
       "newstranslationpanel_load"
     ],
-    "92": [
+    "93": [
       "editablecontent_editablecontent",
       "news_editor_block_editor_editablecontent_tsx"
     ],
-    "93": [
+    "94": [
       "news_editor_block_editor_hooks_useblockeditor_ts",
       "useblockeditor_useblockeditor"
     ],
-    "94": [
+    "95": [
       "price_manager_pricefilters_tsx",
       "pricefilters_pricefilters"
     ],
-    "95": [
+    "96": [
       "tests_usebatchupload_test_tsx",
       "usebatchupload_test_createimagefile"
     ],
-    "96": [
+    "97": [
       "pricemanagerunified_test_jsonresponse",
       "tests_pricemanagerunified_test_tsx"
     ],
-    "97": [
+    "98": [
       "adminstatuspanel_tsx"
     ],
-    "98": [
+    "99": [
       "savestatusbar_tsx"
     ],
-    "99": [
+    "100": [
       "sharedclasses_ts"
     ],
-    "100": [
+    "101": [
       "adminoperationprogresspanel_tsx"
     ],
-    "101": [
+    "102": [
       "managedsubcategoryfield_tsx"
     ],
-    "102": [
+    "103": [
       "procedureintegrationstrip_tsx"
     ],
-    "103": [
+    "104": [
       "procedureaiorchestrationpanel_tsx"
     ],
-    "104": [
+    "105": [
       "observability_observabilitydashboardbundle_tsx"
     ],
-    "105": [
+    "106": [
       "bundles_adminadvancedbundle_tsx"
     ],
-    "106": [
+    "107": [
       "bundles_admincorebundle_tsx"
     ],
-    "107": [
+    "108": [
       "bundles_admincontentbundle_tsx"
     ],
-    "108": [
+    "109": [
       "bundles_adminbusinessbundle_tsx"
     ],
-    "109": [
+    "110": [
       "block_list_blocklistcard_tsx"
     ],
-    "110": [
+    "111": [
       "block_list_index_ts"
     ],
-    "111": [
+    "112": [
       "local_seo_contentqualitypanel_tsx"
     ],
-    "112": [
+    "113": [
       "local_seo_localseomanagercontainer_tsx"
     ],
-    "113": [
+    "114": [
       "local_seo_generationqueuepanel_tsx"
     ],
-    "114": [
+    "115": [
       "local_seo_locationgrid_tsx"
     ],
-    "115": [
+    "116": [
       "procedure_manager_modal_index_ts"
     ],
-    "116": [
+    "117": [
       "seo_command_center_pageseoaiassistant_tsx"
     ],
-    "117": [
+    "118": [
       "seo_command_center_components_sslauditpanel_tsx"
     ],
-    "118": [
+    "119": [
       "seo_command_center_panels_offpagepanel_tsx"
     ],
-    "119": [
+    "120": [
       "seo_command_center_panels_overviewpanel_tsx"
     ],
-    "120": [
+    "121": [
       "seo_command_center_panels_types_ts"
     ],
-    "121": [
+    "122": [
       "seo_command_center_editors_pageseoeditor_tsx"
     ],
-    "122": [
+    "123": [
       "seo_command_center_tests_seocommandcenter_test_tsx"
     ],
-    "123": [
+    "124": [
       "news_editor_imageoptimizer_tsx"
     ],
-    "124": [
+    "125": [
       "news_editor_newsseopreviewbundle_tsx"
     ],
-    "125": [
+    "126": [
       "news_editor_richtexteditor_tsx"
     ],
-    "126": [
+    "127": [
       "news_editor_socialpreview_tsx"
     ],
-    "127": [
+    "128": [
       "news_editor_serppreview_tsx"
     ],
-    "128": [
+    "129": [
       "news_editor_block_editor_blockwrapper_tsx"
     ],
-    "129": [
+    "130": [
       "news_editor_block_editor_blockrenderer_tsx"
     ],
-    "130": [
+    "131": [
       "news_editor_block_editor_types_ts"
     ],
-    "131": [
+    "132": [
       "news_editor_block_editor_index_ts"
     ],
-    "132": [
+    "133": [
       "news_editor_tests_newsarticleeditor_test_tsx"
     ],
-    "133": [
+    "134": [
       "tests_staffformdata_test_ts"
     ],
-    "134": [
+    "135": [
       "tests_proceduredesignermodal_test_tsx"
     ],
-    "135": [
+    "136": [
       "tests_adminnavigationaccess_test_ts"
     ],
-    "136": [
+    "137": [
       "analytics_analyticsprimitives_tsx"
     ]
   },
   "cohesion": {
-    "0": 0.04,
-    "1": 0.07,
-    "2": 0.08,
+    "0": 0.05,
+    "1": 0.06,
+    "2": 0.13,
     "3": 0.21,
-    "4": 0.18,
-    "5": 0.19,
-    "6": 0.18,
-    "7": 0.15,
-    "8": 0.28,
-    "9": 0.21,
-    "10": 0.22,
-    "11": 0.18,
-    "12": 0.21,
-    "13": 0.25,
-    "14": 0.24,
-    "15": 0.25,
-    "16": 0.27,
-    "17": 0.22,
+    "4": 0.19,
+    "5": 0.18,
+    "6": 0.15,
+    "7": 0.28,
+    "8": 0.21,
+    "9": 0.22,
+    "10": 0.18,
+    "11": 0.21,
+    "12": 0.25,
+    "13": 0.24,
+    "14": 0.25,
+    "15": 0.27,
+    "16": 0.22,
+    "17": 0.2,
     "18": 0.2,
-    "19": 0.2,
-    "20": 0.42,
-    "21": 0.25,
-    "22": 0.22,
+    "19": 0.42,
+    "20": 0.25,
+    "21": 0.22,
+    "22": 0.32,
     "23": 0.32,
-    "24": 0.32,
+    "24": 0.29,
     "25": 0.29,
-    "26": 0.29,
-    "27": 0.32,
-    "28": 0.43,
+    "26": 0.32,
+    "27": 0.43,
+    "28": 0.33,
     "29": 0.33,
-    "30": 0.33,
-    "31": 0.47,
+    "30": 0.47,
+    "31": 0.33,
     "32": 0.33,
-    "33": 0.33,
-    "34": 0.53,
-    "35": 0.47,
-    "36": 0.33,
-    "37": 0.4,
-    "38": 0.6,
-    "39": 0.5,
+    "33": 0.53,
+    "34": 0.47,
+    "35": 0.33,
+    "36": 0.4,
+    "37": 0.6,
+    "38": 0.5,
+    "39": 0.4,
     "40": 0.4,
     "41": 0.4,
     "42": 0.4,
     "43": 0.4,
     "44": 0.4,
-    "45": 0.4,
+    "45": 0.6,
     "46": 0.5,
     "47": 0.5,
-    "48": 0.67,
-    "49": 0.5,
-    "50": 0.83,
-    "51": 0.67,
-    "52": 0.5,
-    "53": 0.67,
-    "54": 0.5,
+    "48": 0.5,
+    "49": 0.67,
+    "50": 0.5,
+    "51": 0.83,
+    "52": 0.67,
+    "53": 0.5,
+    "54": 0.67,
     "55": 0.5,
     "56": 0.5,
     "57": 0.5,
-    "58": 0.67,
+    "58": 0.5,
     "59": 0.67,
     "60": 0.67,
-    "61": 1.0,
-    "62": 0.67,
+    "61": 0.67,
+    "62": 1.0,
     "63": 0.67,
     "64": 0.67,
     "65": 0.67,
     "66": 0.67,
     "67": 0.67,
     "68": 0.67,
-    "69": 1.0,
+    "69": 0.67,
     "70": 1.0,
     "71": 1.0,
     "72": 1.0,
@@ -1107,7 +1095,8 @@
     "133": 1.0,
     "134": 1.0,
     "135": 1.0,
-    "136": 1.0
+    "136": 1.0,
+    "137": 1.0
   },
   "gods": [
     {
@@ -1131,16 +1120,6 @@
       "degree": 11
     },
     {
-      "id": "ProcedureManagerGlassModal",
-      "label": "ProcedureManagerGlassModal",
-      "degree": 11
-    },
-    {
-      "id": "AccessibilityQA",
-      "label": "Accessibility & QA",
-      "degree": 9
-    },
-    {
       "id": "accountsettings_refreshsecuritystate",
       "label": "refreshSecurityState()",
       "degree": 8
@@ -1159,9 +1138,30 @@
       "id": "doctorpriceoverridesmanager_createdoctorpriceformstate",
       "label": "createDoctorPriceFormState()",
       "degree": 6
+    },
+    {
+      "id": "procedurepricingconfigeditor_createbasepricingcomponent",
+      "label": "createBasePricingComponent()",
+      "degree": 5
+    },
+    {
+      "id": "procedurepricingconfigeditor_normalizesimplifiedpricingconfig",
+      "label": "normalizeSimplifiedPricingConfig()",
+      "degree": 5
     }
   ],
   "surprises": [
+    {
+      "source": "mapAdditionalCosts()",
+      "target": "round()",
+      "source_files": [
+        "/home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx",
+        "/home/iblu/AMC/src/components/admin/observability/ObservabilityReactDashboard.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities; peripheral node `mapAdditionalCosts()` unexpectedly reaches hub `round()`"
+    },
     {
       "source": "MedicalUploadProgress()",
       "target": "round()",
@@ -1205,24 +1205,18 @@
       "confidence": "INFERRED",
       "relation": "calls",
       "why": "inferred connection - not explicitly stated in source; peripheral node `getBatchUploadStats()` unexpectedly reaches hub `round()`"
-    },
-    {
-      "source": "NewsArticleEditor()",
-      "target": "handleSubmit()",
-      "source_files": [
-        "/home/iblu/AMC/src/components/admin/news-editor/NewsArticleEditor.tsx",
-        "/home/iblu/AMC/src/components/admin/AgentPlatformManager.tsx"
-      ],
-      "confidence": "INFERRED",
-      "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; peripheral node `NewsArticleEditor()` unexpectedly reaches hub `handleSubmit()`"
     }
   ],
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `saveDoctorAssignments()` connect `Community 4` to `Community 0`?",
-      "why": "High betweenness centrality (0.006) - this node is a cross-community bridge."
+      "question": "Why does `round()` connect `Community 0` to `Community 2`?",
+      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `mapAdditionalCosts()` connect `Community 2` to `Community 0`?",
+      "why": "High betweenness centrality (0.007) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -1235,24 +1229,19 @@
       "why": "`round()` has 10 INFERRED edges - model-reasoned connections that need verification."
     },
     {
-      "type": "isolated_nodes",
-      "question": "What connects `Color Palette`, `Typography`, `Spacing` to the rest of the system?",
-      "why": "17 weakly-connected nodes found - possible documentation gaps or missing edges."
-    },
-    {
       "type": "low_cohesion",
       "question": "Should `Community 0` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.04 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.05 - nodes in this community are weakly interconnected."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 1` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.07 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.06 - nodes in this community are weakly interconnected."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 2` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.08 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.13 - nodes in this community are weakly interconnected."
     }
   ]
 }
