@@ -3009,6 +3009,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     <TranslationTabs
                         entityType="procedures"
                         entityId={procedureId ?? null}
+                        sourceLang={treatmentData.locale}
                         fields={[
                             /* ── Podstawowe pola zabiegu — widoczne na karcie pacjenta ── */
                             {
