@@ -14,13 +14,8 @@ import {
     montserratFont,
 } from '@/lib/fonts';
 import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
-import { LCPImagePreloader } from '@/components/performance/LCPImagePreloader';
-import { FontOptimizer, FontPerformanceMonitor } from '@/components/performance/FontOptimizer';
-import { CSSLoadingStrategy } from '@/components/performance/DeferredStylesBundle';
-import { JavaScriptOrchestrator, ResourceHintsOptimizer, CriticalJavaScriptDetector } from '@/components/performance/JavaScriptOrchestrator';
-import { WebVitalsTracker, PerformanceBudgetMonitor } from '@/components/performance/WebVitalsTracker';
-import { ServiceWorkerManager, CacheWarmer, NetworkStatusMonitor } from '@/components/performance/ServiceWorkerManager';
-import { PerformanceToggle } from '@/components/performance/PerformanceDashboard';
+import { GlobalPerformanceRuntime } from '@/components/performance/GlobalPerformanceRuntime';
+import { VercelInsights } from './components/VercelInsights';
 
 const ROOT_SOCIAL_IMAGE = {
     url: '/og-logo-card.png',
@@ -303,14 +298,14 @@ export async function generateMetadata(): Promise<Metadata> {
         },
         verification: {
             google:
-                globals?.googleSiteVerification ||
-                process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-            ...(globals?.bingSiteVerification ? { other: { 'msvalidate.01': globals.bingSiteVerification } } : {}),
+                globals?.googleSiteVerification || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+            ...(globals?.bingSiteVerification
+                ? { other: { 'msvalidate.01': globals.bingSiteVerification } }
+                : {}),
             ...(globals?.yandexSiteVerification ? { yandex: globals.yandexSiteVerification } : {}),
         },
     };
 }
-
 
 export const viewport: Viewport = {
     themeColor: SEO_CONFIG.themeColor,
@@ -325,8 +320,7 @@ export default async function RootLayout({
 }) {
     const { locale } = await params;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
-    const useExternalGoogleFonts =
-        process.env.NEXT_PUBLIC_USE_EXTERNAL_GOOGLE_FONTS === 'true';
+    const useExternalGoogleFonts = process.env.NEXT_PUBLIC_USE_EXTERNAL_GOOGLE_FONTS === 'true';
 
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
@@ -381,7 +375,7 @@ export default async function RootLayout({
                     fetchPriority="high"
                     media="(min-width: 1px)"
                 />
-                
+
                 {/* Secondary branding assets */}
                 <link
                     rel="preload"
@@ -390,7 +384,6 @@ export default async function RootLayout({
                     type="image/svg+xml"
                     fetchPriority="low"
                 />
-
             </head>
             <body
                 className={`
@@ -403,22 +396,11 @@ export default async function RootLayout({
                 data-font-josefin-sans="Josefin Sans"
                 data-font-montserrat="Montserrat"
             >
-                <LCPImagePreloader />
-                <FontOptimizer />
-                <FontPerformanceMonitor />
-                <CSSLoadingStrategy />
-                <JavaScriptOrchestrator />
-                <ResourceHintsOptimizer />
-                <CriticalJavaScriptDetector />
-                <WebVitalsTracker enableConsoleLogging={process.env.NODE_ENV === 'development'} />
-                <PerformanceBudgetMonitor />
-                <ServiceWorkerManager />
-                <CacheWarmer />
-                <NetworkStatusMonitor />
-                <PerformanceToggle />
+                <GlobalPerformanceRuntime />
                 <ObservabilityBootstrap>
                     <ErrorBoundary>{children}</ErrorBoundary>
                 </ObservabilityBootstrap>
+                <VercelInsights />
             </body>
         </html>
     );

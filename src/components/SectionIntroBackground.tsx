@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useSectionBackground } from '../hooks/useSectionBackground';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface SectionIntroBackgroundProps {
     pageKey: string;
@@ -73,12 +73,58 @@ function useDeferredCennikScene(enabled: boolean) {
     return { containerRef, shouldRenderScene };
 }
 
+/**
+ * Hosts whose responses are eligible for `/_next/image` optimization,
+ * mirroring the production allowlist in `next.config.ts` (`images.remotePatterns`
+ * and `images.localPatterns`). Only when the resolved background URL points at
+ * one of these hosts can we safely drop `unoptimized` — otherwise we keep the
+ * raw passthrough so admin-uploaded backgrounds on a non-allowlisted host
+ * still render instead of throwing a 400 from the optimizer.
+ *
+ * Order: more-specific patterns first.
+ */
+const OPTIMIZABLE_REMOTE_HOST_SUFFIXES = [
+    '.r2.dev',
+    '.r2.cloudflarestorage.com',
+    '.public.blob.vercel-storage.com',
+    'artmedicalcenter.com',
+    '.artmedicalcenter.com',
+    'cdn.artmedicalcenter.com',
+];
+
+function canOptimizeBackgroundUrl(url: string): boolean {
+    // Same-origin / relative URLs map to the project's `localPatterns`
+    // (`/uploads/**`, `/images/**`, `/media/**`, `/Gallery/**`, top-level
+    // image extensions) — all of those are optimizable through `/_next/image`.
+    if (!/^https?:\/\//i.test(url)) return true;
+
+    try {
+        const { hostname } = new URL(url);
+        return OPTIMIZABLE_REMOTE_HOST_SUFFIXES.some(
+            (suffix) => hostname === suffix || hostname.endsWith(suffix)
+        );
+    } catch {
+        return false;
+    }
+}
+
 const SectionIntroBackground = ({ pageKey, initialBackgroundUrl }: SectionIntroBackgroundProps) => {
-    const { backgroundUrl } = useSectionBackground(pageKey);
-    const resolvedBackgroundUrl = initialBackgroundUrl ?? backgroundUrl;
+    // Pass the SSR-resolved URL into the hook so it short-circuits its own
+    // client `fetch` when the server already provided the background.
+    const { backgroundUrl } = useSectionBackground(pageKey, { initialBackgroundUrl });
+    const resolvedBackgroundUrl = backgroundUrl;
     const renderCennik3D = pageKey === 'price-list';
     const { containerRef, shouldRenderScene } = useDeferredCennikScene(
         renderCennik3D && Boolean(resolvedBackgroundUrl)
+    );
+
+    // Decide image optimization at render time so admin-uploaded backgrounds
+    // on hosts outside the configured allowlist still render via passthrough.
+    // For all configured CDN hosts we let `next/image` emit AVIF/WebP via
+    // `/_next/image`, which materially cuts bytes for the LCP hero.
+    const shouldOptimize = useMemo(
+        () => (resolvedBackgroundUrl ? canOptimizeBackgroundUrl(resolvedBackgroundUrl) : false),
+        [resolvedBackgroundUrl]
     );
 
     if (!resolvedBackgroundUrl) return null;
@@ -94,7 +140,8 @@ const SectionIntroBackground = ({ pageKey, initialBackgroundUrl }: SectionIntroB
                 className="w-full h-full object-cover object-center"
                 fill
                 sizes="100vw"
-                unoptimized
+                quality={75}
+                unoptimized={!shouldOptimize}
             />
             {renderCennik3D && shouldRenderScene && <CennikIntroScene />}
         </div>

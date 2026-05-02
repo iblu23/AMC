@@ -168,7 +168,7 @@ const Services = memo(() => {
                         >
                             <Link
                                 href={`/${currentLang}/cennik`}
-                                prefetch={true}
+                                prefetch={false}
                                 className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',
@@ -192,7 +192,7 @@ const Services = memo(() => {
                             </Link>
                             <Link
                                 href={`/${currentLang}/galeria`}
-                                prefetch={true}
+                                prefetch={false}
                                 className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',
@@ -216,7 +216,7 @@ const Services = memo(() => {
                             </Link>
                             <Link
                                 href={`/${currentLang}/zabiegi`}
-                                prefetch={true}
+                                prefetch={false}
                                 className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
                                 style={{
                                     background: 'rgba(255, 252, 248, 0.88)',

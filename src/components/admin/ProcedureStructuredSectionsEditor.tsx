@@ -146,6 +146,17 @@ export function buildDefaultProcedureSections(): ProcedureStructuredSection[] {
     }));
 }
 
+const SECTION_TYPE_DEFAULT_TITLE: Record<ProcedureSectionType, string> = {
+    about: 'About Procedure',
+    indications: 'Indications',
+    effects: 'Effects',
+    course: 'Procedure Course',
+    preparation: 'Preparation',
+    recovery: 'Recovery',
+    faq: 'FAQ',
+    custom: 'Custom Section',
+};
+
 /** Section heading prefix for admin display. */
 const SECTION_HEADING_PREFIX: Record<ProcedureSectionType, string> = {
     about: `${SYMBOL_SECTION} `,
@@ -392,11 +403,14 @@ export default function ProcedureStructuredSectionsEditor({
                                 <select
                                     aria-label="Section type"
                                     value={section.type}
-                                    onChange={(event) =>
+                                    onChange={(event) => {
+                                        const newType =
+                                            event.target.value as ProcedureSectionType;
                                         updateSection(section.id, {
-                                            type: event.target.value as ProcedureSectionType,
-                                        })
-                                    }
+                                            type: newType,
+                                            title: SECTION_TYPE_DEFAULT_TITLE[newType],
+                                        });
+                                    }}
                                     className="rounded-lg border border-[#D4DCE5] px-2 py-2 text-xs"
                                 >
                                     <option value="about">About</option>

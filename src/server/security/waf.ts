@@ -153,13 +153,34 @@ const HTTP_FLOOD_AGGREGATE_EXEMPT_PATHS = new Set<string>(['/api/visits']);
 /** SSE streams should not be treated as short-burst flood traffic. */
 const HTTP_FLOOD_EXEMPT_PATHS = new Set<string>(['/api/procedures/price-list/updates']);
 
+/** Procedure CMS document + nested resources; not aggregate listing/mutation sub-APIs. */
+const WAF_PROCEDURE_TRUST_EXCLUDED_PREFIXES = [
+    '/api/procedures/categories',
+    '/api/procedures/doctors',
+    '/api/procedures/price-list',
+    '/api/procedures/bulk',
+    '/api/procedures/reorder',
+    '/api/procedures/export',
+    '/api/procedures/import',
+    '/api/procedures/featured',
+    '/api/procedures/doctor-prices',
+    '/api/procedures/check-slug',
+] as const;
+
+function isExcludedProcedureTrustPath(pathname: string): boolean {
+    return WAF_PROCEDURE_TRUST_EXCLUDED_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+}
+
 const OWASP_RULES: WafRule[] = [
     {
         ruleId: 'owasp-sqli-001',
         category: 'owasp-sqli',
         score: 40,
         // More precise SQLi patterns that require clear SQL context
-        regex: /(?:\bunion\s+\bselect\b|\bselect\s+.*\bfrom\b|\bdrop\s+\btable\b|\binsert\s+\binto\b|\bupdate\s+.*\bset\b|\bor\s+1\s*=\s*1\b|--|\/\*|\*\/|\bbenchmark\s*\(|\bsleep\s*\()/i,
+        // Use (?<!-)--(?!-) so multipart boundaries (----WebKit…) do not trip on "--"
+        regex: /(?:\bunion\s+\bselect\b|\bselect\s+.*\bfrom\b|\bdrop\s+\btable\b|\binsert\s+\binto\b|\bupdate\s+.*\bset\b|\bor\s+1\s*=\s*1\b|(?<!-)--(?!-)|\/\*|\*\/|\bbenchmark\s*\(|\bsleep\s*\()/i,
         value: 'query+headers',
     },
     {
@@ -354,6 +375,11 @@ function readCookie(cookieHeader: string, key: string): string | null {
     return match?.[1] ?? null;
 }
 
+/** Prefer access token when present (often earlier in the Cookie header than admin_token). */
+function readAdminSessionCookie(cookieHeader: string): string | null {
+    return readCookie(cookieHeader, 'admin_access_token') ?? readCookie(cookieHeader, 'admin_token');
+}
+
 function formatInspectionSource(request: NextRequest, requestId: string): string {
     const host = request.headers.get('host') ?? 'localhost';
     const origin = `${request.nextUrl.protocol}//${host}`;
@@ -541,26 +567,17 @@ function evaluateBotSignals(
     return [];
 }
 
-function isTrustedProcedureMultipartMutation(
+/**
+ * Authenticated CMS procedure writes (large medical/SEO payloads). Relaxes header-only
+ * OWASP/PHI/SQLi heuristics and session fingerprint checks that false-positive on
+ * multipart boundaries, CDN IP drift, and mobile UA changes.
+ * Any write content-type is allowed (multipart, JSON); body is not part of WAF inspection.
+ */
+function isTrustedAdminProcedureWrite(
     request: NextRequest,
     authCookie: string | null
 ): boolean {
     if (!authCookie) {
-        return false;
-    }
-
-    const method = request.method.toUpperCase();
-    if (method !== 'PUT' && method !== 'PATCH') {
-        return false;
-    }
-
-    const pathname = request.nextUrl.pathname;
-    if (!pathname.startsWith('/api/procedures/')) {
-        return false;
-    }
-
-    const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
-    if (!contentType.includes('multipart/form-data')) {
         return false;
     }
 
@@ -569,7 +586,24 @@ function isTrustedProcedureMultipartMutation(
         return false;
     }
 
-    return true;
+    const method = request.method.toUpperCase();
+    const pathname = request.nextUrl.pathname;
+    const normalizedPath =
+        pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+
+    // Create uses POST /api/procedures (no trailing segment); updates use /api/procedures/:id
+    if (method === 'POST') {
+        return normalizedPath === '/api/procedures';
+    }
+
+    if (method === 'PUT' || method === 'PATCH') {
+        if (!pathname.startsWith('/api/procedures/')) {
+            return false;
+        }
+        return !isExcludedProcedureTrustPath(pathname);
+    }
+
+    return false;
 }
 
 function evaluateBlockedIps(clientIp: string): WafRuleMatch[] {
@@ -839,15 +873,12 @@ export function evaluateWafRequest(
     const pathname = request.nextUrl.pathname;
     const userAgent = request.headers.get('user-agent') ?? '';
     const cookieHeader = request.headers.get('cookie') ?? '';
-    const authCookie = readCookie(cookieHeader, 'admin_token');
+    const authCookie = readAdminSessionCookie(cookieHeader);
     const hasChallengeBypass =
         Boolean(request.headers.get(JS_CHALLENGE_BYPASS_HEADER)) ||
         Boolean(request.headers.get(CAPTCHA_HEADER)) ||
         readCookie(cookieHeader, 'amc_bot_challenge') === 'passed';
-    const trustedProcedureMultipartMutation = isTrustedProcedureMultipartMutation(
-        request,
-        authCookie
-    );
+    const trustedAdminProcedureWrite = isTrustedAdminProcedureWrite(request, authCookie);
 
     const inspectionInput = formatInspectionSource(request, context.requestId);
 
@@ -872,16 +903,16 @@ export function evaluateWafRequest(
     // For login endpoint, skip OWASP rules that might false positive on credentials
     // Login has its own input validation and rate limiting
     const matches: WafRuleMatch[] = [
-        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+        ...(isLoginEndpoint || trustedAdminProcedureWrite
             ? []
             : runRegexRules(inspectionInput, OWASP_RULES)),
-        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+        ...(isLoginEndpoint || trustedAdminProcedureWrite
             ? []
             : runRegexRules(inspectionInput, PHI_AND_FHIR_RULES)),
         ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, DDOS_SIGNATURE_RULES)),
         ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, VIRTUAL_PATCH_RULES)),
         // Cloudflare WAF: SQLi/XSS rules - skip for login, has its own validation
-        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+        ...(isLoginEndpoint || trustedAdminProcedureWrite
             ? []
             : runRegexRules(inspectionInput, CLOUDFLARE_SQLI_RULES)),
         // CSRF bypass check - already exempted for login in evaluateCsrfBypass
@@ -889,7 +920,7 @@ export function evaluateWafRequest(
         // Bot signals - skip for login as it's a public endpoint
         ...(isLoginEndpoint ? [] : evaluateBotSignals(request, userAgent, hasChallengeBypass)),
         // Session hijack - not applicable for login (no session yet)
-        ...(isLoginEndpoint || trustedProcedureMultipartMutation
+        ...(isLoginEndpoint || trustedAdminProcedureWrite
             ? []
             : evaluateSessionHijack(request, userAgent, clientIp, authCookie)),
         // Geo-blocking - already exempted for login in evaluateGeoBlocking

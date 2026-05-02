@@ -236,7 +236,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                 >
                                     <Link
                                         href={`/${currentLang}/aktualnosci`}
-                                        prefetch={true}
+                                        prefetch={false}
                                         className="group/cta relative inline-flex items-center gap-2 px-9 py-3.5 rounded-full overflow-hidden transition-all duration-300"
                                         style={{
                                             background: 'rgba(255, 252, 248, 0.88)',

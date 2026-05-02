@@ -9,24 +9,30 @@ type IdleCapableGlobal = typeof globalThis & {
     cancelIdleCallback?: (handle: number) => void;
 };
 
-const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
-    ssr: false,
-    loading: () => (
-        <section className="bg-transparent relative z-10 contain-content" style={{ paddingTop: 0 }}>
+function GalleryAboutPlaceholder() {
+    return (
+        <section
+            className="bg-transparent relative z-10 contain-content min-h-[560px] sm:min-h-[640px] lg:min-h-[720px]"
+            style={{ paddingTop: 0 }}
+            aria-hidden
+        >
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                <div className="flex flex-col gap-8 lg:gap-10">
-                    <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                    <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8">
+                    <div className="min-h-[360px] sm:min-h-[440px] lg:min-h-[560px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    <div className="min-h-[300px] sm:min-h-[380px] lg:min-h-[520px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
                 </div>
             </div>
         </section>
-    ),
-});
+    );
+}
 
-const PartnersClient = dynamic(() => import('@/components/PartnersClient'), {
-    ssr: false,
-    loading: () => (
-        <section className="py-0 relative overflow-hidden" aria-label="Loading partners section">
+function PartnersPlaceholder() {
+    return (
+        <section
+            className="py-0 relative overflow-hidden min-h-[420px] sm:min-h-[460px] lg:min-h-[520px]"
+            aria-label="Loading partners section"
+            aria-busy="true"
+        >
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
                 <div className="h-[180px] rounded-[2rem] bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse mb-12" />
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
@@ -37,7 +43,17 @@ const PartnersClient = dynamic(() => import('@/components/PartnersClient'), {
                 </div>
             </div>
         </section>
-    ),
+    );
+}
+
+const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
+    ssr: false,
+    loading: () => <GalleryAboutPlaceholder />,
+});
+
+const PartnersClient = dynamic(() => import('@/components/PartnersClient'), {
+    ssr: false,
+    loading: () => <PartnersPlaceholder />,
 });
 
 export type HomeMarketingBelowHeroProps = {
@@ -121,12 +137,16 @@ export default function HomeMarketingBelowHero({
     return (
         <>
             <div ref={mountTriggerRef} aria-hidden className="h-px w-full pointer-events-none" />
-            <div className="content-defer">{shouldMountDeferred ? <GalleryAboutSection /> : null}</div>
+            <div className="content-defer">
+                {shouldMountDeferred ? <GalleryAboutSection /> : <GalleryAboutPlaceholder />}
+            </div>
             {children}
             <div className="content-defer-sm">
                 {shouldMountDeferred ? (
                     <PartnersClient partnerLogos={partnerLogos} copy={partnerCopy} />
-                ) : null}
+                ) : (
+                    <PartnersPlaceholder />
+                )}
             </div>
         </>
     );

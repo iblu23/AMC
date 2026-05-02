@@ -56,7 +56,18 @@ export default function TranslationTabs({
         const loadTranslations = async () => {
             setLoading(true);
             try {
-                const response = await adminApi.getTranslations(entityType, entityId);
+                // Guard against a hung fetch keeping the spinner up permanently.
+                const LOAD_TIMEOUT_MS = 15_000;
+                const loadTimeoutPromise = new Promise<never>((_, reject) =>
+                    setTimeout(
+                        () => reject(new Error('Translation load timed out')),
+                        LOAD_TIMEOUT_MS
+                    )
+                );
+                const response = (await Promise.race([
+                    adminApi.getTranslations(entityType, entityId),
+                    loadTimeoutPromise,
+                ])) as Awaited<ReturnType<typeof adminApi.getTranslations>>;
                 if (response.data) {
                     const loaded: Record<string, Record<string, string>> = {};
                     const flags: Record<string, Record<string, boolean>> = {};
@@ -164,12 +175,24 @@ export default function TranslationTabs({
 
         setTranslating(true);
         try {
-            const response = await adminApi.autoTranslate(
-                entityType,
-                entityId,
-                sourceLang,
-                fieldsToTranslate
+            // Race against a 90-second client-side timeout to prevent
+            // the button appearing stuck when HuggingFace is slow/rate-limited.
+            const TRANSLATE_TIMEOUT_MS = 90_000;
+            const timeoutPromise = new Promise<never>((_, reject) =>
+                setTimeout(
+                    () =>
+                        reject(
+                            new Error(
+                                'Przekroczono czas oczekiwania na odpowiedź serwera tłumaczeń. Sprawdź klucz API Hugging Face i spróbuj ponownie.'
+                            )
+                        ),
+                    TRANSLATE_TIMEOUT_MS
+                )
             );
+            const response = (await Promise.race([
+                adminApi.autoTranslate(entityType, entityId, sourceLang, fieldsToTranslate),
+                timeoutPromise,
+            ])) as Awaited<ReturnType<typeof adminApi.autoTranslate>>;
 
             if (!response.success) {
                 throw new Error(response.error || 'Automatyczne tłumaczenie nie powiodło się');
@@ -302,9 +325,7 @@ export default function TranslationTabs({
             !humanVerifiedFlags[activeLang]?.[field.key]
     ).length;
     const hasAnyTranslation = targetLangs.some((lang) =>
-        fields.some(
-            (field) => translations[lang.code]?.[field.key]?.trim()
-        )
+        fields.some((field) => translations[lang.code]?.[field.key]?.trim())
     );
 
     if (loading) {
@@ -402,8 +423,8 @@ export default function TranslationTabs({
                     <div className="flex border-b border-[#DDE2E8]">
                         {targetLangs.map((lang) => {
                             const langTranslations = translations[lang.code] || {};
-                            const filledCount = fields.filter(
-                                (f) => langTranslations[f.key]?.trim()
+                            const filledCount = fields.filter((f) =>
+                                langTranslations[f.key]?.trim()
                             ).length;
                             const isActive = activeLang === lang.code;
 

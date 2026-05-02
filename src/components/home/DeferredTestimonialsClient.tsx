@@ -8,6 +8,26 @@ type IdleCapableGlobal = typeof globalThis & {
     cancelIdleCallback?: (handle: number) => void;
 };
 
+function TestimonialsPlaceholder() {
+    return (
+        <div
+            aria-label="Loading testimonials"
+            aria-busy="true"
+            className="min-h-[560px] sm:min-h-[620px] lg:min-h-[680px]"
+        >
+            <div className="mx-auto mb-12 max-w-[800px] rounded-[2rem] bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 p-8 sm:p-10 animate-pulse">
+                <div className="mx-auto mb-5 h-4 w-36 rounded-full bg-primary/[0.08]" />
+                <div className="mx-auto mb-4 h-8 w-2/3 rounded-full bg-primary/[0.08]" />
+                <div className="mx-auto h-4 w-5/6 rounded-full bg-primary/[0.06]" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="min-h-[340px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                <div className="min-h-[340px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+            </div>
+        </div>
+    );
+}
+
 type ApiTestimonial = {
     id: number;
     author: string;
@@ -21,12 +41,7 @@ type ApiTestimonial = {
 
 const TestimonialsClientLazy = dynamic(() => import('@/components/TestimonialsClient'), {
     ssr: false,
-    loading: () => (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-            <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-        </div>
-    ),
+    loading: () => <TestimonialsPlaceholder />,
 });
 
 type DeferredTestimonialsClientProps = {
@@ -106,14 +121,7 @@ export function DeferredTestimonialsClient({
                     initialTotalReviewCount={initialTotalReviewCount}
                 />
             ) : (
-                <div
-                    aria-label="Loading testimonials"
-                    aria-busy="true"
-                    className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[220px]"
-                >
-                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-                </div>
+                <TestimonialsPlaceholder />
             )}
         </div>
     );

@@ -9,14 +9,30 @@ type IdleCapableGlobal = typeof globalThis & {
     cancelIdleCallback?: (handle: number) => void;
 };
 
+function NewsPlaceholder() {
+    return (
+        <div
+            aria-label="Loading news"
+            aria-busy="true"
+            className="min-h-[600px] sm:min-h-[660px] lg:min-h-[700px]"
+        >
+            <div className="mx-auto mb-12 max-w-[800px] rounded-[2rem] bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 p-8 sm:p-10 animate-pulse">
+                <div className="mx-auto mb-5 h-4 w-32 rounded-full bg-primary/[0.08]" />
+                <div className="mx-auto mb-4 h-8 w-2/3 rounded-full bg-primary/[0.08]" />
+                <div className="mx-auto h-4 w-5/6 rounded-full bg-primary/[0.06]" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="min-h-[360px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                <div className="min-h-[360px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                <div className="hidden min-h-[360px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse lg:block" />
+            </div>
+        </div>
+    );
+}
+
 const NewsClientLazy = dynamic(() => import('@/components/NewsClient'), {
     ssr: false,
-    loading: () => (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-            <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-        </div>
-    ),
+    loading: () => <NewsPlaceholder />,
 });
 
 type DeferredNewsClientProps = {
@@ -88,14 +104,7 @@ export function DeferredNewsClient({ initialArticles }: DeferredNewsClientProps)
             {visible ? (
                 <NewsClientLazy initialArticles={initialArticles} />
             ) : (
-                <div
-                    aria-label="Loading news"
-                    aria-busy="true"
-                    className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[220px]"
-                >
-                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
-                </div>
+                <NewsPlaceholder />
             )}
         </div>
     );

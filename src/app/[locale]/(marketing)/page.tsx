@@ -69,13 +69,13 @@ const HomeMarketingBelowHero = dynamic(() => import('@/components/home/HomeMarke
     loading: () => (
         <div aria-label="Loading page sections" aria-busy="true">
             <section
-                className="bg-transparent relative z-10 contain-content min-h-[200px]"
+                className="bg-transparent relative z-10 contain-content min-h-[560px] sm:min-h-[640px] lg:min-h-[720px]"
                 style={{ paddingTop: 0 }}
             >
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8">
-                        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                        <div className="min-h-[360px] sm:min-h-[440px] lg:min-h-[560px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                        <div className="min-h-[300px] sm:min-h-[380px] lg:min-h-[520px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
                     </div>
                 </div>
             </section>

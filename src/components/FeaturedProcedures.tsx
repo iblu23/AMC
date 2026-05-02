@@ -727,7 +727,7 @@ const FeaturedProcedures = () => {
                                 >
                                     <Link
                                         href={`/${currentLang}/zabiegi/${procedure.slug}`}
-                                        prefetch={true}
+                                        prefetch={false}
                                         className="group relative block h-full transition-transform duration-500 active:scale-[0.98] sm:hover:scale-[1.02]"
                                     >
                                         {/* Plum gradient border — brightens on hover */}
