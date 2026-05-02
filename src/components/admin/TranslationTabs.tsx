@@ -301,8 +301,10 @@ export default function TranslationTabs({
             autoTranslatedFlags[activeLang]?.[field.key] &&
             !humanVerifiedFlags[activeLang]?.[field.key]
     ).length;
-    const hasAnyTranslation = Object.values(translations).some((langFields) =>
-        Object.values(langFields).some((v) => v && v.trim())
+    const hasAnyTranslation = targetLangs.some((lang) =>
+        fields.some(
+            (field) => translations[lang.code]?.[field.key]?.trim()
+        )
     );
 
     if (loading) {
@@ -400,8 +402,8 @@ export default function TranslationTabs({
                     <div className="flex border-b border-[#DDE2E8]">
                         {targetLangs.map((lang) => {
                             const langTranslations = translations[lang.code] || {};
-                            const filledCount = Object.values(langTranslations).filter(
-                                (v) => v && v.trim()
+                            const filledCount = fields.filter(
+                                (f) => langTranslations[f.key]?.trim()
                             ).length;
                             const isActive = activeLang === lang.code;
 

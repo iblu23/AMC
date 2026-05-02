@@ -111,6 +111,25 @@ const SECTION_TYPE_EMOJI: Record<ProcedureSectionType, string> = {
     custom: '📝',
 };
 
+/** Middle segment of `sec__${middle}__title` etc.: unique `key` when only one section uses it (legacy), else `key__id`. */
+function procedureStructuredSectionTranslationSlug(
+    sections: ProcedureStructuredSection[],
+    section: ProcedureStructuredSection
+): string | null {
+    const sorted = [...sections].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const keyFrequency = new Map<string, number>();
+    for (const s of sorted) {
+        const k = (s.key || '').trim();
+        if (!k) continue;
+        keyFrequency.set(k, (keyFrequency.get(k) ?? 0) + 1);
+    }
+    const id = section.id?.trim();
+    const key = (section.key || '').trim();
+    if (keyFrequency.get(key) === 1) return key;
+    if (key && id) return `${key}__${id}`;
+    return id || key || null;
+}
+
 interface TreatmentBlock {
     id: string;
     type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed' | 'faq';
@@ -473,19 +492,41 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         const sorted = [...sections].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
         for (const section of sorted) {
-            if (!section.key) continue;
+            const secSlug = procedureStructuredSectionTranslationSlug(sections, section);
+            if (!secSlug) continue;
             const emoji = SECTION_TYPE_EMOJI[section.type] ?? '📄';
-            const label = section.title || section.key;
+            const label = section.title || section.key || secSlug;
+
+            if (section.type === 'faq') {
+                const items = section.faqModule?.items;
+                if (Array.isArray(items) && items.length > 0) {
+                    items.forEach((item, index) => {
+                        result.push({
+                            key: `sec__${secSlug}__faq_${index}__q`,
+                            label: `❓ [FAQ ${index + 1}] Pytanie`,
+                            type: 'textarea',
+                            placeholder: item.question || `Pytanie FAQ ${index + 1}`,
+                        });
+                        result.push({
+                            key: `sec__${secSlug}__faq_${index}__a`,
+                            label: `💬 [FAQ ${index + 1}] Odpowiedź`,
+                            type: 'textarea',
+                            placeholder: `Odpowiedź FAQ ${index + 1}`,
+                        });
+                    });
+                }
+                continue;
+            }
 
             result.push({
-                key: `sec__${section.key}__title`,
+                key: `sec__${secSlug}__title`,
                 label: `${emoji} [${label}] — tytuł sekcji`,
                 type: 'text',
                 placeholder: `Tytuł sekcji "${label}"`,
             });
 
             result.push({
-                key: `sec__${section.key}__body`,
+                key: `sec__${secSlug}__body`,
                 label: `${emoji} [${label}] — treść sekcji`,
                 type: 'textarea',
                 placeholder: 'Główna treść sekcji',
@@ -493,7 +534,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
 
             if (section.summary) {
                 result.push({
-                    key: `sec__${section.key}__summary`,
+                    key: `sec__${secSlug}__summary`,
                     label: `${emoji} [${label}] — lead / podsumowanie`,
                     type: 'textarea',
                     placeholder: 'Krótki lead widoczny pod tytułem sekcji',
@@ -502,7 +543,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
 
             if (section.bullets && section.bullets.filter(Boolean).length > 0) {
                 result.push({
-                    key: `sec__${section.key}__bullets`,
+                    key: `sec__${secSlug}__bullets`,
                     label: `${emoji} [${label}] — punkty (jeden per linia)`,
                     type: 'textarea',
                     placeholder: 'Każdy punkt na osobnej linii',
@@ -519,14 +560,27 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         if (!sections) return values;
 
         for (const section of sections) {
-            if (!section.key) continue;
-            values[`sec__${section.key}__title`] = section.title ?? '';
-            values[`sec__${section.key}__body`] = section.body ?? '';
+            const secSlug = procedureStructuredSectionTranslationSlug(sections, section);
+            if (!secSlug) continue;
+
+            if (section.type === 'faq') {
+                const items = section.faqModule?.items;
+                if (Array.isArray(items) && items.length > 0) {
+                    items.forEach((item, index) => {
+                        values[`sec__${secSlug}__faq_${index}__q`] = item.question ?? '';
+                        values[`sec__${secSlug}__faq_${index}__a`] = item.answer ?? '';
+                    });
+                }
+                continue;
+            }
+
+            values[`sec__${secSlug}__title`] = section.title ?? '';
+            values[`sec__${secSlug}__body`] = section.body ?? '';
             if (section.summary) {
-                values[`sec__${section.key}__summary`] = section.summary;
+                values[`sec__${secSlug}__summary`] = section.summary;
             }
             if (section.bullets && section.bullets.filter(Boolean).length > 0) {
-                values[`sec__${section.key}__bullets`] = section.bullets.filter(Boolean).join('\n');
+                values[`sec__${secSlug}__bullets`] = section.bullets.filter(Boolean).join('\n');
             }
         }
 
@@ -2946,63 +3000,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         entityType="procedures"
                         entityId={procedureId ?? null}
                         fields={[
-                            /* ── Widoczne na karcie zabiegu (/zabiegi) ─────────── */
-                            {
-                                key: 'name',
-                                label: '📋 Nazwa zabiegu — karta + nagłówek modalu',
-                                type: 'text',
-                                placeholder: 'Nazwa widoczna na karcie i w nagłówku modalu',
-                            },
-                            {
-                                key: 'description',
-                                label: '📝 Opis skrócony — podgląd na karcie + sekcja „Opis" w modalu',
-                                type: 'textarea',
-                                placeholder:
-                                    'Krótki opis wyświetlany na karcie i jako lead w modalu',
-                            },
-                            {
-                                key: 'procedure_duration_display',
-                                label: '⏱ Czas zabiegu — chip w nagłówku modalu',
-                                type: 'text',
-                                placeholder:
-                                    'np. 45 min · 1–2 h (widoczne w nagłówku modalu i na karcie)',
-                            },
-                            {
-                                key: 'about_procedure',
-                                label: '📄 O zabiegu — szczegółowy opis',
-                                type: 'textarea',
-                                placeholder: 'Szczegółowy opis zabiegu',
-                            },
-                            {
-                                key: 'indications',
-                                label: '✅ Wskazania — kiedy zabieg jest zalecany',
-                                type: 'textarea',
-                                placeholder: 'Wskazania do zabiegu',
-                            },
-                            {
-                                key: 'effects',
-                                label: '✨ Efekty zabiegu',
-                                type: 'textarea',
-                                placeholder: 'Opis oczekiwanych efektów',
-                            },
-                            {
-                                key: 'procedure_course',
-                                label: '🧭 Przebieg zabiegu',
-                                type: 'textarea',
-                                placeholder: 'Jak wygląda zabieg krok po kroku',
-                            },
-                            {
-                                key: 'preparation_for_procedure',
-                                label: '🧪 Przygotowanie do zabiegu',
-                                type: 'textarea',
-                                placeholder: 'Jak przygotować się do zabiegu',
-                            },
-                            {
-                                key: 'convalescence',
-                                label: '🩺 Rekonwalescencja',
-                                type: 'textarea',
-                                placeholder: 'Zalecenia po zabiegu i okres zdrowienia',
-                            },
                             /* ── Sekcje opisu zabiegu — dynamiczne (generator sekcji) ── */
                             ...sectionTranslationFields,
                             /* ── SEO — widoczne w wynikach wyszukiwania ─────────── */
@@ -3020,15 +3017,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             },
                         ]}
                         sourceValues={{
-                            name: formData.name,
-                            description: formData.description,
-                            procedure_duration_display: treatmentData.duration,
-                            about_procedure: treatmentData.about_procedure,
-                            indications: treatmentData.indications,
-                            effects: treatmentData.effects,
-                            procedure_course: treatmentData.procedure_course,
-                            preparation_for_procedure: treatmentData.preparation_for_procedure,
-                            convalescence: treatmentData.convalescence,
                             ...sectionSourceValues,
                             seo_title: seoData.seo_title,
                             seo_description: seoData.seo_description,

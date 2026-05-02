@@ -47,7 +47,10 @@ function isAllowedTranslatableField(
         return true;
     }
 
-    if (entityType === 'procedures' && /^sec__.+__(title|body|summary|bullets)$/.test(field)) {
+    if (
+        entityType === 'procedures' &&
+        /^sec__.+__(title|body|summary|bullets|faq_\d+__(q|a))$/.test(field)
+    ) {
         return true;
     }
 

@@ -648,6 +648,71 @@ function resolveTreatmentRuntimeFieldValues(input: {
     return Object.keys(merged).length > 0 ? merged : null;
 }
 
+function sectionTranslationSlug(
+    sections: Array<{ key?: unknown; id?: unknown; order?: unknown }>,
+    section: { key?: unknown; id?: unknown }
+): string | null {
+    const sorted = [...sections].sort(
+        (a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)
+    );
+    const keyFreq = new Map<string, number>();
+    for (const s of sorted) {
+        const k = String(s.key || '').trim();
+        if (k) keyFreq.set(k, (keyFreq.get(k) ?? 0) + 1);
+    }
+    const id = String(section.id || '').trim();
+    const key = String(section.key || '').trim();
+    if (keyFreq.get(key) === 1) return key;
+    if (key && id) return `${key}__${id}`;
+    return id || key || null;
+}
+
+function applyStructuredSectionTranslations(
+    sections: Array<Record<string, unknown>>,
+    translations: Record<string, string>
+): Array<Record<string, unknown>> {
+    return sections.map((section) => {
+        const slug = sectionTranslationSlug(sections, section);
+        if (!slug) return section;
+
+        const patch: Record<string, unknown> = {};
+
+        const title = translations[`sec__${slug}__title`];
+        if (title) patch.title = title;
+
+        const body = translations[`sec__${slug}__body`];
+        if (body) patch.body = body;
+
+        const summary = translations[`sec__${slug}__summary`];
+        if (summary) patch.summary = summary;
+
+        const bulletsRaw = translations[`sec__${slug}__bullets`];
+        if (bulletsRaw) {
+            patch.bullets = bulletsRaw
+                .split('\n')
+                .map((b) => b.trim())
+                .filter(Boolean);
+        }
+
+        if (section.type === 'faq') {
+            const faqModule = section.faqModule as {
+                items?: Array<Record<string, unknown>>;
+            } | null;
+            if (Array.isArray(faqModule?.items) && faqModule.items.length > 0) {
+                const translatedItems = faqModule.items.map((item, index) => {
+                    const q = translations[`sec__${slug}__faq_${index}__q`];
+                    const a = translations[`sec__${slug}__faq_${index}__a`];
+                    if (!q && !a) return item;
+                    return { ...item, ...(q ? { question: q } : {}), ...(a ? { answer: a } : {}) };
+                });
+                patch.faqModule = { ...faqModule, items: translatedItems };
+            }
+        }
+
+        return Object.keys(patch).length === 0 ? section : { ...section, ...patch };
+    });
+}
+
 function applyTranslations<T extends Record<string, unknown>>(
     rows: T[],
     translations: Array<{ entity_id: number; field_name: string; value: string }>,
@@ -1223,12 +1288,37 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
     if (lang && lang !== 'pl') {
         const procTranslations = await listProcedureFieldTranslations(lang, procedure.id);
         if (procTranslations.length > 0) {
-            const translated: Record<string, string> = {};
+            const topLevel: Record<string, string> = {};
+            const secTranslations: Record<string, string> = {};
+
             for (const t of procTranslations) {
                 if (t.field_name === 'category' || t.field_name === 'subcategory') continue;
-                if (t.value) translated[t.field_name] = t.value;
+                if (!t.value) continue;
+                if (t.field_name.startsWith('sec__')) {
+                    secTranslations[t.field_name] = t.value;
+                } else {
+                    topLevel[t.field_name] = t.value;
+                }
             }
-            result = { ...result, ...translated };
+
+            result = { ...result, ...topLevel };
+
+            if (Object.keys(secTranslations).length > 0) {
+                const rawSections = (result as Record<string, unknown>).treatment as
+                    | { structured_sections?: unknown }
+                    | undefined;
+                const sections = Array.isArray(rawSections?.structured_sections)
+                    ? (rawSections.structured_sections as Array<Record<string, unknown>>)
+                    : [];
+
+                if (sections.length > 0) {
+                    const patched = applyStructuredSectionTranslations(sections, secTranslations);
+                    (result as Record<string, unknown>).treatment = {
+                        ...(rawSections as Record<string, unknown>),
+                        structured_sections: patched,
+                    };
+                }
+            }
         }
 
         if (steps.length > 0) {
