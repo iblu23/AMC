@@ -579,7 +579,9 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
     }
 
     const secFetchSite = (request.headers.get('sec-fetch-site') ?? '').toLowerCase();
-    if (secFetchSite && secFetchSite !== 'same-origin') {
+    // Some mobile browsers/proxies emit "same-site" for first-party admin fetches.
+    // Keep rejecting cross-site traffic while allowing trusted first-party contexts.
+    if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'same-site') {
         return false;
     }
 
