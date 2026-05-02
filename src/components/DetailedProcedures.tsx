@@ -847,18 +847,20 @@ const DetailedProcedures = memo(
             return results;
         }, [isSearchActive, filteredCategories]);
 
-        const visibleProcedureSlugs = useMemo(() => {
-            const orderedSlugs = isSearchActive
-                ? flatSearchResults.map(({ item }) => item.key)
-                : filteredCategories.flatMap((category) => [
-                      ...(category.items ?? []).map((item) => item.key),
-                      ...(category.subcategories ?? []).flatMap((subcategory) =>
-                          subcategory.items.map((item) => item.key)
-                      ),
-                  ]);
+        const flatVisibleItems = useMemo<ProcedureItemView[]>(() => {
+            if (isSearchActive) {
+                return flatSearchResults.map(({ item }) => item);
+            }
+            return filteredCategories.flatMap((category) => [
+                ...(category.items ?? []),
+                ...(category.subcategories ?? []).flatMap((sub) => sub.items),
+            ]);
+        }, [isSearchActive, flatSearchResults, filteredCategories]);
 
+        const visibleProcedureSlugs = useMemo(() => {
+            const orderedSlugs = flatVisibleItems.map((item) => item.key);
             return Array.from(new Set(orderedSlugs)).slice(0, PROCEDURE_PREFETCH_LIMIT);
-        }, [flatSearchResults, isSearchActive, filteredCategories]);
+        }, [flatVisibleItems]);
 
         useEffect(() => {
             if (!hasLoadedOnce || typeof window === 'undefined') {
@@ -945,6 +947,30 @@ const DetailedProcedures = memo(
             setLoadingProcedureDetail(false);
             updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
         }, [currentLang, pathname, setSelectedProcedure, updateBrowserPath]);
+
+        const currentProcedureIndex = useMemo(() => {
+            if (!selectedProcedure) return -1;
+            return flatVisibleItems.findIndex((item) => item.key === selectedProcedure.slug);
+        }, [flatVisibleItems, selectedProcedure]);
+
+        const hasPrevProcedure = currentProcedureIndex > 0;
+        const hasNextProcedure =
+            currentProcedureIndex >= 0 && currentProcedureIndex < flatVisibleItems.length - 1;
+
+        const handleNavigateProcedure = useCallback(
+            async (direction: 'prev' | 'next') => {
+                if (currentProcedureIndex === -1) return;
+                const nextIndex =
+                    direction === 'prev' ? currentProcedureIndex - 1 : currentProcedureIndex + 1;
+                if (nextIndex < 0 || nextIndex >= flatVisibleItems.length) return;
+                const nextItem = flatVisibleItems[nextIndex];
+                await openProcedureBySlug(nextItem.key, nextItem, {
+                    updateUrl: true,
+                    replaceHistory: true,
+                });
+            },
+            [currentProcedureIndex, flatVisibleItems, openProcedureBySlug]
+        );
 
         const clearInteractiveFilters = useCallback(() => {
             setSearchQuery('');
@@ -1163,6 +1189,18 @@ const DetailedProcedures = memo(
                                 selectedItem={selectedProcedure}
                                 onClose={handleModalClose}
                                 loading={loadingProcedureDetail}
+                                hasPrev={hasPrevProcedure}
+                                hasNext={hasNextProcedure}
+                                onNavigatePrev={
+                                    hasPrevProcedure
+                                        ? () => void handleNavigateProcedure('prev')
+                                        : undefined
+                                }
+                                onNavigateNext={
+                                    hasNextProcedure
+                                        ? () => void handleNavigateProcedure('next')
+                                        : undefined
+                                }
                             />
                         )}
                     </LayoutGroup>

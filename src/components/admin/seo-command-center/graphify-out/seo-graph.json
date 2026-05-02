@@ -1,0 +1,692 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "hyperedges": [
+      {
+        "id": "seo_container_structure",
+        "label": "SEO Container Structure",
+        "nodes": [
+          "SeoCommandCenter",
+          "PanelProps",
+          "OverviewPanel",
+          "BasicOnPagePanel",
+          "TechnicalSeoPanel",
+          "MobileUxPanel",
+          "ContentSeoPanel",
+          "IndexingPanel",
+          "OffPagePanel",
+          "AdvancedPanel",
+          "SitemapPanel",
+          "GlobalsPanel",
+          "BulkActionsPanel",
+          "LinkHealthPanel"
+        ],
+        "relation": "container_panels",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "technical_seo_components",
+        "label": "Technical SEO Components",
+        "nodes": [
+          "TechnicalSeoPanel",
+          "PageSeoAiAssistant",
+          "PageSeoEditor",
+          "RobotsValidator",
+          "CanonicalPresetsEditor",
+          "HreflangMatrixViewer",
+          "RedirectAuditPanel",
+          "HttpStatusAuditPanel",
+          "PageSpeedLivePanel",
+          "SslAuditPanel",
+          "StructuredDataValidatorPanel"
+        ],
+        "relation": "nested_components",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "ai_generation_pipeline",
+        "label": "AI Generation Pipeline",
+        "nodes": [
+          "PageSeoAiAssistant",
+          "PageSeoEditor",
+          "generatePageSeoWithAi",
+          "adminApi"
+        ],
+        "relation": "ai_flow",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "bulk_operations",
+        "label": "Bulk Operations Approval Flow",
+        "nodes": [
+          "BulkActionsPanel",
+          "adminApi",
+          "runSeoBulkAction",
+          "decideBulkApproval"
+        ],
+        "relation": "bulk_flow",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      },
+      {
+        "id": "link_health_workflow",
+        "label": "Link Health Scan Workflow",
+        "nodes": [
+          "LinkHealthPanel",
+          "runLinkScan",
+          "getLinkHealth",
+          "resolveLinkIssue"
+        ],
+        "relation": "scan_flow",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "label": "SeoCommandCenter",
+      "file_type": "code",
+      "source_file": "SeoCommandCenter.tsx",
+      "id": "SeoCommandCenter",
+      "community": 2,
+      "norm_label": "seocommandcenter"
+    },
+    {
+      "label": "OverviewPanel",
+      "file_type": "code",
+      "source_file": "panels/OverviewPanel.tsx",
+      "id": "OverviewPanel",
+      "community": 3,
+      "norm_label": "overviewpanel"
+    },
+    {
+      "label": "BasicOnPagePanel",
+      "file_type": "code",
+      "source_file": "panels/BasicOnPagePanel.tsx",
+      "id": "BasicOnPagePanel",
+      "community": 1,
+      "norm_label": "basiconpagepanel"
+    },
+    {
+      "label": "TechnicalSeoPanel",
+      "file_type": "code",
+      "source_file": "panels/TechnicalSeoPanel.tsx",
+      "id": "TechnicalSeoPanel",
+      "community": 0,
+      "norm_label": "technicalseopanel"
+    },
+    {
+      "label": "MobileUxPanel",
+      "file_type": "code",
+      "source_file": "panels/MobileUxPanel.tsx",
+      "id": "MobileUxPanel",
+      "community": 3,
+      "norm_label": "mobileuxpanel"
+    },
+    {
+      "label": "ContentSeoPanel",
+      "file_type": "code",
+      "source_file": "panels/ContentSeoPanel.tsx",
+      "id": "ContentSeoPanel",
+      "community": 1,
+      "norm_label": "contentseopanel"
+    },
+    {
+      "label": "IndexingPanel",
+      "file_type": "code",
+      "source_file": "panels/IndexingPanel.tsx",
+      "id": "IndexingPanel",
+      "community": 2,
+      "norm_label": "indexingpanel"
+    },
+    {
+      "label": "OffPagePanel",
+      "file_type": "code",
+      "source_file": "panels/OffPagePanel.tsx",
+      "id": "OffPagePanel",
+      "community": 2,
+      "norm_label": "offpagepanel"
+    },
+    {
+      "label": "AdvancedPanel",
+      "file_type": "code",
+      "source_file": "panels/AdvancedPanel.tsx",
+      "id": "AdvancedPanel",
+      "community": 1,
+      "norm_label": "advancedpanel"
+    },
+    {
+      "label": "SitemapPanel",
+      "file_type": "code",
+      "source_file": "panels/SitemapPanel.tsx",
+      "id": "SitemapPanel",
+      "community": 2,
+      "norm_label": "sitemappanel"
+    },
+    {
+      "label": "GlobalsPanel",
+      "file_type": "code",
+      "source_file": "panels/GlobalsPanel.tsx",
+      "id": "GlobalsPanel",
+      "community": 2,
+      "norm_label": "globalspanel"
+    },
+    {
+      "label": "BulkActionsPanel",
+      "file_type": "code",
+      "source_file": "panels/BulkActionsPanel.tsx",
+      "id": "BulkActionsPanel",
+      "community": 3,
+      "norm_label": "bulkactionspanel"
+    },
+    {
+      "label": "LinkHealthPanel",
+      "file_type": "code",
+      "source_file": "panels/LinkHealthPanel.tsx",
+      "id": "LinkHealthPanel",
+      "community": 3,
+      "norm_label": "linkhealthpanel"
+    },
+    {
+      "label": "PageSeoAiAssistant",
+      "file_type": "code",
+      "source_file": "PageSeoAiAssistant.tsx",
+      "id": "PageSeoAiAssistant",
+      "community": 1,
+      "norm_label": "pageseoaiassistant"
+    },
+    {
+      "label": "PageSeoEditor",
+      "file_type": "code",
+      "source_file": "editors/PageSeoEditor.tsx",
+      "id": "PageSeoEditor",
+      "community": 1,
+      "norm_label": "pageseoeditor"
+    },
+    {
+      "label": "HreflangMatrixViewer",
+      "file_type": "code",
+      "source_file": "components/HreflangMatrixViewer.tsx",
+      "id": "HreflangMatrixViewer",
+      "community": 0,
+      "norm_label": "hreflangmatrixviewer"
+    },
+    {
+      "label": "RobotsValidator",
+      "file_type": "code",
+      "source_file": "components/RobotsValidator.tsx",
+      "id": "RobotsValidator",
+      "community": 0,
+      "norm_label": "robotsvalidator"
+    },
+    {
+      "label": "CanonicalPresetsEditor",
+      "file_type": "code",
+      "source_file": "components/CanonicalPresetsEditor.tsx",
+      "id": "CanonicalPresetsEditor",
+      "community": 4,
+      "norm_label": "canonicalpresetseditor"
+    },
+    {
+      "label": "RedirectAuditPanel",
+      "file_type": "code",
+      "source_file": "components/RedirectAuditPanel.tsx",
+      "id": "RedirectAuditPanel",
+      "community": 0,
+      "norm_label": "redirectauditpanel"
+    },
+    {
+      "label": "HttpStatusAuditPanel",
+      "file_type": "code",
+      "source_file": "components/HttpStatusAuditPanel.tsx",
+      "id": "HttpStatusAuditPanel",
+      "community": 0,
+      "norm_label": "httpstatusauditpanel"
+    },
+    {
+      "label": "PageSpeedLivePanel",
+      "file_type": "code",
+      "source_file": "components/PageSpeedLivePanel.tsx",
+      "id": "PageSpeedLivePanel",
+      "community": 0,
+      "norm_label": "pagespeedlivepanel"
+    },
+    {
+      "label": "SslAuditPanel",
+      "file_type": "code",
+      "source_file": "components/SslAuditPanel.tsx",
+      "id": "SslAuditPanel",
+      "community": 0,
+      "norm_label": "sslauditpanel"
+    },
+    {
+      "label": "StructuredDataValidatorPanel",
+      "file_type": "code",
+      "source_file": "components/StructuredDataValidatorPanel.tsx",
+      "id": "StructuredDataValidatorPanel",
+      "community": 0,
+      "norm_label": "structureddatavalidatorpanel"
+    },
+    {
+      "label": "PanelProps interface",
+      "file_type": "code",
+      "source_file": "panels/types.ts",
+      "id": "PanelProps",
+      "community": 2,
+      "norm_label": "panelprops interface"
+    },
+    {
+      "label": "generatePageSeoWithAi()",
+      "file_type": "code",
+      "source_file": "AI function",
+      "id": "generatePageSeoWithAi",
+      "community": 1,
+      "norm_label": "generatepageseowithai()"
+    },
+    {
+      "label": "adminApi",
+      "file_type": "code",
+      "source_file": "services/adminApi",
+      "id": "adminApi",
+      "community": 3,
+      "norm_label": "adminapi"
+    }
+  ],
+  "links": [
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "OverviewPanel",
+      "source": "SeoCommandCenter",
+      "target": "OverviewPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "BasicOnPagePanel",
+      "source": "SeoCommandCenter",
+      "target": "BasicOnPagePanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "TechnicalSeoPanel",
+      "source": "SeoCommandCenter",
+      "target": "TechnicalSeoPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "MobileUxPanel",
+      "source": "SeoCommandCenter",
+      "target": "MobileUxPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "ContentSeoPanel",
+      "source": "SeoCommandCenter",
+      "target": "ContentSeoPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "IndexingPanel",
+      "source": "SeoCommandCenter",
+      "target": "IndexingPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "OffPagePanel",
+      "source": "SeoCommandCenter",
+      "target": "OffPagePanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "AdvancedPanel",
+      "source": "SeoCommandCenter",
+      "target": "AdvancedPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "SitemapPanel",
+      "source": "SeoCommandCenter",
+      "target": "SitemapPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "GlobalsPanel",
+      "source": "SeoCommandCenter",
+      "target": "GlobalsPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "BulkActionsPanel",
+      "source": "SeoCommandCenter",
+      "target": "BulkActionsPanel"
+    },
+    {
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "LinkHealthPanel",
+      "source": "SeoCommandCenter",
+      "target": "LinkHealthPanel"
+    },
+    {
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SeoCommandCenter",
+      "_tgt": "PanelProps",
+      "source": "SeoCommandCenter",
+      "target": "PanelProps"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "OverviewPanel",
+      "_tgt": "adminApi",
+      "source": "OverviewPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "BasicOnPagePanel",
+      "_tgt": "PageSeoEditor",
+      "source": "BasicOnPagePanel",
+      "target": "PageSeoEditor"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "PageSeoAiAssistant",
+      "source": "TechnicalSeoPanel",
+      "target": "PageSeoAiAssistant"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "PageSeoEditor",
+      "source": "TechnicalSeoPanel",
+      "target": "PageSeoEditor"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "RobotsValidator",
+      "source": "TechnicalSeoPanel",
+      "target": "RobotsValidator"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "HreflangMatrixViewer",
+      "source": "TechnicalSeoPanel",
+      "target": "HreflangMatrixViewer"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "RedirectAuditPanel",
+      "source": "TechnicalSeoPanel",
+      "target": "RedirectAuditPanel"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "HttpStatusAuditPanel",
+      "source": "TechnicalSeoPanel",
+      "target": "HttpStatusAuditPanel"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "PageSpeedLivePanel",
+      "source": "TechnicalSeoPanel",
+      "target": "PageSpeedLivePanel"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "SslAuditPanel",
+      "source": "TechnicalSeoPanel",
+      "target": "SslAuditPanel"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "TechnicalSeoPanel",
+      "_tgt": "StructuredDataValidatorPanel",
+      "source": "TechnicalSeoPanel",
+      "target": "StructuredDataValidatorPanel"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "MobileUxPanel",
+      "_tgt": "adminApi",
+      "source": "MobileUxPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ContentSeoPanel",
+      "_tgt": "PageSeoEditor",
+      "source": "ContentSeoPanel",
+      "target": "PageSeoEditor"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "ContentSeoPanel",
+      "_tgt": "adminApi",
+      "source": "ContentSeoPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "IndexingPanel",
+      "_tgt": "adminApi",
+      "source": "IndexingPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "AdvancedPanel",
+      "_tgt": "PageSeoEditor",
+      "source": "AdvancedPanel",
+      "target": "PageSeoEditor"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "SitemapPanel",
+      "_tgt": "adminApi",
+      "source": "SitemapPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "BulkActionsPanel",
+      "_tgt": "adminApi",
+      "source": "BulkActionsPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "LinkHealthPanel",
+      "_tgt": "adminApi",
+      "source": "LinkHealthPanel",
+      "target": "adminApi"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PageSeoAiAssistant",
+      "_tgt": "generatePageSeoWithAi",
+      "source": "PageSeoAiAssistant",
+      "target": "generatePageSeoWithAi"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "_src": "PageSeoEditor",
+      "_tgt": "generatePageSeoWithAi",
+      "source": "PageSeoEditor",
+      "target": "generatePageSeoWithAi"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "seo_container_structure",
+      "label": "SEO Container Structure",
+      "nodes": [
+        "SeoCommandCenter",
+        "PanelProps",
+        "OverviewPanel",
+        "BasicOnPagePanel",
+        "TechnicalSeoPanel",
+        "MobileUxPanel",
+        "ContentSeoPanel",
+        "IndexingPanel",
+        "OffPagePanel",
+        "AdvancedPanel",
+        "SitemapPanel",
+        "GlobalsPanel",
+        "BulkActionsPanel",
+        "LinkHealthPanel"
+      ],
+      "relation": "container_panels",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "technical_seo_components",
+      "label": "Technical SEO Components",
+      "nodes": [
+        "TechnicalSeoPanel",
+        "PageSeoAiAssistant",
+        "PageSeoEditor",
+        "RobotsValidator",
+        "CanonicalPresetsEditor",
+        "HreflangMatrixViewer",
+        "RedirectAuditPanel",
+        "HttpStatusAuditPanel",
+        "PageSpeedLivePanel",
+        "SslAuditPanel",
+        "StructuredDataValidatorPanel"
+      ],
+      "relation": "nested_components",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "ai_generation_pipeline",
+      "label": "AI Generation Pipeline",
+      "nodes": [
+        "PageSeoAiAssistant",
+        "PageSeoEditor",
+        "generatePageSeoWithAi",
+        "adminApi"
+      ],
+      "relation": "ai_flow",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "bulk_operations",
+      "label": "Bulk Operations Approval Flow",
+      "nodes": [
+        "BulkActionsPanel",
+        "adminApi",
+        "runSeoBulkAction",
+        "decideBulkApproval"
+      ],
+      "relation": "bulk_flow",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "link_health_workflow",
+      "label": "Link Health Scan Workflow",
+      "nodes": [
+        "LinkHealthPanel",
+        "runLinkScan",
+        "getLinkHealth",
+        "resolveLinkIssue"
+      ],
+      "relation": "scan_flow",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    }
+  ]
+}

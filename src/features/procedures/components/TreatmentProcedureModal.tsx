@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useMessages } from 'next-intl';
-import { Clock, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { FocusTrap } from '@/design-system';
 import { cn } from '@/design-system/utils/cn';
 import plMessages from '@/i18n/locales/pl.json';
@@ -123,6 +123,12 @@ export interface TreatmentProcedureModalProps {
     className?: string;
     /** True while full procedure data is being fetched after optimistic open. */
     loading?: boolean;
+    /** Mobile/tablet swipe navigation — navigate to the previous procedure in the list. */
+    onNavigatePrev?: () => void;
+    /** Mobile/tablet swipe navigation — navigate to the next procedure in the list. */
+    onNavigateNext?: () => void;
+    hasPrev?: boolean;
+    hasNext?: boolean;
 }
 
 type ModalContent = ModalState['content'];
@@ -451,6 +457,10 @@ export function TreatmentProcedureModal({
     onOpenChange,
     className = '',
     loading = false,
+    onNavigatePrev,
+    onNavigateNext,
+    hasPrev = false,
+    hasNext = false,
 }: TreatmentProcedureModalProps) {
     const locale = useLocale() as SupportedLocale;
     const currentMessages = useMessages() as MessagesMap;
@@ -466,6 +476,7 @@ export function TreatmentProcedureModal({
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     const returnFocusRef = useRef<HTMLElement>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
 
     const isControlled = typeof open === 'boolean';
     const isOpen = isControlled ? Boolean(open) : internalOpen;
@@ -541,6 +552,46 @@ export function TreatmentProcedureModal({
             setHeavyContentVisible(false);
         };
     }, [isOpen, lazyLoadHeavyContent]);
+
+    // Swipe-to-navigate: horizontal swipe on touch devices below lg breakpoint (1024 px).
+    // Vertical scroll inside the modal is unaffected — navigation only fires when the
+    // gesture is clearly horizontal (|deltaX| ≥ 60 px AND |deltaX| > |deltaY| × 1.5).
+    useEffect(() => {
+        if (!isOpen || (!onNavigatePrev && !onNavigateNext)) return;
+        if (typeof window === 'undefined') return;
+        if (!window.matchMedia('(max-width: 1023px)').matches) return;
+
+        const el = dialogRef.current;
+        if (!el) return;
+
+        let startX = 0;
+        let startY = 0;
+
+        const onTouchStart = (e: TouchEvent) => {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        };
+
+        const onTouchEnd = (e: TouchEvent) => {
+            const deltaX = e.changedTouches[0].clientX - startX;
+            const deltaY = e.changedTouches[0].clientY - startY;
+            const absX = Math.abs(deltaX);
+            const absY = Math.abs(deltaY);
+            if (absX < 60 || absX < absY * 1.5) return;
+            if (deltaX > 0 && hasPrev && onNavigatePrev) {
+                onNavigatePrev();
+            } else if (deltaX < 0 && hasNext && onNavigateNext) {
+                onNavigateNext();
+            }
+        };
+
+        el.addEventListener('touchstart', onTouchStart, { passive: true });
+        el.addEventListener('touchend', onTouchEnd, { passive: true });
+        return () => {
+            el.removeEventListener('touchstart', onTouchStart);
+            el.removeEventListener('touchend', onTouchEnd);
+        };
+    }, [isOpen, hasPrev, hasNext, onNavigatePrev, onNavigateNext]);
 
     // Derive modal content directly from props in render (useMemo) rather than via useEffect+setState.
     // The useEffect/setState approach creates a one-render lag: Chrome's React 18 concurrent
@@ -682,6 +733,7 @@ export function TreatmentProcedureModal({
                               returnFocusRef={triggerRef.current ? triggerRef : returnFocusRef}
                           >
                               <div
+                                  ref={dialogRef}
                                   id={dialogId}
                                   role="dialog"
                                   aria-modal="true"
@@ -708,14 +760,56 @@ export function TreatmentProcedureModal({
                                               >
                                                   {modalState.content.name}
                                               </GlassProcedureModalTitle>
-                                              <button
-                                                  type="button"
-                                                  onClick={closeModal}
-                                                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-500/40 bg-white/75 text-slate-900 shadow-sm transition duration-200 ease-in-out hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-2"
-                                                  aria-label={t('buttons.close', 'Close')}
-                                              >
-                                                  <X size={18} aria-hidden="true" />
-                                              </button>
+                                              <div className="flex shrink-0 items-center gap-1.5">
+                                                  {(hasPrev || hasNext) && (
+                                                      <div
+                                                          className="lg:hidden flex items-center gap-1"
+                                                          aria-label={t(
+                                                              'treatmentModal.swipeNav.label',
+                                                              'Browse procedures'
+                                                          )}
+                                                      >
+                                                          <button
+                                                              type="button"
+                                                              onClick={onNavigatePrev}
+                                                              disabled={!hasPrev}
+                                                              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[rgba(206,163,120,0.42)] bg-white/75 text-[#5b3b4a] shadow-sm transition duration-200 ease-in-out hover:bg-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-2"
+                                                              aria-label={t(
+                                                                  'treatmentModal.swipeNav.prev',
+                                                                  'Previous procedure'
+                                                              )}
+                                                          >
+                                                              <ChevronLeft
+                                                                  size={16}
+                                                                  aria-hidden="true"
+                                                              />
+                                                          </button>
+                                                          <button
+                                                              type="button"
+                                                              onClick={onNavigateNext}
+                                                              disabled={!hasNext}
+                                                              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[rgba(206,163,120,0.42)] bg-white/75 text-[#5b3b4a] shadow-sm transition duration-200 ease-in-out hover:bg-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-2"
+                                                              aria-label={t(
+                                                                  'treatmentModal.swipeNav.next',
+                                                                  'Next procedure'
+                                                              )}
+                                                          >
+                                                              <ChevronRight
+                                                                  size={16}
+                                                                  aria-hidden="true"
+                                                              />
+                                                          </button>
+                                                      </div>
+                                                  )}
+                                                  <button
+                                                      type="button"
+                                                      onClick={closeModal}
+                                                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-500/40 bg-white/75 text-slate-900 shadow-sm transition duration-200 ease-in-out hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-2"
+                                                      aria-label={t('buttons.close', 'Close')}
+                                                  >
+                                                      <X size={18} aria-hidden="true" />
+                                                  </button>
+                                              </div>
                                           </div>
                                           {showHeaderSummary ? (
                                               <p

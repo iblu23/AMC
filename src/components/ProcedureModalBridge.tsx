@@ -63,6 +63,10 @@ interface ProcedureModalBridgeProps {
     selectedItem: ProcedureItemLike | null;
     onClose: () => void;
     loading?: boolean;
+    hasPrev?: boolean;
+    hasNext?: boolean;
+    onNavigatePrev?: () => void;
+    onNavigateNext?: () => void;
 }
 
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
@@ -175,7 +179,15 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
     };
 }
 
-export function ProcedureModal({ selectedItem, onClose, loading }: ProcedureModalBridgeProps) {
+export function ProcedureModal({
+    selectedItem,
+    onClose,
+    loading,
+    hasPrev,
+    hasNext,
+    onNavigatePrev,
+    onNavigateNext,
+}: ProcedureModalBridgeProps) {
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
 
@@ -214,6 +226,10 @@ export function ProcedureModal({ selectedItem, onClose, loading }: ProcedureModa
             lazyLoadHeavyContent
             loading={loading}
             className="max-w-6xl"
+            hasPrev={hasPrev}
+            hasNext={hasNext}
+            onNavigatePrev={onNavigatePrev}
+            onNavigateNext={onNavigateNext}
         />
     );
 }
