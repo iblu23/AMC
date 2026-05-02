@@ -196,6 +196,7 @@ export default function ProcedureSeoFields({
     seoData,
     onSeoChange,
     onSlugChange,
+    onAutoGenerate,
     mode = 'procedureEditor',
 }: ProcedureSeoFieldsProps) {
     const [hreflangInjected, setHreflangInjected] = useState(false);
