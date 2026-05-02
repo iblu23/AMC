@@ -1,0 +1,416 @@
+{
+  "nodes": [
+    {
+      "id": "Hero",
+      "label": "Hero Component",
+      "file_type": "code",
+      "source_file": "Hero.tsx",
+      "source_location": "line 21",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "Hero_locale",
+      "label": "Locale Prop",
+      "file_type": "code",
+      "source_file": "Hero.tsx",
+      "source_location": "line 12",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "Hero_lcp_optimization",
+      "label": "LCP Optimization",
+      "file_type": "code",
+      "source_file": "Hero.tsx",
+      "source_location": "lines 37-45",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "Hero_facial_silhouette",
+      "label": "FacialSilhouette Deferred",
+      "file_type": "code",
+      "source_file": "Hero.tsx",
+      "source_location": "line 35-44",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "Hero_panel",
+      "label": "FuturisticHeroPanel",
+      "file_type": "code",
+      "source_file": "Hero.tsx",
+      "source_location": "line 70",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "localizeHref",
+      "label": "LocalizeHref Helper",
+      "file_type": "code",
+      "source_file": "Hero.tsx",
+      "source_location": "line 33",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "HeroSection",
+      "label": "HeroSection Component",
+      "file_type": "code",
+      "source_file": "shared/HeroSection.tsx",
+      "source_location": "line 46",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "HeroSection_glass",
+      "label": "Glassmorphism Design",
+      "file_type": "code",
+      "source_file": "shared/HeroSection.tsx",
+      "source_location": "lines 98-104",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "HeroSection_animation",
+      "label": "Framer Motion Animation",
+      "file_type": "code",
+      "source_file": "shared/HeroSection.tsx",
+      "source_location": "lines 78-84",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "InternationalHero",
+      "label": "InternationalHero Component",
+      "file_type": "code",
+      "source_file": "international/InternationalHero.tsx",
+      "source_location": "line 23",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "IntlHero_locale",
+      "label": "Pathname Locale Detection",
+      "file_type": "code",
+      "source_file": "international/InternationalHero.tsx",
+      "source_location": "lines 35-38",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "medical_travel",
+      "label": "Medical Travel CTA",
+      "file_type": "code",
+      "source_file": "international/InternationalHero.tsx",
+      "source_location": "lines 246-259",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "HomeSkeleton",
+      "label": "HomeSkeleton Loader",
+      "file_type": "code",
+      "source_file": "SkeletonLoader.tsx",
+      "source_location": "line 128",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "shimmer",
+      "label": "Shimmer Animation",
+      "file_type": "code",
+      "source_file": "SkeletonLoader.tsx",
+      "source_location": "lines 9-10",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "PageSkeleton",
+      "label": "PageSkeleton Loader",
+      "file_type": "code",
+      "source_file": "SkeletonLoader.tsx",
+      "source_location": "line 31",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "HeroSkeleton",
+      "label": "HeroSkeleton Loader",
+      "file_type": "code",
+      "source_file": "loading/ContentSkeleton.tsx",
+      "source_location": "line 107",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "Hero",
+      "target": "Hero_locale",
+      "relation": "has_prop",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Hero.tsx",
+      "source_location": "line 12",
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "Hero_lcp_optimization",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Hero.tsx",
+      "source_location": "lines 37-45",
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "Hero_facial_silhouette",
+      "relation": "defers",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Hero.tsx",
+      "source_location": "line 41-44",
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "Hero_panel",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Hero.tsx",
+      "source_location": "line 70",
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "localizeHref",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Hero.tsx",
+      "source_location": "line 33",
+      "weight": 1.0
+    },
+    {
+      "source": "Hero_lcp_optimization",
+      "target": "Hero_facial_silhouette",
+      "relation": "enables",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "Hero.tsx",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "localizeHref",
+      "target": "Hero_locale",
+      "relation": "depends_on",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Hero.tsx",
+      "source_location": "line 32",
+      "weight": 1.0
+    },
+    {
+      "source": "HeroSection",
+      "target": "HeroSection_glass",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "shared/HeroSection.tsx",
+      "source_location": "lines 98-104",
+      "weight": 1.0
+    },
+    {
+      "source": "HeroSection",
+      "target": "HeroSection_animation",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "shared/HeroSection.tsx",
+      "source_location": "lines 78-84",
+      "weight": 1.0
+    },
+    {
+      "source": "InternationalHero",
+      "target": "IntlHero_locale",
+      "relation": "detects",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "international/InternationalHero.tsx",
+      "source_location": "lines 35-38",
+      "weight": 1.0
+    },
+    {
+      "source": "InternationalHero",
+      "target": "medical_travel",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "international/InternationalHero.tsx",
+      "source_location": "lines 246-259",
+      "weight": 1.0
+    },
+    {
+      "source": "IntlHero_locale",
+      "target": "medical_travel",
+      "relation": "localizes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "international/InternationalHero.tsx",
+      "source_location": "line 39",
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "HeroSection",
+      "relation": "alternative_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": null,
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "InternationalHero",
+      "relation": "specialization_of",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": null,
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "Hero_lcp_optimization",
+      "target": "HomeSkeleton",
+      "relation": "alternative_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "SkeletonLoader.tsx",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "Hero",
+      "target": "HomeSkeleton",
+      "relation": "has_skeleton",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": "SkeletonLoader.tsx",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "HomeSkeleton",
+      "target": "HeroSkeleton",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "loading/ContentSkeleton.tsx",
+      "source_location": "lines 107-131",
+      "weight": 1.0
+    },
+    {
+      "source": "HeroSkeleton",
+      "target": "shimmer",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "loading/ContentSkeleton.tsx",
+      "source_location": "lines 112-118",
+      "weight": 1.0
+    },
+    {
+      "source": "HeroSection",
+      "target": "shimmer",
+      "relation": "shares_pattern_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": "SkeletonLoader.tsx",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "hero_architecture",
+      "label": "Hero Architecture Pattern",
+      "nodes": [
+        "Hero",
+        "Hero_locale",
+        "Hero_lcp_optimization",
+        "localizeHref"
+      ],
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9,
+      "source_file": "Hero.tsx"
+    },
+    {
+      "id": "loading_strategy",
+      "label": "Loading Strategy Pattern",
+      "nodes": [
+        "HomeSkeleton",
+        "HeroSkeleton",
+        "shimmer"
+      ],
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "SkeletonLoader.tsx"
+    },
+    {
+      "id": "locale_handling",
+      "label": "Locale Handling Pattern",
+      "nodes": [
+        "Hero_locale",
+        "IntlHero_locale",
+        "localizeHref"
+      ],
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9,
+      "source_file": "Hero.tsx"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

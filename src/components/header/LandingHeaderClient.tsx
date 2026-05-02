@@ -101,7 +101,8 @@ const ctaGlowStyle: CSSProperties = {
     background: 'rgba(255, 255, 255, 0.28)',
 };
 
-const headerContainStyle: CSSProperties = { contain: 'layout style' };
+/* contain:layout breaks sticky on mobile — only applied via xl: inline override below */
+const headerContainStyleDesktop: CSSProperties = {};
 
 const scrolledBackdropStyle: CSSProperties = {
     background: 'rgba(255, 255, 255, 0.86)',
@@ -484,8 +485,8 @@ const LandingHeaderClient = React.memo(({ labels }: LandingHeaderClientProps) =>
             <header
                 data-surface="landing-header"
                 data-scrolled={scrolled ? 'true' : 'false'}
-                className="fixed top-0 left-0 right-0 z-50 py-[0.9rem] sm:py-[1.1rem] lg:py-[1.4rem]"
-                style={headerContainStyle}
+                className="sticky top-0 left-0 right-0 z-50 py-[0.9rem] sm:py-[1.1rem] lg:py-[1.4rem] xl:fixed"
+                style={headerContainStyleDesktop}
             >
                 {/* Scroll backdrop — opacity-only transition to preserve layout */}
                 <div

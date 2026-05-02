@@ -43,11 +43,7 @@ export function PremiumBackgroundFallback({
 
     return (
         <div
-            className={`${fixed ? 'fixed inset-0 z-0 h-[100dvh] w-screen pointer-events-none rounded-none sm:rounded-[2rem]' : 'absolute inset-0'} overflow-hidden ${className ?? ''}`}
-            style={{
-                background:
-                    'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)',
-            }}
+            className={`${fixed ? 'fixed inset-0 z-0 w-screen pointer-events-none rounded-none lg:rounded-[2rem] premium-fallback-bg' : 'absolute inset-0'} overflow-hidden ${className ?? ''}`}
         >
             <div className="premium-fallback-root">
                 <div className="premium-fallback-wave premium-fallback-wave--a" />
@@ -56,6 +52,46 @@ export function PremiumBackgroundFallback({
             </div>
 
             <style>{`
+                /* Base gradient — desktop & unsupported-dvh fallback */
+                .premium-fallback-bg {
+                    background: linear-gradient(
+                        135deg,
+                        #ffffff 0%,
+                        #f8f4f0 30%,
+                        #ebe2d3 55%,
+                        #f8f4f0 80%,
+                        #ffffff 100%
+                    );
+                }
+
+                /* Mobile override — prevents tonal cut below intro section.
+                   The 135° diagonal on tall narrow viewports fades to near-white
+                   at the bottom-right corner (exactly where below-intro content
+                   sits). Starting at warm cashmere instead of pearl keeps the
+                   full viewport premium on phones and tablets. */
+                @media (max-width: 1023px) {
+                    .premium-fallback-bg {
+                        background: linear-gradient(
+                            135deg,
+                            #f2ece4 0%,
+                            #ede4d5 30%,
+                            #ebe2d3 55%,
+                            #ede4d5 80%,
+                            #f2ece4 100%
+                        );
+                    }
+
+                    .premium-fallback-root {
+                        background: linear-gradient(
+                            135deg,
+                            rgb(var(--beige-cashmere-rgb, 229, 221, 227)) 0%,
+                            rgb(var(--beige-iris-rgb, 232, 226, 240)) 35%,
+                            rgb(var(--beige-cashmere-rgb, 229, 221, 227)) 65%,
+                            rgb(var(--beige-pearl-rgb, 251, 248, 245)) 100%
+                        );
+                    }
+                }
+
                 .premium-fallback-root {
                     position: absolute;
                     inset: 0;

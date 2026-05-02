@@ -1,0 +1,473 @@
+{
+  "nodes": [
+    {
+      "id": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "page_withtimeout",
+      "label": "withTimeout()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L25"
+    },
+    {
+      "id": "page_generatemetadata",
+      "label": "generateMetadata()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L104"
+    },
+    {
+      "id": "schemas_array",
+      "label": "Schema.org JSON-LD Array",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L140"
+    },
+    {
+      "id": "serializejsonld",
+      "label": "serializeJsonLd()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L16"
+    },
+    {
+      "id": "generatormetadata",
+      "label": "generateMetadata() exported",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L104"
+    },
+    {
+      "id": "hero_dynamic",
+      "label": "Hero dynamic import",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L46"
+    },
+    {
+      "id": "homemarketingbelowhero_dynamic",
+      "label": "HomeMarketingBelowHero dynamic import",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L68"
+    },
+    {
+      "id": "criticalsection",
+      "label": "CriticalSection wrapper",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L7"
+    },
+    {
+      "id": "landingpreloadhints",
+      "label": "LandingPreloadHints",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "homepagecomponent",
+      "label": "HomePage default export",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L168"
+    },
+    {
+      "id": "buildmedicalclinic",
+      "label": "buildMedicalClinicSchema()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "buildwebsite",
+      "label": "buildWebSiteSchema()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L11"
+    },
+    {
+      "id": "buildorganization",
+      "label": "buildOrganizationSchema()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L12"
+    },
+    {
+      "id": "buildlocalbusiness",
+      "label": "buildLocalBusinessSchema()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L13"
+    },
+    {
+      "id": "buildphysician",
+      "label": "buildPhysicianSchema()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "loadpageseooverride",
+      "label": "loadPageSeoOverride()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L19"
+    },
+    {
+      "id": "applypageseooverride",
+      "label": "applyPageSeoOverride()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L18"
+    },
+    {
+      "id": "generateseooverride",
+      "label": "SEO Override System",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L18-19"
+    },
+    {
+      "id": "medicalbusiness_schema",
+      "label": "MedicalBusiness Schema",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L146"
+    }
+  ],
+  "edges": [
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "deferredhomesections",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "partnerlogosdata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "criticalsection",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "landingpreloadhints",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "medicalschema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "jsonld",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "generatepagemetadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "pageseooverrides",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "pageseooverrides_server",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "seoconfig",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "page_withtimeout",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "page_generatemetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "page_withtimeout",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/app/[locale]/(marketing)/page.tsx",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "serializejsonld",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L182-188",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "buildmedicalclinic",
+      "relation": "includes",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L141",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "buildwebsite",
+      "relation": "includes",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L142",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "buildorganization",
+      "relation": "includes",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L143",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "buildlocalbusiness",
+      "relation": "includes",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L144",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "buildphysician",
+      "relation": "includes",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L159",
+      "weight": 1.0
+    },
+    {
+      "source": "schemas_array",
+      "target": "medicalbusiness_schema",
+      "relation": "includes",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L146-158",
+      "weight": 1.0
+    },
+    {
+      "source": "generatormetadata",
+      "target": "generateseooverride",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L110-118",
+      "weight": 1.0
+    },
+    {
+      "source": "generatormetadata",
+      "target": "loadpageseooverride",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "generatormetadata",
+      "target": "page_generatemetadata",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "generatormetadata",
+      "target": "applypageseooverride",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L116",
+      "weight": 1.0
+    },
+    {
+      "source": "homepagecomponent",
+      "target": "schemas_array",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L182-189",
+      "weight": 1.0
+    },
+    {
+      "source": "homepagecomponent",
+      "target": "hero_dynamic",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L193",
+      "weight": 1.0
+    },
+    {
+      "source": "homepagecomponent",
+      "target": "homemarketingbelowhero_dynamic",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L206",
+      "weight": 1.0
+    },
+    {
+      "source": "homepagecomponent",
+      "target": "criticalsection",
+      "relation": "wraps",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L192",
+      "weight": 1.0
+    },
+    {
+      "source": "homepagecomponent",
+      "target": "landingpreloadhints",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L180",
+      "weight": 1.0
+    },
+    {
+      "source": "hero_dynamic",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "homemarketingbelowhero_dynamic",
+      "target": "dynamic",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "home_iblu_amc_src_app_locale_marketing_page_tsx",
+      "target": "homepagecomponent",
+      "relation": "exports",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L168",
+      "weight": 1.0
+    },
+    {
+      "source": "page_generatemetadata",
+      "target": "generatormetadata",
+      "relation": "exports",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L104",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [],
+  "input_tokens": 0,
+  "output_tokens": 0
+}
