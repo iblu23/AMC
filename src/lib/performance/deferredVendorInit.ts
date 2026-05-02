@@ -7,7 +7,6 @@
  * @module deferredVendorInit
  */
 
-import { useEffect } from 'react';
 
 /**
  * Vendor initializer that is now a no-op.

@@ -2,7 +2,7 @@ import { ExternalLink, Link2, MessageSquare, Share2 } from 'lucide-react';
 
 import type { PanelProps } from './types';
 
-export default function OffPagePanel({}: PanelProps) {
+export default function OffPagePanel(_props: PanelProps) {
     return (
         <div className="space-y-4">
             <p className="text-sm text-[#5A6A7E]">

@@ -6,7 +6,7 @@ export async function register() {
     validateSecurityStartupConfiguration();
 }
 
-export const onRequestError = (error: unknown, requestId?: string) => {
+export const onRequestError = (error: unknown, _requestId?: string) => {
     // No-op implementation without Sentry
     // Error handling is done via logger with structured error reporting
     console.error('Request error captured:', error);

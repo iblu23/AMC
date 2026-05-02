@@ -14,7 +14,6 @@ import {
     FEATURED_GALLERY_BACKGROUND_TRANSFORM,
     FEATURED_GALLERY_FRAME_ASPECT_RATIO,
     FEATURED_GALLERY_IMAGE_SIZES,
-    FEATURED_GALLERY_IMAGE_WIDTHS,
     FEATURED_GALLERY_TRANSFORM,
 } from '../utils/featuredGallerySettings';
 import { SharedElement } from './motion/SharedElement';

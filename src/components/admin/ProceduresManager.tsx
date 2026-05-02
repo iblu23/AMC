@@ -180,7 +180,7 @@ const getProcedureSaveErrorMessage = (error: unknown): string => {
     return `Błąd zapisu (${error.status})`;
 };
 
-const mergeOrderedNames = (previous: string[], preferred: string[]): string[] => {
+const _mergeOrderedNames = (previous: string[], preferred: string[]): string[] => {
     const preferredByKey = new Map<string, string>();
     for (const name of preferred) {
         const key = normalizeOrderKey(name);
@@ -227,11 +227,11 @@ function SortableDragHandle({ id, label }: { id: string | number; label: string 
             }}
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing rounded-lg p-1.5 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394] transition-colors"
+            className="cursor-grab active:cursor-grabbing rounded-md p-1 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394] transition-colors"
             aria-label={label}
             title={label}
         >
-            <GripVertical size={16} />
+            <GripVertical size={12} />
         </button>
     );
 }
@@ -279,41 +279,41 @@ function SortableProcedureCard({
         <div
             ref={setNodeRef}
             style={style}
-            className="bg-white rounded-md shadow-[0_1px_4px_rgba(45,65,90,0.08)] hover:shadow-[0_2px_8px_rgba(45,65,90,0.14)] transition-all border border-[#E8ECF0] group flex flex-col overflow-hidden relative"
+            className="bg-white rounded shadow-[0_1px_3px_rgba(45,65,90,0.07)] hover:shadow-[0_2px_6px_rgba(45,65,90,0.12)] transition-all border border-[#E8ECF0] group flex flex-col overflow-hidden relative"
         >
             {/* Grip handle — only attributes/listeners here, NOT setNodeRef */}
-            <div className="absolute top-2 right-2 z-10">
+            <div className="absolute top-1 right-1 z-10">
                 <button
                     type="button"
                     {...attributes}
                     {...listeners}
-                    className="cursor-grab active:cursor-grabbing rounded-lg p-1.5 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394] transition-colors"
+                    className="cursor-grab active:cursor-grabbing rounded-md p-1 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394] transition-colors"
                     aria-label={`Przeciągnij aby zmienić kolejność zabiegu ${procedure.name}`}
                     title={`Przeciągnij aby zmienić kolejność zabiegu ${procedure.name}`}
                 >
-                    <GripVertical size={16} />
+                    <GripVertical size={12} />
                 </button>
             </div>
             {/* Selection Checkbox */}
-            <div className="absolute top-2 left-2 z-10">
+            <div className="absolute top-1 left-1 z-10">
                 <button
                     onClick={(e) => {
                         e.stopPropagation();
                         onToggleSelect(procedure.id);
                     }}
-                    className="p-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm hover:bg-white transition-colors"
+                    className="p-0.5 bg-white/90 backdrop-blur-sm rounded shadow-sm hover:bg-white transition-colors"
                 >
                     {selectedProcedureIds.includes(procedure.id) ? (
-                        <CheckSquare size={15} className="text-[#1D5394]" />
+                        <CheckSquare size={11} className="text-[#1D5394]" />
                     ) : (
-                        <Square size={15} className="text-[#8FA0B4]" />
+                        <Square size={11} className="text-[#8FA0B4]" />
                     )}
                 </button>
             </div>
-            {/* Card Image Area */}
+            {/* Card Image Area — shorter aspect + denser grid ≈ 50% smaller cards */}
             <div
                 onClick={() => onOpenEditor(procedure.id)}
-                className="aspect-[4/3] bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
+                className="aspect-[2/1] bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
             >
                 {procedure.image_url ? (
                     <Image
@@ -321,22 +321,22 @@ function SortableProcedureCard({
                         alt={procedure.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 640px) 25vw, (max-width: 1024px) 16vw, 12vw"
                         unoptimized
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
-                        <ImageIcon size={34} strokeWidth={1} />
+                        <ImageIcon size={22} strokeWidth={1} />
                     </div>
                 )}
-                <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                <div className="absolute top-1 right-1 flex items-center gap-1">
                     {procedure.is_featured && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200">
+                        <span className="px-1 py-px text-[8px] font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200 leading-none">
                             Wyróżniony
                         </span>
                     )}
                     <span
-                        className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]/80 text-[#5A6A7E] border border-[#DDE2E8]'}`}
+                        className={`px-1 py-px text-[8px] font-medium rounded-full backdrop-blur-md leading-none ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]/80 text-[#5A6A7E] border border-[#DDE2E8]'}`}
                     >
                         {procedure.is_active ? 'Aktywny' : 'Wersja robocza'}
                     </span>
@@ -347,77 +347,77 @@ function SortableProcedureCard({
                                 key: 'full-editor',
                                 label: 'Pełny edytor',
                                 onSelect: () => onOpenEditor(procedure.id),
-                                icon: <FileEdit size={14} />,
+                                icon: <FileEdit size={11} />,
                             },
                             {
                                 key: 'quick-edit',
                                 label: 'Edytuj',
                                 onSelect: () => onEdit(procedure),
-                                icon: <Edit2 size={14} />,
+                                icon: <Edit2 size={11} />,
                             },
                             {
                                 key: 'upload-card',
                                 label: 'Media: zdjęcia i wideo',
                                 onSelect: () => onMediaUpload(procedure),
-                                icon: <ImageIcon size={14} />,
+                                icon: <ImageIcon size={11} />,
                             },
                             {
                                 key: 'manage-staff',
                                 label: 'Przypisz personel',
                                 onSelect: () => onManageStaff(procedure),
-                                icon: <Users size={14} />,
+                                icon: <Users size={11} />,
                             },
                             {
                                 key: 'delete',
                                 label: 'Usuń zabieg',
                                 onSelect: () => onDeleteConfirm(procedure),
-                                icon: <Trash2 size={14} />,
+                                icon: <Trash2 size={11} />,
                                 tone: 'danger',
                             },
                         ]}
-                        triggerClassName="rounded-md bg-white/90 p-1 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
+                        triggerClassName="rounded bg-white/90 p-0.5 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
                     />
                 </div>
             </div>
             {/* Card Content */}
             <div
                 onClick={() => onOpenEditor(procedure.id)}
-                className="p-3 flex-1 flex flex-col cursor-pointer"
+                className="p-1.5 flex-1 flex flex-col cursor-pointer"
             >
-                <h4 className="font-semibold text-sm text-[#1A2332] mb-1.5 line-clamp-2 leading-tight group-hover:text-[#1D5394] transition-colors min-h-[2.4rem]">
+                <h4 className="font-semibold text-[11px] text-[#1A2332] mb-1 line-clamp-2 leading-snug group-hover:text-[#1D5394] transition-colors min-h-[2rem]">
                     {procedure.name}
                 </h4>
-                <p className="text-xs text-[#5A6A7E] line-clamp-2 mb-2.5 flex-1 leading-snug">
+                <p className="text-[10px] text-[#5A6A7E] line-clamp-2 mb-1.5 flex-1 leading-snug">
                     {procedure.description || 'Brak opisu'}
                 </p>
                 {(procedure.preparations ||
                     procedure.contraindications ||
                     procedure.adverse_events) && (
-                    <div className="space-y-0.5 mb-2">
+                    <div className="space-y-px mb-1">
                         {procedure.preparations && (
-                            <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
+                            <p className="text-[9px] text-[#5A6A7E] line-clamp-1">
                                 <span className="font-semibold">Przygotowania:</span>{' '}
                                 {procedure.preparations}
                             </p>
                         )}
                         {procedure.contraindications && (
-                            <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
+                            <p className="text-[9px] text-[#5A6A7E] line-clamp-1">
                                 <span className="font-semibold">Przeciwwskazania:</span>{' '}
                                 {procedure.contraindications}
                             </p>
                         )}
                         {procedure.adverse_events && (
-                            <p className="text-[11px] text-[#5A6A7E] line-clamp-1">
+                            <p className="text-[9px] text-[#5A6A7E] line-clamp-1">
                                 <span className="font-semibold">Zdarzenia:</span>{' '}
                                 {procedure.adverse_events}
                             </p>
                         )}
                     </div>
                 )}
-                <div className="flex items-center justify-between pt-2.5 border-t border-[#E8ECF0] mt-auto">
-                    <div className="flex items-center gap-2.5 text-[11px] text-[#5A6A7E]">
-                        <span className="flex items-center gap-1" title="Liczba kroków">
-                            <Layers size={13} className="text-[#8FA0B4]" />
+                <div className="flex items-center justify-between pt-1.5 border-t border-[#E8ECF0] mt-auto">
+                    <div className="flex items-center gap-1.5 text-[9px] text-[#5A6A7E]">
+                        <span className="flex items-center gap-0.5" title="Liczba kroków">
+                            <Layers size={10} className="text-[#8FA0B4]" />
                             {procedure.step_count || 0} kroków
                         </span>
                     </div>
@@ -427,10 +427,10 @@ function SortableProcedureCard({
                             event.stopPropagation();
                             onMediaUpload(procedure);
                         }}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#DDE2E8] bg-white px-2 py-1 text-[11px] font-medium text-[#1D5394] transition-colors hover:bg-[#F4F7FA]"
+                        className="inline-flex items-center gap-0.5 rounded border border-[#DDE2E8] bg-white px-1.5 py-px text-[9px] font-medium text-[#1D5394] transition-colors duration-200 ease-in-out hover:bg-[#F4F7FA]"
                         aria-label={`Otwórz media dla zabiegu ${procedure.name}`}
                     >
-                        <Film size={12} />
+                        <Film size={10} />
                         Media
                     </button>
                 </div>
@@ -491,7 +491,7 @@ function SortableProcedureGroup({
                 items={procedures.map((p) => p.id)}
                 strategy={verticalListSortingStrategy}
             >
-                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10 gap-1.5 sm:gap-2">
                     {procedures.map((procedure) => (
                         <SortableProcedureCard
                             key={procedure.id}
@@ -525,8 +525,8 @@ export default function ProceduresManager() {
     const [editorView, setEditorView] = useState<{ show: boolean; procedureId?: number }>({
         show: false,
     });
-    const [categoryFilter, setCategoryFilter] = useState('');
-    const [subcategoryFilter, setSubcategoryFilter] = useState('');
+    const [categoryFilter, _setCategoryFilter] = useState('');
+    const [subcategoryFilter, _setSubcategoryFilter] = useState('');
     const [, setCategories] = useState<{ category: string; subcategory: string; count: number }[]>(
         []
     );
@@ -1485,7 +1485,7 @@ export default function ProceduresManager() {
     );
 
     // Subcategories available within the currently selected category (for the filter dropdown).
-    const subcategoriesInSelectedCategory = useMemo(() => {
+    const _subcategoriesInSelectedCategory = useMemo(() => {
         if (!categoryFilter) return [];
         const names = new Set<string>();
         for (const p of procedures) {

@@ -128,7 +128,7 @@ export function useProcedureForm() {
 }
 
 export function useProcedureSeo() {
-    const { seoData, setSeoData, setFormData } = useProcedureContext();
+    const { seoData, setSeoData, setFormData: _setFormData } = useProcedureContext();
 
     const updateSeoField = useCallback(
         (field: string, value: string) => {

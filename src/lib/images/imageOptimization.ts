@@ -68,7 +68,7 @@ export function getOptimizedImageUrl(
   const {
     width = 800,
     quality = 75,
-    format = 'auto'
+    format: _format = 'auto'
   } = options;
   
   // Handle absolute URLs and relative paths
@@ -160,7 +160,7 @@ export function preloadCriticalImage(
     const optimizedUrl = getOptimizedImageUrl(src, {
       width,
       quality,
-      format: format as any
+      format: format as ImageOptimizationOptions['format']
     });
     
     const link = document.createElement('link');
@@ -220,8 +220,8 @@ export function generateBlurPlaceholder(
   // Create gradient blur effect
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, color);
-  gradient.addColorStop(0.5, color.replace(/[\d\.]+\)$/g, '0.6)'));
-  gradient.addColorStop(1, color.replace(/[\d\.]+\)$/g, '0.4)'));
+  gradient.addColorStop(0.5, color.replace(/[\d.]+\)$/g, '0.6)'));
+  gradient.addColorStop(1, color.replace(/[\d.]+\)$/g, '0.4)'));
   
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);

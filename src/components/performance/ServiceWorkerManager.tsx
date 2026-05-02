@@ -146,8 +146,8 @@ export function ServiceWorkerManager(config: ServiceWorkerConfig = {}) {
         }
 
         // Send cache status to analytics
-        if (typeof window !== 'undefined' && (window as any).gtag) {
-          (window as any).gtag('event', 'sw_cache_status', {
+        if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).gtag) {
+          ((window as unknown as Record<string, Function>).gtag)('event', 'sw_cache_status', {
             event_category: 'Performance',
             critical_count: status.critical,
             images_count: status.images,
@@ -228,7 +228,7 @@ export function NetworkStatusMonitor() {
   useEffect(() => {
     if (typeof window === 'undefined' || !('connection' in navigator)) return;
 
-    const connection = (navigator as any).connection;
+    const connection = (navigator as unknown as { connection?: EventTarget & { effectiveType?: string; saveData?: boolean } }).connection;
     if (!connection) return;
 
     const updateCacheStrategy = () => {

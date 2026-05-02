@@ -1057,7 +1057,7 @@ export const createSeoModule = (
     },
 
     exportBulkChangelog() {
-        return `/api/admin/seo-command-center/bulk/changelog?format=json`;
+        return '/api/admin/seo-command-center/bulk/changelog?format=json';
     },
 
     getBulkPresets() {

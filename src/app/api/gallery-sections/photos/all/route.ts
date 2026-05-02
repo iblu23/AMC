@@ -27,9 +27,9 @@ type GalleryPhotoApiRecord = {
 };
 
 const PREFERRED_GALLERY_URL_SQL =
-    "COALESCE(gsp.avif_url, gsp.webp_url, gsp.thumbnail_url, gsp.url, gsp.original_url)";
+    'COALESCE(gsp.avif_url, gsp.webp_url, gsp.thumbnail_url, gsp.url, gsp.original_url)';
 const PREFERRED_GALLERY_THUMBNAIL_SQL =
-    "COALESCE(gsp.thumbnail_url, gsp.webp_url, gsp.avif_url, gsp.url, gsp.original_url)";
+    'COALESCE(gsp.thumbnail_url, gsp.webp_url, gsp.avif_url, gsp.url, gsp.original_url)';
 
 function isSchemaCompatibilityError(error: unknown): boolean {
     if (!error || typeof error !== 'object') return false;

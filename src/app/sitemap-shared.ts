@@ -558,7 +558,7 @@ export async function buildVideoSitemapXml(): Promise<string> {
     for (const row of testimonialRows) {
         const loc = `${plSiteUrl}${toLocalePrefixedPath(`/locations/${row.location_slug}`, 'pl')}`;
         const title = xmlEscape(`${row.patient_name} - ${row.procedure_name || 'Testimonial'}`);
-        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.video_url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`Patient testimonial - Art Medical Center`)}</video:description>\n    </video:video>\n  </url>`);
+        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.video_url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape('Patient testimonial - Art Medical Center')}</video:description>\n    </video:video>\n  </url>`);
     }
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>`;

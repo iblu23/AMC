@@ -237,7 +237,7 @@ export async function buildStructuredDataAuditReport(): Promise<StructuredDataAu
     // 2. Scan global organization schema from site_settings
     try {
         const { rows: settingsRows } = await query<{ value: string }>(
-            `SELECT value FROM site_settings WHERE key = 'global_seo_defaults' LIMIT 1`
+            'SELECT value FROM site_settings WHERE key = \'global_seo_defaults\' LIMIT 1'
         );
 
         if (settingsRows.length > 0) {

@@ -25,8 +25,6 @@ import {
     Users,
     Layers,
     Info,
-    Link2,
-    Sparkles,
     Film,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
@@ -80,6 +78,20 @@ interface ProcedureEditorProps {
     procedureId?: number;
     onBack: () => void;
     onSave?: () => void;
+}
+
+/** API returns Drizzle camelCase (`orderIndex`); types use snake_case. */
+function procedureStepOrderFromApi(step: ProcedureStep): number {
+    const row = step as ProcedureStep & { orderIndex?: number };
+    const fromSnake =
+        typeof row.order_index === 'number' && Number.isFinite(row.order_index)
+            ? row.order_index
+            : null;
+    const fromCamel =
+        typeof row.orderIndex === 'number' && Number.isFinite(row.orderIndex)
+            ? row.orderIndex
+            : null;
+    return fromSnake ?? fromCamel ?? 0;
 }
 
 interface LocalStep {
@@ -211,7 +223,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [manualSeoEditorOpen, setManualSeoEditorOpen] = useState(false);
     const [manualSeoDraft, setManualSeoDraft] = useState('');
     const [manualSeoError, setManualSeoError] = useState<string | null>(null);
-    const [aiPrompts, setAiPrompts] = useState({
+    const [aiPrompts, _setAiPrompts] = useState({
         prompt10002: '',
         prompt10003: '',
         prompt10004: '',
@@ -225,15 +237,15 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [phase4OutlinePreview, setPhase4OutlinePreview] = useState<
         Array<{ id: string; title: string; summary: string }>
     >([]);
-    const [generatingPhase3, setGeneratingPhase3] = useState(false);
-    const [generatingOutline, setGeneratingOutline] = useState(false);
-    const [generatingAllSections, setGeneratingAllSections] = useState(false);
+    const [_generatingPhase3, setGeneratingPhase3] = useState(false);
+    const [_generatingOutline, setGeneratingOutline] = useState(false);
+    const [_generatingAllSections, setGeneratingAllSections] = useState(false);
     const [generatingSectionId, setGeneratingSectionId] = useState<string | null>(null);
     const [generatingFaqSectionId, setGeneratingFaqSectionId] = useState<string | null>(null);
-    const [generatingPhase7, setGeneratingPhase7] = useState(false);
-    const [generatingPhase8, setGeneratingPhase8] = useState(false);
-    const [savingPhase7Export, setSavingPhase7Export] = useState(false);
-    const [phase7Destination, setPhase7Destination] =
+    const [_generatingPhase7, setGeneratingPhase7] = useState(false);
+    const [_generatingPhase8, setGeneratingPhase8] = useState(false);
+    const [_savingPhase7Export, setSavingPhase7Export] = useState(false);
+    const [phase7Destination, _setPhase7Destination] =
         useState<ProcedureInternalLinkingExportDestination>('both');
     const [phase7Input, setPhase7Input] = useState({
         coreTopic: '',
@@ -267,20 +279,20 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [phase10Prefs, setPhase10Prefs] = useState<ProcedureAiOrchestrationPrefs>(
         DEFAULT_PROCEDURE_AI_ORCHESTRATION_PREFS
     );
-    const [orchestrationRunning, setOrchestrationRunning] = useState(false);
-    const [orchestrationProgress, setOrchestrationProgress] = useState('');
-    const [orchestrationSteps, setOrchestrationSteps] = useState<
+    const [_orchestrationRunning, setOrchestrationRunning] = useState(false);
+    const [_orchestrationProgress, setOrchestrationProgress] = useState('');
+    const [_orchestrationSteps, setOrchestrationSteps] = useState<
         import('@/features/procedures/aiOrchestration/types').PipelineStepResult[]
     >([]);
-    const [staleFieldHints, setStaleFieldHints] = useState<ProcedureOrchestrationFieldId[]>([]);
+    const [_staleFieldHints, setStaleFieldHints] = useState<ProcedureOrchestrationFieldId[]>([]);
     const [lastOrchestrationFingerprint, setLastOrchestrationFingerprint] = useState<string | null>(
         null
     );
     const [integrationFromServer, setIntegrationFromServer] =
         useState<ProcedureIntegrationResult | null>(null);
     const integrationReadinessAbortRef = useRef<AbortController | null>(null);
-    const [auditEvents, setAuditEvents] = useState<SafeAuditEvent[]>([]);
-    const [hasOrchestrationSnapshot, setHasOrchestrationSnapshot] = useState(false);
+    const [_auditEvents, setAuditEvents] = useState<SafeAuditEvent[]>([]);
+    const [_hasOrchestrationSnapshot, setHasOrchestrationSnapshot] = useState(false);
     const orchestrationAbortRef = useRef<AbortController | null>(null);
     const orchestrationSnapshotRef = useRef<{
         formData: ProcedureEditorFormData;
@@ -839,7 +851,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         stepsRes.data.map((step: ProcedureStep) => ({
                             id: step.id,
                             tempId: `existing-${step.id}`,
-                            order_index: step.order_index,
+                            order_index: procedureStepOrderFromApi(step),
                             title: step.title || '',
                             instructions: step.instructions || '',
                             image_url: step.image_url,
@@ -998,19 +1010,19 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setShowImagePicker(false);
     };
 
-    const parseCsvList = (value: string): string[] =>
+    const _parseCsvList = (value: string): string[] =>
         value
             .split(',')
             .map((item) => item.trim())
             .filter((item) => item.length > 0);
 
-    const parseListValue = (value: string): string[] =>
+    const _parseListValue = (value: string): string[] =>
         value
             .split(/\n|,|;/)
             .map((item) => item.trim())
             .filter((item) => item.length > 0);
 
-    const listToMultiline = (values: string[]): string => values.join('\n');
+    const _listToMultiline = (values: string[]): string => values.join('\n');
 
     useEffect(() => {
         const topic = formData.h1.trim() || formData.name.trim();
@@ -1194,7 +1206,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             .join('\n\n')
             .trim();
 
-    const handleGeneratePhase3Fields = async () => {
+    const _handleGeneratePhase3Fields = async () => {
         setGeneratingPhase3(true);
         setError(null);
 
@@ -1240,7 +1252,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
     };
 
-    const handleGeneratePhase4Outline = async () => {
+    const _handleGeneratePhase4Outline = async () => {
         setGeneratingOutline(true);
         setError(null);
 
@@ -1421,7 +1433,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
     };
 
-    const handleGenerateAllSections = async () => {
+    const _handleGenerateAllSections = async () => {
         setGeneratingAllSections(true);
         setError(null);
 
@@ -1479,7 +1491,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setAuditEvents(buf.snapshot());
     }, []);
 
-    const handleSaveOrchestrationSnapshot = () => {
+    const _handleSaveOrchestrationSnapshot = () => {
         orchestrationSnapshotRef.current = {
             formData: normalizeProcedureEditorFormData(formData),
             treatmentData: structuredClone(treatmentData),
@@ -1498,7 +1510,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setSuccess('Editor snapshot saved for rollback.');
     };
 
-    const handleRestoreOrchestrationSnapshot = () => {
+    const _handleRestoreOrchestrationSnapshot = () => {
         const snap = orchestrationSnapshotRef.current;
         if (!snap) return;
         setFormData(normalizeProcedureEditorFormData(snap.formData));
@@ -1518,7 +1530,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setSuccess('Restored editor snapshot.');
     };
 
-    const handleCancelPhase10 = () => {
+    const _handleCancelPhase10 = () => {
         orchestrationAbortRef.current?.abort();
         setOrchestrationRunning(false);
         setOrchestrationProgress('');
@@ -1529,7 +1541,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         });
     };
 
-    const handlePhase10GenerateAll = async () => {
+    const _handlePhase10GenerateAll = async () => {
         setError(null);
         orchestrationAbortRef.current = new AbortController();
         const ac = orchestrationAbortRef.current;
@@ -1768,7 +1780,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
     };
 
-    const handleGeneratePhase7InternalLinking = async () => {
+    const _handleGeneratePhase7InternalLinking = async () => {
         setGeneratingPhase7(true);
         setError(null);
 
@@ -1827,7 +1839,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
     };
 
-    const handleExportPhase7Payload = async () => {
+    const _handleExportPhase7Payload = async () => {
         if (!phase7Plan) {
             setError('Generate Phase 7 first so there is a linking plan to export.');
             return;
@@ -1871,7 +1883,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
     };
 
-    const handleGeneratePhase8EeatModule = async () => {
+    const _handleGeneratePhase8EeatModule = async () => {
         setGeneratingPhase8(true);
         setError(null);
 
@@ -2159,7 +2171,10 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 const stepFormData = new FormData();
                 stepFormData.append('title', step.title);
                 stepFormData.append('instructions', step.instructions);
-                stepFormData.append('order_index', String(step.order_index));
+                stepFormData.append(
+                    'order_index',
+                    String(Number.isFinite(step.order_index) ? step.order_index : 0)
+                );
 
                 if (step.image_file) {
                     stepFormData.append('image', step.image_file);

@@ -1,9 +1,8 @@
 import { NextRequest } from 'next/server';
 
-import { db } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { pageIndexStatus } from '@/db/schema';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import {
@@ -11,8 +10,6 @@ import {
     queryGscIndexStatus,
     requestIndexing,
     inspectUrlIndexStatus,
-    loadKey,
-    getAccessToken,
     getAccessTokenAuto,
     GSC_SCOPE,
 } from '@/server/integrations/google-search-console/client';

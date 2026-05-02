@@ -10,7 +10,7 @@ declare global {
     }
 }
 
-function isPartytownWorkerExperimentEnabled(): boolean {
+function _isPartytownWorkerExperimentEnabled(): boolean {
     if (typeof window === 'undefined') {
         return false;
     }

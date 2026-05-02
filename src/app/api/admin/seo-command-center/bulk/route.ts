@@ -232,7 +232,7 @@ async function POSTHandler(request: NextRequest) {
             // ─── Noindex drafts ───────────────────────────────────────────────
             case 'set_noindex_draft_pages': {
                 const countResult = await db.execute<{ count: string }>(
-                    sql.raw(`SELECT COUNT(*)::text AS count FROM patient_content WHERE is_published = 0`)
+                    sql.raw('SELECT COUNT(*)::text AS count FROM patient_content WHERE is_published = 0')
                 );
                 const affectedCount = Number((countResult as unknown as { rows: {count:string}[] }).rows?.[0]?.count ?? 0);
 
@@ -256,7 +256,7 @@ async function POSTHandler(request: NextRequest) {
             case 'clear_all_overrides': {
                 if (body.confirm !== true) return error('confirm must be true', 400);
                 const result = await db.execute<{ count: string }>(
-                    sql.raw(`WITH deleted AS (DELETE FROM page_seo_overrides RETURNING id) SELECT COUNT(*)::text AS count FROM deleted`)
+                    sql.raw('WITH deleted AS (DELETE FROM page_seo_overrides RETURNING id) SELECT COUNT(*)::text AS count FROM deleted')
                 );
                 const affectedCount = Number((result as unknown as { rows: {count:string}[] }).rows?.[0]?.count ?? 0);
                 invalidateAll();

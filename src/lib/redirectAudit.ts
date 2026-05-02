@@ -3,7 +3,7 @@
  * Analyzes site redirects for chains and circular references.
  */
 
-import { query } from '@/db/drizzle';
+// import { query } from '@/db/drizzle'; // TODO: re-enable when redirect rules are stored in DB
 
 export type RedirectStatus = 301 | 302 | 307 | 308;
 
@@ -49,7 +49,7 @@ export async function traceRedirectChain(
     visited: Set<string> = new Set()
 ): Promise<RedirectChain> {
     const chain: RedirectChain['chain'] = [];
-    let currentPath = startPath;
+    const currentPath = startPath;
     let isLoop = false;
 
     for (let i = 0; i < maxDepth; i++) {

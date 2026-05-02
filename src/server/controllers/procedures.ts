@@ -127,6 +127,25 @@ function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     return String(value);
 }
 
+/** Rejects sentinel strings (`undefined`, empty) so we never persist NaN to integer columns (PG 22P02). */
+function parseOptionalOrderIndexFromForm(form: FormData): number | undefined {
+    if (!form.has('order_index')) return undefined;
+    const raw = form.get('order_index');
+    if (raw === null) return undefined;
+    const str = String(raw).trim().toLowerCase();
+    if (
+        str.length === 0 ||
+        str === 'undefined' ||
+        str === 'null' ||
+        str === 'nan' ||
+        str === '[object object]'
+    ) {
+        return undefined;
+    }
+    const n = Number.parseInt(str, 10);
+    return Number.isFinite(n) ? n : undefined;
+}
+
 function parseOptionalJsonObject(value: string | null | undefined): unknown {
     if (!value || value.trim().length === 0) {
         return undefined;
@@ -2205,9 +2224,7 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
             input = {
                 title: parseFormValue(form.get('title')) ?? null,
                 instructions: parseFormValue(form.get('instructions')) ?? null,
-                order_index: parseFormValue(form.get('order_index'))
-                    ? Number.parseInt(String(form.get('order_index')), 10)
-                    : undefined,
+                order_index: parseOptionalOrderIndexFromForm(form),
                 imageId,
             };
         } else {
@@ -2277,9 +2294,7 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
             input = {
                 title: parseFormValue(form.get('title')) ?? undefined,
                 instructions: parseFormValue(form.get('instructions')) ?? undefined,
-                order_index: parseFormValue(form.get('order_index'))
-                    ? Number.parseInt(String(form.get('order_index')), 10)
-                    : undefined,
+                order_index: parseOptionalOrderIndexFromForm(form),
                 remove_image: parseFormValue(form.get('remove_image')),
                 imageId,
             };

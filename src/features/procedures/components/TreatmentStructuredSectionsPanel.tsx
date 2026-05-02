@@ -7,7 +7,7 @@ import type { TreatmentStructuredSection } from '@/features/procedures/utils/tre
 import { GLASS_SECTION_BODY } from './glassProcedureSectionSurfaces';
 import StructuredSectionImageCarousel from './StructuredSectionImageCarousel';
 /** Luxury typography symbols for premium medical context. */
-const SYMBOL_SECTION = '✦';
+const _SYMBOL_SECTION = '✦';
 const SYMBOL_TRUST = '✓';
 const SYMBOL_BULLET_FILLED = '●';
 const SYMBOL_BULLET_OPEN = '○';

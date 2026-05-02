@@ -218,9 +218,9 @@ const rolloutCounters: RolloutCounters = {
 // ---------------------------------------------------------------------------
 
 function addObservabilityLog(
-    category: string,
-    message: string,
-    data: Record<string, unknown>
+    _category: string,
+    _message: string,
+    _data: Record<string, unknown>
 ): void {
     // Structured log entry with full context - no-op implementation
     // when log aggregation is not configured.

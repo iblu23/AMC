@@ -113,7 +113,7 @@ function preloadCriticalFonts(): void {
 function implementFontLoadingStrategy(): void {
   if (typeof document === 'undefined' || !('fonts' in document)) return;
 
-  const documentFonts = (document as any).fonts;
+  const documentFonts = (document as unknown as { fonts: FontFaceSet }).fonts;
   
   // Track font loading states
   const fontLoadPromises = CRITICAL_FONT_METRICS.map(font => {
@@ -184,7 +184,7 @@ export function FontPerformanceMonitor() {
   useEffect(() => {
     if (typeof document === 'undefined' || !('fonts' in document)) return;
     
-    const documentFonts = (document as any).fonts;
+    const documentFonts = (document as unknown as { fonts: FontFaceSet & { size: number } }).fonts;
     const startTime = performance.now();
 
     documentFonts.ready.then(() => {
@@ -204,8 +204,8 @@ export function FontPerformanceMonitor() {
       }
       
       // Send to analytics (if available)
-      if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', 'font_load_complete', {
+      if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).gtag) {
+        ((window as unknown as Record<string, Function>).gtag)('event', 'font_load_complete', {
           event_category: 'Performance',
           value: Math.round(loadTime),
           custom_parameter_fonts_count: fontsCount

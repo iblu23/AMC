@@ -81,7 +81,7 @@ const ProcedureCard = ({
     name,
     image,
     description,
-    duration,
+    duration: _duration,
     price: _price,
     stepCount,
 

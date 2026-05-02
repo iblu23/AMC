@@ -57,7 +57,7 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             lcpObserver.observe({ ...lcpObserveOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             lcpObserver.observe(lcpObserveOptions);
         }
@@ -122,7 +122,7 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             fcpObserver.observe({ ...fcpObserveOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             fcpObserver.observe(fcpObserveOptions);
         }
@@ -173,7 +173,7 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             clsObserver.observe({ ...clsObserveOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             clsObserver.observe(clsObserveOptions);
         }
@@ -228,7 +228,7 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             inpObserver.observe({ ...inpObserveOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             inpObserver.observe(inpObserveOptions);
         }
@@ -280,7 +280,7 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             ttfbObserver.observe({ ...ttfbObserveOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             ttfbObserver.observe(ttfbObserveOptions);
         }

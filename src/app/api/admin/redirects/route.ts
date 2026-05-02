@@ -5,7 +5,7 @@
  * POST: Create new redirect
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import {
     getRedirects,
@@ -13,14 +13,11 @@ import {
     bulkDeleteRedirect,
     bulkResetHitCounts,
     bulkImportRedirects,
-    getRedirectStats,
-    detectRedirectChains,
-    detectRedirectLoops,
     type RedirectType,
     type BulkRedirectImport,
 } from '@/server/repositories/redirects.repository';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
+import { success } from '@/db/drizzle';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { invalidateRedirectCache } from '@/middleware/redirects';
 

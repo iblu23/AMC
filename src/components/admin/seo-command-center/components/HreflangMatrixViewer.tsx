@@ -8,7 +8,6 @@ import {
     Loader2,
     ChevronDown,
     ChevronUp,
-    Eye,
 } from 'lucide-react';
 
 import { adminApi } from '@/services/adminApi';

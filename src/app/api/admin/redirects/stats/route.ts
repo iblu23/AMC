@@ -11,14 +11,14 @@
  * - Redirect loops detection
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import {
     getRedirectStats,
     detectRedirectChains,
     detectRedirectLoops,
 } from '@/server/repositories/redirects.repository';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
+import { success } from '@/db/drizzle';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 /**
@@ -72,14 +72,14 @@ function generateRecommendations(
     if (chains.length > 0) {
         recommendations.push(
             `${chains.length} redirect chain${chains.length > 1 ? 's' : ''} detected. ` +
-                `Chains cause extra HTTP requests and slower page loads. Consider flattening chains directly to the final destination.`
+                'Chains cause extra HTTP requests and slower page loads. Consider flattening chains directly to the final destination.'
         );
     }
 
     if (loops.length > 0) {
         recommendations.push(
             `URGENT: ${loops.length} redirect loop${loops.length > 1 ? 's' : ''} detected. ` +
-                `Loops will cause infinite redirects and broken pages. Fix immediately.`
+                'Loops will cause infinite redirects and broken pages. Fix immediately.'
         );
     }
 
@@ -92,7 +92,7 @@ function generateRecommendations(
     if (stats.totalHits > 10000) {
         recommendations.push(
             `High traffic volume (${stats.totalHits.toLocaleString()} hits). ` +
-                `Consider caching frequently hit redirects at the edge for better performance.`
+                'Consider caching frequently hit redirects at the edge for better performance.'
         );
     }
 

@@ -35,7 +35,7 @@ export function JavaScriptOrchestrator({
   maxConcurrentLoads = 3
 }: JavaScriptOrchestratorProps) {
   const [loadedScripts, setLoadedScripts] = useState<Set<string>>(new Set());
-  const [queuedScripts, setQueuedScripts] = useState<ScriptConfig[]>(scripts);
+  const [queuedScripts] = useState<ScriptConfig[]>(scripts);
   const loadingScripts = useRef<Set<string>>(new Set());
   const observerRef = useRef<IntersectionObserver | null>(null);
 
@@ -90,8 +90,8 @@ export function JavaScriptOrchestrator({
         }
 
         // Send to analytics
-        if (typeof window !== 'undefined' && (window as any).gtag) {
-          (window as any).gtag('event', 'script_load', {
+        if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).gtag) {
+          ((window as unknown as Record<string, Function>).gtag)('event', 'script_load', {
             event_category: 'Performance',
             event_label: config.src,
             value: Math.round(loadTime)
@@ -149,7 +149,7 @@ export function JavaScriptOrchestrator({
           }, script.delay || 1000);
           break;
 
-        case 'interaction':
+        case 'interaction': {
           const interactionEvents = ['mousedown', 'touchstart', 'keydown', 'wheel', 'scroll'];
           const handleInteraction = () => {
             void loadScript(script).catch(() => undefined);
@@ -168,8 +168,9 @@ export function JavaScriptOrchestrator({
           // Fallback timer
           setTimeout(handleInteraction, script.delay || 5000);
           break;
+        }
 
-        case 'intersection':
+        case 'intersection': {
           // Load when specific elements come into view
           if (!observerRef.current) {
             observerRef.current = new IntersectionObserver((entries) => {
@@ -190,6 +191,7 @@ export function JavaScriptOrchestrator({
             observerRef.current.observe(footer);
           }
           break;
+        }
       }
     });
 
@@ -312,7 +314,7 @@ export function CriticalJavaScriptDetector() {
           
           // Stop observing after 10 seconds
           setTimeout(() => longTaskObserver.disconnect(), 10000);
-        } catch (e) {
+        } catch {
           console.log('Long task observation not supported');
         }
       }

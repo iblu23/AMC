@@ -113,7 +113,7 @@ async function PUTHandler(request: NextRequest, ctx: Params) {
         const r = raw as Record<string, unknown>;
         const locale = typeof r.locale === 'string' ? r.locale : null;
         if (!locale || !isPageSeoLocale(locale)) {
-            return error(`Invalid or missing locale in override payload`, 400);
+            return error('Invalid or missing locale in override payload', 400);
         }
 
         const empty = createEmptyPageSeoOverride(key as PageSeoKey, locale as PageSeoLocale);

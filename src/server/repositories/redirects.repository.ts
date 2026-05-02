@@ -11,7 +11,6 @@
 import { eq, and, desc, sql, count, gte, lte, isNull, or } from 'drizzle-orm';
 import { db } from '@/db/drizzle';
 import { redirects, redirectTypeEnum } from '@/db/schema';
-import { query } from '@/db/query';
 
 export type RedirectType = (typeof redirectTypeEnum.enumValues)[number];
 

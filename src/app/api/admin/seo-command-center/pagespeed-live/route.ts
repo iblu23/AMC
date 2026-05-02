@@ -50,7 +50,7 @@ async function GETHandler(request: NextRequest) {
             return error('No Lighthouse result in PSI response', 502);
         }
 
-        const audits = lhr.audits || {};
+        const audits = (lhr.audits || {}) as Record<string, Record<string, unknown>>;
         const performanceScore = Math.round((lhr.categories?.performance?.score ?? 0) * 100);
 
         const result = {
@@ -63,9 +63,9 @@ async function GETHandler(request: NextRequest) {
             tbtMs: audits['total-blocking-time']?.numericValue ?? null,
             siMs: audits['speed-index']?.numericValue ?? null,
             audits: Object.entries(audits)
-                .filter(([, v]: [string, any]) => v?.score !== undefined && v?.score !== null)
+                .filter(([, v]) => v?.score !== undefined && v?.score !== null)
                 .slice(0, 20)
-                .map(([id, v]: [string, any]) => ({
+                .map(([id, v]) => ({
                     id,
                     title: v.title ?? id,
                     score: typeof v.score === 'number' ? Math.round(v.score * 100) : null,

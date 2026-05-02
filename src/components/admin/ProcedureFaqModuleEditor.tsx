@@ -8,13 +8,13 @@ import {
     normalizeProcedureFaqLocale,
     validateProcedureFaqModule,
     type ProcedureFaqModuleData,
+    type ProcedureFaqItem,
 } from '@/features/procedures/faqModule';
 import {
     buildProcedureFaqHtmlSnippet,
     buildProcedureFaqReactExample,
     buildProcedureFaqVanillaJsExample,
 } from '@/features/procedures/faqSnippets';
-import type { ProcedureFaqItem } from '@/features/procedures/faqModule';
 import type { ProcedureStructuredSection } from './ProcedureStructuredSectionsEditor';
 
 interface ProcedureFaqModuleEditorProps {

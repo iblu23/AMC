@@ -12,8 +12,7 @@
  *
  * Safe to run multiple times. Existing rows are left alone unless `--force`.
  */
-import { savePageSeoOverride } from '@/lib/pageSeoOverrides.server';
-import { listPageSeoOverrides } from '@/lib/pageSeoOverrides.server';
+import { savePageSeoOverride, listPageSeoOverrides } from '@/lib/pageSeoOverrides.server';
 import type { PageSeoKey, PageSeoLocale } from '@/lib/pageSeoOverrides';
 
 interface SeedRow {

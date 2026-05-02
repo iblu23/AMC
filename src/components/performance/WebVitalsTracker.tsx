@@ -65,7 +65,7 @@ function getPerformanceRating(metric: string, value: number): 'good' | 'needs-im
 /**
  * Analyzes LCP breakdown for optimization insights
  */
-function analyzeLCPBreakdown(lcpEntry: any): LCPBreakdown {
+function analyzeLCPBreakdown(lcpEntry: PerformanceEntry & { url?: string; element?: Element | null; size?: number }): LCPBreakdown {
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
   
   if (!navigation || !lcpEntry) {
@@ -121,8 +121,8 @@ function sendToAnalytics(metric: WebVitalMetric, config: PerformanceConfig) {
   if (Math.random() > (config.sampleRate || 1.0)) return;
 
   // Google Analytics 4
-  if (typeof window !== 'undefined' && (window as any).gtag) {
-    (window as any).gtag('event', metric.name.toLowerCase(), {
+  if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).gtag) {
+    ((window as unknown as Record<string, Function>).gtag)('event', metric.name.toLowerCase(), {
       event_category: 'Web Vitals',
       event_label: metric.id,
       value: Math.round(metric.name === 'CLS' ? metric.value * 1000 : metric.value),
@@ -142,7 +142,7 @@ function sendToAnalytics(metric: WebVitalMetric, config: PerformanceConfig) {
       timestamp: Date.now(),
       url: window.location.href,
       userAgent: navigator.userAgent,
-      connection: (navigator as any).connection?.effectiveType || 'unknown'
+      connection: (navigator as unknown as Record<string, Record<string, string> | undefined>).connection?.effectiveType || 'unknown'
     });
 
     try {
@@ -174,7 +174,7 @@ export function WebVitalsTracker(config: PerformanceConfig = {}) {
           const enhancedMetric: WebVitalMetric = {
             ...metric,
             rating: getPerformanceRating('LCP', metric.value),
-            navigationType: (performance.getEntriesByType('navigation')[0] as any)?.type || 'navigate'
+            navigationType: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type || 'navigate'
           };
 
           const breakdown = analyzeLCPBreakdown(metric.entries[0]);
@@ -236,11 +236,11 @@ export function WebVitalsTracker(config: PerformanceConfig = {}) {
             
             if (metric.entries.length > 0) {
               console.log('Layout shifts detected:');
-              metric.entries.forEach((entry: any, index: number) => {
+              metric.entries.forEach((entry, index: number) => {
                 console.log(`Shift ${index + 1}:`, {
                   value: entry.value.toFixed(3),
                   startTime: `${entry.startTime.toFixed(2)}ms`,
-                  sources: entry.sources?.map((source: any) => ({
+                  sources: entry.sources?.map((source) => ({
                     element: source.node,
                     currentRect: source.currentRect,
                     previousRect: source.previousRect
@@ -394,8 +394,8 @@ export function PerformanceBudgetMonitor() {
         }
 
         // Send budget results to analytics
-        if (typeof window !== 'undefined' && (window as any).gtag) {
-          (window as any).gtag('event', 'performance_budget', {
+        if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).gtag) {
+          ((window as unknown as Record<string, Function>).gtag)('event', 'performance_budget', {
             event_category: 'Performance',
             passed_count: Object.values(results).filter(r => r.passed).length,
             failed_count: failed.length,

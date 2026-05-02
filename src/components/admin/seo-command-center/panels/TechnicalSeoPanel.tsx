@@ -2,8 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2, Save, RefreshCcw, Loader2 } from 'lucide-react';
 
 import { adminApi } from '@/services/adminApi';
-import type { RobotsTxtConfig, RobotsUserAgentRule } from '@/lib/globalSeoConfig';
-import { createDefaultRobotsTxtConfig, normalizeRobotsTxtConfig } from '@/lib/globalSeoConfig';
+import {
+    createDefaultRobotsTxtConfig,
+    normalizeRobotsTxtConfig,
+    type RobotsTxtConfig,
+    type RobotsUserAgentRule,
+} from '@/lib/globalSeoConfig';
 import PageSeoAiAssistant from '../PageSeoAiAssistant';
 import PageSeoEditor from '../editors/PageSeoEditor';
 import RobotsValidator from '../components/RobotsValidator';

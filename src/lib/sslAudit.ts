@@ -54,7 +54,7 @@ export async function buildSslAuditReport(
     const issues: SslAuditResult['issues'] = [];
 
     let certificate: SslCertInfo | null = null;
-    let hsts: HstsInfo = {
+    const hsts: HstsInfo = {
         present: false,
         maxAge: null,
         includeSubDomains: false,

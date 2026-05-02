@@ -6,14 +6,12 @@
  * DELETE: Delete redirect
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import {
     getRedirectById,
     updateRedirect,
     deleteRedirect,
-    resetRedirectHitCount,
-    type RedirectType,
 } from '@/server/repositories/redirects.repository';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { success, error } from '@/db/drizzle';

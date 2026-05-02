@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
     // Log in development
     if (process.env.NODE_ENV === 'development') {
-      console.log(`📊 Performance Metric Received:`, {
+      console.log('📊 Performance Metric Received:', {
         metric: metric.metric,
         value: `${metric.value.toFixed(2)}${metric.metric === 'CLS' ? '' : 'ms'}`,
         rating: metric.rating,
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
       // Return overview of all metrics
       const overview: Record<string, PerformanceStats> = {};
       
-      for (const [key, metrics] of metricsStore.entries()) {
+      for (const [key] of metricsStore.entries()) {
         const metricName = key.split('_')[0];
         if (!overview[metricName]) {
           const allMetrics = Array.from(metricsStore.values())

@@ -44,27 +44,27 @@ async function collectEntityHealth(): Promise<EntityHealthRow[]> {
     // procedures
     const procedures: EntityHealthRow = {
         entity: 'procedures',
-        total: await runCount(`SELECT COUNT(*)::text AS count FROM procedures`),
+        total: await runCount('SELECT COUNT(*)::text AS count FROM procedures'),
         missingTitle: await runCount(
-            `SELECT COUNT(*)::text AS count FROM procedures WHERE seo_title IS NULL OR seo_title = ''`
+            'SELECT COUNT(*)::text AS count FROM procedures WHERE seo_title IS NULL OR seo_title = \'\''
         ),
         missingDescription: await runCount(
-            `SELECT COUNT(*)::text AS count FROM procedures WHERE seo_description IS NULL OR seo_description = ''`
+            'SELECT COUNT(*)::text AS count FROM procedures WHERE seo_description IS NULL OR seo_description = \'\''
         ),
         missingSchema: await runCount(
-            `SELECT COUNT(*)::text AS count FROM procedures WHERE schema_markup IS NULL`
+            'SELECT COUNT(*)::text AS count FROM procedures WHERE schema_markup IS NULL'
         ),
     };
 
     // staff
     const staff: EntityHealthRow = {
         entity: 'staff',
-        total: await runCount(`SELECT COUNT(*)::text AS count FROM staff`),
+        total: await runCount('SELECT COUNT(*)::text AS count FROM staff'),
         missingTitle: await runCount(
-            `SELECT COUNT(*)::text AS count FROM staff WHERE seo_title IS NULL OR seo_title = ''`
+            'SELECT COUNT(*)::text AS count FROM staff WHERE seo_title IS NULL OR seo_title = \'\''
         ),
         missingDescription: await runCount(
-            `SELECT COUNT(*)::text AS count FROM staff WHERE seo_description IS NULL OR seo_description = ''`
+            'SELECT COUNT(*)::text AS count FROM staff WHERE seo_description IS NULL OR seo_description = \'\''
         ),
         missingSchema: 0,
     };
@@ -72,12 +72,12 @@ async function collectEntityHealth(): Promise<EntityHealthRow[]> {
     // news (uses seo_metadata JSON)
     const news: EntityHealthRow = {
         entity: 'news',
-        total: await runCount(`SELECT COUNT(*)::text AS count FROM news`),
+        total: await runCount('SELECT COUNT(*)::text AS count FROM news'),
         missingTitle: await runCount(
-            `SELECT COUNT(*)::text AS count FROM news WHERE seo_metadata IS NULL OR seo_metadata->>'seoTitle' IS NULL OR seo_metadata->>'seoTitle' = ''`
+            'SELECT COUNT(*)::text AS count FROM news WHERE seo_metadata IS NULL OR seo_metadata->>\'seoTitle\' IS NULL OR seo_metadata->>\'seoTitle\' = \'\''
         ),
         missingDescription: await runCount(
-            `SELECT COUNT(*)::text AS count FROM news WHERE seo_metadata IS NULL OR seo_metadata->>'metaDescription' IS NULL OR seo_metadata->>'metaDescription' = ''`
+            'SELECT COUNT(*)::text AS count FROM news WHERE seo_metadata IS NULL OR seo_metadata->>\'metaDescription\' IS NULL OR seo_metadata->>\'metaDescription\' = \'\''
         ),
         missingSchema: 0,
     };
@@ -85,12 +85,12 @@ async function collectEntityHealth(): Promise<EntityHealthRow[]> {
     // patient_content
     const patients: EntityHealthRow = {
         entity: 'patient_content',
-        total: await runCount(`SELECT COUNT(*)::text AS count FROM patient_content`),
+        total: await runCount('SELECT COUNT(*)::text AS count FROM patient_content'),
         missingTitle: await runCount(
-            `SELECT COUNT(*)::text AS count FROM patient_content WHERE seo_metadata IS NULL OR seo_metadata->>'seoTitle' IS NULL OR seo_metadata->>'seoTitle' = ''`
+            'SELECT COUNT(*)::text AS count FROM patient_content WHERE seo_metadata IS NULL OR seo_metadata->>\'seoTitle\' IS NULL OR seo_metadata->>\'seoTitle\' = \'\''
         ),
         missingDescription: await runCount(
-            `SELECT COUNT(*)::text AS count FROM patient_content WHERE seo_metadata IS NULL OR seo_metadata->>'metaDescription' IS NULL OR seo_metadata->>'metaDescription' = ''`
+            'SELECT COUNT(*)::text AS count FROM patient_content WHERE seo_metadata IS NULL OR seo_metadata->>\'metaDescription\' IS NULL OR seo_metadata->>\'metaDescription\' = \'\''
         ),
         missingSchema: 0,
     };
@@ -98,12 +98,12 @@ async function collectEntityHealth(): Promise<EntityHealthRow[]> {
     // locations
     const locations: EntityHealthRow = {
         entity: 'locations',
-        total: await runCount(`SELECT COUNT(*)::text AS count FROM locations`),
+        total: await runCount('SELECT COUNT(*)::text AS count FROM locations'),
         missingTitle: await runCount(
-            `SELECT COUNT(*)::text AS count FROM locations WHERE meta_title IS NULL OR meta_title = ''`
+            'SELECT COUNT(*)::text AS count FROM locations WHERE meta_title IS NULL OR meta_title = \'\''
         ),
         missingDescription: await runCount(
-            `SELECT COUNT(*)::text AS count FROM locations WHERE meta_description IS NULL OR meta_description = ''`
+            'SELECT COUNT(*)::text AS count FROM locations WHERE meta_description IS NULL OR meta_description = \'\''
         ),
         missingSchema: 0,
     };
@@ -111,15 +111,15 @@ async function collectEntityHealth(): Promise<EntityHealthRow[]> {
     // content_locations
     const contentLocations: EntityHealthRow = {
         entity: 'content_locations',
-        total: await runCount(`SELECT COUNT(*)::text AS count FROM content_locations`),
+        total: await runCount('SELECT COUNT(*)::text AS count FROM content_locations'),
         missingTitle: await runCount(
-            `SELECT COUNT(*)::text AS count FROM content_locations WHERE title_variant IS NULL OR title_variant = ''`
+            'SELECT COUNT(*)::text AS count FROM content_locations WHERE title_variant IS NULL OR title_variant = \'\''
         ),
         missingDescription: await runCount(
-            `SELECT COUNT(*)::text AS count FROM content_locations WHERE description_variant IS NULL OR description_variant = ''`
+            'SELECT COUNT(*)::text AS count FROM content_locations WHERE description_variant IS NULL OR description_variant = \'\''
         ),
         missingSchema: await runCount(
-            `SELECT COUNT(*)::text AS count FROM content_locations WHERE schema_markup IS NULL`
+            'SELECT COUNT(*)::text AS count FROM content_locations WHERE schema_markup IS NULL'
         ),
     };
 

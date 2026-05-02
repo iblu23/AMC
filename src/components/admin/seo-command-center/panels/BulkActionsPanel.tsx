@@ -5,16 +5,12 @@ import {
     Search,
     ShieldAlert,
     Trash2,
-    FileJson,
     Download,
     Save,
     CheckCircle2,
     XCircle,
-    Clock,
     AlertTriangle,
-    RotateCcw,
     History,
-    CheckCheck,
     Globe,
 } from 'lucide-react';
 
@@ -61,7 +57,7 @@ export default function BulkActionsPanel({
 
     // Approvals state
     const [approvals, setApprovals] = useState<BulkApprovalRow[]>([]);
-    const [loadingApprovals, setLoadingApprovals] = useState(false);
+    const [, setLoadingApprovals] = useState(false);
     const [reviewNote, setReviewNote] = useState('');
 
     // Cache revalidation state
@@ -269,7 +265,7 @@ export default function BulkActionsPanel({
                             onChange={(e) => setFind(e.target.value)}
                             disabled={!canManage}
                             className={inputClass}
-                            placeholder={useRegex ? '/^Dr\./' : 'text to find'}
+                            placeholder={useRegex ? '/^Dr./' : 'text to find'}
                         />
                     </label>
                     <label className="flex flex-col gap-1 text-sm">

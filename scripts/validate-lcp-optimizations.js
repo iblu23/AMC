@@ -93,7 +93,7 @@ const VALIDATION_TESTS = [
       const fontsContent = await fs.readFile('src/lib/fonts.ts', 'utf-8');
       return {
         passed: fontsContent.includes("display: 'swap'") &&
-                fontsContent.includes("preload: true"),
+                fontsContent.includes('preload: true'),
         details: 'Validates font-display: swap and preload for critical fonts'
       };
     }
@@ -137,7 +137,7 @@ const VALIDATION_TESTS = [
     test: async () => {
       const pageContent = await fs.readFile('src/app/[locale]/(marketing)/page.tsx', 'utf-8');
       return {
-        passed: pageContent.includes("dynamic(() => import(") &&
+        passed: pageContent.includes('dynamic(() => import(') &&
                 pageContent.includes('loading: () =>'),
         details: 'Checks for dynamic imports with loading fallbacks'
       };
@@ -348,7 +348,7 @@ async function runValidation() {
 
   // Summary
   console.log('\n' + '='.repeat(60));
-  console.log(`📊 VALIDATION SUMMARY`);
+  console.log('📊 VALIDATION SUMMARY');
   console.log(`Total Tests: ${totalTests}`);
   console.log(`Passed: ${passedTests} (${Math.round((passedTests/totalTests) * 100)}%)`);
   console.log(`Failed: ${totalTests - passedTests}`);

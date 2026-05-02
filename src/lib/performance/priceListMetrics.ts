@@ -108,7 +108,7 @@ function trackLCP(): void {
             observer.disconnect();
         };
         window.addEventListener('pagehide', hideHandler, { once: true });
-    } catch (e) {
+    } catch {
         // Fallback to unbuffered if buffered is not supported
         try {
             observer.observe(observeOptions);
@@ -212,7 +212,7 @@ function trackFCP(): void {
     try {
         observer.observe({ ...fcpObserveOptions, buffered: true });
         disconnectObserverOnPageHide(observer);
-    } catch (error) {
+    } catch {
         // Fallback to unbuffered if buffered is not supported
         try {
             observer.observe(fcpObserveOptions);

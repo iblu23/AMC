@@ -13,7 +13,7 @@ import {
     parseJsonLdOverride,
     PRICE_LIST_CANONICAL_PATH,
     PRICE_LIST_SEO_LOCALES,
-    type PriceListSeoConfig,
+    type PriceListSeoConfig as PriceListSeoConfigData,
     type PriceListSeoLocale,
     type PriceListSeoLocaleOverride,
 } from '@/lib/priceListSeoConfig';
@@ -89,7 +89,7 @@ export interface PriceListSeoConfigPanelProps {
  *     is read server-side by the `/cennik` page during SSR.
  */
 export default function PriceListSeoConfig({ canManage = true }: PriceListSeoConfigPanelProps) {
-    const [config, setConfig] = useState<PriceListSeoConfig>(() => createEmptyPriceListSeoConfig());
+    const [config, setConfig] = useState<PriceListSeoConfigData>(() => createEmptyPriceListSeoConfig());
     const [activeLocale, setActiveLocale] = useState<PriceListSeoLocale>(
         () => PRICE_LIST_SEO_LOCALES[0] ?? 'pl'
     );

@@ -189,7 +189,7 @@ export class InteractionMonitor {
         // Try to use buffered if supported, otherwise fall back to unbuffered
         try {
             this.observer.observe({ ...observeOptions, buffered: true });
-        } catch (e) {
+        } catch {
             // Buffered not supported, observe without it
             this.observer.observe(observeOptions);
         }

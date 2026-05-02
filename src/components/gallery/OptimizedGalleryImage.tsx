@@ -31,8 +31,8 @@ const OptimizedGalleryImage = forwardRef<HTMLDivElement, OptimizedGalleryImagePr
         {
             src,
             alt,
-            width,
-            height,
+            width: _width,
+            height: _height,
             aspectRatio = '4/3',
             priority = false,
             decorative = false,
@@ -54,7 +54,7 @@ const OptimizedGalleryImage = forwardRef<HTMLDivElement, OptimizedGalleryImagePr
         const shouldPreload = priority || imageOptimization.shouldPreload(index);
         
         // Calculate quality based on performance configuration
-        const imageQuality = imageOptimization.getQuality(85);
+        const _imageQuality = imageOptimization.getQuality(85);
         
         // Generate blur placeholder if enabled
         const shouldUseBlur = imageOptimization.shouldUseBlurPlaceholder && !decorative;
