@@ -104,6 +104,8 @@ temp/
 *.db-shm
 *.db-wal
 db/task_history.json
+db/agent_platform_memory.json
+db/agent_platform_memory.json.tmp
 db/vectorstore-local/
 
 # Next.js

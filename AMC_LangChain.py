@@ -3623,7 +3623,7 @@ class TaskHistory:
         """Persist history to disk (already under lock)."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "entries": [e.to_dict() for e in self._entries],
         }
         tmp = self._path.with_suffix(".tmp")
@@ -3706,10 +3706,12 @@ def task_history_retriever(
     cid = _get_correlation_id()
     results: List[Dict[str, Any]] = history.search(intent, top_k=top_k)
 
-    # Supplement with vector store similarity search if available
-    if vectorstore is not None:
+    # Supplement with vector store similarity search if available. Prefer an
+    # explicit store, but fall back to the store wired into TaskHistory at boot.
+    effective_vectorstore = vectorstore if vectorstore is not None else history._vectorstore
+    if effective_vectorstore is not None:
         try:
-            docs = vectorstore.similarity_search(
+            docs = effective_vectorstore.similarity_search(
                 intent,
                 k=top_k,
                 filter={"type": "task_history"},

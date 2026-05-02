@@ -179,6 +179,10 @@ const ProcedureCard = ({
                     prefetchModalChunk();
                     onPrefetchData?.(itemKey);
                 }}
+                onFocus={() => {
+                    prefetchModalChunk();
+                    onPrefetchData?.(itemKey);
+                }}
                 onClick={(e: React.MouseEvent) => onClick(e, categoryKey, subCategoryKey, itemKey)}
                 onKeyDown={(e: React.KeyboardEvent) => {
                     if (e.key === 'Enter' || e.key === ' ') {

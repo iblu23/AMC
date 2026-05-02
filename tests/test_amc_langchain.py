@@ -1484,6 +1484,36 @@ class TestTaskHistoryRetriever:
         results = task_history_retriever(hist, "login token fix")
         assert len(results) >= 1
 
+    def test_uses_attached_vectorstore_when_not_passed_explicitly(self, tmp_path):
+        class FakeDocument:
+            metadata = {"task_id": "vector-task"}
+            page_content = "Task: Polish memory persistence\nSummary: Vector recall worked"
+
+        class FakeVectorStore:
+            def __init__(self):
+                self.calls = []
+
+            def similarity_search(self, intent, k, filter):
+                self.calls.append((intent, k, filter))
+                return [FakeDocument()]
+
+        path = tmp_path / "history.json"
+        hist = TaskHistory(path=path, max_entries=100)
+        fake_vectorstore = FakeVectorStore()
+        hist._vectorstore = fake_vectorstore
+
+        results = task_history_retriever(hist, "semantic-only memory recall")
+
+        assert fake_vectorstore.calls == [
+            ("semantic-only memory recall", 5, {"type": "task_history"})
+        ]
+        assert results == [
+            {
+                "task_id": "vector-task",
+                "content": "Task: Polish memory persistence\nSummary: Vector recall worked",
+            }
+        ]
+
 
 class TestTaskSummary:
     def test_creates_entry_from_oplog(self):

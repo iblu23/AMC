@@ -5,7 +5,9 @@ import { useCallback, useDeferredValue, useEffect, memo, useMemo, useRef, useSta
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { LayoutGroup } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { STALE } from '@/lib/queryClient';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
 import ProcedureCard from './ProcedureCard';
@@ -275,11 +277,10 @@ const DetailedProcedures = memo(
         const latestLoadRequestRef = useRef(0);
         const latestProcedureRequestRef = useRef(0);
         const [loadingProcedureDetail, setLoadingProcedureDetail] = useState(false);
-        // Keyed by slug — stores in-flight or resolved promises so pointer-enter
-        // prefetches are consumed immediately on click without a second fetch.
-        const dataPrefetchCache = useRef(
-            new Map<string, Promise<[ApiResponse<Procedure>, ProcedureMediaAsset[]]>>()
-        );
+        const queryClient = useQueryClient();
+        // Ref kept in sync each render — used in callbacks without closure staleness.
+        const categoriesRef = useRef<ProcedureCategoryView[]>([]);
+        categoriesRef.current = categories;
 
         const {
             selectedProcedure,
@@ -293,16 +294,30 @@ const DetailedProcedures = memo(
 
         const prefetchProcedureData = useCallback(
             (slug: string) => {
-                if (dataPrefetchCache.current.has(slug)) return;
-                const promise = Promise.all([
-                    adminApi.getProcedure(slug, currentLang),
-                    fetchProcedureMediaAssets(slug),
-                ]) as Promise<[ApiResponse<Procedure>, ProcedureMediaAsset[]]>;
-                dataPrefetchCache.current.set(slug, promise);
-                // Evict after 30 s so stale data is never served from cache.
-                setTimeout(() => dataPrefetchCache.current.delete(slug), 30_000);
+                // Prefetch procedure detail — resolved instantly by ensureQueryData on click.
+                void queryClient.prefetchQuery({
+                    queryKey: ['procedure', slug, currentLang],
+                    queryFn: () => adminApi.getProcedure(slug, currentLang),
+                    staleTime: STALE.content,
+                });
+                // Prefetch associated media.
+                void queryClient.prefetchQuery({
+                    queryKey: ['procedure-media', slug],
+                    queryFn: () => fetchProcedureMediaAssets(slug),
+                    staleTime: STALE.content,
+                });
+                // Warm the browser image cache so the hero image renders instantly.
+                const allItems = categoriesRef.current.flatMap((c) => [
+                    ...(c.items ?? []),
+                    ...(c.subcategories ?? []).flatMap((s) => s.items),
+                ]);
+                const target = allItems.find((i) => i.key === slug);
+                if (target?.image && typeof window !== 'undefined') {
+                    const img = new window.Image();
+                    img.src = target.image;
+                }
             },
-            [currentLang]
+            [currentLang, queryClient]
         );
 
         const hash = typeof window !== 'undefined' ? window.location.hash : '';
@@ -396,7 +411,9 @@ const DetailedProcedures = memo(
                     categoryMap.set(categoryName, {
                         key: slug,
                         name: categoryName,
-                        iconUrl: dbCategory?.iconUrl ? resolveMediaUrl(dbCategory.iconUrl) : undefined,
+                        iconUrl: dbCategory?.iconUrl
+                            ? resolveMediaUrl(dbCategory.iconUrl)
+                            : undefined,
                         backgroundImageUrl: dbCategory?.backgroundImageUrl
                             ? resolveMediaUrl(dbCategory.backgroundImageUrl)
                             : undefined,
@@ -486,14 +503,20 @@ const DetailedProcedures = memo(
                 }
 
                 try {
-                    // Consume pre-fetched promise from pointer-enter cache, or start fresh.
-                    const cachedPromise = dataPrefetchCache.current.get(procedureSlug);
-                    dataPrefetchCache.current.delete(procedureSlug);
-                    const [response, mediaAssets] = await (cachedPromise ??
-                        (Promise.all([
-                            adminApi.getProcedure(procedureSlug, currentLang),
-                            fetchProcedureMediaAssets(procedureSlug),
-                        ]) as Promise<[ApiResponse<Procedure>, ProcedureMediaAsset[]]>));
+                    // Use TanStack cache (populated by pointer-enter prefetch) or fetch fresh.
+                    // If prefetched on hover, both calls resolve synchronously from cache (0 ms).
+                    const [response, mediaAssets] = await Promise.all([
+                        queryClient.ensureQueryData<ApiResponse<Procedure>>({
+                            queryKey: ['procedure', procedureSlug, currentLang],
+                            queryFn: () => adminApi.getProcedure(procedureSlug, currentLang),
+                            staleTime: STALE.content,
+                        }),
+                        queryClient.ensureQueryData<ProcedureMediaAsset[]>({
+                            queryKey: ['procedure-media', procedureSlug],
+                            queryFn: () => fetchProcedureMediaAssets(procedureSlug),
+                            staleTime: STALE.content,
+                        }),
+                    ]);
 
                     if (latestProcedureRequestRef.current !== requestId || !response.data) {
                         return;
@@ -569,7 +592,7 @@ const DetailedProcedures = memo(
                     }
                 }
             },
-            [currentLang, pathname, setSelectedProcedure, updateBrowserPath]
+            [currentLang, pathname, queryClient, setSelectedProcedure, updateBrowserPath]
         );
 
         const handleProcedureSelect = useCallback(

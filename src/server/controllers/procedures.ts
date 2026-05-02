@@ -801,7 +801,10 @@ export async function getProcedure(request: NextRequest, slugOrId: string) {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
         const result = await getProcedureInService(slugOrId, lang);
-        return NextResponse.json({ success: true, data: result });
+        const res = NextResponse.json({ success: true, data: result });
+        // Public procedure data: CDN may cache for 5 min, serve stale while revalidating.
+        res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
+        return res;
     } catch (error) {
         return handleError(error, 'Failed to fetch procedure');
     }

@@ -97,7 +97,10 @@ export async function listProcedureMediaController(request: NextRequest, slugOrI
             search,
         });
 
-        return NextResponse.json({ success: true, data });
+        const res = NextResponse.json({ success: true, data });
+        // Public media index: CDN may cache for 5 min, serve stale while revalidating.
+        res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
+        return res;
     } catch (error) {
         return errorJson(error, 'Failed to list procedure media');
     }

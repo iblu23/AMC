@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     getAgentPlatformEnvironment,
@@ -5,6 +8,7 @@ import {
     planAgentTask,
     resetAgentPlatformRuntime,
 } from '..';
+import { AgentPlatformMemoryStore } from '../memoryStore';
 
 const originalEnv = { ...process.env };
 
@@ -105,5 +109,58 @@ describe('agent-platform orchestrator', () => {
         expect(result.review.findings).toContain(
             'One or more sources were rejected during validation.'
         );
+    });
+
+    it('persists sanitized agent memory across store instances', () => {
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amc-agent-memory-'));
+        const persistencePath = path.join(tempDir, 'memory.json');
+
+        try {
+            const firstStore = new AgentPlatformMemoryStore({
+                persistencePath,
+                persistInTest: true,
+            });
+            firstStore.add({
+                id: 'memory-1',
+                sessionId: 'session-1',
+                task: 'Reuse premium consultation memory',
+                summary: 'Stored safe runtime context for future recall.',
+                createdAt: '2026-05-02T00:00:00.000Z',
+                metadata: {
+                    source: 'vitest',
+                    noisy: 'value\u0000with-control-character',
+                },
+            });
+            firstStore.addHistory({
+                id: 'history-1',
+                sessionId: 'session-1',
+                task: 'Reuse premium consultation memory',
+                summary: 'Reviewer approved.',
+                inferredDomain: 'rag',
+                executionMode: 'plan_only',
+                decision: 'approved',
+                humanReviewRequired: false,
+                durationMs: 12,
+                completedAt: '2026-05-02T00:00:01.000Z',
+                metadata: { source: 'vitest' },
+            });
+
+            const secondStore = new AgentPlatformMemoryStore({
+                persistencePath,
+                persistInTest: true,
+            });
+
+            expect(secondStore.search('premium consultation')).toHaveLength(1);
+            expect(secondStore.listRecent(1)[0]).toMatchObject({
+                id: 'history-1',
+                sessionId: 'session-1',
+                decision: 'approved',
+            });
+
+            const raw = fs.readFileSync(persistencePath, 'utf8');
+            expect(raw).not.toContain('\u0000');
+        } finally {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        }
     });
 });
