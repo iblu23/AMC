@@ -85,7 +85,8 @@ describe('procedure-content-generator POST phase5-faqs', () => {
             },
             faqClinicContext: {
                 pricingSummary: 'Indicative from 15 000 PLN; final quote after consultation.',
-                surgeonsSummary: 'Dr Jan Kowalczyk — Facial surgery — Experience: clinic directory.',
+                /** Deliberately noisy — must not appear in HF user prompt (names deprecated for FAQs). */
+                surgeonsSummary: 'Dr Placeholder Name — must not leak into prompt',
             },
             ...overrides,
         };
@@ -122,7 +123,9 @@ describe('procedure-content-generator POST phase5-faqs', () => {
         expect(userPromptArg).toContain('Procedure name (primary): Rhinoplasty');
         expect(userPromptArg).toContain('Technical integration requirements');
         expect(userPromptArg).toContain('15 000 PLN');
-        expect(userPromptArg).toContain('Jan Kowalczyk');
+        expect(userPromptArg).toContain('Art Medical Center');
+        expect(userPromptArg).toContain('Branding (mandatory');
+        expect(userPromptArg).not.toContain('Placeholder Name');
 
         /** Normalized FAQs must satisfy minimum word counts for validation. */
         for (const item of body.data!.faqs ?? []) {

@@ -295,15 +295,12 @@ function ensureSectionHeader(title: string, content: string): string {
 function buildFaqClinicContextBlock(payload: z.infer<typeof requestSchema>): string {
     const ctx = payload.faqClinicContext;
     const pricing = ctx?.pricingSummary?.trim() ?? '';
-    const surgeons = ctx?.surgeonsSummary?.trim() ?? '';
     return [
-        'Clinic data snapshot (authoritative when non-empty for names and numeric hints; never invent beyond this block):',
+        'Clinic data snapshot (pricing hints only — never invent beyond this block):',
         `Pricing (indicative language only; if empty, omit figures and use consultation-led phrasing): ${
             pricing || 'None supplied.'
         }`,
-        `Surgeons / specialists (if empty, omit named mentions; never fabricate identities): ${
-            surgeons || 'None supplied.'
-        }`,
+        'Branding (mandatory in all FAQ questions and answers): Use Art Medical Center and/or AMC only; describe care as clinic team / AMC specialists; never cite individual physician or surgeon proper names.',
     ].join('\n');
 }
 
@@ -723,7 +720,7 @@ Technical integration requirements (these override prose formatting preferences 
 
 - If no pricing snapshot was supplied above, FAQ answers discussing cost must use the elegant consultation-only phrasing from your standing rules (never fabricated amounts).
 
-- If no surgeon snapshot was supplied, do not invent named surgeons.
+- Never use individual physician or surgeon proper names in any FAQ item; keep references to Art Medical Center, AMC, and neutral team wording only (aligned with mandatory branding rules above).
 `.trim();
 
     const raw = await callHuggingFaceWithRetries(apiKey, prompt, {

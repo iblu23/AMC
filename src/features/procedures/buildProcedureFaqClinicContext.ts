@@ -2,33 +2,15 @@ import type { ProcedureEditorFormData } from '@/features/procedures/procedureEdi
 import type { Staff } from '@/services/adminApi/types';
 
 /**
- * Builds optional clinic snippets for FAQ AI (Phase 5). Only facts present in authoring state.
+ * Optional clinic snippets for FAQ AI (Phase 5).
+ * Surgeon names are intentionally omitted from the prompt; FAQs use Art Medical Center / AMC voice.
  */
 export function buildProcedureFaqClinicContext(
-    formData: ProcedureEditorFormData,
-    staffList: Staff[]
+    _formData: ProcedureEditorFormData,
+    _staffList: Staff[]
 ): { pricingSummary: string; surgeonsSummary: string } {
-    const assigned = staffList.filter((m) => formData.staff_ids.includes(m.id));
-
-    const surgeonsSummary =
-        assigned.length === 0
-            ? ''
-            : assigned
-                  .map((m) => {
-                      const bits = [
-                          m.name,
-                          m.title,
-                          m.specialization || m.specialties,
-                          typeof m.total_surgeries === 'number' && m.total_surgeries > 0
-                              ? `${m.total_surgeries}+ procedures listed in clinic directory`
-                              : '',
-                      ].filter(Boolean);
-                      return bits.join(' — ');
-                  })
-                  .join('\n');
-
     return {
         pricingSummary: '',
-        surgeonsSummary,
+        surgeonsSummary: '',
     };
 }
