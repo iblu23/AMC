@@ -430,14 +430,14 @@ async function revalidateTranslatedContentLocation(contentLocationId: number): P
         for (const locale of locales) {
             paths.add(`${localePrefix(locale)}/zabiegi/${row.procedure_slug}/${row.location_slug}`);
         }
-        paths.add('/api/sitemap/procedures');
+        paths.add('/procedures-sitemap.xml');
     }
 
     if (row.entity_type === 'staff' && row.staff_slug && row.location_slug) {
         for (const locale of locales) {
             paths.add(`${localePrefix(locale)}/staff/${row.staff_slug}/${row.location_slug}`);
         }
-        paths.add('/api/sitemap/staff');
+        paths.add('/staff-sitemap.xml');
     }
 
     if (row.entity_type === 'news' && row.news_slug && row.location_slug) {

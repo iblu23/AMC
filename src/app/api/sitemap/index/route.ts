@@ -9,8 +9,8 @@ const SITE_URL = getSiteUrlForLocale('pl');
 
 const SITEMAPS = [
     `${SITE_URL}/sitemap.xml`,
-    `${SITE_URL}/api/sitemap/procedures`,
-    `${SITE_URL}/api/sitemap/staff`,
+    `${SITE_URL}/procedures-sitemap.xml`,
+    `${SITE_URL}/staff-sitemap.xml`,
     `${SITE_URL}/api/sitemap/news`,
     `${SITE_URL}/api/sitemap/patients`,
 ];

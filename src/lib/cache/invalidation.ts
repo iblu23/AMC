@@ -100,7 +100,7 @@ export function invalidateProceduresContent(slug?: string, procedureId?: number)
 
     revalidatePath('/sitemap.xml');
     revalidatePath('/api/sitemap/index');
-    revalidatePath('/api/sitemap/procedures');
+    revalidatePath('/procedures-sitemap.xml');
     revalidateTag('procedures', { expire: 0 });
     revalidateTag('price-list', { expire: 0 });
 }
@@ -113,6 +113,9 @@ export function invalidateStaffContent(): void {
 
     // Purge CDN cache for the staff API endpoint
     revalidatePath('/api/staff');
+    revalidatePath('/staff-sitemap.xml');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/api/sitemap/index');
 
     revalidateTag('staff', { expire: 0 });
 }

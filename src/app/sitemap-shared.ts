@@ -1,5 +1,6 @@
 import { query } from '@/db/drizzle';
 import {
+    buildLocalizedAbsoluteUrl,
     buildSitemapHreflangXml,
     normalizeInternalCanonicalPath,
     toLocalePrefixedPath,
@@ -766,4 +767,162 @@ export async function buildImageSitemapXml(): Promise<string> {
     }
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>`;
+}
+
+// ─── Procedures sitemap ──────────────────────────────────────────────────────
+
+interface ProcedureSitemapRow {
+    slug: string;
+    updated_at: string;
+    seo_score: number | null;
+    canonical_url: string | null;
+    description: string | null;
+    detailed_description: string | null;
+}
+
+interface ContentLocationSitemapRow {
+    procedure_slug: string;
+    location_slug: string;
+    updated_at: string;
+    canonical_url: string | null;
+    content_source: string | null;
+}
+
+const MIN_PROCEDURE_SITEMAP_WORDS = 80;
+const MIN_LOCATION_SITEMAP_WORDS = 80;
+
+function resolveMaxLocationUrlsPerProcedure(): number {
+    const raw = Number(process.env.SITEMAP_MAX_LOCATION_URLS_PER_PROCEDURE || '');
+    return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : MAX_LOCATION_URLS_PER_PROCEDURE;
+}
+
+export async function buildProceduresSitemapXml(): Promise<string> {
+    const [proceduresResult, locationsResult] = await Promise.allSettled([
+        query<ProcedureSitemapRow>(
+            `SELECT slug, updated_at, seo_score, canonical_url, description, detailed_description
+             FROM procedures
+             WHERE is_active = 1
+               AND COALESCE(is_archived, 0) = 0
+               AND slug IS NOT NULL
+               AND TRIM(slug) <> ''
+             ORDER BY order_index ASC, name ASC`
+        ),
+        query<ContentLocationSitemapRow>(
+            `SELECT p.slug AS procedure_slug,
+                    l.slug AS location_slug,
+                    cl.updated_at,
+                    cl.canonical_url,
+                    TRIM(CONCAT_WS(' ', cl.description_variant, cl.content_variant, cl.ai_generated_content))
+                                      AS content_source
+             FROM content_locations cl
+             JOIN procedures p ON p.id = cl.entity_id AND cl.entity_type = 'procedure'
+             JOIN locations l ON l.id = cl.location_id
+             WHERE p.is_active = 1
+               AND COALESCE(p.is_archived, 0) = 0
+               AND l.is_active = 1
+               AND COALESCE(cl.is_deleted, 0) = 0
+               AND COALESCE(cl.is_published, 1) = 1
+               AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
+               AND (cl.is_canonical = 1 OR cl.canonical_url IS NULL OR TRIM(cl.canonical_url) = '')
+             ORDER BY cl.updated_at DESC`
+        ),
+    ]);
+
+    const procedures = proceduresResult.status === 'fulfilled' ? proceduresResult.value.rows : [];
+    const contentLocations = locationsResult.status === 'fulfilled' ? locationsResult.value.rows : [];
+    const staticLastmod =
+        process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
+    const maxPerProcedure = resolveMaxLocationUrlsPerProcedure();
+
+    const eligibleProcedures = procedures.filter((row) => {
+        const internalPath = `/procedures/${row.slug}`;
+        const text = `${row.description || ''} ${row.detailed_description || ''}`.trim();
+        return isCanonicalForInternalPath(row.canonical_url, internalPath) && hasEnoughWords(text, MIN_PROCEDURE_SITEMAP_WORDS);
+    });
+
+    const procedureEntries = eligibleProcedures.map((row) => {
+        const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
+        const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
+        const internalPath = `/procedures/${row.slug}`;
+        const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+        const hreflang = buildSitemapHreflangXml(internalPath);
+        return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${hreflang}\n  </url>`;
+    });
+
+    const seenPaths = new Set<string>();
+    const perProcedureCount = new Map<string, number>();
+    const eligibleLocations: ContentLocationSitemapRow[] = [];
+
+    for (const row of contentLocations) {
+        const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
+        if (!isCanonicalForInternalPath(row.canonical_url, internalPath)) continue;
+        if (!hasEnoughWords(row.content_source, MIN_LOCATION_SITEMAP_WORDS)) continue;
+        if (seenPaths.has(internalPath)) continue;
+        const used = perProcedureCount.get(row.procedure_slug) ?? 0;
+        if (used >= maxPerProcedure) continue;
+        seenPaths.add(internalPath);
+        perProcedureCount.set(row.procedure_slug, used + 1);
+        eligibleLocations.push(row);
+    }
+
+    const locationEntries = eligibleLocations.map((row) => {
+        const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
+        const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
+        const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+        const hreflang = buildSitemapHreflangXml(internalPath);
+        return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n${hreflang}\n  </url>`;
+    });
+
+    const indexLoc = buildLocalizedAbsoluteUrl('/procedures', 'pl');
+    const indexHreflang = buildSitemapHreflangXml('/procedures');
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url>\n    <loc>${indexLoc}</loc>\n    <lastmod>${staticLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.95</priority>\n${indexHreflang}\n  </url>\n${procedureEntries.join('\n')}\n${locationEntries.join('\n')}\n</urlset>`;
+}
+
+// ─── Staff sitemap ───────────────────────────────────────────────────────────
+
+interface StaffSitemapRow {
+    slug: string | null;
+    updated_at: string;
+    seo_score: number | null;
+    bio: string | null;
+    canonical_url: string | null;
+}
+
+const MIN_STAFF_SITEMAP_WORDS = 35;
+
+export async function buildStaffSitemapXml(): Promise<string> {
+    const { rows } = await query<StaffSitemapRow>(
+        `SELECT slug, updated_at, seo_score, bio, canonical_url
+         FROM staff
+         WHERE is_active = 1
+           AND slug IS NOT NULL
+           AND TRIM(slug) <> ''
+         ORDER BY order_index ASC, name ASC`
+    );
+
+    const eligible = rows.filter((row) => {
+        const slug = String(row.slug);
+        return (
+            isCanonicalForInternalPath(row.canonical_url, `/team/${slug}`) &&
+            hasEnoughWords(row.bio, MIN_STAFF_SITEMAP_WORDS)
+        );
+    });
+
+    const staffEntries = eligible.map((row) => {
+        const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
+        const slug = String(row.slug);
+        const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
+        const internalPath = `/team/${slug}`;
+        const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+        const hreflang = buildSitemapHreflangXml(internalPath);
+        return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${hreflang}\n  </url>`;
+    });
+
+    const staticLastmod =
+        process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
+    const indexLoc = buildLocalizedAbsoluteUrl('/team', 'pl');
+    const indexHreflang = buildSitemapHreflangXml('/team');
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url>\n    <loc>${indexLoc}</loc>\n    <lastmod>${staticLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.95</priority>\n${indexHreflang}\n  </url>\n${staffEntries.join('\n')}\n</urlset>`;
 }
