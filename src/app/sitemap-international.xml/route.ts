@@ -18,13 +18,14 @@ function urlTag(
 
 export async function GET() {
     const siteUrl = getSiteUrlForLocale('en');
-    const today = new Date().toISOString().split('T')[0];
+    const staticLastmod =
+        process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
     const allEntries = [...getInternationalSitemapEntries(), ...getGeoAuthoritySitemapEntries()];
     const uniqueEntries = allEntries.filter(
         (entry, index) => allEntries.findIndex((current) => current.path === entry.path) === index
     );
     const urls = uniqueEntries.map((entry) =>
-        urlTag(siteUrl, entry.path, today, entry.priority, entry.changefreq)
+        urlTag(siteUrl, entry.path, staticLastmod, entry.priority, entry.changefreq)
     );
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;

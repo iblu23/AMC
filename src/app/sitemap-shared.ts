@@ -622,7 +622,7 @@ export async function buildNewsSitemapXml(): Promise<string> {
         }
     }
 
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join('\n')}\n</urlset>`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`;
 }
 
 export async function countVideoSitemapEntries(): Promise<number> {
@@ -687,15 +687,17 @@ export async function buildVideoSitemapXml(): Promise<string> {
     for (const row of assetRows) {
         const loc = `${plSiteUrl}${toLocalePrefixedPath(`/procedures/${row.procedure_slug}`, 'pl')}`;
         const title = xmlEscape(row.original_name || row.procedure_name || row.procedure_slug);
-        const thumbnail = row.poster_url ? `\n      <video:thumbnail_loc>${xmlEscape(row.poster_url)}</video:thumbnail_loc>` : '';
+        const thumbnail = `\n      <video:thumbnail_loc>${xmlEscape(row.poster_url || `${plSiteUrl}/og-logo-card.png`)}</video:thumbnail_loc>`;
         const duration = row.duration_seconds ? `\n      <video:duration>${row.duration_seconds}</video:duration>` : '';
-        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`${row.procedure_name} - Art Medical Center`)}</video:description>${thumbnail}${duration}\n    </video:video>\n  </url>`);
+        const pubDate = `\n      <video:publication_date>${new Date(row.updated_at).toISOString()}</video:publication_date>`;
+        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape(`${row.procedure_name} - Art Medical Center`)}</video:description>${thumbnail}${duration}${pubDate}\n      <video:family_friendly>yes</video:family_friendly>\n      <video:requires_subscription>no</video:requires_subscription>\n      <video:uploader info="${xmlEscape(plSiteUrl)}">Art Medical Center</video:uploader>\n    </video:video>\n  </url>`);
     }
 
     for (const row of testimonialRows) {
         const loc = `${plSiteUrl}${toLocalePrefixedPath(`/locations/${row.location_slug}`, 'pl')}`;
         const title = xmlEscape(`${row.patient_name} - ${row.procedure_name || 'Testimonial'}`);
-        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.video_url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape('Patient testimonial - Art Medical Center')}</video:description>\n    </video:video>\n  </url>`);
+        const testimonialPubDate = `\n      <video:publication_date>${new Date(row.updated_at).toISOString()}</video:publication_date>`;
+        urls.push(`  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <video:video>\n      <video:content_loc>${xmlEscape(row.video_url)}</video:content_loc>\n      <video:title>${title}</video:title>\n      <video:description>${xmlEscape('Patient testimonial - Art Medical Center')}</video:description>\n      <video:thumbnail_loc>${xmlEscape(`${plSiteUrl}/og-logo-card.png`)}</video:thumbnail_loc>${testimonialPubDate}\n      <video:family_friendly>yes</video:family_friendly>\n      <video:requires_subscription>no</video:requires_subscription>\n      <video:uploader info="${xmlEscape(plSiteUrl)}">Art Medical Center</video:uploader>\n    </video:video>\n  </url>`);
     }
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>`;
@@ -747,16 +749,20 @@ export async function buildImageSitemapXml(): Promise<string> {
     const plSiteUrl = getSiteUrlForLocale('pl');
 
     for (const item of procedureRows) {
-        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/procedures/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+        const procedureCaption = `${xmlEscape(String(item.name || item.slug))} procedure at Art Medical Center Szczecin`;
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/procedures/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n      <image:caption>${procedureCaption}</image:caption>\n      <image:geo_location>Szczecin, Zachodniopomorskie, Poland</image:geo_location>\n    </image:image>\n  </url>`);
     }
     for (const item of newsRows) {
-        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/news/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String((item as NewsItemRow & { image_url?: string | null }).image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+        const newsCaption = `${xmlEscape(String(item.title || item.slug))} – Art Medical Center`;
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/news/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String((item as NewsItemRow & { image_url?: string | null }).image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n      <image:caption>${newsCaption}</image:caption>\n      <image:geo_location>Szczecin, Zachodniopomorskie, Poland</image:geo_location>\n    </image:image>\n  </url>`);
     }
     for (const item of staffRows) {
-        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/team/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+        const staffCaption = `${xmlEscape(String(item.name || item.slug))} – medical specialist at Art Medical Center Szczecin`;
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/team/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.name || item.slug))}</image:title>\n      <image:caption>${staffCaption}</image:caption>\n      <image:geo_location>Szczecin, Zachodniopomorskie, Poland</image:geo_location>\n    </image:image>\n  </url>`);
     }
     for (const item of patientRows) {
-        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/patients/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n    </image:image>\n  </url>`);
+        const patientCaption = `${xmlEscape(String(item.title || item.slug))} – patient content at Art Medical Center Szczecin`;
+        urls.push(`  <url>\n    <loc>${xmlEscape(`${plSiteUrl}${toLocalePrefixedPath(`/patients/${item.slug}`, 'pl')}`)}</loc>\n    <image:image>\n      <image:loc>${xmlEscape(String(item.image_url || ''))}</image:loc>\n      <image:title>${xmlEscape(String(item.title || item.slug))}</image:title>\n      <image:caption>${patientCaption}</image:caption>\n      <image:geo_location>Szczecin, Zachodniopomorskie, Poland</image:geo_location>\n    </image:image>\n  </url>`);
     }
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>`;

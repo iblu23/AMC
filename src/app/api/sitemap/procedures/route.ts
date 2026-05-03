@@ -88,7 +88,8 @@ async function GETHandler() {
              ORDER BY cl.updated_at DESC`
         );
 
-        const today = new Date().toISOString().split('T')[0];
+        const today =
+            process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
         const maxLocationUrlsPerProcedure = resolveMaxLocationUrlsPerProcedure();
 
         const indexWorthyProcedures = procedures.filter((row) => {

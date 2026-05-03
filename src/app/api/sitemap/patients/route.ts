@@ -53,7 +53,8 @@ ${hreflang}
         const indexInternal = '/patients';
         const indexLoc = buildLocalizedAbsoluteUrl(indexInternal, 'pl');
         const indexHreflang = buildSitemapHreflangXml(indexInternal);
-        const today = new Date().toISOString().split('T')[0];
+        const today =
+            process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
