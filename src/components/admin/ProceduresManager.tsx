@@ -2171,6 +2171,14 @@ export default function ProceduresManager() {
                                         onChange={(val) =>
                                             setFormData({ ...formData, category: val })
                                         }
+                                        allowDelete
+                                        onDeleteSuccess={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                category: '',
+                                                subcategory: '',
+                                            }))
+                                        }
                                     />
                                 </div>
 

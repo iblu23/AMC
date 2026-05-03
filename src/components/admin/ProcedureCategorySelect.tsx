@@ -10,6 +10,8 @@ interface ProcedureCategorySelectProps {
     className?: string;
     placeholder?: string;
     required?: boolean;
+    allowDelete?: boolean;
+    onDeleteSuccess?: (deletedCategoryName: string) => void;
 }
 
 let cachedCategories: ProcedureCategory[] | null = null;
@@ -27,9 +29,14 @@ export default function ProcedureCategorySelect({
     className = 'w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent',
     placeholder = '— Wybierz kategorię —',
     required = false,
+    allowDelete = false,
+    onDeleteSuccess,
 }: ProcedureCategorySelectProps) {
     const [categories, setCategories] = useState<ProcedureCategory[]>(cachedCategories ?? []);
     const [loading, setLoading] = useState(!cachedCategories);
+    const [deleting, setDeleting] = useState(false);
+
+    const selectedCategory = categories.find((cat) => cat.name === value);
 
     useEffect(() => {
         if (cachedCategories && Date.now() - cacheTimestamp < CACHE_TTL_MS) {
@@ -63,22 +70,73 @@ export default function ProcedureCategorySelect({
         };
     }, []);
 
+    const handleDeleteCategory = async () => {
+        if (!selectedCategory || deleting) return;
+
+        const confirmed =
+            typeof window !== 'undefined' &&
+            window.confirm(
+                `Usunac kategorie "${selectedCategory.name}" z bazy danych? Tej operacji nie mozna cofnac.`
+            );
+
+        if (!confirmed) return;
+
+        setDeleting(true);
+        try {
+            await adminApi.deleteProcedureCategory(selectedCategory.id);
+
+            const nextCategories = categories.filter((cat) => cat.id !== selectedCategory.id);
+            cachedCategories = nextCategories;
+            cacheTimestamp = Date.now();
+            setCategories(nextCategories);
+
+            if (value === selectedCategory.name) {
+                onChange('');
+            }
+
+            onDeleteSuccess?.(selectedCategory.name);
+        } catch (err) {
+            logger.warn('ProcedureCategorySelect: Failed to delete category', {
+                error: err instanceof Error ? err : new Error(String(err)),
+                categoryId: selectedCategory.id,
+                categoryName: selectedCategory.name,
+            });
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     return (
-        <select
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className={className}
-            required={required}
-            disabled={loading}
-        >
-            <option value="">{loading ? 'Ładowanie…' : placeholder}</option>
-            {categories.map((cat) => (
-                <option key={cat.id} value={cat.name}>
-                    {cat.name}
-                    {!cat.is_active ? ' (nieaktywna)' : ''}
-                </option>
-            ))}
-        </select>
+        <div className="flex items-center gap-2">
+            <select
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                className={className}
+                required={required}
+                disabled={loading || deleting}
+            >
+                <option value="">{loading ? 'Ladowanie…' : placeholder}</option>
+                {categories.map((cat) => (
+                    <option key={cat.id} value={cat.name}>
+                        {cat.name}
+                        {!cat.is_active ? ' (nieaktywna)' : ''}
+                    </option>
+                ))}
+            </select>
+
+            {allowDelete && (
+                <button
+                    type="button"
+                    onClick={() => void handleDeleteCategory()}
+                    disabled={!selectedCategory || loading || deleting}
+                    className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition-colors duration-200 ease-in-out hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    title="Usun wybrana kategorie"
+                    aria-label="Usun wybrana kategorie"
+                >
+                    {deleting ? 'Usuwanie…' : 'Usun'}
+                </button>
+            )}
+        </div>
     );
 }
 
