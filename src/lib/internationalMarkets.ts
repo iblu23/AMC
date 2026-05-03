@@ -258,20 +258,11 @@ export interface InternationalSitemapEntry {
 }
 
 export function getInternationalSitemapEntries(): InternationalSitemapEntry[] {
+    // Only include paths that exist as root-level (country-markets) routes.
+    // The satellite pages (plastic-surgery-*-patients, international-plastic-surgery-poland)
+    // live under [locale]/(marketing)/ and are covered by the locale sitemaps.
     const entries: InternationalSitemapEntry[] = [
         { path: '/international', priority: '0.98', changefreq: 'daily' },
-        {
-            path: '/international-plastic-surgery-poland',
-            priority: '0.97',
-            changefreq: 'weekly',
-        },
-        { path: '/plastic-surgery-uk-patients', priority: '0.97', changefreq: 'weekly' },
-        {
-            path: '/plastic-surgery-germany-patients',
-            priority: '0.97',
-            changefreq: 'weekly',
-        },
-        { path: '/plastic-surgery-usa-patients', priority: '0.97', changefreq: 'weekly' },
     ];
 
     for (const marketSlug of MARKET_ORDER) {

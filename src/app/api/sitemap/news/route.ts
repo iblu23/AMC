@@ -10,18 +10,34 @@ interface NewsRow {
     slug: string;
     updated_at: string;
     published_at: string | null;
+    excerpt: string | null;
+    content: string | null;
+}
+
+const MIN_NEWS_WORDS = 120;
+
+function countWords(raw: string | null | undefined): number {
+    const s = String(raw || '').trim();
+    return s ? s.split(/\s+/).filter(Boolean).length : 0;
 }
 
 async function GETHandler() {
     try {
         const { rows } = await query<NewsRow>(
-            `SELECT slug, updated_at, published_at
+            `SELECT slug, updated_at, published_at, excerpt, content
              FROM news
              WHERE is_published = 1
+               AND slug IS NOT NULL
+               AND TRIM(slug) <> ''
              ORDER BY published_at DESC NULLS LAST, updated_at DESC`
         );
 
-        const newsEntries = rows.map((row) => {
+        const eligible = rows.filter((row) => {
+            const words = countWords(row.excerpt) + countWords(row.content);
+            return words >= MIN_NEWS_WORDS;
+        });
+
+        const newsEntries = eligible.map((row) => {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const slug = String(row.slug).trim();
             const internalPath = `/news/${slug}`;

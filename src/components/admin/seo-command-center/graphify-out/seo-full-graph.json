@@ -1,0 +1,694 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "hyperedges": [
+      {
+        "id": "seo_profiles",
+        "label": "SEO Sentinel Profiles",
+        "nodes": [
+          "SeoSentinelProfile",
+          "default_profile",
+          "procedures_profile",
+          "staff_profile",
+          "news_profile",
+          "local_seo_profile",
+          "patient_content_profile"
+        ],
+        "relation": "group",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0,
+        "source_file": "src/config/seoSentinelProfiles.ts"
+      },
+      {
+        "id": "seo_config_data",
+        "label": "SEO Configuration Data",
+        "nodes": [
+          "SEOConfig",
+          "ClinicAddress",
+          "DoctorProfile",
+          "ProcedureDefinition",
+          "DOCTORS",
+          "PROCEDURES"
+        ],
+        "relation": "group",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0,
+        "source_file": "src/features/seo/services/seoConfig.ts"
+      },
+      {
+        "id": "sentinel_checks",
+        "label": "Sentinel Validation Pipeline",
+        "nodes": [
+          "SeoSentinelInput",
+          "buildSeoSentinelReport",
+          "validateSchema",
+          "validateHreflang",
+          "SeoSentinelReport"
+        ],
+        "relation": "pipeline",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0,
+        "source_file": "src/features/seo/services/seoSentinel.ts"
+      },
+      {
+        "id": "quality_assurance",
+        "label": "SEO Quality Assurance",
+        "nodes": [
+          "detectDuplicateContent",
+          "ensureCanonicalTags",
+          "scoreContentQuality",
+          "generateQAReport",
+          "monitorLocationCannibalization"
+        ],
+        "relation": "pipeline",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0,
+        "source_file": "src/features/seo/services/seoQuality.ts"
+      },
+      {
+        "id": "procedure_validation",
+        "label": "Procedure SEO Validation",
+        "nodes": [
+          "validateProcedureSeo",
+          "PROCEDURE_SEO_RULES",
+          "ValidationIssue",
+          "ProcedureSeoValidationReport",
+          "buildSlugAlternatives"
+        ],
+        "relation": "pipeline",
+        "confidence": "EXTRACTED",
+        "confidence_score": 1.0,
+        "source_file": "src/features/procedures/validation/seoValidation.ts"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "SeoSentinelProfile",
+      "label": "SeoSentinelProfile Type",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "default_profile",
+      "label": "Default Profile",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "procedures_profile",
+      "label": "Procedures Profile",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "staff_profile",
+      "label": "Staff Profile",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "news_profile",
+      "label": "News Profile",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "local_seo_profile",
+      "label": "Local-SEO Profile",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "patient_content_profile",
+      "label": "Patient-Content Profile",
+      "file_type": "code",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "SEOConfig",
+      "label": "SEOConfig Interface",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "ClinicAddress",
+      "label": "ClinicAddress",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "DoctorProfile",
+      "label": "DoctorProfile",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "ProcedureDefinition",
+      "label": "ProcedureDefinition",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "LOCALE_MAP",
+      "label": "LOCALE_MAP",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "LOCALE_SITE_URLS",
+      "label": "LOCALE_SITE_URLS",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "X_DEFAULT_SITE_URL",
+      "label": "X_DEFAULT_SITE_URL",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "ROUTE_LABELS",
+      "label": "ROUTE_LABELS",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "DOCTORS",
+      "label": "DOCTORS Array",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "PROCEDURES",
+      "label": "PROCEDURES Array",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoConfig.ts"
+    },
+    {
+      "id": "SeoSentinelInput",
+      "label": "SeoSentinelInput",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "SeoSentinelReport",
+      "label": "SeoSentinelReport",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "SeoSentinelCheck",
+      "label": "SeoSentinelCheck",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "buildSeoSentinelReport",
+      "label": "buildSeoSentinelReport()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "validateSchema",
+      "label": "validateSchema()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "validateHreflang",
+      "label": "validateHreflang()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "validateSchemaIdentityGeo",
+      "label": "validateSchemaIdentityGeo()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoSentinel.ts"
+    },
+    {
+      "id": "DuplicateContentResult",
+      "label": "DuplicateContentResult",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "IndexationStatus",
+      "label": "IndexationStatus",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "ContentQualityScore",
+      "label": "ContentQualityScore",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "detectDuplicateContent",
+      "label": "detectDuplicateContent()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "ensureCanonicalTags",
+      "label": "ensureCanonicalTags()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "scoreContentQuality",
+      "label": "scoreContentQuality()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "generateQAReport",
+      "label": "generateQAReport()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "calculateReadabilityScore",
+      "label": "calculateReadabilityScore()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "monitorLocationCannibalization",
+      "label": "monitorLocationCannibalization()",
+      "file_type": "code",
+      "source_file": "src/features/seo/services/seoQuality.ts"
+    },
+    {
+      "id": "validateProcedureSeo",
+      "label": "validateProcedureSeo()",
+      "file_type": "code",
+      "source_file": "src/features/procedures/validation/seoValidation.ts"
+    },
+    {
+      "id": "PROCEDURE_SEO_RULES",
+      "label": "PROCEDURE_SEO_RULES",
+      "file_type": "code",
+      "source_file": "src/features/procedures/validation/seoValidation.ts"
+    },
+    {
+      "id": "ValidationIssue",
+      "label": "ValidationIssue",
+      "file_type": "code",
+      "source_file": "src/features/procedures/validation/seoValidation.ts"
+    },
+    {
+      "id": "ProcedureSeoValidationReport",
+      "label": "ProcedureSeoValidationReport",
+      "file_type": "code",
+      "source_file": "src/features/procedures/validation/seoValidation.ts"
+    },
+    {
+      "id": "buildSlugAlternatives",
+      "label": "buildSlugAlternatives()",
+      "file_type": "code",
+      "source_file": "src/features/procedures/validation/seoValidation.ts"
+    },
+    {
+      "id": "metaTitle_weight",
+      "label": "metaTitle Weight",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "metaDescription_weight",
+      "label": "metaDescription Weight",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "h1_weight",
+      "label": "h1 Weight",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "slug_weight",
+      "label": "slug Weight",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "schema_weight",
+      "label": "schema Weight",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "hreflang_weight",
+      "label": "hreflang Weight",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "green_threshold",
+      "label": "Green Threshold",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "yellow_threshold",
+      "label": "Yellow Threshold",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    },
+    {
+      "id": "publish_threshold",
+      "label": "Publish Threshold",
+      "file_type": "config",
+      "source_file": "src/config/seoSentinelProfiles.ts"
+    }
+  ],
+  "links": [
+    {
+      "source": "SeoSentinelProfile",
+      "target": "default_profile",
+      "relation": "instance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelProfile",
+      "target": "procedures_profile",
+      "relation": "instance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelProfile",
+      "target": "staff_profile",
+      "relation": "instance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelProfile",
+      "target": "news_profile",
+      "relation": "instance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelProfile",
+      "target": "local_seo_profile",
+      "relation": "instance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelProfile",
+      "target": "patient_content_profile",
+      "relation": "instance",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SEOConfig",
+      "target": "ClinicAddress",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SEOConfig",
+      "target": "DoctorProfile",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SEOConfig",
+      "target": "ProcedureDefinition",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SEOConfig",
+      "target": "LOCALE_MAP",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SEOConfig",
+      "target": "LOCALE_SITE_URLS",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SEOConfig",
+      "target": "X_DEFAULT_SITE_URL",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "DOCTORS",
+      "target": "DoctorProfile",
+      "relation": "array_of",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "PROCEDURES",
+      "target": "ProcedureDefinition",
+      "relation": "array_of",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelInput",
+      "target": "buildSeoSentinelReport",
+      "relation": "input_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "buildSeoSentinelReport",
+      "target": "SeoSentinelReport",
+      "relation": "returns",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "buildSeoSentinelReport",
+      "target": "validateSchema",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "buildSeoSentinelReport",
+      "target": "validateHreflang",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "validateSchema",
+      "target": "validateSchemaIdentityGeo",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelReport",
+      "target": "SeoSentinelCheck",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "detectDuplicateContent",
+      "target": "DuplicateContentResult",
+      "relation": "returns",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "scoreContentQuality",
+      "target": "ContentQualityScore",
+      "relation": "returns",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "ensureCanonicalTags",
+      "target": "LOCALE_SITE_URLS",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "calculateReadabilityScore",
+      "target": "ContentQualityScore",
+      "relation": "contributes_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "generateQAReport",
+      "target": "detectDuplicateContent",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "generateQAReport",
+      "target": "scoreContentQuality",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "validateProcedureSeo",
+      "target": "PROCEDURE_SEO_RULES",
+      "relation": "uses",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "validateProcedureSeo",
+      "target": "ProcedureSeoValidationReport",
+      "relation": "returns",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "validateProcedureSeo",
+      "target": "ValidationIssue",
+      "relation": "produces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "buildSlugAlternatives",
+      "target": "procedures_profile",
+      "relation": "supports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "procedures_profile",
+      "target": "metaTitle_weight",
+      "relation": "has_weight",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "procedures_profile",
+      "target": "metaDescription_weight",
+      "relation": "has_weight",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "procedures_profile",
+      "target": "schema_weight",
+      "relation": "has_weight",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "procedures_profile",
+      "target": "green_threshold",
+      "relation": "has_threshold",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "procedures_profile",
+      "target": "publish_threshold",
+      "relation": "has_threshold",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "validateProcedureSeo",
+      "target": "buildSeoSentinelReport",
+      "relation": "integrates_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "scoreContentQuality",
+      "target": "validateSchemaIdentityGeo",
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "SEOConfig",
+      "target": "LOCALE_MAP",
+      "relation": "configures",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "procedures_profile",
+      "target": "PROCEDURES",
+      "relation": "applies_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "staff_profile",
+      "target": "DOCTORS",
+      "relation": "applies_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "news_profile",
+      "target": "ROUTE_LABELS",
+      "relation": "configures",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelInput",
+      "target": "procedures_profile",
+      "relation": "selects_profile",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelInput",
+      "target": "staff_profile",
+      "relation": "selects_profile",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "SeoSentinelInput",
+      "target": "news_profile",
+      "relation": "selects_profile",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "buildSeoSentinelReport",
+      "target": "LOCALE_SITE_URLS",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "validateSchema",
+      "target": "X_DEFAULT_SITE_URL",
+      "relation": "uses_for_hreflang",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0
+    }
+  ]
+}

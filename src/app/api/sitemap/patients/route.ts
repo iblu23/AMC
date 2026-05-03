@@ -9,18 +9,33 @@ export const dynamic = 'force-dynamic';
 interface PatientContentRow {
     slug: string;
     updated_at: string;
+    summary: string | null;
+    content: string | null;
+}
+
+const MIN_PATIENT_WORDS = 80;
+
+function countWords(raw: string | null | undefined): number {
+    const s = String(raw || '').trim();
+    return s ? s.split(/\s+/).filter(Boolean).length : 0;
 }
 
 async function GETHandler() {
     try {
         const { rows } = await query<PatientContentRow>(
-            `SELECT slug, updated_at
+            `SELECT slug, updated_at, summary, content
              FROM patient_content
              WHERE is_published = 1
+               AND slug IS NOT NULL
+               AND TRIM(slug) <> ''
              ORDER BY order_index ASC, updated_at DESC`
         );
 
-        const patientEntries = rows.map((row) => {
+        const eligible = rows.filter(
+            (row) => countWords(row.summary) + countWords(row.content) >= MIN_PATIENT_WORDS
+        );
+
+        const patientEntries = eligible.map((row) => {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const slug = String(row.slug).trim();
             const internalPath = `/patients/${slug}`;

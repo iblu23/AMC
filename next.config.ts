@@ -418,6 +418,37 @@ const nextConfig: NextConfig = {
         ];
     },
 
+    async redirects() {
+        return [
+            // Polish locale — redirect English-segment paths to their Polish equivalents
+            { source: '/pl/news', destination: '/pl/aktualnosci', permanent: true },
+            { source: '/pl/news/:path+', destination: '/pl/aktualnosci/:path*', permanent: true },
+            { source: '/pl/procedures/:slug+', destination: '/pl/zabiegi/:slug*', permanent: true },
+            { source: '/pl/patients', destination: '/pl/dla-pacjentow', permanent: true },
+            { source: '/pl/patients/:path+', destination: '/pl/dla-pacjentow/:path*', permanent: true },
+            { source: '/pl/team', destination: '/pl/zespol', permanent: true },
+            { source: '/pl/team/:path+', destination: '/pl/zespol/:path*', permanent: true },
+
+            // English locale — redirect Polish-segment paths to their English equivalents
+            { source: '/en/aktualnosci', destination: '/en/news', permanent: true },
+            { source: '/en/aktualnosci/:path+', destination: '/en/news/:path*', permanent: true },
+            { source: '/en/zabiegi/:slug+', destination: '/en/procedures/:slug*', permanent: true },
+            { source: '/en/dla-pacjentow', destination: '/en/patients', permanent: true },
+            { source: '/en/dla-pacjentow/:path+', destination: '/en/patients/:path*', permanent: true },
+            { source: '/en/zespol', destination: '/en/team', permanent: true },
+            { source: '/en/zespol/:path+', destination: '/en/team/:path*', permanent: true },
+
+            // German locale — redirect Polish-segment paths to their English equivalents
+            { source: '/de/aktualnosci', destination: '/de/news', permanent: true },
+            { source: '/de/aktualnosci/:path+', destination: '/de/news/:path*', permanent: true },
+            { source: '/de/zabiegi/:slug+', destination: '/de/procedures/:slug*', permanent: true },
+            { source: '/de/dla-pacjentow', destination: '/de/patients', permanent: true },
+            { source: '/de/dla-pacjentow/:path+', destination: '/de/patients/:path*', permanent: true },
+            { source: '/de/zespol', destination: '/de/team', permanent: true },
+            { source: '/de/zespol/:path+', destination: '/de/team/:path*', permanent: true },
+        ];
+    },
+
     async rewrites() {
         return [
             {

@@ -67,6 +67,8 @@ const MIN_PROCEDURE_WORDS = 80;
 const MIN_NEWS_WORDS = 120;
 const MIN_PATIENT_WORDS = 80;
 const MIN_STAFF_WORDS = 35;
+const MIN_CONTENT_LOCATION_WORDS = 80;
+const MAX_LOCATION_URLS_PER_PROCEDURE = 12;
 
 function countWords(raw: string | null | undefined): number {
     const normalized = String(raw || '').trim();
@@ -232,6 +234,80 @@ async function loadLocations() {
     return dedupeBySlug(rows);
 }
 
+interface ContentLocationItemRow {
+    procedure_id: number;
+    procedure_slug: string;
+    location_slug: string;
+    updated_at: string;
+    canonical_url: string | null;
+    content_source: string | null;
+}
+
+async function loadContentLocations(locale: Locale): Promise<ContentLocationItemRow[]> {
+    const { rows } = await query<ContentLocationItemRow>(
+        `SELECT p.id              AS procedure_id,
+                p.slug            AS procedure_slug,
+                l.slug            AS location_slug,
+                cl.updated_at,
+                cl.canonical_url,
+                TRIM(CONCAT_WS(' ', cl.description_variant, cl.content_variant, cl.ai_generated_content))
+                                  AS content_source
+         FROM content_locations cl
+         JOIN procedures p ON p.id = cl.entity_id AND cl.entity_type = 'procedure'
+         JOIN locations l ON l.id = cl.location_id
+         WHERE p.is_active = 1
+           AND COALESCE(p.is_archived, 0) = 0
+           AND l.is_active = 1
+           AND COALESCE(cl.is_deleted, 0) = 0
+           AND COALESCE(cl.is_published, 1) = 1
+           AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
+           AND (cl.is_canonical = 1 OR cl.canonical_url IS NULL OR TRIM(cl.canonical_url) = '')
+         ORDER BY cl.updated_at DESC`
+    );
+
+    // Apply quality + canonical filters using the base (Polish) slug
+    const seenPaths = new Set<string>();
+    const perProcedureCount = new Map<string, number>();
+    const eligible: ContentLocationItemRow[] = [];
+
+    for (const row of rows) {
+        const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
+        if (!isCanonicalForInternalPath(row.canonical_url, internalPath)) continue;
+        if (!hasEnoughWords(row.content_source, MIN_CONTENT_LOCATION_WORDS)) continue;
+        if (seenPaths.has(internalPath)) continue;
+        const used = perProcedureCount.get(row.procedure_slug) ?? 0;
+        if (used >= MAX_LOCATION_URLS_PER_PROCEDURE) continue;
+        seenPaths.add(internalPath);
+        perProcedureCount.set(row.procedure_slug, used + 1);
+        eligible.push(row);
+    }
+
+    // Translate procedure slugs for non-Polish locales
+    if (locale !== 'pl' && eligible.length > 0) {
+        const ids = [...new Set(eligible.map((r) => r.procedure_id))];
+        const { rows: translationRows } = await query<TranslationRow>(
+            `SELECT entity_id, value
+             FROM content_translations
+             WHERE entity_type = 'procedures'
+               AND lang = $1
+               AND field_name = 'slug'
+               AND entity_id = ANY($2)`,
+            [locale, ids]
+        );
+        const translations = new Map<number, string>();
+        for (const t of translationRows) {
+            const v = String(t.value || '').trim();
+            if (v) translations.set(Number(t.entity_id), v);
+        }
+        return eligible.map((row) => ({
+            ...row,
+            procedure_slug: translations.get(row.procedure_id) ?? row.procedure_slug,
+        }));
+    }
+
+    return eligible;
+}
+
 function urlTag(
     siteUrl: string,
     loc: string,
@@ -254,29 +330,41 @@ function xmlEscape(value: string): string {
 }
 
 export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
-    const [proceduresResult, newsResult, patientsResult, staffResult, locationsResult] =
-        await Promise.allSettled([
-            loadProcedures(locale),
-            loadNews(locale),
-            loadPatients(locale),
-            loadStaff(locale),
-            loadLocations(),
-        ]);
+    const [
+        proceduresResult,
+        newsResult,
+        patientsResult,
+        staffResult,
+        locationsResult,
+        contentLocationsResult,
+    ] = await Promise.allSettled([
+        loadProcedures(locale),
+        loadNews(locale),
+        loadPatients(locale),
+        loadStaff(locale),
+        loadLocations(),
+        loadContentLocations(locale),
+    ]);
 
     const procedures = proceduresResult.status === 'fulfilled' ? proceduresResult.value : [];
     const news = newsResult.status === 'fulfilled' ? newsResult.value : [];
     const patients = patientsResult.status === 'fulfilled' ? patientsResult.value : [];
     const staff = staffResult.status === 'fulfilled' ? staffResult.value : [];
     const locations = locationsResult.status === 'fulfilled' ? locationsResult.value : [];
+    const contentLocations =
+        contentLocationsResult.status === 'fulfilled' ? contentLocationsResult.value : [];
 
-    const today = new Date().toISOString().split('T')[0];
+    // Use the deployment date for static pages so Google doesn't re-crawl them daily.
+    // Set NEXT_PUBLIC_DEPLOYMENT_DATE=YYYY-MM-DD in your build environment (e.g. Vercel).
+    const staticLastmod =
+        process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
     const siteUrl = getSiteUrlForLocale(locale);
 
     const urls: string[] = [
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/', locale),
-            today,
+            staticLastmod,
             '1.0',
             'weekly',
             buildSitemapHreflangXml('/')
@@ -284,7 +372,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/news', locale),
-            today,
+            staticLastmod,
             '0.9',
             'weekly',
             buildSitemapHreflangXml('/news')
@@ -292,7 +380,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/procedures', locale),
-            today,
+            staticLastmod,
             '0.95',
             'weekly',
             buildSitemapHreflangXml('/procedures')
@@ -300,7 +388,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/patients', locale),
-            today,
+            staticLastmod,
             '0.9',
             'weekly',
             buildSitemapHreflangXml('/patients')
@@ -308,7 +396,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/team', locale),
-            today,
+            staticLastmod,
             '0.9',
             'weekly',
             buildSitemapHreflangXml('/team')
@@ -316,7 +404,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/konsultacja', locale),
-            today,
+            staticLastmod,
             '0.9',
             'weekly',
             buildSitemapHreflangXml('/konsultacja')
@@ -324,7 +412,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/nasze-centrum', locale),
-            today,
+            staticLastmod,
             '0.8',
             'monthly',
             buildSitemapHreflangXml('/nasze-centrum')
@@ -332,7 +420,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/kontakt', locale),
-            today,
+            staticLastmod,
             '0.8',
             'weekly',
             buildSitemapHreflangXml('/kontakt')
@@ -340,7 +428,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/cennik', locale),
-            today,
+            staticLastmod,
             '0.85',
             'weekly',
             buildSitemapHreflangXml('/cennik')
@@ -348,7 +436,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/galeria', locale),
-            today,
+            staticLastmod,
             '0.7',
             'monthly',
             buildSitemapHreflangXml('/galeria')
@@ -356,10 +444,44 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urlTag(
             siteUrl,
             toLocalePrefixedPath('/medical-travel', locale),
-            today,
+            staticLastmod,
             '0.85',
             'weekly',
             buildSitemapHreflangXml('/medical-travel')
+        ),
+        // International satellite pages — live at [locale]/(marketing)/, covered per locale.
+        // Removed from internationalMarkets.ts where they pointed to non-existent root URLs.
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/international-plastic-surgery-poland', locale),
+            staticLastmod,
+            '0.85',
+            'weekly',
+            buildSitemapHreflangXml('/international-plastic-surgery-poland')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/plastic-surgery-germany-patients', locale),
+            staticLastmod,
+            '0.85',
+            'weekly',
+            buildSitemapHreflangXml('/plastic-surgery-germany-patients')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/plastic-surgery-uk-patients', locale),
+            staticLastmod,
+            '0.85',
+            'weekly',
+            buildSitemapHreflangXml('/plastic-surgery-uk-patients')
+        ),
+        urlTag(
+            siteUrl,
+            toLocalePrefixedPath('/plastic-surgery-usa-patients', locale),
+            staticLastmod,
+            '0.85',
+            'weekly',
+            buildSitemapHreflangXml('/plastic-surgery-usa-patients')
         ),
     ];
 
@@ -387,6 +509,21 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
                 '0.8',
                 'monthly',
                 buildSitemapHreflangXml(`/procedures/${item.slug}`)
+            )
+        );
+    }
+
+    for (const item of contentLocations) {
+        const itemDate = new Date(item.updated_at).toISOString().split('T')[0];
+        const internalPath = `/procedures/${item.procedure_slug}/${item.location_slug}`;
+        urls.push(
+            urlTag(
+                siteUrl,
+                toLocalePrefixedPath(internalPath, locale),
+                itemDate,
+                '0.6',
+                'monthly',
+                buildSitemapHreflangXml(internalPath)
             )
         );
     }

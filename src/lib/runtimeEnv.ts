@@ -1,3 +1,5 @@
+import { X_DEFAULT_SITE_URL } from './seoConfig';
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 
 export const isProd = nodeEnv === 'production';
@@ -50,10 +52,7 @@ function resolveApiUrl(): string {
 
 export const runtimeEnv = {
     apiUrl: resolveApiUrl(),
-    siteUrl:
-        process.env.NEXT_PUBLIC_SITE_URL ||
-        process.env.VITE_SITE_URL ||
-        'https://artmedicalcenter.com',
+    siteUrl: X_DEFAULT_SITE_URL,
     siteName:
         process.env.NEXT_PUBLIC_SITE_NAME || process.env.VITE_SITE_NAME || 'Art Medical Center',
     googleSiteVerification:

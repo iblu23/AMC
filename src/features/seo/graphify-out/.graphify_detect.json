@@ -1,0 +1,30 @@
+{
+  "files": {
+    "code": [
+      "/home/iblu/AMC/src/features/seo/index.ts",
+      "/home/iblu/AMC/src/features/seo/types/schemaVocabulary.ts",
+      "/home/iblu/AMC/src/features/seo/types/index.ts",
+      "/home/iblu/AMC/src/features/seo/validation/schemaMarkupVocabulary.ts",
+      "/home/iblu/AMC/src/features/seo/validation/index.ts",
+      "/home/iblu/AMC/src/features/seo/services/seoQuality.ts",
+      "/home/iblu/AMC/src/features/seo/services/staffSeo.ts",
+      "/home/iblu/AMC/src/features/seo/services/seoConfig.ts",
+      "/home/iblu/AMC/src/features/seo/services/schemaVocabularyHelpers.ts",
+      "/home/iblu/AMC/src/features/seo/services/seoSentinel.ts",
+      "/home/iblu/AMC/src/features/seo/services/procedureSeo.ts",
+      "/home/iblu/AMC/src/features/seo/services/medicalSchema.ts",
+      "/home/iblu/AMC/src/features/seo/services/index.ts",
+      "/home/iblu/AMC/src/features/seo/services/__tests__/medicalSchema.graph.test.ts"
+    ],
+    "document": [],
+    "paper": [],
+    "image": [],
+    "video": []
+  },
+  "total_files": 14,
+  "total_words": 17333,
+  "needs_graph": false,
+  "warning": "Corpus is ~17,333 words - fits in a single context window. You may not need a graph.",
+  "skipped_sensitive": [],
+  "graphifyignore_patterns": 0
+}

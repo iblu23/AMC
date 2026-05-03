@@ -10,12 +10,27 @@ interface StaffRow {
     slug: string | null;
     updated_at: string;
     seo_score: number | null;
+    bio: string | null;
+    canonical_url: string | null;
+}
+
+const MIN_STAFF_WORDS = 35;
+
+function countWords(raw: string | null | undefined): number {
+    const s = String(raw || '').trim();
+    return s ? s.split(/\s+/).filter(Boolean).length : 0;
+}
+
+function isCanonicalMatch(canonicalUrl: string | null | undefined, slug: string): boolean {
+    if (!canonicalUrl || canonicalUrl.trim() === '') return true;
+    const stripped = canonicalUrl.trim().replace(/^https?:\/\/[^/]+/, '').replace(/\/$/, '');
+    return stripped === '' || stripped === `/team/${slug}` || stripped === `/zespol/${slug}`;
 }
 
 async function GETHandler() {
     try {
         const { rows } = await query<StaffRow>(
-            `SELECT slug, updated_at, seo_score
+            `SELECT slug, updated_at, seo_score, bio, canonical_url
              FROM staff
              WHERE is_active = 1
                AND slug IS NOT NULL
@@ -23,7 +38,13 @@ async function GETHandler() {
              ORDER BY order_index ASC, name ASC`
         );
 
-        const staffEntries = rows.map((row) => {
+        const eligible = rows.filter(
+            (row) =>
+                isCanonicalMatch(row.canonical_url, String(row.slug)) &&
+                countWords(row.bio) >= MIN_STAFF_WORDS
+        );
+
+        const staffEntries = eligible.map((row) => {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const slug = String(row.slug);
             const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
