@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type ProcedureCategory } from '../../services/adminApi';
 import { logger } from '@/lib/client-logger';
+import { Trash2 } from 'lucide-react';
 
 interface ProcedureCategorySelectProps {
     value: string;
@@ -129,11 +130,12 @@ export default function ProcedureCategorySelect({
                     type="button"
                     onClick={() => void handleDeleteCategory()}
                     disabled={!selectedCategory || loading || deleting}
-                    className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition-colors duration-200 ease-in-out hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    title="Usun wybrana kategorie"
-                    aria-label="Usun wybrana kategorie"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 transition-colors duration-200 ease-in-out hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    title="Usun wybrana kategorie z bazy"
+                    aria-label="Usun wybrana kategorie z bazy"
                 >
-                    {deleting ? 'Usuwanie…' : 'Usun'}
+                    <Trash2 size={14} aria-hidden="true" />
+                    <span>{deleting ? 'Usuwanie…' : 'Usun'}</span>
                 </button>
             )}
         </div>
