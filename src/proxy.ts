@@ -446,8 +446,12 @@ function finalizeResponse(
         request.method === 'GET' &&
         !request.nextUrl.pathname.startsWith('/api') &&
         requestAccept.includes('text/html');
+    // Only apply the bfcache-friendly policy to actual HTML document responses (2xx).
+    // Redirect responses (3xx) must not carry document Cache-Control directives —
+    // Safari in particular can mis-apply them and create redirect-caching anomalies.
+    const isSuccessfulDocumentResponse = isHtmlDocumentNavigation && response.status < 300;
     if (
-        isHtmlDocumentNavigation &&
+        isSuccessfulDocumentResponse &&
         !shouldPreserveNoStoreDocumentPolicy(request.nextUrl.pathname)
     ) {
         response.headers.set('Cache-Control', BF_CACHE_FRIENDLY_DOCUMENT_CACHE_CONTROL);
@@ -906,6 +910,9 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
             return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
         }
 
+        // No market match (or forced country selection): redirect to the canonical
+        // /international URL (locale-agnostic route group) so the country-selection
+        // page is served.  Preserve any existing query params (e.g. ?select=1).
         const redirectToInternational = request.nextUrl.clone();
         redirectToInternational.pathname = '/international';
         const redirectResponse = NextResponse.redirect(redirectToInternational, 308);
@@ -925,6 +932,16 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
             appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
             return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
         }
+
+        // No market match (unknown geo or forced selection): serve the
+        // (country-markets)/international/page.tsx route directly.
+        // Previously this block had no explicit return, causing a fall-through
+        // to the locale-detection redirect which produced an infinite cycle:
+        //   /international → /pl/international (307) → /international (308) → …
+        const internationalPassthrough = NextResponse.next({
+            request: { headers: requestHeaders },
+        });
+        return finalizeResponse(internationalPassthrough, request, requestId, startedAt, cspNonce);
     }
 
     const countrySegments = pathname.split('/').filter(Boolean);
@@ -975,7 +992,10 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
     if (!hasLocalePrefix) {
         const locale = detectLocale(request);
         const redirectUrl = request.nextUrl.clone();
-        redirectUrl.pathname = `/${locale}${pathname}`;
+        // Avoid trailing-slash on the root path: `/` → `/${locale}` not `/${locale}/`.
+        // A trailing slash triggers an extra Next.js normalisation redirect (308)
+        // which adds an unnecessary hop in the chain for every root-page visit.
+        redirectUrl.pathname = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`;
         const redirectResponse = NextResponse.redirect(redirectUrl);
         appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
         return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);

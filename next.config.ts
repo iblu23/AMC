@@ -158,7 +158,9 @@ const nextConfig: NextConfig = {
             },
         ],
         deviceSizes: [360, 414, 640, 750, 828, 1080, 1200, 1440, 1536, 1920, 2048, 2560],
-        imageSizes: [16, 24, 32, 40, 48, 56, 64, 72, 96, 128, 160, 192, 256, 320, 384, 480, 512, 640],
+        imageSizes: [
+            16, 24, 32, 40, 48, 56, 64, 72, 96, 128, 160, 192, 256, 320, 384, 480, 512, 640,
+        ],
         qualities: [45, 60, 75, 85, 90],
         minimumCacheTTL: 60 * 60 * 24 * 90, // 90 days
     },
@@ -423,9 +425,16 @@ const nextConfig: NextConfig = {
             // Polish locale — redirect English-segment paths to their Polish equivalents
             { source: '/pl/news', destination: '/pl/aktualnosci', permanent: true },
             { source: '/pl/news/:path+', destination: '/pl/aktualnosci/:path*', permanent: true },
+            // /pl/procedures listing was missing a redirect (only slug+ was covered), causing
+            // next-intl to handle it with a 307 rather than a cacheable 301.
+            { source: '/pl/procedures', destination: '/pl/zabiegi', permanent: true },
             { source: '/pl/procedures/:slug+', destination: '/pl/zabiegi/:slug*', permanent: true },
             { source: '/pl/patients', destination: '/pl/dla-pacjentow', permanent: true },
-            { source: '/pl/patients/:path+', destination: '/pl/dla-pacjentow/:path*', permanent: true },
+            {
+                source: '/pl/patients/:path+',
+                destination: '/pl/dla-pacjentow/:path*',
+                permanent: true,
+            },
             { source: '/pl/team', destination: '/pl/zespol', permanent: true },
             { source: '/pl/team/:path+', destination: '/pl/zespol/:path*', permanent: true },
 
@@ -434,7 +443,11 @@ const nextConfig: NextConfig = {
             { source: '/en/aktualnosci/:path+', destination: '/en/news/:path*', permanent: true },
             { source: '/en/zabiegi/:slug+', destination: '/en/procedures/:slug*', permanent: true },
             { source: '/en/dla-pacjentow', destination: '/en/patients', permanent: true },
-            { source: '/en/dla-pacjentow/:path+', destination: '/en/patients/:path*', permanent: true },
+            {
+                source: '/en/dla-pacjentow/:path+',
+                destination: '/en/patients/:path*',
+                permanent: true,
+            },
             { source: '/en/zespol', destination: '/en/team', permanent: true },
             { source: '/en/zespol/:path+', destination: '/en/team/:path*', permanent: true },
 
@@ -443,7 +456,11 @@ const nextConfig: NextConfig = {
             { source: '/de/aktualnosci/:path+', destination: '/de/news/:path*', permanent: true },
             { source: '/de/zabiegi/:slug+', destination: '/de/procedures/:slug*', permanent: true },
             { source: '/de/dla-pacjentow', destination: '/de/patients', permanent: true },
-            { source: '/de/dla-pacjentow/:path+', destination: '/de/patients/:path*', permanent: true },
+            {
+                source: '/de/dla-pacjentow/:path+',
+                destination: '/de/patients/:path*',
+                permanent: true,
+            },
             { source: '/de/zespol', destination: '/de/team', permanent: true },
             { source: '/de/zespol/:path+', destination: '/de/team/:path*', permanent: true },
         ];
