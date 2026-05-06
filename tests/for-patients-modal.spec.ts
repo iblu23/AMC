@@ -25,6 +25,7 @@ test.describe('For Patients modal responsiveness', () => {
                 left: rect.left,
                 width: rect.width,
                 viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
                 documentScrollWidth: document.documentElement.scrollWidth,
                 documentClientWidth: document.documentElement.clientWidth,
             };
@@ -35,6 +36,10 @@ test.describe('For Patients modal responsiveness', () => {
         expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
         expect(metrics.width).toBeLessThanOrEqual(metrics.viewportWidth + 1);
         expect(metrics.documentScrollWidth).toBeLessThanOrEqual(metrics.documentClientWidth + 1);
+
+        if (testInfo.project.name === 'iphone-safari') {
+            expect(metrics.top).toBeLessThan(metrics.viewportHeight * 0.25);
+        }
 
         const closeButton = dialog.getByRole('button', { name: /close|zamknij/i });
         await expect(closeButton).toBeInViewport();
