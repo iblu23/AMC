@@ -5,7 +5,7 @@ import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { contentTranslations, patientContent } from '@/db/schema';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import { toPatientContentApiRow } from './_lib';
+import { safePatientContentColumns, toPatientContentApiRow } from './_lib';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -45,7 +45,7 @@ async function GETHandler(request: NextRequest) {
         const total = Number(countRows[0]?.total ?? 0);
 
         const rows = await db
-            .select()
+            .select(safePatientContentColumns)
             .from(patientContent)
             .where(where)
             .orderBy(asc(patientContent.orderIndex), desc(patientContent.createdAt))
@@ -166,7 +166,7 @@ async function POSTHandler(request: NextRequest) {
                 isPublished,
                 publishedAt,
             })
-            .returning();
+            .returning(safePatientContentColumns);
         const created = createdRows[0];
 
         return success(toPatientContentApiRow(created));

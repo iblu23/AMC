@@ -5,7 +5,7 @@ import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { contentTranslations, patientContent } from '@/db/schema';
 import { and, eq } from 'drizzle-orm';
-import { toPatientContentApiRow } from '../_lib';
+import { safePatientContentColumns, toPatientContentApiRow } from '../_lib';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -15,7 +15,7 @@ async function GETHandler(_request: NextRequest, { params }: { params: Promise<{
     try {
         const { id } = await params;
         const rows = await db
-            .select()
+            .select(safePatientContentColumns)
             .from(patientContent)
             .where(eq(patientContent.id, Number.parseInt(id, 10)))
             .limit(1);
@@ -44,7 +44,7 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
         const numId = Number.parseInt(id, 10);
 
         const existingRows = await db
-            .select()
+            .select(safePatientContentColumns)
             .from(patientContent)
             .where(eq(patientContent.id, numId))
             .limit(1);
@@ -122,7 +122,7 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
                 updatedAt: new Date(),
             })
             .where(eq(patientContent.id, numId))
-            .returning();
+            .returning(safePatientContentColumns);
 
         return success(updatedRows[0] ? toPatientContentApiRow(updatedRows[0]) : null);
     } catch (e) {
