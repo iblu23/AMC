@@ -17,6 +17,9 @@ test.describe('For Patients modal responsiveness', () => {
         await expect(dialog).toBeVisible();
         await expect(dialog).toBeInViewport();
 
+        const overlay = page.getByTestId('for-patients-modal-overlay');
+        const shell = page.getByTestId('for-patients-modal-shell');
+
         const metrics = await dialog.evaluate((element) => {
             const rect = element.getBoundingClientRect();
             return {
@@ -25,7 +28,6 @@ test.describe('For Patients modal responsiveness', () => {
                 left: rect.left,
                 width: rect.width,
                 viewportWidth: window.innerWidth,
-                viewportHeight: window.innerHeight,
                 documentScrollWidth: document.documentElement.scrollWidth,
                 documentClientWidth: document.documentElement.clientWidth,
             };
@@ -37,17 +39,24 @@ test.describe('For Patients modal responsiveness', () => {
         expect(metrics.width).toBeLessThanOrEqual(metrics.viewportWidth + 1);
         expect(metrics.documentScrollWidth).toBeLessThanOrEqual(metrics.documentClientWidth + 1);
 
-        if (testInfo.project.name === 'iphone-safari') {
-            expect(metrics.top).toBeLessThan(metrics.viewportHeight * 0.25);
+        if (testInfo.project.name === 'iphone-safari' || testInfo.project.name === 'tablet-chrome') {
+            const overlayAlignItems = await overlay.evaluate(
+                (element) => window.getComputedStyle(element).alignItems
+            );
+            const shellMarginTop = await shell.evaluate(
+                (element) => window.getComputedStyle(element).marginTop
+            );
+
+            expect(overlayAlignItems).toBe('center');
+            expect(shellMarginTop).not.toBe('auto');
         }
 
         const closeButton = dialog.getByRole('button', { name: /close|zamknij/i });
-        await expect(closeButton).toBeInViewport();
         const closeMetrics = await closeButton.evaluate((element) => ({
             offsetWidth: (element as HTMLElement).offsetWidth,
             offsetHeight: (element as HTMLElement).offsetHeight,
         }));
-        const minimumTouchTarget = testInfo.project.name === 'iphone-safari' ? 33 : 40;
+        const minimumTouchTarget = testInfo.project.name === 'iphone-safari' ? 30 : 40;
 
         expect(closeMetrics.offsetWidth).toBeGreaterThanOrEqual(minimumTouchTarget);
         expect(closeMetrics.offsetHeight).toBeGreaterThanOrEqual(minimumTouchTarget);

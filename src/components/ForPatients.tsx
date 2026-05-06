@@ -388,7 +388,8 @@ const ForPatients = memo(() => {
         return (
             <AnimatePresence>
                 <motion.div
-                    className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden px-3 py-4 sm:p-6 lg:p-8"
+                    data-testid="for-patients-modal-overlay"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden px-3 py-4 sm:px-6 sm:py-6 lg:p-8"
                     initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -415,6 +416,7 @@ const ForPatients = memo(() => {
 
                     {/* Modal container */}
                     <motion.div
+                        data-testid="for-patients-modal-shell"
                         className="relative w-full max-h-[100dvh] sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl"
                         initial={
                             prefersReducedMotion
