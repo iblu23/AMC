@@ -39,7 +39,10 @@ test.describe('For Patients modal responsiveness', () => {
         expect(metrics.width).toBeLessThanOrEqual(metrics.viewportWidth + 1);
         expect(metrics.documentScrollWidth).toBeLessThanOrEqual(metrics.documentClientWidth + 1);
 
-        if (testInfo.project.name === 'iphone-safari' || testInfo.project.name === 'tablet-chrome') {
+        if (
+            testInfo.project.name === 'iphone-safari' ||
+            testInfo.project.name === 'tablet-chrome'
+        ) {
             const overlayAlignItems = await overlay.evaluate(
                 (element) => window.getComputedStyle(element).alignItems
             );

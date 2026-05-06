@@ -59,7 +59,10 @@ export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
     services: ['name', 'description', 'category'],
     procedure_steps: ['title', 'instructions'],
     gallery_sections: ['title', 'description'],
-    patient_content: ['title', 'summary', 'content'],
+    // `seo_title` and `seo_description` are stored flat in content_translations and
+    // merged back into `seo_metadata.seoTitle` / `seo_metadata.metaDescription` at
+    // read time by the /api/patient-content GET handler.
+    patient_content: ['title', 'summary', 'content', 'seo_title', 'seo_description'],
     price_catalog_entries: [
         'name',
         'category',

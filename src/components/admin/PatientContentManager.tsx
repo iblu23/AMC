@@ -364,11 +364,19 @@ function ContentItemsList({
                                 { key: 'title', label: 'Tytuł', type: 'text' },
                                 { key: 'summary', label: 'Podsumowanie', type: 'textarea' },
                                 { key: 'content', label: 'Treść', type: 'textarea' },
+                                { key: 'seo_title', label: '🔍 Tytuł SEO', type: 'text' },
+                                {
+                                    key: 'seo_description',
+                                    label: '🔍 Meta description',
+                                    type: 'textarea',
+                                },
                             ]}
                             sourceValues={{
                                 title: item.title,
                                 summary: item.summary || '',
                                 content: item.content || '',
+                                seo_title: item.seo_metadata?.seoTitle || '',
+                                seo_description: item.seo_metadata?.metaDescription || '',
                             }}
                         />
                     </div>
@@ -1335,6 +1343,71 @@ export default function PatientContentManager() {
                                     </div>
                                 )}
                             </div>
+
+                            {/* Translations Card — only available when editing an existing item */}
+                            {editing && (
+                                <div className="bg-white rounded-xl border border-[#E2E6EA] shadow-sm p-5">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <Languages size={18} className="text-[#1D5394]" />
+                                        <h3 className="text-base font-semibold text-[#1A2332]">
+                                            Tłumaczenia
+                                        </h3>
+                                        <span className="ml-auto text-xs text-[#5A6A7E]">
+                                            Treści widoczne dla pacjentów w każdym języku
+                                        </span>
+                                    </div>
+                                    <p className="mb-4 text-sm text-[#5A6A7E]">
+                                        Użyj przycisku <strong>Auto-tłumacz (Hugging Face)</strong>,
+                                        aby automatycznie przetłumaczyć wpis na angielski i
+                                        niemiecki, a następnie przejrzyj i zatwierdź każde pole.
+                                    </p>
+                                    <TranslationTabs
+                                        entityType="patient_content"
+                                        entityId={editing.id}
+                                        fields={[
+                                            {
+                                                key: 'title',
+                                                label: '📋 Tytuł',
+                                                type: 'text',
+                                                placeholder: 'Tytuł widoczny na karcie pacjenta',
+                                            },
+                                            {
+                                                key: 'summary',
+                                                label: '📝 Podsumowanie (karta pacjenta)',
+                                                type: 'textarea',
+                                                placeholder: 'Krótki opis widoczny na liście',
+                                            },
+                                            {
+                                                key: 'content',
+                                                label: '📄 Treść szczegółowa',
+                                                type: 'textarea',
+                                                placeholder: 'Pełna treść artykułu / poradnika',
+                                            },
+                                            {
+                                                key: 'seo_title',
+                                                label: '🔍 Tytuł SEO — zakładka + wyniki Google',
+                                                type: 'text',
+                                                placeholder:
+                                                    'Tytuł strony w wynikach wyszukiwania (max 60 znaków)',
+                                            },
+                                            {
+                                                key: 'seo_description',
+                                                label: '🔍 Meta description — opis pod tytułem w Google',
+                                                type: 'textarea',
+                                                placeholder:
+                                                    'Krótki opis w wynikach wyszukiwania (max 160 znaków)',
+                                            },
+                                        ]}
+                                        sourceValues={{
+                                            title: formData.title,
+                                            summary: formData.summary,
+                                            content: formData.content,
+                                            seo_title: formData.seo_metadata.seoTitle,
+                                            seo_description: formData.seo_metadata.metaDescription,
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         {/* Modal footer */}

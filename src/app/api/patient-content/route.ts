@@ -79,7 +79,27 @@ async function GETHandler(request: NextRequest) {
                 const fields = tMap.get(String(row.id));
                 if (fields) {
                     for (const [field, value] of fields) {
-                        if (value) (row as Record<string, unknown>)[field] = value;
+                        if (!value) continue;
+                        // seo_title / seo_description are stored flat in content_translations
+                        // but must be delivered inside seo_metadata so the frontend shape
+                        // stays consistent regardless of locale.
+                        if (field === 'seo_title') {
+                            const existing =
+                                (row.seo_metadata as Record<string, unknown> | null) ?? {};
+                            (row as Record<string, unknown>).seo_metadata = {
+                                ...existing,
+                                seoTitle: value,
+                            };
+                        } else if (field === 'seo_description') {
+                            const existing =
+                                (row.seo_metadata as Record<string, unknown> | null) ?? {};
+                            (row as Record<string, unknown>).seo_metadata = {
+                                ...existing,
+                                metaDescription: value,
+                            };
+                        } else {
+                            (row as Record<string, unknown>)[field] = value;
+                        }
                     }
                 }
             }
