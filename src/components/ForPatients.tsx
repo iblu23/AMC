@@ -1,7 +1,14 @@
 'use client';
 
-import { memo, useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence, LayoutGroup, type Variants } from 'framer-motion';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+    motion,
+    AnimatePresence,
+    LayoutGroup,
+    useReducedMotion,
+    type Variants,
+} from 'framer-motion';
 import {
     ClipboardList,
     Bed,
@@ -16,6 +23,7 @@ import {
     ArrowRight,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import SectionIntroPanel from './SectionIntroPanel';
 import { SharedElement } from './motion/SharedElement';
 
@@ -81,24 +89,68 @@ interface SelectedContent {
     sharedLayoutKey: string;
 }
 
-const cardVariants: Variants = {
-    hidden: { opacity: 0, y: 40, scale: 0.95 },
-    visible: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        transition: {
-            duration: 0.7,
-            delay: i * 0.12,
-            ease: [0.22, 1, 0.36, 1] as const,
-        },
-    }),
-};
-
 const ForPatients = memo(() => {
     const { t, i18n } = useTranslation();
+    const prefersReducedMotion = useReducedMotion();
+    const [isMounted, setIsMounted] = useState(false);
+    const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
     const [dynamicItems, setDynamicItems] = useState<PatientContentItem[] | null>(null);
     const [selectedContent, setSelectedContent] = useState<SelectedContent | null>(null);
+    const modalRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const triggerButtonRef = useRef<HTMLButtonElement | null>(null);
+
+    useFocusTrap(modalRef, !!selectedContent);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    useEffect(() => {
+        const updateViewportSize = () => {
+            setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+        };
+
+        updateViewportSize();
+        window.addEventListener('resize', updateViewportSize, { passive: true });
+        window.addEventListener('orientationchange', updateViewportSize, { passive: true });
+
+        return () => {
+            window.removeEventListener('resize', updateViewportSize);
+            window.removeEventListener('orientationchange', updateViewportSize);
+        };
+    }, []);
+
+    const modalVerticalPadding =
+        viewportSize.width >= 1024 ? 64 : viewportSize.width >= 640 ? 48 : 16;
+    const modalMaxHeight =
+        viewportSize.height > modalVerticalPadding
+            ? `${Math.max(viewportSize.height - modalVerticalPadding, 320)}px`
+            : undefined;
+
+    const cardVariants: Variants = prefersReducedMotion
+        ? {
+              hidden: { opacity: 1, y: 0, scale: 1 },
+              visible: () => ({
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  transition: { duration: 0.01 },
+              }),
+          }
+        : {
+              hidden: { opacity: 0, y: 40, scale: 0.95 },
+              visible: (i: number) => ({
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  transition: {
+                      duration: 0.7,
+                      delay: i * 0.12,
+                      ease: [0.22, 1, 0.36, 1] as const,
+                  },
+              }),
+          };
 
     useEffect(() => {
         const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
@@ -124,10 +176,13 @@ const ForPatients = memo(() => {
         };
         const orig = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+        const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 80);
         document.addEventListener('keydown', onKey);
         return () => {
+            window.clearTimeout(focusTimer);
             document.body.style.overflow = orig;
             document.removeEventListener('keydown', onKey);
+            triggerButtonRef.current?.focus();
         };
     }, [selectedContent, handleCloseModal]);
 
@@ -144,32 +199,39 @@ const ForPatients = memo(() => {
         const gradient = ICON_GRADIENT[iconKey] || ICON_GRADIENT.FileText;
 
         return (
-            <motion.div
+            <motion.button
                 key={key}
+                type="button"
                 custom={index}
                 variants={cardVariants}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: '-40px' }}
-                whileHover={{
-                    y: -8,
-                    transition: { duration: 0.35, ease: 'easeOut' },
-                }}
-                onClick={() =>
+                whileHover={
+                    prefersReducedMotion
+                        ? undefined
+                        : {
+                              y: -8,
+                              transition: { duration: 0.35, ease: 'easeOut' },
+                          }
+                }
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                onClick={(event) => {
+                    triggerButtonRef.current = event.currentTarget;
                     setSelectedContent({
                         title,
                         summary,
                         content,
                         icon_key: iconKey,
                         sharedLayoutKey: `for-patients-${String(key)}`,
-                    })
-                }
-                className="group relative cursor-pointer"
-                style={{ willChange: 'transform' }}
+                    });
+                }}
+                aria-haspopup="dialog"
+                className="group relative block w-full touch-manipulation rounded-[1.75rem] text-left transition-transform duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 focus-visible:ring-offset-4 focus-visible:ring-offset-[rgba(255,253,250,0.95)] active:scale-[0.99]"
             >
                 {/* Layer 0: Ambient glow behind card */}
                 <div
-                    className="absolute -inset-3 rounded-[2rem] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                    className="absolute -inset-3 hidden rounded-[2rem] blur-2xl opacity-0 transition-opacity duration-700 sm:block group-hover:opacity-100"
                     style={{
                         background: `radial-gradient(ellipse at center, ${gradient.from} 0%, transparent 70%)`,
                     }}
@@ -188,10 +250,11 @@ const ForPatients = memo(() => {
 
                 {/* Layer 2: Main glass panel */}
                 <div
-                    className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-white/50 via-white/35 to-white/45 dark:from-white/10 dark:via-white/5 dark:to-white/12 backdrop-blur-2xl group-hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] shadow-[0_8px_32px_-8px_rgba(0,0,0,0.08)] transition-shadow duration-500"
+                    className="relative overflow-hidden rounded-[1.75rem] bg-[rgba(255,253,250,0.92)] shadow-[0_8px_32px_-8px_rgba(0,0,0,0.08)] transition-shadow duration-500 supports-[backdrop-filter:blur(0px)]:bg-gradient-to-br supports-[backdrop-filter:blur(0px)]:from-white/50 supports-[backdrop-filter:blur(0px)]:via-white/35 supports-[backdrop-filter:blur(0px)]:to-white/45 supports-[backdrop-filter:blur(0px)]:backdrop-blur-2xl dark:bg-[rgba(37,27,25,0.9)] dark:supports-[backdrop-filter:blur(0px)]:from-white/10 dark:supports-[backdrop-filter:blur(0px)]:via-white/5 dark:supports-[backdrop-filter:blur(0px)]:to-white/12 group-hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)]"
                     style={{
                         boxShadow:
                             '0 8px 32px -8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.1)',
+                        WebkitBackdropFilter: 'blur(24px)',
                     }}
                 >
                     {/* Inner radial highlights */}
@@ -205,7 +268,7 @@ const ForPatients = memo(() => {
 
                     {/* Noise texture */}
                     <div
-                        className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
+                        className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block"
                         style={{
                             backgroundImage:
                                 "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
@@ -215,7 +278,7 @@ const ForPatients = memo(() => {
 
                     {/* Top accent line */}
                     <div
-                        className="absolute top-0 inset-x-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                        className="absolute inset-x-0 top-0 h-px opacity-0 transition-opacity duration-700 group-hover:opacity-100"
                         style={{
                             background:
                                 'linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.4) 20%, rgba(206,162,119,0.4) 80%, transparent 100%)',
@@ -223,9 +286,9 @@ const ForPatients = memo(() => {
                     />
 
                     {/* Card content */}
-                    <div className="relative z-10 p-8 sm:p-10 flex flex-col items-center text-center min-h-[320px]">
+                    <div className="relative z-10 flex min-h-[280px] flex-col items-center p-6 text-center sm:min-h-[300px] sm:p-8 lg:min-h-[320px] lg:p-10">
                         {/* Icon container with glow */}
-                        <div className="relative mb-8">
+                        <div className="relative mb-6 sm:mb-8">
                             <div
                                 className="absolute -inset-4 rounded-full blur-xl opacity-30 group-hover:opacity-50 transition-opacity duration-500"
                                 style={{
@@ -247,7 +310,7 @@ const ForPatients = memo(() => {
 
                         {/* Title */}
                         <SharedElement layoutId={`for-patients-title-${String(key)}`}>
-                            <h3 className="font-script text-lg sm:text-xl font-semibold text-foreground mb-4 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors duration-300">
+                            <h3 className="mb-4 font-script text-base font-semibold uppercase leading-tight tracking-[0.22em] text-foreground transition-colors duration-300 group-hover:text-primary sm:text-lg lg:text-xl">
                                 {title}
                             </h3>
                         </SharedElement>
@@ -260,12 +323,12 @@ const ForPatients = memo(() => {
                         </div>
 
                         {/* Summary text */}
-                        <p className="text-foreground/70 text-sm leading-relaxed flex-1 line-clamp-4">
+                        <p className="flex-1 text-sm leading-relaxed text-foreground/70 sm:text-[0.95rem] line-clamp-4">
                             {summary}
                         </p>
 
                         {/* CTA hint */}
-                        <div className="mt-6 flex items-center gap-1.5 text-xs font-medium text-primary/60 uppercase tracking-wider opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-400">
+                        <div className="mt-6 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.18em] text-primary/60 opacity-100 transition-all duration-200 ease-in-out lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 motion-reduce:transition-none">
                             <span>{t('buttons.learnMore', 'Learn More')}</span>
                             <ArrowRight
                                 size={12}
@@ -275,15 +338,17 @@ const ForPatients = memo(() => {
                     </div>
 
                     {/* Hover shimmer */}
-                    <div
-                        className="absolute inset-0 pointer-events-none rounded-[1.75rem] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-                        style={{
-                            background:
-                                'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%)',
-                        }}
-                    />
+                    {!prefersReducedMotion ? (
+                        <div
+                            className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] opacity-0 transition-opacity duration-700 sm:block group-hover:opacity-100"
+                            style={{
+                                background:
+                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%)',
+                            }}
+                        />
+                    ) : null}
                 </div>
-            </motion.div>
+            </motion.button>
         );
     };
 
@@ -323,17 +388,17 @@ const ForPatients = memo(() => {
         return (
             <AnimatePresence>
                 <motion.div
-                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 lg:p-8"
-                    initial={{ opacity: 0 }}
+                    className="fixed inset-0 z-[9999] flex items-end justify-center overflow-hidden p-0 sm:items-center sm:p-6 lg:p-8"
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.4, ease: 'easeOut' }}
                 >
                     {/* Layered luxury backdrop */}
                     <motion.div
                         className="absolute inset-0"
                         onClick={handleCloseModal}
-                        initial={{ opacity: 0 }}
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         aria-hidden="true"
@@ -350,19 +415,30 @@ const ForPatients = memo(() => {
 
                     {/* Modal container */}
                     <motion.div
-                        className="relative w-full max-w-2xl"
-                        initial={{ scale: 0.9, opacity: 0, y: 32 }}
+                        className="relative mt-auto max-h-[100dvh] w-full sm:mt-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl"
+                        initial={
+                            prefersReducedMotion
+                                ? { opacity: 1, y: 0, scale: 1 }
+                                : { scale: 0.96, opacity: 0, y: 32 }
+                        }
                         animate={{ scale: 1, opacity: 1, y: 0 }}
-                        exit={{ scale: 0.9, opacity: 0, y: 32 }}
-                        transition={{ type: 'spring', damping: 30, stiffness: 280 }}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="patient-modal-title"
+                        exit={
+                            prefersReducedMotion
+                                ? { opacity: 0, y: 0, scale: 1 }
+                                : { scale: 0.98, opacity: 0, y: 24 }
+                        }
+                        transition={
+                            prefersReducedMotion
+                                ? { duration: 0.01 }
+                                : { type: 'spring', damping: 30, stiffness: 280 }
+                        }
+                        onClick={(event) => event.stopPropagation()}
+                        style={modalMaxHeight ? { maxHeight: modalMaxHeight } : undefined}
                     >
                         <div className="relative group">
                             {/* Layer 0: Deep ambient glow */}
                             <div
-                                className="absolute -inset-8 rounded-[3rem] blur-3xl"
+                                className="absolute -inset-8 hidden rounded-[3rem] blur-3xl sm:block"
                                 style={{
                                     background:
                                         'radial-gradient(ellipse at center, rgba(139,92,246,0.15) 0%, rgba(139,92,246,0.05) 40%, transparent 70%)',
@@ -371,7 +447,7 @@ const ForPatients = memo(() => {
 
                             {/* Layer 1: Warm accent glow */}
                             <div
-                                className="absolute -inset-4 rounded-[2.5rem] blur-2xl"
+                                className="absolute -inset-4 hidden rounded-[2.5rem] blur-2xl sm:block"
                                 style={{
                                     background:
                                         'radial-gradient(ellipse at 30% 20%, rgba(206,162,119,0.18) 0%, transparent 55%)',
@@ -380,7 +456,7 @@ const ForPatients = memo(() => {
 
                             {/* Layer 2: Purple-gold glow ring */}
                             <div
-                                className="absolute -inset-1 rounded-[2.25rem] blur-lg"
+                                className="absolute -inset-1 hidden rounded-[2.25rem] blur-lg sm:block"
                                 style={{
                                     background:
                                         'linear-gradient(135deg, var(--glow-color-1-hex, rgba(139,92,246,0.3)) 0%, var(--glow-color-2-hex, rgba(206,162,119,0.3)) 100%)',
@@ -400,18 +476,26 @@ const ForPatients = memo(() => {
                             </div>
 
                             {/* Layer 4: Main glass panel */}
-                            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-medical shadow-2xl border border-primary/10">
-                                <div className="relative z-10">
+                            <div
+                                ref={modalRef}
+                                className="relative overflow-hidden rounded-[1.75rem] border border-primary/10 bg-gradient-medical shadow-2xl sm:rounded-[2rem]"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="patient-modal-title"
+                            >
+                                <div className="relative z-10 flex max-h-[100dvh] flex-col sm:max-h-[calc(100dvh-3rem)]">
                                     <div
-                                        className="rounded-[2rem] bg-gradient-to-br from-white/50 via-white/35 to-white/45 dark:from-white/12 dark:via-white/6 dark:to-white/18 backdrop-blur-2xl"
+                                        className="flex max-h-[100dvh] flex-col rounded-[1.75rem] bg-[rgba(255,253,250,0.95)] supports-[backdrop-filter:blur(0px)]:bg-gradient-to-br supports-[backdrop-filter:blur(0px)]:from-white/50 supports-[backdrop-filter:blur(0px)]:via-white/35 supports-[backdrop-filter:blur(0px)]:to-white/45 supports-[backdrop-filter:blur(0px)]:backdrop-blur-2xl dark:bg-[rgba(37,27,25,0.92)] dark:supports-[backdrop-filter:blur(0px)]:from-white/12 dark:supports-[backdrop-filter:blur(0px)]:via-white/6 dark:supports-[backdrop-filter:blur(0px)]:to-white/18 sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2rem]"
                                         style={{
                                             boxShadow:
                                                 '0 25px 60px -12px rgba(0,0,0,0.15), 0 12px 24px -8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.1)',
+                                            WebkitBackdropFilter: 'blur(24px)',
+                                            maxHeight: modalMaxHeight,
                                         }}
                                     >
                                         {/* Inner radial highlights */}
                                         <div
-                                            className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                            className="pointer-events-none absolute inset-0 rounded-[1.75rem] sm:rounded-[2rem]"
                                             style={{
                                                 background:
                                                     'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206,162,119,0.06) 0%, transparent 40%)',
@@ -420,7 +504,7 @@ const ForPatients = memo(() => {
 
                                         {/* Noise texture overlay */}
                                         <div
-                                            className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                            className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block sm:rounded-[2rem]"
                                             style={{
                                                 backgroundImage:
                                                     "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
@@ -431,10 +515,10 @@ const ForPatients = memo(() => {
                                         {/* Top accent line */}
                                         <motion.div
                                             className="absolute top-0 inset-x-0 h-px"
-                                            initial={{ scaleX: 0 }}
+                                            initial={prefersReducedMotion ? false : { scaleX: 0 }}
                                             animate={{ scaleX: 1 }}
                                             transition={{
-                                                duration: 1.2,
+                                                duration: prefersReducedMotion ? 0.01 : 1.2,
                                                 delay: 0.3,
                                                 ease: 'easeOut',
                                             }}
@@ -445,8 +529,8 @@ const ForPatients = memo(() => {
                                         />
 
                                         {/* Header */}
-                                        <div className="flex items-start justify-between p-7 sm:p-9 pb-0">
-                                            <div className="flex items-center gap-5">
+                                        <div className="flex items-start justify-between gap-4 p-5 pb-0 sm:p-7 sm:pb-0 lg:p-9 lg:pb-0">
+                                            <div className="flex min-w-0 items-start gap-4 pr-3 sm:gap-5 sm:pr-10">
                                                 <div className="relative flex-shrink-0">
                                                     {/* Icon ambient glow */}
                                                     <div
@@ -473,7 +557,7 @@ const ForPatients = memo(() => {
                                                     >
                                                         <h2
                                                             id="patient-modal-title"
-                                                            className="font-script text-xl sm:text-2xl font-semibold text-foreground uppercase tracking-widest leading-tight"
+                                                            className="font-script text-lg font-semibold uppercase leading-tight tracking-[0.18em] text-foreground sm:text-xl lg:text-2xl"
                                                         >
                                                             {selectedContent.title}
                                                         </h2>
@@ -500,18 +584,28 @@ const ForPatients = memo(() => {
                                                 </div>
                                             </div>
                                             <motion.button
+                                                ref={closeButtonRef}
                                                 onClick={handleCloseModal}
-                                                className="p-2.5 rounded-full bg-white/20 dark:bg-white/5 hover:bg-white/40 dark:hover:bg-white/10 backdrop-blur-sm border border-white/20 transition-colors duration-300 mt-1 shadow-sm"
-                                                whileHover={{ scale: 1.1, rotate: 90 }}
-                                                whileTap={{ scale: 0.9 }}
+                                                className="mt-0.5 flex items-center justify-center rounded-full border border-white/20 bg-white/20 shadow-sm transition-colors duration-300 hover:bg-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 dark:bg-white/5 dark:hover:bg-white/10"
+                                                whileHover={
+                                                    prefersReducedMotion
+                                                        ? undefined
+                                                        : { scale: 1.05, rotate: 90 }
+                                                }
+                                                whileTap={
+                                                    prefersReducedMotion
+                                                        ? undefined
+                                                        : { scale: 0.94 }
+                                                }
                                                 aria-label={t('buttons.close')}
+                                                style={{ width: '48px', height: '48px' }}
                                             >
                                                 <X className="w-4.5 h-4.5 text-foreground/50" />
                                             </motion.button>
                                         </div>
 
                                         {/* Separator */}
-                                        <div className="mx-7 sm:mx-9 mt-5">
+                                        <div className="mx-5 mt-4 sm:mx-7 sm:mt-5 lg:mx-9">
                                             <div
                                                 className="h-px"
                                                 style={{
@@ -522,16 +616,23 @@ const ForPatients = memo(() => {
                                         </div>
 
                                         {/* Content area */}
-                                        <div className="p-7 sm:p-9 pt-5 sm:pt-6 max-h-[60vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#cea277]/20 scrollbar-track-transparent">
+                                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pt-4 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#cea277]/20 [-webkit-overflow-scrolling:touch] sm:p-7 sm:pt-5 lg:p-9 lg:pt-6">
                                             {selectedContent.summary && (
                                                 <motion.p
                                                     className="text-foreground/80 text-base sm:text-lg leading-relaxed mb-7 font-medium tracking-wide"
                                                     style={{
                                                         textShadow: '0 1px 2px rgba(0,0,0,0.04)',
                                                     }}
-                                                    initial={{ opacity: 0, y: 12 }}
+                                                    initial={
+                                                        prefersReducedMotion
+                                                            ? false
+                                                            : { opacity: 0, y: 12 }
+                                                    }
                                                     animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ duration: 0.5, delay: 0.2 }}
+                                                    transition={{
+                                                        duration: prefersReducedMotion ? 0.01 : 0.5,
+                                                        delay: 0.2,
+                                                    }}
                                                 >
                                                     {selectedContent.summary}
                                                 </motion.p>
@@ -539,21 +640,41 @@ const ForPatients = memo(() => {
                                             {selectedContent.content && (
                                                 <motion.div
                                                     className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-[0.9375rem] leading-[1.8] [&_p]:mb-5 [&_ul]:mb-5 [&_ol]:mb-5 [&_li]:mb-1.5 [&_h2]:font-script [&_h2]:tracking-wider [&_h2]:text-foreground/90 [&_h3]:font-script [&_h3]:tracking-wider [&_h3]:text-foreground/85 [&_strong]:text-foreground/90 [&_a]:text-[#cea277] [&_a]:underline-offset-2 [&_a]:decoration-[#cea277]/30 [&_a:hover]:decoration-[#cea277]/60 [&_blockquote]:border-l-[#cea277]/30 [&_blockquote]:bg-[#cea277]/[0.04] [&_blockquote]:rounded-r-xl [&_blockquote]:py-3 [&_blockquote]:px-5"
+                                                    style={{ whiteSpace: 'pre-wrap' }}
                                                     dangerouslySetInnerHTML={{
-                                                        __html: selectedContent.content,
+                                                        __html: selectedContent.content.replace(
+                                                            /\n/g,
+                                                            '<br/>'
+                                                        ),
                                                     }}
-                                                    initial={{ opacity: 0, y: 16 }}
+                                                    initial={
+                                                        prefersReducedMotion
+                                                            ? false
+                                                            : { opacity: 0, y: 16 }
+                                                    }
                                                     animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ duration: 0.6, delay: 0.3 }}
+                                                    transition={{
+                                                        duration: prefersReducedMotion ? 0.01 : 0.6,
+                                                        delay: 0.3,
+                                                    }}
                                                 />
                                             )}
                                             {!selectedContent.content &&
                                                 !selectedContent.summary && (
                                                     <motion.div
                                                         className="text-center py-12"
-                                                        initial={{ opacity: 0 }}
+                                                        initial={
+                                                            prefersReducedMotion
+                                                                ? false
+                                                                : { opacity: 0 }
+                                                        }
                                                         animate={{ opacity: 1 }}
-                                                        transition={{ duration: 0.5, delay: 0.3 }}
+                                                        transition={{
+                                                            duration: prefersReducedMotion
+                                                                ? 0.01
+                                                                : 0.5,
+                                                            delay: 0.3,
+                                                        }}
                                                     >
                                                         <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-[#fff7ea]/60 to-[#f9ebd7]/60 flex items-center justify-center ring-1 ring-[#d6c0a0]/20">
                                                             <FileText className="w-5 h-5 text-[#cea277]/60" />
@@ -569,7 +690,7 @@ const ForPatients = memo(() => {
                                         </div>
 
                                         {/* Footer */}
-                                        <div className="px-7 sm:px-9 pb-7 sm:pb-9">
+                                        <div className="px-5 pb-5 sm:px-7 sm:pb-7 lg:px-9 lg:pb-9">
                                             {/* Top border with gradient */}
                                             <div
                                                 className="h-px mb-5"
@@ -590,28 +711,30 @@ const ForPatients = memo(() => {
                                         </div>
 
                                         {/* Entrance shimmer */}
-                                        <motion.div
-                                            className="absolute inset-0 pointer-events-none rounded-[2rem]"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.1) 45%, rgba(206,162,119,0.04) 50%, rgba(255,255,255,0.1) 55%, transparent 65%)',
-                                            }}
-                                            initial={{ x: '-100%' }}
-                                            animate={{ x: '200%' }}
-                                            transition={{
-                                                duration: 2.5,
-                                                delay: 0.6,
-                                                ease: 'easeInOut',
-                                            }}
-                                        />
+                                        {!prefersReducedMotion ? (
+                                            <motion.div
+                                                className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block sm:rounded-[2rem]"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.1) 45%, rgba(206,162,119,0.04) 50%, rgba(255,255,255,0.1) 55%, transparent 65%)',
+                                                }}
+                                                initial={{ x: '-100%' }}
+                                                animate={{ x: '200%' }}
+                                                transition={{
+                                                    duration: 2.5,
+                                                    delay: 0.6,
+                                                    ease: 'easeInOut',
+                                                }}
+                                            />
+                                        ) : null}
 
                                         {/* Bottom accent line */}
                                         <motion.div
                                             className="absolute bottom-0 inset-x-0 h-px"
-                                            initial={{ scaleX: 0 }}
+                                            initial={prefersReducedMotion ? false : { scaleX: 0 }}
                                             animate={{ scaleX: 1 }}
                                             transition={{
-                                                duration: 1.2,
+                                                duration: prefersReducedMotion ? 0.01 : 1.2,
                                                 delay: 0.5,
                                                 ease: 'easeOut',
                                             }}
@@ -632,7 +755,7 @@ const ForPatients = memo(() => {
 
     return (
         <section id="dla-pacjentow" className="py-6 bg-transparent relative">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+            <div className="mx-auto max-w-[1600px] px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24">
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroPanel
@@ -651,12 +774,14 @@ const ForPatients = memo(() => {
 
                 <LayoutGroup id="for-patients-shared-elements">
                     {/* Patient Information Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
+                    <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8 xl:gap-10 md:grid-cols-2">
                         {renderCards()}
                     </div>
 
                     {/* Detail Modal */}
-                    {selectedContent && renderDetailModal()}
+                    {isMounted && selectedContent
+                        ? createPortal(renderDetailModal(), document.body)
+                        : null}
                 </LayoutGroup>
             </div>
         </section>

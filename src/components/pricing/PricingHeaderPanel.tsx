@@ -34,7 +34,6 @@ export interface PricingHeaderPanelProps {
     usingFallbackCurrency?: boolean;
     searchQuery: string;
     priceListFetching: boolean;
-    totalProcedures: number;
     onSearchChange: (value: string) => void;
     onCurrencyChange: (currency: DisplayCurrency) => void;
     onDoctorSelect: (doctorId: number | null) => void;
@@ -133,7 +132,6 @@ function PricingHeaderPanel({
     usingFallbackCurrency = false,
     searchQuery,
     priceListFetching,
-    totalProcedures,
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,

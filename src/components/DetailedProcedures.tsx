@@ -1114,7 +1114,6 @@ const DetailedProcedures = memo(
                             selectedDoctorId={selectedDoctorId}
                             searchQuery={searchQuery}
                             priceListFetching={loading}
-                            totalProcedures={totalProcedures}
                             onSearchChange={setSearchQuery}
                             onCurrencyChange={() => {}}
                             onDoctorSelect={setSelectedDoctorId}

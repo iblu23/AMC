@@ -2,11 +2,8 @@
 
 import { create } from 'zustand';
 import { createJSONStorage, persist, subscribeWithSelector } from 'zustand/middleware';
-import {
-    DEFAULT_PRICE_LIST_VIEW,
-    isPriceListView,
-    type PriceListView,
-} from '@/components/pricing/priceListViewModel';
+
+import type { PriceListView } from '@/components/pricing/priceListViewModel';
 
 const CENNIK_PRICE_LIST_VIEW_STORAGE_KEY = 'amc-pricelist-view';
 const CENNIK_SEARCH_EXPANDED_KEYS_STORAGE_KEY = 'amc-pricelist-search-subsections';

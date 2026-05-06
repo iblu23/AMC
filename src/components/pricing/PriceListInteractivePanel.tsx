@@ -4,10 +4,8 @@ import dynamic from 'next/dynamic';
 import { ChevronRightIcon, SearchIcon, UserIcon } from './PriceListIcons';
 import { memo, type ReactNode } from 'react';
 import type { PricingDoctor, PriceCategory } from '@/services/api';
-import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
-import type { PricelistAnimationConfig } from '@/hooks/usePricelistAnimations';
-import type { UnifiedCategory, UnifiedSubcategoryGroup } from './categoryGrouping';
-import type { PriceListRow, PriceListView } from './priceListViewModel';
+import type { UnifiedSubcategoryGroup } from './categoryGrouping';
+import type { PriceListRow } from './priceListViewModel';
 import type { DisplayCurrency } from '@/lib/currency';
 import type { UnifiedProcedureRow } from '@/lib/pricing/unifiedProcedureGrouping';
 import type { PriceListFilterChip } from './priceListFilters';
@@ -41,14 +39,12 @@ type PriceListInteractivePanelProps = {
     searchQuery: string;
     priceListFetching: boolean;
     totalProcedures: number;
-    priceListView: PriceListView;
     activeLang: string;
     filterChips: PriceListFilterChip[];
     t: TranslateFn;
     onSearchChange: (value: string) => void;
     onCurrencyChange: (currency: DisplayCurrency) => void;
     onDoctorSelect: (doctorId: number | null) => void;
-    onPriceListViewChange: (view: PriceListView) => void;
     onClearFilters: () => void;
     onConsultationCtaClick: () => void;
     isLoading: boolean;
@@ -64,11 +60,7 @@ type PriceListInteractivePanelProps = {
     toggleSearchSubcategory: (key: string) => void;
     expandedSearchSubcategoryKeys: string[];
     selectedDoctorName?: string | null;
-    animConfig: PricelistAnimationConfig;
     flatPriceListRows: PriceListRow[];
-    sortedFilteredCategories: UnifiedCategory[];
-    allExpanded: boolean;
-    procedureCategories: DbProcedureCategory[];
     resultsMotionKey: string;
     renderProcedureRow: (args: {
         procedure: UnifiedProcedureRow;
@@ -76,7 +68,6 @@ type PriceListInteractivePanelProps = {
         procIndex: number;
     }) => ReactNode;
     resolveCategoryLabel: (categoryLabel: string) => string;
-    resolveSubcategoryLabel: (procedure: UnifiedProcedureRow, fallbackLabel: string) => string;
 };
 
 export const PriceListInteractivePanel = memo(function PriceListInteractivePanel({
@@ -89,14 +80,12 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     searchQuery,
     priceListFetching,
     totalProcedures,
-    priceListView,
     activeLang,
     filterChips,
     t,
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,
-    onPriceListViewChange,
     onClearFilters,
     onConsultationCtaClick,
     isLoading,
@@ -112,15 +101,10 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     toggleSearchSubcategory,
     expandedSearchSubcategoryKeys,
     selectedDoctorName,
-    animConfig,
     flatPriceListRows,
-    sortedFilteredCategories,
-    allExpanded,
-    procedureCategories,
     resultsMotionKey,
     renderProcedureRow,
     resolveCategoryLabel,
-    resolveSubcategoryLabel,
 }: PriceListInteractivePanelProps) {
     return (
         <>
@@ -133,7 +117,6 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                     usingFallbackCurrency={usingFallbackCurrency}
                     searchQuery={searchQuery}
                     priceListFetching={priceListFetching}
-                    totalProcedures={totalProcedures}
                     onSearchChange={onSearchChange}
                     onCurrencyChange={onCurrencyChange}
                     onDoctorSelect={onDoctorSelect}
