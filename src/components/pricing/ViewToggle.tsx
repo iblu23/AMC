@@ -36,12 +36,6 @@ export interface ViewToggleProps {
 
 const DEFAULT_OPTIONS: readonly ViewToggleOption[] = [
     {
-        value: 'card',
-        labelKey: 'pricing.viewToggleCard',
-        defaultLabel: 'Karty',
-        icon: 'card',
-    },
-    {
         value: 'list',
         labelKey: 'pricing.viewToggleList',
         defaultLabel: 'Lista',

@@ -41,21 +41,18 @@ export const useCennikViewPreferencesStore = create<CennikViewPreferencesStore>(
     subscribeWithSelector(
         persist(
             (set) => ({
-                priceListView: DEFAULT_PRICE_LIST_VIEW,
-                setPriceListView: (next) =>
-                    set({ priceListView: isPriceListView(next) ? next : DEFAULT_PRICE_LIST_VIEW }),
+                priceListView: 'list',
+                // Force list view only - card view is removed
+                setPriceListView: (_next) => set({ priceListView: 'list' }),
             }),
             {
                 name: CENNIK_PRICE_LIST_VIEW_STORAGE_KEY,
                 partialize: (state) => ({ priceListView: state.priceListView }),
-                merge: (persistedState, currentState) => {
-                    const persisted =
-                        (persistedState as Partial<CennikViewPreferencesStore> | undefined) ?? {};
+                merge: (_persistedState, currentState) => {
+                    // Always force 'list' view, ignore persisted 'card' values from localStorage
                     return {
                         ...currentState,
-                        priceListView: isPriceListView(persisted.priceListView)
-                            ? persisted.priceListView
-                            : currentState.priceListView,
+                        priceListView: 'list',
                     } as CennikViewPreferencesStore;
                 },
             }
@@ -84,8 +81,8 @@ export const useCennikSearchExpansionStore = create<CennikSearchExpansionStore>(
                     const normalizedAllowed = dedupe(allowedKeys);
                     const allowedSet = new Set(normalizedAllowed);
                     set((state) => {
-                        const next = state.expandedSearchSubcategoryKeys.filter(
-                            (value) => allowedSet.has(value)
+                        const next = state.expandedSearchSubcategoryKeys.filter((value) =>
+                            allowedSet.has(value)
                         );
                         if (
                             next.length === state.expandedSearchSubcategoryKeys.length &&

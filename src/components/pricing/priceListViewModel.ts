@@ -42,7 +42,8 @@ export interface PriceListRow extends UnifiedProcedureRow {
 
 export type PriceListSortMode = 'price-asc' | 'price-desc' | 'popularity';
 
-export type PriceListView = 'card' | 'list';
+// Card view removed - list view only
+export type PriceListView = 'list';
 
 export const DEFAULT_PRICE_LIST_VIEW: PriceListView = 'list';
 export const DEFAULT_PRICE_LIST_SORT: PriceListSortMode = 'popularity';
@@ -53,7 +54,7 @@ export const PRICE_LIST_SORT_MODES: readonly PriceListSortMode[] = [
     'price-desc',
 ] as const;
 
-export const PRICE_LIST_VIEWS: readonly PriceListView[] = ['card', 'list'] as const;
+export const PRICE_LIST_VIEWS: readonly PriceListView[] = ['list'] as const;
 
 /* ── Popularity heuristic ─────────────────────────────────────────── */
 

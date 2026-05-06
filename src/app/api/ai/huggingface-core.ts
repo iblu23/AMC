@@ -10,7 +10,7 @@ import {
 import { getChatbotConfig } from '@/server/services/chatbot';
 
 const MAX_RETRIES = 2;
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 90000; // Increased to 90s to account for model loading + generation
 const DEFAULT_HF_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
 
 export type HuggingFaceErrorCode =
@@ -94,12 +94,18 @@ export async function callHuggingFaceWithRetries(
                 clearTimeout(timeoutId);
 
                 if (!text || !text.trim()) {
+                    log.warn('Hugging Face returned empty response', {
+                        route: '/api/ai/huggingface',
+                        attempt,
+                        maxRetries: MAX_RETRIES,
+                        model,
+                    });
                     if (attempt < MAX_RETRIES) {
                         await new Promise((resolve) => setTimeout(resolve, 1000));
                         continue;
                     }
                     throw new HuggingFaceError(
-                        'Hugging Face returned empty response after all retries',
+                        'Hugging Face returned empty response after all retries. The model may be overloaded or the prompt may be too complex.',
                         'empty_response'
                     );
                 }
@@ -121,6 +127,8 @@ export async function callHuggingFaceWithRetries(
                         cleanTextLength: cleanText.length,
                         cleanTextPreview: cleanText.substring(0, 500),
                         extractError: errorDetails,
+                        attempt,
+                        model,
                     });
 
                     if (attempt < MAX_RETRIES) {
@@ -128,7 +136,7 @@ export async function callHuggingFaceWithRetries(
                         continue;
                     }
                     throw new HuggingFaceError(
-                        'Invalid JSON in Hugging Face response',
+                        `Invalid JSON in Hugging Face response after ${MAX_RETRIES + 1} attempts. The model may not be following JSON formatting instructions correctly.`,
                         'parse_error'
                     );
                 }
@@ -172,11 +180,20 @@ export async function callHuggingFaceWithRetries(
 
                 const isAbort = error instanceof Error && error.name === 'AbortError';
                 if (attempt < MAX_RETRIES && isAbort) {
+                    log.warn('Hugging Face request timed out, retrying', {
+                        route: '/api/ai/huggingface',
+                        attempt,
+                        timeoutMs: TIMEOUT_MS,
+                        model,
+                    });
                     continue;
                 }
                 if (attempt >= MAX_RETRIES) {
                     if (isAbort) {
-                        throw new HuggingFaceError('Hugging Face request timed out', 'timeout');
+                        throw new HuggingFaceError(
+                            `Hugging Face request timed out after ${TIMEOUT_MS}ms and ${MAX_RETRIES + 1} attempts. The model may be experiencing cold start delays or overload.`,
+                            'timeout'
+                        );
                     }
                     throw error;
                 }

@@ -14,7 +14,6 @@ import type { PriceListFilterChip } from './priceListFilters';
 import PricingHeaderPanel from './PricingHeaderPanel';
 import RefreshIndicator from './RefreshIndicator';
 import type { ListViewProps } from './ListView';
-import CategoryList from './CategoryList';
 import { ResultsEmptyState } from './ResultsCounter';
 import { color, glass, radius, shadow, typography } from './tokens';
 import { SkeletonBox } from '@/components/SkeletonLoader';
@@ -272,7 +271,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                         <SkeletonBox className="h-14 w-full rounded-2xl" />
                         <SkeletonBox className="h-14 w-full rounded-2xl" />
                     </div>
-                ) : isSearchActive && priceListView === 'card' ? (
+                ) : isSearchActive ? (
                     <div
                         className="relative overflow-hidden rounded-2xl amc-grain"
                         style={{
@@ -407,29 +406,13 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                     <ResultsEmptyState t={t} onClearFilters={onClearFilters} />
                 ) : (
                     <div key={resultsMotionKey} data-testid="price-list-results-motion">
-                        {priceListView === 'list' ? (
-                            <ListView
-                                rows={flatPriceListRows}
-                                selectedCurrency={displayCurrency}
-                                pricingDoctors={pricingDoctors}
-                                t={t}
-                                resolveCategoryLabel={resolveCategoryLabel}
-                            />
-                        ) : (
-                            <CategoryList
-                                categories={sortedFilteredCategories}
-                                allExpanded={allExpanded}
-                                activeLocale={activeLang}
-                                t={t}
-                                animConfig={animConfig}
-                                procedureCategories={procedureCategories}
-                                resolveCategoryLabel={resolveCategoryLabel}
-                                resolveSubcategoryLabel={resolveSubcategoryLabel}
-                                renderProcedureRow={({ catIndex, procedure, procIndex }) =>
-                                    renderProcedureRow({ procedure, catIndex, procIndex })
-                                }
-                            />
-                        )}
+                        <ListView
+                            rows={flatPriceListRows}
+                            selectedCurrency={displayCurrency}
+                            pricingDoctors={pricingDoctors}
+                            t={t}
+                            resolveCategoryLabel={resolveCategoryLabel}
+                        />
                     </div>
                 )}
             </div>

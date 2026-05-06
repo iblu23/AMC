@@ -24,8 +24,9 @@ export type {
 } from './categoryMetadata';
 export { groupProceduresBySubcategory } from './categoryGrouping';
 export type { UnifiedCategory, UnifiedSubcategoryGroup } from './categoryGrouping';
-export { default as ViewToggle } from './ViewToggle';
-export type { ViewToggleProps, ViewToggleOption } from './ViewToggle';
+// ViewToggle removed - list view only
+// export { default as ViewToggle } from './ViewToggle';
+// export type { ViewToggleProps, ViewToggleOption } from './ViewToggle';
 export { default as ListView } from './ListView';
 export type { ListViewProps } from './ListView';
 export { default as PriceTag } from './PriceTag';

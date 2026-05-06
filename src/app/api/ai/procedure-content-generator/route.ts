@@ -1245,8 +1245,15 @@ async function POSTHandler(request: NextRequest) {
 
         const apiKey = await getHuggingFaceApiKey();
         if (!apiKey) {
+            log.error('Hugging Face API key not configured', {
+                route: '/api/ai/procedure-content-generator',
+                mode: payload.mode,
+            });
             return NextResponse.json(
-                { success: false, error: 'Hugging Face API key not configured.' },
+                {
+                    success: false,
+                    error: 'AI service is not configured. Please contact the administrator to add a Hugging Face API key in environment variables (HF_TOKEN or HUGGINGFACE_API_KEY).',
+                },
                 { status: 503 }
             );
         }
@@ -1371,20 +1378,36 @@ async function POSTHandler(request: NextRequest) {
         log.error('Procedure content generation error', {
             route: '/api/ai/procedure-content-generator',
             error: message,
+            mode: (error as { mode?: string }).mode,
+            errorDetails: error instanceof Error ? error.message : String(error),
         });
 
         let status = 500;
+        let userMessage = message;
+
         if (error instanceof HuggingFaceError) {
             if (error.code === 'rate_limit') {
                 status = 429;
+                userMessage = 'AI service quota exceeded. Please wait a few minutes and try again.';
             } else if (error.code === 'timeout') {
                 status = 504;
+                userMessage =
+                    'AI generation timed out. This can happen when the model is cold-starting or overloaded. Please try again in a moment.';
+            } else if (error.code === 'parse_error') {
+                status = 502;
+                userMessage =
+                    'AI returned an invalid response format. The model may not have followed instructions correctly. Please try again or simplify your request.';
+            } else if (error.code === 'empty_response') {
+                status = 502;
+                userMessage =
+                    'AI returned an empty response. The model may be overloaded. Please try again in a moment.';
             } else {
                 status = 502;
+                userMessage = `AI service error: ${error.message}`;
             }
         }
 
-        return NextResponse.json({ success: false, error: message }, { status });
+        return NextResponse.json({ success: false, error: userMessage }, { status });
     }
 }
 
