@@ -9,6 +9,7 @@ import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 function withAgentSecurityHeaders(response: Response): Response {
     response.headers.set('X-Content-Type-Options', 'nosniff');

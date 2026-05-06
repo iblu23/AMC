@@ -11,8 +11,8 @@ import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { safeErrorMessage } from '@/server/utils/safeError';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
-
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 type DataItem = {
     id: number;

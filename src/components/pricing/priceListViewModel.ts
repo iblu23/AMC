@@ -44,7 +44,7 @@ export type PriceListSortMode = 'price-asc' | 'price-desc' | 'popularity';
 
 export type PriceListView = 'card' | 'list';
 
-export const DEFAULT_PRICE_LIST_VIEW: PriceListView = 'card';
+export const DEFAULT_PRICE_LIST_VIEW: PriceListView = 'list';
 export const DEFAULT_PRICE_LIST_SORT: PriceListSortMode = 'popularity';
 
 export const PRICE_LIST_SORT_MODES: readonly PriceListSortMode[] = [
@@ -112,8 +112,7 @@ export function sortPriceListRows<T extends UnifiedProcedureRow>(
     const out = [...rows];
 
     const priceOf = (row: T) => getStartingPricePln(row);
-    const byName = (a: T, b: T) =>
-        a.name.localeCompare(b.name, locale, { sensitivity: 'base' });
+    const byName = (a: T, b: T) => a.name.localeCompare(b.name, locale, { sensitivity: 'base' });
     const byTie = (a: T, b: T) => (tieIndex ? tieIndex(a) - tieIndex(b) : 0);
 
     switch (mode) {
@@ -187,8 +186,7 @@ export function flattenCategoriesToRows(categories: readonly UnifiedCategory[]):
 
 export function isPriceListSortMode(value: unknown): value is PriceListSortMode {
     return (
-        typeof value === 'string' &&
-        (PRICE_LIST_SORT_MODES as readonly string[]).includes(value)
+        typeof value === 'string' && (PRICE_LIST_SORT_MODES as readonly string[]).includes(value)
     );
 }
 

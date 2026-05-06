@@ -14,8 +14,8 @@ import { validationErrorResponse, zodIssues } from '@/server/utils/validationRes
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
-
 export const dynamic = 'force-dynamic';
+export const maxDuration = 90;
 
 const fillFormRequestSchema = z.object({
     formType: z.string().trim().min(1).max(100),

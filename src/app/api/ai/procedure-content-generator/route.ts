@@ -26,6 +26,7 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 120;
 
 const sectionSchema = z.object({
     id: z.string().trim().min(1).max(120),

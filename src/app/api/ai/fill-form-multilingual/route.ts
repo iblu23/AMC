@@ -14,8 +14,8 @@ import { validationErrorResponse, zodIssues } from '@/server/utils/validationRes
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
-
 export const dynamic = 'force-dynamic';
+export const maxDuration = 90;
 
 const LANGS = ['pl', 'en', 'de'] as const;
 

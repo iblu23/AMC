@@ -151,6 +151,19 @@ export async function callHuggingFaceWithRetries(
                         }
                     }
 
+                    // Retry transient 5xx errors (e.g. HF 503 "model loading")
+                    if (error.status >= 500 && attempt < MAX_RETRIES) {
+                        const delay = Math.min(3000 * (attempt + 1), 9000);
+                        log.warn('Hugging Face transient error, retrying', {
+                            route: '/api/ai/huggingface',
+                            status: error.status,
+                            attempt,
+                            delay,
+                        });
+                        await new Promise((resolve) => setTimeout(resolve, delay));
+                        continue;
+                    }
+
                     throw new HuggingFaceError(
                         error.message,
                         error.status === 429 ? 'rate_limit' : 'api_error'

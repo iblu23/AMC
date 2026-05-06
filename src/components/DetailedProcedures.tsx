@@ -1115,16 +1115,13 @@ const DetailedProcedures = memo(
                             searchQuery={searchQuery}
                             priceListFetching={loading}
                             totalProcedures={totalProcedures}
-                            priceListView="card"
                             onSearchChange={setSearchQuery}
                             onCurrencyChange={() => {}}
                             onDoctorSelect={setSelectedDoctorId}
-                            onPriceListViewChange={() => {}}
                             onClearFilters={clearInteractiveFilters}
                             filterChips={filterChips}
                             t={t}
                             showCurrencySelector={false}
-                            showViewToggle={false}
                         />
 
                         {/* Procedure Listings */}

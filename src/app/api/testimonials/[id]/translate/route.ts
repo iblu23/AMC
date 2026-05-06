@@ -8,8 +8,8 @@ import { contentTranslations, testimonials } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
-
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 async function POSTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);

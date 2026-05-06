@@ -4,13 +4,11 @@ import { memo, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
-import ViewToggle from './ViewToggle';
 import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
-import type { PriceListView } from './priceListViewModel';
 
 const CurrencySelector = dynamic(() => import('../CurrencySelector'), {
     loading: () => (
@@ -37,18 +35,15 @@ export interface PricingHeaderPanelProps {
     searchQuery: string;
     priceListFetching: boolean;
     totalProcedures: number;
-    priceListView: PriceListView;
     onSearchChange: (value: string) => void;
     onCurrencyChange: (currency: DisplayCurrency) => void;
     onDoctorSelect: (doctorId: number | null) => void;
-    onPriceListViewChange: (next: PriceListView) => void;
     onClearFilters: () => void;
     onConsultationCtaClick?: () => void;
     activeLang?: string;
     filterChips: readonly PriceListFilterChip[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
     showCurrencySelector?: boolean;
-    showViewToggle?: boolean;
 }
 
 function ShimmerLine({ position }: { position: 'top' | 'bottom' }) {
@@ -139,20 +134,16 @@ function PricingHeaderPanel({
     searchQuery,
     priceListFetching,
     totalProcedures,
-    priceListView,
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,
-    onPriceListViewChange,
     onClearFilters,
     filterChips,
     t,
     showCurrencySelector = true,
-    showViewToggle = true,
 }: PricingHeaderPanelProps) {
     const [isCurrencySelectorOpen, setIsCurrencySelectorOpen] = useState(false);
-    const showToolbarStrip =
-        showCurrencySelector || showViewToggle || (usingFallbackCurrency === true);
+    const showToolbarStrip = showCurrencySelector || usingFallbackCurrency === true;
 
     return (
         <div
@@ -272,16 +263,6 @@ function PricingHeaderPanel({
                             ) : null}
 
                             <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-                                {showViewToggle && totalProcedures > 0 ? (
-                                    <div className="flex w-full items-center justify-center sm:w-auto sm:justify-end">
-                                        <ViewToggle
-                                            value={priceListView}
-                                            onChange={onPriceListViewChange}
-                                            t={t}
-                                        />
-                                    </div>
-                                ) : null}
-
                                 {usingFallbackCurrency ? (
                                     <div
                                         className="inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:ml-auto sm:px-3 sm:py-1.5 sm:text-[10px]"
