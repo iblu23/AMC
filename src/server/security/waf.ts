@@ -600,6 +600,11 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
         ) {
             return true;
         }
+        // Procedure editor FAQ/SEO generation: medical terminology and locale-specific
+        // payloads can trigger PHI/SQLi heuristics despite being trusted admin writes.
+        if (normalizedPath === '/api/ai/procedure-content-generator') {
+            return true;
+        }
     }
 
     if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
