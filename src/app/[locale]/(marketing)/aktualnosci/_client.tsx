@@ -57,7 +57,7 @@ export default function NewsPageClient() {
                     </div>
                 ) : (
                     <LayoutGroup id="news-page-shared-elements">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-5 lg:gap-6">
                             <AnimatePresence>
                                 {articles.map((article, index) => (
                                     <motion.article
@@ -67,9 +67,9 @@ export default function NewsPageClient() {
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -30 }}
                                         transition={{ delay: index * 0.1 }}
-                                        className="bg-white dark:bg-slate-900 rounded-[2rem] shadow-xl overflow-hidden group hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 border border-slate-100 dark:border-slate-800 cursor-pointer flex flex-col h-full"
+                                        className="bg-white dark:bg-slate-900 rounded-[1.6rem] shadow-xl overflow-hidden group hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 border border-slate-100 dark:border-slate-800 cursor-pointer flex flex-col h-full"
                                     >
-                                        <div className="relative aspect-[4/3] overflow-hidden">
+                                        <div className="relative aspect-[16/10] overflow-hidden">
                                             {article.image_url && (
                                                 <SharedElement
                                                     layoutId={`news-image-${getNewsLayoutKey(article)}`}
@@ -85,8 +85,8 @@ export default function NewsPageClient() {
                                                 </SharedElement>
                                             )}
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
-                                            <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
-                                                <Calendar size={14} />
+                                            <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-normal text-primary flex items-center gap-1.5 shadow-sm border border-white/20">
+                                                <Calendar size={12} />
                                                 {article.published_at
                                                     ? new Date(
                                                           article.published_at
@@ -98,19 +98,19 @@ export default function NewsPageClient() {
                                                     : ''}
                                             </div>
                                         </div>
-                                        <div className="p-8 flex flex-col flex-grow">
+                                        <div className="p-5 lg:p-6 flex flex-col flex-grow">
                                             <SharedElement
                                                 layoutId={`news-title-${getNewsLayoutKey(article)}`}
                                             >
-                                                <h3 className="text-xl font-normal text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
+                                                <h3 className="text-lg lg:text-xl font-normal text-slate-900 dark:text-white mb-3 line-clamp-2 group-hover:text-primary transition-colors">
                                                     {article.title}
                                                 </h3>
                                             </SharedElement>
-                                            <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 leading-relaxed flex-grow">
+                                            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 line-clamp-3 leading-relaxed flex-grow">
                                                 {article.excerpt}
                                             </p>
-                                            <button className="flex items-center gap-2 text-sm font-normal text-primary hover:gap-3 transition-all uppercase tracking-wider mt-auto">
-                                                {t('news.readMore')} <ArrowRight size={16} />
+                                            <button className="flex items-center gap-1.5 text-xs font-normal text-primary hover:gap-2 transition-all uppercase tracking-wider mt-auto">
+                                                {t('news.readMore')} <ArrowRight size={14} />
                                             </button>
                                         </div>
                                     </motion.article>

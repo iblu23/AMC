@@ -38,7 +38,8 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
     const getNewsLayoutKey = (article: NewsArticlePublic) =>
         `news-${article.slug || String(article.id)}`;
 
-    const itemsPerView = width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.LG ? 2 : 3;
+    const itemsPerView =
+        width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.MD ? 2 : width < BREAKPOINTS.XL ? 3 : 5;
     const maxIndex = Math.max(0, articles.length - itemsPerView);
     const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -301,14 +302,14 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                 <LayoutGroup id="news-home-shared-elements">
                     {loading ? (
                         /* ── AMC-aligned skeleton ── */
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-6">
                             {Array.from({ length: 3 }).map((_, i) => (
                                 <motion.div
                                     key={i}
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     transition={{ delay: i * 0.12 }}
-                                    className="animate-pulse overflow-hidden rounded-[2rem]"
+                                    className="animate-pulse overflow-hidden rounded-[1.6rem]"
                                     style={{
                                         background:
                                             'linear-gradient(160deg, rgba(255,253,250,0.88) 0%, rgba(252,248,242,0.84) 45%, rgba(250,245,238,0.80) 100%)',
@@ -318,10 +319,10 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                     }}
                                 >
                                     <div
-                                        className="aspect-[4/3]"
+                                        className="aspect-[16/10]"
                                         style={{ background: 'rgba(174,145,157,0.10)' }}
                                     />
-                                    <div className="p-7 space-y-4">
+                                    <div className="p-5 space-y-3">
                                         <div
                                             className="h-4 rounded-full w-3/4"
                                             style={{ background: 'rgba(119,82,98,0.09)' }}
@@ -434,14 +435,14 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                           ease: [0.22, 0.61, 0.36, 1],
                                                       }
                                             }
-                                            className="flex-shrink-0 px-3 md:px-4 group relative cursor-pointer"
+                                            className="flex-shrink-0 px-2 md:px-2.5 group relative cursor-pointer"
                                             style={{ width: `${100 / itemsPerView}%` }}
                                             onClick={() => setSelectedItem(article)}
                                         >
                                             {/* Outer ambient glow — plum/champagne colour, appears on hover */}
                                             <div
                                                 aria-hidden
-                                                className="pointer-events-none absolute -inset-4 -z-10 rounded-[2.5rem] blur-3xl opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+                                                className="pointer-events-none absolute -inset-3 -z-10 rounded-[2rem] blur-3xl opacity-0 transition-opacity duration-700 group-hover:opacity-100"
                                                 style={{
                                                     background:
                                                         'radial-gradient(ellipse at center, rgba(119,82,98,0.13) 0%, rgba(206,163,120,0.07) 60%, transparent 100%)',
@@ -453,7 +454,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                 aria-hidden
                                                 className="pointer-events-none absolute inset-0 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
                                                 style={{
-                                                    borderRadius: '2rem',
+                                                    borderRadius: '1.6rem',
                                                     padding: '1px',
                                                     background:
                                                         'linear-gradient(148deg, rgba(91,59,74,0.50) 0%, rgba(119,82,98,0.50) 18%, rgba(151,124,137,0.50) 38%, rgba(174,145,157,0.50) 50%, rgba(151,124,137,0.50) 62%, rgba(134,104,119,0.50) 82%, rgba(63,33,46,0.50) 100%)',
@@ -466,7 +467,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
 
                                             {/* Main glass panel — warm off-white beige, mirrors FuturisticHeroPanel */}
                                             <div
-                                                className="relative h-full overflow-hidden rounded-[2rem] transition-shadow duration-500"
+                                                className="relative h-full overflow-hidden rounded-[1.6rem] transition-shadow duration-500"
                                                 style={{
                                                     background:
                                                         'linear-gradient(160deg, rgba(255,253,250,0.82) 0%, rgba(252,248,242,0.78) 45%, rgba(250,245,238,0.74) 100%)',
@@ -491,7 +492,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                 {/* Inner radial highlight — top bloom */}
                                                 <div
                                                     aria-hidden
-                                                    className="pointer-events-none absolute inset-0 rounded-[2rem]"
+                                                    className="pointer-events-none absolute inset-0 rounded-[1.6rem]"
                                                     style={{
                                                         background:
                                                             'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.13) 0%, transparent 55%)',
@@ -500,7 +501,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
 
                                                 <div className="relative z-10">
                                                     {/* Image container */}
-                                                    <div className="relative aspect-[4/3] overflow-hidden rounded-t-[2rem]">
+                                                    <div className="relative aspect-[16/10] overflow-hidden rounded-t-[1.6rem]">
                                                         {article.image_url && (
                                                             <SharedElement
                                                                 layoutId={`news-image-${getNewsLayoutKey(article)}`}
@@ -534,7 +535,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
 
                                                         {/* Date badge — champagne glass pill */}
                                                         <div
-                                                            className="absolute bottom-3 left-4 flex items-center gap-1.5"
+                                                            className="absolute bottom-2.5 left-3 flex items-center gap-1"
                                                             style={{
                                                                 background:
                                                                     'rgba(255,252,248,0.84)',
@@ -542,19 +543,19 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                                 WebkitBackdropFilter: 'blur(10px)',
                                                                 border: '1px solid rgba(206,163,120,0.28)',
                                                                 borderRadius: '100px',
-                                                                padding: '4px 10px 4px 8px',
+                                                                padding: '3px 8px 3px 7px',
                                                                 boxShadow:
                                                                     '0 1px 0 rgba(255,255,255,0.85) inset',
                                                             }}
                                                         >
                                                             <Calendar
-                                                                size={11}
+                                                                size={10}
                                                                 style={{
                                                                     color: 'rgba(119,82,98,0.72)',
                                                                 }}
                                                             />
                                                             <span
-                                                                className="text-xs font-medium tabular-nums"
+                                                                className="text-[11px] font-medium tabular-nums"
                                                                 style={{
                                                                     color: 'rgba(46,25,43,0.70)',
                                                                     fontFamily:
@@ -579,12 +580,12 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                     </div>
 
                                                     {/* Content */}
-                                                    <div className="space-y-4 p-6 md:p-7">
+                                                    <div className="space-y-3 p-4 md:p-5">
                                                         <SharedElement
                                                             layoutId={`news-title-${getNewsLayoutKey(article)}`}
                                                         >
                                                             <h3
-                                                                className="line-clamp-2 text-lg leading-snug md:text-xl"
+                                                                className="line-clamp-2 text-base leading-snug md:text-lg"
                                                                 style={{
                                                                     fontFamily:
                                                                         'var(--font-heading, serif)',
@@ -598,7 +599,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                         </SharedElement>
 
                                                         <p
-                                                            className="line-clamp-3 text-sm leading-relaxed"
+                                                            className="line-clamp-3 text-xs md:text-sm leading-relaxed"
                                                             style={{
                                                                 color: 'rgba(46, 25, 43, 0.62)',
                                                                 fontFamily: premiumUiSansFontFamily,
@@ -633,7 +634,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
 
                                                             {/* Champagne arrow circle */}
                                                             <div
-                                                                className="flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:scale-110"
+                                                                className="flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:scale-110"
                                                                 style={{
                                                                     background:
                                                                         'rgba(255,252,248,0.90)',
@@ -643,7 +644,7 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                                 }}
                                                             >
                                                                 <ArrowRight
-                                                                    size={13}
+                                                                    size={12}
                                                                     style={{
                                                                         color: 'rgba(119,82,98,0.78)',
                                                                     }}
