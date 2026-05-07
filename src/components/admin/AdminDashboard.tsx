@@ -96,6 +96,11 @@ const AgentPlatformManager = lazy(() =>
         default: module.AgentPlatformManager,
     }))
 );
+const UrlTranslationsManager = lazy(() =>
+    import('./bundles/AdminAdvancedBundle').then((module) => ({
+        default: module.UrlTranslationsManager,
+    }))
+);
 
 type TabType =
     | 'dashboard'
@@ -114,6 +119,7 @@ type TabType =
     | 'chatbot'
     | 'agent-platform'
     | 'testimonials'
+    | 'url-translations'
     | 'settings';
 
 type NavSectionId =
@@ -141,6 +147,7 @@ const VALID_TABS: readonly TabType[] = [
     'chatbot',
     'agent-platform',
     'testimonials',
+    'url-translations',
     'settings',
 ];
 
@@ -252,6 +259,11 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         name: 'Testimonials Management',
         description: 'Testimonials moderation and publication module.',
         seoFocus: false,
+    },
+    'url-translations': {
+        name: 'URL Translations',
+        description: 'Multilingual slug management for all content entities.',
+        seoFocus: true,
     },
     settings: {
         name: 'Account Settings',
@@ -705,6 +717,12 @@ export default function AdminDashboard() {
             section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
         },
         {
+            id: 'url-translations' as TabType,
+            label: t('admin.nav.urlTranslations', { defaultValue: 'URL Translations' }),
+            icon: Globe,
+            section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
+        },
+        {
             id: 'settings' as TabType,
             label: t('admin.nav.account'),
             icon: Lock,
@@ -964,6 +982,7 @@ export default function AdminDashboard() {
                         {activeTab === 'seo-command-center' && (
                             <SeoCommandCenter userRole={user?.role ?? null} />
                         )}
+                        {activeTab === 'url-translations' && <UrlTranslationsManager />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>
