@@ -364,9 +364,14 @@ const GallerySectionBlock = memo(
 );
 GallerySectionBlock.displayName = 'GallerySectionBlock';
 
+/** Section keys that are already featured in other page sections and should
+ *  not be duplicated on the dedicated /gallery page. */
+const EXCLUDED_GALLERY_PAGE_KEYS = new Set(['home_featured', 'home_team', 'our_center']);
+
 const Gallery = memo(() => {
     const { t } = useTranslation();
-    const { sections, loading: sectionsLoading } = useGallerySections();
+    const { sections: allSections, loading: sectionsLoading } = useGallerySections();
+    const sections = allSections.filter((s) => !EXCLUDED_GALLERY_PAGE_KEYS.has(s.section_key));
     const heroRef = useRef<HTMLDivElement>(null);
     const prefersReduced = useReducedMotion();
 
