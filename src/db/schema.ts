@@ -3631,3 +3631,607 @@ export const keywordClusters = pgTable(
         clIdx: index('keyword_clusters_cl_idx').on(table.assignedContentLocationId),
     })
 );
+
+// ============================================
+// AI SEO GOVERNANCE LAYER
+// ============================================
+
+// AI Generation History — immutable audit trail for all AI content generations
+export const aiGenerationHistory = pgTable(
+    'ai_generation_history',
+    {
+        id: serial('id').primaryKey(),
+        // Content reference
+        entityType: contentTypeEnum('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        // Generation metadata
+        generationVersion: integer('generation_version').notNull(), // Auto-increment per entity
+        promptVersion: text('prompt_version').notNull(), // e.g., "v2.1-procedure-gen"
+        modelVersion: text('model_version').notNull(), // e.g., "hf:meta-llama-3.1-70b"
+        // Input context
+        inputPrompt: text('input_prompt').notNull(),
+        inputContext: json('input_context'), // {sourceText, entityData, locationData}
+        // Generated content
+        generatedContent: text('generated_content').notNull(),
+        generatedFields: json('generated_fields').notNull(), // {fieldName: value}
+        // Trust scoring
+        trustScore: integer('trust_score'), // 0-100, computed after generation
+        hallucinationRiskLevel: text('hallucination_risk_level'), // 'low', 'medium', 'high', 'critical'
+        hallucinationFlags: json('hallucination_flags'), // [{field, risk, reason}]
+        // Processing metadata
+        processingTimeMs: integer('processing_time_ms'),
+        tokensUsed: integer('tokens_used'),
+        temperature: decimal('temperature', { precision: 3, scale: 2 }),
+        // Workflow state
+        approvalStatus: text('approval_status').default('pending'), // 'pending', 'approved', 'rejected', 'needs_revision'
+        medicalReviewStatus: text('medical_review_status'), // 'pending', 'approved', 'rejected'
+        medicalReviewerId: integer('medical_reviewer_id').references(() => staff.id, {
+            onDelete: 'set null',
+        }),
+        medicalReviewedAt: timestamp('medical_reviewed_at'),
+        // Human approval
+        approvedBy: integer('approved_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        approvedAt: timestamp('approved_at'),
+        approvalNotes: text('approval_notes'),
+        // Rollback reference
+        isActive: integer('is_active').default(1).notNull(), // 1 = current, 0 = superseded
+        // Metadata
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('ai_gen_history_entity_idx').on(table.entityType, table.entityId),
+        versionIdx: index('ai_gen_history_version_idx').on(
+            table.entityType,
+            table.entityId,
+            table.generationVersion
+        ),
+        approvalIdx: index('ai_gen_history_approval_idx').on(table.approvalStatus),
+        medicalIdx: index('ai_gen_history_medical_idx').on(table.medicalReviewStatus),
+        activeIdx: index('ai_gen_history_active_idx').on(table.isActive),
+        createdIdx: index('ai_gen_history_created_idx').on(table.createdAt),
+    })
+);
+
+// AI Content Diffs — tracks changes between generations for audit
+export const aiContentDiffs = pgTable(
+    'ai_content_diffs',
+    {
+        id: serial('id').primaryKey(),
+        // Reference to generations being compared
+        fromGenerationId: integer('from_generation_id')
+            .references(() => aiGenerationHistory.id, { onDelete: 'cascade' })
+            .notNull(),
+        toGenerationId: integer('to_generation_id')
+            .references(() => aiGenerationHistory.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Diff summary
+        fieldDiffs: json('field_diffs').notNull(), // [{field, fromValue, toValue, changeType}]
+        overallChangeType: text('overall_change_type'), // 'minor', 'moderate', 'major', 'regeneration'
+        changeSummary: text('change_summary'), // Human-readable summary
+        // Metrics
+        similarityScore: decimal('similarity_score', { precision: 5, scale: 2 }), // 0-100 text similarity
+        fieldsChanged: integer('fields_changed').notNull().default(0),
+        // Trigger
+        diffTrigger: text('diff_trigger'), // 'human_edit', 'regeneration', 'model_update', 'rollback'
+        triggeredBy: integer('triggered_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        triggerReason: text('trigger_reason'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        fromGenIdx: index('ai_content_diffs_from_idx').on(table.fromGenerationId),
+        toGenIdx: index('ai_content_diffs_to_idx').on(table.toGenerationId),
+        triggerIdx: index('ai_content_diffs_trigger_idx').on(table.diffTrigger),
+    })
+);
+
+// AI Hallucination Flags — stored risk assessments for review
+export const aiHallucinationFlags = pgTable(
+    'ai_hallucination_flags',
+    {
+        id: serial('id').primaryKey(),
+        generationId: integer('generation_id')
+            .references(() => aiGenerationHistory.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Risk assessment
+        riskLevel: text('risk_level').notNull(), // 'low', 'medium', 'high', 'critical'
+        riskScore: integer('risk_score').notNull(), // 0-100
+        // Flag details
+        flaggedFields: json('flagged_fields').notNull(), // [{field, riskType, description, severity}]
+        // Risk factors identified
+        riskFactors: json('risk_factors'), // [{factor, weight, detected}]
+        // Validation status
+        validationStatus: text('validation_status').default('pending'), // 'pending', 'validated', 'dismissed', 'false_positive'
+        validatedBy: integer('validated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        validatedAt: timestamp('validated_at'),
+        validationNotes: text('validation_notes'),
+        // Resolution
+        resolution: text('resolution'), // 'approved', 'revised', 'rejected'
+        resolutionNotes: text('resolution_notes'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        genIdx: index('ai_hallucination_flags_gen_idx').on(table.generationId),
+        riskIdx: index('ai_hallucination_flags_risk_idx').on(table.riskLevel),
+        statusIdx: index('ai_hallucination_flags_status_idx').on(table.validationStatus),
+    })
+);
+
+// AI Approvals — human approval workflow with multi-stage sign-off
+export const aiApprovals = pgTable(
+    'ai_approvals',
+    {
+        id: serial('id').primaryKey(),
+        generationId: integer('generation_id')
+            .references(() => aiGenerationHistory.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Approval stages
+        stage: text('stage').notNull(), // 'content', 'medical', 'final'
+        status: text('status').notNull().default('pending'), // 'pending', 'approved', 'rejected', 'changes_requested'
+        // Approver info
+        approverId: integer('approver_id').references(() => adminUsers.id, { onDelete: 'set null' }),
+        approverRole: text('approver_role'), // 'admin', 'medical', 'quality'
+        // Approval details
+        decision: text('decision'), // 'approved', 'rejected', 'changes_requested'
+        comments: text('comments'),
+        // Timestamps
+        requestedAt: timestamp('requested_at'),
+        respondedAt: timestamp('responded_at'),
+        // For medical review
+        medicalReviewerId: integer('medical_reviewer_id').references(() => staff.id, {
+            onDelete: 'set null',
+        }),
+        medicalCredentials: text('medical_credentials'), // e.g., "dr, plastic surgery specialist"
+        // Metadata
+        ipAddress: text('ip_address'),
+        userAgent: text('user_agent'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        genIdx: index('ai_approvals_gen_idx').on(table.generationId),
+        stageIdx: index('ai_approvals_stage_idx').on(table.stage),
+        statusIdx: index('ai_approvals_status_idx').on(table.status),
+        approverIdx: index('ai_approvals_approver_idx').on(table.approverId),
+    })
+);
+
+// AI Prompt Templates — versioned prompt management
+export const aiPromptTemplates = pgTable(
+    'ai_prompt_templates',
+    {
+        id: serial('id').primaryKey(),
+        templateName: text('template_name').notNull(), // e.g., "procedure-generation-v2"
+        templateVersion: text('template_version').notNull(), // e.g., "2.1.0"
+        entityType: contentTypeEnum('entity_type').notNull(),
+        // Prompt components
+        systemPrompt: text('system_prompt').notNull(),
+        userPromptTemplate: text('user_prompt_template').notNull(),
+        // Configuration
+        modelName: text('model_name').notNull(),
+        temperature: decimal('temperature', { precision: 3, scale: 2 }).default('0.1'),
+        maxTokens: integer('max_tokens').default(2048),
+        // Validation rules
+        validationRules: json('validation_rules'), // [{field, rule, message}]
+        // Status
+        isActive: integer('is_active').default(1).notNull(),
+        isDefault: integer('is_default').default(0).notNull(),
+        // Metadata
+        description: text('description'),
+        createdBy: integer('created_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        nameIdx: uniqueIndex('ai_prompt_templates_name_version_idx').on(
+            table.templateName,
+            table.templateVersion
+        ),
+        entityIdx: index('ai_prompt_templates_entity_idx').on(table.entityType),
+        activeIdx: index('ai_prompt_templates_active_idx').on(table.isActive),
+    })
+);
+
+// Relations
+export const aiGenerationHistoryRelations = relations(aiGenerationHistory, ({ one, many }) => ({
+    medicalReviewer: one(staff, {
+        fields: [aiGenerationHistory.medicalReviewerId],
+        references: [staff.id],
+    }),
+    approver: one(adminUsers, {
+        fields: [aiGenerationHistory.approvedBy],
+        references: [adminUsers.id],
+    }),
+    diffsFrom: many(aiContentDiffs),
+    hallucinationFlags: many(aiHallucinationFlags),
+    approvals: many(aiApprovals),
+}));
+
+export const aiContentDiffsRelations = relations(aiContentDiffs, ({ one }) => ({
+    fromGeneration: one(aiGenerationHistory, {
+        fields: [aiContentDiffs.fromGenerationId],
+        references: [aiGenerationHistory.id],
+    }),
+    toGeneration: one(aiGenerationHistory, {
+        fields: [aiContentDiffs.toGenerationId],
+        references: [aiGenerationHistory.id],
+    }),
+    triggeredByUser: one(adminUsers, {
+        fields: [aiContentDiffs.triggeredBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const aiHallucinationFlagsRelations = relations(aiHallucinationFlags, ({ one }) => ({
+    generation: one(aiGenerationHistory, {
+        fields: [aiHallucinationFlags.generationId],
+        references: [aiGenerationHistory.id],
+    }),
+    validator: one(adminUsers, {
+        fields: [aiHallucinationFlags.validatedBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const aiApprovalsRelations = relations(aiApprovals, ({ one }) => ({
+    generation: one(aiGenerationHistory, {
+        fields: [aiApprovals.generationId],
+        references: [aiGenerationHistory.id],
+    }),
+    approver: one(adminUsers, {
+        fields: [aiApprovals.approverId],
+        references: [adminUsers.id],
+    }),
+    medicalReviewer: one(staff, {
+        fields: [aiApprovals.medicalReviewerId],
+        references: [staff.id],
+    }),
+}));
+
+export const aiPromptTemplatesRelations = relations(aiPromptTemplates, ({ one }) => ({
+    creator: one(adminUsers, {
+        fields: [aiPromptTemplates.createdBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+// ============================================
+// INTERNAL LINK GRAPH ENGINE (Phase 6)
+// ============================================
+
+// Link Graph Nodes — Pages/content entities in the internal link graph
+export const linkGraphNodes = pgTable(
+    'link_graph_nodes',
+    {
+        id: serial('id').primaryKey(),
+        entityType: text('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        locale: text('locale').notNull().default('pl'),
+
+        // Node metadata
+        urlPath: text('url_path').notNull(),
+        title: text('title'),
+        metaDescription: text('meta_description'),
+        contentHash: text('content_hash'),
+
+        // SEO metrics
+        authorityScore: decimal('authority_score', { precision: 5, scale: 2 }).default('0'),
+        pagerankScore: decimal('pagerank_score', { precision: 8, scale: 6 }).default('0'),
+        clickDepth: integer('click_depth').default(0),
+
+        // Content analysis
+        wordCount: integer('word_count').default(0),
+        topicKeywords: json('topic_keywords').$type<string[]>().default(sql`'[]'::json`),
+        semanticVector: json('semantic_vector').$type<number[]>(),
+
+        // Status flags
+        isOrphan: integer('is_orphan').default(0),
+        isHub: integer('is_hub').default(0),
+        isCornerstone: integer('is_cornerstone').default(0),
+
+        // Analytics
+        pageviews30d: integer('pageviews_30d').default(0),
+        avgTimeOnPage: integer('avg_time_on_page').default(0),
+        bounceRate: decimal('bounce_rate', { precision: 5, scale: 2 }).default('0'),
+
+        // Timestamps
+        firstSeenAt: timestamp('first_seen_at').defaultNow().notNull(),
+        lastCrawledAt: timestamp('last_crawled_at'),
+        lastUpdatedAt: timestamp('last_updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: uniqueIndex('link_nodes_entity_idx').on(table.entityType, table.entityId, table.locale),
+        typeIdx: index('link_nodes_type_idx').on(table.entityType),
+        orphanIdx: index('link_nodes_orphan_idx').on(table.isOrphan),
+        authorityIdx: index('link_nodes_authority_idx').on(table.authorityScore),
+        hubIdx: index('link_nodes_hub_idx').on(table.isHub),
+        cornerstoneIdx: index('link_nodes_cornerstone_idx').on(table.isCornerstone),
+    })
+);
+
+// Link Graph Edges — Relationships between nodes
+export const linkGraphEdges = pgTable(
+    'link_graph_edges',
+    {
+        id: serial('id').primaryKey(),
+        sourceNodeId: integer('source_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        targetNodeId: integer('target_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+
+        // Link metadata
+        linkType: text('link_type').notNull().default('contextual'),
+        anchorText: text('anchor_text'),
+        anchorTextHash: text('anchor_text_hash'),
+        isOptimized: integer('is_optimized').default(0),
+
+        // Relationship strength
+        relevanceScore: decimal('relevance_score', { precision: 5, scale: 2 }).default('0'),
+        clickProbability: decimal('click_probability', { precision: 5, scale: 2 }).default('0'),
+        trafficValue: decimal('traffic_value', { precision: 10, scale: 2 }).default('0'),
+
+        // Authority flow
+        authorityFlow: decimal('authority_flow', { precision: 8, scale: 6 }).default('0'),
+
+        // Status
+        isActive: integer('is_active').default(1),
+        isAutoGenerated: integer('is_auto_generated').default(0),
+        isBroken: integer('is_broken').default(0),
+
+        // Timestamps
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        lastValidatedAt: timestamp('last_validated_at'),
+        lastClickedAt: timestamp('last_clicked_at'),
+    },
+    (table) => ({
+        sourceIdx: index('link_edges_source_idx').on(table.sourceNodeId),
+        targetIdx: index('link_edges_target_idx').on(table.targetNodeId),
+        typeIdx: index('link_edges_type_idx').on(table.linkType),
+        relevanceIdx: index('link_edges_relevance_idx').on(table.relevanceScore),
+        activeIdx: index('link_edges_active_idx').on(table.isActive),
+        brokenIdx: index('link_edges_broken_idx').on(table.isBroken),
+        uniqueIdx: uniqueIndex('link_edges_unique_idx').on(table.sourceNodeId, table.targetNodeId, table.linkType),
+    })
+);
+
+// Content Clusters — Semantic topic groups
+export const contentClusters = pgTable(
+    'content_clusters',
+    {
+        id: serial('id').primaryKey(),
+        clusterType: text('cluster_type').notNull(),
+
+        // Cluster metadata
+        name: text('name').notNull(),
+        slug: text('slug').notNull().unique(),
+        description: text('description'),
+        locale: text('locale').notNull().default('pl'),
+
+        // Semantic center
+        topicKeywords: json('topic_keywords').$type<string[]>().default(sql`'[]'::json`),
+        primaryKeyword: text('primary_keyword'),
+        centroidVector: json('centroid_vector').$type<number[]>(),
+
+        // Cluster metrics
+        memberCount: integer('member_count').default(0),
+        totalAuthority: decimal('total_authority', { precision: 10, scale: 2 }).default('0'),
+        avgAuthority: decimal('avg_authority', { precision: 5, scale: 2 }).default('0'),
+        internalLinkDensity: decimal('internal_link_density', { precision: 5, scale: 2 }).default('0'),
+
+        // Hierarchy - self-reference declared after table creation to avoid circular type issues
+        parentClusterId: integer('parent_cluster_id'),
+        hierarchyLevel: integer('hierarchy_level').default(0),
+
+        // Status
+        isActive: integer('is_active').default(1),
+        isAutoGenerated: integer('is_auto_generated').default(0),
+
+        // Timestamps
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        typeIdx: index('clusters_type_idx').on(table.clusterType),
+        localeIdx: index('clusters_locale_idx').on(table.locale),
+        slugIdx: index('clusters_slug_idx').on(table.slug),
+        parentIdx: index('clusters_parent_idx').on(table.parentClusterId),
+        activeIdx: index('clusters_active_idx').on(table.isActive),
+    })
+);
+
+// Cluster Memberships — Node to cluster relationships
+export const clusterMemberships = pgTable(
+    'cluster_memberships',
+    {
+        id: serial('id').primaryKey(),
+        clusterId: integer('cluster_id').notNull().references(() => contentClusters.id, { onDelete: 'cascade' }),
+        nodeId: integer('node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+
+        // Membership metadata
+        membershipType: text('membership_type').default('spoke'),
+
+        // Relevance to cluster
+        relevanceScore: decimal('relevance_score', { precision: 5, scale: 2 }).default('0'),
+        semanticDistance: decimal('semantic_distance', { precision: 8, scale: 6 }).default('0'),
+
+        // Cluster-specific metrics
+        intraClusterLinks: integer('intra_cluster_links').default(0),
+        clusterAuthorityContribution: decimal('cluster_authority_contribution', { precision: 5, scale: 2 }).default('0'),
+
+        joinedAt: timestamp('joined_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        clusterIdx: index('cluster_members_cluster_idx').on(table.clusterId),
+        nodeIdx: index('cluster_members_node_idx').on(table.nodeId),
+        typeIdx: index('cluster_members_type_idx').on(table.membershipType),
+        uniqueIdx: uniqueIndex('cluster_members_unique_idx').on(table.clusterId, table.nodeId),
+    })
+);
+
+// Auto Link Recommendations — AI-generated internal link suggestions
+export const autoLinkRecommendations = pgTable(
+    'auto_link_recommendations',
+    {
+        id: serial('id').primaryKey(),
+        sourceNodeId: integer('source_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        targetNodeId: integer('target_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+
+        // Recommendation metadata
+        recommendationType: text('recommendation_type').notNull(),
+
+        // Suggestion details
+        suggestedAnchorTexts: json('suggested_anchor_texts').$type<string[]>().default(sql`'[]'::json`),
+        suggestedContext: text('suggested_context'),
+        relevanceScore: decimal('relevance_score', { precision: 5, scale: 2 }).default('0'),
+        expectedTrafficValue: decimal('expected_traffic_value', { precision: 10, scale: 2 }).default('0'),
+        authorityImpact: decimal('authority_impact', { precision: 5, scale: 2 }).default('0'),
+
+        // Status
+        status: text('status').default('pending'),
+        reviewedBy: integer('reviewed_by').references(() => adminUsers.id),
+        reviewedAt: timestamp('reviewed_at'),
+        implementationNotes: text('implementation_notes'),
+
+        // Timestamps
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        expiresAt: timestamp('expires_at'),
+    },
+    (table) => ({
+        sourceIdx: index('link_rec_source_idx').on(table.sourceNodeId),
+        targetIdx: index('link_rec_target_idx').on(table.targetNodeId),
+        typeIdx: index('link_rec_type_idx').on(table.recommendationType),
+        statusIdx: index('link_rec_status_idx').on(table.status),
+        scoreIdx: index('link_rec_score_idx').on(table.relevanceScore),
+        uniqueIdx: uniqueIndex('link_rec_unique_idx').on(table.sourceNodeId, table.targetNodeId, table.recommendationType),
+    })
+);
+
+// Orphan Detection Log — Track pages without sufficient internal links
+export const orphanDetectionLog = pgTable(
+    'orphan_detection_log',
+    {
+        id: serial('id').primaryKey(),
+        nodeId: integer('node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+
+        // Orphan criteria
+        detectionReason: text('detection_reason').notNull(),
+
+        // Metrics at detection
+        incomingLinkCount: integer('incoming_link_count').default(0),
+        outgoingLinkCount: integer('outgoing_link_count').default(0),
+        clickDepthAtDetection: integer('click_depth_at_detection').default(0),
+        authorityScoreAtDetection: decimal('authority_score_at_detection', { precision: 5, scale: 2 }).default('0'),
+
+        // Resolution
+        resolvedAt: timestamp('resolved_at'),
+        resolutionAction: text('resolution_action'),
+        resolvedBy: integer('resolved_by').references(() => adminUsers.id),
+
+        detectedAt: timestamp('detected_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        nodeIdx: index('orphan_log_node_idx').on(table.nodeId),
+        reasonIdx: index('orphan_log_reason_idx').on(table.detectionReason),
+        unresolvedIdx: index('orphan_log_unresolved_idx').on(table.resolvedAt),
+    })
+);
+
+// Link Graph Computation Queue — Background processing jobs
+export const linkGraphComputationQueue = pgTable(
+    'link_graph_computation_queue',
+    {
+        id: serial('id').primaryKey(),
+        computationType: text('computation_type').notNull(),
+
+        priority: integer('priority').default(5),
+        status: text('status').default('pending'),
+
+        // Scope filtering
+        entityTypeFilter: text('entity_type_filter'),
+        clusterIdFilter: integer('cluster_id_filter'),
+        localeFilter: text('locale_filter'),
+
+        // Job data
+        jobParams: json('job_params').$type<Record<string, unknown>>().default(sql`'{}'::json`),
+        resultData: json('result_data').$type<Record<string, unknown>>().default(sql`'{}'::json`),
+        errorMessage: text('error_message'),
+
+        // Processing
+        startedAt: timestamp('started_at'),
+        completedAt: timestamp('completed_at'),
+        processedBy: text('processed_by'),
+
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        statusIdx: index('link_queue_status_idx').on(table.status),
+        priorityIdx: index('link_queue_priority_idx').on(table.priority),
+        pendingIdx: index('link_queue_pending_idx').on(table.status, table.priority),
+    })
+);
+
+// ============================================
+// LINK GRAPH RELATIONS
+// ============================================
+
+export const linkGraphNodesRelations = relations(linkGraphNodes, ({ many }) => ({
+    outgoingEdges: many(linkGraphEdges, { relationName: 'sourceNode' }),
+    incomingEdges: many(linkGraphEdges, { relationName: 'targetNode' }),
+    clusterMemberships: many(clusterMemberships),
+    orphanLogs: many(orphanDetectionLog),
+}));
+
+export const linkGraphEdgesRelations = relations(linkGraphEdges, ({ one }) => ({
+    sourceNode: one(linkGraphNodes, {
+        fields: [linkGraphEdges.sourceNodeId],
+        references: [linkGraphNodes.id],
+        relationName: 'sourceNode',
+    }),
+    targetNode: one(linkGraphNodes, {
+        fields: [linkGraphEdges.targetNodeId],
+        references: [linkGraphNodes.id],
+        relationName: 'targetNode',
+    }),
+}));
+
+export const contentClustersRelations = relations(contentClusters, ({ one, many }) => ({
+    parentCluster: one(contentClusters, {
+        fields: [contentClusters.parentClusterId],
+        references: [contentClusters.id],
+    }),
+    childClusters: many(contentClusters),
+    memberships: many(clusterMemberships),
+}));
+
+export const clusterMembershipsRelations = relations(clusterMemberships, ({ one }) => ({
+    cluster: one(contentClusters, {
+        fields: [clusterMemberships.clusterId],
+        references: [contentClusters.id],
+    }),
+    node: one(linkGraphNodes, {
+        fields: [clusterMemberships.nodeId],
+        references: [linkGraphNodes.id],
+    }),
+}));
+
+export const autoLinkRecommendationsRelations = relations(autoLinkRecommendations, ({ one }) => ({
+    sourceNode: one(linkGraphNodes, {
+        fields: [autoLinkRecommendations.sourceNodeId],
+        references: [linkGraphNodes.id],
+    }),
+    targetNode: one(linkGraphNodes, {
+        fields: [autoLinkRecommendations.targetNodeId],
+        references: [linkGraphNodes.id],
+    }),
+    reviewer: one(adminUsers, {
+        fields: [autoLinkRecommendations.reviewedBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const orphanDetectionLogRelations = relations(orphanDetectionLog, ({ one }) => ({
+    node: one(linkGraphNodes, {
+        fields: [orphanDetectionLog.nodeId],
+        references: [linkGraphNodes.id],
+    }),
+    resolver: one(adminUsers, {
+        fields: [orphanDetectionLog.resolvedBy],
+        references: [adminUsers.id],
+    }),
+}));

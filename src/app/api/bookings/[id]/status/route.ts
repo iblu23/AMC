@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
 import { ZodError } from 'zod';
 import { PERMISSIONS, requirePermission } from '../../auth';
 import { bookingIdParamSchema, bookingStatusUpdateSchema } from '@/server/validators/booking';
@@ -12,7 +12,6 @@ import {
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { createHash, randomBytes } from 'crypto';
-import { db } from '@/db/drizzle';
 import { reviewRequests, reviewAutomationConfig } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { log as logger } from '@/lib/logger';

@@ -16,7 +16,6 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import StructuredData from '@/components/StructuredData';
-import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import { type LocationData, buildLocationAwareProcedureSchema } from '@/lib/medicalSchema';
@@ -26,88 +25,9 @@ import { sanitizeRichHtml } from '@/lib/security/html';
 import { buildLocalizedAbsoluteUrl } from '@/lib/localePublicPaths';
 import { SEO_CONFIG, getSiteUrlForLocale, type ProcedureCategory } from '@/lib/seoConfig';
 import { buildStaffJsonLd } from '@/lib/staffSeo';
+import { getCachedVirtualLocalSeoProcedurePage } from '@/server/services/localSeoVirtualCatalog';
 
 export const revalidate = 300; // 5 minutes
-
-// Types
-interface ProcedureRow {
-    id: number;
-    name: string;
-    slug: string;
-    description: string | null;
-    detailed_description: string | null;
-    category: string | null;
-    preparations: string | null;
-    recovery_time: string | null;
-    contraindications: string | null;
-    image_url: string | null;
-    seo_title: string | null;
-    seo_description: string | null;
-    seo_keywords: string | null;
-    created_at: string | Date;
-    updated_at: string | Date;
-}
-
-interface LocationRow {
-    id: number;
-    name: string;
-    slug: string;
-    country: string;
-    region: string | null;
-    distance_from_clinic_km: number | null;
-    parking_info: string | null;
-    public_transport_info: string | null;
-    accommodation_info: string | null;
-    nearby_landmarks: string[] | null;
-    meta_title: string | null;
-    meta_description: string | null;
-    seo_keywords: string | null;
-}
-
-interface ContentLocationRow {
-    id: number;
-    title_variant: string | null;
-    description_variant: string | null;
-    content_variant: string | null;
-    schema_markup: unknown;
-    ai_generated_content: string | null;
-    ai_content_status: string;
-    canonical_url: string | null;
-    is_canonical: number;
-    created_at: string | Date;
-    updated_at: string | Date;
-}
-
-interface FAQRow {
-    question: string;
-    answer: string;
-    speakable_question: string | null;
-    speakable_answer: string | null;
-    category: string | null;
-}
-
-interface ProcedurePhysicianRow {
-    id: number;
-    name: string;
-    title: string;
-    slug: string;
-    specialization: string | null;
-    specialties: string | null;
-    top_skills: string | null;
-    achievements: string | null;
-    groups_clubs: string | null;
-    best_procedures: string | null;
-    bio: string | null;
-    image_url: string | null;
-    image_alt: string | null;
-    email: string | null;
-    phone: string | null;
-    seo_description: string | null;
-    seo_keywords: string | null;
-    total_surgeries: number | null;
-    happy_patients_percent: number | null;
-    seo_data: unknown;
-}
 
 const VALID_PROCEDURE_CATEGORIES = new Set([
     'chirurgia-plastyczna-cialo',
@@ -129,77 +49,6 @@ function getProcedureCategory(category: string | null): ProcedureCategory {
     return 'chirurgia-plastyczna-twarz';
 }
 
-// Fetch procedure data
-async function getProcedureBySlug(slug: string): Promise<ProcedureRow | null> {
-    const { rows } = await query<ProcedureRow>(
-        `SELECT id, name, slug, description, detailed_description, category,
-                preparations, recovery_time, contraindications, image_url,
-                seo_title, seo_description, seo_keywords,
-                created_at, updated_at
-         FROM procedures
-         WHERE slug = $1 AND is_active = 1`,
-        [slug]
-    );
-    return rows[0] ?? null;
-}
-
-// Fetch location data
-async function getLocationBySlug(slug: string): Promise<LocationRow | null> {
-    const { rows } = await query<LocationRow>(
-        `SELECT id, name, slug, country, region, distance_from_clinic_km,
-                parking_info, public_transport_info, accommodation_info, nearby_landmarks,
-                meta_title, meta_description, seo_keywords
-         FROM locations
-         WHERE slug = $1 AND is_active = 1`,
-        [slug]
-    );
-    return rows[0] ?? null;
-}
-
-// Fetch content location mapping
-async function getContentLocation(
-    entityType: string,
-    entityId: number,
-    locationId: number,
-    locale: string
-): Promise<ContentLocationRow | null> {
-    const normalizedLocale = locale === 'en' || locale === 'de' ? locale : 'pl';
-
-    const { rows } = await query<ContentLocationRow>(
-        `SELECT
-                cl.id,
-                COALESCE(tt.value, cl.title_variant) AS title_variant,
-                COALESCE(td.value, cl.description_variant) AS description_variant,
-                COALESCE(tc.value, cl.content_variant) AS content_variant,
-                cl.schema_markup,
-                cl.ai_generated_content,
-                cl.ai_content_status,
-                cl.canonical_url,
-                  cl.is_canonical,
-                  cl.created_at,
-                  cl.updated_at
-         FROM content_locations cl
-         LEFT JOIN content_translations tt
-           ON tt.entity_type = 'content_locations'
-          AND tt.entity_id = cl.id
-          AND tt.field_name = 'title_variant'
-          AND tt.lang = $4
-         LEFT JOIN content_translations td
-           ON td.entity_type = 'content_locations'
-          AND td.entity_id = cl.id
-          AND td.field_name = 'description_variant'
-          AND td.lang = $4
-         LEFT JOIN content_translations tc
-           ON tc.entity_type = 'content_locations'
-          AND tc.entity_id = cl.id
-          AND tc.field_name = 'content_variant'
-          AND tc.lang = $4
-         WHERE cl.entity_type = $1 AND cl.entity_id = $2 AND cl.location_id = $3`,
-        [entityType, entityId, locationId, normalizedLocale]
-    );
-    return rows[0] ?? null;
-}
-
 function toIsoDate(value?: string | Date | null): string | undefined {
     if (!value) {
         return undefined;
@@ -211,41 +60,6 @@ function toIsoDate(value?: string | Date | null): string | undefined {
 
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
-}
-
-// Fetch location-specific FAQs
-async function getLocationFAQs(
-    entityType: string,
-    entityId: number,
-    locationId: number
-): Promise<FAQRow[]> {
-    const { rows } = await query<FAQRow>(
-        `SELECT question, answer, speakable_question, speakable_answer, category
-         FROM location_faqs
-         WHERE entity_type = $1 AND entity_id = $2 AND location_id = $3 AND is_published = 1
-         ORDER BY order_index ASC, created_at ASC`,
-        [entityType, entityId, locationId]
-    );
-    return rows;
-}
-
-async function getStaffForProcedure(procedureId: number): Promise<ProcedurePhysicianRow[]> {
-    const { rows } = await query<ProcedurePhysicianRow>(
-        `SELECT s.id, s.name, s.title, s.slug, s.specialization, s.specialties,
-                s.top_skills, s.achievements, s.groups_clubs, s.best_procedures,
-                s.bio, s.image_url, s.image_alt, s.email, s.phone,
-                s.seo_description, s.seo_keywords, s.total_surgeries,
-                s.happy_patients_percent, s.seo_data
-         FROM staff s
-         INNER JOIN staff_procedures sp ON sp.staff_id = s.id
-         WHERE sp.procedure_id = $1
-           AND s.is_active = 1
-         ORDER BY s.order_index ASC, s.id ASC
-         LIMIT 5`,
-        [procedureId]
-    );
-
-    return rows;
 }
 
 function resolveCanonicalUrl(
@@ -272,13 +86,9 @@ export async function generateMetadata({
     params: Promise<{ locale: string; slug: string; location: string }>;
 }): Promise<Metadata> {
     const { locale, slug, location: locationSlug } = await params;
+    const page = await getCachedVirtualLocalSeoProcedurePage(slug, locationSlug, locale);
 
-    const [procedure, location] = await Promise.all([
-        getProcedureBySlug(slug),
-        getLocationBySlug(locationSlug),
-    ]);
-
-    if (!procedure || !location) {
+    if (page.indexability === 'not_found' || !page.procedure || !page.location) {
         return generatePageMetadata({
             title: 'Not Found',
             description: 'Page not found',
@@ -287,40 +97,19 @@ export async function generateMetadata({
         });
     }
 
-    const contentLocation = await getContentLocation(
-        'procedure',
-        procedure.id,
-        location.id,
-        locale
-    );
+    const { procedure, location, contentLocation } = page;
     const canonicalOverride = contentLocation?.canonical_url?.trim() || undefined;
-
-    // Use location-variant metadata or generate dynamically
-    const title =
-        contentLocation?.title_variant ??
-        `${procedure.name} ${location.name} | Art Medical Center Szczecin`;
-
-    const description =
-        contentLocation?.description_variant ??
-        `Profesjonalny zabieg ${procedure.name} dla pacjentów z ${location.name}. ` +
-            `Art Medical Center Szczecin - ${location.distance_from_clinic_km ?? '?'} km. ` +
-            'Bezpłatna konsultacja. Tel: +48 91 820 20 20';
-
-    const keywords = procedure.seo_keywords
-        ? `${procedure.seo_keywords}, ${location.name}, ${location.country}`
-        : [procedure.name.toLowerCase(), location.name.toLowerCase(), 'zabieg', 'szczecin'];
-
     const ogOverride = extractLocalSeoOgOverride(contentLocation?.schema_markup);
 
     return generatePageMetadata({
-        title,
-        description,
+        title: page.title,
+        description: page.description,
         canonical: canonicalOverride || `/zabiegi/${procedure.slug}/${location.slug}`,
-        keywords:
-            typeof keywords === 'string' ? keywords.split(',').map((k) => k.trim()) : keywords,
+        keywords: page.keywords,
         image: ogOverride.imageUrl || procedure.image_url || undefined,
         imageAlt: ogOverride.imageAlt || procedure.name,
         locale,
+        noIndex: page.indexability !== 'index',
         medical: {
             contentType: 'MedicalProcedure',
             reviewedBy: 'Art Medical Center Medical Team',
@@ -336,22 +125,13 @@ export default async function ProcedureLocationPage({
 }) {
     const { locale, slug, location: locationSlug } = await params;
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const page = await getCachedVirtualLocalSeoProcedurePage(slug, locationSlug, locale);
 
-    // Fetch all data in parallel
-    const [procedure, location] = await Promise.all([
-        getProcedureBySlug(slug),
-        getLocationBySlug(locationSlug),
-    ]);
-
-    if (!procedure || !location) {
+    if (page.indexability === 'not_found' || !page.procedure || !page.location) {
         notFound();
     }
 
-    const [contentLocation, faqs, physicians] = await Promise.all([
-        getContentLocation('procedure', procedure.id, location.id, locale),
-        getLocationFAQs('procedure', procedure.id, location.id),
-        getStaffForProcedure(procedure.id),
-    ]);
+    const { procedure, location, contentLocation, faqs, physicians } = page;
 
     // Build location data object
     const locationData: LocationData = {

@@ -26,6 +26,7 @@ export async function GET() {
     add('de', `${deSiteUrl}/sitemap-de.xml`);
     add('root', `${plSiteUrl}/api/sitemap/index`);
     add('procedures', `${plSiteUrl}/procedures-sitemap.xml`);
+    add('procedures', `${plSiteUrl}/local-seo-sitemap.xml`);
     add('staff', `${plSiteUrl}/staff-sitemap.xml`);
     add('news', `${plSiteUrl}/api/sitemap/news`);
     add('patients', `${plSiteUrl}/api/sitemap/patients`);

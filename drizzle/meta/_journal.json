@@ -253,6 +253,13 @@
             "when": 1780004130050,
             "tag": "0035_local_seo_dominance",
             "breakpoints": true
+        },
+        {
+            "idx": 36,
+            "version": "7",
+            "when": 1780090530050,
+            "tag": "0036_local_seo_virtual_scale_indexes",
+            "breakpoints": true
         }
     ]
 }

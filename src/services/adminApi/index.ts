@@ -2263,6 +2263,231 @@ class AdminApiService {
             body: JSON.stringify({ delete_all: true }),
         });
     }
+
+    // ─── Virtual SEO Explorer ───────────────────────────────────────────────
+
+    async searchVirtualSeoPages(request: {
+        query?: string;
+        filters?: {
+            locale?: string;
+            procedureSlug?: string;
+            locationSlug?: string;
+            indexability?: 'index' | 'noindex' | 'not_found';
+            eligibility?: string;
+            hasOverride?: boolean;
+            hasAiContent?: boolean;
+            noindexReason?: string;
+        };
+        limit?: number;
+        offset?: number;
+        includeDebug?: boolean;
+    }) {
+        const params = new URLSearchParams();
+        if (request.query) params.set('q', request.query);
+        if (request.filters?.locale) params.set('locale', request.filters.locale);
+        if (request.filters?.procedureSlug) params.set('procedure_slug', request.filters.procedureSlug);
+        if (request.filters?.locationSlug) params.set('location_slug', request.filters.locationSlug);
+        if (request.filters?.indexability) params.set('indexability', request.filters.indexability);
+        if (request.filters?.eligibility) params.set('eligibility', request.filters.eligibility);
+        if (request.filters?.hasOverride !== undefined) params.set('has_override', String(request.filters.hasOverride));
+        if (request.filters?.hasAiContent !== undefined) params.set('has_ai_content', String(request.filters.hasAiContent));
+        if (request.filters?.noindexReason) params.set('noindex_reason', request.filters.noindexReason);
+        if (request.limit) params.set('limit', String(request.limit));
+        if (request.offset) params.set('offset', String(request.offset));
+        if (request.includeDebug) params.set('debug', 'true');
+
+        return this.request<{
+            success: boolean;
+            data: {
+                total: number;
+                pages: Array<{
+                    id: {
+                        canonicalPath: string;
+                        locale: string;
+                        procedureSlug: string;
+                        locationSlug: string;
+                    };
+                    indexability: 'index' | 'noindex' | 'not_found';
+                    eligibility: string;
+                    title: string;
+                    description: string;
+                    noindexReasons: string[];
+                    canonicalOverride: string | null;
+                    robotsDirectives: string | null;
+                    hasOverride: boolean;
+                    hasAiContent: boolean;
+                    sourceEntities: {
+                        procedureId: number | null;
+                        locationId: number | null;
+                        contentLocationId: number | null;
+                        faqCount: number;
+                        physicianCount: number;
+                    };
+                    cacheStatus: { status: string; tags: string[] };
+                    isrInfo: { revalidateSeconds: number; supportsOdr: boolean };
+                    sitemapShard: {
+                        totalShards: number;
+                        assignedShard: number;
+                        shardUrl: string;
+                        positionInShard: number;
+                    };
+                    lastModified: string;
+                    seoScore: number;
+                }>;
+                meta: {
+                    executionTimeMs: number;
+                    searchCacheStatus: string;
+                    truncated: boolean;
+                    appliedFilters: Record<string, unknown>;
+                    requestId: string;
+                };
+            };
+            requestId: string;
+        }>(`/admin/virtual-seo-explorer/search?${params}`);
+    }
+
+    async resolveVirtualSeoPage(request: { url: string; includeDebug?: boolean }) {
+        const params = new URLSearchParams();
+        params.set('url', request.url);
+        if (request.includeDebug) params.set('debug', 'true');
+
+        return this.request<{
+            success: boolean;
+            data: {
+                id: {
+                    canonicalPath: string;
+                    locale: string;
+                    procedureSlug: string;
+                    locationSlug: string;
+                };
+                page: {
+                    indexability: 'index' | 'noindex' | 'not_found';
+                    procedure: unknown;
+                    location: unknown;
+                    contentLocation: unknown;
+                    faqs: unknown[];
+                    physicians: unknown[];
+                    canonicalPath: string;
+                    noindexReasons: string[];
+                    title: string;
+                    description: string;
+                    keywords: string[];
+                    lastModified: string;
+                };
+                metadata: {
+                    title: string;
+                    description: string;
+                    keywords: string[];
+                    canonicalUrl: string;
+                    robots: string;
+                    ogTitle: string;
+                    ogDescription: string;
+                    ogImageUrl: string | null;
+                    ogImageAlt: string | null;
+                    h1: string;
+                    hreflang: Array<{
+                        locale: string;
+                        url: string;
+                        isDefault: boolean;
+                    }>;
+                };
+                schema: {
+                    medicalProcedure: unknown;
+                    faqPage: unknown;
+                    breadcrumbList: unknown;
+                    physicians: unknown[];
+                    webPage: unknown;
+                    validationErrors: string[];
+                };
+                debug: {
+                    executionTrace: {
+                        steps: Array<{
+                            step: string;
+                            startedAt: string;
+                            durationMs: number;
+                            success: boolean;
+                            error?: string;
+                            metadata?: Record<string, unknown>;
+                        }>;
+                        totalTimeMs: number;
+                    };
+                    cacheOperations: unknown[];
+                    entityResolution: unknown[];
+                    eligibilityLog: {
+                        inputs: unknown;
+                        rules: unknown[];
+                        finalDecision: string;
+                    };
+                    sqlQueries: unknown[];
+                    warnings: string[];
+                };
+                audit: {
+                    createdAt: string;
+                    updatedAt: string;
+                    procedureUpdatedAt?: string;
+                    locationUpdatedAt?: string;
+                };
+            };
+            requestId: string;
+        }>(`/admin/virtual-seo-explorer/resolve?${params}`);
+    }
+
+    async getVirtualSeoStats() {
+        return this.request<{
+            success: boolean;
+            data: {
+                totalPages: number;
+                byIndexability: {
+                    index: number;
+                    noindex: number;
+                    not_found: number;
+                };
+                byEligibility: Record<string, number>;
+                byLocale: Record<string, number>;
+                cacheStats: {
+                    hitRate: number;
+                    avgTtlRemaining: number;
+                    entriesByTag: Record<string, number>;
+                    estimatedSizeBytes: number;
+                };
+                sitemapStats: {
+                    totalShards: number;
+                    avgUrlsPerShard: number;
+                    largestShard: { shardNumber: number; urlCount: number };
+                    indexableUrls: number;
+                };
+                contentStats: {
+                    aiGeneratedCount: number;
+                    avgWordCount: number;
+                    belowThresholdCount: number;
+                    overrideCount: number;
+                    avgSeoScore: number;
+                };
+            };
+            requestId: string;
+        }>('/admin/virtual-seo-explorer/stats');
+    }
+
+    async invalidateVirtualSeoCache(request: {
+        urls?: string[];
+        tags?: string[];
+        procedureIds?: number[];
+        locationIds?: number[];
+    }) {
+        return this.request<{
+            success: boolean;
+            data: {
+                invalidatedUrls: number;
+                invalidatedEntries: number;
+                revalidationTriggered: boolean;
+                errors: string[];
+            };
+            requestId: string;
+        }>('/admin/virtual-seo-explorer/invalidate', {
+            method: 'POST',
+            body: JSON.stringify(request),
+        });
+    }
 }
 
 export const adminApi = new AdminApiService() as AdminApiService & AdminApiModuleMethods;

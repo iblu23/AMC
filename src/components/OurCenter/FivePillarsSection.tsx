@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef, useMemo } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Wifi } from 'lucide-react';
 import Image from 'next/image';
@@ -183,8 +183,6 @@ const FivePillarsSection = () => {
     const { t } = useTranslation();
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
-    const [activeRoom, setActiveRoom] = useState(0);
-
     return (
         <section
             ref={sectionRef}

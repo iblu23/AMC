@@ -52,7 +52,7 @@ export async function listNews(input: { publishedOnly: boolean; limit: number; o
         seo_metadata: row.seoMetadata,
         created_at: row.createdAt,
         updated_at: row.updatedAt,
-        author_name: row.author?.name ?? null,
+        author_name: (row.author as { name: string } | null)?.name ?? null,
     }));
 }
 
@@ -81,7 +81,7 @@ export async function listNewsBySlugOrId(slug: string, routeId: number) {
         seo_metadata: row.seoMetadata,
         created_at: row.createdAt,
         updated_at: row.updatedAt,
-        author_name: row.author?.name ?? null,
+        author_name: (row.author as { name: string } | null)?.name ?? null,
     };
 }
 
