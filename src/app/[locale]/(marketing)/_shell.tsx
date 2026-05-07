@@ -24,6 +24,16 @@ export default function MarketingShell({ year }: MarketingShellProps) {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
+        // On touch-first devices, expose concierge immediately so it is visible
+        // without waiting for a post-hydration interaction event.
+        const shouldRevealImmediately =
+            window.matchMedia('(max-width: 1024px)').matches ||
+            window.matchMedia('(pointer: coarse)').matches;
+        if (shouldRevealImmediately) {
+            setShowChat(true);
+            return;
+        }
+
         let shown = false;
         let idleId: number | undefined;
         let timeoutId: ReturnType<typeof globalThis.setTimeout> | undefined;

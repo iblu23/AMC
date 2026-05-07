@@ -108,7 +108,7 @@ function CategoryCardHeaderImpl({
 
                     {subtitle && !expanded ? (
                         <p
-                            className="mt-1 leading-snug"
+                            className="mt-1 truncate leading-snug"
                             style={{
                                 fontFamily: fontFamilyDisplay,
                                 fontSize: 'clamp(0.8125rem, 1.3vw, 0.9375rem)',
@@ -117,6 +117,7 @@ function CategoryCardHeaderImpl({
                                 letterSpacing: '0.005em',
                             }}
                             data-testid="category-card-subtitle"
+                            title={subtitle}
                         >
                             {subtitle}
                         </p>
