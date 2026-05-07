@@ -105,6 +105,31 @@ function getEmbedUrl(url: string): string | null {
     return null;
 }
 
+const INLINE_TEXT_TAGS = new Set([
+    'a',
+    'abbr',
+    'b',
+    'br',
+    'cite',
+    'code',
+    'em',
+    'i',
+    'mark',
+    'small',
+    'span',
+    'strong',
+    'sub',
+    'sup',
+    'u',
+]);
+
+function hasOnlyInlineTextMarkup(el: HTMLElement): boolean {
+    return Array.from(el.children).every((child) => {
+        const tagName = child.tagName.toLowerCase();
+        return INLINE_TEXT_TAGS.has(tagName) && hasOnlyInlineTextMarkup(child as HTMLElement);
+    });
+}
+
 export function htmlToBlocks(html: string, documentRef?: Document): Block[] {
     const doc = documentRef ?? (typeof document !== 'undefined' ? document : undefined);
     if (!html?.trim() || !doc) {
@@ -254,7 +279,7 @@ export function htmlToBlocks(html: string, documentRef?: Document): Block[] {
         }
 
         if (tagName === 'p') {
-            if (el.children.length > 0) {
+            if (el.children.length > 0 && !hasOnlyInlineTextMarkup(el)) {
                 pushRawBlock(el.outerHTML || '');
                 return;
             }

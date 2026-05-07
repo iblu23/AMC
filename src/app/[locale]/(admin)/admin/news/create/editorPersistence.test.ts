@@ -4,6 +4,7 @@ import {
     buildNewsSavePayload,
     createBlockId,
     createDefaultBlockContent,
+    htmlToBlocks,
     resolveEffectiveFeaturedImage,
     type Block,
 } from './editorPersistence';
@@ -24,6 +25,34 @@ describe('editorPersistence', () => {
         expect(blocksToHtml(blocks)).toContain(
             '<blockquote><strong>Structured</strong> content</blockquote>'
         );
+    });
+
+    it('reopens saved paragraph descriptions with inline markup as editable text', () => {
+        const blocks = htmlToBlocks(
+            '<p><strong>Original description</strong> text with <em>inline emphasis</em>.</p>',
+            document
+        );
+
+        expect(blocks).toHaveLength(1);
+        expect(blocks[0]).toMatchObject({
+            type: 'text',
+            content: {
+                text: 'Original description text with inline emphasis.',
+            },
+        });
+    });
+
+    it('keeps layout-heavy unsupported HTML as raw blocks', () => {
+        const blocks = htmlToBlocks(
+            '<p>Intro <iframe src="https://example.com/embed"></iframe></p>',
+            document
+        );
+
+        expect(blocks).toHaveLength(1);
+        expect(blocks[0]).toMatchObject({
+            type: 'raw',
+        });
+        expect(blocks[0]?.content.html).toContain('<iframe');
     });
 
     it('prefers the explicit featured image over block fallback', () => {

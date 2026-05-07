@@ -30,6 +30,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
     const modalRef = useRef<HTMLDivElement>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
+    const scrollYRef = useRef(0);
 
     useFocusTrap(modalRef, !!article);
 
@@ -62,11 +63,23 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
 
         previousFocusRef.current = document.activeElement;
         const previousOverflow = document.body.style.overflow;
+        const previousPosition = document.body.style.position;
+        const previousTop = document.body.style.top;
+        const previousWidth = document.body.style.width;
+
+        scrollYRef.current = window.scrollY;
         document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollYRef.current}px`;
+        document.body.style.width = '100%';
         setTimeout(() => closeButtonRef.current?.focus(), 100);
 
         return () => {
             document.body.style.overflow = previousOverflow;
+            document.body.style.position = previousPosition;
+            document.body.style.top = previousTop;
+            document.body.style.width = previousWidth;
+            window.scrollTo(0, scrollYRef.current);
             (previousFocusRef.current as HTMLElement)?.focus();
         };
     }, [article]);
@@ -103,11 +116,17 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                     animate={{ opacity: 1 }}
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
                     transition={{ duration: prefersReducedMotion ? 0.01 : 0.22 }}
-                    className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 md:p-8"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-5 md:p-8"
                     onClick={onClose}
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="news-modal-title"
+                    style={{
+                        paddingTop: 'max(1rem, env(safe-area-inset-top))',
+                        paddingRight: 'max(1rem, env(safe-area-inset-right))',
+                        paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+                        paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+                    }}
                 >
                     {/* Backdrop */}
                     <div
@@ -135,7 +154,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                 : { opacity: 0, scale: 0.97, y: 12 }
                         }
                         transition={springTransition}
-                        className="relative w-full max-w-5xl max-h-[96vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-white/20 bg-white shadow-[0_38px_85px_-24px_rgba(0,0,0,0.45),0_18px_45px_-18px_rgba(0,0,0,0.28)]"
+                        className="relative w-full max-w-5xl max-h-[calc(100vh-2rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-[1.5rem] sm:rounded-[2.5rem] border border-white/20 bg-white shadow-[0_38px_85px_-24px_rgba(0,0,0,0.45),0_18px_45px_-18px_rgba(0,0,0,0.28)]"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Radial highlight effects */}
@@ -155,17 +174,17 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                             onClick={onClose}
                             whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
                             whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-primary/25 bg-white/90 text-[var(--dark-plum,#2d202c)] shadow-[0_8px_24px_rgba(45,32,44,0.14)] transition-all duration-300 hover:bg-white hover:shadow-[0_10px_30px_rgba(45,32,44,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+                            className="absolute top-3 right-3 sm:top-6 sm:right-6 z-30 flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-primary/25 bg-white/90 text-[var(--dark-plum,#2d202c)] shadow-[0_8px_24px_rgba(45,32,44,0.14)] transition-all duration-300 hover:bg-white hover:shadow-[0_10px_30px_rgba(45,32,44,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-0 sm:focus-visible:ring-offset-2"
                             aria-label={t('buttons.close', 'Zamknij')}
                         >
                             <X size={18} aria-hidden="true" />
                         </motion.button>
 
                         {/* Scrollable Content */}
-                        <div className="relative z-10 max-h-[96vh] overflow-y-auto overscroll-contain">
+                        <div className="relative z-10 max-h-[calc(100vh-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
                             {/* Hero Image */}
                             {article.image_url && (
-                                <div className="relative h-64 sm:h-80 md:h-96 lg:h-[420px] overflow-hidden">
+                                <div className="relative h-48 sm:h-80 md:h-96 lg:h-[420px] overflow-hidden">
                                     {sharedLayoutKey ? (
                                         <SharedElement
                                             layoutId={`news-image-${sharedLayoutKey}`}
@@ -202,7 +221,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                             )}
 
                             {/* Content Body */}
-                            <div className="p-6 sm:p-8 md:p-12 lg:p-14 text-[var(--dark-plum,#2d202c)]">
+                            <div className="px-4 py-6 sm:p-8 md:p-12 lg:p-14 text-[var(--dark-plum,#2d202c)]">
                                 {/* Date Badge */}
                                 <motion.div
                                     initial={
@@ -213,12 +232,12 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                     className="flex items-center gap-3 mb-6"
                                 >
                                     <div className="h-px w-10 bg-gradient-to-r from-transparent to-primary/40" />
-                                    <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-[rgba(240,232,239,0.55)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--dark-plum,#2d202c)]/75 backdrop-blur-sm">
+                                    <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-[rgba(240,232,239,0.55)] px-4 py-1.5 text-xs sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--dark-plum,#2d202c)]/75 backdrop-blur-sm">
                                         <Calendar size={12} className="text-primary/70" />
                                         {publishedDate}
                                     </div>
                                     {article.author_name && (
-                                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-[rgba(237,232,245,0.45)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--dark-plum,#2d202c)]/65 backdrop-blur-sm">
+                                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-[rgba(237,232,245,0.45)] px-4 py-1.5 text-xs sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--dark-plum,#2d202c)]/65 backdrop-blur-sm">
                                             {article.author_name}
                                         </div>
                                     )}
@@ -236,7 +255,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                             }
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{ delay: 0.14, duration: 0.5 }}
-                                            className="font-script text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                            className="font-script text-[1.5rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
                                         >
                                             {article.title}
                                         </motion.h2>
@@ -249,7 +268,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                         }
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: 0.14, duration: 0.5 }}
-                                        className="font-script text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                        className="font-script text-[1.5rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
                                     >
                                         {article.title}
                                     </motion.h2>
@@ -275,7 +294,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                             }
                                             animate={{ opacity: 1, x: 0 }}
                                             transition={{ delay: 0.22, duration: 0.45 }}
-                                            className="text-[1.1rem] sm:text-[1.2rem] text-[var(--dark-plum,#2d202c)]/80 leading-[1.65] font-medium italic border-l-[3px] border-[var(--beige-richest-hex,#cea277)]/40 pl-5 my-8"
+                                            className="text-[1rem] sm:text-[1.2rem] text-[var(--dark-plum,#2d202c)]/80 leading-[1.65] font-medium italic border-l-[3px] border-[var(--beige-richest-hex,#cea277)]/40 pl-4 sm:pl-5 my-8"
                                         >
                                             {article.excerpt}
                                         </motion.p>
@@ -306,7 +325,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                 >
                                     <button
                                         onClick={onClose}
-                                        className="px-8 py-3 rounded-full text-sm font-semibold uppercase tracking-[0.14em] border border-primary/25 text-[var(--dark-plum,#2d202c)] bg-white hover:bg-[rgba(240,232,239,0.35)] hover:border-primary/45 transition-all duration-300 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 flex items-center gap-2"
+                                        className="px-8 py-3 rounded-full text-sm font-semibold uppercase tracking-[0.14em] border border-primary/25 text-[var(--dark-plum,#2d202c)] bg-white hover:bg-[rgba(240,232,239,0.35)] hover:border-primary/45 transition-all duration-300 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-0 sm:focus-visible:ring-offset-2 flex items-center gap-2"
                                     >
                                         <X size={15} aria-hidden="true" />
                                         {t('buttons.close', 'Zamknij')}

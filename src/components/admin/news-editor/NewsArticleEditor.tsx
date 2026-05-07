@@ -17,6 +17,8 @@ import {
     CheckCircle,
     ArrowLeft,
     Wand2,
+    ShieldAlert,
+    RotateCcw,
 } from 'lucide-react';
 import { newsPostFormSchema, type NewsPostFormValues } from '@/domains/news/validation';
 import { DEFAULT_SEO, type HeadingItem } from '@/domains/news/types';
@@ -89,6 +91,28 @@ interface ApiNewsResponse {
 }
 
 type EditorSection = 'seo' | 'content' | 'social' | 'headings' | 'image' | 'translations';
+
+type RequirementId =
+    | 'hasFocusKeyword'
+    | 'slugIncludesKeyword'
+    | 'seoTitleHasKeyword'
+    | 'metaHasKeyword'
+    | 'contentLengthOk'
+    | 'densityOk'
+    | 'hasFeaturedImage'
+    | 'hasImageAlt'
+    | 'imageAltHasKeyword'
+    | 'ogComplete'
+    | 'ogTitleHasKeyword'
+    | 'ogDescHasKeyword'
+    | 'readabilityOk';
+
+interface RequirementRow {
+    id: RequirementId;
+    label: string;
+    severity: 'critical' | 'recommended';
+    met: boolean;
+}
 
 async function fetchArticle(id: string): Promise<ApiNewsResponse> {
     const res = await fetch(`/api/news/${id}`, {
@@ -204,6 +228,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const [improvingReadability, setImprovingReadability] = useState(false);
     const [hreflangInjected, setHreflangInjected] = useState(false);
     const [forcePublish, setForcePublish] = useState(false);
+    const [overriddenRequirements, setOverriddenRequirements] = useState<Set<RequirementId>>(
+        () => new Set()
+    );
     const [persistedSlug, setPersistedSlug] = useState<string | undefined>(
         isEditMode ? articleId : undefined
     );
@@ -468,29 +495,122 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         wordCount,
     ]);
 
-    const missingRequirements = useMemo(() => {
-        const missing: string[] = [];
-        if (!requirements.hasFocusKeyword) missing.push('Set a focus keyword first');
-        if (!requirements.slugIncludesKeyword) missing.push('Slug must include focus keyword');
-        if (!requirements.seoTitleHasKeyword) missing.push('SEO title must include focus keyword');
-        if (!requirements.metaHasKeyword)
-            missing.push('Meta description must include focus keyword');
-        if (!requirements.contentLengthOk) missing.push('Article must contain at least 600 words');
-        if (!requirements.densityOk)
-            missing.push('Keyword density should stay between 0.5% and 3%');
-        if (!requirements.hasFeaturedImage) missing.push('Featured image is required');
-        if (!requirements.hasImageAlt) missing.push('Featured image alt text is required');
-        if (!requirements.imageAltHasKeyword) missing.push('Image alt must include focus keyword');
-        if (!requirements.ogComplete)
-            missing.push('Open Graph title, description and image are required');
-        if (!requirements.ogTitleHasKeyword) missing.push('OG title must include focus keyword');
-        if (!requirements.ogDescHasKeyword)
-            missing.push('OG description must include focus keyword');
-        if (!requirements.readabilityOk) missing.push('Improve readability score to at least 45');
-        return missing;
-    }, [requirements]);
+    const requirementChecklist = useMemo<RequirementRow[]>(
+        () => [
+            {
+                id: 'hasFocusKeyword',
+                label: 'Set a focus keyword first',
+                severity: 'critical',
+                met: requirements.hasFocusKeyword,
+            },
+            {
+                id: 'slugIncludesKeyword',
+                label: 'Slug must include focus keyword',
+                severity: 'recommended',
+                met: requirements.slugIncludesKeyword,
+            },
+            {
+                id: 'seoTitleHasKeyword',
+                label: 'SEO title must include focus keyword',
+                severity: 'recommended',
+                met: requirements.seoTitleHasKeyword,
+            },
+            {
+                id: 'metaHasKeyword',
+                label: 'Meta description must include focus keyword',
+                severity: 'recommended',
+                met: requirements.metaHasKeyword,
+            },
+            {
+                id: 'contentLengthOk',
+                label: 'Article must contain at least 600 words',
+                severity: 'recommended',
+                met: requirements.contentLengthOk,
+            },
+            {
+                id: 'densityOk',
+                label: 'Keyword density should stay between 0.5% and 3%',
+                severity: 'recommended',
+                met: requirements.densityOk,
+            },
+            {
+                id: 'hasFeaturedImage',
+                label: 'Featured image is required',
+                severity: 'critical',
+                met: requirements.hasFeaturedImage,
+            },
+            {
+                id: 'hasImageAlt',
+                label: 'Featured image alt text is required',
+                severity: 'critical',
+                met: requirements.hasImageAlt,
+            },
+            {
+                id: 'imageAltHasKeyword',
+                label: 'Image alt must include focus keyword',
+                severity: 'recommended',
+                met: requirements.imageAltHasKeyword,
+            },
+            {
+                id: 'ogComplete',
+                label: 'Open Graph title, description and image are required',
+                severity: 'recommended',
+                met: requirements.ogComplete,
+            },
+            {
+                id: 'ogTitleHasKeyword',
+                label: 'OG title must include focus keyword',
+                severity: 'recommended',
+                met: requirements.ogTitleHasKeyword,
+            },
+            {
+                id: 'ogDescHasKeyword',
+                label: 'OG description must include focus keyword',
+                severity: 'recommended',
+                met: requirements.ogDescHasKeyword,
+            },
+            {
+                id: 'readabilityOk',
+                label: 'Improve readability score to at least 45',
+                severity: 'recommended',
+                met: requirements.readabilityOk,
+            },
+        ],
+        [requirements]
+    );
 
-    const canSubmit = missingRequirements.length === 0;
+    const missingRequirementRows = useMemo(
+        () => requirementChecklist.filter((r) => !r.met),
+        [requirementChecklist]
+    );
+
+    const blockingRequirements = useMemo(
+        () => missingRequirementRows.filter((r) => !overriddenRequirements.has(r.id)),
+        [missingRequirementRows, overriddenRequirements]
+    );
+
+    const activeOverrides = useMemo(
+        () => missingRequirementRows.filter((r) => overriddenRequirements.has(r.id)),
+        [missingRequirementRows, overriddenRequirements]
+    );
+
+    const canSubmit = blockingRequirements.length === 0;
+
+    const toggleRequirementOverride = useCallback((id: RequirementId) => {
+        setOverriddenRequirements((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) {
+                next.delete(id);
+            } else {
+                next.add(id);
+            }
+            return next;
+        });
+    }, []);
+
+    const resetRequirementOverrides = useCallback(() => {
+        setOverriddenRequirements(new Set());
+    }, []);
 
     const mutation = useMutation({
         mutationFn: (data: NewsPostFormValues) =>
@@ -891,21 +1011,99 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                 </div>
             </div>
 
-            {missingRequirements.length > 0 && (
-                <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                    <p className="font-semibold">
-                        Complete all mandatory SEO requirements before saving:
-                    </p>
-                    <ul className="mt-1 list-disc pl-5">
-                        {missingRequirements.slice(0, 5).map((item) => (
-                            <li key={item}>{item}</li>
-                        ))}
+            {missingRequirementRows.length > 0 && (
+                <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                    <div className="mb-2 flex items-start justify-between gap-3">
+                        <div>
+                            <p className="font-semibold">SEO checklist</p>
+                            <p className="mt-0.5 text-xs text-amber-700/90 dark:text-amber-300/80">
+                                Resolve each item, or use the override toggle to acknowledge a
+                                deliberate exception. Overrides are recorded in this session and
+                                visible to anyone reviewing the article.
+                            </p>
+                        </div>
+                        {activeOverrides.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={resetRequirementOverrides}
+                                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white/60 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-white dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60"
+                            >
+                                <RotateCcw size={12} />
+                                Reset overrides ({activeOverrides.length})
+                            </button>
+                        )}
+                    </div>
+
+                    <ul className="mt-2 space-y-1.5">
+                        {missingRequirementRows.map((row) => {
+                            const overridden = overriddenRequirements.has(row.id);
+                            const inputId = `seo-override-${row.id}`;
+                            return (
+                                <li
+                                    key={row.id}
+                                    className={`flex items-start gap-3 rounded-md border px-3 py-2 transition-colors ${
+                                        overridden
+                                            ? 'border-amber-200/60 bg-amber-100/40 dark:border-amber-700/40 dark:bg-amber-900/20'
+                                            : 'border-transparent bg-white/40 dark:bg-amber-900/10'
+                                    }`}
+                                >
+                                    <input
+                                        id={inputId}
+                                        type="checkbox"
+                                        checked={overridden}
+                                        onChange={() => toggleRequirementOverride(row.id)}
+                                        className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
+                                        aria-label={`Manually override: ${row.label}`}
+                                    />
+                                    <label
+                                        htmlFor={inputId}
+                                        className="flex-1 cursor-pointer text-sm leading-5"
+                                    >
+                                        <span
+                                            className={
+                                                overridden
+                                                    ? 'text-amber-700/80 line-through decoration-amber-500/60 dark:text-amber-300/70'
+                                                    : 'text-amber-900 dark:text-amber-100'
+                                            }
+                                        >
+                                            {row.label}
+                                        </span>
+                                        {row.severity === 'critical' && !overridden && (
+                                            <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                                                Critical
+                                            </span>
+                                        )}
+                                        {overridden && (
+                                            <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:bg-amber-700/60 dark:text-amber-100">
+                                                Manual override
+                                            </span>
+                                        )}
+                                    </label>
+                                </li>
+                            );
+                        })}
                     </ul>
-                    {missingRequirements.length > 5 && (
-                        <p className="mt-1 text-xs">
-                            +{missingRequirements.length - 5} more requirements
+                </div>
+            )}
+
+            {activeOverrides.length > 0 && (
+                <div
+                    role="status"
+                    className="mb-4 flex items-start gap-2 rounded-lg border border-orange-300 bg-orange-50 p-3 text-sm text-orange-800 dark:border-orange-700 dark:bg-orange-900/30 dark:text-orange-200"
+                >
+                    <ShieldAlert size={16} className="mt-0.5 flex-shrink-0" />
+                    <div>
+                        <p className="font-semibold">
+                            {activeOverrides.length} SEO check
+                            {activeOverrides.length === 1 ? '' : 's'} manually overridden
                         </p>
-                    )}
+                        <p className="mt-0.5 text-xs">
+                            Publishing is enabled despite the unresolved item
+                            {activeOverrides.length === 1 ? '' : 's'}. Review the strikethrough
+                            entries above before pressing Publish; the SEO Sentinel still applies
+                            its own critical-issue gate independently.
+                        </p>
+                    </div>
                 </div>
             )}
 
