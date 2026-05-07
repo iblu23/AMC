@@ -73,6 +73,16 @@ function parseJsonField<T>(value: string | undefined): T | undefined {
     }
 }
 
+function toBool(value: unknown): boolean {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') return value !== 0;
+    if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        return normalized === 'true' || normalized === '1' || normalized === 'yes';
+    }
+    return false;
+}
+
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
     if (error instanceof ZodError) {
         return NextResponse.json(
@@ -279,7 +289,19 @@ export async function updateNews(request: NextRequest, slug: string) {
             buildRequestAuditContext(request)
         );
         invalidateNewsContent(readSlug(result) ?? slug);
-        return NextResponse.json({ success: true, data: result });
+
+        const warnings: string[] = [];
+        if (toBool(payload.is_published) && !payload.seo) {
+            warnings.push(
+                'SEO metadata not provided; publish succeeded with informational warning.'
+            );
+        }
+
+        return NextResponse.json({
+            success: true,
+            data: result,
+            ...(warnings.length > 0 ? { warnings } : {}),
+        });
     } catch (error) {
         if (error instanceof NextResponse) return error;
         return handleError(error, 'Failed to update article');

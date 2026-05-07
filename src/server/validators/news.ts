@@ -250,14 +250,6 @@ export const newsUpdateSchema = z
     })
     .superRefine((data, ctx) => {
         if (toBool(data.is_published)) {
-            if (!data.seo) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: ['seo'],
-                    message: 'SEO metadata is required for publication',
-                });
-            }
-
             if (!data.content) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
