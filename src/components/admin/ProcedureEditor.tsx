@@ -1981,14 +1981,16 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         const nextErrors: Record<string, string> = {};
+        const effectiveName = formData.name.trim();
+        const effectiveH1 = formData.h1.trim() || effectiveName;
         if (!formData.name.trim()) {
             nextErrors.name = 'Nazwa zabiegu jest wymagana';
         }
-        if (!formData.h1.trim()) {
+        if (!effectiveH1) {
             nextErrors.h1 = 'H1 jest wymagane';
         }
-        if (formData.h1.trim().length > PROCEDURE_H1_MAX_LENGTH) {
-            nextErrors.h1 = `H1 może mieć maksymalnie ${PROCEDURE_H1_MAX_LENGTH} znaków (obecnie ${formData.h1.trim().length})`;
+        if (effectiveH1.length > PROCEDURE_H1_MAX_LENGTH) {
+            nextErrors.h1 = `H1 może mieć maksymalnie ${PROCEDURE_H1_MAX_LENGTH} znaków (obecnie ${effectiveH1.length})`;
         }
 
         if (Object.keys(nextErrors).length > 0) {
@@ -2049,8 +2051,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 hasImage: Boolean(mainImagePreview),
                 description: treatmentData.about_procedure,
             });
-            procedureFormData.append('name', formData.name);
-            procedureFormData.append('h1', formData.h1);
+            procedureFormData.append('name', effectiveName);
+            procedureFormData.append('h1', effectiveH1);
             procedureFormData.append('category', formData.category);
             procedureFormData.append('subcategory', formData.subcategory);
             procedureFormData.append('description', treatmentData.about_procedure);
@@ -2104,7 +2106,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     rich_content_blocks: treatmentData.rich_content_blocks,
                     structured_sections: treatmentData.structured_sections,
                     runtime_field_values: {
-                        h1: formData.h1,
+                        h1: effectiveH1,
                         structured_sections: treatmentData.structured_sections,
                         ...(phase7Plan ? { internal_linking_phase7: phase7Plan } : {}),
                         ...(phase7ExportPayloads
