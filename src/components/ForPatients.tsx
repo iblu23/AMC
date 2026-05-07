@@ -39,6 +39,9 @@ interface PatientContentItem {
     order_index: number;
 }
 
+const forPatientsDescriptionFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
+
 const ICON_MAP: Record<string, typeof ClipboardList> = {
     ClipboardList,
     Bed,
@@ -310,7 +313,10 @@ const ForPatients = memo(() => {
 
                         {/* Title */}
                         <SharedElement layoutId={`for-patients-title-${String(key)}`}>
-                            <h3 className="mb-4 font-script text-base font-semibold uppercase leading-tight tracking-[0.22em] text-foreground transition-colors duration-300 group-hover:text-primary sm:text-lg lg:text-xl">
+                            <h3
+                                className="mb-4 font-script text-base font-semibold uppercase leading-tight tracking-[0.22em] text-foreground transition-colors duration-300 group-hover:text-primary sm:text-lg lg:text-xl"
+                                style={{ fontFamily: forPatientsDescriptionFontFamily }}
+                            >
                                 {title}
                             </h3>
                         </SharedElement>
@@ -323,7 +329,10 @@ const ForPatients = memo(() => {
                         </div>
 
                         {/* Summary text */}
-                        <p className="flex-1 text-sm leading-relaxed text-foreground/70 sm:text-[0.95rem] line-clamp-4">
+                        <p
+                            className="flex-1 text-sm leading-relaxed text-foreground/70 sm:text-[0.95rem] line-clamp-4 text-justify"
+                            style={{ fontFamily: forPatientsDescriptionFontFamily }}
+                        >
                             {summary}
                         </p>
 
@@ -560,6 +569,10 @@ const ForPatients = memo(() => {
                                                         <h2
                                                             id="patient-modal-title"
                                                             className="font-script text-lg font-semibold uppercase leading-tight tracking-[0.18em] text-foreground sm:text-xl lg:text-2xl"
+                                                            style={{
+                                                                fontFamily:
+                                                                    forPatientsDescriptionFontFamily,
+                                                            }}
                                                         >
                                                             {selectedContent.title}
                                                         </h2>
@@ -621,9 +634,11 @@ const ForPatients = memo(() => {
                                         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pt-4 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#cea277]/20 [-webkit-overflow-scrolling:touch] sm:p-7 sm:pt-5 lg:p-9 lg:pt-6">
                                             {selectedContent.summary && (
                                                 <motion.p
-                                                    className="text-foreground/80 text-base sm:text-lg leading-relaxed mb-7 font-medium tracking-wide"
+                                                    className="text-foreground/80 text-base sm:text-lg leading-relaxed mb-7 font-medium tracking-wide text-justify"
                                                     style={{
                                                         textShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                                                        fontFamily:
+                                                            forPatientsDescriptionFontFamily,
                                                     }}
                                                     initial={
                                                         prefersReducedMotion
@@ -641,8 +656,12 @@ const ForPatients = memo(() => {
                                             )}
                                             {selectedContent.content && (
                                                 <motion.div
-                                                    className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-[0.9375rem] leading-[1.8] [&_p]:mb-5 [&_ul]:mb-5 [&_ol]:mb-5 [&_li]:mb-1.5 [&_h2]:font-script [&_h2]:tracking-wider [&_h2]:text-foreground/90 [&_h3]:font-script [&_h3]:tracking-wider [&_h3]:text-foreground/85 [&_strong]:text-foreground/90 [&_a]:text-[#cea277] [&_a]:underline-offset-2 [&_a]:decoration-[#cea277]/30 [&_a:hover]:decoration-[#cea277]/60 [&_blockquote]:border-l-[#cea277]/30 [&_blockquote]:bg-[#cea277]/[0.04] [&_blockquote]:rounded-r-xl [&_blockquote]:py-3 [&_blockquote]:px-5"
-                                                    style={{ whiteSpace: 'pre-wrap' }}
+                                                    className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-[0.9375rem] leading-[1.8] text-justify [&_p]:mb-5 [&_ul]:mb-5 [&_ol]:mb-5 [&_li]:mb-1.5 [&_h2]:font-script [&_h2]:tracking-wider [&_h2]:text-foreground/90 [&_h3]:font-script [&_h3]:tracking-wider [&_h3]:text-foreground/85 [&_strong]:text-foreground/90 [&_a]:text-[#cea277] [&_a]:underline-offset-2 [&_a]:decoration-[#cea277]/30 [&_a:hover]:decoration-[#cea277]/60 [&_blockquote]:border-l-[#cea277]/30 [&_blockquote]:bg-[#cea277]/[0.04] [&_blockquote]:rounded-r-xl [&_blockquote]:py-3 [&_blockquote]:px-5"
+                                                    style={{
+                                                        whiteSpace: 'pre-wrap',
+                                                        fontFamily:
+                                                            forPatientsDescriptionFontFamily,
+                                                    }}
                                                     dangerouslySetInnerHTML={{
                                                         __html: selectedContent.content.replace(
                                                             /\n/g,
