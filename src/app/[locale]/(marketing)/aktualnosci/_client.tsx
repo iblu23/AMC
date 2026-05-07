@@ -9,6 +9,7 @@ import { useNews, type NewsArticlePublic } from '@/hooks/useNews';
 import { NewsModal } from '@/components/NewsModal';
 import SectionIntroBackground from '@/components/SectionIntroBackground';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import { LoadingBar } from '@/components/loading';
 import SectionIntroPanel from '@/components/SectionIntroPanel';
 import { SharedElement } from '@/components/motion/SharedElement';
 
@@ -49,9 +50,7 @@ export default function NewsPageClient() {
                 </section>
 
                 {loading ? (
-                    <div className="flex justify-center py-12">
-                        <div className="h-14 w-full max-w-md rounded-2xl bg-white/30 animate-pulse border border-white/20" />
-                    </div>
+                    <LoadingBar variant="simple" size="lg" className="py-12" />
                 ) : articles.length === 0 ? (
                     <div className="text-center py-12 text-slate-500">
                         {t('news.noArticles', 'Brak artykułów')}

@@ -605,6 +605,11 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
         if (normalizedPath === '/api/ai/procedure-content-generator') {
             return true;
         }
+        // Location geo-assist: city/country names + SEO prompt body trip OWASP/PHI
+        // heuristics; admin-only (requireSettingsAdmin enforced in route handler).
+        if (normalizedPath === '/api/ai/location-geo-assist') {
+            return true;
+        }
     }
 
     if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {

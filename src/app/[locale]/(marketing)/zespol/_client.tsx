@@ -11,6 +11,7 @@ import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { fetchPublicStaff, type Staff } from '@/services/public/staffApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import { LoadingBar } from '@/components/loading';
 import SectionIntroPanel from '@/components/SectionIntroPanel';
 
 const StaffModal = dynamic(() => import('@/components/StaffModal').then((mod) => mod.StaffModal), {
@@ -167,9 +168,7 @@ export default function StaffPageClient() {
 
                 <LayoutGroup id="staff-shared-elements">
                     {loading ? (
-                        <div className="flex justify-center py-16">
-                            <div className="h-16 w-full max-w-lg rounded-2xl bg-white/30 animate-pulse border border-white/20" />
-                        </div>
+                        <LoadingBar variant="simple" size="lg" />
                     ) : loadError ? (
                         <div className="flex flex-col items-center justify-center py-16 gap-4">
                             <p className="text-muted-foreground text-sm">

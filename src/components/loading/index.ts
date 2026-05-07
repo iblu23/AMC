@@ -18,4 +18,7 @@ export type {
 
 export { LuxuryRouteLoading } from './LuxuryRouteLoading';
 
+export { LoadingBar, LoadingBarContainer } from './LoadingBar';
+export type { LoadingBarProps, LoadingBarVariant, LoadingBarSize } from './LoadingBar';
+
 export { TextSkeleton, CardSkeleton, GallerySkeleton, ListSkeleton } from './ContentSkeleton';

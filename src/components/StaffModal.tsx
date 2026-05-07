@@ -735,7 +735,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 )}
                                                             />
                                                             <p
-                                                                className="text-sm sm:text-base leading-[1.76]"
+                                                                className="text-sm sm:text-base leading-[1.76] whitespace-pre-wrap"
                                                                 style={{ color: '#2E192B' }}
                                                             >
                                                                 {topSkills}
@@ -754,7 +754,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 )}
                                                             />
                                                             <p
-                                                                className="text-sm sm:text-base leading-[1.76]"
+                                                                className="text-sm sm:text-base leading-[1.76] whitespace-pre-wrap"
                                                                 style={{ color: '#2E192B' }}
                                                             >
                                                                 {patientStyle}
@@ -835,7 +835,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         )}
                                                     />
                                                     <p
-                                                        className="text-sm sm:text-base leading-[1.76]"
+                                                        className="text-sm sm:text-base leading-[1.76] whitespace-pre-wrap"
                                                         style={{ color: '#2E192B' }}
                                                     >
                                                         {selectedItem.patientAssessment}

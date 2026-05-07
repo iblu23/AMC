@@ -11,6 +11,7 @@ import { adminApi } from '../services/adminApi';
 import { trackVisitEvent } from '@/lib/visitTracking';
 import PageIntroBackground from '../components/PageIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
+import { LoadingBar } from '@/components/loading';
 
 const EXTERNAL_BOOKING_URL = 'https://www.znanylekarz.pl/placowki/amc-art-medical-center';
 
@@ -150,12 +151,12 @@ export default function Consultation() {
                                     )}
                                 >
                                     {loadingStaff ? (
-                                        <div
-                                            className="flex justify-center py-12"
-                                            aria-live="polite"
-                                        >
-                                            <div className="h-16 w-full max-w-md rounded-2xl bg-[hsl(var(--secondary)/0.35)] animate-pulse" />
-                                        </div>
+                                        <LoadingBar
+                                            variant="simple"
+                                            size="lg"
+                                            className="py-12"
+                                            label={t('consultation.loadingStaff', 'Loading specialists...')}
+                                        />
                                     ) : availableStaff.length === 0 ? (
                                         <p className="text-[hsl(var(--error,0_84%_60%))] text-sm tracking-wide">
                                             {t(
