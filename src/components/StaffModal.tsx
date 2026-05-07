@@ -178,6 +178,7 @@ const SpecTag = ({ label }: { label: string }) => (
             border: '1px solid rgba(255,255,255,0.58)',
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.72)',
             color: '#3F212E',
+            fontFamily: procedureDescriptionFontFamily,
         }}
     >
         <Star className="w-3 h-3 flex-shrink-0" style={{ color: '#977C89' }} />
@@ -199,7 +200,15 @@ const BulletRow = ({ text }: { text: string }) => (
 );
 
 // ─── Section label ────────────────────────────────────────────────────────────
-const SectionLabel = ({ icon: Icon, label }: { icon: LucideIcon; label: string }) => (
+const SectionLabel = ({
+    icon: Icon,
+    label,
+    textStyle,
+}: {
+    icon: LucideIcon;
+    label: string;
+    textStyle?: React.CSSProperties;
+}) => (
     <div className="flex items-center gap-2.5 mb-5">
         <div
             className="flex items-center justify-center w-8 h-8 rounded-xl flex-shrink-0"
@@ -213,7 +222,7 @@ const SectionLabel = ({ icon: Icon, label }: { icon: LucideIcon; label: string }
         </div>
         <h4
             className="text-[0.7rem] font-bold uppercase tracking-[0.22em]"
-            style={{ color: '#775262' }}
+            style={{ color: '#775262', ...textStyle }}
         >
             {label}
         </h4>
@@ -576,13 +585,19 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                         <div>
                                             <h2
                                                 className="amc-staff-name text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight pr-10"
-                                                style={{ color: '#3F212E' }}
+                                                style={{
+                                                    color: '#3F212E',
+                                                    fontFamily: procedureDescriptionFontFamily,
+                                                }}
                                             >
                                                 {selectedItem.name}
                                             </h2>
                                             <p
                                                 className="amc-staff-name mt-2 text-base sm:text-lg font-medium leading-snug tracking-wide"
-                                                style={{ color: 'rgba(46,25,43,0.65)' }}
+                                                style={{
+                                                    color: 'rgba(46,25,43,0.65)',
+                                                    fontFamily: procedureDescriptionFontFamily,
+                                                }}
                                             >
                                                 {selectedItem.role}
                                             </p>
@@ -689,6 +704,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                             'staff.modal.specializations',
                                                             'Specializations'
                                                         )}
+                                                                textStyle={{
+                                                                    fontFamily:
+                                                                        procedureDescriptionFontFamily,
+                                                                }}
                                                     />
                                                     <div className="flex flex-wrap gap-2">
                                                         {specializations.map((spec, index) => (
