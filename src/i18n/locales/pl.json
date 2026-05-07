@@ -1863,7 +1863,8 @@
             "overview": "Przeglad",
             "details": "Szczegoly",
             "safety": "Bezpieczenstwo",
-            "additional": "Dodatkowe"
+            "additional": "Dodatkowe",
+            "clinicalContent": "Treść kliniczna"
         },
         "labels": {
             "summary": "Podsumowanie",
@@ -1876,7 +1877,20 @@
             "notes": "Uwagi",
             "assignedDoctors": "Przypisani lekarze",
             "faq": "FAQ",
-            "media": "Powiazane media"
+            "media": "Powiazane media",
+            "structuredSectionKicker": "Szczegóły kliniczne"
+        },
+        "structured": {
+            "expand": "Rozwiń",
+            "collapse": "Zwiń"
+        },
+        "langSwitcher": {
+            "label": "Język opisu"
+        },
+        "swipeNav": {
+            "label": "Przeglądaj zabiegi",
+            "prev": "Poprzedni zabieg",
+            "next": "Następny zabieg"
         }
     },
     "seo": {

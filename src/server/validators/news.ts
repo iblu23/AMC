@@ -115,198 +115,33 @@ export const newsListQuerySchema = z.object({
     lang: z.string().optional(),
 });
 
-export const newsCreateSchema = z
-    .object({
-        title: z.string().trim().min(1),
-        slug: z.string().trim().min(1).optional(),
-        excerpt: z.string().trim().optional().nullable(),
-        content: z.string().trim().min(1),
-        author_id: authorIdSchema,
-        is_published: boolLike,
-        image_url: z.string().trim().min(1).optional().nullable(),
-        image_alt: z.string().trim().min(1).optional().nullable(),
-        display_published_at: dateLike,
-        seo: seoMetadataSchema,
-        headings: z.array(headingItemSchema).optional().nullable(),
-    })
-    .superRefine((data, ctx) => {
-        if (!toBool(data.is_published)) {
-            return;
-        }
+export const newsCreateSchema = z.object({
+    title: z.string().trim().min(1),
+    slug: z.string().trim().min(1).optional(),
+    excerpt: z.string().trim().optional().nullable(),
+    content: z.string().trim().min(1),
+    author_id: authorIdSchema,
+    is_published: boolLike,
+    image_url: z.string().trim().min(1).optional().nullable(),
+    image_alt: z.string().trim().min(1).optional().nullable(),
+    display_published_at: dateLike,
+    seo: seoMetadataSchema,
+    headings: z.array(headingItemSchema).optional().nullable(),
+});
 
-        const seo = data.seo;
-        if (!seo) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo'],
-                message: 'SEO metadata is required',
-            });
-            return;
-        }
-
-        if (!data.image_url) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['image_url'],
-                message: 'Featured image is required',
-            });
-        }
-
-        if (!data.image_alt) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['image_alt'],
-                message: 'Featured image alt text is required',
-            });
-        }
-
-        const keyword = seo.focusKeyword.trim().toLowerCase();
-        const keywordSlugToken = toSlugToken(keyword);
-        const contentWords = wordCount(data.content);
-        const plainContent = stripHtml(data.content).toLowerCase();
-
-        if (contentWords < 600) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['content'],
-                message: `Article must contain at least 600 words (currently ${contentWords})`,
-            });
-        }
-
-        if (!seo.seoTitle.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'seoTitle'],
-                message: 'SEO title must include focus keyword',
-            });
-        }
-
-        if (!seo.metaDescription.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'metaDescription'],
-                message: 'Meta description must include focus keyword',
-            });
-        }
-
-        if (!seo.ogTitle.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'ogTitle'],
-                message: 'OG title must include focus keyword',
-            });
-        }
-
-        if (!seo.ogDescription.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'ogDescription'],
-                message: 'OG description must include focus keyword',
-            });
-        }
-
-        if (!String(data.image_alt).toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['image_alt'],
-                message: 'Featured image alt text must include focus keyword',
-            });
-        }
-
-        if (data.slug && !data.slug.toLowerCase().includes(keywordSlugToken)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['slug'],
-                message: 'Slug should include focus keyword',
-            });
-        }
-
-        const occurrences =
-            plainContent.match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
-                ?.length ?? 0;
-        const density = occurrences / Math.max(contentWords, 1);
-        if (density > 0.03) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['content'],
-                message: 'Keyword density is too high; reduce repetition to avoid stuffing',
-            });
-        }
-    });
-
-export const newsUpdateSchema = z
-    .object({
-        title: z.string().trim().min(1).optional(),
-        slug: z.string().trim().min(1).optional(),
-        excerpt: z.string().trim().optional().nullable(),
-        content: z.string().trim().min(1).optional(),
-        author_id: authorIdSchema,
-        is_published: boolLike,
-        image_url: z.string().trim().min(1).optional().nullable(),
-        image_alt: z.string().trim().min(1).optional().nullable(),
-        display_published_at: dateLike,
-        seo: seoMetadataSchema,
-        headings: z.array(headingItemSchema).optional().nullable(),
-    })
-    .superRefine((data, ctx) => {
-        if (!data.seo || !data.content) return;
-
-        const keyword = data.seo.focusKeyword.trim().toLowerCase();
-        const contentWords = wordCount(data.content);
-        const plainContent = stripHtml(data.content).toLowerCase();
-
-        if (contentWords < 600) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['content'],
-                message: `Article must contain at least 600 words (currently ${contentWords})`,
-            });
-        }
-
-        if (!data.seo.seoTitle.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'seoTitle'],
-                message: 'SEO title must include focus keyword',
-            });
-        }
-
-        if (!data.seo.metaDescription.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'metaDescription'],
-                message: 'Meta description must include focus keyword',
-            });
-        }
-
-        if (!data.seo.ogTitle.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'ogTitle'],
-                message: 'OG title must include focus keyword',
-            });
-        }
-
-        if (!data.seo.ogDescription.toLowerCase().includes(keyword)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['seo', 'ogDescription'],
-                message: 'OG description must include focus keyword',
-            });
-        }
-
-        const occurrences =
-            plainContent.match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
-                ?.length ?? 0;
-        const density = occurrences / Math.max(contentWords, 1);
-        if (density > 0.03) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['content'],
-                message: 'Keyword density is too high; reduce repetition to avoid stuffing',
-            });
-        }
-    });
+export const newsUpdateSchema = z.object({
+    title: z.string().trim().min(1).optional(),
+    slug: z.string().trim().min(1).optional(),
+    excerpt: z.string().trim().optional().nullable(),
+    content: z.string().trim().min(1).optional(),
+    author_id: authorIdSchema,
+    is_published: boolLike,
+    image_url: z.string().trim().min(1).optional().nullable(),
+    image_alt: z.string().trim().min(1).optional().nullable(),
+    display_published_at: dateLike,
+    seo: seoMetadataSchema,
+    headings: z.array(headingItemSchema).optional().nullable(),
+});
 
 /** Draft create — admin can save work-in-progress without full SEO / length gates. */
 export const newsCreateDraftSchema = z.object({

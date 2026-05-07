@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useMessages } from 'next-intl';
-import { ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { FocusTrap } from '@/design-system';
 import { cn } from '@/design-system/utils/cn';
 import plMessages from '@/i18n/locales/pl.json';
@@ -447,6 +447,12 @@ function TreatmentProcedureModalLoadingSkeleton() {
     );
 }
 
+const LOCALE_FLAGS: Record<SupportedLocale, string> = {
+    pl: '🇵🇱',
+    en: '🇬🇧',
+    de: '🇩🇪',
+};
+
 export function TreatmentProcedureModal({
     treatment,
     faqPagePath,
@@ -468,6 +474,8 @@ export function TreatmentProcedureModal({
     const [mounted, setMounted] = useState(false);
     const [internalOpen, setInternalOpen] = useState(false);
     const [heavyContentVisible, setHeavyContentVisible] = useState(!lazyLoadHeavyContent);
+    const [selectedLocale, setSelectedLocale] = useState<SupportedLocale>(locale);
+    const [summaryExpanded, setSummaryExpanded] = useState(true);
 
     const generatedId = useId();
     const triggerId = `treatment-modal-trigger-${generatedId}`;
@@ -595,15 +603,23 @@ export function TreatmentProcedureModal({
         };
     }, [isOpen, hasPrev, hasNext, onNavigatePrev, onNavigateNext]);
 
+    // Reset locale selection and summary expansion when modal opens.
+    useEffect(() => {
+        if (isOpen) {
+            setSelectedLocale(locale);
+            setSummaryExpanded(true);
+        }
+    }, [isOpen, locale]);
+
     // Derive modal content directly from props in render (useMemo) rather than via useEffect+setState.
     // The useEffect/setState approach creates a one-render lag: Chrome's React 18 concurrent
     // scheduler exposes this gap, causing the modal to display the previous procedure's data
     // until the effect fires. Firefox's synchronous-first scheduling masked the issue.
     const modalState = useMemo<ModalState | null>(() => {
         if (!isOpen) return null;
-        const mapped = mapTreatmentToModalState(treatment, locale, triggerId);
+        const mapped = mapTreatmentToModalState(treatment, selectedLocale, triggerId);
         return { ...mapped, isOpen: true };
-    }, [isOpen, locale, treatment, triggerId]);
+    }, [isOpen, selectedLocale, treatment, triggerId]);
 
     // Side-effect only: notify external consumers when modal state changes.
     useEffect(() => {
@@ -798,6 +814,29 @@ export function TreatmentProcedureModal({
                                                   {modalState.content.name}
                                               </GlassProcedureModalTitle>
                                               <div className="flex shrink-0 items-center gap-1.5">
+                                                  <div
+                                                      className="flex items-center gap-0.5 rounded-full border border-[rgba(206,163,120,0.38)] bg-white/70 p-1 shadow-sm backdrop-blur-sm"
+                                                      role="group"
+                                                      aria-label={t('treatmentModal.langSwitcher.label', 'Description language')}
+                                                  >
+                                                      {(['pl', 'en', 'de'] as SupportedLocale[]).map((lang) => (
+                                                          <button
+                                                              key={lang}
+                                                              type="button"
+                                                              onClick={() => setSelectedLocale(lang)}
+                                                              className={cn(
+                                                                  'inline-flex h-7 w-7 items-center justify-center rounded-full text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-1',
+                                                                  selectedLocale === lang
+                                                                      ? 'bg-[rgba(107,76,94,0.14)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]'
+                                                                      : 'hover:bg-white/80'
+                                                              )}
+                                                              aria-label={lang.toUpperCase()}
+                                                              aria-pressed={selectedLocale === lang}
+                                                          >
+                                                              {LOCALE_FLAGS[lang]}
+                                                          </button>
+                                                      ))}
+                                                  </div>
                                                   {(hasPrev || hasNext) && (
                                                       <div
                                                           className="lg:hidden flex items-center gap-1"
@@ -849,16 +888,37 @@ export function TreatmentProcedureModal({
                                               </div>
                                           </div>
                                           {showHeaderSummary ? (
-                                              <p
-                                                  id={procedureSummaryAnchorId}
-                                                  className="text-sm leading-7 text-slate-700 sm:text-base"
-                                                  style={{
-                                                      fontFamily:
-                                                          procedureAndCategoryNameFontFamily,
-                                                  }}
-                                              >
-                                                  {modalState.content.summary}
-                                              </p>
+                                              <div id={procedureSummaryAnchorId}>
+                                                  <button
+                                                      type="button"
+                                                      onClick={() => setSummaryExpanded((v) => !v)}
+                                                      className="mb-1 flex w-full items-center gap-1.5 text-left text-xs font-semibold uppercase tracking-wide text-[rgba(91,59,74,0.60)] hover:text-[rgba(91,59,74,0.85)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-1"
+                                                      aria-expanded={summaryExpanded}
+                                                      style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                                                  >
+                                                      <ChevronDown
+                                                          className={cn(
+                                                              'h-3.5 w-3.5 transition-transform duration-200',
+                                                              summaryExpanded && 'rotate-180'
+                                                          )}
+                                                          aria-hidden
+                                                      />
+                                                      {summaryExpanded
+                                                          ? t('treatmentModal.structured.collapse', 'Collapse')
+                                                          : t('treatmentModal.structured.expand', 'Expand')}
+                                                  </button>
+                                                  {summaryExpanded ? (
+                                                      <p
+                                                          className="text-sm leading-7 text-slate-700 sm:text-base"
+                                                          style={{
+                                                              fontFamily:
+                                                                  procedureAndCategoryNameFontFamily,
+                                                          }}
+                                                      >
+                                                          {modalState.content.summary}
+                                                      </p>
+                                                  ) : null}
+                                              </div>
                                           ) : null}
                                           {modalState.content.duration ? (
                                               <div

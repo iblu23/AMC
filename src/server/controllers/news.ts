@@ -128,6 +128,12 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
         );
     }
 
+    // Log unexpected errors for debugging
+    console.error('[News Controller] Unexpected error:', error);
+    if (error instanceof Error) {
+        console.error('[News Controller] Error stack:', error.stack);
+    }
+
     return NextResponse.json({ success: false, error: fallbackMessage }, { status: 500 });
 }
 

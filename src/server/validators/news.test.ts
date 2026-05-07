@@ -30,8 +30,8 @@ describe('news update validation', () => {
         expect(parsed.success).toBe(true);
     });
 
-    it('strict update rejects when focus keyword is missing from SEO title', () => {
-        const seoTitle60 = 'Plastyka powiek – kiedy spojrzenie mówi „jestem zmęczona”, c';
+    it('strict update accepts publication even when focus keyword is missing from SEO title', () => {
+        const seoTitle60 = 'Plastyka powiek – kiedy spojrzenie mówi „jestem zmęczona", c';
         const parsed = newsUpdateSchema.safeParse({
             content: 'word '.repeat(700),
             is_published: true,
@@ -47,7 +47,7 @@ describe('news update validation', () => {
                 twitterDescription: '',
             },
         });
-        expect(parsed.success).toBe(false);
+        expect(parsed.success).toBe(true);
     });
 
     it('strict update allows publication without seo metadata when core fields are present', () => {

@@ -1856,10 +1856,47 @@
             "cookiePolicy": "Cookie-Richtlinie"
         }
     },
+    "treatmentModal": {
+        "headerTag": "Behandlungsprofil",
+        "loadingMedia": "Medien werden geladen...",
+        "sections": {
+            "overview": "\u00dcbersicht",
+            "details": "Details",
+            "safety": "Sicherheit",
+            "additional": "Zus\u00e4tzlich",
+            "clinicalContent": "Klinischer Inhalt"
+        },
+        "labels": {
+            "summary": "Zusammenfassung",
+            "indications": "Indikationen",
+            "dosage": "Dosierung",
+            "administrationRoute": "Verabreichungsweg",
+            "duration": "Dauer",
+            "contraindications": "Kontraindikationen",
+            "sideEffects": "Nebenwirkungen",
+            "notes": "Hinweise",
+            "assignedDoctors": "Zugewiesene \u00c4rzte",
+            "faq": "FAQ",
+            "media": "Zugeh\u00f6rige Medien",
+            "structuredSectionKicker": "Klinische Details"
+        },
+        "structured": {
+            "expand": "Erweitern",
+            "collapse": "Reduzieren"
+        },
+        "langSwitcher": {
+            "label": "Beschreibungssprache"
+        },
+        "swipeNav": {
+            "label": "Behandlungen durchsuchen",
+            "prev": "Vorherige Behandlung",
+            "next": "N\u00e4chste Behandlung"
+        }
+    },
     "seo": {
         "consultation": {
-            "title": "Beratung – Heute planen",
-            "description": "Planen Sie eine Beratung bei unseren zertifizierten plastischen Chirurgen im Art Medical Center AMC in Szczecin. Wählen Sie Ihren Spezialisten, Datum und Uhrzeit online."
+            "title": "Beratung \u2013 Heute planen",
+            "description": "Planen Sie eine Beratung bei unseren zertifizierten plastischen Chirurgen im Art Medical Center AMC in Szczecin. W\u00e4hlen Sie Ihren Spezialisten, Datum und Uhrzeit online."
         }
     },
     "thinkingOverlay": {

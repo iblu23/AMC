@@ -1872,7 +1872,8 @@
             "overview": "Overview",
             "details": "Details",
             "safety": "Safety",
-            "additional": "Additional"
+            "additional": "Additional",
+            "clinicalContent": "Clinical content"
         },
         "labels": {
             "summary": "Summary",
@@ -1885,7 +1886,20 @@
             "notes": "Notes",
             "assignedDoctors": "Assigned doctors",
             "faq": "FAQ",
-            "media": "Related media"
+            "media": "Related media",
+            "structuredSectionKicker": "Clinical detail"
+        },
+        "structured": {
+            "expand": "Expand",
+            "collapse": "Collapse"
+        },
+        "langSwitcher": {
+            "label": "Description language"
+        },
+        "swipeNav": {
+            "label": "Browse procedures",
+            "prev": "Previous procedure",
+            "next": "Next procedure"
         }
     },
     "seo": {

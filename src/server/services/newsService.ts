@@ -74,6 +74,18 @@ function normalizeOptionalString(value: unknown): string | null {
     return normalized.length > 0 ? normalized : null;
 }
 
+function normalizeOptionalDate(value: unknown): string | null {
+    if (!value) return null;
+    if (value instanceof Date) {
+        return value.toISOString();
+    }
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed.length > 0 ? trimmed : null;
+    }
+    return null;
+}
+
 function isUniqueSlugViolation(error: unknown): boolean {
     if (!(error instanceof Error)) return false;
     const pgError = error as Error & { code?: string; constraint?: string };
@@ -265,7 +277,7 @@ export async function updateNewsInService(
     const publishedAt =
         isPublished && !toBool(existing.is_published)
             ? new Date().toISOString()
-            : (existing.published_at ?? null);
+            : normalizeOptionalDate(existing.published_at);
 
     const mergedContent =
         input.content !== undefined
@@ -323,7 +335,7 @@ export async function updateNewsInService(
         displayPublishedAt:
             input.display_published_at !== undefined
                 ? input.display_published_at?.trim() || null
-                : ((existing.display_published_at as string | null | undefined) ?? null),
+                : normalizeOptionalDate(existing.display_published_at),
         authorId:
             input.author_id !== undefined
                 ? input.author_id
