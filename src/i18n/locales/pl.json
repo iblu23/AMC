@@ -21,7 +21,13 @@
         "readMore": "Czytaj więcej",
         "seeMore": "Zobacz więcej",
         "close": "Zamknij",
-        "retry": "Spróbuj ponownie"
+        "retry": "Spróbuj ponownie",
+        "consultation": "Doradztwo"
+    },
+    "badges": {
+        "popular": "Popularne",
+        "recommended": "Polecane",
+        "expert": "Ekspert"
     },
     "hero": {
         "tagline": "Twoje Zdrowie i Piękno",

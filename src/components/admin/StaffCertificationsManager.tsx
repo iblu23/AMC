@@ -1,7 +1,7 @@
 import { logger } from '@/lib/client-logger';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Upload, X, Loader2, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { adminApi } from '@/services/adminApi';
 
 interface CertificationPhoto {
@@ -29,10 +29,22 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [dragOver, setDragOver] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [batchDeleting, setBatchDeleting] = useState(false);
 
     useEffect(() => {
         fetchPhotos();
     }, [staffId]);
+
+    useEffect(() => {
+        setSelectedIds((prev) => {
+            const next = new Set<number>();
+            for (const id of prev) {
+                if (photos.some((p) => p.id === id)) next.add(id);
+            }
+            return next.size === prev.size ? prev : next;
+        });
+    }, [photos]);
 
     const fetchPhotos = async () => {
         try {
@@ -81,28 +93,93 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
         }
     };
 
+    const toggleSelect = (photoId: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(photoId)) next.delete(photoId);
+            else next.add(photoId);
+            return next;
+        });
+    };
+
+    const selectAllPhotos = () => {
+        setSelectedIds(new Set(photos.map((p) => p.id)));
+    };
+
+    const clearPhotoSelection = () => {
+        setSelectedIds(new Set());
+    };
+
+    const deletePhotoRequest = async (photoId: number): Promise<boolean> => {
+        const token = adminApi.getToken();
+        const response = await fetch(`/api/staff/${staffId}/certifications/photos/${photoId}`, {
+            method: 'DELETE',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            credentials: 'include',
+        });
+        const data = (await response.json()) as { success?: boolean; error?: string };
+        return Boolean(response.ok && data.success);
+    };
+
     const handlePhotoDelete = async (photoId: number) => {
-        if (!confirm('Are you sure you want to delete this photo?')) {
+        if (!confirm('Czy na pewno usunąć to zdjęcie certyfikatu?')) {
             return;
         }
 
         try {
-            const token = adminApi.getToken();
-            const response = await fetch(`/api/staff/${staffId}/certifications/photos/${photoId}`, {
-                method: 'DELETE',
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-                credentials: 'include',
-            });
-
-            const data = await response.json();
-            if (data.success) {
+            const ok = await deletePhotoRequest(photoId);
+            if (ok) {
+                setSelectedIds((prev) => {
+                    const next = new Set(prev);
+                    next.delete(photoId);
+                    return next;
+                });
                 await fetchPhotos();
             } else {
-                alert('Failed to delete photo: ' + data.error);
+                alert('Nie udało się usunąć zdjęcia');
             }
         } catch (error) {
             logger.error('Error deleting photo:', { error: error });
-            alert('Failed to delete photo');
+            alert('Nie udało się usunąć zdjęcia');
+        }
+    };
+
+    const handleBatchDelete = async () => {
+        const ids = Array.from(selectedIds);
+        if (ids.length === 0 || batchDeleting) return;
+
+        if (
+            !confirm(
+                `Usunąć ${ids.length} ${ids.length === 1 ? 'wybrane zdjęcie' : 'wybrane zdjęcia'} certyfikatu?`
+            )
+        ) {
+            return;
+        }
+
+        setBatchDeleting(true);
+        try {
+            const results = await Promise.all(ids.map((id) => deletePhotoRequest(id)));
+            const failed = ids.filter((_, i) => !results[i]);
+            await fetchPhotos();
+
+            setSelectedIds((prev) => {
+                const next = new Set(prev);
+                for (const id of ids) {
+                    if (!failed.includes(id)) next.delete(id);
+                }
+                return next;
+            });
+
+            if (failed.length > 0) {
+                alert(
+                    `Usunięto ${ids.length - failed.length} z ${ids.length}. Nie udało się usunąć: ${failed.length}.`
+                );
+            }
+        } catch (error) {
+            logger.error('Error batch-deleting certification photos:', { error: error });
+            alert('Masowe usuwanie nie powiodło się');
+        } finally {
+            setBatchDeleting(false);
         }
     };
 
@@ -144,29 +221,87 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
 
             {/* Photos Grid */}
             {photos.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {photos.map((photo) => (
-                        <div
-                            key={photo.id}
-                            className="relative group aspect-square rounded-lg overflow-hidden border border-[#DDE2E8] bg-[#F0F4F8]"
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={selectAllPhotos}
+                            disabled={batchDeleting || photos.every((p) => selectedIds.has(p.id))}
+                            className="px-3 py-1.5 text-sm rounded-lg border border-[#DDE2E8] text-[#1A2332] hover:bg-[#F0F4F8] transition-colors duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            <Image
-                                src={photo.url}
-                                alt={photo.alt_text || 'Certificate'}
-                                className="w-full h-full object-cover"
-                                fill
-                                sizes="(max-width: 768px) 50vw, 25vw"
-                                unoptimized
-                            />
-                            <button
-                                onClick={() => handlePhotoDelete(photo.id)}
-                                className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                                title="Delete photo"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        </div>
-                    ))}
+                            Zaznacz wszystkie
+                        </button>
+                        <button
+                            type="button"
+                            onClick={clearPhotoSelection}
+                            disabled={batchDeleting || selectedIds.size === 0}
+                            className="px-3 py-1.5 text-sm rounded-lg border border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F0F4F8] transition-colors duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Odznacz
+                        </button>
+                        <span className="text-sm text-[#5A6A7E]" aria-live="polite">
+                            Wybrano: {selectedIds.size}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={handleBatchDelete}
+                            disabled={batchDeleting || selectedIds.size === 0}
+                            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {batchDeleting ? (
+                                <Loader2 size={16} className="animate-spin" />
+                            ) : (
+                                <Trash2 size={16} aria-hidden />
+                            )}
+                            Usuń wybrane
+                            {selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {photos.map((photo) => {
+                            const isSelected = selectedIds.has(photo.id);
+                            return (
+                                <div
+                                    key={photo.id}
+                                    className={`relative group aspect-square rounded-lg overflow-hidden border bg-[#F0F4F8] transition-[box-shadow,ring] duration-200 ease-in-out ${
+                                        isSelected
+                                            ? 'border-[#1D5394] ring-2 ring-[#1D5394] ring-offset-2'
+                                            : 'border-[#DDE2E8]'
+                                    }`}
+                                >
+                                    <Image
+                                        src={photo.url}
+                                        alt={photo.alt_text || 'Certificate'}
+                                        className="w-full h-full object-cover"
+                                        fill
+                                        sizes="(max-width: 768px) 50vw, 25vw"
+                                        unoptimized
+                                    />
+                                    <label className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/95 text-[#1A2332] text-xs font-medium shadow-sm cursor-pointer hover:bg-white transition-colors duration-200 ease-in-out">
+                                        <input
+                                            type="checkbox"
+                                            checked={isSelected}
+                                            onChange={() => toggleSelect(photo.id)}
+                                            disabled={batchDeleting}
+                                            className="rounded border-[#DDE2E8] text-[#1D5394] focus:ring-[#1D5394]"
+                                            aria-label={`Zaznacz certyfikat: ${photo.filename || photo.id}`}
+                                        />
+                                        Wybierz
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => handlePhotoDelete(photo.id)}
+                                        disabled={batchDeleting}
+                                        className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 ease-in-out disabled:opacity-40"
+                                        title="Usuń to zdjęcie"
+                                    >
+                                        <X className="w-4 h-4" aria-hidden />
+                                    </button>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
             )}
 

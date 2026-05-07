@@ -24,11 +24,6 @@ function FeaturedProceduresPlaceholder() {
     );
 }
 
-const FeaturedProceduresLazy = dynamic(() => import('@/components/FeaturedProcedures'), {
-    ssr: false,
-    loading: () => <FeaturedProceduresPlaceholder />,
-});
-
 export function DeferredFeaturedProcedures() {
     const [visible, setVisible] = useState(false);
     const hostRef = useRef<HTMLDivElement>(null);
@@ -56,3 +51,8 @@ export function DeferredFeaturedProcedures() {
 
     return <div ref={hostRef}>{visible ? <FeaturedProceduresLazy /> : <FeaturedProceduresPlaceholder />}</div>;
 }
+
+const FeaturedProceduresLazy = dynamic(() => import('@/components/FeaturedProcedures'), {
+    ssr: false,
+    loading: () => <FeaturedProceduresPlaceholder />,
+});

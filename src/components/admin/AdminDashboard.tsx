@@ -69,6 +69,11 @@ const TestimonialsManager = lazy(() =>
         default: module.TestimonialsManager,
     }))
 );
+const PartnersManager = lazy(() =>
+    import('./bundles/AdminContentBundle').then((module) => ({
+        default: module.PartnersManager,
+    }))
+);
 const PatientContentManager = lazy(() =>
     import('./bundles/AdminContentBundle').then((module) => ({
         default: module.PatientContentManager,
@@ -104,6 +109,7 @@ type TabType =
     | 'local-seo'
     | 'seo-command-center'
     | 'gallery-sections'
+    | 'partners'
     | 'admin-users'
     | 'chatbot'
     | 'agent-platform'
@@ -130,6 +136,7 @@ const VALID_TABS: readonly TabType[] = [
     'local-seo',
     'seo-command-center',
     'gallery-sections',
+    'partners',
     'admin-users',
     'chatbot',
     'agent-platform',
@@ -219,6 +226,11 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     'gallery-sections': {
         name: 'Gallery Sections',
         description: 'Gallery section structure and ordering management module.',
+        seoFocus: false,
+    },
+    partners: {
+        name: 'Partners Management',
+        description: 'Homepage partner logo management with image uploads and ordering.',
         seoFocus: false,
     },
     'admin-users': {
@@ -645,6 +657,12 @@ export default function AdminDashboard() {
             section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
         },
         {
+            id: 'partners' as TabType,
+            label: t('admin.nav.partners', { defaultValue: 'Partners' }),
+            icon: Globe,
+            section: ADMIN_NAV_SECTION_IDS.CONTENT_MANAGEMENT,
+        },
+        {
             id: 'admin-users' as TabType,
             label: t('admin.nav.adminUsers', { defaultValue: 'Użytkownicy admin' }),
             icon: Shield,
@@ -934,6 +952,7 @@ export default function AdminDashboard() {
                         {activeTab === 'prices' && <PriceManager userRole={user?.role ?? null} />}
                         {activeTab === 'procedures' && <ProceduresManager />}
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
+                        {activeTab === 'partners' && <PartnersManager />}
                         {activeTab === 'admin-users' && <AdminUsersManager />}
                         {activeTab === 'chatbot' && <ChatbotManager />}
                         {activeTab === 'agent-platform' && <AgentPlatformManager />}

@@ -15,13 +15,19 @@
         "consultation": "Beratung"
     },
     "buttons": {
-        "bookAppointment": "Termin buchen",
-        "bookConsultation": "Beratung buchen",
+        "bookAppointment": "Termin vereinbaren",
+        "bookConsultation": "Beratung vereinbaren",
         "discoverClinic": "Klinik entdecken",
-        "readMore": "Weiterlesen",
+        "readMore": "Mehr lesen",
         "seeMore": "Mehr erfahren",
         "close": "Schließen",
-        "retry": "Erneut versuchen"
+        "retry": "Wiederholen",
+        "consultation": "Beratung"
+    },
+    "badges": {
+        "popular": "Beliebt",
+        "recommended": "Empfohlen",
+        "expert": "Experte"
     },
     "hero": {
         "tagline": "Ihre Gesundheit & Schönheit",

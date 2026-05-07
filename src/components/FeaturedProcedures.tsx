@@ -4,13 +4,19 @@ import { logger } from '@/lib/client-logger';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Star, Award } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
 import type { Procedure } from '@/services/adminApi/types';
 import { getFeaturedProcedures } from '@/services/publicApiClient';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { domBatch, type DomBatchHandle } from '@/lib/performance/domBatch';
+import {
+    trackProcedureCardClick,
+    trackConsultationCta,
+    trackProcedureHoverStart,
+    setupImpressionObserver,
+} from '@/lib/analytics/featuredProceduresTracking';
 
 /* ─── Design tokens — canonical FuturisticHeroPanel palette ─────────────────
    Plum scale: rgb(63,33,46) → rgb(119,82,98) → rgb(174,145,157)
@@ -24,13 +30,18 @@ const SECTION_DECORATIVE_LINE_GRADIENT =
 
 const SECTION_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.42)';
 
-/** Plum-scale gradient border — mirrors FuturisticHeroPanel mask-border technique */
+/** Plum-scale gradient border — 0.75 opacity per DESIGN.md canonical border-stroke token */
 const PLUM_BORDER_GRADIENT =
-    'linear-gradient(148deg, rgba(91, 59, 74, 0.55) 0%, rgba(119, 82, 98, 0.55) 18%, rgba(151, 124, 137, 0.55) 38%, rgba(174, 145, 157, 0.55) 50%, rgba(151, 124, 137, 0.55) 62%, rgba(134, 104, 119, 0.55) 82%, rgba(63, 33, 46, 0.55) 100%)';
+    'linear-gradient(148deg, rgba(91, 59, 74, 0.75) 0%, rgba(119, 82, 98, 0.75) 18%, rgba(151, 124, 137, 0.75) 38%, rgba(174, 145, 157, 0.75) 50%, rgba(151, 124, 137, 0.75) 62%, rgba(134, 104, 119, 0.75) 82%, rgba(63, 33, 46, 0.75) 100%)';
 
 /** Warm off-white beige glass — matches FuturisticHeroPanel main surface */
 const WARM_GLASS_BG =
     'linear-gradient(160deg, rgba(255, 253, 250, 0.78) 0%, rgba(252, 248, 242, 0.74) 45%, rgba(250, 245, 238, 0.70) 100%)';
+
+/** Luminescence halo — layer 2 of the 6-layer DESIGN.md glass model (champagne + plum) */
+const LUMINESCENCE_HALO =
+    'radial-gradient(ellipse at 35% 30%, rgba(206, 163, 120, 0.22) 0%, transparent 60%), ' +
+    'radial-gradient(ellipse at 75% 75%, rgba(119, 82, 98, 0.16) 0%, transparent 55%)';
 
 const getItemsPerView = (width: number) => {
     if (width >= 1536) return 4;
@@ -82,6 +93,56 @@ const PlumBorder = ({
     />
 );
 
+/* ─── Trust Badge Component ──────────────────────────────────────────────── */
+
+interface ProcedureCardBadgeProps {
+    variant: 'popular' | 'recommended' | 'expert';
+    t: (key: string, defaultValue?: string) => string;
+}
+
+const ProcedureCardBadge = ({ variant, t }: ProcedureCardBadgeProps) => {
+    const badgeConfig = {
+        popular: {
+            icon: Star,
+            label: t('badges.popular', 'Popularne'),
+            gradient: 'linear-gradient(135deg, rgba(206, 163, 120, 0.92) 0%, rgba(184, 132, 90, 0.88) 100%)',
+            textColor: '#FFFDFA',
+        },
+        recommended: {
+            icon: Award,
+            label: t('badges.recommended', 'Polecane'),
+            gradient: 'linear-gradient(135deg, rgba(119, 82, 98, 0.88) 0%, rgba(91, 59, 74, 0.84) 100%)',
+            textColor: '#FFFDFA',
+        },
+        expert: {
+            icon: Award,
+            label: t('badges.expert', 'Ekspert'),
+            gradient: 'linear-gradient(135deg, rgba(119, 82, 98, 0.88) 0%, rgba(91, 59, 74, 0.84) 100%)',
+            textColor: '#FFFDFA',
+        },
+    };
+
+    const config = badgeConfig[variant];
+    const Icon = config.icon;
+
+    return (
+        <div
+            className="absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-sans font-medium uppercase tracking-wider"
+            style={{
+                background: config.gradient,
+                color: config.textColor,
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.12), 0 1px 0 rgba(255,255,255,0.3) inset',
+                border: '1px solid rgba(255,255,255,0.2)',
+            }}
+        >
+            <Icon size={12} strokeWidth={2} />
+            <span>{config.label}</span>
+        </div>
+    );
+};
+
 /* ─── Skeleton Card ───────────────────────────────────────────────────────── */
 
 const ProcedureSkeletonCard = () => (
@@ -132,6 +193,11 @@ const FeaturedProcedures = () => {
     // layout to find the active slide. Refreshed on resize / procedures change.
     const cardOffsetsRef = useRef<number[]>([]);
     const pendingSyncRef = useRef<DomBatchHandle | null>(null);
+
+    // Tracking refs for CRO analytics (System 18)
+    const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const impressionCleanups = useRef<(() => void)[]>([]);
+    const hoverCleanupRefs = useRef<Map<number, () => void>>(new Map());
 
     const refreshCardGeometry = useCallback(() => {
         const container = carouselRef.current;
@@ -337,6 +403,31 @@ const FeaturedProcedures = () => {
         };
     }, [procedures, refreshCardGeometry, syncCarouselState]);
 
+    // Setup impression tracking for analytics (System 18)
+    useEffect(() => {
+        // Cleanup previous observers
+        impressionCleanups.current.forEach((cleanup) => cleanup());
+        impressionCleanups.current = [];
+
+        // Setup new observers for each card
+        cardRefs.current.forEach((cardEl, index) => {
+            const procedure = procedures[index];
+            if (!cardEl || !procedure) return;
+
+            const cleanup = setupImpressionObserver(cardEl, {
+                slug: procedure.slug,
+                name: procedure.name,
+                index,
+            });
+            impressionCleanups.current[index] = cleanup;
+        });
+
+        return () => {
+            impressionCleanups.current.forEach((cleanup) => cleanup());
+            impressionCleanups.current = [];
+        };
+    }, [procedures]);
+
     const loadFeaturedProcedures = async () => {
         setLoadError(false);
         setLoading(true);
@@ -406,9 +497,36 @@ const FeaturedProcedures = () => {
                         scrollbar-width: none;
                         -ms-overflow-style: none;
                     }
-
                     .featured-procedures-scrollbar::-webkit-scrollbar {
                         display: none;
+                    }
+                    .fp-card-cover-link::before {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        border-radius: 2rem;
+                        z-index: 1;
+                    }
+                    .fp-card-cta {
+                        position: relative;
+                        z-index: 2;
+                    }
+                    @keyframes fp-glass-shimmer {
+                        0%   { background-position: -200% center; }
+                        100% { background-position:  200% center; }
+                    }
+                    .featured-card-shimmer {
+                        background: linear-gradient(
+                            120deg,
+                            transparent 20%,
+                            rgba(206, 163, 120, 0.4) 36%,
+                            rgba(255, 253, 250, 0.6) 42%,
+                            rgba(206, 163, 120, 0.4) 48%,
+                            transparent 64%
+                        );
+                        background-size: 200% 100%;
+                        animation: fp-glass-shimmer 6s ease-in-out infinite;
+                        opacity: 0.035;
                     }
                 `}</style>
 
@@ -443,8 +561,8 @@ const FeaturedProcedures = () => {
                         className="relative overflow-hidden rounded-[2rem]"
                         style={{
                             background: WARM_GLASS_BG,
-                            backdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
-                            WebkitBackdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                            backdropFilter: 'blur(32px) saturate(1.6) brightness(1.02)',
+                            WebkitBackdropFilter: 'blur(32px) saturate(1.6) brightness(1.02)',
                             border: '1px solid rgba(206, 163, 120, 0.18)',
                             boxShadow:
                                 '0 1px 0 rgba(255,255,255,0.88) inset, 0 6px 28px rgba(0,0,0,0.05)',
@@ -700,7 +818,7 @@ const FeaturedProcedures = () => {
                         ref={carouselRef}
                         id="featured-procedures-carousel"
                         data-bp="featured-procedures-carousel"
-                        className="featured-procedures-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:gap-7"
+                        className="featured-procedures-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:gap-7 pointer-events-auto"
                         role="region"
                         aria-label={t(
                             'home.recommended.carouselRegion',
@@ -711,6 +829,7 @@ const FeaturedProcedures = () => {
                         {procedures.map((procedure, index) => (
                             <div
                                 key={procedure.id}
+                                ref={(el) => { cardRefs.current[index] = el; }}
                                 data-featured-procedure-card="true"
                                 className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.875rem)] lg:w-[calc((100%-3.5rem)/3)] 2xl:w-[calc((100%-5.25rem)/4)]"
                             >
@@ -725,42 +844,61 @@ const FeaturedProcedures = () => {
                                     }}
                                     className="h-full"
                                 >
-                                    <Link
-                                        href={`/${currentLang}/zabiegi/${procedure.slug}`}
-                                        prefetch={false}
-                                        className="group relative block h-full transition-transform duration-500 active:scale-[0.98] sm:hover:scale-[1.02]"
+                                    <article
+                                        className="group relative flex h-full flex-col transition-transform duration-500 sm:hover:scale-[1.02]"
+                                        onMouseEnter={() => {
+                                            const cleanup = trackProcedureHoverStart(
+                                                procedure.slug,
+                                                procedure.name,
+                                                index
+                                            );
+                                            hoverCleanupRefs.current.set(index, cleanup);
+                                        }}
+                                        onMouseLeave={() => {
+                                            const cleanup = hoverCleanupRefs.current.get(index);
+                                            if (cleanup) {
+                                                cleanup();
+                                                hoverCleanupRefs.current.delete(index);
+                                            }
+                                        }}
                                     >
-                                        {/* Plum gradient border — brightens on hover */}
+                                        {/* Layer 1 & 2: Ambient glow + luminescence halo */}
                                         <div
                                             aria-hidden
-                                            className="pointer-events-none absolute inset-0 opacity-50 transition-opacity duration-500 group-hover:opacity-100"
+                                            className="pointer-events-none absolute -inset-3 rounded-[2.5rem] -z-10 blur-2xl opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+                                            style={{ background: LUMINESCENCE_HALO }}
+                                        />
+
+                                        {/* Layer 3: Plum glass border frame */}
+                                        <div
+                                            aria-hidden
+                                            className="pointer-events-none absolute inset-0 rounded-[2rem] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
                                             style={{
-                                                borderRadius: '2rem',
                                                 padding: '1px',
                                                 background: PLUM_BORDER_GRADIENT,
                                                 WebkitMask:
                                                     'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                                                 WebkitMaskComposite: 'xor',
                                                 maskComposite: 'exclude',
-                                                zIndex: 10,
+                                                zIndex: 2,
                                             }}
                                         />
 
-                                        {/* Warm glass surface — same as FuturisticHeroPanel */}
+                                        {/* Layer 4: Main frosted glass body */}
                                         <div
-                                            className="relative z-[2] flex h-full flex-col overflow-hidden rounded-[2rem] transition-shadow duration-700 group-hover:shadow-xl"
+                                            className="relative flex h-full flex-col overflow-hidden rounded-[2rem] transition-shadow duration-500 group-hover:shadow-[0_16px_48px_rgba(46,25,43,0.11),0_4px_16px_rgba(119,82,98,0.07),0_1px_0_rgba(255,255,255,0.92)_inset]"
                                             style={{
                                                 background: WARM_GLASS_BG,
                                                 backdropFilter:
-                                                    'blur(24px) saturate(1.5) brightness(1.01)',
+                                                    'blur(28px) saturate(1.65) brightness(1.02)',
                                                 WebkitBackdropFilter:
-                                                    'blur(24px) saturate(1.5) brightness(1.01)',
-                                                border: '1px solid rgba(206, 163, 120, 0.14)',
+                                                    'blur(28px) saturate(1.65) brightness(1.02)',
+                                                border: '1px solid rgba(206, 163, 120, 0.18)',
                                                 boxShadow:
-                                                    '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 20px rgba(0,0,0,0.04)',
+                                                    '0 1px 0 rgba(255,255,255,0.92) inset, 0 8px 32px rgba(0,0,0,0.05)',
                                             }}
                                         >
-                                            {/* Top plum rule */}
+                                            {/* Decorative top plum rule */}
                                             <div
                                                 aria-hidden
                                                 className="absolute top-0 inset-x-0 h-px pointer-events-none z-10"
@@ -768,18 +906,43 @@ const FeaturedProcedures = () => {
                                                     background: SECTION_DECORATIVE_LINE_GRADIENT,
                                                 }}
                                             />
-                                            {/* Radial inner highlight */}
+
+                                            {/* Layer 5: Inner glass gradient */}
                                             <div
                                                 aria-hidden
                                                 className="pointer-events-none absolute inset-0 z-[9] rounded-[2rem]"
                                                 style={{
                                                     background:
-                                                        'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.18) 0%, transparent 55%)',
+                                                        'linear-gradient(160deg, rgba(255,253,250,0.14) 0%, rgba(255,255,255,0.04) 40%, transparent 70%)',
                                                 }}
                                             />
 
+                                            {/* Layer 6: Radial highlight bloom */}
+                                            <div
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0 z-[9] rounded-[2rem]"
+                                                style={{
+                                                    background:
+                                                        'radial-gradient(ellipse at 50% -5%, rgba(255,255,255,0.22) 0%, transparent 55%)',
+                                                }}
+                                            />
+
+                                            {/* Glass shimmer — continuous ambient motion */}
+                                            <div
+                                                aria-hidden
+                                                className="featured-card-shimmer pointer-events-none absolute inset-0 z-[8] rounded-[2rem]"
+                                            />
+
+                                            {/* Trust Badge — show for first 2 items */}
+                                            {index < 2 && (
+                                                <ProcedureCardBadge
+                                                    variant={index === 0 ? 'popular' : 'recommended'}
+                                                    t={t}
+                                                />
+                                            )}
+
                                             {/* Image */}
-                                            <div className="relative h-56 shrink-0 overflow-hidden sm:h-72">
+                                            <div className="relative z-20 block h-56 shrink-0 overflow-hidden sm:h-72">
                                                 <OptimizedImage
                                                     src={
                                                         procedure.image_url ||
@@ -797,27 +960,52 @@ const FeaturedProcedures = () => {
                                                     height="600"
                                                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                                                 />
-                                                {/* Soft gradient overlay */}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
-                                                {/* Subtle shimmer on hover */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent" />
                                                 <div
-                                                    className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 pointer-events-none"
                                                     aria-hidden
+                                                    className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 pointer-events-none"
                                                     style={{
                                                         background:
-                                                            'linear-gradient(120deg, transparent 30%, rgba(255,253,250,0.06) 50%, transparent 70%)',
+                                                            'linear-gradient(120deg, transparent 25%, rgba(255,253,250,0.12) 40%, rgba(206,163,120,0.10) 50%, rgba(255,253,250,0.12) 60%, transparent 75%)',
+                                                        backgroundSize: '200% 100%',
                                                     }}
                                                 />
                                             </div>
 
                                             {/* Content */}
                                             <div className="flex flex-1 flex-col p-6 sm:p-7">
-                                                {/* Procedure name */}
+                                                {/* Title — stretched cover-link source (::before covers card) */}
                                                 <h4
-                                                    className="mb-3 font-script text-xl leading-snug tracking-tight sm:text-2xl"
-                                                    style={{ color: 'rgba(46, 25, 43, 0.88)' }}
+                                                    className="mb-3 text-xl leading-snug tracking-tight sm:text-2xl"
+                                                    style={{
+                                                        fontFamily:
+                                                            "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif",
+                                                    }}
                                                 >
-                                                    {procedure.name}
+                                                    <Link
+                                                        href={`/${currentLang}/zabiegi/${procedure.slug}`}
+                                                        prefetch={index < 2}
+                                                        className="fp-card-cover-link transition-colors duration-300 group-hover:text-[rgb(119,82,98)] focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[rgb(119,82,98)] focus-visible:ring-offset-2"
+                                                        style={{ color: 'rgba(46, 25, 43, 0.88)' }}
+                                                        onClick={() => {
+                                                            try {
+                                                                trackProcedureCardClick({
+                                                                    procedureSlug: procedure.slug,
+                                                                    procedureName: procedure.name,
+                                                                    positionIndex: index,
+                                                                    ctaType: 'detail',
+                                                                    viewportPosition:
+                                                                        index < carouselState.itemsPerView
+                                                                            ? 'above-fold'
+                                                                            : 'below-fold',
+                                                                });
+                                                            } catch {
+                                                                // Silent fail
+                                                            }
+                                                        }}
+                                                    >
+                                                        {procedure.name}
+                                                    </Link>
                                                 </h4>
 
                                                 {/* Expanding plum underline on hover */}
@@ -832,25 +1020,92 @@ const FeaturedProcedures = () => {
                                                 {/* Description */}
                                                 <p
                                                     className="mb-5 line-clamp-2 text-sm leading-relaxed"
-                                                    style={{ color: 'rgba(46, 25, 43, 0.50)' }}
+                                                    style={{
+                                                        color: 'rgba(46, 25, 43, 0.50)',
+                                                        fontFamily:
+                                                            "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif",
+                                                    }}
                                                 >
                                                     {procedure.description ||
                                                         t('home.recommended.defaultDescription')}
                                                 </p>
 
-                                                {/* CTA */}
-                                                <div
-                                                    className="mt-auto flex items-center gap-1.5 transition-all duration-500 group-hover:gap-3"
-                                                    style={{ color: 'rgb(119, 82, 98)' }}
-                                                >
-                                                    <span className="font-sans text-[11px] font-medium uppercase tracking-[0.14em]">
-                                                        {t('buttons.seeMore')}
-                                                    </span>
-                                                    <ArrowRight size={12} strokeWidth={1.75} />
+                                                {/* Dual CTA Row */}
+                                                <div className="mt-auto flex items-stretch gap-2 fp-card-cta">
+                                                    {/* Primary CTA: View Details */}
+                                                    <Link
+                                                        href={`/${currentLang}/zabiegi/${procedure.slug}`}
+                                                        prefetch={index < 2}
+                                                        className="fp-card-cta group/cta flex flex-1 items-center justify-between gap-2 px-4 py-3 rounded-xl transition-all duration-300 hover:bg-[rgba(119,82,98,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(119,82,98)] focus-visible:ring-offset-1"
+                                                        style={{
+                                                            background: 'rgba(255,255,255,0.45)',
+                                                            border: '1px solid rgba(206,163,120,0.22)',
+                                                        }}
+                                                        onClick={() => {
+                                                            try {
+                                                                trackProcedureCardClick({
+                                                                    procedureSlug: procedure.slug,
+                                                                    procedureName: procedure.name,
+                                                                    positionIndex: index,
+                                                                    ctaType: 'detail',
+                                                                    viewportPosition:
+                                                                        index < carouselState.itemsPerView
+                                                                            ? 'above-fold'
+                                                                            : 'below-fold',
+                                                                });
+                                                            } catch {
+                                                                // Silent fail
+                                                            }
+                                                        }}
+                                                    >
+                                                        <span
+                                                            className="font-sans text-[11px] font-medium uppercase tracking-[0.14em]"
+                                                            style={{ color: 'rgb(119, 82, 98)' }}
+                                                        >
+                                                            {t('buttons.seeMore', 'Szczegóły zabiegu')}
+                                                        </span>
+                                                        <ArrowRight
+                                                            size={14}
+                                                            strokeWidth={1.75}
+                                                            className="transition-transform duration-300 group-hover/cta:translate-x-1"
+                                                            style={{ color: 'rgb(119, 82, 98)' }}
+                                                        />
+                                                    </Link>
+
+                                                    {/* Secondary CTA: Consultation */}
+                                                    <Link
+                                                        href={`/${currentLang}/konsultacja`}
+                                                        className="fp-card-cta group/consult flex items-center justify-center px-3 py-3 rounded-xl transition-all duration-300 hover:bg-[rgba(119,82,98,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(119,82,98)] focus-visible:ring-offset-1"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(135deg, rgba(206,163,120,0.14) 0%, rgba(119,82,98,0.07) 100%)',
+                                                            border: '1px solid rgba(119,82,98,0.18)',
+                                                        }}
+                                                        aria-label={`${t('buttons.consultation', 'Doradztwo')} — ${procedure.name}`}
+                                                        onClick={() => {
+                                                            try {
+                                                                trackConsultationCta(
+                                                                    procedure.slug,
+                                                                    procedure.name,
+                                                                    index,
+                                                                    'featured_card'
+                                                                );
+                                                            } catch {
+                                                                // Silent fail
+                                                            }
+                                                        }}
+                                                    >
+                                                        <CalendarDays
+                                                            size={14}
+                                                            strokeWidth={1.75}
+                                                            className="transition-all duration-300 group-hover/consult:scale-110"
+                                                            style={{ color: 'rgb(119, 82, 98)' }}
+                                                        />
+                                                    </Link>
                                                 </div>
                                             </div>
                                         </div>
-                                    </Link>
+                                    </article>
                                 </motion.div>
                             </div>
                         ))}

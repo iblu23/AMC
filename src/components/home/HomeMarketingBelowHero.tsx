@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import type { PartnerLogoData } from '@/components/PartnersClient';
 
 type IdleCapableGlobal = typeof globalThis & {
     requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
@@ -29,18 +28,12 @@ function GalleryAboutPlaceholder() {
 function PartnersPlaceholder() {
     return (
         <section
-            className="py-0 relative overflow-hidden min-h-[420px] sm:min-h-[460px] lg:min-h-[520px]"
+            className="py-0 relative overflow-hidden min-h-[280px] sm:min-h-[300px]"
             aria-label="Loading partners section"
             aria-busy="true"
         >
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
-                <div className="h-[180px] rounded-[2rem] bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse mb-12" />
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                    <div className="h-24 rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
-                </div>
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10 pb-10">
+                <div className="max-w-[800px] mx-auto h-[220px] sm:h-[240px] rounded-[2rem] bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
             </div>
         </section>
     );
@@ -59,7 +52,6 @@ const PartnersClient = dynamic(() => import('@/components/PartnersClient'), {
 export type HomeMarketingBelowHeroProps = {
     /** Server-composed featured/news/testimonials; must not be imported here (uses `next/headers`). */
     children?: ReactNode;
-    partnerLogos: PartnerLogoData[];
     partnerCopy: {
         label: string;
         title: string;
@@ -76,7 +68,6 @@ export type HomeMarketingBelowHeroProps = {
  */
 export default function HomeMarketingBelowHero({
     children,
-    partnerLogos,
     partnerCopy,
 }: HomeMarketingBelowHeroProps) {
     const [shouldMountDeferred, setShouldMountDeferred] = useState(false);
@@ -143,7 +134,7 @@ export default function HomeMarketingBelowHero({
             {children}
             <div className="content-defer-sm">
                 {shouldMountDeferred ? (
-                    <PartnersClient partnerLogos={partnerLogos} copy={partnerCopy} />
+                    <PartnersClient copy={partnerCopy} />
                 ) : (
                     <PartnersPlaceholder />
                 )}

@@ -287,7 +287,9 @@ export const procedures = pgTable(
     },
     (table) => ({
         slugIdx: uniqueIndex('procedures_slug_idx').on(table.slug),
-        medicallyReviewedByIdx: index('procedures_medically_reviewed_by_idx').on(table.medicallyReviewedBy),
+        medicallyReviewedByIdx: index('procedures_medically_reviewed_by_idx').on(
+            table.medicallyReviewedBy
+        ),
         categoryIdx: index('procedures_category_idx').on(table.category),
         categoryIdIdx: index('procedures_category_id_idx').on(table.categoryId),
         featuredIdx: index('procedures_featured_idx').on(table.isFeatured),
@@ -349,7 +351,11 @@ export const procedureSlugRedirects = pgTable(
 );
 
 // General Redirects Table (comprehensive URL redirect management)
-export const redirectTypeEnum = pgEnum('redirect_type', ['permanent', 'temporary', 'permanent_repost']);
+export const redirectTypeEnum = pgEnum('redirect_type', [
+    'permanent',
+    'temporary',
+    'permanent_repost',
+]);
 
 export const redirects = pgTable(
     'redirects',
@@ -1943,7 +1949,9 @@ export const patientContent = pgTable(
     },
     (table) => ({
         slugIdx: uniqueIndex('patient_content_slug_idx').on(table.slug),
-        medicallyReviewedByIdx: index('patient_content_medically_reviewed_by_idx').on(table.medicallyReviewedBy),
+        medicallyReviewedByIdx: index('patient_content_medically_reviewed_by_idx').on(
+            table.medicallyReviewedBy
+        ),
         typeIdx: index('patient_content_type_idx').on(table.contentType),
         categoryIdx: index('patient_content_category_idx').on(table.category),
         publishedIdx: index('patient_content_published_idx').on(table.isPublished),
@@ -3338,7 +3346,9 @@ export const seoLinkIssues = pgTable(
         httpStatus: integer('http_status'),
         isResolved: integer('is_resolved').default(0).notNull(),
         resolvedAt: timestamp('resolved_at'),
-        resolvedBy: integer('resolved_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        resolvedBy: integer('resolved_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         firstSeenAt: timestamp('first_seen_at').defaultNow().notNull(),
         lastSeenAt: timestamp('last_seen_at').defaultNow().notNull(),
         lastScanAt: timestamp('last_scan_at').defaultNow().notNull(),
@@ -3389,8 +3399,12 @@ export const bulkActionLog = pgTable(
         affectedCount: integer('affected_count').default(0).notNull(),
         dryRun: integer('dry_run').default(0).notNull(),
         changeset: json('changeset'),
-        triggeredBy: integer('triggered_by').references(() => adminUsers.id, { onDelete: 'set null' }),
-        approvedBy: integer('approved_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        triggeredBy: integer('triggered_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        approvedBy: integer('approved_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         createdAt: timestamp('created_at').defaultNow().notNull(),
     },
     (table) => ({
@@ -3411,8 +3425,12 @@ export const bulkPendingApprovals = pgTable(
         affectedCount: integer('affected_count').default(0).notNull(),
         preview: json('preview'),
         status: text('status').default('pending').notNull(),
-        requestedBy: integer('requested_by').references(() => adminUsers.id, { onDelete: 'set null' }),
-        reviewedBy: integer('reviewed_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        requestedBy: integer('requested_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        reviewedBy: integer('reviewed_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         reviewNote: text('review_note'),
         expiresAt: timestamp('expires_at').notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -3452,8 +3470,30 @@ export const pageIndexStatus = pgTable(
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
-        pageLocaleIdx: uniqueIndex('page_index_status_page_locale_idx').on(table.pageKey, table.locale),
+        pageLocaleIdx: uniqueIndex('page_index_status_page_locale_idx').on(
+            table.pageKey,
+            table.locale
+        ),
         statusIdx: index('page_index_status_status_idx').on(table.indexStatus),
         syncedIdx: index('page_index_status_synced_idx').on(table.syncedAt),
+    })
+);
+
+// Partners Table — homepage partner logos managed via admin dashboard
+export const partners = pgTable(
+    'partners',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        logoUrl: text('logo_url').notNull(),
+        logoAlt: text('logo_alt'),
+        websiteUrl: text('website_url'),
+        isActive: integer('is_active').default(1).notNull(),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        activeOrderIdx: index('partners_active_order_idx').on(table.isActive, table.orderIndex),
     })
 );

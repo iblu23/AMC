@@ -1915,3 +1915,15 @@ export interface LocalSeoDeleteAllReport {
     deleted: number;
     mode: 'soft' | 'permanent';
 }
+
+export interface Partner {
+    id: number;
+    name: string;
+    logo_url: string;
+    logo_alt: string | null;
+    website_url: string | null;
+    is_active: number;
+    order_index: number;
+    created_at: string;
+    updated_at: string;
+}

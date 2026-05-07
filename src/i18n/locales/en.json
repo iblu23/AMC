@@ -21,7 +21,13 @@
         "readMore": "Read more",
         "seeMore": "Learn more",
         "close": "Close",
-        "retry": "Retry"
+        "retry": "Retry",
+        "consultation": "Consultation"
+    },
+    "badges": {
+        "popular": "Popular",
+        "recommended": "Recommended",
+        "expert": "Expert"
     },
     "errors": {
         "loadFailed": "Failed to load data. Please try again."

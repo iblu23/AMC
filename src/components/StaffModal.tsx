@@ -229,7 +229,6 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     const topSkills = selectedItem.topSkills?.trim();
     const patientStyle = selectedItem.patientStyle?.trim();
     const totalSurgeries = selectedItem.stats?.totalSurgeries;
-    const happyPatientsPercent = selectedItem.stats?.happyPatientsPercent;
     const certifications = (selectedItem.certificationsList ?? []).filter((cert) =>
         Boolean(cert.name?.trim() || cert.institution?.trim() || cert.year)
     );
@@ -242,7 +241,6 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
         groupsClubs.length > 0 ||
         bestProcedures.length > 0 ||
         totalSurgeries ||
-        happyPatientsPercent !== undefined ||
         specializations.length > 0 ||
         certifications.length > 0 ||
         specializedRoles.length > 0 ||
@@ -686,8 +684,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 </div>
                                             )}
 
-                                            {(totalSurgeries ||
-                                                happyPatientsPercent !== undefined) && (
+                                            {totalSurgeries && (
                                                 <GlassCard delay={8}>
                                                     <div className="p-6">
                                                         <SectionLabel
@@ -695,57 +692,30 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                             label={t('staff.modal.stats', 'Stats')}
                                                         />
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                            {totalSurgeries && (
-                                                                <div
-                                                                    className="rounded-xl p-4"
-                                                                    style={{
-                                                                        background: insetSurface,
-                                                                        border: '1px solid rgba(255,255,255,0.54)',
-                                                                    }}
+                                                            <div
+                                                                className="rounded-xl p-4"
+                                                                style={{
+                                                                    background: insetSurface,
+                                                                    border: '1px solid rgba(255,255,255,0.54)',
+                                                                }}
+                                                            >
+                                                                <p
+                                                                    className="text-xs uppercase tracking-[0.16em] mb-2 font-semibold"
+                                                                    style={{ color: '#3f212e' }}
                                                                 >
-                                                                    <p
-                                                                        className="text-xs uppercase tracking-[0.16em] mb-2 font-semibold"
-                                                                        style={{ color: '#3f212e' }}
-                                                                    >
-                                                                        {t(
-                                                                            'staff.modal.totalSurgeries',
-                                                                            'Surgeries'
-                                                                        )}
-                                                                    </p>
-                                                                    <p
-                                                                        className="text-3xl font-bold"
-                                                                        style={{ color: '#3f212e' }}
-                                                                    >
-                                                                        {totalSurgeries.toLocaleString()}
-                                                                        +
-                                                                    </p>
-                                                                </div>
-                                                            )}
-                                                            {happyPatientsPercent !== undefined && (
-                                                                <div
-                                                                    className="rounded-xl p-4"
-                                                                    style={{
-                                                                        background: insetSurface,
-                                                                        border: '1px solid rgba(255,255,255,0.54)',
-                                                                    }}
+                                                                    {t(
+                                                                        'staff.modal.totalSurgeries',
+                                                                        'Surgeries'
+                                                                    )}
+                                                                </p>
+                                                                <p
+                                                                    className="text-3xl font-bold"
+                                                                    style={{ color: '#3f212e' }}
                                                                 >
-                                                                    <p
-                                                                        className="text-xs uppercase tracking-[0.16em] mb-2 font-semibold"
-                                                                        style={{ color: '#3f212e' }}
-                                                                    >
-                                                                        {t(
-                                                                            'staff.modal.happyPatients',
-                                                                            'Happy Patients'
-                                                                        )}
-                                                                    </p>
-                                                                    <p
-                                                                        className="text-3xl font-bold"
-                                                                        style={{ color: '#3f212e' }}
-                                                                    >
-                                                                        {happyPatientsPercent}%
-                                                                    </p>
-                                                                </div>
-                                                            )}
+                                                                    {totalSurgeries.toLocaleString()}
+                                                                    +
+                                                                </p>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </GlassCard>

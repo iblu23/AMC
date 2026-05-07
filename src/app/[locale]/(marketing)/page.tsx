@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { getTranslations } from 'next-intl/server';
 import DeferredHomeSections from '@/components/DeferredHomeSections';
-import { PARTNER_LOGOS } from '@/components/home/partnerLogosData';
 import { CriticalSection, CriticalSectionStyles } from '@/components/performance/CriticalSection';
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import {
@@ -89,12 +88,7 @@ const HomeMarketingBelowHero = dynamic(() => import('@/components/home/HomeMarke
             </section>
             <section className="relative z-10 py-12" aria-label="Loading partners section">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                        <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
-                    </div>
+                    <div className="max-w-[800px] mx-auto h-[220px] rounded-[2rem] bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
                 </div>
             </section>
         </div>
@@ -203,7 +197,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
             {/* Below-fold: single async boundary — children still use IO / idle deferral.
                 content-visibility: auto (via .content-defer) skips off-screen work. */}
-            <HomeMarketingBelowHero partnerLogos={PARTNER_LOGOS} partnerCopy={partnerCopy}>
+            <HomeMarketingBelowHero partnerCopy={partnerCopy}>
                 <DeferredHomeSections />
             </HomeMarketingBelowHero>
         </div>

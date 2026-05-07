@@ -42,6 +42,7 @@ import type {
     TestimonialTranslations,
     TimeSlot,
     WebAnalyticsData,
+    Partner,
 } from './types';
 
 type StaffModuleMethods = ReturnType<typeof createStaffModule>;
@@ -2217,6 +2218,50 @@ class AdminApiService {
             success: true,
             data: blob,
         } as ApiResponse<Blob>;
+    }
+
+    // ─── Partners ────────────────────────────────────────────────────────────
+
+    async getPartners(all = false) {
+        const params = new URLSearchParams();
+        if (all) params.set('all', 'true');
+        return this.request<{ partners: Partner[] }>(`/partners?${params}`);
+    }
+
+    async getPartner(id: number) {
+        return this.request<Partner>(`/partners/${id}`);
+    }
+
+    async createPartner(data: Partial<Partner>) {
+        return this.request<Partner>('/partners', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updatePartner(id: number, data: Partial<Partner>) {
+        return this.request<Partner>(`/partners/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deletePartner(id: number) {
+        return this.request<{ deleted: number }>(`/partners/${id}`, { method: 'DELETE' });
+    }
+
+    async bulkDeletePartners(ids: number[]) {
+        return this.request<{ deleted: number[] }>('/partners', {
+            method: 'DELETE',
+            body: JSON.stringify({ ids }),
+        });
+    }
+
+    async deleteAllPartners() {
+        return this.request<{ deleted: 'all' }>('/partners', {
+            method: 'DELETE',
+            body: JSON.stringify({ delete_all: true }),
+        });
     }
 }
 
