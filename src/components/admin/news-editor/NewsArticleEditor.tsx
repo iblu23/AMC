@@ -203,6 +203,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const [enhancing, setEnhancing] = useState(false);
     const [improvingReadability, setImprovingReadability] = useState(false);
     const [hreflangInjected, setHreflangInjected] = useState(false);
+    const [forcePublish, setForcePublish] = useState(false);
     const [persistedSlug, setPersistedSlug] = useState<string | undefined>(
         isEditMode ? articleId : undefined
     );
@@ -530,16 +531,18 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const onSubmit = handleSubmit((data) => mutation.mutate(data as NewsPostFormValues));
 
     const handleSaveWithPublishState = useCallback(
-        (isPublished: boolean) => {
-            if (isPublished && !strictNewsPublishReady) {
+        (isPublished: boolean, force = false) => {
+            if (isPublished && !strictNewsPublishReady && !force) {
                 setSaveMessage({
                     type: 'error',
-                    text: 'Publish blocked: fix SEO Sentinel critical issues first.',
+                    text: 'Publish blocked: fix SEO Sentinel critical issues first. Use "Force Publish" to override.',
                 });
+                setForcePublish(true);
                 return;
             }
 
             setValue('isPublished', isPublished, { shouldDirty: true, shouldTouch: true });
+            setForcePublish(false);
             void handleSubmit(
                 (data) => {
                     mutation.mutate({ ...data, isPublished } as NewsPostFormValues);
@@ -558,7 +561,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                 }
             )();
         },
-        [handleSubmit, mutation, setValue, strictNewsPublishReady]
+        [handleSubmit, mutation, setValue, strictNewsPublishReady, forcePublish]
     );
 
     const handleOptimizeSeo = useCallback(async () => {
@@ -823,8 +826,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     </button>
                     <button
                         type="button"
-                        onClick={() => handleSaveWithPublishState(true)}
-                        disabled={mutation.isPending || !canSubmit || !strictNewsPublishReady}
+                        onClick={() => handleSaveWithPublishState(true, forcePublish)}
+                        disabled={mutation.isPending || !canSubmit || (!strictNewsPublishReady && !forcePublish)}
                         className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         {mutation.isPending ? (
@@ -832,8 +835,17 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                         ) : (
                             <Rocket size={14} />
                         )}
-                        Publish
+                        {forcePublish && !strictNewsPublishReady ? 'Force Publish' : 'Publish'}
                     </button>
+                    {forcePublish && !strictNewsPublishReady && (
+                        <button
+                            type="button"
+                            onClick={() => setForcePublish(false)}
+                            className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                            Cancel
+                        </button>
+                    )}
                     {/* Translation status indicator */}
                     {translationStatus && (
                         <span

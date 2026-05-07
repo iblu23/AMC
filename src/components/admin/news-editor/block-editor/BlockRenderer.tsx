@@ -103,15 +103,16 @@ function ImageRenderer({
             setUploading(true);
             try {
                 const formData = new FormData();
-                formData.append('file', file);
-                const res = await fetch('/api/media/upload', {
+                formData.append('image', file);
+                formData.append('category', 'news');
+                const res = await fetch('/api/images/upload', {
                     method: 'POST',
                     body: formData,
                 });
                 if (res.ok) {
                     const data = await res.json();
                     onBlockUpdate({
-                        src: data.url ?? data.data?.url ?? '',
+                        src: data.data?.url ?? data.url ?? '',
                         alt: file.name.replace(/\.\w+$/, ''),
                     });
                 }
