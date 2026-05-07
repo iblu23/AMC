@@ -73,9 +73,9 @@ function canLoadVercelInsights(): boolean {
 }
 
 function canLoadSpeedInsights(): boolean {
-    // Opt-in only: prevents repeated /_vercel/insights/vitals noise
-    // on environments where Vercel speed-insights transport is unavailable.
-    return process.env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS === 'true';
+    // Default-on in production to ensure vitals are collected on Vercel.
+    // Set NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS=false to explicitly disable.
+    return process.env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS !== 'false';
 }
 
 export function VercelInsights() {
