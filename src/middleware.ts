@@ -1026,6 +1026,8 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
  * If you want to exclude specific API sub-paths, add them to the
  * negative lookahead explicitly.
  */
+export const runtime = 'nodejs';
+
 export const config = {
     matcher: ['/((?!_next|static|.*\\..*).*)'],
 };

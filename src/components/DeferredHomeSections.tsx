@@ -53,7 +53,7 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
         const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
         const baseUrl = resolveBaseUrl();
         const response = await fetch(
-            `${baseUrl}/api/news?page=1&limit=10&published=true${langParam}`,
+            `${baseUrl}/api/news?page=1&limit=9&published=true${langParam}`,
             { next: { revalidate: 300, tags: ['news-public'] } }
         );
         if (!response.ok) return [];

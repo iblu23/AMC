@@ -45,7 +45,6 @@ import {
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 import { usePriceListSSE } from '@/hooks/usePriceListSSE';
-import { extractProcedureSupplementaryFields } from './pricing/ProcedureAdditionalFields';
 import {
     getAllDecisionProblemSearchEntries,
     isProcedureMatchForDecisionProblem,

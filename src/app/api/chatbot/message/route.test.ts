@@ -1,14 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
-const { queryMock, checkRateLimitMock, getClientIpMock, logErrorMock } = vi.hoisted(() => ({
-    queryMock: vi.fn(),
-    checkRateLimitMock: vi.fn(),
-    getClientIpMock: vi.fn(),
-    logErrorMock: vi.fn(),
-}));
+const { queryMock, selectMock, checkRateLimitMock, getClientIpMock, logErrorMock } = vi.hoisted(
+    () => ({
+        queryMock: vi.fn(),
+        selectMock: vi.fn(),
+        checkRateLimitMock: vi.fn(),
+        getClientIpMock: vi.fn(),
+        logErrorMock: vi.fn(),
+    })
+);
 
 vi.mock('@/db/drizzle', () => ({
+    db: {
+        select: selectMock,
+    },
     query: queryMock,
     success: <T>(data: T, meta?: Record<string, unknown>) =>
         Response.json({ success: true, data, ...meta }),
@@ -42,6 +48,30 @@ describe('POST /api/chatbot/message', () => {
             retryAfterSeconds: 60,
             remaining: 44,
         });
+        selectMock
+            .mockImplementationOnce(() => ({
+                from: () => ({
+                    where: () => ({
+                        limit: () =>
+                            Promise.resolve([
+                                {
+                                    setting_value: JSON.stringify({
+                                        enabled: true,
+                                        model: 'Qwen/Qwen2.5-72B-Instruct',
+                                        temperature: 0.2,
+                                        maxTokens: 1024,
+                                        huggingfaceApiKeys: ['hf_test_key'],
+                                    }),
+                                },
+                            ]),
+                    }),
+                }),
+            }))
+            .mockImplementation(() => ({
+                from: () => ({
+                    where: () => Promise.resolve([]),
+                }),
+            }));
 
         queryMock.mockImplementation((sql: string) => {
             if (sql.includes("setting_key = 'chatbot_config'")) {

@@ -430,11 +430,6 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         ]
     );
 
-    const strictNewsPublishReady = useMemo(
-        () => buildSeoSentinelReport({ ...newsSentinelInput, isDraft: false }).canPublish,
-        [newsSentinelInput]
-    );
-
     const handleInjectHreflangEverywhere = useCallback(async () => {
         const report = buildSeoSentinelReport(newsSentinelInput);
         try {
@@ -583,17 +578,10 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         [requirementChecklist]
     );
 
-    const blockingRequirements = useMemo(
-        () => missingRequirementRows.filter((r) => !overriddenRequirements.has(r.id)),
-        [missingRequirementRows, overriddenRequirements]
-    );
-
     const activeOverrides = useMemo(
         () => missingRequirementRows.filter((r) => overriddenRequirements.has(r.id)),
         [missingRequirementRows, overriddenRequirements]
     );
-
-    const canSubmit = blockingRequirements.length === 0;
 
     const toggleRequirementOverride = useCallback((id: RequirementId) => {
         if (id === 'ogComplete') {

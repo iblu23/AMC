@@ -311,6 +311,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                         animate={{ opacity: 1 }}
                                         transition={{ delay: 0.28, duration: 0.5 }}
                                         className="pt-8 border-t border-transparent mt-8"
+                                        style={{ fontFamily: newsTitleFontFamily }}
                                     >
                                         <NewsContentRenderer
                                             html={sanitizedContent}

@@ -9,8 +9,8 @@
 import { db } from '@/db/drizzle';
 import {
     priceCatalogDoctorOverrides,
-    priceCatalogEntries,
     priceCatalogEntryStaff,
+    priceCatalogEntries,
     procedureTreatments,
     procedures,
     services,
@@ -18,7 +18,7 @@ import {
     staff,
     staffProcedures,
 } from '@/db/schema';
-import { and, asc, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 
 /* ------------------------------------------------------------------ */
 /*  Intent keywords (multi-language: PL / EN / DE)                    */
@@ -26,15 +26,25 @@ import { and, asc, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 
 const TEAM_KEYWORDS = [
     'lekarz',
+    'lekarze',
+    'chirurg',
+    'chirurdzy',
     'doktor',
+    'doktorzy',
     'zespół',
     'specjalista', // PL
     'doctor',
+    'doctors',
     'team',
     'specialist',
+    'specialists',
     'physician',
+    'physicians',
     'surgeon', // EN
+    'surgeons',
     'arzt',
+    'arzte',
+    'ärzte',
     'team',
     'spezialist', // DE
 ] as const;
@@ -112,25 +122,60 @@ const DETAILED_PROCEDURE_KEYWORDS = [
 ] as const;
 
 const DOCTOR_PRICING_KEYWORDS = [
-    ' który lekarz',
-    ' który doktor',
-    ' jaki lekarz',
-    ' jakiego lekarza',
-    ' ile u',
-    ' ile kosztuje u',
-    ' cena u',
-    ' ceny u',
-    ' ile płacić',
-    'płatność',
+    'ile u',
+    'ile kosztuje u',
+    'cena u',
+    'ceny u',
+    'cena u lekarza',
+    'cena u doktora',
+    'ile kosztuje u lekarza',
+    'ile kosztuje u doktora',
+    'ile placic',
+    'platnosc',
     'doctor price',
-    'which doctor',
-    'what doctor',
+    'doctor prices',
     'how much with',
     'price with',
     'cost with',
-    'welcher arzt',
+    'price with doctor',
+    'cost with doctor',
+    'price with surgeon',
+    'cost with surgeon',
     'arzt preis',
     'wie viel bei',
+] as const;
+
+const DOCTOR_ASSIGNMENT_KEYWORDS = [
+    'which doctor',
+    'which doctors',
+    'what doctor',
+    'what doctors',
+    'which surgeon',
+    'which surgeons',
+    'what surgeon',
+    'what surgeons',
+    'who performs',
+    'who perform',
+    'who does',
+    'who do',
+    'who can perform',
+    'who can do',
+    'ktory lekarz',
+    'ktora lekarka',
+    'ktorego lekarza',
+    'jaki lekarz',
+    'jakiego lekarza',
+    'ktory doktor',
+    'ktorego doktora',
+    'jaki doktor',
+    'ktory chirurg',
+    'kto wykonuje',
+    'kto robi',
+    'kto przeprowadza',
+    'welcher arzt',
+    'welche arzte',
+    'wer macht',
+    'wer fuhrt durch',
 ] as const;
 
 const SERVICE_KEYWORDS = [
@@ -189,9 +234,47 @@ const CONTACT_KEYWORDS = [
 /*  Keyword matcher                                                   */
 /* ------------------------------------------------------------------ */
 
+function normalizeIntentText(value: string): string {
+    return value
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 function matchesAny(message: string, keywords: readonly string[]): boolean {
-    const lower = message.toLowerCase();
-    return keywords.some((kw) => lower.includes(kw));
+    const normalizedMessage = normalizeIntentText(message);
+    return keywords.some((keyword) => normalizedMessage.includes(normalizeIntentText(keyword)));
+}
+
+export function resolveClinicContextIntent(message: string) {
+    const hasTeamIntent = matchesAny(message, TEAM_KEYWORDS);
+    const hasProcedureIntent = matchesAny(message, PROCEDURE_KEYWORDS);
+    const hasDetailedProcedureIntent = matchesAny(message, DETAILED_PROCEDURE_KEYWORDS);
+    const hasDoctorPricingIntent = matchesAny(message, DOCTOR_PRICING_KEYWORDS);
+    const hasDoctorAssignmentIntent =
+        hasDoctorPricingIntent ||
+        matchesAny(message, DOCTOR_ASSIGNMENT_KEYWORDS) ||
+        ((hasProcedureIntent || hasDetailedProcedureIntent) && hasTeamIntent);
+    const hasServiceIntent = matchesAny(message, SERVICE_KEYWORDS);
+    const needsClinicInfo =
+        matchesAny(message, BOOKING_KEYWORDS) ||
+        matchesAny(message, HOURS_KEYWORDS) ||
+        matchesAny(message, CONTACT_KEYWORDS);
+
+    return {
+        hasTeamIntent,
+        hasProcedureIntent,
+        hasDetailedProcedureIntent,
+        hasDoctorPricingIntent,
+        hasDoctorAssignmentIntent,
+        hasServiceIntent,
+        shouldFetchPriceCatalog:
+            hasProcedureIntent || hasDetailedProcedureIntent || hasDoctorPricingIntent,
+        needsClinicInfo,
+    };
 }
 
 /* ------------------------------------------------------------------ */
@@ -325,11 +408,23 @@ async function fetchDetailedProcedureContext(): Promise<string | null> {
         rows
             .map((r) => {
                 const parts: string[] = [`- ${r.procedure_name} (${r.category || 'General'})`];
-                if (r.description) parts.push(`  Description: ${r.description.substring(0, 200)}${r.description.length > 200 ? '...' : ''}`);
-                if (r.requirements) parts.push(`  Requirements: ${r.requirements.substring(0, 150)}${r.requirements.length > 150 ? '...' : ''}`);
-                if (r.preparations) parts.push(`  Preparations: ${r.preparations.substring(0, 150)}${r.preparations.length > 150 ? '...' : ''}`);
+                if (r.description)
+                    parts.push(
+                        `  Description: ${r.description.substring(0, 200)}${r.description.length > 200 ? '...' : ''}`
+                    );
+                if (r.requirements)
+                    parts.push(
+                        `  Requirements: ${r.requirements.substring(0, 150)}${r.requirements.length > 150 ? '...' : ''}`
+                    );
+                if (r.preparations)
+                    parts.push(
+                        `  Preparations: ${r.preparations.substring(0, 150)}${r.preparations.length > 150 ? '...' : ''}`
+                    );
                 if (r.recovery_time) parts.push(`  Recovery: ${r.recovery_time}`);
-                if (r.results) parts.push(`  Results: ${r.results.substring(0, 150)}${r.results.length > 150 ? '...' : ''}`);
+                if (r.results)
+                    parts.push(
+                        `  Results: ${r.results.substring(0, 150)}${r.results.length > 150 ? '...' : ''}`
+                    );
                 return parts.join('\n');
             })
             .join('\n\n')
@@ -365,12 +460,29 @@ async function fetchProcedureTreatmentsContext(): Promise<string | null> {
         'PROCEDURE TREATMENTS (Published):\n' +
         rows
             .map((r, index) => {
-                const parts: string[] = [`[${index + 1}] Procedure ID ${r.procedure_id} (${r.locale || 'pl'})`];
-                if (r.objective) parts.push(`  Objective: ${r.objective.substring(0, 150)}${r.objective.length > 150 ? '...' : ''}`);
-                if (r.about_procedure) parts.push(`  About: ${r.about_procedure.substring(0, 200)}${r.about_procedure.length > 200 ? '...' : ''}`);
-                if (r.indications) parts.push(`  Indications: ${r.indications.substring(0, 150)}${r.indications.length > 150 ? '...' : ''}`);
-                if (r.effects) parts.push(`  Effects: ${r.effects.substring(0, 150)}${r.effects.length > 150 ? '...' : ''}`);
-                if (r.convalescence) parts.push(`  Recovery: ${r.convalescence.substring(0, 150)}${r.convalescence.length > 150 ? '...' : ''}`);
+                const parts: string[] = [
+                    `[${index + 1}] Procedure ID ${r.procedure_id} (${r.locale || 'pl'})`,
+                ];
+                if (r.objective)
+                    parts.push(
+                        `  Objective: ${r.objective.substring(0, 150)}${r.objective.length > 150 ? '...' : ''}`
+                    );
+                if (r.about_procedure)
+                    parts.push(
+                        `  About: ${r.about_procedure.substring(0, 200)}${r.about_procedure.length > 200 ? '...' : ''}`
+                    );
+                if (r.indications)
+                    parts.push(
+                        `  Indications: ${r.indications.substring(0, 150)}${r.indications.length > 150 ? '...' : ''}`
+                    );
+                if (r.effects)
+                    parts.push(
+                        `  Effects: ${r.effects.substring(0, 150)}${r.effects.length > 150 ? '...' : ''}`
+                    );
+                if (r.convalescence)
+                    parts.push(
+                        `  Recovery: ${r.convalescence.substring(0, 150)}${r.convalescence.length > 150 ? '...' : ''}`
+                    );
                 if (r.duration) parts.push(`  Duration: ${r.duration}`);
                 return parts.join('\n');
             })
@@ -388,8 +500,12 @@ async function fetchDoctorPricingContext(): Promise<string | null> {
             price: sql<number>`${priceCatalogDoctorOverrides.price}::float8`,
             price_text: priceCatalogDoctorOverrides.priceText,
             price_mode: sql<string>`COALESCE(${priceCatalogDoctorOverrides.priceMode}, 'exact')`,
-            price_range_min: sql<number | null>`${priceCatalogDoctorOverrides.priceRangeMin}::float8`,
-            price_range_max: sql<number | null>`${priceCatalogDoctorOverrides.priceRangeMax}::float8`,
+            price_range_min: sql<
+                number | null
+            >`${priceCatalogDoctorOverrides.priceRangeMin}::float8`,
+            price_range_max: sql<
+                number | null
+            >`${priceCatalogDoctorOverrides.priceRangeMax}::float8`,
         })
         .from(priceCatalogDoctorOverrides)
         .innerJoin(staff, eq(staff.id, priceCatalogDoctorOverrides.staffId))
@@ -398,12 +514,13 @@ async function fetchDoctorPricingContext(): Promise<string | null> {
             eq(priceCatalogEntries.id, priceCatalogDoctorOverrides.priceCatalogEntryId)
         )
         .leftJoin(procedures, eq(procedures.id, priceCatalogDoctorOverrides.procedureId))
-        .where(and(
-            eq(staff.isActive, 1),
-            eq(staff.isDoctor, 1),
-            eq(priceCatalogEntries.isArchived, 0)
-        ))
-        .orderBy(asc(staff.name), asc(sql`COALESCE(${procedures.name}, ${priceCatalogEntries.name})`))
+        .where(
+            and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), eq(priceCatalogEntries.isArchived, 0))
+        )
+        .orderBy(
+            asc(staff.name),
+            asc(sql`COALESCE(${procedures.name}, ${priceCatalogEntries.name})`)
+        )
         .limit(50);
 
     if (rows.length === 0) return null;
@@ -413,7 +530,11 @@ async function fetchDoctorPricingContext(): Promise<string | null> {
         rows
             .map((r) => {
                 let priceDisplay: string;
-                if (r.price_mode === 'range' && r.price_range_min != null && r.price_range_max != null) {
+                if (
+                    r.price_mode === 'range' &&
+                    r.price_range_min != null &&
+                    r.price_range_max != null
+                ) {
                     priceDisplay = `${r.price_range_min}-${r.price_range_max} PLN (range)`;
                 } else if (r.price_text) {
                     priceDisplay = `${r.price} PLN (${r.price_text})`;
@@ -427,32 +548,73 @@ async function fetchDoctorPricingContext(): Promise<string | null> {
 }
 
 async function fetchDoctorProcedureAssignments(): Promise<string | null> {
-    const [staffRows, assignmentRows] = await Promise.all([
-        // Get all active doctors
-        db
-            .select({
-                id: staff.id,
-                name: staff.name,
-                title: staff.title,
-                specialization: staff.specialization,
-                best_procedures: staff.bestProcedures,
-            })
-            .from(staff)
-            .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1)))
-            .orderBy(asc(staff.orderIndex), asc(staff.name)),
-        // Get procedure assignments from multiple sources
-        db
-            .select({
-                staff_id: staffProcedures.staffId,
-                procedure_id: staffProcedures.procedureId,
-                procedure_name: procedures.name,
-            })
-            .from(staffProcedures)
-            .innerJoin(procedures, eq(procedures.id, staffProcedures.procedureId))
-            .where(eq(procedures.isActive, 1)),
-    ]);
+    const [staffRows, legacyAssignmentRows, overrideAssignmentRows, entryStaffAssignmentRows] =
+        await Promise.all([
+            // Get all active doctors
+            db
+                .select({
+                    id: staff.id,
+                    name: staff.name,
+                    title: staff.title,
+                    specialization: staff.specialization,
+                    best_procedures: staff.bestProcedures,
+                })
+                .from(staff)
+                .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1)))
+                .orderBy(asc(staff.orderIndex), asc(staff.name)),
+            // Legacy staff → procedure assignments
+            db
+                .select({
+                    staff_id: staffProcedures.staffId,
+                    procedure_id: staffProcedures.procedureId,
+                    procedure_name: procedures.name,
+                })
+                .from(staffProcedures)
+                .innerJoin(procedures, eq(procedures.id, staffProcedures.procedureId))
+                .where(eq(procedures.isActive, 1)),
+            // Doctor-specific price overrides tied to visible price catalog entries
+            db
+                .select({
+                    staff_id: priceCatalogDoctorOverrides.staffId,
+                    procedure_id: sql<
+                        number | null
+                    >`COALESCE(${priceCatalogDoctorOverrides.procedureId}, ${priceCatalogEntries.procedureId})`,
+                    procedure_name: sql<string>`COALESCE(${priceCatalogEntries.procedureName}, ${procedures.name}, ${priceCatalogEntries.name})`,
+                })
+                .from(priceCatalogDoctorOverrides)
+                .innerJoin(
+                    priceCatalogEntries,
+                    eq(priceCatalogEntries.id, priceCatalogDoctorOverrides.priceCatalogEntryId)
+                )
+                .leftJoin(procedures, eq(procedures.id, priceCatalogDoctorOverrides.procedureId))
+                .where(
+                    and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
+                ),
+            // Price catalog entry ↔ staff assignments for visible procedure-linked entries
+            db
+                .select({
+                    staff_id: priceCatalogEntryStaff.staffId,
+                    procedure_id: priceCatalogEntries.procedureId,
+                    procedure_name: sql<string>`COALESCE(${priceCatalogEntries.procedureName}, ${procedures.name}, ${priceCatalogEntries.name})`,
+                })
+                .from(priceCatalogEntryStaff)
+                .innerJoin(
+                    priceCatalogEntries,
+                    eq(priceCatalogEntries.id, priceCatalogEntryStaff.priceCatalogEntryId)
+                )
+                .leftJoin(procedures, eq(procedures.id, priceCatalogEntries.procedureId))
+                .where(
+                    and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
+                ),
+        ]);
 
     if (staffRows.length === 0) return null;
+
+    const assignmentRows = [
+        ...legacyAssignmentRows,
+        ...overrideAssignmentRows,
+        ...entryStaffAssignmentRows,
+    ];
 
     // Build assignments map
     const assignments = new Map<number, string[]>();
@@ -469,12 +631,21 @@ async function fetchDoctorProcedureAssignments(): Promise<string | null> {
         staffRows
             .map((doctor) => {
                 const procedures = assignments.get(doctor.id) ?? [];
-                const bestProcs = doctor.best_procedures ? doctor.best_procedures.split(',').map(p => p.trim()).filter(Boolean) : [];
+                const bestProcs = doctor.best_procedures
+                    ? doctor.best_procedures
+                          .split(',')
+                          .map((p) => p.trim())
+                          .filter(Boolean)
+                    : [];
                 const allProcedures = [...new Set([...procedures, ...bestProcs])];
 
-                const parts: string[] = [`- Dr. ${doctor.name}${doctor.title ? ` (${doctor.title})` : ''}${doctor.specialization ? ` — ${doctor.specialization}` : ''}`];
+                const parts: string[] = [
+                    `- Dr. ${doctor.name}${doctor.title ? ` (${doctor.title})` : ''}${doctor.specialization ? ` — ${doctor.specialization}` : ''}`,
+                ];
                 if (allProcedures.length > 0) {
-                    parts.push(`  Performs: ${allProcedures.slice(0, 8).join(', ')}${allProcedures.length > 8 ? '...' : ''}`);
+                    parts.push(
+                        `  Performs: ${allProcedures.slice(0, 8).join(', ')}${allProcedures.length > 8 ? '...' : ''}`
+                    );
                 }
                 return parts.join('\n');
             })
@@ -518,9 +689,14 @@ async function fetchPriceCatalogContext(): Promise<string | null> {
                 } else if (r.price_text) {
                     priceDisplay = r.price_text;
                 }
-                const parts: string[] = [`- ${displayName}${r.category ? ` (${r.category})` : ''}: ${priceDisplay}`];
+                const parts: string[] = [
+                    `- ${displayName}${r.category ? ` (${r.category})` : ''}: ${priceDisplay}`,
+                ];
                 if (r.duration) parts.push(`  Duration: ${r.duration}`);
-                if (r.short_description) parts.push(`  Info: ${r.short_description.substring(0, 100)}${r.short_description.length > 100 ? '...' : ''}`);
+                if (r.short_description)
+                    parts.push(
+                        `  Info: ${r.short_description.substring(0, 100)}${r.short_description.length > 100 ? '...' : ''}`
+                    );
                 return parts.join('\n');
             })
             .join('\n')
@@ -544,45 +720,44 @@ async function fetchPriceCatalogContext(): Promise<string | null> {
  */
 export async function getClinicContext(message: string): Promise<string> {
     const sections: string[] = [];
+    const intent = resolveClinicContextIntent(message);
 
     /* Run matching queries in parallel for lower latency */
     const fetchers: Array<Promise<string | null>> = [];
 
-    if (matchesAny(message, TEAM_KEYWORDS)) {
+    if (intent.hasTeamIntent) {
         fetchers.push(fetchTeamContext());
     }
 
-    if (matchesAny(message, PROCEDURE_KEYWORDS)) {
+    if (intent.hasProcedureIntent) {
         fetchers.push(fetchProcedureContext());
     }
 
     // Enhanced context: detailed procedure descriptions when specific procedures mentioned
-    if (matchesAny(message, DETAILED_PROCEDURE_KEYWORDS)) {
+    if (intent.hasDetailedProcedureIntent) {
         fetchers.push(fetchDetailedProcedureContext());
         fetchers.push(fetchProcedureTreatmentsContext());
     }
 
-    // Enhanced context: doctor pricing when price + doctor intent detected
-    if (matchesAny(message, PROCEDURE_KEYWORDS) || matchesAny(message, DOCTOR_PRICING_KEYWORDS)) {
+    if (intent.shouldFetchPriceCatalog) {
         fetchers.push(fetchPriceCatalogContext());
     }
 
-    if (matchesAny(message, DOCTOR_PRICING_KEYWORDS)) {
+    if (intent.hasDoctorPricingIntent) {
         fetchers.push(fetchDoctorPricingContext());
+    }
+
+    if (intent.hasDoctorAssignmentIntent) {
         fetchers.push(fetchDoctorProcedureAssignments());
     }
 
-    if (matchesAny(message, SERVICE_KEYWORDS)) {
+    if (intent.hasServiceIntent) {
         fetchers.push(fetchServiceContext());
     }
 
     /* Always include clinic info when the user asks about bookings, hours,
        contact, or when no specific intent was detected (general questions). */
-    const needsClinicInfo =
-        matchesAny(message, BOOKING_KEYWORDS) ||
-        matchesAny(message, HOURS_KEYWORDS) ||
-        matchesAny(message, CONTACT_KEYWORDS) ||
-        fetchers.length === 0;
+    const needsClinicInfo = intent.needsClinicInfo || fetchers.length === 0;
 
     if (needsClinicInfo) {
         fetchers.push(fetchClinicInfo());
