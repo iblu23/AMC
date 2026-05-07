@@ -709,43 +709,37 @@ describe('evaluateWafRequest', () => {
         process.env.WAF_MODE = 'enforce';
         process.env.WAF_ANOMALY_THRESHOLD = '60';
 
-        const desktopRequest = createRequest(
-            'https://example.com/api/ai/location-geo-assist',
-            {
-                method: 'POST',
-                headers: {
-                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-                    'x-forwarded-for': '198.51.100.80',
-                    cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
-                    origin: 'https://example.com',
-                    referer: 'https://example.com/pl/admin',
-                    'x-csrf-token': 'same-origin',
-                    'sec-fetch-site': 'same-origin',
-                    'sec-fetch-mode': 'cors',
-                    'accept-language': 'en-US,en;q=0.9',
-                    'content-type': 'application/json',
-                },
-            }
-        );
+        const desktopRequest = createRequest('https://example.com/api/ai/location-geo-assist', {
+            method: 'POST',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                'x-forwarded-for': '198.51.100.80',
+                cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'en-US,en;q=0.9',
+                'content-type': 'application/json',
+            },
+        });
 
-        const mobileRequest = createRequest(
-            'https://example.com/api/ai/location-geo-assist',
-            {
-                method: 'POST',
-                headers: {
-                    'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
-                    'x-forwarded-for': '198.51.100.80',
-                    cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
-                    origin: 'https://example.com',
-                    referer: 'https://example.com/pl/admin',
-                    'x-csrf-token': 'same-origin',
-                    'sec-fetch-site': 'same-origin',
-                    'sec-fetch-mode': 'cors',
-                    'accept-language': 'en-US,en;q=0.9',
-                    'content-type': 'application/json',
-                },
-            }
-        );
+        const mobileRequest = createRequest('https://example.com/api/ai/location-geo-assist', {
+            method: 'POST',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                'x-forwarded-for': '198.51.100.80',
+                cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'en-US,en;q=0.9',
+                'content-type': 'application/json',
+            },
+        });
 
         const first = evaluateWafRequest(desktopRequest, {
             requestId: 'req-location-geo-assist-desktop',
@@ -869,6 +863,91 @@ describe('evaluateWafRequest', () => {
         expect(second.action).toBe('allow');
         expect(second.matches.some((match) => match.ruleId === 'owasp-sqli-001')).toBe(false);
         expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(false);
+    });
+
+    it('allows trusted admin news updates when UA changes (same session, same-origin)', () => {
+        process.env.WAF_MODE = 'enforce';
+        process.env.WAF_ANOMALY_THRESHOLD = '60';
+
+        const desktopRequest = createRequest(
+            'https://example.com/api/news/plastyka-powiek-kiedy-oczy-wygl-daj-na-zm-czone',
+            {
+                method: 'PUT',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'x-forwarded-for': '198.51.100.72',
+                    cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/en/admin/news/create',
+                    'x-csrf-token': 'same-origin',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'content-type': 'application/json',
+                },
+            }
+        );
+
+        const mobileRequest = createRequest(
+            'https://example.com/api/news/plastyka-powiek-kiedy-oczy-wygl-daj-na-zm-czone',
+            {
+                method: 'PUT',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                    'x-forwarded-for': '198.51.100.72',
+                    cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/en/admin/news/create',
+                    'x-csrf-token': 'same-origin',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'content-type': 'application/json',
+                },
+            }
+        );
+
+        const first = evaluateWafRequest(desktopRequest, {
+            requestId: 'req-news-update-desktop',
+            geoCountry: 'PL',
+        });
+        const second = evaluateWafRequest(mobileRequest, {
+            requestId: 'req-news-update-mobile',
+            geoCountry: 'PL',
+        });
+
+        expect(first.action).toBe('allow');
+        expect(second.action).toBe('allow');
+        expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(false);
+    });
+
+    it('does not exempt unauthenticated news updates from header inspection', () => {
+        process.env.WAF_MODE = 'enforce';
+
+        const request = createRequest(
+            "https://example.com/api/news/test-slug?q=1'%20OR%201%3D1--",
+            {
+                method: 'PUT',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                    'x-forwarded-for': '198.51.100.73',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/en/admin/news/create',
+                    'x-csrf-token': 'same-origin',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'content-type': 'application/json',
+                },
+            }
+        );
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-news-update-no-auth',
+            geoCountry: 'PL',
+        });
+
+        expect(result.matches.some((match) => match.ruleId === 'owasp-sqli-001')).toBe(true);
     });
 
     it('does not exempt unauthenticated chatbot config PUT from WAF inspection', () => {

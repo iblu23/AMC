@@ -628,13 +628,19 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
 
     // Create uses POST /api/procedures (no trailing segment); updates use /api/procedures/:id
     if (method === 'POST') {
+        if (normalizedPath === '/api/news') {
+            return true;
+        }
         return normalizedPath === '/api/procedures';
     }
 
-    if (method === 'PUT' || method === 'PATCH') {
+    if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
         // Chatbot config: large JSON system-prompt bodies can trip XSS/PHI heuristics;
         // admins often switch UA or access from CDN IPs causing session-fingerprint drift.
         if (normalizedPath === '/api/chatbot/config') {
+            return true;
+        }
+        if (normalizedPath.startsWith('/api/news/')) {
             return true;
         }
         if (!pathname.startsWith('/api/procedures/')) {
