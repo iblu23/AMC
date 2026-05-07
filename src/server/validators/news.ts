@@ -32,6 +32,35 @@ function toBool(value: unknown): boolean {
     return false;
 }
 
+export function wantsStrictNewsCreateValidation(body: Record<string, unknown>): boolean {
+    return toBool(body.is_published);
+}
+
+/** When `is_published` is omitted, keep strict checks (article may already be live). */
+export function wantsStrictNewsUpdateValidation(body: Record<string, unknown>): boolean {
+    if (!('is_published' in body)) return true;
+    return toBool(body.is_published);
+}
+
+const newsSeoDraftPayloadSchema = z
+    .union([
+        z.null(),
+        z
+            .object({
+                seoTitle: z.string().optional(),
+                metaDescription: z.string().optional(),
+                focusKeyword: z.string().optional(),
+                ogTitle: z.string().optional(),
+                ogDescription: z.string().optional(),
+                ogImageUrl: z.string().optional(),
+                schemaType: z.enum(['NewsArticle', 'Article']).optional(),
+                twitterTitle: z.string().optional(),
+                twitterDescription: z.string().optional(),
+            })
+            .passthrough(),
+    ])
+    .optional();
+
 const authorIdSchema = z.preprocess((value) => {
     if (value === undefined) return undefined;
     if (value === null) return null;
@@ -254,3 +283,31 @@ export const newsUpdateSchema = z
             });
         }
     });
+
+/** Draft create — admin can save work-in-progress without full SEO / length gates. */
+export const newsCreateDraftSchema = z.object({
+    title: z.string().trim().min(1),
+    slug: z.string().trim().min(1).optional(),
+    excerpt: z.string().trim().optional().nullable(),
+    content: z.string().trim().min(1),
+    author_id: authorIdSchema,
+    is_published: boolLike,
+    image_url: z.string().trim().optional().nullable(),
+    image_alt: z.string().trim().optional().nullable(),
+    seo: newsSeoDraftPayloadSchema,
+    headings: z.array(headingItemSchema).optional().nullable(),
+});
+
+/** Draft update — same as create draft; no strict SEO object or publish-time refine. */
+export const newsUpdateDraftSchema = z.object({
+    title: z.string().trim().min(1).optional(),
+    slug: z.string().trim().min(1).optional(),
+    excerpt: z.string().trim().optional().nullable(),
+    content: z.string().trim().min(1).optional(),
+    author_id: authorIdSchema,
+    is_published: boolLike,
+    image_url: z.string().trim().optional().nullable(),
+    image_alt: z.string().trim().optional().nullable(),
+    seo: newsSeoDraftPayloadSchema,
+    headings: z.array(headingItemSchema).optional().nullable(),
+});

@@ -9,7 +9,15 @@ import {
     NewsDomainError,
     updateNewsInService,
 } from '@/server/services/newsService';
-import { newsCreateSchema, newsListQuerySchema, newsUpdateSchema } from '@/server/validators/news';
+import {
+    newsCreateDraftSchema,
+    newsCreateSchema,
+    newsListQuerySchema,
+    newsUpdateDraftSchema,
+    newsUpdateSchema,
+    wantsStrictNewsCreateValidation,
+    wantsStrictNewsUpdateValidation,
+} from '@/server/validators/news';
 import { invalidateNewsContent } from '@/lib/cache/invalidation';
 import { verifyTokenFromRequest } from '@/server/services/authService';
 import { getClientIp } from '@/server/utils/rateLimit';
@@ -61,7 +69,17 @@ function parseJsonField<T>(value: string | undefined): T | undefined {
 
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
     if (error instanceof ZodError) {
-        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Invalid payload',
+                issues: error.issues.map((issue) => ({
+                    path: issue.path.map(String).join('.') || '(root)',
+                    message: issue.message,
+                })),
+            },
+            { status: 400 }
+        );
     }
 
     const maybePg = error as { code?: string; message?: string };
@@ -103,7 +121,7 @@ async function parseCreatePayload(request: NextRequest) {
             throw unsupportedUploadResponse();
         }
 
-        return newsCreateSchema.parse({
+        const formPayload = {
             title: parseFormValue(form.get('title')),
             excerpt: parseFormValue(form.get('excerpt')) ?? null,
             content: parseFormValue(form.get('content')),
@@ -115,11 +133,19 @@ async function parseCreatePayload(request: NextRequest) {
             headings: parseJsonField(
                 form.get('headings') ? String(form.get('headings')) : undefined
             ),
-        });
+        };
+        const raw = formPayload as Record<string, unknown>;
+        if (wantsStrictNewsCreateValidation(raw)) {
+            return newsCreateSchema.parse(formPayload);
+        }
+        return newsCreateDraftSchema.parse(formPayload);
     }
 
-    const body = await request.json();
-    return newsCreateSchema.parse(body);
+    const body = (await request.json()) as Record<string, unknown>;
+    if (wantsStrictNewsCreateValidation(body)) {
+        return newsCreateSchema.parse(body);
+    }
+    return newsCreateDraftSchema.parse(body);
 }
 
 async function parseUpdatePayload(request: NextRequest) {
@@ -132,7 +158,7 @@ async function parseUpdatePayload(request: NextRequest) {
             throw unsupportedUploadResponse();
         }
 
-        return newsUpdateSchema.parse({
+        const formPayload = {
             title: parseFormValue(form.get('title')),
             slug: parseFormValue(form.get('slug')),
             excerpt: parseFormValue(form.get('excerpt')),
@@ -145,11 +171,19 @@ async function parseUpdatePayload(request: NextRequest) {
             headings: parseJsonField(
                 form.get('headings') ? String(form.get('headings')) : undefined
             ),
-        });
+        };
+        const raw = formPayload as Record<string, unknown>;
+        if (wantsStrictNewsUpdateValidation(raw)) {
+            return newsUpdateSchema.parse(formPayload);
+        }
+        return newsUpdateDraftSchema.parse(formPayload);
     }
 
-    const body = await request.json();
-    return newsUpdateSchema.parse(body);
+    const body = (await request.json()) as Record<string, unknown>;
+    if (wantsStrictNewsUpdateValidation(body)) {
+        return newsUpdateSchema.parse(body);
+    }
+    return newsUpdateDraftSchema.parse(body);
 }
 
 export async function listNews(request: NextRequest) {
