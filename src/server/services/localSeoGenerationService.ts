@@ -5,16 +5,6 @@ import { and, asc, desc, eq, isNotNull, ne, sql } from 'drizzle-orm';
 
 export type LocalSeoEntityType = 'procedure' | 'staff' | 'news' | 'patient_content';
 
-interface TargetLocationSeed {
-    name: string;
-    slug: string;
-    country: string;
-    countryCode: 'PL' | 'DE';
-    region: string;
-    isPrimary: boolean;
-    orderIndex: number;
-}
-
 interface LocationRow {
     id: number;
     name: string;
@@ -150,16 +140,11 @@ function buildEmptyGenerationReport(): GenerateAllLocalSeoPagesReport {
     };
 }
 
-const TARGET_LOCATION_SEEDS: TargetLocationSeed[] = [
-    {
-        name: 'Warszawa',
-        slug: 'warszawa',
-        country: 'Poland',
-        countryCode: 'PL',
-        region: 'Mazowieckie',
-        isPrimary: true,
-        orderIndex: 1,
-    },
+// Geographic targeting is managed exclusively via the admin Local SEO page
+// (locations table). Add or edit target cities there — not in code.
+const _NOOP = true; void _NOOP;
+
+const _SEED_DATA_REMOVED = [
     {
         name: 'Kraków',
         slug: 'krakow',
@@ -603,7 +588,8 @@ const TARGET_LOCATION_SEEDS: TargetLocationSeed[] = [
         isPrimary: false,
         orderIndex: 50,
     },
-];
+] as const;
+void _SEED_DATA_REMOVED;
 
 const URL_PREFIX_BY_ENTITY: Record<LocalSeoEntityType, string> = {
     procedure: '/zabiegi',
@@ -667,13 +653,6 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
             .orderBy(desc(locations.isPrimary), asc(locations.orderIndex), asc(locations.name));
 
         if (rows.length > 0) {
-            if (TARGET_LOCATION_SEEDS.length > 0) {
-                log.info('Local SEO generation uses backend-managed locations', {
-                    route: 'localSeoGenerationService.ensureTargetLocations',
-                    legacySeedCount: TARGET_LOCATION_SEEDS.length,
-                    activeLocations: rows.length,
-                });
-            }
             return rows;
         }
 

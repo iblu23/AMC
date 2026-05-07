@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { CityAuthorityPage } from '../../_shared/CityAuthorityPage';
-import { buildCityPageMetadata, getCityConfig } from '@/lib/geoAuthority';
+import { getLocationBySlugFromDb, buildLocationMetadata } from '@/lib/geoAuthority';
 
 export const revalidate = 1800;
 
 export async function generateMetadata(): Promise<Metadata> {
-    const city = getCityConfig('usa', 'los-angeles');
-    if (!city) {
-        return {};
-    }
-
-    return buildCityPageMetadata(city);
+    const location = await getLocationBySlugFromDb('los-angeles');
+    if (!location) return {};
+    return buildLocationMetadata(location);
 }
 
-export default function LosAngelesMarketPage() {
-    return <CityAuthorityPage country="usa" city="los-angeles" />;
+export default async function LosAngelesMarketPage() {
+    const location = await getLocationBySlugFromDb('los-angeles');
+    if (!location) notFound();
+    return <CityAuthorityPage location={location} countrySlug="usa" />;
 }

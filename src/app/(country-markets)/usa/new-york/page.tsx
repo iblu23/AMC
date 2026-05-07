@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { CityAuthorityPage } from '../../_shared/CityAuthorityPage';
-import { buildCityPageMetadata, getCityConfig } from '@/lib/geoAuthority';
+import { getLocationBySlugFromDb, buildLocationMetadata } from '@/lib/geoAuthority';
 
 export const revalidate = 1800;
 
 export async function generateMetadata(): Promise<Metadata> {
-    const city = getCityConfig('usa', 'new-york');
-    if (!city) {
-        return {};
-    }
-
-    return buildCityPageMetadata(city);
+    const location = await getLocationBySlugFromDb('new-york');
+    if (!location) return {};
+    return buildLocationMetadata(location);
 }
 
-export default function NewYorkMarketPage() {
-    return <CityAuthorityPage country="usa" city="new-york" />;
+export default async function NewYorkMarketPage() {
+    const location = await getLocationBySlugFromDb('new-york');
+    if (!location) notFound();
+    return <CityAuthorityPage location={location} countrySlug="usa" />;
 }

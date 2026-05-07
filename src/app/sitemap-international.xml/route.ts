@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
 import { getInternationalSitemapEntries } from '@/lib/internationalMarkets';
-import { getGeoAuthoritySitemapEntries } from '@/lib/geoAuthority';
+import { getGeoAuthoritySitemapEntriesFromDb } from '@/lib/geoAuthority';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,7 @@ export async function GET() {
     const siteUrl = getSiteUrlForLocale('en');
     const staticLastmod =
         process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
-    const allEntries = [...getInternationalSitemapEntries(), ...getGeoAuthoritySitemapEntries()];
+    const allEntries = [...getInternationalSitemapEntries(), ...(await getGeoAuthoritySitemapEntriesFromDb())];
     const uniqueEntries = allEntries.filter(
         (entry, index) => allEntries.findIndex((current) => current.path === entry.path) === index
     );

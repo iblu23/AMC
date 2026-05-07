@@ -4,7 +4,11 @@
  * Centralized data for the international medical tourism pillar page
  * and geo-targeted satellite pages. All pricing, logistics, and
  * procedural data used by the AI Concierge and page sections.
+ *
+ * Geographic targeting (cities, countries, regions) is managed via
+ * the admin Local SEO page (locations table). See /admin/local-seo.
  */
+import { SEO_CONFIG } from '@/features/seo/services/seoConfig';
 
 export interface ProcedureRecoveryInfo {
     name: string;
@@ -24,8 +28,8 @@ export interface FAQItem {
 }
 
 export const CLINIC_INFO = {
-    name: 'Art Medical Center AMC',
-    address: 'Szczecin, Poland',
+    name: SEO_CONFIG.clinic.name,
+    address: `${SEO_CONFIG.clinic.address.addressLocality}, ${SEO_CONFIG.clinic.address.addressCountry}`,
     airport: 'Szczecin-Goleniów Airport (SZZ)',
     airportDistanceKm: 45,
     airportTransferMinutes: 40,
@@ -42,7 +46,7 @@ export const CLINIC_INFO = {
         'ISO-Certified Operating Theatres',
         'National Health Fund (NFZ) Accredited',
     ],
-} as const;
+};
 
 export const PROCEDURES: ProcedureRecoveryInfo[] = [
     {

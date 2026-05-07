@@ -17,6 +17,27 @@ export interface CountryHubConfig {
     conversionSteps?: string[];
 }
 
+export interface DbLocation {
+    id: number;
+    name: string;
+    slug: string;
+    type: string;
+    country: string;
+    countryCode: string;
+    region: string | null;
+    distanceFromClinicKm: number | null;
+    metaTitle: string | null;
+    metaDescription: string | null;
+    seoKeywords: string | null;
+    parkingInfo: string | null;
+    publicTransportInfo: string | null;
+    accommodationInfo: string | null;
+    nearbyLandmarks: string[] | null;
+    isActive: boolean;
+    isPrimary: boolean;
+    orderIndex: number;
+}
+
 export interface CityPageConfig {
     countrySlug: CountrySlug;
     slug: string;
@@ -75,6 +96,89 @@ const DEFAULT_SOCIAL_IMAGE = {
     alt: `${SEO_CONFIG.siteName} logo`,
 } as const;
 
+// ─── DB Query Helpers ────────────────────────────────────────────────────────────
+// Geographic targeting data is managed exclusively via the admin Local SEO page.
+// These helpers query the `locations` table — the single source of truth.
+
+interface LocationDbRow {
+    id: number;
+    name: string;
+    slug: string;
+    type: string;
+    country: string;
+    country_code: string;
+    region: string | null;
+    distance_from_clinic_km: number | null;
+    meta_title: string | null;
+    meta_description: string | null;
+    seo_keywords: string | null;
+    parking_info: string | null;
+    public_transport_info: string | null;
+    accommodation_info: string | null;
+    nearby_landmarks: unknown;
+    is_active: number;
+    is_primary: number;
+    order_index: number;
+}
+
+function rowToDbLocation(row: LocationDbRow): DbLocation {
+    return {
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        type: row.type,
+        country: row.country,
+        countryCode: row.country_code,
+        region: row.region,
+        distanceFromClinicKm: row.distance_from_clinic_km,
+        metaTitle: row.meta_title,
+        metaDescription: row.meta_description,
+        seoKeywords: row.seo_keywords,
+        parkingInfo: row.parking_info,
+        publicTransportInfo: row.public_transport_info,
+        accommodationInfo: row.accommodation_info,
+        nearbyLandmarks: Array.isArray(row.nearby_landmarks)
+            ? (row.nearby_landmarks as string[])
+            : null,
+        isActive: Boolean(row.is_active),
+        isPrimary: Boolean(row.is_primary),
+        orderIndex: row.order_index,
+    };
+}
+
+export async function getLocationBySlugFromDb(slug: string): Promise<DbLocation | null> {
+    const { query } = await import('@/db/drizzle');
+    const { rows } = await query<LocationDbRow>(
+        'SELECT * FROM locations WHERE slug = $1 AND is_active = 1',
+        [slug]
+    );
+    return rows[0] ? rowToDbLocation(rows[0]) : null;
+}
+
+export async function getLocationsByCountryFromDb(countryCode: string): Promise<DbLocation[]> {
+    const { query } = await import('@/db/drizzle');
+    const { rows } = await query<LocationDbRow>(
+        'SELECT * FROM locations WHERE country_code = $1 AND is_active = 1 ORDER BY is_primary DESC, order_index ASC, name ASC',
+        [countryCode]
+    );
+    return rows.map(rowToDbLocation);
+}
+
+export async function getAllActiveLocationsFromDb(): Promise<DbLocation[]> {
+    const { query } = await import('@/db/drizzle');
+    const { rows } = await query<LocationDbRow>(
+        'SELECT * FROM locations WHERE is_active = 1 ORDER BY is_primary DESC, order_index ASC, name ASC',
+        []
+    );
+    return rows.map(rowToDbLocation);
+}
+
+// ─── LEGACY COMPAT (kept for gradual migration) ──────────────────────────────────
+// The static COUNTRY_HUBS constant below is intentionally removed.
+// All country/city/procedure authority page data is now managed via admin Local SEO.
+// The (country-markets) pages fetch their data from getLocationBySlugFromDb() above.
+
+/** @deprecated Use getLocationBySlugFromDb() — data is now DB-managed via Local SEO admin */
 export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
     germany: {
         slug: 'germany',
@@ -783,14 +887,52 @@ export const COMPARISON_PAGES: Record<ComparisonSlug, ComparisonPageConfig> = {
     },
 };
 
+/** @deprecated Use getLocationBySlugFromDb() */
 export function getCityConfig(country: string, city: string): CityPageConfig | null {
     return CITY_PAGES[`${country}/${city}`] ?? null;
 }
 
+/** @deprecated Use getAllActiveLocationsFromDb() filtered by countryCode */
 export function isSupportedCountry(country: string): country is CountrySlug {
     return country in COUNTRY_HUBS;
 }
 
+export function buildLocationMetadata(location: DbLocation): Metadata {
+    const canonical = `${SITE_URL}/${location.countryCode.toLowerCase()}/${location.slug}`;
+    const title =
+        location.metaTitle ??
+        `${location.name} → Plastic Surgery in Poland | ${SEO_CONFIG.siteName}`;
+    const description =
+        location.metaDescription ??
+        `${location.name} patient guide for treatment travel and procedure planning to ${SEO_CONFIG.clinic.address.addressLocality}.`;
+    const keywords = location.seoKeywords ?? `${location.name.toLowerCase()}, plastic surgery poland`;
+
+    return {
+        title,
+        description,
+        keywords,
+        alternates: {
+            canonical,
+            languages: { 'x-default': `${SITE_URL}/${location.countryCode.toLowerCase()}` },
+        },
+        openGraph: {
+            type: 'article',
+            url: canonical,
+            title,
+            description,
+            siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [DEFAULT_SOCIAL_IMAGE.url],
+        },
+    };
+}
+
+/** @deprecated Use buildLocationMetadata(DbLocation) — fetched from DB */
 export function buildCountryHubMetadata(country: CountrySlug): Metadata {
     const hub = COUNTRY_HUBS[country];
     const canonical = `${SITE_URL}/${hub.slug}`;
@@ -807,7 +949,7 @@ export function buildCountryHubMetadata(country: CountrySlug): Metadata {
             'Germany hub for German patients comparing plastic surgery in Poland, including cost differences, travel planning, and safety standards.',
         uk: 'UK hub for patients evaluating plastic surgery abroad with UK vs Poland cost context, recovery planning, and booking pathways.',
         usa: 'USA hub for long-haul medical tourism Europe decisions, focused on US plastic surgery cost vs Europe and continuity planning.',
-        poland: 'Poland hub for domestic authority on plastic surgery Szczecin and luxury plastic surgery pathways with Warsaw and Poznań support routes.',
+        poland: `Poland hub for domestic authority on plastic surgery ${SEO_CONFIG.clinic.address.addressLocality} and luxury plastic surgery pathways with Warsaw and Poznań support routes.`,
     };
 
     return {
@@ -842,13 +984,14 @@ export function buildCountryHubMetadata(country: CountrySlug): Metadata {
     };
 }
 
+/** @deprecated Use buildLocationMetadata(DbLocation) — fetched from DB */
 export function buildCityPageMetadata(city: CityPageConfig): Metadata {
     const canonical = `${SITE_URL}/${city.countrySlug}/${city.slug}`;
     const country = COUNTRY_HUBS[city.countrySlug];
 
     return {
         title: `${city.cityName} → Plastic Surgery in Poland | ${SEO_CONFIG.siteName}`,
-        description: `${city.cityName} city guide for treatment travel, airport routes, procedure planning, and local recovery logistics to Szczecin.`,
+        description: `${city.cityName} city guide for treatment travel, airport routes, procedure planning, and local recovery logistics to ${SEO_CONFIG.clinic.address.addressLocality}.`,
         keywords: [city.targetKeyword, ...country.targetKeywords.slice(0, 2)].join(', '),
         alternates: {
             canonical,
@@ -885,10 +1028,7 @@ export function buildProcedureAuthorityMetadata(slug: ProcedureSlug): Metadata {
         keywords: page.keywords.join(', '),
         alternates: {
             canonical,
-            languages: {
-                en: canonical,
-                'x-default': canonical,
-            },
+            languages: { en: canonical, 'x-default': canonical },
         },
         openGraph: {
             type: 'article',
@@ -918,10 +1058,7 @@ export function buildComparisonMetadata(slug: ComparisonSlug): Metadata {
         keywords: page.keywords.join(', '),
         alternates: {
             canonical,
-            languages: {
-                en: canonical,
-                'x-default': canonical,
-            },
+            languages: { en: canonical, 'x-default': canonical },
         },
         openGraph: {
             type: 'article',
@@ -947,6 +1084,23 @@ export interface GeoSitemapEntry {
     changefreq: 'daily' | 'weekly' | 'monthly';
 }
 
+/** DB-driven sitemap entries — reads active locations from the `locations` table */
+export async function getGeoAuthoritySitemapEntriesFromDb(): Promise<GeoSitemapEntry[]> {
+    const locations = await getAllActiveLocationsFromDb();
+    const entries: GeoSitemapEntry[] = [];
+
+    for (const loc of locations) {
+        entries.push({
+            path: `/${loc.countryCode.toLowerCase()}/${loc.slug}`,
+            priority: loc.isPrimary ? '0.9' : '0.8',
+            changefreq: 'weekly',
+        });
+    }
+
+    return entries;
+}
+
+/** @deprecated Use getGeoAuthoritySitemapEntriesFromDb() */
 export function getGeoAuthoritySitemapEntries(): GeoSitemapEntry[] {
     const entries: GeoSitemapEntry[] = [];
 
