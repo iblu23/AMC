@@ -1557,9 +1557,9 @@ export default function ProceduresManager() {
 
     const groupedProcedures = filteredProcedures.reduce(
         (acc, procedure) => {
-            const category = procedure.category || 'Inne';
+            const category = procedure.category?.trim() || 'Inne';
             if (!acc[category]) acc[category] = {};
-            const subcategory = procedure.subcategory || 'Ogólne';
+            const subcategory = procedure.subcategory?.trim() || 'Ogólne';
             if (!acc[category][subcategory]) acc[category][subcategory] = [];
             acc[category][subcategory].push(procedure);
             return acc;
@@ -1759,13 +1759,41 @@ export default function ProceduresManager() {
                                         onDragEnd={(event) => void handleSubcategoryDragEnd(event)}
                                     >
                                         <SortableContext
-                                            items={subcategoryOrder.filter(
-                                                (name) => subcategories[name]
-                                            )}
+                                            items={Object.keys(subcategories).sort((left, right) => {
+                                                const leftOrder =
+                                                    subcategoryPosition.get(
+                                                        left.toLocaleLowerCase('pl-PL')
+                                                    ) ?? Number.MAX_SAFE_INTEGER;
+                                                const rightOrder =
+                                                    subcategoryPosition.get(
+                                                        right.toLocaleLowerCase('pl-PL')
+                                                    ) ?? Number.MAX_SAFE_INTEGER;
+                                                if (leftOrder !== rightOrder) {
+                                                    return leftOrder - rightOrder;
+                                                }
+                                                return left.localeCompare(right, 'pl', {
+                                                    sensitivity: 'base',
+                                                });
+                                            })}
                                             strategy={verticalListSortingStrategy}
                                         >
-                                            {subcategoryOrder
-                                                .filter((name) => subcategories[name])
+                                            {Object.keys(subcategories)
+                                                .sort((left, right) => {
+                                                    const leftOrder =
+                                                        subcategoryPosition.get(
+                                                            left.toLocaleLowerCase('pl-PL')
+                                                        ) ?? Number.MAX_SAFE_INTEGER;
+                                                    const rightOrder =
+                                                        subcategoryPosition.get(
+                                                            right.toLocaleLowerCase('pl-PL')
+                                                        ) ?? Number.MAX_SAFE_INTEGER;
+                                                    if (leftOrder !== rightOrder) {
+                                                        return leftOrder - rightOrder;
+                                                    }
+                                                    return left.localeCompare(right, 'pl', {
+                                                        sensitivity: 'base',
+                                                    });
+                                                })
                                                 .map((subcategory) => {
                                                     const subcategoryProcedures =
                                                         subcategories[subcategory];
