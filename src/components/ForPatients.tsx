@@ -125,7 +125,7 @@ const ForPatients = memo(() => {
     }, []);
 
     const modalVerticalPadding =
-        viewportSize.width >= 1024 ? 64 : viewportSize.width >= 640 ? 48 : 16;
+        viewportSize.width >= 1024 ? 64 : viewportSize.width >= 640 ? 48 : 32;
     const modalMaxHeight =
         viewportSize.height > modalVerticalPadding
             ? `${Math.max(viewportSize.height - modalVerticalPadding, 320)}px`
@@ -426,7 +426,7 @@ const ForPatients = memo(() => {
                     {/* Modal container */}
                     <motion.div
                         data-testid="for-patients-modal-shell"
-                        className="relative w-full max-h-[100dvh] sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl"
+                        className="relative w-full max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)] sm:max-w-2xl"
                         initial={
                             prefersReducedMotion
                                 ? { opacity: 1, y: 0, scale: 1 }
@@ -494,9 +494,9 @@ const ForPatients = memo(() => {
                                 aria-modal="true"
                                 aria-labelledby="patient-modal-title"
                             >
-                                <div className="relative z-10 flex max-h-[100dvh] flex-col sm:max-h-[calc(100dvh-3rem)]">
+                                <div className="relative z-10 flex max-h-[calc(100dvh-2rem)] flex-col sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)]">
                                     <div
-                                        className="flex max-h-[100dvh] flex-col rounded-[1.75rem] bg-[rgba(255,253,250,0.95)] supports-[backdrop-filter:blur(0px)]:bg-gradient-to-br supports-[backdrop-filter:blur(0px)]:from-white/50 supports-[backdrop-filter:blur(0px)]:via-white/35 supports-[backdrop-filter:blur(0px)]:to-white/45 supports-[backdrop-filter:blur(0px)]:backdrop-blur-2xl dark:bg-[rgba(37,27,25,0.92)] dark:supports-[backdrop-filter:blur(0px)]:from-white/12 dark:supports-[backdrop-filter:blur(0px)]:via-white/6 dark:supports-[backdrop-filter:blur(0px)]:to-white/18 sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2rem]"
+                                        className="flex max-h-[calc(100dvh-2rem)] flex-col rounded-[1.75rem] bg-[rgba(255,253,250,0.95)] supports-[backdrop-filter:blur(0px)]:bg-gradient-to-br supports-[backdrop-filter:blur(0px)]:from-white/50 supports-[backdrop-filter:blur(0px)]:via-white/35 supports-[backdrop-filter:blur(0px)]:to-white/45 supports-[backdrop-filter:blur(0px)]:backdrop-blur-2xl dark:bg-[rgba(37,27,25,0.92)] dark:supports-[backdrop-filter:blur(0px)]:from-white/12 dark:supports-[backdrop-filter:blur(0px)]:via-white/6 dark:supports-[backdrop-filter:blur(0px)]:to-white/18 sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)] sm:rounded-[2rem]"
                                         style={{
                                             boxShadow:
                                                 '0 25px 60px -12px rgba(0,0,0,0.15), 0 12px 24px -8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.1)',

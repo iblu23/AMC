@@ -15,6 +15,7 @@ import {
 } from '../../lib/staffSeo';
 import { buildSeoSentinelReport } from '../../lib/seoSentinel';
 import SeoSentinel from './SeoSentinel';
+import SeoAiActionButtons from './SeoAiActionButtons';
 import {
     Search,
     Globe,
@@ -658,32 +659,17 @@ export default function StaffSeoFields({
                             {schemaMarkupValidation.message}
                         </span>
                     </div>
-                    <button
-                        type="button"
-                        onClick={handleInjectSchemaMarkup}
-                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                    >
-                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                        Inject Person Schema
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => void handleInjectHreflangEverywhere()}
-                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                    >
-                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                        {hreflangInjected
-                            ? 'Hreflang Injectjon everywhere ✓'
-                            : 'Hreflang Injectjon everywhere'}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleFormatSchemaMarkup}
-                        disabled={schemaMarkupValidation.isValid !== true}
-                        className="px-3 py-1.5 rounded-full border border-[#E8E3E1] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0E8EF]/40 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                        Format JSON
-                    </button>
+                    <SeoAiActionButtons
+                        onInjectSchema={handleInjectSchemaMarkup}
+                        onInjectHreflang={handleInjectHreflangEverywhere}
+                        onFormatSchema={handleFormatSchemaMarkup}
+                        hreflangReady={hreflangInjected}
+                        schemaLabel="Inject Person Schema"
+                        schemaReadyLabel="Inject Person Schema ✓"
+                        hreflangLabel="Hreflang injection everywhere"
+                        hreflangReadyLabel="Hreflang injection everywhere ✓"
+                        disableFormat={schemaMarkupValidation.isValid !== true}
+                    />
                 </div>
                 <textarea
                     rows={12}

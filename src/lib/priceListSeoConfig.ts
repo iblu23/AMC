@@ -20,6 +20,11 @@
  */
 
 import { LOCALE_MAP, SUPPORTED_LANGUAGES } from '@/features/seo/services/seoConfig';
+import {
+    mergeHreflangOverrideMap,
+    parseHreflangOverrideMap,
+    parseJsonDocument,
+} from '@/lib/seoOverrideParsers';
 
 /**
  * Narrowed locale type. `SUPPORTED_LANGUAGES` from `seoConfig` is typed as
@@ -74,10 +79,7 @@ export function createEmptyPriceListSeoLocaleOverride(): PriceListSeoLocaleOverr
 
 export function createEmptyPriceListSeoConfig(): PriceListSeoConfig {
     const perLocale = Object.fromEntries(
-        PRICE_LIST_SEO_LOCALES.map((locale) => [
-            locale,
-            createEmptyPriceListSeoLocaleOverride(),
-        ])
+        PRICE_LIST_SEO_LOCALES.map((locale) => [locale, createEmptyPriceListSeoLocaleOverride()])
     ) as Record<PriceListSeoLocale, PriceListSeoLocaleOverride>;
 
     return {
@@ -148,13 +150,7 @@ export function normalizePriceListSeoConfig(input: unknown): PriceListSeoConfig 
  * `null`. Pages should fall back to their default schema when `null`.
  */
 export function parseJsonLdOverride(rawJsonLd: string): unknown | null {
-    const trimmed = rawJsonLd.trim();
-    if (!trimmed) return null;
-    try {
-        return JSON.parse(trimmed);
-    } catch {
-        return null;
-    }
+    return parseJsonDocument(rawJsonLd);
 }
 
 /**
@@ -166,30 +162,7 @@ export function parseJsonLdOverride(rawJsonLd: string): unknown | null {
 export function parseHreflangOverrides(
     rawHreflangOverrides: string
 ): Record<string, string> | null {
-    const trimmed = rawHreflangOverrides.trim();
-    if (!trimmed) return null;
-
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(trimmed);
-    } catch {
-        return null;
-    }
-
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return null;
-    }
-
-    const result: Record<string, string> = {};
-    for (const [rawKey, rawValue] of Object.entries(parsed as Record<string, unknown>)) {
-        if (typeof rawValue !== 'string') continue;
-        const key = rawKey.trim();
-        const value = rawValue.trim();
-        if (!key || !value) continue;
-        result[key] = value;
-    }
-
-    return Object.keys(result).length > 0 ? result : null;
+    return parseHreflangOverrideMap(rawHreflangOverrides);
 }
 
 /**
@@ -200,8 +173,7 @@ export function mergeHreflangOverrides(
     generatedHreflang: Record<string, string>,
     overrides: Record<string, string> | null
 ): Record<string, string> {
-    if (!overrides) return generatedHreflang;
-    return { ...generatedHreflang, ...overrides };
+    return mergeHreflangOverrideMap(generatedHreflang, overrides);
 }
 
 /**

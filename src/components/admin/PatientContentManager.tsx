@@ -28,6 +28,7 @@ import AIFormFillButton from './AIFormFillButton';
 import AdminStatusPanel from './AdminStatusPanel';
 import TranslationTabs from './TranslationTabs';
 import SeoSentinel from './SeoSentinel';
+import SeoAiActionButtons from './SeoAiActionButtons';
 import { buildSeoSentinelReport, type SeoSentinelReport } from '../../lib/seoSentinel';
 
 const CONTENT_TYPES: { value: PatientContentType; label: string; icon: typeof FileText }[] = [
@@ -1205,35 +1206,15 @@ export default function PatientContentManager() {
                                                 />
                                             </div>
 
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={handleInjectSchemaMarkup}
-                                                    className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                                                >
-                                                    {schemaInjected
-                                                        ? 'Inject Schema.org JSON ✓'
-                                                        : 'Inject Schema.org JSON'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        void handleInjectHreflangEverywhere()
-                                                    }
-                                                    className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                                                >
-                                                    {hreflangInjected
-                                                        ? 'Hreflang Injectjon everywhere ✓'
-                                                        : 'Hreflang Injectjon everywhere'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={handleFormatSchemaMarkup}
-                                                    className="px-3 py-1.5 rounded-full border border-[#DDE2E8] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0F4F8] transition-colors"
-                                                >
-                                                    Format JSON
-                                                </button>
-                                            </div>
+                                            <SeoAiActionButtons
+                                                onInjectSchema={handleInjectSchemaMarkup}
+                                                onInjectHreflang={handleInjectHreflangEverywhere}
+                                                onFormatSchema={handleFormatSchemaMarkup}
+                                                schemaReady={schemaInjected}
+                                                hreflangReady={hreflangInjected}
+                                                hreflangLabel="Hreflang injection everywhere"
+                                                hreflangReadyLabel="Hreflang injection everywhere ✓"
+                                            />
 
                                             <div>
                                                 <label className="block text-xs font-medium text-[#1A2332] mb-1">

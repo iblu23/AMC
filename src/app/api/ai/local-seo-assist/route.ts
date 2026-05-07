@@ -9,6 +9,7 @@ import { validationErrorResponse, zodIssues } from '@/server/utils/validationRes
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { SEO_CONFIG, buildImageUrl } from '@/lib/seoConfig';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { withAmcMedicalSeoCoreSystemPrompt } from '@/lib/ai/amcMedicalSeoCoreSystemPrompt';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -214,7 +215,7 @@ function buildContextBlock(requestBody: LocalSeoAssistRequest): string {
 }
 
 function generatePrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
-    return `ROLE
+    const taskPrompt = `ROLE
 You are a senior medical SEO copywriter and schema engineer for a premium aesthetic medicine clinic. You write exclusively in ${langName} using locale-correct phrasing, casing, punctuation, diacritics, currency and units. You never translate literally from English patterns.
 
 OBJECTIVE
@@ -283,12 +284,14 @@ Return exactly this JSON shape and nothing else:
 INPUT:
 ${JSON.stringify(requestBody, null, 2)}
 `;
+
+    return withAmcMedicalSeoCoreSystemPrompt(taskPrompt);
 }
 
 function insightsPrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
     const contextBlock = buildContextBlock(requestBody);
 
-    return `You are a senior Local SEO analyst for a premium medical platform.
+    const taskPrompt = `You are a senior Local SEO analyst for a premium medical platform.
 
 Language: ${langName}
 
@@ -309,10 +312,12 @@ Rules:
 
 Input JSON:
 ${contextBlock}`;
+
+    return withAmcMedicalSeoCoreSystemPrompt(taskPrompt);
 }
 
 function generateContentOnlyPrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
-    return `You are a senior Local SEO copywriter for a premium medical clinic.
+    const taskPrompt = `You are a senior Local SEO copywriter for a premium medical clinic.
 
 Language: ${langName}
 
@@ -334,13 +339,15 @@ Rules:
 
 Input JSON:
 ${JSON.stringify(requestBody, null, 2)}`;
+
+    return withAmcMedicalSeoCoreSystemPrompt(taskPrompt);
 }
 
 function generateStructuredOnlyPrompt(
     requestBody: LocalSeoAssistRequest,
     langName: string
 ): string {
-    return `You are a senior Local SEO schema engineer for a premium medical clinic.
+    const taskPrompt = `You are a senior Local SEO schema engineer for a premium medical clinic.
 
 Language: ${langName}
 
@@ -360,6 +367,8 @@ Rules:
 
 Input JSON:
 ${JSON.stringify(requestBody, null, 2)}`;
+
+    return withAmcMedicalSeoCoreSystemPrompt(taskPrompt);
 }
 
 async function POSTHandler(request: NextRequest) {

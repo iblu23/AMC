@@ -16,6 +16,7 @@
  *    strings so the admin UI can keep invalid drafts without losing them.
  */
 import { SUPPORTED_LANGUAGES } from '@/features/seo/services/seoConfig';
+import { parseHreflangOverrideMap, parseJsonDocument } from '@/lib/seoOverrideParsers';
 
 export type PageSeoLocale = string;
 
@@ -207,10 +208,7 @@ export function normalizePageSeoOverride(
     base.ogImageAlt = coerceString(src.ogImageAlt ?? src.og_image_alt, 200);
     base.twitterCard = coerceString(src.twitterCard ?? src.twitter_card, 40);
     base.twitterTitle = coerceString(src.twitterTitle ?? src.twitter_title, 200);
-    base.twitterDescription = coerceString(
-        src.twitterDescription ?? src.twitter_description,
-        400
-    );
+    base.twitterDescription = coerceString(src.twitterDescription ?? src.twitter_description, 400);
 
     base.hreflangOverrides = coerceRawJsonString(
         src.hreflangOverrides ?? src.hreflang_overrides,
@@ -243,13 +241,7 @@ export function normalizePageSeoOverride(
  * when `null`. An empty string also yields `null`.
  */
 export function parsePageSchemaMarkup(rawSchemaMarkup: string): unknown | null {
-    const trimmed = rawSchemaMarkup.trim();
-    if (!trimmed) return null;
-    try {
-        return JSON.parse(trimmed);
-    } catch {
-        return null;
-    }
+    return parseJsonDocument(rawSchemaMarkup);
 }
 
 /**
@@ -259,26 +251,7 @@ export function parsePageSchemaMarkup(rawSchemaMarkup: string): unknown | null {
 export function parsePageHreflangOverrides(
     rawHreflangOverrides: string
 ): Record<string, string> | null {
-    const trimmed = rawHreflangOverrides.trim();
-    if (!trimmed) return null;
-
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(trimmed);
-    } catch {
-        return null;
-    }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-
-    const result: Record<string, string> = {};
-    for (const [rawKey, rawValue] of Object.entries(parsed as Record<string, unknown>)) {
-        if (typeof rawValue !== 'string') continue;
-        const key = rawKey.trim();
-        const value = rawValue.trim();
-        if (!key || !value) continue;
-        result[key] = value;
-    }
-    return Object.keys(result).length > 0 ? result : null;
+    return parseHreflangOverrideMap(rawHreflangOverrides);
 }
 
 /**

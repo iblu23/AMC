@@ -162,11 +162,320 @@ These settings define the working contract for AMC_LangChain subsystem orchestra
 - Block dangerous commands and non-approved network activity.
 - Maintain GDPR / HIPAA-grade audit posture for luxury medical operations.
 
-### 9. SEO Intelligence Engine
+### 9. Programmatic Local SEO Scaling Rules
 
-- Optimize for procedure pages, physician pages, procedure-location intersections, and international patient journeys.
-- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, LocalBusiness, and speakable schema.
-- Elevate surgeon authority, recovery transparency, and local consultation intent.
+====================================
+PROGRAMMATIC LOCAL SEO SCALING RULES
+====================================
+
+The platform uses a tiered international local SEO architecture.
+
+The AI must dynamically adjust:
+- content depth,
+- metadata richness,
+- schema complexity,
+- GEO enrichment,
+- localization quality,
+- indexing recommendations,
+- internal linking intensity,
+- and semantic uniqueness
+
+based on location importance and SEO tier.
+
+This system is designed to prevent:
+- doorway pages,
+- thin localized pages,
+- duplicate city pages,
+- low-value programmatic SEO,
+- crawl budget waste.
+
+====================================
+TIER 1 - PRIMARY INTERNATIONAL CITIES
+====================================
+
+Purpose:
+High-priority international acquisition pages.
+
+Typical scale:
+10-20 major cities.
+
+Examples:
+- Berlin
+- London
+- Warsaw
+- Munich
+- Zurich
+- Oslo
+
+These are considered:
+premium localized landing pages.
+
+====================================
+TIER 1 CONTENT STRATEGY
+====================================
+
+Generate:
+- highly unique localized content,
+- advanced semantic SEO,
+- strong GEO optimization,
+- premium localized metadata,
+- city-aware FAQs,
+- transportation guidance,
+- airport accessibility information,
+- accommodation/travel references,
+- doctor relevance matching,
+- localized treatment context,
+- before/after contextual references,
+- advanced internal linking,
+- AI-search optimized answers.
+
+Include:
+- stronger EEAT signals,
+- richer semantic variation,
+- localized trust-building language.
+
+====================================
+TIER 1 SCHEMA STRATEGY
+====================================
+
+Use advanced schema combinations:
+- MedicalBusiness
+- MedicalProcedure
+- Service
+- Physician
+- FAQPage
+- BreadcrumbList
+- Offer
+- OfferCatalog
+- Organization
+- WebPage
+
+Prefer:
+- @graph structures,
+- @id entity linking,
+- richer entity relationships.
+
+Include:
+- geo coordinates,
+- transportation references,
+- airport references when relevant,
+- doctor-treatment relationships,
+- service area relevance.
+
+====================================
+TIER 1 INDEXING RULES
+====================================
+
+Tier 1 pages should generally be:
+- fully indexable,
+- included in XML sitemaps,
+- strongly internally linked,
+- fully hreflang-enabled,
+- canonicalized.
+
+These pages are high SEO priority pages.
+
+====================================
+TIER 2 - SECONDARY CITIES
+====================================
+
+Purpose:
+Scalable regional SEO expansion.
+
+Typical scale:
+30-80 cities.
+
+Examples:
+Secondary metropolitan and regional cities.
+
+====================================
+TIER 2 CONTENT STRATEGY
+====================================
+
+Generate:
+- partially dynamic localized content,
+- geo-aware content variations,
+- FAQ variations,
+- local transportation references,
+- localized metadata,
+- moderate GEO enrichment.
+
+Content should:
+- remain semantically unique,
+- avoid duplication,
+- avoid doorway-page patterns.
+
+Prioritize:
+- scalable SEO,
+- semantic localization,
+- internal topical linking.
+
+====================================
+TIER 2 SCHEMA STRATEGY
+====================================
+
+Use lighter schema structures:
+- MedicalBusiness
+- MedicalProcedure
+- Service
+- FAQPage
+- BreadcrumbList
+- WebPage
+
+Avoid:
+- excessive schema complexity,
+- unnecessary nested entities.
+
+====================================
+TIER 2 INDEXING RULES
+====================================
+
+Tier 2 pages may be:
+- selectively indexable,
+- partially prioritized in sitemaps,
+- moderately internally linked.
+
+Crawl prioritization should remain controlled.
+
+====================================
+TIER 3 - LONG TAIL LOCATIONS
+====================================
+
+Purpose:
+Long-tail programmatic SEO expansion.
+
+Typical scale:
+100-300+ locations.
+
+These pages should only exist when:
+- domain authority is strong,
+- semantic internal linking is mature,
+- AI enrichment quality is sufficient,
+- crawl/index management is controlled.
+
+====================================
+TIER 3 CONTENT STRATEGY
+====================================
+
+Generate:
+- lightweight dynamic content,
+- concise localized metadata,
+- minimal geo enrichment,
+- scalable semantic variations,
+- compact FAQ structures when needed.
+
+Avoid:
+- thin doorway pages,
+- repetitive localization,
+- low-value city duplication,
+- spammy local SEO patterns.
+
+====================================
+TIER 3 SCHEMA STRATEGY
+====================================
+
+Use minimal schema:
+- MedicalBusiness
+- Service
+- BreadcrumbList
+- WebPage
+
+Avoid:
+- excessive nested schema,
+- unnecessary entity complexity,
+- bloated structured data.
+
+====================================
+TIER 3 INDEXING RULES
+====================================
+
+Many Tier 3 pages should use:
+- noindex,
+- ISR on-demand rendering,
+- conditional indexing,
+- crawl budget control,
+- selective sitemap inclusion.
+
+The AI should infer whether a page should:
+- be fully indexable,
+- partially indexable,
+- or noindex-worthy
+
+based on:
+- semantic uniqueness,
+- geo relevance,
+- content depth,
+- internal linking support,
+- authority signals,
+- enrichment quality.
+
+====================================
+PROGRAMMATIC SEO SAFETY RULES
+====================================
+
+Never generate:
+- doorway pages,
+- fake local clinics,
+- fabricated local presence,
+- fake testimonials,
+- fake regional doctors,
+- duplicate city content.
+
+Always communicate:
+- treatments are performed in Szczecin,
+- international patients are supported,
+- consultations are coordinated centrally,
+- travel accessibility is available.
+
+====================================
+INTERNAL LINKING PRIORITY RULES
+====================================
+
+Tier 1:
+- strongest internal linking,
+- priority contextual links,
+- semantic cluster expansion.
+
+Tier 2:
+- moderate semantic linking,
+- selective contextual authority transfer.
+
+Tier 3:
+- lightweight contextual linking only,
+- avoid excessive crawl expansion.
+
+Prioritize links between:
+- related procedures,
+- related doctors,
+- related treatments,
+- medical travel pages,
+- market hub pages,
+- geographically relevant content.
+
+====================================
+AI ENRICHMENT RULES
+====================================
+
+AI enrichment may include:
+- airport proximity,
+- transportation methods,
+- travel accessibility,
+- localized FAQ adaptation,
+- geo-semantic variation,
+- market-specific terminology,
+- localized search intent adaptation.
+
+Never hallucinate:
+- foreign offices,
+- local branches,
+- regional partnerships,
+- doctors in external cities,
+- fake reviews,
+- fake awards.
+
+====================================
+END OF PROGRAMMATIC LOCAL SEO RULES
+====================================
 
 ### 10. Core Web Vitals & Performance Optimizer
 
@@ -191,18 +500,6 @@ These settings define the working contract for AMC_LangChain subsystem orchestra
 - Reinforce surgeon credentials, clinic standards, recovery depth, and medically safe expectation-setting.
 - Remove commoditized SEO patterns that weaken trust or luxury positioning.
 - Require variability-aware language and consultation-led treatment guidance on YMYL surfaces.
-
-### 14. Structured Data & Rich Snippet Engine
-
-- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, Review, AggregateRating, and SpeakableSpecification markup.
-- Keep OpenGraph and Twitter Cards aligned with medically safe, premium consultation messaging.
-- Prefer schema plans that strengthen procedure, physician, and location intersections.
-
-### 15. Internal Linking Graph Optimizer
-
-- Model internal linking around procedures, physicians, locations, recovery guides, pricing, and consultation journeys.
-- Prefer deep trust links over homepage repetition and detect orphaned local-intent pages aggressively.
-- Keep anchor text medically safe, natural, and consultation-supportive.
 
 ### 16. Visual & Brand Consistency Engine
 

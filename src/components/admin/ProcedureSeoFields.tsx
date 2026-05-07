@@ -27,6 +27,7 @@ import {
     CheckCircle2,
 } from 'lucide-react';
 import SeoSentinel from './SeoSentinel';
+import SeoAiActionButtons from './SeoAiActionButtons';
 
 const SEO_PREVIEW_BASE_URL =
     process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.com';
@@ -347,9 +348,7 @@ export default function ProcedureSeoFields({
     };
 
     return (
-        <div
-            className={`space-y-4 ${isProcedureEditor ? '' : 'border-t border-gray-200 pt-4'}`}
-        >
+        <div className={`space-y-4 ${isProcedureEditor ? '' : 'border-t border-gray-200 pt-4'}`}>
             {/* Header */}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -359,35 +358,13 @@ export default function ProcedureSeoFields({
                     </h4>
                     {isProcedureEditor && (
                         <p className="mt-1 text-xs text-[#5A6A7E]">
-                            Canonical URL ustawiasz w sekcji „Informacje podstawowe”. Poniżej uzupełnij
-                            meta tytuł i opis; status publikacji jest w bloku „SEO — publikacja” pod
-                            tą sekcją.
+                            Canonical URL ustawiasz w sekcji „Informacje podstawowe”. Poniżej
+                            uzupełnij meta tytuł i opis; status publikacji jest w bloku „SEO —
+                            publikacja” pod tą sekcją.
                         </p>
                     )}
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                    {!isProcedureEditor && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => void handleInjectHreflangEverywhere()}
-                                className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                            >
-                                <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                                {hreflangInjected
-                                    ? 'Hreflang ready everywhere ✓'
-                                    : 'Prepare hreflang everywhere'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleInjectSchemaMarkup}
-                                className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                            >
-                                <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                                {schemaInjected ? 'Inject Schema.org JSON ✓' : 'Inject Schema.org JSON'}
-                            </button>
-                        </>
-                    )}
                     <button
                         type="button"
                         onClick={handleAutoGenerate}
@@ -509,7 +486,9 @@ export default function ProcedureSeoFields({
             {/* Slug (hidden in procedure editor — slug is edited in basic info) */}
             {!isProcedureEditor && (
                 <div>
-                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">Slug URL</label>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                        Slug URL
+                    </label>
                     <div className="flex gap-2">
                         <div className="flex-1 flex items-center border rounded-lg overflow-hidden">
                             <span className="px-2 py-2 bg-gray-50 text-xs text-gray-500 border-r shrink-0">
@@ -656,24 +635,17 @@ export default function ProcedureSeoFields({
                                 {schemaMarkupValidation.message}
                             </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <button
-                                type="button"
-                                onClick={handleInjectSchemaMarkup}
-                                className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                            >
-                                <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                                Inject Schema
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleFormatSchemaMarkup}
-                                disabled={schemaMarkupValidation.isValid !== true}
-                                className="px-3 py-1.5 rounded-full border border-[#DDE2E8] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0F4F8] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                            >
-                                Format JSON
-                            </button>
-                        </div>
+                        <SeoAiActionButtons
+                            className="mb-2"
+                            onInjectSchema={handleInjectSchemaMarkup}
+                            onInjectHreflang={handleInjectHreflangEverywhere}
+                            onFormatSchema={handleFormatSchemaMarkup}
+                            schemaReady={schemaInjected}
+                            hreflangReady={hreflangInjected}
+                            schemaLabel="Inject Schema"
+                            schemaReadyLabel="Inject Schema ✓"
+                            disableFormat={schemaMarkupValidation.isValid !== true}
+                        />
                         <textarea
                             value={seoData.schema_markup}
                             onChange={(e) => update('schema_markup', e.target.value)}
@@ -688,7 +660,9 @@ export default function ProcedureSeoFields({
                     <div className="grid gap-4 lg:grid-cols-2">
                         <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
                             <div className="flex items-center justify-between gap-3 mb-2">
-                                <h5 className="text-sm font-semibold text-[#1A2332]">JSON-LD Schema</h5>
+                                <h5 className="text-sm font-semibold text-[#1A2332]">
+                                    JSON-LD Schema
+                                </h5>
                                 <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
                             </div>
                             <textarea
