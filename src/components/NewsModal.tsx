@@ -4,6 +4,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
 import SmartImage from '@/components/images/SmartImage';
 import { useTranslation } from 'react-i18next';
+
+const newsTitleFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
 import { sanitizeHtml } from '../utils/sanitize';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import NewsContentRenderer from './NewsContentRenderer';
@@ -255,7 +258,8 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                             }
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{ delay: 0.14, duration: 0.5 }}
-                                            className="font-script text-[1.5rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                            className="text-[1.5rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                            style={{ fontFamily: newsTitleFontFamily }}
                                         >
                                             {article.title}
                                         </motion.h2>
@@ -268,7 +272,8 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                         }
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: 0.14, duration: 0.5 }}
-                                        className="font-script text-[1.5rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                        className="text-[1.5rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                        style={{ fontFamily: newsTitleFontFamily }}
                                     >
                                         {article.title}
                                     </motion.h2>

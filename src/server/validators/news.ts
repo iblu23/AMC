@@ -8,26 +8,6 @@ const dateLike = z
     .optional()
     .nullable();
 
-function stripHtml(value: string): string {
-    return value
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
-function toSlugToken(value: string): string {
-    return value
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-}
-
-function wordCount(value: string): number {
-    const plain = stripHtml(value);
-    if (!plain) return 0;
-    return plain.split(/\s+/).filter(Boolean).length;
-}
-
 function toBool(value: unknown): boolean {
     if (typeof value === 'boolean') return value;
     if (typeof value === 'number') return value !== 0;

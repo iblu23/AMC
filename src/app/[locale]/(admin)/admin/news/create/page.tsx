@@ -1,13 +1,6 @@
 'use client';
 
-import React, {
-    useState,
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useCallback,
-    useMemo,
-} from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
@@ -38,6 +31,9 @@ import {
     PlusCircle,
 } from 'lucide-react';
 import { Facebook, Twitter } from '@/components/icons/BrandIcons';
+import NewsTranslationPanel, {
+    type TranslationStatus,
+} from '@/components/admin/news-editor/NewsTranslationPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -657,12 +653,16 @@ export default function NewsCreatePage() {
     const [isSaving, setIsSaving] = useState(false);
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
     const [isEnhancing, setIsEnhancing] = useState(false);
+    const [savedArticleId, setSavedArticleId] = useState<number | null>(null);
     const [savedArticleSlug, setSavedArticleSlug] = useState<string | null>(null);
     const [isLoadingExisting, setIsLoadingExisting] = useState(isEditMode);
     const [existingLoadError, setExistingLoadError] = useState<string | null>(null);
     const [checklistError, setChecklistError] = useState<string | null>(null);
     const [seoData, setSeoData] = useState<NewsSeoMetadata>({ ...DEFAULT_SEO });
-    const [sidebarTab, setSidebarTab] = useState<'meta' | 'seo' | 'social'>('meta');
+    const [translationStatus, setTranslationStatus] = useState<TranslationStatus | null>(null);
+    const [sidebarTab, setSidebarTab] = useState<'meta' | 'seo' | 'social' | 'translations'>(
+        'meta'
+    );
     const contentRef = useRef(content);
     const seoDataRef = useRef(seoData);
     const isSavingRef = useRef(false);
@@ -754,6 +754,7 @@ export default function NewsCreatePage() {
             ),
         [content.imageAlt, content.imageUrl, featuredImageForChecklist]
     );
+    const translationSourceContent = useMemo(() => blocksToHtml(content.blocks), [content.blocks]);
 
     const checklistRequirements = useMemo(() => {
         const keyword = (seoData.focusKeyword || '').trim().toLowerCase();
@@ -914,6 +915,7 @@ export default function NewsCreatePage() {
                 }
 
                 const article = result.data as {
+                    id?: number;
                     title: string;
                     slug: string;
                     excerpt?: string;
@@ -928,6 +930,8 @@ export default function NewsCreatePage() {
                 };
 
                 if (cancelled) return;
+
+                setSavedArticleId(typeof article.id === 'number' ? article.id : null);
 
                 const loadedSeo = article.seo ?? article.seo_metadata;
                 if (loadedSeo) {
@@ -1131,6 +1135,9 @@ export default function NewsCreatePage() {
                 });
                 const result = await res.json().catch(() => null);
                 if (result?.success) {
+                    if (typeof result.data?.id === 'number') {
+                        setSavedArticleId(result.data.id);
+                    }
                     if (result.data?.slug) {
                         setSavedArticleSlug(result.data.slug);
                     }
@@ -1263,6 +1270,9 @@ export default function NewsCreatePage() {
                 .catch(() => ({ success: false, error: 'Nieprawidłowa odpowiedź serwera' }));
 
             if (result.success) {
+                if (typeof result.data?.id === 'number') {
+                    setSavedArticleId(result.data.id);
+                }
                 if (result.data?.slug) {
                     setSavedArticleSlug(result.data.slug);
                 }
@@ -1347,6 +1357,23 @@ export default function NewsCreatePage() {
                 return base;
         }
     };
+
+    const sidebarTabs: Array<{
+        id: 'meta' | 'seo' | 'social' | 'translations';
+        label: string;
+        badge?: string | null;
+    }> = [
+        { id: 'meta', label: 'Meta' },
+        { id: 'seo', label: 'SEO' },
+        { id: 'social', label: 'Social' },
+        {
+            id: 'translations',
+            label: 'Translations',
+            badge: translationStatus
+                ? `${translationStatus.totalFilled}/${translationStatus.totalExpected}`
+                : null,
+        },
+    ];
 
     return (
         <div className="min-h-screen bg-[#F4F6F8] flex flex-col h-screen overflow-hidden">
@@ -1459,17 +1486,18 @@ export default function NewsCreatePage() {
                 <aside className="w-80 bg-white border-r border-[#E2E6EA] flex flex-col overflow-hidden hidden lg:flex">
                     {/* Tab navigation */}
                     <div className="flex border-b border-transparent bg-[#F7F9FB] flex-shrink-0">
-                        {(['meta', 'seo', 'social'] as const).map((tab) => (
+                        {sidebarTabs.map((tab) => (
                             <button
-                                key={tab}
-                                onClick={() => setSidebarTab(tab)}
+                                key={tab.id}
+                                onClick={() => setSidebarTab(tab.id)}
                                 className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                                    sidebarTab === tab
+                                    sidebarTab === tab.id
                                         ? 'text-[#1D5394] border-b-2 border-transparent bg-white'
                                         : 'text-[#8FA0B4] hover:text-[#5A6A7E]'
                                 }`}
                             >
-                                {tab === 'meta' ? 'Meta' : tab === 'seo' ? 'SEO' : 'Social'}
+                                <span>{tab.label}</span>
+                                {tab.badge ? <span className="ml-1">{tab.badge}</span> : null}
                             </button>
                         ))}
                     </div>
@@ -1929,6 +1957,19 @@ export default function NewsCreatePage() {
                                 />
                             </>
                         )}
+
+                        {sidebarTab === 'translations' && (
+                            <NewsTranslationPanel
+                                entityId={savedArticleId}
+                                sourceLang={adminLocale}
+                                sourceValues={{
+                                    title: content.title,
+                                    excerpt: content.excerpt,
+                                    content: translationSourceContent,
+                                }}
+                                onTranslationStatusChange={setTranslationStatus}
+                            />
+                        )}
                     </div>
 
                     {/* Footer — stats + save draft */}
@@ -2032,9 +2073,7 @@ export default function NewsCreatePage() {
 
                                     <AutoGrowTextarea
                                         value={content.title}
-                                        onChange={(next) =>
-                                            setContent({ ...content, title: next })
-                                        }
+                                        onChange={(next) => setContent({ ...content, title: next })}
                                         placeholder="Wpisz chwytliwy tytuł..."
                                         minHeightClass="min-h-[3.5rem]"
                                         className="bg-transparent text-4xl lg:text-5xl font-black text-[#1A2332] overflow-hidden placeholder:text-gray-300 leading-tight"

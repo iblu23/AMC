@@ -4,6 +4,10 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Wand2, Check, AlertCircle, Loader2, Save } from 'lucide-react';
 import { adminApi } from '@/services/adminApi';
 import RichTextEditor from './RichTextEditor';
+import {
+    buildNewsTranslationStatus,
+    getNewsTranslationTargetLanguages,
+} from './newsTranslationPanel.utils';
 
 interface NewsTranslationPanelProps {
     entityId: number | null;
@@ -17,15 +21,14 @@ interface NewsTranslationPanelProps {
 }
 
 export interface TranslationStatus {
+    pl: { total: number; filled: number; complete: boolean };
     en: { total: number; filled: number; complete: boolean };
     de: { total: number; filled: number; complete: boolean };
+    byLanguage: Record<string, { total: number; filled: number; complete: boolean }>;
     allComplete: boolean;
+    totalFilled: number;
+    totalExpected: number;
 }
-
-const LANGUAGES = [
-    { code: 'en', name: 'English', flag: '🇬🇧' },
-    { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
-] as const;
 
 const FIELD_COUNT = 3; // title, excerpt, content
 
@@ -35,13 +38,22 @@ export default function NewsTranslationPanel({
     sourceLang = 'pl',
     onTranslationStatusChange,
 }: NewsTranslationPanelProps) {
-    const [activeLang, setActiveLang] = useState<string>('en');
+    const availableLanguages = useMemo(
+        () => getNewsTranslationTargetLanguages(sourceLang),
+        [sourceLang]
+    );
+    const [activeLang, setActiveLang] = useState<string>(availableLanguages[0]?.code ?? 'en');
     const [translations, setTranslations] = useState<Record<string, Record<string, string>>>({});
     const [autoFlags, setAutoFlags] = useState<Record<string, Record<string, boolean>>>({});
     const [loading, setLoading] = useState(false);
     const [translating, setTranslating] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+    useEffect(() => {
+        if (availableLanguages.some((language) => language.code === activeLang)) return;
+        setActiveLang(availableLanguages[0]?.code ?? 'en');
+    }, [activeLang, availableLanguages]);
 
     useEffect(() => {
         if (!entityId) return;
@@ -83,18 +95,8 @@ export default function NewsTranslationPanel({
     }, [entityId]);
 
     const translationStatus = useMemo<TranslationStatus>(() => {
-        const getStatus = (lang: string) => {
-            const fields = translations[lang] || {};
-            const filled = ['title', 'excerpt', 'content'].filter(
-                (f) => fields[f] && fields[f].trim()
-            ).length;
-            return { total: FIELD_COUNT, filled, complete: filled === FIELD_COUNT };
-        };
-
-        const en = getStatus('en');
-        const de = getStatus('de');
-        return { en, de, allComplete: en.complete && de.complete };
-    }, [translations]);
+        return buildNewsTranslationStatus(translations, sourceLang);
+    }, [sourceLang, translations]);
 
     useEffect(() => {
         onTranslationStatusChange?.(translationStatus);
@@ -129,7 +131,8 @@ export default function NewsTranslationPanel({
                 'news',
                 entityId,
                 sourceLang,
-                fieldsToTranslate
+                fieldsToTranslate,
+                { targetLangs: availableLanguages.map((language) => language.code) }
             );
 
             if (!response.success) {
@@ -173,7 +176,7 @@ export default function NewsTranslationPanel({
         } finally {
             setTranslating(false);
         }
-    }, [entityId, sourceLang, sourceValues, translations, autoFlags]);
+    }, [entityId, sourceLang, sourceValues, translations, autoFlags, availableLanguages]);
 
     const handleSave = useCallback(async () => {
         if (!entityId) return;
@@ -219,7 +222,7 @@ export default function NewsTranslationPanel({
                         onClick={handleAutoTranslate}
                         disabled={translating || !sourceValues.content?.trim()}
                         className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        title="Translate Polish content to English and German using AI"
+                        title={`Translate saved article to ${availableLanguages.map((language) => language.name).join(' and ')}`}
                     >
                         {translating ? (
                             <Loader2 size={14} className="animate-spin" />
@@ -273,9 +276,8 @@ export default function NewsTranslationPanel({
                 <>
                     {/* Language Tabs */}
                     <div className="flex border-b border-gray-200 dark:border-gray-700">
-                        {LANGUAGES.map((lang) => {
-                            const status =
-                                translationStatus[lang.code as keyof typeof translationStatus];
+                        {availableLanguages.map((lang) => {
+                            const status = translationStatus.byLanguage[lang.code];
                             const isActive = activeLang === lang.code;
                             const s =
                                 typeof status === 'object' && 'filled' in status ? status : null;
@@ -301,7 +303,7 @@ export default function NewsTranslationPanel({
                                                     : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
                                             }`}
                                         >
-                                            {s.filled}/{s.total}
+                                            {s.filled}/{s.total || FIELD_COUNT}
                                         </span>
                                     )}
                                 </button>
