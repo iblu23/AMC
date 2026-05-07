@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { unstable_cache } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
 import { HomeRecommendedIntro } from '@/components/home/HomeRecommendedIntro';
@@ -15,13 +16,15 @@ import {
     normalizeImageUrl,
     type NewsArticlePublic,
 } from '@/lib/newsContent';
+import { listFeaturedProceduresInService } from '@/server/services/proceduresService';
 
 // ─── Shared server utility ────────────────────────────────────────────────────
 
 function resolveBaseUrl(): string {
     if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
     if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-    return 'http://localhost:3001';
+    const port = process.env.PORT ?? '3000';
+    return `http://127.0.0.1:${port}`;
 }
 
 // ─── News data fetch (inlined from News.tsx) ──────────────────────────────────
@@ -62,11 +65,6 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
 // ─── Featured procedures data fetch (Procedures Manager → carousel) ──────────
 
 const FEATURED_PROCEDURES_LIMIT = 8;
-
-type FeaturedProceduresPayload = {
-    success?: boolean;
-    data?: Array<Record<string, unknown>>;
-};
 
 function pickString(value: unknown): string | null {
     return typeof value === 'string' && value.trim().length > 0 ? value : null;
@@ -110,28 +108,29 @@ function normalizeFeaturedProcedure(row: Record<string, unknown>): FeaturedProce
     };
 }
 
+/**
+ * Server-side loader (no HTTP self-request). The previous implementation
+ * fetched `/api/procedures/featured` via `resolveBaseUrl()`; local dev
+ * defaulted to port 3001 while Next.js listens on 3000, so the carousel
+ * silently received an empty list (“Polecane zabiegi pojawią się tu wkrótce.”).
+ * Matches invalidation + TTL of the public API and `/zabiegi` listing cache.
+ */
+function getCachedHomeFeaturedProcedures(locale: string) {
+    const lang = locale && locale !== 'pl' ? locale : undefined;
+    return unstable_cache(
+        () => listFeaturedProceduresInService(FEATURED_PROCEDURES_LIMIT, lang),
+        ['home-featured-procedures', locale],
+        { revalidate: 300, tags: ['procedures', 'procedures-public-featured'] }
+    );
+}
+
 async function getInitialFeaturedProcedures(): Promise<FeaturedProcedurePublic[]> {
     try {
         const locale = await getLocale();
-        const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
-        const baseUrl = resolveBaseUrl();
-        const response = await fetch(
-            `${baseUrl}/api/procedures/featured?limit=${FEATURED_PROCEDURES_LIMIT}${langParam}`,
-            {
-                next: {
-                    revalidate: 300,
-                    // `procedures` tag is bumped by `invalidateProceduresContent`
-                    // whenever an admin edits a procedure, ensuring the
-                    // carousel stays in sync with the Procedures Manager.
-                    tags: ['procedures', 'procedures-public-featured'],
-                },
-            }
-        );
-        if (!response.ok) return [];
-        const payload = (await response.json()) as FeaturedProceduresPayload;
-        if (!payload.success || !Array.isArray(payload.data)) return [];
-        return payload.data
-            .map(normalizeFeaturedProcedure)
+        const rows = await getCachedHomeFeaturedProcedures(locale || 'pl')();
+        if (!Array.isArray(rows) || rows.length === 0) return [];
+        return rows
+            .map((row) => normalizeFeaturedProcedure(row as Record<string, unknown>))
             .filter((item): item is FeaturedProcedurePublic => item !== null);
     } catch {
         return [];

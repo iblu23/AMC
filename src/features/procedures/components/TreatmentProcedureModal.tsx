@@ -22,6 +22,7 @@ import {
 } from './glassProcedureSectionSurfaces';
 import TreatmentStructuredSectionsPanel from './TreatmentStructuredSectionsPanel';
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
+import { PROCEDURE_PUBLIC_DESCRIPTION_DOM_ID } from '@/lib/procedureAnchors';
 
 type SupportedLocale = 'pl' | 'en' | 'de';
 
@@ -472,7 +473,8 @@ export function TreatmentProcedureModal({
     const triggerId = `treatment-modal-trigger-${generatedId}`;
     const dialogId = `treatment-modal-dialog-${generatedId}`;
     const titleId = `treatment-modal-title-${generatedId}`;
-    const summaryId = `treatment-modal-summary-${generatedId}`;
+    /** Matches homepage featured “read more” deep link `#procedure-description`. */
+    const procedureSummaryAnchorId = PROCEDURE_PUBLIC_DESCRIPTION_DOM_ID;
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     const returnFocusRef = useRef<HTMLElement>(null);
@@ -684,6 +686,39 @@ export function TreatmentProcedureModal({
         showLoadingSkeleton,
     } = contentVisibility;
 
+    useEffect(() => {
+        if (!isOpen || typeof window === 'undefined' || loading) return;
+        if (window.location.hash !== `#${PROCEDURE_PUBLIC_DESCRIPTION_DOM_ID}`) return;
+        if (!modalState) return;
+
+        let cancelled = false;
+        let attempts = 0;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const tryScroll = (): boolean => {
+            if (cancelled) return true;
+            const anchor = document.getElementById(PROCEDURE_PUBLIC_DESCRIPTION_DOM_ID);
+            if (!anchor) return false;
+            anchor.scrollIntoView({
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                block: 'start',
+            });
+            return true;
+        };
+
+        const intervalId = window.setInterval(() => {
+            attempts += 1;
+            if (tryScroll() || attempts > 56) {
+                window.clearInterval(intervalId);
+            }
+        }, 56);
+
+        return () => {
+            cancelled = true;
+            window.clearInterval(intervalId);
+        };
+    }, [isOpen, loading, heavyContentVisible, modalState, showLoadingSkeleton]);
+
     const sections = useMemo(() => {
         if (!modalState) {
             return null;
@@ -738,7 +773,9 @@ export function TreatmentProcedureModal({
                                   role="dialog"
                                   aria-modal="true"
                                   aria-labelledby={titleId}
-                                  aria-describedby={showHeaderSummary ? summaryId : undefined}
+                                  aria-describedby={
+                                      showHeaderSummary ? procedureSummaryAnchorId : undefined
+                                  }
                                   className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] isolate border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl amc-modal-max-h amc-modal-enter ${className}`}
                                   onClick={(event) => event.stopPropagation()}
                               >
@@ -813,7 +850,7 @@ export function TreatmentProcedureModal({
                                           </div>
                                           {showHeaderSummary ? (
                                               <p
-                                                  id={summaryId}
+                                                  id={procedureSummaryAnchorId}
                                                   className="text-sm leading-7 text-slate-700 sm:text-base"
                                                   style={{
                                                       fontFamily:
@@ -862,6 +899,11 @@ export function TreatmentProcedureModal({
                                                   <section
                                                       aria-label="Treatment overview"
                                                       className="space-y-4"
+                                                      id={
+                                                          showHeaderSummary
+                                                              ? undefined
+                                                              : procedureSummaryAnchorId
+                                                      }
                                                   >
                                                       <div
                                                           className={

@@ -13,7 +13,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SmartImage from '@/components/images/SmartImage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -65,13 +65,11 @@ function ProcedureCard({
     procedure,
     href,
     fallbackDescription,
-    minutesLabelTemplate,
     learnMoreLabel,
 }: {
     procedure: FeaturedProcedurePublic;
     href: string;
     fallbackDescription: string;
-    minutesLabelTemplate: (minutes: number) => string;
     learnMoreLabel: string;
 }) {
     const description = clampDescription(
@@ -82,21 +80,20 @@ function ProcedureCard({
     const imageSrc = resolvedImage || '/images/procedures/general.png';
     const imageAlt = procedure.image_alt?.trim() || procedure.name;
     const category = (procedure.subcategory ?? procedure.category ?? '').trim();
-    const duration =
-        typeof procedure.duration_minutes === 'number' && procedure.duration_minutes > 0
-            ? procedure.duration_minutes
-            : null;
-
     return (
-        <Link
-            href={href}
-            prefetch={false}
-            className="group relative block h-full rounded-[1.75rem] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent transition-transform duration-300 ease-out hover:-translate-y-1"
-            aria-label={`${procedure.name} — ${learnMoreLabel}`}
+        <article
+            className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] ring-0 ring-[rgba(91,59,74,0.22)] outline-none transition-shadow duration-300 ease-out hover:ring-2 hover:shadow-[0_20px_48px_-22px_rgba(63,33,46,0.22)] focus-within:ring-2 focus-within:ring-[rgba(91,59,74,0.55)] focus-within:ring-offset-2 focus-within:ring-offset-transparent"
+            style={{
+                background: CARD_GLASS_BG,
+                backdropFilter: 'blur(28px) saturate(1.55) brightness(1.02)',
+                WebkitBackdropFilter: 'blur(28px) saturate(1.55) brightness(1.02)',
+                border: '1px solid rgba(206, 163, 120, 0.20)',
+                boxShadow: INNER_GLOW,
+            }}
         >
             <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[1.75rem]"
+                className="pointer-events-none absolute inset-0 z-[4] rounded-[1.75rem]"
                 style={{
                     padding: '1.5px',
                     background: PLUM_BORDER_GRADIENT,
@@ -104,39 +101,29 @@ function ProcedureCard({
                     WebkitMaskComposite: 'xor',
                     maskComposite: 'exclude',
                     opacity: 0.55,
-                    zIndex: 2,
                     transition: 'opacity 220ms ease-in-out',
                 }}
             />
             <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[1.75rem] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 ease-in-out"
+                className="pointer-events-none absolute inset-0 z-[5] rounded-[1.75rem] opacity-0 transition-opacity duration-300 ease-in-out group-hover/card:opacity-100 group-focus-within/card:opacity-100"
                 style={{
                     padding: '1.5px',
                     background: PLUM_BORDER_GRADIENT,
                     WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                     WebkitMaskComposite: 'xor',
                     maskComposite: 'exclude',
-                    zIndex: 3,
                 }}
             />
-            <article
-                className="relative z-[1] flex h-full flex-col overflow-hidden rounded-[1.75rem]"
-                style={{
-                    background: CARD_GLASS_BG,
-                    backdropFilter: 'blur(28px) saturate(1.55) brightness(1.02)',
-                    WebkitBackdropFilter: 'blur(28px) saturate(1.55) brightness(1.02)',
-                    border: '1px solid rgba(206, 163, 120, 0.20)',
-                    boxShadow: INNER_GLOW,
-                }}
-            >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[1.75rem]">
+
+            <div className="relative z-[10] flex min-h-0 flex-1 shrink-0 flex-col overflow-hidden rounded-t-[1.75rem]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-t-[1.75rem]">
                     <SmartImage
                         src={imageSrc}
                         alt={imageAlt}
                         fill
-                        sizes="(min-width: 1280px) 24rem, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 88vw"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                        sizes="(min-width: 1280px) 22rem, (min-width: 1024px) 26vw, (min-width: 768px) 32vw, (min-width: 640px) 40vw, 78vw"
+                        className="object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.02]"
                         fallbackSrc="/images/procedures/general.png"
                     />
                     <span
@@ -164,49 +151,45 @@ function ProcedureCard({
                     ) : null}
                 </div>
 
-                <div className="relative flex flex-1 flex-col gap-4 p-6 sm:p-7">
+                <div className="relative flex flex-1 flex-col gap-3 px-5 pb-2 pt-5 sm:px-6 sm:pt-6">
                     <h3
-                        className="font-script text-2xl sm:text-[1.65rem] font-semibold leading-tight tracking-tight"
+                        className="font-script text-xl sm:text-[1.4rem] font-semibold leading-tight tracking-tight"
                         style={{ color: PLUM_TEXT }}
                     >
                         {procedure.name}
                     </h3>
 
                     <p
-                        className="text-sm sm:text-[0.95rem] leading-relaxed font-light"
+                        className="text-sm leading-relaxed font-light line-clamp-4"
                         style={{ color: PLUM_INK }}
                     >
                         {description}
                     </p>
-
-                    <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-                        <div className="flex items-center gap-2">
-                            {duration ? (
-                                <span
-                                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                                    style={{
-                                        background: 'rgba(174, 145, 157, 0.14)',
-                                        color: PLUM_DEEP,
-                                        border: '1px solid rgba(174, 145, 157, 0.22)',
-                                    }}
-                                >
-                                    <Clock className="h-3.5 w-3.5" aria-hidden />
-                                    {minutesLabelTemplate(duration)}
-                                </span>
-                            ) : null}
-                        </div>
-
-                        <span
-                            className="inline-flex items-center gap-1.5 text-sm font-medium transition-all duration-200 ease-in-out group-hover:gap-2"
-                            style={{ color: PLUM_DEEP }}
-                        >
-                            {learnMoreLabel}
-                            <ArrowUpRight className="h-4 w-4" aria-hidden />
-                        </span>
-                    </div>
                 </div>
-            </article>
-        </Link>
+            </div>
+
+            <footer className="relative z-[30] mt-auto flex flex-wrap items-center justify-between gap-3 px-5 pb-5 pt-1 sm:px-6 sm:pb-6">
+                <div className="flex min-w-0 flex-1 items-center" />
+
+                <Link
+                    href={href}
+                    prefetch={false}
+                    data-bp="featured-procedure-cta"
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={(event) => event.stopPropagation()}
+                    className="relative z-[40] inline-flex min-h-[2.75rem] shrink-0 cursor-pointer pointer-events-auto touch-manipulation items-center gap-2 rounded-full border border-[rgba(91,59,74,0.22)] bg-[rgba(255,253,250,0.62)] px-4 py-2 text-sm font-semibold leading-none text-[rgb(91,59,74)] shadow-[0_1px_0_rgba(255,255,255,0.72)_inset] transition-all duration-200 ease-in-out hover:border-[rgba(91,59,74,0.38)] hover:bg-[rgba(255,253,250,0.92)] hover:gap-2.5 hover:shadow-[0_10px_26px_-14px_rgba(63,33,46,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.45)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent group-hover/card:border-[rgba(91,59,74,0.35)] group-hover/card:bg-[rgba(255,253,250,0.88)]"
+                    aria-label={`${learnMoreLabel} — ${procedure.name}`}
+                >
+                    <span className="whitespace-nowrap underline-offset-4 decoration-[rgba(91,59,74,0.55)] transition-[text-decoration-color] duration-200 ease-in-out [text-decoration-thickness:1.5px] [text-decoration-color:transparent] group-hover/card:[text-decoration-color:rgba(91,59,74,0.55)] focus-visible:[text-decoration-color:rgba(91,59,74,0.55)]">
+                        {learnMoreLabel}
+                    </span>
+                    <ArrowUpRight
+                        className="h-4 w-4 shrink-0 text-[rgb(91,59,74)] transition-transform duration-200 ease-in-out group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 motion-reduce:transform-none"
+                        aria-hidden
+                    />
+                </Link>
+            </footer>
+        </article>
     );
 }
 
@@ -217,8 +200,6 @@ export function FeaturedProceduresCarousel({
     const t = useTranslations('home.recommended');
     const trackRef = useRef<HTMLDivElement>(null);
     const [activeIndex, setActiveIndex] = useState(0);
-    const [canScrollPrev, setCanScrollPrev] = useState(false);
-    const [canScrollNext, setCanScrollNext] = useState(false);
     const reducedMotion = useReducedMotion();
     const headingId = useId();
     const liveRegionId = useId();
@@ -237,19 +218,12 @@ export function FeaturedProceduresCarousel({
     const previousLabel = t('carousel.previous');
     const nextLabel = t('carousel.next');
     const carouselLabel = t('carousel.label');
-
-    const minutesLabelTemplate = useCallback(
-        (minutes: number) => t('carousel.durationMinutes', { minutes }),
-        [t]
-    );
+    const canLoop = items.length > 1;
 
     const updateScrollState = useCallback(() => {
         const node = trackRef.current;
         if (!node) return;
-        const { scrollLeft, scrollWidth, clientWidth } = node;
-        const max = scrollWidth - clientWidth;
-        setCanScrollPrev(scrollLeft > 8);
-        setCanScrollNext(scrollLeft < max - 8);
+        const { scrollLeft, clientWidth } = node;
 
         const cards = node.querySelectorAll<HTMLElement>('[data-carousel-card]');
         if (cards.length === 0) return;
@@ -311,24 +285,30 @@ export function FeaturedProceduresCarousel({
 
     const scrollByDirection = useCallback(
         (direction: 1 | -1) => {
+            const total = items.length;
+            if (total === 0) return;
+
             const node = trackRef.current;
-            if (!node) return;
-            const cards = node.querySelectorAll<HTMLElement>('[data-carousel-card]');
-            if (cards.length === 0) return;
-            const center = node.scrollLeft + node.clientWidth / 2;
-            let currentIndex = 0;
-            let bestDistance = Number.POSITIVE_INFINITY;
-            cards.forEach((card, index) => {
-                const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-                const distance = Math.abs(cardCenter - center);
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    currentIndex = index;
+            if (node) {
+                const maxLeft = Math.max(0, node.scrollWidth - node.clientWidth);
+                const atStart = node.scrollLeft <= 8;
+                const atEnd = node.scrollLeft >= maxLeft - 8;
+
+                if (direction === 1 && atEnd) {
+                    scrollToIndex(0);
+                    return;
                 }
-            });
-            scrollToIndex(currentIndex + direction);
+
+                if (direction === -1 && atStart) {
+                    scrollToIndex(total - 1);
+                    return;
+                }
+            }
+
+            const nextIndex = ((activeIndex + direction) % total + total) % total;
+            scrollToIndex(nextIndex);
         },
-        [scrollToIndex]
+        [activeIndex, items.length, scrollToIndex]
     );
 
     const handleKeyDown = useCallback(
@@ -393,120 +373,128 @@ export function FeaturedProceduresCarousel({
                 {carouselLabel}
             </h3>
 
-            <div
-                ref={trackRef}
-                role="group"
-                tabIndex={0}
-                onKeyDown={handleKeyDown}
-                className="featured-procedures-track relative flex gap-5 sm:gap-6 lg:gap-7 overflow-x-auto scroll-smooth pb-6 px-1 sm:px-2 outline-none focus-visible:[box-shadow:0_0_0_2px_rgba(91,59,74,0.45)] rounded-[1.75rem] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                style={trackStyle}
-                aria-live="off"
-            >
-                {items.map((procedure, index) => {
-                    const href = buildLocalizedHref(localizedBasePath, procedure.slug);
-                    const initial = reducedMotion ? false : { opacity: 0, y: 18 };
-                    const animate = reducedMotion
-                        ? { opacity: 1, y: 0 }
-                        : { opacity: 1, y: 0 };
-                    return (
-                        <motion.div
-                            key={procedure.id}
-                            data-carousel-card
-                            role="group"
-                            aria-roledescription="slide"
-                            aria-label={`${index + 1} / ${items.length}: ${procedure.name}`}
-                            initial={initial}
-                            whileInView={animate}
-                            viewport={{ once: true, amount: 0.25 }}
-                            transition={{
-                                duration: 0.55,
-                                delay: Math.min(index * 0.06, 0.3),
-                                ease: MOTION_EASING.entrance,
-                            }}
-                            className="snap-center shrink-0 first:pl-2 last:pr-2 w-[88%] xs:w-[80%] sm:w-[58%] md:w-[44%] lg:w-[32%] xl:w-[24%]"
-                        >
-                            <ProcedureCard
-                                procedure={procedure}
-                                href={href}
-                                fallbackDescription={fallbackDescription}
-                                minutesLabelTemplate={minutesLabelTemplate}
-                                learnMoreLabel={learnMoreLabel}
-                            />
-                        </motion.div>
-                    );
-                })}
-            </div>
+            <div className="relative z-10">
+                <div
+                    ref={trackRef}
+                    role="group"
+                    tabIndex={0}
+                    onKeyDown={handleKeyDown}
+                    className="featured-procedures-track min-w-0 flex-1 flex gap-5 sm:gap-6 lg:gap-7 overflow-x-auto scroll-smooth pb-6 px-1 sm:px-2 outline-none focus-visible:[box-shadow:0_0_0_2px_rgba(91,59,74,0.45)] rounded-[1.75rem] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-default"
+                    style={trackStyle}
+                    aria-live="off"
+                >
+                    {items.map((procedure, index) => {
+                        const href = buildLocalizedHref(localizedBasePath, procedure.slug);
+                        const initial = reducedMotion ? false : { opacity: 0, y: 18 };
+                        const animate = reducedMotion
+                            ? { opacity: 1, y: 0 }
+                            : { opacity: 1, y: 0 };
+                        return (
+                            <motion.div
+                                key={procedure.id}
+                                data-carousel-card
+                                role="group"
+                                aria-roledescription="slide"
+                                aria-label={`${index + 1} / ${items.length}: ${procedure.name}`}
+                                initial={initial}
+                                whileInView={animate}
+                                viewport={{ once: true, amount: 0.25 }}
+                                transition={{
+                                    duration: 0.55,
+                                    delay: Math.min(index * 0.06, 0.3),
+                                    ease: MOTION_EASING.entrance,
+                                }}
+                                className="snap-center shrink-0 first:pl-2 last:pr-2 w-[min(82%,20rem)] xs:w-[min(76%,20.5rem)] sm:w-[min(52%,21rem)] md:w-[min(40%,21.5rem)] lg:w-[min(32%,22rem)] xl:w-[min(26%,22.5rem)] 2xl:w-[min(22%,23rem)]"
+                            >
+                                <ProcedureCard
+                                    procedure={procedure}
+                                    href={href}
+                                    fallbackDescription={fallbackDescription}
+                                    learnMoreLabel={learnMoreLabel}
+                                />
+                            </motion.div>
+                        );
+                    })}
+                </div>
 
-            {/* Navigation controls (visible from sm upward; mobile uses native scroll-snap) */}
-            <div className="pointer-events-none hidden sm:flex absolute inset-y-0 -inset-x-1 items-center justify-between">
-                <button
-                    type="button"
-                    aria-label={previousLabel}
-                    aria-controls={liveRegionId}
-                    onClick={() => scrollByDirection(-1)}
-                    disabled={!canScrollPrev}
-                    className="pointer-events-auto group/btn relative flex h-12 w-12 items-center justify-center rounded-full transition-all duration-200 ease-in-out disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-                    style={{
-                        background: NAV_BUTTON_GLASS,
-                        backdropFilter: 'blur(20px) saturate(1.5)',
-                        WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
-                        border: '1px solid rgba(91, 59, 74, 0.22)',
-                        boxShadow:
-                            '0 1px 0 rgba(255,255,255,0.85) inset, 0 8px 24px -10px rgba(63, 33, 46, 0.22)',
-                        color: PLUM_DEEP,
-                    }}
-                >
-                    <ChevronLeft className="h-5 w-5 transition-transform duration-200 ease-in-out group-hover/btn:-translate-x-0.5" aria-hidden />
-                </button>
-                <button
-                    type="button"
-                    aria-label={nextLabel}
-                    aria-controls={liveRegionId}
-                    onClick={() => scrollByDirection(1)}
-                    disabled={!canScrollNext}
-                    className="pointer-events-auto group/btn relative flex h-12 w-12 items-center justify-center rounded-full transition-all duration-200 ease-in-out disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-                    style={{
-                        background: NAV_BUTTON_GLASS,
-                        backdropFilter: 'blur(20px) saturate(1.5)',
-                        WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
-                        border: '1px solid rgba(91, 59, 74, 0.22)',
-                        boxShadow:
-                            '0 1px 0 rgba(255,255,255,0.85) inset, 0 8px 24px -10px rgba(63, 33, 46, 0.22)',
-                        color: PLUM_DEEP,
-                    }}
-                >
-                    <ChevronRight className="h-5 w-5 transition-transform duration-200 ease-in-out group-hover/btn:translate-x-0.5" aria-hidden />
-                </button>
             </div>
 
             {/* Pagination dots */}
             {items.length > 1 ? (
-                <div
-                    className="mt-2 flex items-center justify-center gap-2"
-                    role="tablist"
-                    aria-label={carouselLabel}
-                >
-                    {items.map((procedure, index) => {
-                        const isActive = index === activeIndex;
-                        return (
-                            <button
-                                key={procedure.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                aria-label={t('carousel.goToSlide', { index: index + 1 })}
-                                onClick={() => scrollToIndex(index)}
-                                className="group/dot inline-flex h-2.5 items-center justify-center rounded-full transition-all duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-                                style={{
-                                    width: isActive ? '1.5rem' : '0.625rem',
-                                    background: isActive
-                                        ? 'linear-gradient(90deg, rgba(91,59,74,0.85) 0%, rgba(151,124,137,0.85) 100%)'
-                                        : 'rgba(143, 116, 129, 0.32)',
-                                    border: '1px solid rgba(91, 59, 74, 0.22)',
-                                }}
-                            />
-                        );
-                    })}
+                <div className="relative mt-2 flex items-center justify-center gap-3 sm:gap-4">
+                    <button
+                        type="button"
+                        aria-label={previousLabel}
+                        aria-controls={liveRegionId}
+                        onClick={() => scrollByDirection(-1)}
+                        disabled={!canLoop}
+                        className="hidden sm:flex shrink-0 group/btn relative z-20 h-11 w-11 cursor-pointer pointer-events-auto touch-manipulation select-none items-center justify-center rounded-full transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                        style={{
+                            background: NAV_BUTTON_GLASS,
+                            backdropFilter: 'blur(20px) saturate(1.5)',
+                            WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+                            border: '1px solid rgba(91, 59, 74, 0.22)',
+                            boxShadow:
+                                '0 1px 0 rgba(255,255,255,0.85) inset, 0 8px 24px -10px rgba(63, 33, 46, 0.22)',
+                            color: PLUM_DEEP,
+                        }}
+                    >
+                        <ChevronLeft
+                            className="pointer-events-none h-5 w-5 transition-transform duration-200 ease-in-out group-hover/btn:-translate-x-0.5"
+                            aria-hidden
+                        />
+                    </button>
+
+                    <div
+                        role="tablist"
+                        aria-label={carouselLabel}
+                        className="relative z-10 flex items-center gap-2"
+                    >
+                        {items.map((procedure, index) => {
+                            const isActive = index === activeIndex;
+                            return (
+                                <button
+                                    key={procedure.id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    aria-label={t('carousel.goToSlide', { index: index + 1 })}
+                                    onClick={() => scrollToIndex(index)}
+                                    className="group/dot inline-flex h-2.5 cursor-pointer items-center justify-center rounded-full transition-all duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                                    style={{
+                                        width: isActive ? '1.5rem' : '0.625rem',
+                                        background: isActive
+                                            ? 'linear-gradient(90deg, rgba(91,59,74,0.85) 0%, rgba(151,124,137,0.85) 100%)'
+                                            : 'rgba(143, 116, 129, 0.32)',
+                                        border: '1px solid rgba(91, 59, 74, 0.22)',
+                                    }}
+                                />
+                            );
+                        })}
+                    </div>
+
+                    <button
+                        type="button"
+                        aria-label={nextLabel}
+                        aria-controls={liveRegionId}
+                        onClick={() => scrollByDirection(1)}
+                        disabled={!canLoop}
+                        className="hidden sm:flex shrink-0 group/btn relative z-20 h-11 w-11 cursor-pointer pointer-events-auto touch-manipulation select-none items-center justify-center rounded-full transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                        style={{
+                            background: NAV_BUTTON_GLASS,
+                            backdropFilter: 'blur(20px) saturate(1.5)',
+                            WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+                            border: '1px solid rgba(91, 59, 74, 0.22)',
+                            boxShadow:
+                                '0 1px 0 rgba(255,255,255,0.85) inset, 0 8px 24px -10px rgba(63, 33, 46, 0.22)',
+                            color: PLUM_DEEP,
+                        }}
+                    >
+                        <ChevronRight
+                            className="pointer-events-none h-5 w-5 transition-transform duration-200 ease-in-out group-hover/btn:translate-x-0.5"
+                            aria-hidden
+                        />
+                    </button>
                 </div>
             ) : null}
 
