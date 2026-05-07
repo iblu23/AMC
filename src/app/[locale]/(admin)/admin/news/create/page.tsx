@@ -1197,7 +1197,7 @@ export default function NewsCreatePage() {
         if (!content.imageUrl?.trim()) return;
         setSeoData((prev) => {
             if (prev.ogImageUrl?.trim()) return prev;
-            return { ...prev, ogImageUrl: content.imageUrl };
+            return { ...prev, ogImageUrl: content.imageUrl || '' };
         });
     }, [content.imageUrl]);
 
