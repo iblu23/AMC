@@ -119,7 +119,11 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
 
     if (error instanceof NewsDomainError) {
         return NextResponse.json(
-            { success: false, error: error.message },
+            {
+                success: false,
+                error: error.message,
+                ...(error.issues ? { issues: error.issues } : {}),
+            },
             { status: error.statusCode }
         );
     }

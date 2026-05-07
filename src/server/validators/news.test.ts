@@ -60,40 +60,30 @@ describe('news update validation', () => {
         expect(parsed.success).toBe(true);
     });
 
-    it('strict update still requires content for publication', () => {
+    it('strict update allows publish toggle without resending content field', () => {
         const parsed = newsUpdateSchema.safeParse({
             is_published: true,
             image_url: 'https://example.com/x.png',
             image_alt: 'blefaroplastyka image alt text',
         });
-        expect(parsed.success).toBe(false);
-        if (parsed.success) return;
-        expect(parsed.error.issues.some((issue) => issue.path.join('.') === 'content')).toBe(true);
+        expect(parsed.success).toBe(true);
     });
 
-    it('strict update still requires image_url for publication', () => {
+    it('strict update allows publish toggle without resending image_url field', () => {
         const parsed = newsUpdateSchema.safeParse({
             is_published: true,
             content: 'word '.repeat(700),
             image_alt: 'blefaroplastyka image alt text',
         });
-        expect(parsed.success).toBe(false);
-        if (parsed.success) return;
-        expect(parsed.error.issues.some((issue) => issue.path.join('.') === 'image_url')).toBe(
-            true
-        );
+        expect(parsed.success).toBe(true);
     });
 
-    it('strict update still requires image_alt for publication', () => {
+    it('strict update allows publish toggle without resending image_alt field', () => {
         const parsed = newsUpdateSchema.safeParse({
             is_published: true,
             content: 'word '.repeat(700),
             image_url: 'https://example.com/x.png',
         });
-        expect(parsed.success).toBe(false);
-        if (parsed.success) return;
-        expect(parsed.error.issues.some((issue) => issue.path.join('.') === 'image_alt')).toBe(
-            true
-        );
+        expect(parsed.success).toBe(true);
     });
 });

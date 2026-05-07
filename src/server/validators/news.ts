@@ -249,32 +249,6 @@ export const newsUpdateSchema = z
         headings: z.array(headingItemSchema).optional().nullable(),
     })
     .superRefine((data, ctx) => {
-        if (toBool(data.is_published)) {
-            if (!data.content) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: ['content'],
-                    message: 'Content is required for publication',
-                });
-            }
-
-            if (!data.image_url) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: ['image_url'],
-                    message: 'Featured image is required for publication',
-                });
-            }
-
-            if (!data.image_alt) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: ['image_alt'],
-                    message: 'Featured image alt text is required for publication',
-                });
-            }
-        }
-
         if (!data.seo || !data.content) return;
 
         const keyword = data.seo.focusKeyword.trim().toLowerCase();

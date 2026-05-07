@@ -18,11 +18,17 @@ import {
 
 export class NewsDomainError extends Error {
     statusCode: number;
+    issues?: Array<{ path: string; message: string }>;
 
-    constructor(message: string, statusCode: number) {
+    constructor(
+        message: string,
+        statusCode: number,
+        issues?: Array<{ path: string; message: string }>
+    ) {
         super(message);
         this.name = 'NewsDomainError';
         this.statusCode = statusCode;
+        this.issues = issues;
     }
 }
 
@@ -60,6 +66,12 @@ function generateSlug(title: string) {
         .substring(0, 100);
 
     return normalized || 'article';
+}
+
+function normalizeOptionalString(value: unknown): string | null {
+    if (typeof value !== 'string') return null;
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
 }
 
 function isUniqueSlugViolation(error: unknown): boolean {
@@ -255,6 +267,48 @@ export async function updateNewsInService(
             ? new Date().toISOString()
             : (existing.published_at ?? null);
 
+    const mergedContent =
+        input.content !== undefined
+            ? normalizeOptionalString(input.content)
+            : normalizeOptionalString(existing.content);
+    const mergedImageUrl =
+        input.image_url !== undefined
+            ? normalizeOptionalString(input.image_url)
+            : normalizeOptionalString(existing.image_url);
+    const mergedImageAlt =
+        input.image_alt !== undefined
+            ? normalizeOptionalString(input.image_alt)
+            : normalizeOptionalString(existing.image_alt);
+
+    if (isPublished) {
+        const issues: Array<{ path: string; message: string }> = [];
+
+        if (!mergedContent) {
+            issues.push({
+                path: 'content',
+                message: 'Content is required for publication',
+            });
+        }
+
+        if (!mergedImageUrl) {
+            issues.push({
+                path: 'image_url',
+                message: 'Featured image is required for publication',
+            });
+        }
+
+        if (!mergedImageAlt) {
+            issues.push({
+                path: 'image_alt',
+                message: 'Featured image alt text is required for publication',
+            });
+        }
+
+        if (issues.length > 0) {
+            throw new NewsDomainError('Invalid payload', 400, issues);
+        }
+    }
+
     await updateNews({
         id: existing.id,
         slug: nextSlug,
@@ -263,15 +317,9 @@ export async function updateNewsInService(
             input.excerpt !== undefined
                 ? input.excerpt
                 : ((existing.excerpt as string | null | undefined) ?? null),
-        content: input.content ?? String(existing.content),
-        imageUrl:
-            input.image_url !== undefined
-                ? input.image_url?.trim() || null
-                : ((existing.image_url as string | null | undefined) ?? null),
-        imageAlt:
-            input.image_alt !== undefined
-                ? input.image_alt?.trim() || null
-                : ((existing.image_alt as string | null | undefined) ?? null),
+        content: mergedContent ?? '',
+        imageUrl: mergedImageUrl,
+        imageAlt: mergedImageAlt,
         displayPublishedAt:
             input.display_published_at !== undefined
                 ? input.display_published_at?.trim() || null
