@@ -127,6 +127,9 @@ const CHAMPAGNE_LINE =
 const CHAMPAGNE_LINE_TOP =
     'linear-gradient(90deg, transparent 0%, rgba(206,185,148,0.32) 8%, rgba(228,210,168,0.72) 32%, rgba(240,222,180,0.92) 50%, rgba(228,210,168,0.72) 68%, rgba(206,185,148,0.32) 92%, transparent 100%)';
 
+const procedureDescriptionFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
+
 // ─── Metric pill ─────────────────────────────────────────────────────────────
 const MetricPill = ({
     icon: Icon,
@@ -653,6 +656,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 variants={stagger}
                                 initial="hidden"
                                 animate="visible"
+                                style={{ fontFamily: procedureDescriptionFontFamily }}
                             >
                                 {/* Bio */}
                                 {selectedItem.bio && (

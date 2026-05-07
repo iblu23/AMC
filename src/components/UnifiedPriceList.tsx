@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    memo,
     useCallback,
     useDeferredValue,
     useEffect,
@@ -15,20 +14,15 @@ import { usePriceWorker } from '@/hooks/usePriceWorker';
 import type { WorkerCategory, IndexBuildEntry } from '@/workers/priceCalculation.worker';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n-compat';
-import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import type { PricingDoctor, PriceCategory, PriceListMeta } from '@/services/api';
 import { updateCurrencyPreferenceAction } from '@/app/[locale]/(marketing)/cennik/actions';
 import type { ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
-import PriceOverview from './pricing/PriceOverview';
 import { PriceListHydrationSkeleton } from './pricing/PriceListHydrationSkeleton';
 import { PriceListIntroSection } from './pricing/PriceListIntroSection';
 import { groupProceduresBySubcategory, type UnifiedCategory } from './pricing/categoryGrouping';
 import { flattenCategoriesToRows, type PriceListRow } from './pricing/priceListViewModel';
-import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
-import { dedupeDoctorsForDisplay, sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
-import type { PriceTagScopeBadge } from './pricing/PriceTag';
 import {
     derivePriceListFilterState,
     usePriceListFilterUrlSync,
@@ -38,10 +32,8 @@ import { resolveManagedTaxonomyLabel } from '@/lib/pricing/taxonomyTranslation';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
-    formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
-import { ChevronRightIcon, UserIcon } from './pricing/PriceListIcons';
 import {
     groupDuplicateProcedures,
     type UnifiedProcedureRow,
@@ -53,32 +45,19 @@ import {
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 import { usePriceListSSE } from '@/hooks/usePriceListSSE';
-import {
-    ProcedureAdditionalFields,
-    extractProcedureSupplementaryFields,
-} from './pricing/ProcedureAdditionalFields';
+import { extractProcedureSupplementaryFields } from './pricing/ProcedureAdditionalFields';
 import {
     getAllDecisionProblemSearchEntries,
     isProcedureMatchForDecisionProblem,
 } from './pricing/decisionHelperSearch';
-import { localizeSupplementaryContent } from './pricing/supplementaryLocalization';
 import {
     shouldRscRefreshOnCurrencyParamSnapshotChange,
     snapshotCurrencySearchParam,
 } from '@/lib/cennikCurrencySync';
 import { useCennikFiltersStore, cennikFiltersSelectors } from '@/stores/cennikFiltersStore';
-import {
-    useCennikSearchExpansionStore,
-    cennikSearchExpansionSelectors,
-} from '@/stores/cennikViewPreferencesStore';
 import { useCennikLiveStore, cennikLiveSelectors } from '@/stores/cennikLiveStore';
 import { useCennikUiStore, cennikUiSelectors } from '@/stores/cennikUiStore';
 import { runChunked, scheduleBackgroundTask } from '@/lib/performance/mainThreadScheduler';
-
-const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'), {
-    ssr: false,
-    loading: () => null,
-});
 
 const PriceListFootnotes = dynamic(() => import('./pricing/PriceListFootnotes'), {
     ssr: false,
@@ -231,31 +210,6 @@ function matchesNormalizedSearchText(tokens: string[], haystack: string): boolea
     return tokens.every((token) => haystack.includes(token));
 }
 
-function stripFromPrefix(
-    value: string,
-    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string
-): string {
-    const candidates = new Set<string>([
-        (t('pricing.fromPrefix', 'od') || 'od').toLowerCase(),
-        'od',
-        'from',
-    ]);
-    const trimmed = value.trim();
-    const firstToken = trimmed.split(/\s+/)[0]?.toLowerCase() ?? '';
-    if (candidates.has(firstToken)) {
-        return trimmed.slice(firstToken.length).trimStart();
-    }
-    return trimmed;
-}
-
-function hasFromPriceFlag(additionalFields: Record<string, string> | null | undefined): boolean {
-    if (!additionalFields) return false;
-    const raw = additionalFields.show_from_price ?? additionalFields.showFromPrice;
-    if (typeof raw !== 'string') return false;
-    const normalized = raw.trim().toLocaleLowerCase('pl-PL');
-    return ['1', 'true', 'yes', 'on', 'from'].includes(normalized);
-}
-
 function toSubcategoryTranslationKey(value: string): string {
     return value
         .trim()
@@ -305,340 +259,6 @@ function toProcedureTranslationKey(
 /* ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------ */
-/*  Sub-components                                                      */
-/* ------------------------------------------------------------------ */
-
-function DoctorAvatar({
-    name,
-    imageUrl,
-    size = 28,
-}: {
-    name: string;
-    imageUrl?: string | null;
-    size?: number;
-}) {
-    if (imageUrl) {
-        return (
-            <div
-                className="rounded-full overflow-hidden shrink-0"
-                style={{
-                    width: size,
-                    height: size,
-                    boxShadow: '0 0 0 2px rgba(174,145,157,0.35), 0 0 0 1px rgba(119,82,98,0.15)',
-                }}
-            >
-                <Image
-                    src={imageUrl}
-                    alt={name}
-                    width={size}
-                    height={size}
-                    className="object-cover w-full h-full"
-                />
-            </div>
-        );
-    }
-    return (
-        <div
-            className="rounded-full flex items-center justify-center shrink-0"
-            style={{
-                width: size,
-                height: size,
-                background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
-                boxShadow: '0 0 0 1.5px rgba(119,82,98,0.18)',
-            }}
-        >
-            <UserIcon
-                className="text-[#775262]"
-                style={{ width: size * 0.48, height: size * 0.48 }}
-            />
-        </div>
-    );
-}
-
-function DoctorMiniature({ name, imageUrl }: { name: string; imageUrl?: string | null }) {
-    return (
-        <div
-            className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-[1.15rem] px-2.5 py-2 sm:px-3"
-            style={{
-                background:
-                    'linear-gradient(145deg,rgba(255,253,250,0.88) 0%,rgba(245,237,228,0.72) 100%)',
-                border: '1px solid rgba(174,145,157,0.22)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.72)',
-            }}
-        >
-            <DoctorAvatar name={name} imageUrl={imageUrl} size={28} />
-            <span
-                className="min-w-0 text-[14px] font-semibold leading-[1.2rem] text-[#3F212E] sm:text-[15px] sm:leading-snug"
-                style={{
-                    fontFamily: procedureDisplayFontFamily,
-                    overflowWrap: 'anywhere',
-                }}
-            >
-                {name}
-            </span>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Procedure Row                                                       */
-/* ------------------------------------------------------------------ */
-
-interface ProcedureRowProps {
-    procedure: UnifiedProcedureRow;
-    allDoctors: PricingDoctor[];
-    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-    resolveProcedureLabel: (procedure: Pick<UnifiedProcedureRow, 'slug' | 'name'>) => string;
-    procIndex: number;
-    selectedCurrency: DisplayCurrency;
-    animConfig: PricelistAnimationConfig;
-}
-
-const ProcedureRow = memo(
-    function ProcedureRow({
-        procedure,
-        allDoctors,
-        t,
-        resolveProcedureLabel,
-        procIndex,
-        selectedCurrency,
-        animConfig,
-    }: ProcedureRowProps) {
-        const [expanded, setExpanded] = useState(false);
-        const supplementaryFields = extractProcedureSupplementaryFields(procedure.additionalFields);
-        const hasSupplementaryFields =
-            Boolean(supplementaryFields.priceIncludes) ||
-            Boolean(supplementaryFields.additionalCostNote);
-        const namedDoctors = sortDoctorsForDisplay(
-            dedupeDoctorsForDisplay(procedure.doctorPrices.filter((d) => d.staffName.length > 0))
-        );
-        const doctorProfiles = namedDoctors.map((doctorPrice, index) => ({
-            doctorPrice,
-            profile: allDoctors.find((doctor) => doctor.id === doctorPrice.staffId),
-            key: `${procedure.id}-${doctorPrice.staffId ?? 'no-staff-id'}-${doctorPrice.staffName}-${index}`,
-        }));
-        const hasExpandableContent = namedDoctors.length > 0 || hasSupplementaryFields;
-        const hasMultipleDoctors = namedDoctors.length > 1;
-        const forceFromIndicator = hasFromPriceFlag(procedure.additionalFields);
-        const procedureDisplayName = resolveProcedureLabel(procedure);
-
-        /* ── Pricing psychology: derive From + Range ──────────────── */
-        // Keep "From" tied to the lowest physician price, independent from avatar ordering.
-        const fromPrice = (() => {
-            if (namedDoctors.length > 0) {
-                const lowestDoctor = namedDoctors.reduce((lowest, current) =>
-                    current.pricePln < lowest.pricePln ? current : lowest
-                );
-                return stripFromPrefix(
-                    formatCurrencyValue(lowestDoctor.priceRangeMin, selectedCurrency),
-                    t
-                );
-            }
-            if (procedure.priceRangeMin != null)
-                return stripFromPrefix(
-                    formatCurrencyValue(procedure.priceRangeMin, selectedCurrency),
-                    t
-                );
-            return stripFromPrefix(procedure.displayPrice, t);
-        })();
-
-        const priceLabel = forceFromIndicator
-            ? (t('pricing.fromPrefix', 'od') || 'od').toLocaleUpperCase('pl-PL')
-            : '';
-
-        /* Derive an auto scope badge unless the backend explicitly set one.
-       The heuristic stays in sync with the List view via the shared
-       `priceScopeHeuristics.ts` module so both surfaces surface the
-       same tier for a given procedure. */
-        const scopeBadges: PriceTagScopeBadge[] = (() => {
-            const { variant } = deriveScopeBadge(procedure, {
-                rankingBonus: Math.max(0, 25 - procIndex * 3),
-            });
-            return variant ? [{ variant }] : [];
-        })();
-
-        const toggleExpand = () => setExpanded((p) => !p);
-
-        return (
-            <div className="group/proc relative" style={animConfig.gpuStyle}>
-                {/* Row container */}
-                <div className="relative flex items-start gap-2 sm:gap-3">
-                    {/* Expand chevron */}
-                    {hasExpandableContent ? (
-                        <button
-                            type="button"
-                            onClick={toggleExpand}
-                            className="shrink-0 mt-4 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 sm:h-8 sm:w-8"
-                            style={{ color: expanded ? '#775262' : '#AE919D' }}
-                            aria-label={
-                                expanded
-                                    ? t('unifiedPricing.collapse', 'Collapse')
-                                    : t('unifiedPricing.expand', 'Expand')
-                            }
-                            aria-expanded={expanded}
-                        >
-                            <span
-                                style={{
-                                    transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
-                                    transition: 'transform 200ms ease-in-out',
-                                }}
-                            >
-                                <ChevronRightIcon className="w-4 h-4" />
-                            </span>
-                        </button>
-                    ) : (
-                        <div className="shrink-0 mt-4 w-9 sm:w-8" aria-hidden />
-                    )}
-
-                    {/* Procedure content card */}
-                    <div
-                        className="relative min-w-0 flex-1 overflow-hidden rounded-[1.75rem] border px-3.5 py-4 text-left transition-all duration-300 sm:px-5 sm:py-5 lg:px-6"
-                        style={{
-                            background: expanded
-                                ? 'linear-gradient(145deg,rgba(250,248,245,0.92) 0%,rgba(245,237,228,0.74) 100%)'
-                                : 'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(250,248,245,0.58) 100%)',
-                            borderColor: expanded
-                                ? 'rgba(119,82,98,0.18)'
-                                : 'rgba(174,145,157,0.22)',
-                            boxShadow: expanded
-                                ? '0 8px 24px -12px rgba(63,33,46,0.14), inset 0 1px 0 rgba(255,255,255,0.74)'
-                                : '0 4px 16px -12px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.62)',
-                        }}
-                        aria-label={`${procedureDisplayName} — ${fromPrice}`}
-                    >
-                        {/* Hover wash */}
-                        <div
-                            className="absolute inset-0 rounded-[1.75rem] opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300 pointer-events-none"
-                            style={{
-                                background:
-                                    'linear-gradient(110deg,rgba(250,248,245,0.7) 0%,rgba(240,232,223,0.45) 50%,rgba(245,237,228,0.3) 100%)',
-                            }}
-                        />
-
-                        <div className="relative z-10 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-4">
-                            {/* ── 1. Header section ──────────────────── */}
-                            <div className="min-w-0">
-                                <span
-                                    className="block text-[1.1rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.18rem] sm:text-[1.3rem] lg:text-[1.44rem]"
-                                    style={{ fontFamily: procedureAndCategoryNameFontFamily }}
-                                >
-                                    {procedureDisplayName}
-                                </span>
-
-                                {/* Doctor avatar stack */}
-                                {namedDoctors.length > 0 && (
-                                    <div className="mt-4">
-                                        <div
-                                            className="flex flex-wrap gap-2.5"
-                                            aria-label={t(
-                                                'unifiedPricing.compareByPhysician',
-                                                'Compare prices by physician'
-                                            )}
-                                        >
-                                            {doctorProfiles.map(({ doctorPrice, profile, key }) => (
-                                                <DoctorMiniature
-                                                    key={key}
-                                                    name={doctorPrice.staffName}
-                                                    imageUrl={profile?.image_url}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* ── 2. Price Overview (HIGH PRIORITY) ──── */}
-                            <div className="relative z-10 w-full max-w-[176px] justify-self-end min-[390px]:max-w-[208px] sm:max-w-[248px] lg:w-[272px] lg:max-w-[272px]">
-                                <PriceOverview
-                                    fromPrice={fromPrice}
-                                    priceLabel={priceLabel}
-                                    forceFromIndicator={forceFromIndicator}
-                                    hasMultipleDoctors={hasMultipleDoctors}
-                                    hasExpandableContent={hasExpandableContent}
-                                    expanded={expanded}
-                                    onToggle={toggleExpand}
-                                    t={t}
-                                    scopeBadges={scopeBadges}
-                                    tooltipCopy={null}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* ── Expanded details panel ─────────────────────────── */}
-                {expanded && hasExpandableContent ? (
-                    <div className="overflow-hidden">
-                        <div
-                            className="ml-1 sm:ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
-                            style={{
-                                background:
-                                    'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
-                                border: '1px solid rgba(174,145,157,0.28)',
-                                boxShadow:
-                                    '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
-                            }}
-                        >
-                            {/* 3. Physician comparison */}
-                            {namedDoctors.length > 0 && (
-                                <PhysicianComparison
-                                    namedDoctors={namedDoctors}
-                                    allDoctors={allDoctors}
-                                    procedureId={procedure.id}
-                                    selectedCurrency={selectedCurrency}
-                                    t={t}
-                                />
-                            )}
-                            {hasSupplementaryFields && (
-                                <div
-                                    className="px-3.5 pb-3.5 pt-2.5 sm:px-5 sm:pb-5 sm:pt-3"
-                                    style={{
-                                        borderTop:
-                                            namedDoctors.length > 0
-                                                ? '1px solid rgba(174,145,157,0.16)'
-                                                : 'none',
-                                    }}
-                                >
-                                    <ProcedureAdditionalFields
-                                        additionalFields={procedure.additionalFields}
-                                        priceIncludesLabel={t(
-                                            'unifiedPricing.priceIncludes',
-                                            'Price includes'
-                                        )}
-                                        additionalCostNoteLabel={t(
-                                            'pricing.additionalCostNoteLabel',
-                                            'Additional costs'
-                                        )}
-                                        sectionAriaLabel={t(
-                                            'pricing.procedurePricingDetailsAria',
-                                            'Procedure pricing details'
-                                        )}
-                                        transformValue={(value) =>
-                                            localizeSupplementaryContent(value, t)
-                                        }
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                ) : null}
-            </div>
-        );
-    },
-    (prev, next) =>
-        prev.procedure === next.procedure &&
-        prev.selectedCurrency === next.selectedCurrency &&
-        prev.procIndex === next.procIndex &&
-        prev.resolveProcedureLabel === next.resolveProcedureLabel &&
-        prev.t === next.t &&
-        prev.allDoctors === next.allDoctors
-);
-
-/* ------------------------------------------------------------------ */
-/*  Category list — see `./pricing/CategoryList.tsx` (extracted)        */
-/* ------------------------------------------------------------------ */
-
-/* ------------------------------------------------------------------ */
 /*  Main component                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -679,19 +299,6 @@ export function UnifiedPriceListClientIsland({
     const liveUpdateNoticeVisible = useCennikLiveStore(cennikLiveSelectors.liveUpdateNoticeVisible);
     const showLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.showLiveUpdateNotice);
     const hideLiveUpdateNotice = useCennikLiveStore(cennikLiveSelectors.hideLiveUpdateNotice);
-
-    const expandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.expandedSearchSubcategoryKeys
-    );
-    const setExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.setExpandedSearchSubcategoryKeys
-    );
-    const toggleSearchSubcategoryKey = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.toggleSearchSubcategoryKey
-    );
-    const syncExpandedSearchSubcategoryKeys = useCennikSearchExpansionStore(
-        cennikSearchExpansionSelectors.syncExpandedSearchSubcategoryKeys
-    );
 
     const [, startListTransition] = useTransition();
     const [isRefreshing, startRefreshTransition] = useTransition();
@@ -1186,13 +793,12 @@ export function UnifiedPriceListClientIsland({
     const sortedFilteredCategories = searchFilteredCategories;
 
     /**
-     * List view: preserve the same category + subcategory ordering pipeline
-     * as the card view (subcategory groups first, then procedures inside each group).
+     * Preserve category + subcategory ordering (groups first, then procedures in each group).
      */
     const flatPriceListRows = useMemo<PriceListRow[]>(() => {
         const fallbackLabel = t('pricing.otherProcedures', 'Other procedures');
 
-        const categoriesWithCardOrdering = sortedFilteredCategories.map((category) => {
+        const categoriesWithSubcategoryOrdering = sortedFilteredCategories.map((category) => {
             const grouped = groupProceduresBySubcategory(
                 category.procedures,
                 fallbackLabel,
@@ -1206,7 +812,7 @@ export function UnifiedPriceListClientIsland({
             };
         });
 
-        return flattenCategoriesToRows(categoriesWithCardOrdering);
+        return flattenCategoriesToRows(categoriesWithSubcategoryOrdering);
     }, [sortedFilteredCategories, t, activeLang, resolveSubcategoryLabel]);
     const localizedFlatPriceListRows = useMemo<PriceListRow[]>(
         () =>
@@ -1264,47 +870,6 @@ export function UnifiedPriceListClientIsland({
         () => sortedFilteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
         [sortedFilteredCategories]
     );
-
-    const isSearchActive = deferredSearchTokens.length > 0;
-
-    const flatSearchResults = useMemo(() => {
-        if (!isSearchActive) return [];
-        return sortedFilteredCategories.flatMap((cat) => cat.procedures);
-    }, [isSearchActive, sortedFilteredCategories]);
-    const groupedSearchResults = useMemo(
-        () =>
-            groupProceduresBySubcategory(
-                flatSearchResults,
-                t('pricing.otherProcedures', 'Other procedures'),
-                activeLang,
-                resolveSubcategoryLabel
-            ),
-        [activeLang, flatSearchResults, t, resolveSubcategoryLabel]
-    );
-    const searchSubcategoryKeys = useMemo(
-        () => groupedSearchResults.map((group) => group.key),
-        [groupedSearchResults]
-    );
-
-    useEffect(() => {
-        syncExpandedSearchSubcategoryKeys(searchSubcategoryKeys);
-    }, [searchSubcategoryKeys, syncExpandedSearchSubcategoryKeys]);
-
-    const toggleSearchSubcategory = useCallback(
-        (groupKey: string) => {
-            toggleSearchSubcategoryKey(groupKey);
-        },
-        [toggleSearchSubcategoryKey]
-    );
-    const areAllSearchSubcategoriesExpanded =
-        groupedSearchResults.length > 0 &&
-        groupedSearchResults.every((group) => expandedSearchSubcategoryKeys.includes(group.key));
-
-    const toggleAllSearchSubcategories = useCallback(() => {
-        setExpandedSearchSubcategoryKeys(
-            areAllSearchSubcategoriesExpanded ? [] : groupedSearchResults.map((group) => group.key)
-        );
-    }, [areAllSearchSubcategoriesExpanded, groupedSearchResults, setExpandedSearchSubcategoryKeys]);
 
     const usingFallbackCurrency =
         selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
@@ -1418,29 +983,6 @@ export function UnifiedPriceListClientIsland({
         trackPriceListConsultationCtaDeferred('pricing-header');
     }, []);
 
-    const renderProcedureRow = useCallback(
-        ({
-            procedure,
-            catIndex: _catIndex,
-            procIndex,
-        }: {
-            procedure: UnifiedProcedureRow;
-            catIndex: number;
-            procIndex: number;
-        }) => (
-            <ProcedureRow
-                procedure={procedure}
-                allDoctors={pricingDoctors}
-                t={t}
-                resolveProcedureLabel={resolveProcedureLabel}
-                procIndex={procIndex}
-                selectedCurrency={effectiveDisplayCurrency}
-                animConfig={animConfig}
-            />
-        ),
-        [pricingDoctors, t, resolveProcedureLabel, effectiveDisplayCurrency, animConfig]
-    );
-
     /* ------------------------------------------------------------------ */
     /*  Render                                                              */
     /* ------------------------------------------------------------------ */
@@ -1487,12 +1029,6 @@ export function UnifiedPriceListClientIsland({
                         prices={prices}
                         currencySwitchInFlight={currencySwitchInFlight}
                         listReady={listReady}
-                        isSearchActive={isSearchActive}
-                        groupedSearchResults={groupedSearchResults}
-                        toggleAllSearchSubcategories={toggleAllSearchSubcategories}
-                        areAllSearchSubcategoriesExpanded={areAllSearchSubcategoriesExpanded}
-                        toggleSearchSubcategory={toggleSearchSubcategory}
-                        expandedSearchSubcategoryKeys={expandedSearchSubcategoryKeys}
                         selectedDoctorName={selectedDoctor?.name}
                         flatPriceListRows={localizedFlatPriceListRows}
                         resultsMotionKey={
@@ -1502,7 +1038,6 @@ export function UnifiedPriceListClientIsland({
                                 decisionProblemId: null,
                             }).signature
                         }
-                        renderProcedureRow={renderProcedureRow}
                         resolveCategoryLabel={resolveCategoryLabel}
                     />
 

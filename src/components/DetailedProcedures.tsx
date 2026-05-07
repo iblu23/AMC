@@ -30,6 +30,7 @@ import PricingHeaderPanel from './pricing/PricingHeaderPanel';
 import type { PriceListFilterChip } from './pricing/priceListFilters';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
+    type ManagedTaxonomyLocale,
     resolveManagedTaxonomyLabel,
     toTaxonomyTranslationKey,
 } from '@/lib/pricing/taxonomyTranslation';
@@ -375,15 +376,15 @@ const DetailedProcedures = memo(
     ({ initialProcedureSlug, initialProcedures, initialCategories }: DetailedProceduresProps) => {
         const { t, i18n } = useTranslation();
         const pathname = usePathname();
-        const currentLang = useMemo(() => {
+        const currentLang = useMemo<ManagedTaxonomyLocale>(() => {
             const localeFromPath = resolveLocaleFromPathname(pathname);
             if (localeFromPath) {
-                return localeFromPath;
+                return localeFromPath as ManagedTaxonomyLocale;
             }
 
             const localeFromI18n = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
             return SUPPORTED_LOCALES.includes(localeFromI18n as (typeof SUPPORTED_LOCALES)[number])
-                ? localeFromI18n
+                ? (localeFromI18n as ManagedTaxonomyLocale)
                 : 'pl';
         }, [i18n.language, i18n.resolvedLanguage, pathname]);
         const resolveCategoryLabel = useCallback(

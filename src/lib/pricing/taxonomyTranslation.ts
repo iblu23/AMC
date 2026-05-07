@@ -13,8 +13,12 @@ export type ManagedTaxonomyLocale = 'pl' | 'en' | 'de';
 
 export type ManagedTaxonomyLocaleLabels = Partial<Record<ManagedTaxonomyLocale, string>>;
 
+export type ManagedTaxonomyLocaleLabelInput = Partial<
+    Record<ManagedTaxonomyLocale, string | null | undefined>
+>;
+
 export function normalizeManagedTaxonomyLabels(
-    labels: ManagedTaxonomyLocaleLabels | null | undefined
+    labels: ManagedTaxonomyLocaleLabelInput | null | undefined
 ): ManagedTaxonomyLocaleLabels | null {
     if (!labels) {
         return null;

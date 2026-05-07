@@ -30,7 +30,7 @@
         "dev:poll": "WATCHPACK_POLLING=true next dev",
         "dev:stable": "WATCHPACK_POLLING=true next dev --webpack",
         "dev:debug": "NEXT_DEBUG=true next dev",
-        "clean:next": "rm -rf .next .next-dev",
+        "clean:next": "node scripts/clean-next-cache.mjs",
         "recover:dev": "pkill -f 'next dev' || true; npm run clean:next; npm run dev:stable",
         "postinstall": "patch-package",
         "prebuild": "npm run clean:next",

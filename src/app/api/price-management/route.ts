@@ -31,6 +31,7 @@ import {
     managedDeleteSubcategory,
     managedReorderSubcategories,
 } from '@/server/services/priceManagementService';
+import { normalizeManagedTaxonomyLabels } from '@/lib/pricing/taxonomyTranslation';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
 import { withErrorHandling } from '@/lib/withErrorHandling';
@@ -260,7 +261,7 @@ async function POSTHandler(request: NextRequest) {
                 name: parsed.name,
                 description: parsed.description ?? null,
                 isVisible: parsed.is_visible ?? true,
-                localizedLabels: parsed.localized_labels ?? null,
+                localizedLabels: normalizeManagedTaxonomyLabels(parsed.localized_labels),
             });
             return NextResponse.json({ success: true, data: result }, { status: 201 });
         }
@@ -271,7 +272,7 @@ async function POSTHandler(request: NextRequest) {
                 name: parsed.name,
                 description: parsed.description ?? null,
                 isVisible: parsed.is_visible ?? true,
-                localizedLabels: parsed.localized_labels ?? null,
+                localizedLabels: normalizeManagedTaxonomyLabels(parsed.localized_labels),
             });
             return NextResponse.json({ success: true, data: result });
         }

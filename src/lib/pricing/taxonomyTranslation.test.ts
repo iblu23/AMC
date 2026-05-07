@@ -24,8 +24,8 @@ describe('toTaxonomyTranslationKey', () => {
         expect(
             normalizeManagedTaxonomyLabels({
                 pl: ' Mezoterapia igłowa ',
-                en: ' ',
-                de: undefined,
+                en: null,
+                de: ' ',
             })
         ).toEqual({ pl: 'Mezoterapia igłowa' });
     });
