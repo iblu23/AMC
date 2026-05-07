@@ -84,6 +84,16 @@
                     "title": "Facelift",
                     "description": "Umfassende Verjüngung von Gesicht und Hals für ein frisches, natürliches Aussehen."
                 }
+            },
+            "carousel": {
+                "label": "Karussell empfohlener Behandlungen",
+                "learnMore": "Mehr erfahren",
+                "viewAll": "Alle Behandlungen ansehen",
+                "previous": "Vorherige Behandlung",
+                "next": "Nächste Behandlung",
+                "goToSlide": "Zu Behandlung {index}",
+                "durationMinutes": "{minutes} Min.",
+                "empty": "Empfohlene Behandlungen erscheinen hier in Kürze."
             }
         }
     },

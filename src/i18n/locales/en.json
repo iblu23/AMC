@@ -87,6 +87,16 @@
                     "title": "Facelift",
                     "description": "Comprehensive rejuvenation of the face and neck for a fresh, natural look."
                 }
+            },
+            "carousel": {
+                "label": "Featured procedures carousel",
+                "learnMore": "Learn more",
+                "viewAll": "View all procedures",
+                "previous": "Previous procedure",
+                "next": "Next procedure",
+                "goToSlide": "Go to procedure {index}",
+                "durationMinutes": "{minutes} min",
+                "empty": "Featured procedures will appear here soon."
             }
         }
     },

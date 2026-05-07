@@ -2,7 +2,9 @@
 ai-config/generated/
 ai-config/platform/
 ai-config/ide/opencode/node_modules/
-ai-docs/
+# Allow graph summary for @-mentions and agent pre-read; keep rest of adapters excluded.
+ai-docs/**
+!ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md
 amc-agents/
 amc-context/
 amc-memory/

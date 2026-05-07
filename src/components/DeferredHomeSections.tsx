@@ -1,7 +1,12 @@
 import { Suspense } from 'react';
 import { getLocale } from 'next-intl/server';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
-import { DeferredFeaturedProcedures } from '@/components/home/DeferredFeaturedProcedures';
+import { HomeRecommendedIntro } from '@/components/home/HomeRecommendedIntro';
+import { DeferredFeaturedProceduresClient } from '@/components/home/DeferredFeaturedProceduresClient';
+import {
+    resolveProceduresBasePathForLocale,
+    type FeaturedProcedurePublic,
+} from '@/components/home/FeaturedProceduresCarousel';
 import { DeferredNewsClient } from '@/components/home/DeferredNewsClient';
 import { DeferredTestimonialsClient } from '@/components/home/DeferredTestimonialsClient';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -52,6 +57,100 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
     } catch {
         return [];
     }
+}
+
+// ─── Featured procedures data fetch (Procedures Manager → carousel) ──────────
+
+const FEATURED_PROCEDURES_LIMIT = 8;
+
+type FeaturedProceduresPayload = {
+    success?: boolean;
+    data?: Array<Record<string, unknown>>;
+};
+
+function pickString(value: unknown): string | null {
+    return typeof value === 'string' && value.trim().length > 0 ? value : null;
+}
+
+function pickNumber(value: unknown): number | null {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string') {
+        const parsed = Number(value);
+        if (Number.isFinite(parsed)) return parsed;
+    }
+    return null;
+}
+
+/**
+ * Maps a raw row from `/api/procedures/featured` (mirroring
+ * `procedures.repository.ts#listFeaturedProcedures` SELECT columns) to the
+ * trimmed public shape consumed by the carousel.
+ */
+function normalizeFeaturedProcedure(row: Record<string, unknown>): FeaturedProcedurePublic | null {
+    const id = pickNumber(row.id);
+    const slug = pickString(row.slug);
+    const name = pickString(row.name);
+    if (id === null || !slug || !name) return null;
+    return {
+        id,
+        slug,
+        name,
+        description: pickString(row.description),
+        detailed_description: pickString(row.detailed_description),
+        category: pickString(row.category),
+        subcategory: pickString(row.subcategory),
+        duration_minutes: pickNumber(row.duration_minutes),
+        image_url: pickString(row.image_url),
+        image_alt: pickString(row.image_alt),
+        is_featured:
+            typeof row.is_featured === 'number' || typeof row.is_featured === 'boolean'
+                ? row.is_featured
+                : null,
+        order_index: pickNumber(row.order_index),
+    };
+}
+
+async function getInitialFeaturedProcedures(): Promise<FeaturedProcedurePublic[]> {
+    try {
+        const locale = await getLocale();
+        const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
+        const baseUrl = resolveBaseUrl();
+        const response = await fetch(
+            `${baseUrl}/api/procedures/featured?limit=${FEATURED_PROCEDURES_LIMIT}${langParam}`,
+            {
+                next: {
+                    revalidate: 300,
+                    // `procedures` tag is bumped by `invalidateProceduresContent`
+                    // whenever an admin edits a procedure, ensuring the
+                    // carousel stays in sync with the Procedures Manager.
+                    tags: ['procedures', 'procedures-public-featured'],
+                },
+            }
+        );
+        if (!response.ok) return [];
+        const payload = (await response.json()) as FeaturedProceduresPayload;
+        if (!payload.success || !Array.isArray(payload.data)) return [];
+        return payload.data
+            .map(normalizeFeaturedProcedure)
+            .filter((item): item is FeaturedProcedurePublic => item !== null);
+    } catch {
+        return [];
+    }
+}
+
+async function FeaturedProceduresSection() {
+    const [locale, initialProcedures] = await Promise.all([
+        getLocale(),
+        getInitialFeaturedProcedures(),
+    ]);
+    const localizedBasePath = resolveProceduresBasePathForLocale(locale);
+
+    return (
+        <DeferredFeaturedProceduresClient
+            initialProcedures={initialProcedures}
+            localizedBasePath={localizedBasePath}
+        />
+    );
 }
 
 // ─── Testimonials data fetch (inlined from Testimonials.tsx) ──────────────────
@@ -144,19 +243,32 @@ export default function DeferredHomeSections() {
         <>
             <div
                 data-bp="featured-procedures"
-                className="content-defer"
+                className="content-defer relative z-[40] isolate pointer-events-auto"
                 style={{ paddingBottom: 0 }}
             >
-                <ScrollNarrativeSection
-                    narrativeId="featured-procedures"
-                    pin
-                    depthPlane="foreground"
-                >
-                    <DeferredFeaturedProcedures />
+                <ScrollNarrativeSection narrativeId="featured-procedures" depthPlane="foreground">
+                    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-4 sm:pt-6">
+                        <HomeRecommendedIntro />
+                        <ErrorBoundary
+                            fallback={
+                                <SectionFallback label="Unable to load featured procedures" />
+                            }
+                        >
+                            <Suspense
+                                fallback={<SectionFallback label="Loading featured procedures" />}
+                            >
+                                <FeaturedProceduresSection />
+                            </Suspense>
+                        </ErrorBoundary>
+                    </div>
                 </ScrollNarrativeSection>
             </div>
 
-            <div data-bp="news" className="content-defer" style={{ paddingBottom: 0 }}>
+            <div
+                data-bp="news"
+                className="content-defer relative z-10 isolate"
+                style={{ paddingBottom: 0 }}
+            >
                 <ErrorBoundary fallback={<SectionFallback label="Unable to load news section" />}>
                     <Suspense fallback={<SectionFallback label="Loading news" />}>
                         <ScrollNarrativeSection
@@ -170,7 +282,7 @@ export default function DeferredHomeSections() {
                 </ErrorBoundary>
             </div>
 
-            <div className="content-defer">
+            <div className="content-defer relative z-[5] isolate">
                 <ErrorBoundary
                     fallback={<SectionFallback label="Unable to load testimonials section" />}
                 >

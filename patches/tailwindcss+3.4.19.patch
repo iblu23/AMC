@@ -1,0 +1,24 @@
+diff --git a/node_modules/tailwindcss/lib/lib/content.js b/node_modules/tailwindcss/lib/lib/content.js
+index a2d5941..f4bc1bd 100644
+--- a/node_modules/tailwindcss/lib/lib/content.js
++++ b/node_modules/tailwindcss/lib/lib/content.js
+@@ -233,7 +233,14 @@ function createBroadPatternCheck(paths) {
+     for (let file of files){
+         checkBroadPattern(file);
+         let prevModified = fileModifiedMap.get(file) || -Infinity;
+-        let modified = _fs.default.statSync(file).mtimeMs;
++        let stats;
++        try {
++            stats = _fs.default.statSync(file);
++        } catch (err) {
++            if (err && err.code === "ENOENT") continue;
++            throw err;
++        }
++        let modified = stats.mtimeMs;
+         if (modified > prevModified) {
+             changedFiles.add(file);
+             mTimesToCommit.set(file, modified);
+diff --git a/node_modules/tailwindcss/stubs/.npmignore b/node_modules/tailwindcss/stubs/.gitignore
+similarity index 100%
+rename from node_modules/tailwindcss/stubs/.npmignore
+rename to node_modules/tailwindcss/stubs/.gitignore

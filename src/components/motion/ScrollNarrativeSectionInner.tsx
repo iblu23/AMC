@@ -52,7 +52,10 @@ export default function ScrollNarrativeSectionInner({
                     y: { duration: 0.6, ease: MOTION_EASING.entrance },
                     z: { ...MOTION_SPRINGS.responsive },
                 }}
-                style={{ transformStyle: 'preserve-3d' }}
+                style={{
+                    transformStyle: 'preserve-3d',
+                    pointerEvents: 'auto',
+                }}
             >
                 {children}
             </motion.div>
