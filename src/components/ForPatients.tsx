@@ -398,7 +398,7 @@ const ForPatients = memo(() => {
             <AnimatePresence>
                 <motion.div
                     data-testid="for-patients-modal-overlay"
-                    className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden px-3 py-4 sm:px-6 sm:py-6 lg:p-8"
+                    className="fixed inset-0 z-[9999] overflow-y-auto overscroll-contain"
                     initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -406,7 +406,7 @@ const ForPatients = memo(() => {
                 >
                     {/* Layered luxury backdrop */}
                     <motion.div
-                        className="absolute inset-0"
+                        className="fixed inset-0"
                         onClick={handleCloseModal}
                         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -424,351 +424,362 @@ const ForPatients = memo(() => {
                     </motion.div>
 
                     {/* Modal container */}
-                    <motion.div
-                        data-testid="for-patients-modal-shell"
-                        className="relative w-full max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)] sm:max-w-2xl"
-                        initial={
-                            prefersReducedMotion
-                                ? { opacity: 1, y: 0, scale: 1 }
-                                : { scale: 0.96, opacity: 0, y: 32 }
-                        }
-                        animate={{ scale: 1, opacity: 1, y: 0 }}
-                        exit={
-                            prefersReducedMotion
-                                ? { opacity: 0, y: 0, scale: 1 }
-                                : { scale: 0.98, opacity: 0, y: 24 }
-                        }
-                        transition={
-                            prefersReducedMotion
-                                ? { duration: 0.01 }
-                                : { type: 'spring', damping: 30, stiffness: 280 }
-                        }
-                        onClick={(event) => event.stopPropagation()}
-                        style={modalMaxHeight ? { maxHeight: modalMaxHeight } : undefined}
-                    >
-                        <div className="relative group">
-                            {/* Layer 0: Deep ambient glow */}
-                            <div
-                                className="absolute -inset-8 hidden rounded-[3rem] blur-3xl sm:block"
-                                style={{
-                                    background:
-                                        'radial-gradient(ellipse at center, rgba(139,92,246,0.15) 0%, rgba(139,92,246,0.05) 40%, transparent 70%)',
-                                }}
-                            />
-
-                            {/* Layer 1: Warm accent glow */}
-                            <div
-                                className="absolute -inset-4 hidden rounded-[2.5rem] blur-2xl sm:block"
-                                style={{
-                                    background:
-                                        'radial-gradient(ellipse at 30% 20%, rgba(206,162,119,0.18) 0%, transparent 55%)',
-                                }}
-                            />
-
-                            {/* Layer 2: Purple-gold glow ring */}
-                            <div
-                                className="absolute -inset-1 hidden rounded-[2.25rem] blur-lg sm:block"
-                                style={{
-                                    background:
-                                        'linear-gradient(135deg, var(--glow-color-1-hex, rgba(139,92,246,0.3)) 0%, var(--glow-color-2-hex, rgba(206,162,119,0.3)) 100%)',
-                                    opacity: 0.4,
-                                }}
-                            />
-
-                            {/* Layer 3: Gradient border frame */}
-                            <div className="absolute inset-0 rounded-[2rem] p-px overflow-hidden">
+                    <div className="flex min-h-full items-center justify-center px-4 py-4 sm:px-6 sm:py-6 lg:p-8">
+                        <motion.div
+                            data-testid="for-patients-modal-shell"
+                            className="relative w-full sm:max-w-2xl"
+                            initial={
+                                prefersReducedMotion
+                                    ? { opacity: 1, y: 0, scale: 1 }
+                                    : { scale: 0.96, opacity: 0, y: 32 }
+                            }
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={
+                                prefersReducedMotion
+                                    ? { opacity: 0, y: 0, scale: 1 }
+                                    : { scale: 0.98, opacity: 0, y: 24 }
+                            }
+                            transition={
+                                prefersReducedMotion
+                                    ? { duration: 0.01 }
+                                    : { type: 'spring', damping: 30, stiffness: 280 }
+                            }
+                            onClick={(event) => event.stopPropagation()}
+                            style={modalMaxHeight ? { maxHeight: modalMaxHeight } : undefined}
+                        >
+                            <div className="relative group">
+                                {/* Layer 0: Deep ambient glow */}
                                 <div
-                                    className="w-full h-full rounded-[2rem]"
+                                    className="absolute -inset-8 hidden rounded-[3rem] blur-3xl sm:block"
                                     style={{
                                         background:
-                                            'linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206,162,119,0.35) 100%)',
+                                            'radial-gradient(ellipse at center, rgba(139,92,246,0.15) 0%, rgba(139,92,246,0.05) 40%, transparent 70%)',
                                     }}
                                 />
-                            </div>
 
-                            {/* Layer 4: Main glass panel */}
-                            <div
-                                ref={modalRef}
-                                className="relative overflow-hidden rounded-[1.75rem] border border-primary/10 bg-gradient-medical shadow-2xl sm:rounded-[2rem]"
-                                role="dialog"
-                                aria-modal="true"
-                                aria-labelledby="patient-modal-title"
-                            >
-                                <div className="relative z-10 flex max-h-[calc(100dvh-2rem)] flex-col sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)]">
+                                {/* Layer 1: Warm accent glow */}
+                                <div
+                                    className="absolute -inset-4 hidden rounded-[2.5rem] blur-2xl sm:block"
+                                    style={{
+                                        background:
+                                            'radial-gradient(ellipse at 30% 20%, rgba(206,162,119,0.18) 0%, transparent 55%)',
+                                    }}
+                                />
+
+                                {/* Layer 2: Purple-gold glow ring */}
+                                <div
+                                    className="absolute -inset-1 hidden rounded-[2.25rem] blur-lg sm:block"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, var(--glow-color-1-hex, rgba(139,92,246,0.3)) 0%, var(--glow-color-2-hex, rgba(206,162,119,0.3)) 100%)',
+                                        opacity: 0.4,
+                                    }}
+                                />
+
+                                {/* Layer 3: Gradient border frame */}
+                                <div className="absolute inset-0 rounded-[2rem] p-px overflow-hidden">
                                     <div
-                                        className="flex max-h-[calc(100dvh-2rem)] flex-col rounded-[1.75rem] bg-[rgba(255,253,250,0.95)] supports-[backdrop-filter:blur(0px)]:bg-gradient-to-br supports-[backdrop-filter:blur(0px)]:from-white/50 supports-[backdrop-filter:blur(0px)]:via-white/35 supports-[backdrop-filter:blur(0px)]:to-white/45 supports-[backdrop-filter:blur(0px)]:backdrop-blur-2xl dark:bg-[rgba(37,27,25,0.92)] dark:supports-[backdrop-filter:blur(0px)]:from-white/12 dark:supports-[backdrop-filter:blur(0px)]:via-white/6 dark:supports-[backdrop-filter:blur(0px)]:to-white/18 sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)] sm:rounded-[2rem]"
+                                        className="w-full h-full rounded-[2rem]"
                                         style={{
-                                            boxShadow:
-                                                '0 25px 60px -12px rgba(0,0,0,0.15), 0 12px 24px -8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.1)',
-                                            WebkitBackdropFilter: 'blur(24px)',
-                                            maxHeight: modalMaxHeight,
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206,162,119,0.35) 100%)',
                                         }}
-                                    >
-                                        {/* Inner radial highlights */}
+                                    />
+                                </div>
+
+                                {/* Layer 4: Main glass panel */}
+                                <div
+                                    ref={modalRef}
+                                    className="relative overflow-hidden rounded-[1.75rem] border border-primary/10 bg-gradient-medical shadow-2xl sm:rounded-[2rem]"
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-labelledby="patient-modal-title"
+                                >
+                                    <div className="relative z-10 flex max-h-[calc(100dvh-2rem)] flex-col sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)]">
                                         <div
-                                            className="pointer-events-none absolute inset-0 rounded-[1.75rem] sm:rounded-[2rem]"
+                                            className="flex max-h-[calc(100dvh-2rem)] flex-col rounded-[1.75rem] bg-[rgba(255,253,250,0.95)] supports-[backdrop-filter:blur(0px)]:bg-gradient-to-br supports-[backdrop-filter:blur(0px)]:from-white/50 supports-[backdrop-filter:blur(0px)]:via-white/35 supports-[backdrop-filter:blur(0px)]:to-white/45 supports-[backdrop-filter:blur(0px)]:backdrop-blur-2xl dark:bg-[rgba(37,27,25,0.92)] dark:supports-[backdrop-filter:blur(0px)]:from-white/12 dark:supports-[backdrop-filter:blur(0px)]:via-white/6 dark:supports-[backdrop-filter:blur(0px)]:to-white/18 sm:max-h-[calc(100dvh-3rem)] lg:max-h-[calc(100dvh-4rem)] sm:rounded-[2rem]"
                                             style={{
-                                                background:
-                                                    'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206,162,119,0.06) 0%, transparent 40%)',
+                                                boxShadow:
+                                                    '0 25px 60px -12px rgba(0,0,0,0.15), 0 12px 24px -8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.1)',
+                                                WebkitBackdropFilter: 'blur(24px)',
+                                                maxHeight: modalMaxHeight,
                                             }}
-                                        />
-
-                                        {/* Noise texture overlay */}
-                                        <div
-                                            className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block sm:rounded-[2rem]"
-                                            style={{
-                                                backgroundImage:
-                                                    "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-                                                opacity: 0.03,
-                                            }}
-                                        />
-
-                                        {/* Top accent line */}
-                                        <motion.div
-                                            className="absolute top-0 inset-x-0 h-px"
-                                            initial={prefersReducedMotion ? false : { scaleX: 0 }}
-                                            animate={{ scaleX: 1 }}
-                                            transition={{
-                                                duration: prefersReducedMotion ? 0.01 : 1.2,
-                                                delay: 0.3,
-                                                ease: 'easeOut',
-                                            }}
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.35) 20%, rgba(206,162,119,0.4) 80%, transparent 100%)',
-                                            }}
-                                        />
-
-                                        {/* Header */}
-                                        <div className="flex items-start justify-between gap-4 p-5 pb-0 sm:p-7 sm:pb-0 lg:p-9 lg:pb-0">
-                                            <div className="flex min-w-0 items-start gap-4 pr-3 sm:gap-5 sm:pr-10">
-                                                <div className="relative flex-shrink-0">
-                                                    {/* Icon ambient glow */}
-                                                    <div
-                                                        className="absolute -inset-4 rounded-full blur-xl"
-                                                        style={{
-                                                            background: `radial-gradient(circle, ${gradient.from} 0%, transparent 70%)`,
-                                                            opacity: 0.65,
-                                                        }}
-                                                    />
-                                                    <SharedElement
-                                                        layoutId={`for-patients-icon-${selectedContent.sharedLayoutKey}`}
-                                                    >
-                                                        <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/50 dark:ring-[#b59468]/30 shadow-lg shadow-[#cea277]/10">
-                                                            <IconComp
-                                                                className={colorClass}
-                                                                size={30}
-                                                            />
-                                                        </div>
-                                                    </SharedElement>
-                                                </div>
-                                                <div>
-                                                    <SharedElement
-                                                        layoutId={`for-patients-title-${selectedContent.sharedLayoutKey}`}
-                                                    >
-                                                        <h2
-                                                            id="patient-modal-title"
-                                                            className="font-script text-lg font-semibold uppercase leading-tight tracking-[0.18em] text-foreground sm:text-xl lg:text-2xl"
-                                                            style={{
-                                                                fontFamily:
-                                                                    forPatientsDescriptionFontFamily,
-                                                            }}
-                                                        >
-                                                            {selectedContent.title}
-                                                        </h2>
-                                                    </SharedElement>
-                                                    {/* Decorative gold accent line */}
-                                                    <motion.div
-                                                        className="mt-3 h-px w-20 relative overflow-hidden"
-                                                        initial={{ scaleX: 0, originX: 0 }}
-                                                        animate={{ scaleX: 1 }}
-                                                        transition={{
-                                                            duration: 0.8,
-                                                            delay: 0.4,
-                                                            ease: 'easeOut',
-                                                        }}
-                                                    >
-                                                        <div
-                                                            className="absolute inset-0"
-                                                            style={{
-                                                                background:
-                                                                    'linear-gradient(90deg, rgba(206,162,119,0.6) 0%, rgba(139,92,246,0.3) 60%, transparent 100%)',
-                                                            }}
-                                                        />
-                                                    </motion.div>
-                                                </div>
-                                            </div>
-                                            <motion.button
-                                                ref={closeButtonRef}
-                                                onClick={handleCloseModal}
-                                                className="mt-0.5 flex items-center justify-center rounded-full border border-white/20 bg-white/20 shadow-sm transition-colors duration-300 hover:bg-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 dark:bg-white/5 dark:hover:bg-white/10"
-                                                whileHover={
-                                                    prefersReducedMotion
-                                                        ? undefined
-                                                        : { scale: 1.05, rotate: 90 }
-                                                }
-                                                whileTap={
-                                                    prefersReducedMotion
-                                                        ? undefined
-                                                        : { scale: 0.94 }
-                                                }
-                                                aria-label={t('buttons.close')}
-                                                style={{ width: '48px', height: '48px' }}
-                                            >
-                                                <X className="w-4.5 h-4.5 text-foreground/50" />
-                                            </motion.button>
-                                        </div>
-
-                                        {/* Separator */}
-                                        <div className="mx-5 mt-4 sm:mx-7 sm:mt-5 lg:mx-9">
+                                        >
+                                            {/* Inner radial highlights */}
                                             <div
-                                                className="h-px"
+                                                className="pointer-events-none absolute inset-0 rounded-[1.75rem] sm:rounded-[2rem]"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.2) 20%, rgba(255,255,255,0.15) 50%, rgba(206,162,119,0.2) 80%, transparent 100%)',
+                                                        'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206,162,119,0.06) 0%, transparent 40%)',
                                                 }}
                                             />
-                                        </div>
 
-                                        {/* Content area */}
-                                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pt-4 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#cea277]/20 [-webkit-overflow-scrolling:touch] sm:p-7 sm:pt-5 lg:p-9 lg:pt-6">
-                                            {selectedContent.summary && (
-                                                <motion.p
-                                                    className="text-foreground/80 text-base sm:text-lg leading-relaxed mb-7 font-medium tracking-wide text-justify"
-                                                    style={{
-                                                        textShadow: '0 1px 2px rgba(0,0,0,0.04)',
-                                                        fontFamily:
-                                                            forPatientsDescriptionFontFamily,
-                                                    }}
-                                                    initial={
+                                            {/* Noise texture overlay */}
+                                            <div
+                                                className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block sm:rounded-[2rem]"
+                                                style={{
+                                                    backgroundImage:
+                                                        "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+                                                    opacity: 0.03,
+                                                }}
+                                            />
+
+                                            {/* Top accent line */}
+                                            <motion.div
+                                                className="absolute top-0 inset-x-0 h-px"
+                                                initial={
+                                                    prefersReducedMotion ? false : { scaleX: 0 }
+                                                }
+                                                animate={{ scaleX: 1 }}
+                                                transition={{
+                                                    duration: prefersReducedMotion ? 0.01 : 1.2,
+                                                    delay: 0.3,
+                                                    ease: 'easeOut',
+                                                }}
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.35) 20%, rgba(206,162,119,0.4) 80%, transparent 100%)',
+                                                }}
+                                            />
+
+                                            {/* Header */}
+                                            <div className="flex items-start justify-between gap-4 p-5 pb-0 sm:p-7 sm:pb-0 lg:p-9 lg:pb-0">
+                                                <div className="flex min-w-0 items-start gap-4 pr-3 sm:gap-5 sm:pr-10">
+                                                    <div className="relative flex-shrink-0">
+                                                        {/* Icon ambient glow */}
+                                                        <div
+                                                            className="absolute -inset-4 rounded-full blur-xl"
+                                                            style={{
+                                                                background: `radial-gradient(circle, ${gradient.from} 0%, transparent 70%)`,
+                                                                opacity: 0.65,
+                                                            }}
+                                                        />
+                                                        <SharedElement
+                                                            layoutId={`for-patients-icon-${selectedContent.sharedLayoutKey}`}
+                                                        >
+                                                            <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/50 dark:ring-[#b59468]/30 shadow-lg shadow-[#cea277]/10">
+                                                                <IconComp
+                                                                    className={colorClass}
+                                                                    size={30}
+                                                                />
+                                                            </div>
+                                                        </SharedElement>
+                                                    </div>
+                                                    <div>
+                                                        <SharedElement
+                                                            layoutId={`for-patients-title-${selectedContent.sharedLayoutKey}`}
+                                                        >
+                                                            <h2
+                                                                id="patient-modal-title"
+                                                                className="font-script text-lg font-semibold uppercase leading-tight tracking-[0.18em] text-foreground sm:text-xl lg:text-2xl"
+                                                                style={{
+                                                                    fontFamily:
+                                                                        forPatientsDescriptionFontFamily,
+                                                                }}
+                                                            >
+                                                                {selectedContent.title}
+                                                            </h2>
+                                                        </SharedElement>
+                                                        {/* Decorative gold accent line */}
+                                                        <motion.div
+                                                            className="mt-3 h-px w-20 relative overflow-hidden"
+                                                            initial={{ scaleX: 0, originX: 0 }}
+                                                            animate={{ scaleX: 1 }}
+                                                            transition={{
+                                                                duration: 0.8,
+                                                                delay: 0.4,
+                                                                ease: 'easeOut',
+                                                            }}
+                                                        >
+                                                            <div
+                                                                className="absolute inset-0"
+                                                                style={{
+                                                                    background:
+                                                                        'linear-gradient(90deg, rgba(206,162,119,0.6) 0%, rgba(139,92,246,0.3) 60%, transparent 100%)',
+                                                                }}
+                                                            />
+                                                        </motion.div>
+                                                    </div>
+                                                </div>
+                                                <motion.button
+                                                    ref={closeButtonRef}
+                                                    onClick={handleCloseModal}
+                                                    className="mt-0.5 flex items-center justify-center rounded-full border border-white/20 bg-white/20 shadow-sm transition-colors duration-300 hover:bg-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 dark:bg-white/5 dark:hover:bg-white/10"
+                                                    whileHover={
                                                         prefersReducedMotion
-                                                            ? false
-                                                            : { opacity: 0, y: 12 }
+                                                            ? undefined
+                                                            : { scale: 1.05, rotate: 90 }
                                                     }
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{
-                                                        duration: prefersReducedMotion ? 0.01 : 0.5,
-                                                        delay: 0.2,
-                                                    }}
+                                                    whileTap={
+                                                        prefersReducedMotion
+                                                            ? undefined
+                                                            : { scale: 0.94 }
+                                                    }
+                                                    aria-label={t('buttons.close')}
+                                                    style={{ width: '48px', height: '48px' }}
                                                 >
-                                                    {selectedContent.summary}
-                                                </motion.p>
-                                            )}
-                                            {selectedContent.content && (
-                                                <motion.div
-                                                    className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-[0.9375rem] leading-[1.8] text-justify [&_p]:mb-5 [&_ul]:mb-5 [&_ol]:mb-5 [&_li]:mb-1.5 [&_h2]:font-script [&_h2]:tracking-wider [&_h2]:text-foreground/90 [&_h3]:font-script [&_h3]:tracking-wider [&_h3]:text-foreground/85 [&_strong]:text-foreground/90 [&_a]:text-[#cea277] [&_a]:underline-offset-2 [&_a]:decoration-[#cea277]/30 [&_a:hover]:decoration-[#cea277]/60 [&_blockquote]:border-l-[#cea277]/30 [&_blockquote]:bg-[#cea277]/[0.04] [&_blockquote]:rounded-r-xl [&_blockquote]:py-3 [&_blockquote]:px-5"
+                                                    <X className="w-4.5 h-4.5 text-foreground/50" />
+                                                </motion.button>
+                                            </div>
+
+                                            {/* Separator */}
+                                            <div className="mx-5 mt-4 sm:mx-7 sm:mt-5 lg:mx-9">
+                                                <div
+                                                    className="h-px"
                                                     style={{
-                                                        whiteSpace: 'pre-wrap',
-                                                        fontFamily:
-                                                            forPatientsDescriptionFontFamily,
-                                                    }}
-                                                    dangerouslySetInnerHTML={{
-                                                        __html: selectedContent.content.replace(
-                                                            /\n/g,
-                                                            '<br/>'
-                                                        ),
-                                                    }}
-                                                    initial={
-                                                        prefersReducedMotion
-                                                            ? false
-                                                            : { opacity: 0, y: 16 }
-                                                    }
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{
-                                                        duration: prefersReducedMotion ? 0.01 : 0.6,
-                                                        delay: 0.3,
+                                                        background:
+                                                            'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.2) 20%, rgba(255,255,255,0.15) 50%, rgba(206,162,119,0.2) 80%, transparent 100%)',
                                                     }}
                                                 />
-                                            )}
-                                            {!selectedContent.content &&
-                                                !selectedContent.summary && (
-                                                    <motion.div
-                                                        className="text-center py-12"
+                                            </div>
+
+                                            {/* Content area */}
+                                            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pt-4 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#cea277]/20 [-webkit-overflow-scrolling:touch] sm:p-7 sm:pt-5 lg:p-9 lg:pt-6">
+                                                {selectedContent.summary && (
+                                                    <motion.p
+                                                        className="text-foreground/80 text-base sm:text-lg leading-relaxed mb-7 font-medium tracking-wide text-justify"
+                                                        style={{
+                                                            textShadow:
+                                                                '0 1px 2px rgba(0,0,0,0.04)',
+                                                            fontFamily:
+                                                                forPatientsDescriptionFontFamily,
+                                                        }}
                                                         initial={
                                                             prefersReducedMotion
                                                                 ? false
-                                                                : { opacity: 0 }
+                                                                : { opacity: 0, y: 12 }
                                                         }
-                                                        animate={{ opacity: 1 }}
+                                                        animate={{ opacity: 1, y: 0 }}
                                                         transition={{
                                                             duration: prefersReducedMotion
                                                                 ? 0.01
                                                                 : 0.5,
-                                                            delay: 0.3,
+                                                            delay: 0.2,
                                                         }}
                                                     >
-                                                        <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-[#fff7ea]/60 to-[#f9ebd7]/60 flex items-center justify-center ring-1 ring-[#d6c0a0]/20">
-                                                            <FileText className="w-5 h-5 text-[#cea277]/60" />
-                                                        </div>
-                                                        <p className="text-foreground/45 text-sm italic tracking-wide">
-                                                            {t(
-                                                                'patients.noContentYet',
-                                                                'Detailed information coming soon.'
-                                                            )}
-                                                        </p>
-                                                    </motion.div>
+                                                        {selectedContent.summary}
+                                                    </motion.p>
                                                 )}
-                                        </div>
-
-                                        {/* Footer */}
-                                        <div className="px-5 pb-5 sm:px-7 sm:pb-7 lg:px-9 lg:pb-9">
-                                            {/* Top border with gradient */}
-                                            <div
-                                                className="h-px mb-5"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.2) 20%, rgba(255,255,255,0.15) 50%, rgba(206,162,119,0.2) 80%, transparent 100%)',
-                                                }}
-                                            />
-                                            <div className="flex items-center justify-center gap-4">
-                                                <div className="h-px w-10 bg-gradient-to-r from-transparent to-[#cea277]/25" />
-                                                <div className="flex items-center gap-1.5">
-                                                    <div className="w-1 h-1 rounded-full bg-[#cea277]/30" />
-                                                    <div className="w-1.5 h-1.5 rounded-full bg-[#cea277]/45" />
-                                                    <div className="w-1 h-1 rounded-full bg-[#cea277]/30" />
-                                                </div>
-                                                <div className="h-px w-10 bg-gradient-to-l from-transparent to-[#cea277]/25" />
+                                                {selectedContent.content && (
+                                                    <motion.div
+                                                        className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-[0.9375rem] leading-[1.8] text-justify [&_p]:mb-5 [&_ul]:mb-5 [&_ol]:mb-5 [&_li]:mb-1.5 [&_h2]:font-script [&_h2]:tracking-wider [&_h2]:text-foreground/90 [&_h3]:font-script [&_h3]:tracking-wider [&_h3]:text-foreground/85 [&_strong]:text-foreground/90 [&_a]:text-[#cea277] [&_a]:underline-offset-2 [&_a]:decoration-[#cea277]/30 [&_a:hover]:decoration-[#cea277]/60 [&_blockquote]:border-l-[#cea277]/30 [&_blockquote]:bg-[#cea277]/[0.04] [&_blockquote]:rounded-r-xl [&_blockquote]:py-3 [&_blockquote]:px-5"
+                                                        style={{
+                                                            whiteSpace: 'pre-wrap',
+                                                            fontFamily:
+                                                                forPatientsDescriptionFontFamily,
+                                                        }}
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: selectedContent.content.replace(
+                                                                /\n/g,
+                                                                '<br/>'
+                                                            ),
+                                                        }}
+                                                        initial={
+                                                            prefersReducedMotion
+                                                                ? false
+                                                                : { opacity: 0, y: 16 }
+                                                        }
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        transition={{
+                                                            duration: prefersReducedMotion
+                                                                ? 0.01
+                                                                : 0.6,
+                                                            delay: 0.3,
+                                                        }}
+                                                    />
+                                                )}
+                                                {!selectedContent.content &&
+                                                    !selectedContent.summary && (
+                                                        <motion.div
+                                                            className="text-center py-12"
+                                                            initial={
+                                                                prefersReducedMotion
+                                                                    ? false
+                                                                    : { opacity: 0 }
+                                                            }
+                                                            animate={{ opacity: 1 }}
+                                                            transition={{
+                                                                duration: prefersReducedMotion
+                                                                    ? 0.01
+                                                                    : 0.5,
+                                                                delay: 0.3,
+                                                            }}
+                                                        >
+                                                            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-[#fff7ea]/60 to-[#f9ebd7]/60 flex items-center justify-center ring-1 ring-[#d6c0a0]/20">
+                                                                <FileText className="w-5 h-5 text-[#cea277]/60" />
+                                                            </div>
+                                                            <p className="text-foreground/45 text-sm italic tracking-wide">
+                                                                {t(
+                                                                    'patients.noContentYet',
+                                                                    'Detailed information coming soon.'
+                                                                )}
+                                                            </p>
+                                                        </motion.div>
+                                                    )}
                                             </div>
-                                        </div>
 
-                                        {/* Entrance shimmer */}
-                                        {!prefersReducedMotion ? (
+                                            {/* Footer */}
+                                            <div className="px-5 pb-5 sm:px-7 sm:pb-7 lg:px-9 lg:pb-9">
+                                                {/* Top border with gradient */}
+                                                <div
+                                                    className="h-px mb-5"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.2) 20%, rgba(255,255,255,0.15) 50%, rgba(206,162,119,0.2) 80%, transparent 100%)',
+                                                    }}
+                                                />
+                                                <div className="flex items-center justify-center gap-4">
+                                                    <div className="h-px w-10 bg-gradient-to-r from-transparent to-[#cea277]/25" />
+                                                    <div className="flex items-center gap-1.5">
+                                                        <div className="w-1 h-1 rounded-full bg-[#cea277]/30" />
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-[#cea277]/45" />
+                                                        <div className="w-1 h-1 rounded-full bg-[#cea277]/30" />
+                                                    </div>
+                                                    <div className="h-px w-10 bg-gradient-to-l from-transparent to-[#cea277]/25" />
+                                                </div>
+                                            </div>
+
+                                            {/* Entrance shimmer */}
+                                            {!prefersReducedMotion ? (
+                                                <motion.div
+                                                    className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block sm:rounded-[2rem]"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.1) 45%, rgba(206,162,119,0.04) 50%, rgba(255,255,255,0.1) 55%, transparent 65%)',
+                                                    }}
+                                                    initial={{ x: '-100%' }}
+                                                    animate={{ x: '200%' }}
+                                                    transition={{
+                                                        duration: 2.5,
+                                                        delay: 0.6,
+                                                        ease: 'easeInOut',
+                                                    }}
+                                                />
+                                            ) : null}
+
+                                            {/* Bottom accent line */}
                                             <motion.div
-                                                className="pointer-events-none absolute inset-0 hidden rounded-[1.75rem] sm:block sm:rounded-[2rem]"
+                                                className="absolute bottom-0 inset-x-0 h-px"
+                                                initial={
+                                                    prefersReducedMotion ? false : { scaleX: 0 }
+                                                }
+                                                animate={{ scaleX: 1 }}
+                                                transition={{
+                                                    duration: prefersReducedMotion ? 0.01 : 1.2,
+                                                    delay: 0.5,
+                                                    ease: 'easeOut',
+                                                }}
                                                 style={{
                                                     background:
-                                                        'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.1) 45%, rgba(206,162,119,0.04) 50%, rgba(255,255,255,0.1) 55%, transparent 65%)',
-                                                }}
-                                                initial={{ x: '-100%' }}
-                                                animate={{ x: '200%' }}
-                                                transition={{
-                                                    duration: 2.5,
-                                                    delay: 0.6,
-                                                    ease: 'easeInOut',
+                                                        'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.25) 30%, rgba(139,92,246,0.2) 70%, transparent 100%)',
                                                 }}
                                             />
-                                        ) : null}
-
-                                        {/* Bottom accent line */}
-                                        <motion.div
-                                            className="absolute bottom-0 inset-x-0 h-px"
-                                            initial={prefersReducedMotion ? false : { scaleX: 0 }}
-                                            animate={{ scaleX: 1 }}
-                                            transition={{
-                                                duration: prefersReducedMotion ? 0.01 : 1.2,
-                                                delay: 0.5,
-                                                ease: 'easeOut',
-                                            }}
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.25) 30%, rgba(139,92,246,0.2) 70%, transparent 100%)',
-                                            }}
-                                        />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    </div>
                 </motion.div>
             </AnimatePresence>
         );
