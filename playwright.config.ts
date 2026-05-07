@@ -71,6 +71,15 @@ export default defineConfig({
             name: 'firefox-desktop',
             use: { ...devices['Desktop Firefox'] },
         },
+        {
+            name: 'firefox-mobile',
+            use: {
+                browserName: 'firefox',
+                viewport: { width: 393, height: 852 },
+                hasTouch: true,
+                userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:124.0) Gecko/124.0 Firefox/124.0',
+            },
+        },
 
         {
             name: 'safari-desktop',

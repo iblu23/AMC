@@ -1679,6 +1679,8 @@ export interface SeoQaData {
         openGraphCoverage: number;
         hreflangCoverage: number;
         ssrPassRate: number;
+        /** 0–100: percentage of citation sources with consistent NAP data. */
+        citationConsistencyScore?: number;
     };
     monitors: {
         crawlStatus: Record<string, number>;

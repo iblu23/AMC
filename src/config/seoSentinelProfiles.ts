@@ -14,6 +14,8 @@ export interface SeoSentinelProfileConfig {
         slug: number;
         schema: number;
         hreflang: number;
+        aggregateRating?: number;
+        focusKeywordCluster?: number;
     };
     thresholds: {
         green: number;
@@ -94,8 +96,10 @@ export const SEO_SENTINEL_PROFILE_CONFIGS: Record<SeoSentinelProfile, SeoSentine
             metaDescription: 14,
             h1: 10,
             slug: 10,
-            schema: 26,
-            hreflang: 26,
+            schema: 23,
+            hreflang: 23,
+            aggregateRating: 4,
+            focusKeywordCluster: 2,
         },
         thresholds: {
             green: 82,

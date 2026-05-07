@@ -11,6 +11,11 @@ import {
 } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { createHash, randomBytes } from 'crypto';
+import { db } from '@/db/drizzle';
+import { reviewRequests, reviewAutomationConfig } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { log as logger } from '@/lib/logger';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -56,6 +61,56 @@ export const PUT = withErrorHandling(
             );
 
             const { rows } = await query('SELECT * FROM bookings WHERE id = $1', [parsedParams.id]);
+
+            // ── Review-request automation trigger ─────────────────────────────
+            if (status === 'completed') {
+                const booking = rows[0] as { customer_email?: string } | undefined;
+                const email = booking?.customer_email;
+                if (email) {
+                    // Fire-and-forget: don't let failures block the response
+                    void (async () => {
+                        try {
+                            const config = await db
+                                .select()
+                                .from(reviewAutomationConfig)
+                                .where(eq(reviewAutomationConfig.id, 1))
+                                .limit(1);
+                            const cfg = config[0];
+                            // Only queue if automation is enabled
+                            if (!cfg?.isEnabled) return;
+
+                            const emailHash = createHash('sha256').update(email).digest('hex');
+
+                            // Check how many requests already exist for this email
+                            const existing = await db
+                                .select()
+                                .from(reviewRequests)
+                                .where(eq(reviewRequests.patientEmailHash, emailHash));
+
+                            const maxRequests = cfg.maxRequestsPerPatient ?? 2;
+                            if (existing.length >= maxRequests) return;
+
+                            const unsubscribeToken = randomBytes(32).toString('hex');
+
+                            await db.insert(reviewRequests).values({
+                                bookingId: parseInt(parsedParams.id, 10) || null,
+                                patientEmailHash: emailHash,
+                                channel: 'email',
+                                status: 'pending',
+                                gdprConsentConfirmed: cfg.requireGdprMarketing ? 0 : 1,
+                                unsubscribeToken,
+                            });
+
+                            logger.info('Review request queued', {
+                                bookingId: parsedParams.id,
+                            });
+                        } catch (err) {
+                            logger.error('Failed to queue review request', { err });
+                        }
+                    })();
+                }
+            }
+
             return NextResponse.json({ success: true, data: rows[0] });
         } catch (error) {
             if (error instanceof ZodError) {

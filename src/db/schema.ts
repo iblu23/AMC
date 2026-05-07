@@ -2060,6 +2060,8 @@ export const contentLocations = pgTable(
         deletedAt: timestamp('deleted_at'),
         deletedBy: integer('deleted_by').references(() => adminUsers.id),
         lastEditedBy: integer('last_edited_by').references(() => adminUsers.id),
+        scheduledPublishAt: timestamp('scheduled_publish_at'),
+        autoExpireAt: timestamp('auto_expire_at'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
@@ -2075,6 +2077,8 @@ export const contentLocations = pgTable(
         statusIdx: index('content_locations_status_idx').on(table.aiContentStatus),
         deletedIdx: index('content_locations_is_deleted_idx').on(table.isDeleted),
         publishedIdx: index('content_locations_is_published_idx').on(table.isPublished),
+        schedIdx: index('content_locations_sched_idx').on(table.scheduledPublishAt),
+        expireIdx: index('content_locations_expire_idx').on(table.autoExpireAt),
     })
 );
 
@@ -3498,5 +3502,132 @@ export const partners = pgTable(
     },
     (table) => ({
         activeOrderIdx: index('partners_active_order_idx').on(table.isActive, table.orderIndex),
+    })
+);
+
+// ─── Local SEO Dominance Tables ──────────────────────────────────────────────
+
+// Clinic NAP Settings — single-row table replacing hardcoded seoConfig.ts NAP
+export const clinicNapSettings = pgTable('clinic_nap_settings', {
+    id: serial('id').primaryKey(),
+    clinicName: text('clinic_name').notNull().default('ART MEDICAL CENTER AMC'),
+    legalName: text('legal_name'),
+    email: text('email'),
+    phonePrimary: text('phone_primary'),
+    phonePrimaryFormatted: text('phone_primary_formatted'),
+    phoneSecondary: text('phone_secondary'),
+    phoneSecondaryFormatted: text('phone_secondary_formatted'),
+    streetAddress: text('street_address'),
+    addressLocality: text('address_locality'),
+    addressRegion: text('address_region'),
+    postalCode: text('postal_code'),
+    addressCountry: text('address_country').default('PL'),
+    latitude: decimal('latitude', { precision: 11, scale: 8 }),
+    longitude: decimal('longitude', { precision: 11, scale: 8 }),
+    openingHours: json('opening_hours'),
+    priceRange: text('price_range'),
+    foundingDate: text('founding_date'),
+    mapUrl: text('map_url'),
+    logoUrl: text('logo_url'),
+    socialLinks: json('social_links'),
+    gbpAccountId: text('gbp_account_id'),
+    gbpLocationId: text('gbp_location_id'),
+    gbpRefreshTokenEnc: text('gbp_refresh_token_enc'),
+    gbpLastSyncedAt: timestamp('gbp_last_synced_at'),
+    gbpSyncStatus: text('gbp_sync_status'),
+    gbpNapDiff: json('gbp_nap_diff'),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    updatedBy: integer('updated_by'),
+});
+
+// Citation Sources — directory NAP consistency tracking
+export const citationSources = pgTable(
+    'citation_sources',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        url: text('url').notNull(),
+        category: text('category').notNull().default('general'),
+        napStatus: text('nap_status').notNull().default('unchecked'),
+        lastCheckedAt: timestamp('last_checked_at'),
+        listedName: text('listed_name'),
+        listedPhone: text('listed_phone'),
+        listedAddress: text('listed_address'),
+        notes: text('notes'),
+        isMonitored: integer('is_monitored').notNull().default(1),
+        orderIndex: integer('order_index').notNull().default(0),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        urlIdx: uniqueIndex('citation_sources_url_idx').on(table.url),
+        statusIdx: index('citation_sources_status_idx').on(table.napStatus),
+        categoryIdx: index('citation_sources_category_idx').on(table.category),
+    })
+);
+
+// Review Automation Config — single-row configuration
+export const reviewAutomationConfig = pgTable('review_automation_config', {
+    id: serial('id').primaryKey(),
+    isEnabled: integer('is_enabled').notNull().default(0),
+    delayDays: integer('delay_days').notNull().default(7),
+    gbpReviewLink: text('gbp_review_link'),
+    emailSubject: text('email_subject').notNull().default('Jak oceniasz wizytę w AMC?'),
+    emailTemplateHtml: text('email_template_html'),
+    emailTemplateText: text('email_template_text'),
+    requireGdprMarketing: integer('require_gdpr_marketing').notNull().default(1),
+    maxRequestsPerPatient: integer('max_requests_per_patient').notNull().default(1),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    updatedBy: integer('updated_by'),
+});
+
+// Review Requests — post-visit review request tracking (no raw PII)
+export const reviewRequests = pgTable(
+    'review_requests',
+    {
+        id: serial('id').primaryKey(),
+        bookingId: integer('booking_id'),
+        patientEmailHash: text('patient_email_hash').notNull(),
+        channel: text('channel').notNull().default('email'),
+        status: text('status').notNull().default('pending'),
+        gdprConsentConfirmed: integer('gdpr_consent_confirmed').notNull().default(0),
+        sentAt: timestamp('sent_at'),
+        openedAt: timestamp('opened_at'),
+        completedAt: timestamp('completed_at'),
+        unsubscribeToken: text('unsubscribe_token'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        bookingIdx: index('review_requests_booking_idx').on(table.bookingId),
+        statusIdx: index('review_requests_status_idx').on(table.status),
+        hashIdx: index('review_requests_hash_idx').on(table.patientEmailHash),
+        tokenIdx: uniqueIndex('review_requests_token_idx').on(table.unsubscribeToken),
+    })
+);
+
+// Keyword Clusters — structured keyword management per entity/location
+export const keywordClusters = pgTable(
+    'keyword_clusters',
+    {
+        id: serial('id').primaryKey(),
+        clusterName: text('cluster_name').notNull(),
+        primaryKeyword: text('primary_keyword').notNull(),
+        variants: json('variants').$type<string[]>().notNull().default(sql`'[]'::json`),
+        entityType: text('entity_type'),
+        locationId: integer('location_id').references(() => locations.id, { onDelete: 'set null' }),
+        assignedContentLocationId: integer('assigned_content_location_id').references(
+            () => contentLocations.id,
+            { onDelete: 'set null' }
+        ),
+        searchVolumeEstimate: integer('search_volume_estimate'),
+        competitionLevel: text('competition_level'),
+        isActive: integer('is_active').notNull().default(1),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('keyword_clusters_entity_idx').on(table.entityType),
+        locationIdx: index('keyword_clusters_location_idx').on(table.locationId),
+        clIdx: index('keyword_clusters_cl_idx').on(table.assignedContentLocationId),
     })
 );

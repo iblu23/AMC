@@ -21,6 +21,28 @@ import {
 } from './seoConfig';
 import { buildJsonLdScriptTag } from '@/lib/jsonLd';
 import { buildLocalizedAbsoluteUrl, toLocalePrefixedPath } from '@/lib/localePublicPaths';
+import type { ClinicNap } from '@/server/services/clinicNapService';
+
+/** Merge DB-sourced NAP fields into the static SEO_CONFIG.clinic shape. */
+function resolveClinic(nap?: ClinicNap): typeof SEO_CONFIG.clinic {
+    if (!nap) return SEO_CONFIG.clinic;
+    return {
+        ...SEO_CONFIG.clinic,
+        name: nap.name,
+        legalName: nap.legalName,
+        email: nap.email,
+        phone: nap.phone,
+        phoneFormatted: nap.phoneFormatted,
+        address: nap.address,
+        geo: nap.geo,
+        openingHours: nap.openingHours as typeof SEO_CONFIG.clinic.openingHours,
+        priceRange: nap.priceRange,
+        mapUrl: nap.mapUrl,
+        logo: nap.logo,
+        foundingDate: nap.foundingDate,
+        socialLinks: nap.socialLinks as typeof SEO_CONFIG.clinic.socialLinks,
+    };
+}
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -77,8 +99,8 @@ function slugifyIdentifier(value: string): string {
 
 // ─── MedicalClinic Schema ───────────────────────────────────────────────────────
 
-export function buildMedicalClinicSchema(): JsonLd {
-    const { clinic } = SEO_CONFIG;
+export function buildMedicalClinicSchema(nap?: ClinicNap): JsonLd {
+    const clinic = resolveClinic(nap);
 
     return {
         '@context': 'https://schema.org',
@@ -155,8 +177,8 @@ export function buildMedicalClinicSchema(): JsonLd {
 
 // ─── LocalBusiness Schema (extended) ────────────────────────────────────────────
 
-export function buildLocalBusinessSchema(): JsonLd {
-    const { clinic } = SEO_CONFIG;
+export function buildLocalBusinessSchema(nap?: ClinicNap): JsonLd {
+    const clinic = resolveClinic(nap);
 
     return {
         '@context': 'https://schema.org',
@@ -197,7 +219,7 @@ export function buildLocalBusinessSchema(): JsonLd {
 
 // ─── Physician Schema ───────────────────────────────────────────────────────────
 
-export function buildPhysicianSchema(doctor: DoctorProfile): JsonLd {
+export function buildPhysicianSchema(doctor: DoctorProfile, nap?: ClinicNap): JsonLd {
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Physician',
@@ -214,7 +236,7 @@ export function buildPhysicianSchema(doctor: DoctorProfile): JsonLd {
         worksFor: {
             '@type': 'MedicalClinic',
             '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
-            name: SEO_CONFIG.clinic.name,
+            name: resolveClinic(nap).name,
         },
     };
 
@@ -262,12 +284,13 @@ export function buildPhysicianSchema(doctor: DoctorProfile): JsonLd {
 
 export function buildMedicalProcedureSchema(
     procedure: ProcedureDefinition,
-    options?: { locale?: string }
+    options?: { locale?: string; nap?: ClinicNap }
 ): JsonLd {
     const locale = options?.locale ?? 'pl';
     const origin = getSiteUrlForLocale(locale);
     const pageUrl = buildLocalizedAbsoluteUrl(`/procedures/${procedure.slug}`, locale);
     const physicianPage = `${origin}${toLocalePrefixedPath('/team/dr-artur-sliwinski', locale)}`;
+    const clinic = resolveClinic(options?.nap);
 
     const schema: JsonLd = {
         '@context': 'https://schema.org',
@@ -288,7 +311,7 @@ export function buildMedicalProcedureSchema(
         howPerformed: {
             '@type': 'MedicalClinic',
             '@id': `${origin}/#medical-clinic`,
-            name: SEO_CONFIG.clinic.name,
+            name: clinic.name,
         },
     };
 
@@ -366,11 +389,14 @@ export interface ProcedurePreparationData {
  */
 export function buildProcedurePreparationHowTo(
     data: ProcedurePreparationData,
-    options?: { locale?: string }
+    options?: { locale?: string; nap?: ClinicNap }
 ): JsonLd {
     const locale = options?.locale ?? 'pl';
     const origin = getSiteUrlForLocale(locale);
-    const pageUrl = buildLocalizedAbsoluteUrl(`/procedures/${data.procedureSlug}/preparation`, locale);
+    const pageUrl = buildLocalizedAbsoluteUrl(
+        `/procedures/${data.procedureSlug}/preparation`,
+        locale
+    );
 
     const schema: JsonLd = {
         '@context': 'https://schema.org',
@@ -423,7 +449,7 @@ export function buildProcedurePreparationHowTo(
         provider: {
             '@type': 'MedicalClinic',
             '@id': `${origin}/#medical-clinic`,
-            name: SEO_CONFIG.clinic.name,
+            name: resolveClinic(options?.nap).name,
         },
         // Audience - medical travelers
         audience: {
@@ -498,7 +524,7 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]): JsonLd {
 
 // ─── MedicalWebPage / Article Schema ────────────────────────────────────────────
 
-export function buildArticleSchema(article: ArticleMeta): JsonLd {
+export function buildArticleSchema(article: ArticleMeta, nap?: ClinicNap): JsonLd {
     return {
         '@context': 'https://schema.org',
         '@type': 'MedicalWebPage',
@@ -526,10 +552,10 @@ export function buildArticleSchema(article: ArticleMeta): JsonLd {
             : {}),
         publisher: {
             '@type': 'Organization',
-            name: SEO_CONFIG.clinic.name,
+            name: resolveClinic(nap).name,
             logo: {
                 '@type': 'ImageObject',
-                url: SEO_CONFIG.clinic.logo,
+                url: resolveClinic(nap).logo,
             },
         },
         image: article.image ? buildImageUrl(article.image) : SEO_CONFIG.defaultImage,
@@ -671,6 +697,14 @@ function buildLocationPlace(location: LocationData): JsonLd {
                   },
               }
             : {}),
+        ...(location.nearbyLandmarks && location.nearbyLandmarks.length > 0
+            ? {
+                  landmark: location.nearbyLandmarks.map((name) => ({
+                      '@type': 'LandmarkOrHistoricalBuilding',
+                      name,
+                  })),
+              }
+            : {}),
     };
 }
 
@@ -689,10 +723,10 @@ export interface LocationProcedureData extends ProcedureDefinition {
 export function buildLocationAwareProcedureSchema(
     procedure: LocationProcedureData,
     location?: LocationData,
-    options?: { locale?: string }
+    options?: { locale?: string; nap?: ClinicNap }
 ): JsonLd {
     const locale = options?.locale ?? 'pl';
-    const baseSchema = buildMedicalProcedureSchema(procedure, { locale });
+    const baseSchema = buildMedicalProcedureSchema(procedure, { locale, nap: options?.nap });
 
     if (!location) {
         return baseSchema;
@@ -712,25 +746,28 @@ export function buildLocationAwareProcedureSchema(
         url: pageUrl,
         mainEntityOfPage: pageUrl,
         // Add availableAt for location
-        availableAt: {
-            '@type': 'MedicalClinic',
-            '@id': `${buildLocalizedAbsoluteUrl(`/locations/${location.slug}`, locale)}#medical-clinic`,
-            name: SEO_CONFIG.clinic.name,
-            address: {
-                '@type': 'PostalAddress',
-                streetAddress: SEO_CONFIG.clinic.address.streetAddress,
-                addressLocality: SEO_CONFIG.clinic.address.addressLocality,
-                addressRegion: SEO_CONFIG.clinic.address.addressRegion,
-                postalCode: SEO_CONFIG.clinic.address.postalCode,
-                addressCountry: SEO_CONFIG.clinic.address.addressCountry,
-            },
-            geo: {
-                '@type': 'GeoCoordinates',
-                latitude: SEO_CONFIG.clinic.geo.latitude,
-                longitude: SEO_CONFIG.clinic.geo.longitude,
-            },
-            areaServed: locationPlace,
-        },
+        availableAt: ((): JsonLd => {
+            const _clinic = resolveClinic(options?.nap);
+            return {
+                '@type': 'MedicalClinic',
+                '@id': `${buildLocalizedAbsoluteUrl(`/locations/${location.slug}`, locale)}#medical-clinic`,
+                name: _clinic.name,
+                address: {
+                    '@type': 'PostalAddress',
+                    streetAddress: _clinic.address.streetAddress,
+                    addressLocality: _clinic.address.addressLocality,
+                    addressRegion: _clinic.address.addressRegion,
+                    postalCode: _clinic.address.postalCode,
+                    addressCountry: _clinic.address.addressCountry,
+                },
+                geo: {
+                    '@type': 'GeoCoordinates',
+                    latitude: _clinic.geo.latitude,
+                    longitude: _clinic.geo.longitude,
+                },
+                areaServed: locationPlace,
+            };
+        })(),
         // Add areaServed for the target location
         areaServed: locationPlace,
         contentLocation: locationPlace,
@@ -760,8 +797,8 @@ export function buildLocationAwareProcedureSchema(
 
 // ─── Service Area Schema ────────────────────────────────────────────────────────
 
-export function buildServiceAreaSchema(locations: LocationData[]): JsonLd {
-    const { clinic } = SEO_CONFIG;
+export function buildServiceAreaSchema(locations: LocationData[], nap?: ClinicNap): JsonLd {
+    const clinic = resolveClinic(nap);
 
     return {
         '@context': 'https://schema.org',
@@ -888,11 +925,20 @@ export function buildLocationFAQSchema(faqs: LocationFAQItem[], _location?: Loca
 
 // ─── Local Business Schema with Service Area ────────────────────────────────────
 
+export interface AggregateRatingData {
+    ratingValue: number;
+    reviewCount: number;
+    bestRating?: number;
+    worstRating?: number;
+}
+
 export function buildLocationLocalBusinessSchema(
     location?: LocationData,
-    procedureCount?: number
+    procedureCount?: number,
+    aggregateRating?: AggregateRatingData,
+    nap?: ClinicNap
 ): JsonLd {
-    const { clinic } = SEO_CONFIG;
+    const clinic = resolveClinic(nap);
     const locationPlace = location ? buildLocationPlace(location) : undefined;
 
     const schema: JsonLd = {
@@ -938,11 +984,41 @@ export function buildLocationLocalBusinessSchema(
             '@type': 'SpeakableSpecification',
             cssSelector: ['.clinic-name', '.clinic-description', '.clinic-contact'],
         },
+        ...(aggregateRating
+            ? {
+                  aggregateRating: {
+                      '@type': 'AggregateRating',
+                      ratingValue: aggregateRating.ratingValue,
+                      reviewCount: aggregateRating.reviewCount,
+                      bestRating: aggregateRating.bestRating ?? 5,
+                      worstRating: aggregateRating.worstRating ?? 1,
+                  },
+              }
+            : {}),
     };
 
     // Add service area for location pages
     if (location) {
-        schema.areaServed = locationPlace;
+        const locationAreas: JsonLd[] = [locationPlace as JsonLd];
+
+        // Location-specific GeoCircle derived from distanceFromClinicKm
+        if (location.latitude && location.longitude) {
+            const radiusKm = location.distanceFromClinicKm
+                ? Math.min(location.distanceFromClinicKm * 0.3, 80)
+                : 50;
+            locationAreas.push({
+                '@type': 'GeoCircle',
+                name: `${location.name} service radius`,
+                geoMidpoint: {
+                    '@type': 'GeoCoordinates',
+                    latitude: Number(location.latitude),
+                    longitude: Number(location.longitude),
+                },
+                geoRadius: `${Math.round(radiusKm)} km`,
+            });
+        }
+
+        schema.areaServed = locationAreas.length === 1 ? locationAreas[0] : locationAreas;
         schema.contentLocation = locationPlace;
 
         // Add estimated distance
@@ -984,7 +1060,8 @@ export interface LocationTestimonialData {
 
 export function buildLocationReviewSchema(
     testimonial: LocationTestimonialData,
-    location?: LocationData
+    location?: LocationData,
+    nap?: ClinicNap
 ): JsonLd {
     const locationSuffix = location ? `-${location.slug}` : '';
     const locationPlace = location ? buildLocationPlace(location) : undefined;
@@ -1027,12 +1104,12 @@ export function buildLocationReviewSchema(
                 '@id': location
                     ? `${SEO_CONFIG.siteUrl}/locations/${location.slug}#medical-clinic`
                     : `${SEO_CONFIG.siteUrl}/#medical-clinic`,
-                name: SEO_CONFIG.clinic.name,
+                name: resolveClinic(nap).name,
             },
         },
         publisher: {
             '@type': 'Organization',
-            name: SEO_CONFIG.clinic.name,
+            name: resolveClinic(nap).name,
         },
     };
 
@@ -1069,7 +1146,8 @@ export function buildLocationReviewSchema(
 export function buildLocationAggregateRatingSchema(
     ratingValue: number,
     reviewCount: number,
-    location?: LocationData
+    location?: LocationData,
+    nap?: ClinicNap
 ): JsonLd {
     return {
         '@context': 'https://schema.org',
@@ -1086,12 +1164,12 @@ export function buildLocationAggregateRatingSchema(
             ? {
                   '@type': 'MedicalClinic',
                   '@id': `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business-${location.slug}`,
-                  name: `${SEO_CONFIG.clinic.name} - ${location.name}`,
+                  name: `${resolveClinic(nap).name} - ${location.name}`,
               }
             : {
                   '@type': 'MedicalClinic',
                   '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
-                  name: SEO_CONFIG.clinic.name,
+                  name: resolveClinic(nap).name,
               },
     };
 }

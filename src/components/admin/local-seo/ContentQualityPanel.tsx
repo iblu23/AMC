@@ -83,7 +83,7 @@ export default function ContentQualityPanel({
 
                 {seoQa ? (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-5">
                             <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
                                 <p className="text-xs uppercase tracking-wide text-[#8FA0B4]">
                                     Tracked Pages
@@ -114,6 +114,26 @@ export default function ContentQualityPanel({
                                 </p>
                                 <p className="text-2xl font-bold text-[#2D202C] mt-1">
                                     {seoQa.totals.averagePosition.toFixed(2)}
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <p className="text-xs uppercase tracking-wide text-[#8FA0B4]">
+                                    Citation Consistency
+                                </p>
+                                <p
+                                    className={`text-2xl font-bold mt-1 ${
+                                        seoQa.totals.citationConsistencyScore == null
+                                            ? 'text-[#8FA0B4]'
+                                            : seoQa.totals.citationConsistencyScore >= 80
+                                              ? 'text-emerald-600'
+                                              : seoQa.totals.citationConsistencyScore >= 50
+                                                ? 'text-amber-600'
+                                                : 'text-red-600'
+                                    }`}
+                                >
+                                    {seoQa.totals.citationConsistencyScore != null
+                                        ? `${seoQa.totals.citationConsistencyScore}%`
+                                        : '—'}
                                 </p>
                             </div>
                         </div>

@@ -650,7 +650,12 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
             .where(
                 and(eq(locations.isActive, 1), isNotNull(locations.slug), ne(locations.slug, ''))
             )
-            .orderBy(desc(locations.isPrimary), asc(locations.orderIndex), asc(locations.name));
+            .orderBy(
+                desc(locations.isPrimary),
+                asc(locations.distanceFromClinicKm),
+                asc(locations.orderIndex),
+                asc(locations.name)
+            );
 
         if (rows.length > 0) {
             return rows;

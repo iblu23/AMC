@@ -23,6 +23,10 @@ export interface SeoSentinelInput {
     locales?: string[];
     profile?: SeoSentinelProfile;
     isDraft?: boolean;
+    /** local-seo: whether the schema contains an aggregateRating node */
+    hasAggregateRating?: boolean;
+    /** local-seo: whether a keyword cluster is assigned to this page */
+    hasFocusKeywordCluster?: boolean;
 }
 
 type CheckStatus = 'pass' | 'warning' | 'error';
@@ -582,6 +586,29 @@ export function buildSeoSentinelReport(input: SeoSentinelInput): SeoSentinelRepo
 
     if (hasHreflangDimension && config.weights.hreflang > 0) {
         checks.push(validateHreflang(input, config.weights.hreflang));
+    }
+
+    if (input.profile === 'local-seo') {
+        if (input.hasAggregateRating === false) {
+            checks.push({
+                id: 'aggregate-rating',
+                label: 'Aggregate Rating',
+                weight: 0,
+                status: 'warning',
+                score: 0,
+                message: 'No aggregateRating in schema — add review data to improve local pack CTR',
+            });
+        }
+        if (input.hasFocusKeywordCluster === false) {
+            checks.push({
+                id: 'keyword-cluster',
+                label: 'Keyword Cluster',
+                weight: 0,
+                status: 'warning',
+                score: 0,
+                message: 'No keyword cluster assigned — assign one via the Keyword Clusters panel',
+            });
+        }
     }
 
     const totalWeight = checks.reduce((sum, check) => sum + check.weight, 0);

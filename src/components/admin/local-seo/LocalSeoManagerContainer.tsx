@@ -27,6 +27,12 @@ import { useLocalSeoActions } from './hooks/useLocalSeoActions';
 import GenerationQueuePanel from './GenerationQueuePanel';
 import ContentQualityPanel from './ContentQualityPanel';
 import LocationGrid from './LocationGrid';
+import ClinicNapManager from './ClinicNapManager';
+import CitationManager from './CitationManager';
+import GbpIntegrationPanel from './GbpIntegrationPanel';
+import ReviewAutomationPanel from './ReviewAutomationPanel';
+import KeywordClusterManager from './KeywordClusterManager';
+import GeoSchedulingPanel from './GeoSchedulingPanel';
 import { ADMIN_STICKY_TOP_CLASS } from '@/components/admin/sharedClasses';
 
 interface LocalSeoManagerContainerProps {
@@ -38,6 +44,7 @@ export default function LocalSeoManagerContainer({
 }: LocalSeoManagerContainerProps) {
     const schemaMarkupSectionRef = useRef<HTMLDivElement | null>(null);
     const [geoAiFilling, setGeoAiFilling] = useState(false);
+    const [localSeoTab, setLocalSeoTab] = useState<'nap' | 'citations' | 'gbp' | 'reviews' | 'keywords' | 'scheduling'>('nap');
     const state = useLocalSeoData();
     const actions = useLocalSeoActions(state);
 
@@ -835,6 +842,47 @@ export default function LocalSeoManagerContainer({
                             </div>
                         ) : null}
                     </div>
+                </div>
+            </div>
+
+            {/* ── Local SEO Dominance Tools ──────────────────────────────────────── */}
+            <div className="space-y-4">
+                <div>
+                    <h3 className="text-lg font-bold text-[#2D202C] tracking-tight">Local SEO Dominance</h3>
+                    <p className="text-xs text-[#8FA0B4] mt-0.5">NAP · Citations · GBP · Reviews · Keywords · Scheduling</p>
+                </div>
+                {/* Tabs */}
+                <div className="flex items-center gap-1 flex-wrap border-b border-[#E8E3E1]">
+                    {(
+                        [
+                            { id: 'nap', label: 'NAP Settings' },
+                            { id: 'citations', label: 'Citations' },
+                            { id: 'gbp', label: 'GBP' },
+                            { id: 'reviews', label: 'Reviews' },
+                            { id: 'keywords', label: 'Keywords' },
+                            { id: 'scheduling', label: 'Scheduling' },
+                        ] as const
+                    ).map((tab) => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setLocalSeoTab(tab.id)}
+                            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+                                localSeoTab === tab.id
+                                    ? 'border-[#CEA277] text-[#2D202C]'
+                                    : 'border-transparent text-[#8FA0B4] hover:text-[#2D202C]'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+                <div className="pt-2">
+                    {localSeoTab === 'nap' && <ClinicNapManager />}
+                    {localSeoTab === 'citations' && <CitationManager />}
+                    {localSeoTab === 'gbp' && <GbpIntegrationPanel />}
+                    {localSeoTab === 'reviews' && <ReviewAutomationPanel />}
+                    {localSeoTab === 'keywords' && <KeywordClusterManager />}
+                    {localSeoTab === 'scheduling' && <GeoSchedulingPanel />}
                 </div>
             </div>
 
