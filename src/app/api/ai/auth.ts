@@ -16,15 +16,35 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
     staff: [],
 };
 
-function verifyToken(header?: string | null): JwtPayload | null {
+function getBearerToken(request: NextRequest): string | null {
+    const authorization = request.headers.get('authorization');
+    if (!authorization?.startsWith('Bearer ')) {
+        return null;
+    }
+
+    const token = authorization.slice('Bearer '.length).trim();
+    return token.length > 0 ? token : null;
+}
+
+function getCookieToken(request: NextRequest): string | null {
+    const token =
+        request.cookies.get('admin_access_token')?.value?.trim() ??
+        request.cookies.get('admin_token')?.value?.trim();
+    return token ? token : null;
+}
+
+function getAuthToken(request: NextRequest): string | null {
+    return getBearerToken(request) ?? getCookieToken(request);
+}
+
+function verifyToken(token: string | null): JwtPayload | null {
     const jwtSecret = getJwtSecret({
         context: 'api-ai-auth-verify',
         allowDevelopmentFallback: true,
         throwOnMissingInProduction: false,
     });
 
-    if (!header || !header.startsWith('Bearer ')) return null;
-    const token = header.split(' ')[1];
+    if (!token) return null;
     if (!jwtSecret) return null;
     try {
         return jwt.verify(token, jwtSecret) as JwtPayload;
@@ -55,7 +75,7 @@ export async function requireSettingsAdmin(request: NextRequest) {
         };
     }
 
-    const payload = verifyToken(request.headers.get('authorization'));
+    const payload = verifyToken(getAuthToken(request));
     if (!payload) {
         return {
             allowed: false as const,

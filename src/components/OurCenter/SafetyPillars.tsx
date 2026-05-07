@@ -149,10 +149,10 @@ const SafetyPillars = () => {
                                 </div>
 
                                 <div className="relative z-10 min-w-0 flex-1">
-                                    <h4 className="truncate text-sm font-semibold tracking-tight text-[color:var(--beige-ebony-hex,#3e2f25)] sm:text-base">
+                                    <h4 className="truncate text-sm font-semibold tracking-tight text-[color:var(--beige-ebony-hex,#3e2f25)] sm:text-base font-[family-name:var(--font-josefin-sans)]">
                                         {t(`ourCenter.safety.pillars.${pillar.key}.title`)}
                                     </h4>
-                                    <p className="mt-1 text-xs leading-relaxed text-[color:var(--beige-dark-hex,#6f5542)]/90 sm:text-sm line-clamp-2">
+                                    <p className="mt-1 text-xs leading-relaxed text-[color:var(--beige-dark-hex,#6f5542)]/90 sm:text-sm line-clamp-2 font-[family-name:var(--font-josefin-sans)]">
                                         {t(`ourCenter.safety.pillars.${pillar.key}.desc`)}
                                     </p>
                                 </div>

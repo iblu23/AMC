@@ -451,7 +451,7 @@ const FounderSection = () => {
                                             }}
                                         />
                                         <span
-                                            className="text-xs uppercase font-medium text-center"
+                                            className="text-xs uppercase font-medium text-center font-[family-name:var(--font-josefin-sans)]"
                                             style={{
                                                 letterSpacing: '0.22em',
                                                 color: 'rgba(46, 25, 43, 0.55)',
@@ -516,7 +516,7 @@ const FounderSection = () => {
                                         className="space-y-4"
                                     >
                                         <h2
-                                            className="text-lg sm:text-xl md:text-2xl leading-snug text-center font-extrabold tracking-tight"
+                                            className="text-lg sm:text-xl md:text-2xl leading-snug text-center font-extrabold tracking-tight font-[family-name:var(--font-josefin-sans)]"
                                             style={{ color: 'rgba(46, 25, 43, 0.92)' }}
                                         >
                                             Zapraszamy do AMC Art Medical Center – prywatnego
@@ -526,7 +526,7 @@ const FounderSection = () => {
                                             standardami bezpieczeństwa.
                                         </h2>
                                         <p
-                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold"
+                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold font-[family-name:var(--font-josefin-sans)]"
                                             style={{ color: 'rgba(46, 25, 43, 0.85)' }}
                                         >
                                             Centrum Chirurgii Plastycznej - AMC ART MEDICAL CENTER w
@@ -534,7 +534,7 @@ const FounderSection = () => {
                                             Śliwińskiego.
                                         </p>
                                         <p
-                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold"
+                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold font-[family-name:var(--font-josefin-sans)]"
                                             style={{ color: 'rgba(46, 25, 43, 0.85)' }}
                                         >
                                             Konsultant w zakresie chirurgii plastycznej i
@@ -543,7 +543,7 @@ const FounderSection = () => {
                                             rekonstrukcji piersi w ramach kontraktu z NFZ.
                                         </p>
                                         <p
-                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold"
+                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold font-[family-name:var(--font-josefin-sans)]"
                                             style={{ color: 'rgba(46, 25, 43, 0.85)' }}
                                         >
                                             Ordynator Oddziału Chirurgii Plastycznej 109 Szpitala

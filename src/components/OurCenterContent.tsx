@@ -7,8 +7,6 @@ import { motion } from 'framer-motion';
 import FacilityStats from './OurCenter/FacilityStats';
 import FounderSection from './OurCenter/FounderSection';
 import FivePillarsSection from './OurCenter/FivePillarsSection';
-import TechnologyFeatures from './OurCenter/TechnologyFeatures';
-import CenterGallery from './OurCenter/CenterGallery';
 import SectionIntroPanel from './SectionIntroPanel';
 
 type OurCenterContentProps = {
@@ -53,7 +51,13 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
             {/* 1b. Founder & Owner Section */}
             <FounderSection />
 
-            {/* 2. Social Media Feed Section */}
+            {/* 2. Five Pillars of Safety */}
+            <FivePillarsSection />
+
+            {/* 3. Facility Stats */}
+            <FacilityStats />
+
+            {/* 4. Social Media Feed Section */}
             <section data-bp="video-social" className="py-12 overflow-hidden bg-transparent">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="max-w-4xl mx-auto">
@@ -114,17 +118,16 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
                                     />
 
                                     {/* Video container */}
-                                    <div className="relative w-full h-full aspect-video overflow-hidden rounded-[2rem]">
-                                        <div className="h-full w-full overflow-y-auto">
-                                            <iframe
-                                                title="Art Medical Center social feed"
-                                                src="https://embedsocial.com/api/pro_hashtag/8f77b6938ab3af33baf6e87e397c2dede283b513/"
-                                                loading="lazy"
-                                                className="h-full w-full border-0"
-                                                referrerPolicy="strict-origin-when-cross-origin"
-                                                allow="autoplay; encrypted-media; clipboard-write"
-                                            />
-                                        </div>
+                                    <div className="relative w-full aspect-video overflow-hidden rounded-[2rem]">
+                                        <iframe
+                                            title="Art Medical Center – film o klinice"
+                                            src="https://www.youtube.com/embed/XbMxDeFye3Y"
+                                            loading="lazy"
+                                            className="absolute inset-0 h-full w-full border-0"
+                                            referrerPolicy="strict-origin-when-cross-origin"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                            allowFullScreen
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -135,22 +138,6 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
                             <div className="absolute bottom-4 left-4 w-8 h-8 border-l-2 border-b-2 border-primary/30 rounded-bl-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                             <div className="absolute bottom-4 right-4 w-8 h-8 border-r-2 border-b-2 border-primary/30 rounded-br-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                         </motion.div>
-                    </div>
-                </div>
-            </section>
-
-            {/* 3. Five Pillars of Safety */}
-            <FivePillarsSection />
-
-            {/* 4. Facility Stats */}
-            <FacilityStats />
-
-            {/* 5. Technology Grid */}
-            <section className="relative overflow-hidden bg-transparent">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-                        <TechnologyFeatures />
-                        <CenterGallery />
                     </div>
                 </div>
             </section>
