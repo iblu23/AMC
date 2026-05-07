@@ -19,42 +19,20 @@ import SmartImage from '@/components/images/SmartImage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import { MOTION_EASING } from '@/motion/tokens';
+import {
+    SUPPORTED_LOCALES,
+    PROCEDURES_ROUTE_SEGMENT,
+    type SupportedLocale,
+    type FeaturedProcedurePublic,
+} from './featuredProceduresShared';
 
-/**
- * Public-facing shape of a procedure as returned by `/api/procedures/featured`.
- * Mirrors the columns selected in
- * `src/server/repositories/procedures.repository.ts#listFeaturedProcedures`,
- * trimmed to the safe, non-PII subset the carousel actually needs. Optional
- * because legacy schema fallback may return NULL for some columns.
- */
-export interface FeaturedProcedurePublic {
-    id: number;
-    slug: string;
-    name: string;
-    description?: string | null;
-    detailed_description?: string | null;
-    category?: string | null;
-    subcategory?: string | null;
-    duration_minutes?: number | null;
-    image_url?: string | null;
-    image_alt?: string | null;
-    is_featured?: number | boolean | null;
-    order_index?: number | null;
-}
+export type { FeaturedProcedurePublic };
 
 export interface FeaturedProceduresCarouselProps {
     procedures: FeaturedProcedurePublic[];
     /** Locale-aware base path for procedure detail pages, e.g. `/pl/zabiegi`. */
     localizedBasePath: string;
 }
-
-const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
-type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
-const PROCEDURES_ROUTE_SEGMENT: Record<SupportedLocale, 'zabiegi' | 'procedures'> = {
-    pl: 'zabiegi',
-    en: 'procedures',
-    de: 'procedures',
-};
 
 /* Glass tokens — aligned with HomeRecommendedIntro and FuturisticHeroPanel. */
 const PLUM_BORDER_GRADIENT =
@@ -542,23 +520,18 @@ export function FeaturedProceduresCarousel({
     );
 }
 
-/** Helper used by server boundaries to pre-resolve the locale-aware base path. */
-export function resolveProceduresBasePathForLocale(locale: string): string {
-    const safe: SupportedLocale = SUPPORTED_LOCALES.includes(locale as SupportedLocale)
-        ? (locale as SupportedLocale)
-        : 'pl';
-    return `/${safe}/${PROCEDURES_ROUTE_SEGMENT[safe]}`;
-}
-
-/** Hook variant for client boundaries that already know their locale via pathname. */
+/** Hook variant for client components that derive the base path from the current pathname. */
 export function useProceduresBasePath(fallbackLocale: string): string {
     const pathname = usePathname();
     return useMemo(() => {
         const segments = pathname?.split('/').filter(Boolean) ?? [];
-        const localeFromPath = segments[0];
-        const isSupported = SUPPORTED_LOCALES.includes(localeFromPath as SupportedLocale);
-        const locale = isSupported ? (localeFromPath as SupportedLocale) : (fallbackLocale as SupportedLocale);
-        const safeLocale = SUPPORTED_LOCALES.includes(locale) ? locale : 'pl';
+        const localeFromPath = segments[0] as SupportedLocale | undefined;
+        const safeLocale: SupportedLocale =
+            localeFromPath && SUPPORTED_LOCALES.includes(localeFromPath)
+                ? localeFromPath
+                : (SUPPORTED_LOCALES.includes(fallbackLocale as SupportedLocale)
+                      ? (fallbackLocale as SupportedLocale)
+                      : 'pl');
         return `/${safeLocale}/${PROCEDURES_ROUTE_SEGMENT[safeLocale]}`;
     }, [pathname, fallbackLocale]);
 }

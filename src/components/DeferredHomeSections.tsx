@@ -6,7 +6,7 @@ import { DeferredFeaturedProceduresClient } from '@/components/home/DeferredFeat
 import {
     resolveProceduresBasePathForLocale,
     type FeaturedProcedurePublic,
-} from '@/components/home/FeaturedProceduresCarousel';
+} from '@/components/home/featuredProceduresShared';
 import { DeferredNewsClient } from '@/components/home/DeferredNewsClient';
 import { DeferredTestimonialsClient } from '@/components/home/DeferredTestimonialsClient';
 import { ErrorBoundary } from '@/components/ErrorBoundary';

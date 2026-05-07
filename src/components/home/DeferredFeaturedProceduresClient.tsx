@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import type { FeaturedProcedurePublic } from './FeaturedProceduresCarousel';
+import type { FeaturedProcedurePublic } from './featuredProceduresShared';
 
 type IdleCapableGlobal = typeof globalThis & {
     requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
