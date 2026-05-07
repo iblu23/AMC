@@ -183,7 +183,7 @@ const SubcategorySection = memo(
                                             >
                                                 {resolveProcedureSubcategoryTitle(
                                                     t,
-                                                    [sub.canonicalName, sub.name, sub.key, categoryKey],
+                                                    [sub.canonicalName, sub.name, sub.key],
                                                     sub.name
                                                 )}
                                             </h4>
