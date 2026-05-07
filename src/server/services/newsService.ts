@@ -292,35 +292,6 @@ export async function updateNewsInService(
             ? normalizeOptionalString(input.image_alt)
             : normalizeOptionalString(existing.image_alt);
 
-    if (isPublished) {
-        const issues: Array<{ path: string; message: string }> = [];
-
-        if (!mergedContent) {
-            issues.push({
-                path: 'content',
-                message: 'Content is required for publication',
-            });
-        }
-
-        if (!mergedImageUrl) {
-            issues.push({
-                path: 'image_url',
-                message: 'Featured image is required for publication',
-            });
-        }
-
-        if (!mergedImageAlt) {
-            issues.push({
-                path: 'image_alt',
-                message: 'Featured image alt text is required for publication',
-            });
-        }
-
-        if (issues.length > 0) {
-            throw new NewsDomainError('Invalid payload', 400, issues);
-        }
-    }
-
     await updateNews({
         id: existing.id,
         slug: nextSlug,

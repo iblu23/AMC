@@ -50,12 +50,9 @@ describe('news update validation', () => {
         expect(parsed.success).toBe(true);
     });
 
-    it('strict update allows publication without seo metadata when core fields are present', () => {
+    it('strict update allows publication without seo metadata and without content', () => {
         const parsed = newsUpdateSchema.safeParse({
-            content: 'word '.repeat(700),
             is_published: true,
-            image_url: 'https://example.com/x.png',
-            image_alt: 'blefaroplastyka image alt text',
         });
         expect(parsed.success).toBe(true);
     });
@@ -63,8 +60,6 @@ describe('news update validation', () => {
     it('strict update allows publish toggle without resending content field', () => {
         const parsed = newsUpdateSchema.safeParse({
             is_published: true,
-            image_url: 'https://example.com/x.png',
-            image_alt: 'blefaroplastyka image alt text',
         });
         expect(parsed.success).toBe(true);
     });
@@ -72,8 +67,6 @@ describe('news update validation', () => {
     it('strict update allows publish toggle without resending image_url field', () => {
         const parsed = newsUpdateSchema.safeParse({
             is_published: true,
-            content: 'word '.repeat(700),
-            image_alt: 'blefaroplastyka image alt text',
         });
         expect(parsed.success).toBe(true);
     });
@@ -81,8 +74,6 @@ describe('news update validation', () => {
     it('strict update allows publish toggle without resending image_alt field', () => {
         const parsed = newsUpdateSchema.safeParse({
             is_published: true,
-            content: 'word '.repeat(700),
-            image_url: 'https://example.com/x.png',
         });
         expect(parsed.success).toBe(true);
     });

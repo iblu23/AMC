@@ -85,14 +85,18 @@ function LogoUpload({ currentUrl, onUploaded, partnerName }: LogoUploadProps) {
                 throw new Error(errorBody.message || `Upload failed (${response.status})`);
             }
 
-            const data = (await response.json()) as {
+            const json = (await response.json()) as {
+                success?: boolean;
+                data?: { url?: string; webp_url?: string; alt_text?: string };
                 url?: string;
                 webp_url?: string;
                 alt_text?: string;
                 message?: string;
             };
-            const uploadedUrl = data.url ?? data.webp_url ?? '';
+            const payload = json.data ?? json;
+            const uploadedUrl = payload.url ?? payload.webp_url ?? '';
             if (!uploadedUrl) throw new Error('Server returned no URL');
+            const data = payload;
 
             onUploaded(uploadedUrl, data.alt_text ?? partnerName);
         } catch (err) {
