@@ -17,6 +17,9 @@ import {
     type NewsArticlePublic,
 } from '@/lib/newsContent';
 import { listFeaturedProceduresInService } from '@/server/services/proceduresService';
+import { db } from '@/db/drizzle';
+import { contentTranslations, siteSettings, testimonials } from '@/db/schema';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 
 // ─── Shared server utility ────────────────────────────────────────────────────
 
@@ -165,10 +168,91 @@ type ApiTestimonial = {
     created_at: string;
 };
 
-type TestimonialsPayload = {
-    success?: boolean;
-    data?: { testimonials?: ApiTestimonial[]; totalReviewCount?: number | null };
-};
+function mapTestimonialRow(row: typeof testimonials.$inferSelect): ApiTestimonial {
+    const reviewRaw = row.reviewDate as unknown;
+    const createdAtRaw = row.createdAt as unknown;
+    const reviewDateValue =
+        reviewRaw instanceof Date ? reviewRaw.toISOString() : row.reviewDate;
+    const createdAtValue =
+        createdAtRaw instanceof Date ? createdAtRaw.toISOString() : String(row.createdAt);
+
+    return {
+        id: row.id,
+        author: row.author,
+        content: row.content,
+        rating: row.rating,
+        procedure_name: row.procedureName ?? undefined,
+        doctor_name: row.doctorName ?? undefined,
+        review_date: reviewDateValue,
+        created_at: createdAtValue,
+    };
+}
+
+const TESTIMONIALS_LIMIT = 30;
+
+function getCachedHomeTestimonials(locale: string) {
+    const lang = locale && locale !== 'pl' ? locale : undefined;
+    return unstable_cache(
+        async () => {
+            const rows = await db
+                .select()
+                .from(testimonials)
+                .where(eq(testimonials.isVisible, 1))
+                .orderBy(sql`${testimonials.reviewDate} DESC NULLS LAST`, desc(testimonials.createdAt))
+                .limit(TESTIMONIALS_LIMIT);
+
+            const apiRows = rows.map(mapTestimonialRow);
+
+            if (lang && apiRows.length > 0) {
+                const ids = apiRows.map((row) => row.id);
+                const translations = await db
+                    .select({
+                        entityId: contentTranslations.entityId,
+                        fieldName: contentTranslations.fieldName,
+                        value: contentTranslations.value,
+                    })
+                    .from(contentTranslations)
+                    .where(
+                        and(
+                            eq(contentTranslations.entityType, 'testimonials'),
+                            eq(contentTranslations.lang, lang),
+                            inArray(contentTranslations.entityId, ids)
+                        )
+                    );
+
+                const translatedFieldsByEntity = new Map<string, Map<string, string>>();
+                for (const translation of translations) {
+                    const key = String(translation.entityId);
+                    if (!translatedFieldsByEntity.has(key)) {
+                        translatedFieldsByEntity.set(key, new Map());
+                    }
+                    translatedFieldsByEntity
+                        .get(key)!
+                        .set(translation.fieldName, translation.value ?? '');
+                }
+
+                for (const row of apiRows) {
+                    const translatedFields = translatedFieldsByEntity.get(String(row.id));
+                    if (!translatedFields) continue;
+                    for (const [field, value] of translatedFields) {
+                        if (value) (row as Record<string, unknown>)[field] = value;
+                    }
+                }
+            }
+
+            const settingsRows = await db
+                .select({ value: siteSettings.value })
+                .from(siteSettings)
+                .where(eq(siteSettings.key, 'testimonials_total_review_count'))
+                .limit(1);
+            const totalReviewCount = settingsRows[0]?.value ? Number(settingsRows[0].value) : null;
+
+            return { testimonials: apiRows, totalReviewCount };
+        },
+        ['home-testimonials', locale],
+        { revalidate: 300, tags: ['testimonials-public'] }
+    );
+}
 
 async function getInitialTestimonials(): Promise<{
     testimonials: ApiTestimonial[];
@@ -176,23 +260,7 @@ async function getInitialTestimonials(): Promise<{
 }> {
     try {
         const locale = await getLocale();
-        const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
-        const baseUrl = resolveBaseUrl();
-        const response = await fetch(`${baseUrl}/api/testimonials?limit=30${langParam}`, {
-            next: { revalidate: 300, tags: ['testimonials-public'] },
-        });
-        if (!response.ok) return { testimonials: [], totalReviewCount: null };
-        const payload = (await response.json()) as TestimonialsPayload;
-        if (!payload.success || !payload.data) return { testimonials: [], totalReviewCount: null };
-        return {
-            testimonials: Array.isArray(payload.data.testimonials)
-                ? payload.data.testimonials
-                : [],
-            totalReviewCount:
-                typeof payload.data.totalReviewCount === 'number'
-                    ? payload.data.totalReviewCount
-                    : null,
-        };
+        return await getCachedHomeTestimonials(locale || 'pl')();
     } catch {
         return { testimonials: [], totalReviewCount: null };
     }
