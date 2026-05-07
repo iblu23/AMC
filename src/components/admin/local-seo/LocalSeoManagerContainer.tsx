@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { LocationEntityType } from '../../../services/adminApi/types';
 import {
     RefreshCw,
@@ -37,6 +37,7 @@ export default function LocalSeoManagerContainer({
     userRole = null,
 }: LocalSeoManagerContainerProps) {
     const schemaMarkupSectionRef = useRef<HTMLDivElement | null>(null);
+    const [geoAiFilling, setGeoAiFilling] = useState(false);
     const state = useLocalSeoData();
     const actions = useLocalSeoActions(state);
 
@@ -142,6 +143,52 @@ export default function LocalSeoManagerContainer({
         deleteAllLocalSeoPages,
         permanentlyDeleteAllLocalSeoPages,
     } = actions;
+
+    const handleAiFillLocation = async () => {
+        const cityName = locationForm.name.trim();
+        const countryName = locationForm.country.trim();
+        const countryCode = locationForm.countryCode.trim().toUpperCase();
+        if (!cityName || !countryName || !countryCode) {
+            setSaveStatus({ type: 'error', message: 'Enter Location Name, Country and Country Code before using AI Fill.' });
+            return;
+        }
+        setGeoAiFilling(true);
+        try {
+            const res = await fetch('/api/ai/location-geo-assist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cityName, countryName, countryCode, lang: 'en' }),
+            });
+            const json = await res.json() as { success: boolean; data?: Record<string, unknown>; error?: string };
+            if (!json.success || !json.data) {
+                setSaveStatus({ type: 'error', message: json.error ?? 'AI Fill failed' });
+                return;
+            }
+            const d = json.data;
+            setLocationForm((prev) => ({
+                ...prev,
+                region: typeof d.region === 'string' && d.region ? d.region : prev.region,
+                regionCode: typeof d.regionCode === 'string' && d.regionCode ? d.regionCode : prev.regionCode,
+                postalCode: typeof d.postalCode === 'string' && d.postalCode ? d.postalCode : prev.postalCode,
+                latitude: typeof d.latitude === 'number' ? d.latitude : prev.latitude,
+                longitude: typeof d.longitude === 'number' ? d.longitude : prev.longitude,
+                population: typeof d.population === 'number' ? d.population : prev.population,
+                distanceFromClinicKm: typeof d.distanceFromClinicKm === 'number' ? d.distanceFromClinicKm : prev.distanceFromClinicKm,
+                metaTitle: typeof d.metaTitle === 'string' && d.metaTitle ? d.metaTitle : prev.metaTitle,
+                metaDescription: typeof d.metaDescription === 'string' && d.metaDescription ? d.metaDescription : prev.metaDescription,
+                seoKeywords: typeof d.seoKeywords === 'string' && d.seoKeywords ? d.seoKeywords : prev.seoKeywords,
+                parkingInfo: typeof d.parkingInfo === 'string' && d.parkingInfo ? d.parkingInfo : prev.parkingInfo,
+                publicTransportInfo: typeof d.publicTransportInfo === 'string' && d.publicTransportInfo ? d.publicTransportInfo : prev.publicTransportInfo,
+                accommodationInfo: typeof d.accommodationInfo === 'string' && d.accommodationInfo ? d.accommodationInfo : prev.accommodationInfo,
+                nearbyLandmarks: Array.isArray(d.nearbyLandmarks) && d.nearbyLandmarks.length > 0 ? d.nearbyLandmarks as string[] : prev.nearbyLandmarks,
+            }));
+            setSaveStatus({ type: 'success', message: `AI filled geographic data for ${cityName}.` });
+        } catch {
+            setSaveStatus({ type: 'error', message: 'AI Fill request failed — check connection.' });
+        } finally {
+            setGeoAiFilling(false);
+        }
+    };
 
     return (
         <div className="space-y-6">
@@ -254,16 +301,27 @@ export default function LocalSeoManagerContainer({
                             parameters used to generate local landing pages.
                         </p>
                     </div>
-                    <button
-                        onClick={() => void loadLocations()}
-                        disabled={locationsLoading}
-                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
-                    >
-                        <RefreshCw
-                            className={`w-4 h-4 ${locationsLoading ? 'animate-spin' : ''}`}
-                        />
-                        Refresh Locations
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => void handleAiFillLocation()}
+                            disabled={geoAiFilling || !locationForm.name.trim()}
+                            title={locationForm.name.trim() ? 'AI-fill geographic data for this city' : 'Enter a city name first'}
+                            className="px-3.5 py-2 rounded-full border border-[#CEA277]/40 bg-[#FDF6EE] text-sm text-[#A0622A] inline-flex items-center gap-2 disabled:opacity-50 hover:bg-[#F9EBD9] transition-colors"
+                        >
+                            <Sparkles className={`w-4 h-4 ${geoAiFilling ? 'animate-pulse' : ''}`} />
+                            {geoAiFilling ? 'AI Filling…' : 'AI Fill'}
+                        </button>
+                        <button
+                            onClick={() => void loadLocations()}
+                            disabled={locationsLoading}
+                            className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
+                        >
+                            <RefreshCw
+                                className={`w-4 h-4 ${locationsLoading ? 'animate-spin' : ''}`}
+                            />
+                            Refresh Locations
+                        </button>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
