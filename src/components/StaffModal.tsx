@@ -677,7 +677,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 {selectedItem.bio && (
                                     <motion.div variants={fadeUp}>
                                         <p
-                                            className="text-base sm:text-lg leading-[1.88] whitespace-pre-line"
+                                            className="text-base sm:text-lg leading-[1.88] whitespace-pre-wrap"
                                             style={{ color: '#2E192B' }}
                                         >
                                             {selectedItem.bio}
