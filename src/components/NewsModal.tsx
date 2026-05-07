@@ -310,7 +310,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                         initial={prefersReducedMotion ? undefined : { opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         transition={{ delay: 0.28, duration: 0.5 }}
-                                        className="pt-8 border-t border-transparent mt-8"
+                                        className="pt-8 border-t border-transparent mt-8 text-justify"
                                         style={{ fontFamily: newsTitleFontFamily }}
                                     >
                                         <NewsContentRenderer
