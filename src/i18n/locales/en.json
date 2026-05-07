@@ -874,6 +874,14 @@
         "title": "Our",
         "titleHighlight": "Team",
         "viewCertifications": "View certifications",
+        "modal": {
+            "specializations": "Specializations",
+            "topSkills": "Top Skills",
+            "patientStyle": "Patient Approach",
+            "groupsClubs": "Groups & Clubs",
+            "bestProcedures": "Signature Procedures",
+            "achievements": "Notable Achievements"
+        },
         "member": {
             "name": "AMC Specialist",
             "role": "AMC Expert",

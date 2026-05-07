@@ -103,12 +103,14 @@ export const GalleryModal = ({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[10000] overflow-hidden px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-10"
+                className="fixed inset-0 z-[10000] overflow-y-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-10"
                 style={{
                     background:
                         'radial-gradient(circle at top, rgba(255,255,255,0.58) 0%, rgba(244,237,230,0.42) 24%, rgba(228,221,226,0.28) 48%, rgba(46,25,43,0.68) 100%)',
                     backdropFilter: 'blur(32px) saturate(1.15)',
                     WebkitBackdropFilter: 'blur(32px) saturate(1.15)',
+                    WebkitOverflowScrolling: 'touch',
+                    isolation: 'isolate',
                 }}
                 role="dialog"
                 aria-modal="true"
@@ -167,6 +169,11 @@ export const GalleryModal = ({
                             ease: [0.22, 1, 0.36, 1],
                         }}
                         className="relative w-full max-w-[1480px]"
+                        style={{
+                            willChange: 'transform, opacity',
+                            WebkitBackfaceVisibility: 'hidden',
+                            backfaceVisibility: 'hidden',
+                        }}
                         onClick={(event) => event.stopPropagation()}
                     >
                         <div
@@ -229,7 +236,10 @@ export const GalleryModal = ({
                                     <X size={22} />
                                 </button>
 
-                                <div className="relative flex min-h-[min(84vh,860px)] flex-col px-3 pb-3 pt-16 sm:px-5 sm:pb-5 sm:pt-18 lg:px-7 lg:pb-6">
+                                <div
+                                    className="relative flex flex-col px-3 pb-3 pt-16 sm:px-5 sm:pb-5 sm:pt-18 lg:px-7 lg:pb-6"
+                                    style={{ minHeight: 'min(84dvh, 860px)' }}
+                                >
                                     <div
                                         className="relative flex-1 overflow-hidden rounded-[2rem] p-[1px]"
                                         style={{
@@ -238,10 +248,11 @@ export const GalleryModal = ({
                                         }}
                                     >
                                         <div
-                                            className="relative flex h-full min-h-[56vh] items-center justify-center overflow-hidden rounded-[calc(2rem-1px)] px-3 py-4 sm:px-6 sm:py-6 lg:px-12 lg:py-10"
+                                            className="relative flex h-full items-center justify-center overflow-hidden rounded-[calc(2rem-1px)] px-3 py-4 sm:px-6 sm:py-6 lg:px-12 lg:py-10"
                                             style={{
                                                 background:
                                                     'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(245,237,228,0.18) 22%, rgba(46,25,43,0.10) 100%)',
+                                                minHeight: 'min(56dvh, 560px)',
                                             }}
                                         >
                                             <div
@@ -352,6 +363,13 @@ export const GalleryModal = ({
                                                             canNavigate ? handleDragEnd : undefined
                                                         }
                                                         className="relative select-none cursor-grab active:cursor-grabbing"
+                                                        style={{
+                                                            WebkitBackfaceVisibility: 'hidden',
+                                                            backfaceVisibility: 'hidden',
+                                                            touchAction: canNavigate
+                                                                ? 'none'
+                                                                : 'auto',
+                                                        }}
                                                     >
                                                         <div
                                                             className="photo-fx-conic-border absolute -inset-[2px] rounded-[1.7rem] pointer-events-none z-10"
@@ -374,9 +392,11 @@ export const GalleryModal = ({
                                                                     src={currentImage}
                                                                     fallbackSrc="/images/procedures/general.webp"
                                                                     alt={currentAlt}
-                                                                    className="relative z-20 mx-auto max-h-[66vh] w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)]"
+                                                                    className="relative z-20 mx-auto w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)]"
                                                                     style={{
                                                                         border: '1px solid rgba(255,255,255,0.48)',
+                                                                        maxHeight:
+                                                                            'min(66dvh, 660px)',
                                                                     }}
                                                                     width={1200}
                                                                     height={900}
@@ -390,9 +410,10 @@ export const GalleryModal = ({
                                                                 src={currentImage}
                                                                 fallbackSrc="/images/procedures/general.webp"
                                                                 alt={currentAlt}
-                                                                className="relative z-20 mx-auto max-h-[66vh] w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)]"
+                                                                className="relative z-20 mx-auto w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)]"
                                                                 style={{
                                                                     border: '1px solid rgba(255,255,255,0.48)',
+                                                                    maxHeight: 'min(66dvh, 660px)',
                                                                 }}
                                                                 width={1200}
                                                                 height={900}

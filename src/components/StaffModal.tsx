@@ -142,8 +142,7 @@ const MetricPill = ({
         style={{
             background: INSET_SURFACE,
             border: '1px solid rgba(255,255,255,0.62)',
-            boxShadow:
-                'inset 0 1px 0 rgba(255,255,255,0.82), 0 4px 16px -10px rgba(63,33,46,0.18)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.82), 0 4px 16px -10px rgba(63,33,46,0.18)',
             color: '#3F212E',
         }}
     >
@@ -219,9 +218,7 @@ const SectionLabel = ({ icon: Icon, label }: { icon: LucideIcon; label: string }
 );
 
 // ─── Section divider ──────────────────────────────────────────────────────────
-const SectionDivider = () => (
-    <div className="h-px w-full" style={{ background: CHAMPAGNE_LINE }} />
-);
+const SectionDivider = () => <div className="h-px w-full" style={{ background: CHAMPAGNE_LINE }} />;
 
 // ─── Premium glass card ───────────────────────────────────────────────────────
 const GlassCard = ({
@@ -357,9 +354,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 role="dialog"
                 aria-modal="true"
                 aria-label={selectedItem.name}
-                className={`fixed inset-0 z-[9999] flex items-start sm:items-center justify-center p-3 sm:p-5 lg:p-8 overflow-y-auto ${
+                className={`fixed inset-0 z-[9999] flex items-start sm:items-center justify-center p-3 sm:p-5 lg:p-8 overflow-y-auto overscroll-contain ${
                     showCertifications ? 'pointer-events-none' : ''
                 }`}
+                style={
+                    {
+                        WebkitOverflowScrolling: 'touch',
+                        isolation: 'isolate',
+                    } as React.CSSProperties
+                }
                 onClick={onClose}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -393,9 +396,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     className="relative w-full max-w-5xl my-auto flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
                     onClick={(e) => e.stopPropagation()}
                     style={{
-                        minHeight: 'min(560px, 90vh)',
-                        maxHeight: '92vh',
+                        minHeight: 'min(560px, 90dvh)',
+                        maxHeight: '92dvh',
                         willChange: 'transform, opacity',
+                        WebkitBackfaceVisibility: 'hidden',
+                        backfaceVisibility: 'hidden',
                         boxShadow:
                             '0 72px 144px -32px rgba(63,33,46,0.62), 0 24px 56px -16px rgba(63,33,46,0.32), 0 0 0 1px rgba(174,145,157,0.20)',
                     }}
@@ -442,14 +447,16 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         <motion.button
                             onClick={onClose}
                             className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center justify-center w-10 h-10 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, rgba(174,145,157,0.18) 0%, rgba(134,104,119,0.10) 100%)',
-                                backdropFilter: 'blur(16px)',
-                                WebkitBackdropFilter: 'blur(16px)',
-                                border: '1px solid rgba(174,145,157,0.30)',
-                                focusRingColor: '#977C89',
-                            } as React.CSSProperties}
+                            style={
+                                {
+                                    background:
+                                        'linear-gradient(135deg, rgba(174,145,157,0.18) 0%, rgba(134,104,119,0.10) 100%)',
+                                    backdropFilter: 'blur(16px)',
+                                    WebkitBackdropFilter: 'blur(16px)',
+                                    border: '1px solid rgba(174,145,157,0.30)',
+                                    focusRingColor: '#977C89',
+                                } as React.CSSProperties
+                            }
                             whileHover={{ scale: 1.08 }}
                             whileTap={{ scale: 0.94 }}
                             transition={{ duration: 0.18 }}
@@ -463,14 +470,21 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         ══════════════════════════════════════════════════ */}
                         <div
                             className="overflow-y-auto flex-1 min-h-0 overscroll-contain relative z-10"
-                            style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(151,124,137,0.35) transparent' }}
+                            style={{
+                                scrollbarWidth: 'thin',
+                                scrollbarColor: 'rgba(151,124,137,0.35) transparent',
+                            }}
                         >
                             {/* ── PROFILE HEADER CARD ── */}
                             <motion.div
                                 className="mx-4 sm:mx-6 lg:mx-8 mt-6 sm:mt-8 mb-0 rounded-2xl sm:rounded-3xl overflow-hidden relative"
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+                                transition={{
+                                    duration: 0.55,
+                                    ease: [0.22, 1, 0.36, 1],
+                                    delay: 0.08,
+                                }}
                                 style={{
                                     background: HEADER_SURFACE,
                                     backdropFilter: 'blur(32px) saturate(1.45)',
@@ -483,7 +497,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 {/* Gradient border shimmer */}
                                 <div
                                     className="absolute inset-0 rounded-2xl sm:rounded-3xl pointer-events-none"
-                                    style={{ background: CARD_BORDER, padding: '1px', opacity: 0.7 }}
+                                    style={{
+                                        background: CARD_BORDER,
+                                        padding: '1px',
+                                        opacity: 0.7,
+                                    }}
                                 />
                                 {/* Top champagne accent line */}
                                 <div
@@ -599,10 +617,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 <MetricPill
                                                     icon={Clock}
                                                     value={`${selectedItem.yearsOfExperience}+`}
-                                                    label={t(
-                                                        'staff.modal.yearsExp',
-                                                        'yrs exp.'
-                                                    )}
+                                                    label={t('staff.modal.yearsExp', 'yrs exp.')}
                                                 />
                                             )}
                                             {totalSurgeries && (
@@ -741,22 +756,20 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 )}
                                                             />
                                                             <div className="flex flex-wrap gap-2">
-                                                                {groupsClubs.map(
-                                                                    (group, index) => (
-                                                                        <span
-                                                                            key={`group-${group}-${index}`}
-                                                                            className="px-3 py-1.5 rounded-lg text-sm font-medium"
-                                                                            style={{
-                                                                                background:
-                                                                                    INSET_SURFACE,
-                                                                                border: '1px solid rgba(255,255,255,0.52)',
-                                                                                color: '#3F212E',
-                                                                            }}
-                                                                        >
-                                                                            {group}
-                                                                        </span>
-                                                                    )
-                                                                )}
+                                                                {groupsClubs.map((group, index) => (
+                                                                    <span
+                                                                        key={`group-${group}-${index}`}
+                                                                        className="px-3 py-1.5 rounded-lg text-sm font-medium"
+                                                                        style={{
+                                                                            background:
+                                                                                INSET_SURFACE,
+                                                                            border: '1px solid rgba(255,255,255,0.52)',
+                                                                            color: '#3F212E',
+                                                                        }}
+                                                                    >
+                                                                        {group}
+                                                                    </span>
+                                                                ))}
                                                             </div>
                                                         </div>
                                                     </GlassCard>
@@ -950,7 +963,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                             }}
                         >
                             {/* Champagne divider */}
-                            <div className="mx-4 sm:mx-6 lg:mx-8 h-px" style={{ background: CHAMPAGNE_LINE }} />
+                            <div
+                                className="mx-4 sm:mx-6 lg:mx-8 h-px"
+                                style={{ background: CHAMPAGNE_LINE }}
+                            />
 
                             <motion.div
                                 className="flex flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8 py-4 sm:py-5"
@@ -969,7 +985,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             color: '#3F212E',
                                         }}
                                     >
-                                        <Award className="w-3.5 h-3.5" style={{ color: '#866877' }} />
+                                        <Award
+                                            className="w-3.5 h-3.5"
+                                            style={{ color: '#866877' }}
+                                        />
                                         {t('staff.viewCertifications', 'View Certifications')}
                                         <ChevronRight className="w-3.5 h-3.5 ml-0.5 opacity-50" />
                                     </button>

@@ -865,6 +865,14 @@
         "title": "Unser",
         "titleHighlight": "Team",
         "viewCertifications": "Zertifikate ansehen",
+        "modal": {
+            "specializations": "Spezialisierungen",
+            "topSkills": "Kernkompetenzen",
+            "patientStyle": "Patientenorientierter Ansatz",
+            "groupsClubs": "Fachgruppen und Verbände",
+            "bestProcedures": "Schwerpunktbehandlungen",
+            "achievements": "Bedeutende Erfolge"
+        },
         "member": {
             "name": "AMC Spezialist",
             "role": "AMC Experte",

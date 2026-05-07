@@ -865,6 +865,14 @@
         "title": "Nasz",
         "titleHighlight": "Zespół",
         "viewCertifications": "Zobacz certyfikaty",
+        "modal": {
+            "specializations": "Specjalizacje",
+            "topSkills": "Kluczowe umiejętności",
+            "patientStyle": "Podejście do pacjenta",
+            "groupsClubs": "Grupy i stowarzyszenia",
+            "bestProcedures": "Zabiegi wiodące",
+            "achievements": "Najważniejsze osiągnięcia"
+        },
         "member": {
             "name": "Specjalista AMC",
             "role": "Ekspert AMC",
