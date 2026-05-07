@@ -2,6 +2,22 @@ import { db } from '@/db/drizzle';
 import { contentTranslations, news } from '@/db/schema';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 
+function toStoredDate(value: string | null | undefined): Date | null {
+    if (!value) return null;
+
+    const normalized = value.trim();
+    if (!normalized) return null;
+
+    const dateOnlyMatch = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnlyMatch) {
+        const [, year, month, day] = dateOnlyMatch;
+        return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 12, 0, 0));
+    }
+
+    const parsed = new Date(normalized);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 export async function countNews(publishedOnly: boolean) {
     const rows = await db
         .select({ count: sql<string>`count(*)::text` })
@@ -32,6 +48,7 @@ export async function listNews(input: { publishedOnly: boolean; limit: number; o
         author_id: row.authorId,
         is_published: row.isPublished,
         published_at: row.publishedAt,
+        display_published_at: row.displayPublishedAt,
         seo_metadata: row.seoMetadata,
         created_at: row.createdAt,
         updated_at: row.updatedAt,
@@ -60,6 +77,7 @@ export async function listNewsBySlugOrId(slug: string, routeId: number) {
         author_id: row.authorId,
         is_published: row.isPublished,
         published_at: row.publishedAt,
+        display_published_at: row.displayPublishedAt,
         seo_metadata: row.seoMetadata,
         created_at: row.createdAt,
         updated_at: row.updatedAt,
@@ -119,6 +137,7 @@ export async function createNews(input: {
     authorId: number | null;
     isPublished: boolean;
     publishedAt: string | null;
+    displayPublishedAt: string | null;
     seoMetadata: Record<string, unknown> | null;
     headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
@@ -133,7 +152,8 @@ export async function createNews(input: {
             imageAlt: input.imageAlt,
             authorId: input.authorId,
             isPublished: input.isPublished ? 1 : 0,
-            publishedAt: input.publishedAt ? new Date(input.publishedAt) : null,
+            publishedAt: toStoredDate(input.publishedAt),
+            displayPublishedAt: toStoredDate(input.displayPublishedAt),
             seoMetadata: input.seoMetadata,
             headings: input.headings,
         })
@@ -149,6 +169,7 @@ export async function createNews(input: {
         author_id: row.authorId,
         is_published: row.isPublished,
         published_at: row.publishedAt,
+        display_published_at: row.displayPublishedAt,
         seo_metadata: row.seoMetadata,
         created_at: row.createdAt,
         updated_at: row.updatedAt,
@@ -166,6 +187,7 @@ export async function updateNews(input: {
     authorId: number | null;
     isPublished: boolean;
     publishedAt: string | null;
+    displayPublishedAt: string | null;
     seoMetadata: Record<string, unknown> | null;
     headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
@@ -180,7 +202,8 @@ export async function updateNews(input: {
             imageAlt: input.imageAlt,
             authorId: input.authorId,
             isPublished: input.isPublished ? 1 : 0,
-            publishedAt: input.publishedAt ? new Date(input.publishedAt) : null,
+            publishedAt: toStoredDate(input.publishedAt),
+            displayPublishedAt: toStoredDate(input.displayPublishedAt),
             seoMetadata: input.seoMetadata,
             headings: input.headings,
             updatedAt: sql`CURRENT_TIMESTAMP`,

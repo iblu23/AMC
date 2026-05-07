@@ -1,6 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, {
+    useState,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useCallback,
+    useMemo,
+} from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
@@ -128,6 +135,41 @@ export interface NewsContent {
 }
 
 // --- Block Component Shell ---
+
+interface AutoGrowTextareaProps {
+    value: string;
+    onChange: (next: string) => void;
+    placeholder?: string;
+    className?: string;
+    minHeightClass?: string;
+}
+
+const AutoGrowTextarea = ({
+    value,
+    onChange,
+    placeholder,
+    className,
+    minHeightClass = 'min-h-[100px]',
+}: AutoGrowTextareaProps) => {
+    const ref = useRef<HTMLTextAreaElement>(null);
+
+    useLayoutEffect(() => {
+        const ta = ref.current;
+        if (!ta) return;
+        ta.style.height = 'auto';
+        ta.style.height = `${ta.scrollHeight}px`;
+    }, [value]);
+
+    return (
+        <textarea
+            ref={ref}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className={`w-full border-none focus:ring-0 p-0 ${minHeightClass} resize-none ${className ?? ''}`}
+        />
+    );
+};
 
 interface SortableBlockHookProps {
     id: string;
@@ -1152,6 +1194,14 @@ export default function NewsCreatePage() {
     }, [seoData.focusKeyword]);
 
     useEffect(() => {
+        if (!content.imageUrl?.trim()) return;
+        setSeoData((prev) => {
+            if (prev.ogImageUrl?.trim()) return prev;
+            return { ...prev, ogImageUrl: content.imageUrl };
+        });
+    }, [content.imageUrl]);
+
+    useEffect(() => {
         if (!isAiPanelOpen) return;
         aiMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, [aiHistory, isAiLoading, isAiPanelOpen]);
@@ -1756,7 +1806,7 @@ export default function NewsCreatePage() {
                             <>
                                 <div>
                                     <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
-                                        <span>OG Title</span>
+                                        <span>OG Title *</span>
                                         <span
                                             className={`tabular-nums text-[10px] ${(seoData.ogTitle?.length ?? 0) > 95 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
                                         >
@@ -1770,13 +1820,15 @@ export default function NewsCreatePage() {
                                         onChange={(e) =>
                                             setSeoData({ ...seoData, ogTitle: e.target.value })
                                         }
+                                        required
+                                        aria-required="true"
                                         placeholder="Open Graph title..."
                                         className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
                                     />
                                 </div>
                                 <div>
                                     <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
-                                        <span>OG Description</span>
+                                        <span>OG Description *</span>
                                         <span
                                             className={`tabular-nums text-[10px] ${(seoData.ogDescription?.length ?? 0) > 200 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
                                         >
@@ -1793,13 +1845,15 @@ export default function NewsCreatePage() {
                                                 ogDescription: e.target.value,
                                             })
                                         }
+                                        required
+                                        aria-required="true"
                                         placeholder="Open Graph description..."
                                         className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm resize-none focus:ring-2 focus:ring-[#1D5394] transition-all"
                                     />
                                 </div>
                                 <div>
                                     <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
-                                        OG Image URL
+                                        OG Image URL *
                                     </label>
                                     <input
                                         type="url"
@@ -1810,6 +1864,8 @@ export default function NewsCreatePage() {
                                                 ogImageUrl: e.target.value,
                                             })
                                         }
+                                        required
+                                        aria-required="true"
                                         placeholder="https://..."
                                         className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
                                     />
@@ -1974,23 +2030,23 @@ export default function NewsCreatePage() {
                                         </div>
                                     </div>
 
-                                    <textarea
+                                    <AutoGrowTextarea
                                         value={content.title}
-                                        onChange={(e) =>
-                                            setContent({ ...content, title: e.target.value })
+                                        onChange={(next) =>
+                                            setContent({ ...content, title: next })
                                         }
                                         placeholder="Wpisz chwytliwy tytuł..."
-                                        className="w-full bg-transparent border-none text-4xl lg:text-5xl font-black text-[#1A2332] focus:ring-0 p-0 resize-none overflow-hidden placeholder:text-gray-300"
-                                        rows={2}
+                                        minHeightClass="min-h-[3.5rem]"
+                                        className="bg-transparent text-4xl lg:text-5xl font-black text-[#1A2332] overflow-hidden placeholder:text-gray-300 leading-tight"
                                     />
-                                    <textarea
+                                    <AutoGrowTextarea
                                         value={content.excerpt}
-                                        onChange={(e) =>
-                                            setContent({ ...content, excerpt: e.target.value })
+                                        onChange={(next) =>
+                                            setContent({ ...content, excerpt: next })
                                         }
                                         placeholder="Krótki wstęp, który zainteresuje czytelnika..."
-                                        className="w-full bg-transparent border-none text-xl text-[#5A6A7E] focus:ring-0 p-0 mt-4 resize-none overflow-hidden placeholder:text-gray-200 leading-relaxed font-medium"
-                                        rows={2}
+                                        minHeightClass="min-h-[3rem]"
+                                        className="bg-transparent text-xl text-[#5A6A7E] mt-4 overflow-hidden placeholder:text-gray-200 leading-relaxed font-medium"
                                     />
                                 </div>
 
@@ -2022,16 +2078,16 @@ export default function NewsCreatePage() {
                                                     onRemove={() => removeBlock(block.id)}
                                                 >
                                                     {block.type === 'text' && (
-                                                        <textarea
+                                                        <AutoGrowTextarea
                                                             value={block.content.text}
-                                                            onChange={(e) =>
+                                                            onChange={(next) =>
                                                                 updateBlockContent(block.id, {
                                                                     ...block.content,
-                                                                    text: e.target.value,
+                                                                    text: next,
                                                                 })
                                                             }
-                                                            className="w-full border-none focus:ring-0 p-0 min-h-[100px] resize-none text-[#1A2332] leading-relaxed text-sm sm:text-base placeholder:text-gray-300"
                                                             placeholder="Wpisz teść lub użyj '/' aby wywołać menu..."
+                                                            className="text-[#1A2332] leading-relaxed text-sm sm:text-base placeholder:text-gray-300"
                                                         />
                                                     )}
                                                     {block.type === 'image' && (
@@ -2103,9 +2159,9 @@ export default function NewsCreatePage() {
                                                     {block.type === 'raw' && (
                                                         <div className="space-y-3">
                                                             <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                                                                Custom HTML block. The saved markup is
-                                                                shown below so it can be reviewed or
-                                                                edited without losing unsupported
+                                                                Custom HTML block. The saved markup
+                                                                is shown below so it can be reviewed
+                                                                or edited without losing unsupported
                                                                 layout elements.
                                                             </p>
                                                             <textarea

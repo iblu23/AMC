@@ -109,6 +109,7 @@ const serverEnvSchema = z.object({
     HF_TOKENS: optionalString,
     HUGGINGFACE_API_KEY: optionalString,
     HUGGINGFACE_API_KEYS: optionalString,
+    DEEPSEEK_API_KEY: optionalString,
 
     // ── Google Maps ────────────────────────────────────────────────────
     GOOGLE_MAPS_API_KEY: optionalString,

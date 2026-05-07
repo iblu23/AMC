@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
+const dateLike = z
+    .string()
+    .trim()
+    .regex(/^(\d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}T.*Z?)$/, 'Invalid date format')
+    .optional()
+    .nullable();
 
 function stripHtml(value: string): string {
     return value
@@ -119,6 +125,7 @@ export const newsCreateSchema = z
         is_published: boolLike,
         image_url: z.string().trim().min(1).optional().nullable(),
         image_alt: z.string().trim().min(1).optional().nullable(),
+        display_published_at: dateLike,
         seo: seoMetadataSchema,
         headings: z.array(headingItemSchema).optional().nullable(),
     })
@@ -237,10 +244,45 @@ export const newsUpdateSchema = z
         is_published: boolLike,
         image_url: z.string().trim().min(1).optional().nullable(),
         image_alt: z.string().trim().min(1).optional().nullable(),
+        display_published_at: dateLike,
         seo: seoMetadataSchema,
         headings: z.array(headingItemSchema).optional().nullable(),
     })
     .superRefine((data, ctx) => {
+        if (toBool(data.is_published)) {
+            if (!data.seo) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['seo'],
+                    message: 'SEO metadata is required for publication',
+                });
+            }
+
+            if (!data.content) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['content'],
+                    message: 'Content is required for publication',
+                });
+            }
+
+            if (!data.image_url) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['image_url'],
+                    message: 'Featured image is required for publication',
+                });
+            }
+
+            if (!data.image_alt) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ['image_alt'],
+                    message: 'Featured image alt text is required for publication',
+                });
+            }
+        }
+
         if (!data.seo || !data.content) return;
 
         const keyword = data.seo.focusKeyword.trim().toLowerCase();
@@ -271,6 +313,22 @@ export const newsUpdateSchema = z
             });
         }
 
+        if (!data.seo.ogTitle.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'ogTitle'],
+                message: 'OG title must include focus keyword',
+            });
+        }
+
+        if (!data.seo.ogDescription.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'ogDescription'],
+                message: 'OG description must include focus keyword',
+            });
+        }
+
         const occurrences =
             plainContent.match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
                 ?.length ?? 0;
@@ -294,6 +352,7 @@ export const newsCreateDraftSchema = z.object({
     is_published: boolLike,
     image_url: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
+    display_published_at: dateLike,
     seo: newsSeoDraftPayloadSchema,
     headings: z.array(headingItemSchema).optional().nullable(),
 });
@@ -308,6 +367,7 @@ export const newsUpdateDraftSchema = z.object({
     is_published: boolLike,
     image_url: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
+    display_published_at: dateLike,
     seo: newsSeoDraftPayloadSchema,
     headings: z.array(headingItemSchema).optional().nullable(),
 });

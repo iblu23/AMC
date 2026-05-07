@@ -29,10 +29,35 @@ export default function NewsManager() {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterMode, setFilterMode] = useState<FilterMode>('all');
     const [togglingId, setTogglingId] = useState<number | null>(null);
+    const [dateValues, setDateValues] = useState<Record<number, string>>({});
+    const [savingDateId, setSavingDateId] = useState<number | null>(null);
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
         message: string;
     } | null>(null);
+
+    const toDateInputValue = useCallback((value?: string | null) => {
+        if (!value) return '';
+
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) return '';
+
+        const year = parsed.getUTCFullYear();
+        const month = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(parsed.getUTCDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }, []);
+
+    const formatDisplayDate = useCallback((article: NewsArticle) => {
+        const value = article.display_published_at || article.published_at;
+        if (!value) return 'Nie ustawiono daty';
+
+        return new Date(value).toLocaleDateString('pl-PL', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+        });
+    }, []);
 
     const loadNews = useCallback(async (showLoader = false) => {
         if (showLoader) {
@@ -80,6 +105,17 @@ export default function NewsManager() {
         };
     }, [loadNews]);
 
+    useEffect(() => {
+        setDateValues((prev) => {
+            const next: Record<number, string> = {};
+            for (const article of news) {
+                next[article.id] =
+                    prev[article.id] ?? toDateInputValue(article.display_published_at ?? null);
+            }
+            return next;
+        });
+    }, [news, toDateInputValue]);
+
     const filteredNews = useMemo(() => {
         let result = news;
 
@@ -116,28 +152,48 @@ export default function NewsManager() {
         [locale, router]
     );
 
-    const handleTogglePublish = useCallback(async (article: NewsArticle) => {
-        setTogglingId(article.id);
-        try {
-            const formData = new FormData();
-            formData.append('is_published', article.is_published ? '0' : '1');
-            await adminApi.updateNews(article.id, formData);
-            setNews((prev) =>
-                prev.map((a) => (a.id === article.id ? { ...a, is_published: !a.is_published } : a))
-            );
-            setSaveStatus({
-                type: 'success',
-                message: article.is_published
-                    ? 'Artykuł cofnięty do szkicu'
-                    : 'Artykuł opublikowany',
-            });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } catch {
-            setSaveStatus({ type: 'error', message: 'Nie udało się zmienić statusu' });
-        } finally {
-            setTogglingId(null);
-        }
+    const hasCompleteOg = useCallback((article: NewsArticle): boolean => {
+        const seo = article.seo_metadata;
+        if (!seo) return false;
+        return Boolean(seo.ogTitle && seo.ogDescription && seo.ogImageUrl);
     }, []);
+
+    const handleTogglePublish = useCallback(
+        async (article: NewsArticle) => {
+            if (!article.is_published && !hasCompleteOg(article)) {
+                setSaveStatus({
+                    type: 'error',
+                    message:
+                        'Publikacja wymaga Open Graph: uzupełnij OG title, OG description i OG image URL w edytorze artykułu.',
+                });
+                return;
+            }
+
+            setTogglingId(article.id);
+            try {
+                const formData = new FormData();
+                formData.append('is_published', article.is_published ? '0' : '1');
+                await adminApi.updateNews(article.id, formData);
+                setNews((prev) =>
+                    prev.map((a) =>
+                        a.id === article.id ? { ...a, is_published: !a.is_published } : a
+                    )
+                );
+                setSaveStatus({
+                    type: 'success',
+                    message: article.is_published
+                        ? 'Artykuł cofnięty do szkicu'
+                        : 'Artykuł opublikowany',
+                });
+                setTimeout(() => setSaveStatus(null), 4000);
+            } catch {
+                setSaveStatus({ type: 'error', message: 'Nie udało się zmienić statusu' });
+            } finally {
+                setTogglingId(null);
+            }
+        },
+        [hasCompleteOg]
+    );
 
     const handleDelete = useCallback(async (id: number) => {
         if (!confirm('Czy na pewno chcesz usunąć ten artykuł?')) return;
@@ -152,6 +208,30 @@ export default function NewsManager() {
         }
     }, []);
 
+    const handleSaveDisplayDate = useCallback(
+        async (article: NewsArticle) => {
+            setSavingDateId(article.id);
+            try {
+                const formData = new FormData();
+                formData.append('display_published_at', dateValues[article.id] || '');
+                await adminApi.updateNews(article.id, formData);
+                await loadNews(false);
+                setSaveStatus({
+                    type: 'success',
+                    message: dateValues[article.id]
+                        ? 'Data wpisu została zaktualizowana'
+                        : 'Ręczna data została wyczyszczona',
+                });
+                setTimeout(() => setSaveStatus(null), 4000);
+            } catch {
+                setSaveStatus({ type: 'error', message: 'Nie udało się zapisać daty wpisu' });
+            } finally {
+                setSavingDateId(null);
+            }
+        },
+        [dateValues, loadNews]
+    );
+
     const resolvePreviewImage = (article: NewsArticle): string | undefined => {
         if (article.image_url) return article.image_url;
         const match = article.content?.match(/<img[^>]+src=["']([^"']+)["']/i);
@@ -161,7 +241,12 @@ export default function NewsManager() {
     const hasSeo = (article: NewsArticle): boolean => {
         const seo = article.seo_metadata;
         if (!seo) return false;
-        return Boolean(seo.seoTitle || seo.metaDescription || seo.focusKeyword);
+        return Boolean(
+            (seo.seoTitle || seo.metaDescription || seo.focusKeyword) &&
+            seo.ogTitle &&
+            seo.ogDescription &&
+            seo.ogImageUrl
+        );
     };
 
     const publishedCount = useMemo(() => news.filter((a) => a.is_published).length, [news]);
@@ -257,6 +342,8 @@ export default function NewsManager() {
                 {filteredNews.map((article) => {
                     const previewImage = resolvePreviewImage(article);
                     const isToggling = togglingId === article.id;
+                    const isOgComplete = hasCompleteOg(article);
+                    const canPublishFromManager = article.is_published || isOgComplete;
 
                     return (
                         <div
@@ -316,18 +403,7 @@ export default function NewsManager() {
 
                                     {/* Metadata row */}
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-[#8FA0B4]">
-                                        <span>
-                                            {article.published_at
-                                                ? new Date(article.published_at).toLocaleDateString(
-                                                      'pl-PL',
-                                                      {
-                                                          day: '2-digit',
-                                                          month: 'short',
-                                                          year: 'numeric',
-                                                      }
-                                                  )
-                                                : 'Nie opublikowano'}
-                                        </span>
+                                        <span>{formatDisplayDate(article)}</span>
                                         {article.author_name && (
                                             <span className="inline-flex items-center gap-1">
                                                 <User size={11} />
@@ -346,16 +422,18 @@ export default function NewsManager() {
                                 {/* Status badge */}
                                 <button
                                     onClick={() => handleTogglePublish(article)}
-                                    disabled={isToggling}
+                                    disabled={isToggling || !canPublishFromManager}
                                     className={`px-2.5 py-1 text-xs rounded-full flex items-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
                                         article.is_published
                                             ? 'bg-[#EAF6EF] text-[#0F7A52] hover:bg-[#D5EDDD] focus-visible:ring-[#0F7A52]/40'
                                             : 'bg-[#F0F4F8] text-[#5A6A7E] hover:bg-[#E2E8EF] focus-visible:ring-[#5A6A7E]/40'
                                     } ${isToggling ? 'opacity-60' : ''}`}
                                     title={
-                                        article.is_published
-                                            ? 'Kliknij aby cofnąć do szkicu'
-                                            : 'Kliknij aby opublikować'
+                                        !article.is_published && !canPublishFromManager
+                                            ? 'Uzupełnij OG title, OG description i OG image URL w edytorze'
+                                            : article.is_published
+                                              ? 'Kliknij aby cofnąć do szkicu'
+                                              : 'Kliknij aby opublikować'
                                     }
                                 >
                                     {isToggling ? (
@@ -372,12 +450,44 @@ export default function NewsManager() {
                                 {hasSeo(article) && (
                                     <span
                                         className="px-2 py-1 text-[10px] rounded-full bg-[#EDE8F5] text-[#6B5CE7] flex items-center gap-1 font-medium"
-                                        title="SEO skonfigurowane"
+                                        title="SEO skonfigurowane (wraz z Open Graph)"
                                     >
                                         <BarChart3 size={10} />
                                         SEO
                                     </span>
                                 )}
+
+                                {!article.is_published && !isOgComplete && (
+                                    <span
+                                        className="px-2 py-1 text-[10px] rounded-full bg-amber-100 text-amber-700 flex items-center gap-1 font-medium"
+                                        title="Uzupełnij Open Graph w edytorze przed publikacją"
+                                    >
+                                        OG wymagane
+                                    </span>
+                                )}
+
+                                <div className="flex items-center gap-2 rounded-lg border border-[#E2E6EA] bg-[#F7F9FB] px-2 py-1">
+                                    <input
+                                        type="date"
+                                        value={dateValues[article.id] ?? ''}
+                                        onChange={(event) =>
+                                            setDateValues((prev) => ({
+                                                ...prev,
+                                                [article.id]: event.target.value,
+                                            }))
+                                        }
+                                        className="rounded-md border border-[#D6DEE8] bg-white px-2 py-1 text-[11px] text-[#1A2332] focus:border-[#1D5394] focus:outline-none focus:ring-1 focus:ring-[#1D5394]/20"
+                                        aria-label={`Ręczna data wpisu dla ${article.title}`}
+                                    />
+                                    <button
+                                        onClick={() => void handleSaveDisplayDate(article)}
+                                        disabled={savingDateId === article.id}
+                                        className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-[#1D5394] transition-colors hover:bg-[#EAF1FB] disabled:opacity-60"
+                                        title="Zapisz ręczną datę widoczną w managerze"
+                                    >
+                                        {savingDateId === article.id ? '...' : 'Zapisz datę'}
+                                    </button>
+                                </div>
 
                                 <div className="flex-1" />
 

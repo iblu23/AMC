@@ -154,6 +154,7 @@ export async function createNewsInService(input: {
     is_published?: unknown;
     image_url?: string | null;
     image_alt?: string | null;
+    display_published_at?: string | null;
     seo?: Record<string, unknown> | null;
     headings?: Array<{ id: string; level: number; text: string }> | null;
 }) {
@@ -177,6 +178,7 @@ export async function createNewsInService(input: {
         authorId: input.author_id ?? null,
         isPublished,
         publishedAt,
+        displayPublishedAt: input.display_published_at ?? null,
         seoMetadata: (input.seo as Record<string, unknown>) ?? null,
         headings: input.headings ?? null,
     };
@@ -210,6 +212,7 @@ export async function updateNewsInService(
         is_published?: unknown;
         image_url?: string | null;
         image_alt?: string | null;
+        display_published_at?: string | null;
         seo?: Record<string, unknown> | null;
         headings?: Array<{ id: string; level: number; text: string }> | null;
     },
@@ -269,6 +272,10 @@ export async function updateNewsInService(
             input.image_alt !== undefined
                 ? input.image_alt?.trim() || null
                 : ((existing.image_alt as string | null | undefined) ?? null),
+        displayPublishedAt:
+            input.display_published_at !== undefined
+                ? input.display_published_at?.trim() || null
+                : ((existing.display_published_at as string | null | undefined) ?? null),
         authorId:
             input.author_id !== undefined
                 ? input.author_id
@@ -304,6 +311,7 @@ export async function updateNewsInService(
                 isPublished: existing.is_published,
                 imageUrl: existing.image_url,
                 imageAlt: existing.image_alt,
+                displayPublishedAt: existing.display_published_at,
             },
             afterState: {
                 id: updated.id,
@@ -312,6 +320,7 @@ export async function updateNewsInService(
                 isPublished: updated.is_published,
                 imageUrl: updated.image_url,
                 imageAlt: updated.image_alt,
+                displayPublishedAt: updated.display_published_at,
             },
             metadata: {
                 slug,

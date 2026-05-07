@@ -58,6 +58,12 @@ function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     return normalized.length > 0 ? normalized : undefined;
 }
 
+function parseOptionalDateValue(value: FormDataEntryValue | null): string | null | undefined {
+    if (value === null) return undefined;
+    const normalized = String(value).trim();
+    return normalized.length > 0 ? normalized : null;
+}
+
 function parseJsonField<T>(value: string | undefined): T | undefined {
     if (!value) return undefined;
     try {
@@ -129,6 +135,7 @@ async function parseCreatePayload(request: NextRequest) {
             is_published: parseFormValue(form.get('is_published')),
             image_url: parseFormValue(form.get('image_url')) ?? null,
             image_alt: parseFormValue(form.get('image_alt')) ?? null,
+            display_published_at: parseOptionalDateValue(form.get('display_published_at')),
             seo: parseJsonField(form.get('seo') ? String(form.get('seo')) : undefined),
             headings: parseJsonField(
                 form.get('headings') ? String(form.get('headings')) : undefined
@@ -167,6 +174,7 @@ async function parseUpdatePayload(request: NextRequest) {
             is_published: parseFormValue(form.get('is_published')),
             image_url: parseFormValue(form.get('image_url')),
             image_alt: parseFormValue(form.get('image_alt')),
+            display_published_at: parseOptionalDateValue(form.get('display_published_at')),
             seo: parseJsonField(form.get('seo') ? String(form.get('seo')) : undefined),
             headings: parseJsonField(
                 form.get('headings') ? String(form.get('headings')) : undefined

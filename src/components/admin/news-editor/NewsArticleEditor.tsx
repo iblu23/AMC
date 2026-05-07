@@ -227,7 +227,6 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const [enhancing, setEnhancing] = useState(false);
     const [improvingReadability, setImprovingReadability] = useState(false);
     const [hreflangInjected, setHreflangInjected] = useState(false);
-    const [forcePublish, setForcePublish] = useState(false);
     const [overriddenRequirements, setOverriddenRequirements] = useState<Set<RequirementId>>(
         () => new Set()
     );
@@ -554,7 +553,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
             {
                 id: 'ogComplete',
                 label: 'Open Graph title, description and image are required',
-                severity: 'recommended',
+                severity: 'critical',
                 met: requirements.ogComplete,
             },
             {
@@ -597,6 +596,10 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const canSubmit = blockingRequirements.length === 0;
 
     const toggleRequirementOverride = useCallback((id: RequirementId) => {
+        if (id === 'ogComplete') {
+            return;
+        }
+
         setOverriddenRequirements((prev) => {
             const next = new Set(prev);
             if (next.has(id)) {
@@ -651,18 +654,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const onSubmit = handleSubmit((data) => mutation.mutate(data as NewsPostFormValues));
 
     const handleSaveWithPublishState = useCallback(
-        (isPublished: boolean, force = false) => {
-            if (isPublished && !strictNewsPublishReady && !force) {
-                setSaveMessage({
-                    type: 'error',
-                    text: 'Publish blocked: fix SEO Sentinel critical issues first. Use "Force Publish" to override.',
-                });
-                setForcePublish(true);
-                return;
-            }
-
+        (isPublished: boolean) => {
             setValue('isPublished', isPublished, { shouldDirty: true, shouldTouch: true });
-            setForcePublish(false);
             void handleSubmit(
                 (data) => {
                     mutation.mutate({ ...data, isPublished } as NewsPostFormValues);
@@ -681,7 +674,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                 }
             )();
         },
-        [handleSubmit, mutation, setValue, strictNewsPublishReady, forcePublish]
+        [handleSubmit, mutation, setValue]
     );
 
     const handleOptimizeSeo = useCallback(async () => {
@@ -938,7 +931,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     <button
                         type="button"
                         onClick={() => handleSaveWithPublishState(false)}
-                        disabled={mutation.isPending || !canSubmit}
+                        disabled={mutation.isPending}
                         className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                     >
                         <Save size={14} />
@@ -946,8 +939,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     </button>
                     <button
                         type="button"
-                        onClick={() => handleSaveWithPublishState(true, forcePublish)}
-                        disabled={mutation.isPending || !canSubmit || (!strictNewsPublishReady && !forcePublish)}
+                        onClick={() => handleSaveWithPublishState(true)}
+                        disabled={mutation.isPending}
                         className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         {mutation.isPending ? (
@@ -955,17 +948,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                         ) : (
                             <Rocket size={14} />
                         )}
-                        {forcePublish && !strictNewsPublishReady ? 'Force Publish' : 'Publish'}
+                        Publish
                     </button>
-                    {forcePublish && !strictNewsPublishReady && (
-                        <button
-                            type="button"
-                            onClick={() => setForcePublish(false)}
-                            className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                        >
-                            Cancel
-                        </button>
-                    )}
                     {/* Translation status indicator */}
                     {translationStatus && (
                         <span
@@ -1017,9 +1001,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                         <div>
                             <p className="font-semibold">SEO checklist</p>
                             <p className="mt-0.5 text-xs text-amber-700/90 dark:text-amber-300/80">
-                                Resolve each item, or use the override toggle to acknowledge a
-                                deliberate exception. Overrides are recorded in this session and
-                                visible to anyone reviewing the article.
+                                Advisory only — these items do not block publishing. Resolve each
+                                item or use the override toggle to acknowledge a deliberate
+                                exception.
                             </p>
                         </div>
                         {activeOverrides.length > 0 && (
@@ -1051,6 +1035,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                         id={inputId}
                                         type="checkbox"
                                         checked={overridden}
+                                        disabled={row.id === 'ogComplete'}
                                         onChange={() => toggleRequirementOverride(row.id)}
                                         className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
                                         aria-label={`Manually override: ${row.label}`}
@@ -1071,6 +1056,11 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                         {row.severity === 'critical' && !overridden && (
                                             <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-red-700 dark:bg-red-900/40 dark:text-red-300">
                                                 Critical
+                                            </span>
+                                        )}
+                                        {row.id === 'ogComplete' && (
+                                            <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                                                Required
                                             </span>
                                         )}
                                         {overridden && (
@@ -1098,10 +1088,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                             {activeOverrides.length === 1 ? '' : 's'} manually overridden
                         </p>
                         <p className="mt-0.5 text-xs">
-                            Publishing is enabled despite the unresolved item
-                            {activeOverrides.length === 1 ? '' : 's'}. Review the strikethrough
-                            entries above before pressing Publish; the SEO Sentinel still applies
-                            its own critical-issue gate independently.
+                            Review the strikethrough item
+                            {activeOverrides.length === 1 ? '' : 's'} above before publishing. SEO
+                            checks are advisory only and do not block publishing.
                         </p>
                     </div>
                 </div>
@@ -1433,6 +1422,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                             onChange: () => setSeoEdited(true),
                                         })}
                                         maxLength={95}
+                                        required
+                                        aria-required="true"
                                         placeholder="Open Graph title"
                                         className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                     />
@@ -1450,6 +1441,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                         {...register('seo.ogImageUrl', {
                                             onChange: () => setSeoEdited(true),
                                         })}
+                                        required
+                                        aria-required="true"
                                         placeholder="https://…/og-image.jpg"
                                         className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                     />
@@ -1469,6 +1462,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     })}
                                     rows={5}
                                     maxLength={200}
+                                    required
+                                    aria-required="true"
                                     placeholder="Description for Facebook sharing"
                                     className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                 />

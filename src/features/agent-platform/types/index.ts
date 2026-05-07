@@ -26,6 +26,7 @@ export const REGISTERED_INTEGRATIONS = [
     'gpt-5-mini',
     'claude-3',
     'mistral-7b',
+    'deepseek-chat',
     'falcon-180b',
     'pinecone',
     'weaviate',

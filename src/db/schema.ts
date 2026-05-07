@@ -196,6 +196,7 @@ export const news = pgTable(
         authorId: integer('author_id').references(() => staff.id, { onDelete: 'set null' }),
         isPublished: integer('is_published').default(0).notNull(),
         publishedAt: timestamp('published_at'),
+        displayPublishedAt: timestamp('display_published_at'),
         seoMetadata: json('seo_metadata'),
         headings: json('headings'),
         createdAt: timestamp('created_at').defaultNow().notNull(),

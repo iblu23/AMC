@@ -170,6 +170,16 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
         capabilities: ['cost-sensitive generation', 'fallback reasoning'],
     },
     {
+        name: 'deepseek-chat',
+        category: 'llm',
+        connectionMode: 'native',
+        requiredEnv: ['DEEPSEEK_API_KEY'],
+        endpointEnv: 'DEEPSEEK_BASE_URL',
+        defaultEndpoint: 'https://api.deepseek.com/v1',
+        capabilities: ['planning', 'summarization', 'cost-sensitive generation'],
+        notes: ['OpenAI-compatible API. Defaults to deepseek-chat model.'],
+    },
+    {
         name: 'falcon-180b',
         category: 'llm',
         connectionMode: 'gateway',

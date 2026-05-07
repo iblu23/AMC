@@ -9,8 +9,48 @@ import { log } from '@/lib/logger';
 
 const GEMINI_MODEL = 'gemini-2.0-flash';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/v1/chat/completions';
 const TIMEOUT_MS = 30_000;
 const MAX_TOKENS = 512;
+
+// ─── DeepSeek raw REST call ──────────────────────────────────────────────────
+
+async function callDeepSeek(prompt: string): Promise<string> {
+    const apiKey = process.env.DEEPSEEK_API_KEY;
+    if (!apiKey) throw new Error('DEEPSEEK_API_KEY not configured');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+    try {
+        const res = await fetch(DEEPSEEK_ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+                model: 'deepseek-chat',
+                temperature: 0.2,
+                max_tokens: MAX_TOKENS,
+                messages: [{ role: 'user', content: prompt }],
+            }),
+            signal: controller.signal,
+        });
+
+        if (!res.ok) {
+            const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+            throw new Error(`DeepSeek ${res.status}: ${body.error?.message ?? res.statusText}`);
+        }
+
+        const data = (await res.json()) as {
+            choices?: Array<{ message?: { content?: string } }>;
+        };
+        return data.choices?.[0]?.message?.content?.trim() ?? '';
+    } finally {
+        clearTimeout(timer);
+    }
+}
 
 // ─── Gemini raw REST call ─────────────────────────────────────────────────────
 
@@ -68,6 +108,13 @@ async function callHf(prompt: string): Promise<string> {
 // ─── Provider with fallback ───────────────────────────────────────────────────
 
 async function callAi(prompt: string): Promise<string> {
+    if (process.env.DEEPSEEK_API_KEY) {
+        try {
+            return await callDeepSeek(prompt);
+        } catch (err) {
+            log.warn('DeepSeek failed for content SEO AI, falling back to Gemini/HF', { error: err });
+        }
+    }
     if (process.env.GEMINI_API_KEY) {
         try {
             return await callGemini(prompt);
@@ -82,7 +129,7 @@ async function callAi(prompt: string): Promise<string> {
 
 export interface AltTextSuggestion {
     altText: string;
-    provider: 'gemini' | 'hf';
+    provider: 'deepseek' | 'gemini' | 'hf';
 }
 
 export async function generateAltText(
@@ -99,7 +146,7 @@ export async function generateAltText(
         .filter(Boolean)
         .join('\n');
 
-    const provider = process.env.GEMINI_API_KEY ? 'gemini' : 'hf';
+    const provider = process.env.DEEPSEEK_API_KEY ? 'deepseek' : process.env.GEMINI_API_KEY ? 'gemini' : 'hf';
     const altText = await callAi(prompt);
     return { altText: altText.slice(0, 125).trim(), provider };
 }
@@ -113,7 +160,7 @@ export interface LinkSuggestion {
 
 export interface LinkSuggestionsResult {
     suggestions: LinkSuggestion[];
-    provider: 'gemini' | 'hf';
+    provider: 'deepseek' | 'gemini' | 'hf';
 }
 
 export async function suggestInternalLinks(
@@ -140,7 +187,7 @@ export async function suggestInternalLinks(
         'Only return valid JSON — no markdown, no explanation.',
     ].join('\n');
 
-    const provider = process.env.GEMINI_API_KEY ? 'gemini' : 'hf';
+    const provider = process.env.DEEPSEEK_API_KEY ? 'deepseek' : process.env.GEMINI_API_KEY ? 'gemini' : 'hf';
     const raw = await callAi(prompt);
 
     let suggestions: LinkSuggestion[] = [];

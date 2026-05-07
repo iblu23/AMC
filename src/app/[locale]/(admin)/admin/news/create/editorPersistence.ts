@@ -123,11 +123,19 @@ const INLINE_TEXT_TAGS = new Set([
     'u',
 ]);
 
-function hasOnlyInlineTextMarkup(el: HTMLElement): boolean {
+function hasOnlyInlineTextMarkup(el: Element): boolean {
     return Array.from(el.children).every((child) => {
         const tagName = child.tagName.toLowerCase();
-        return INLINE_TEXT_TAGS.has(tagName) && hasOnlyInlineTextMarkup(child as HTMLElement);
+        return INLINE_TEXT_TAGS.has(tagName) && hasOnlyInlineTextMarkup(child);
     });
+}
+
+function extractInlineText(el: Element): string {
+    const clone = el.cloneNode(true) as Element;
+    clone.querySelectorAll('br').forEach((br) => {
+        br.replaceWith('\n');
+    });
+    return clone.textContent ?? '';
 }
 
 export function htmlToBlocks(html: string, documentRef?: Document): Block[] {
@@ -141,7 +149,12 @@ export function htmlToBlocks(html: string, documentRef?: Document): Block[] {
     const blocks: Block[] = [];
 
     const pushTextBlock = (text: string) => {
-        const normalized = text.replace(/\s+/g, ' ').trim();
+        const normalized = text
+            .replace(/\r\n?/g, '\n')
+            .replace(/[\u00a0\t ]+/g, ' ')
+            .replace(/[ \t]*\n[ \t]*/g, '\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
         if (!normalized) return;
 
         blocks.push({
@@ -284,7 +297,7 @@ export function htmlToBlocks(html: string, documentRef?: Document): Block[] {
                 return;
             }
 
-            pushTextBlock(node.textContent || '');
+            pushTextBlock(extractInlineText(el));
             return;
         }
 

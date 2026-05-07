@@ -94,6 +94,7 @@ export interface NewsArticle {
     author_name?: string;
     is_published: boolean;
     published_at?: string;
+    display_published_at?: string | null;
     seo_metadata?: {
         seoTitle?: string;
         metaDescription?: string;

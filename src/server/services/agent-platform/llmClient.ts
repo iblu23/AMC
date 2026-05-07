@@ -1,7 +1,7 @@
 import { log } from '@/lib/logger';
 import type { IntegrationStatus, TaskPlan } from '@/domains/agent-platform';
 
-type NativeLlmProvider = 'gpt-5-mini' | 'claude-3' | 'mistral-7b';
+type NativeLlmProvider = 'gpt-5-mini' | 'claude-3' | 'mistral-7b' | 'deepseek-chat';
 
 interface NativeLlmSelection {
     provider: NativeLlmProvider;
@@ -12,6 +12,7 @@ interface NativeLlmSelection {
 const DEFAULT_OPENAI_ENDPOINT = 'https://api.openai.com/v1';
 const DEFAULT_ANTHROPIC_ENDPOINT = 'https://api.anthropic.com/v1';
 const DEFAULT_MISTRAL_ENDPOINT = 'https://api.mistral.ai/v1';
+const DEFAULT_DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/v1';
 
 function clampText(value: string, maxLength: number): string {
     return value.trim().replace(/\s+/g, ' ').slice(0, maxLength);
@@ -59,6 +60,16 @@ function resolveSelection(integrations: IntegrationStatus[]): NativeLlmSelection
         return {
             provider: nativeLlm.name,
             endpoint: nativeLlm.endpoint ?? DEFAULT_MISTRAL_ENDPOINT,
+            apiKey,
+        };
+    }
+
+    if (nativeLlm.name === 'deepseek-chat') {
+        const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+        if (!apiKey) return null;
+        return {
+            provider: nativeLlm.name,
+            endpoint: nativeLlm.endpoint ?? DEFAULT_DEEPSEEK_ENDPOINT,
             apiKey,
         };
     }
@@ -122,6 +133,34 @@ async function callAnthropic(endpoint: string, apiKey: string, system: string, u
     return payload.content?.find((item) => item.type === 'text')?.text?.trim() ?? '';
 }
 
+async function callDeepSeek(endpoint: string, apiKey: string, system: string, user: string) {
+    const response = await fetch(`${endpoint.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+            model: 'deepseek-chat',
+            temperature: 0.2,
+            messages: [
+                { role: 'system', content: system },
+                { role: 'user', content: user },
+            ],
+        }),
+    });
+
+    if (!response.ok) {
+        throw new Error(`DeepSeek request failed with status ${response.status}`);
+    }
+
+    const payload = (await response.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+    };
+
+    return payload.choices?.[0]?.message?.content?.trim() ?? '';
+}
+
 async function callMistral(endpoint: string, apiKey: string, system: string, user: string) {
     const response = await fetch(`${endpoint.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST',
@@ -156,6 +195,9 @@ async function callNativeProvider(selection: NativeLlmSelection, system: string,
     }
     if (selection.provider === 'claude-3') {
         return callAnthropic(selection.endpoint, selection.apiKey, system, user);
+    }
+    if (selection.provider === 'deepseek-chat') {
+        return callDeepSeek(selection.endpoint, selection.apiKey, system, user);
     }
     return callMistral(selection.endpoint, selection.apiKey, system, user);
 }

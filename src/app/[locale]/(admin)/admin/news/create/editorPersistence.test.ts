@@ -55,6 +55,53 @@ describe('editorPersistence', () => {
         expect(blocks[0]?.content.html).toContain('<iframe');
     });
 
+    it('preserves <br/> line breaks inside a paragraph as visible spacing', () => {
+        const blocks = htmlToBlocks(
+            '<p>First line<br/>second line<br/>third line</p>',
+            document
+        );
+
+        expect(blocks).toHaveLength(1);
+        expect(blocks[0]).toMatchObject({ type: 'text' });
+        expect(blocks[0]?.content.text).toBe('First line\nsecond line\nthird line');
+    });
+
+    it('renders consecutive paragraphs as separate text blocks with their own spacing', () => {
+        const blocks = htmlToBlocks(
+            '<p>Intro paragraph.</p><p>Second paragraph with <strong>bold</strong> text.</p>',
+            document
+        );
+
+        expect(blocks).toHaveLength(2);
+        expect(blocks[0]).toMatchObject({
+            type: 'text',
+            content: { text: 'Intro paragraph.' },
+        });
+        expect(blocks[1]).toMatchObject({
+            type: 'text',
+            content: { text: 'Second paragraph with bold text.' },
+        });
+    });
+
+    it('round-trips a saved text block with newlines back to the same text', () => {
+        const original = 'Line one\nLine two\nLine three';
+        const block: Block = {
+            id: createBlockId(),
+            type: 'text',
+            content: {
+                ...createDefaultBlockContent(),
+                text: original,
+            },
+        };
+
+        const html = blocksToHtml([block]);
+        expect(html).toContain('<br/>');
+
+        const reopened = htmlToBlocks(html, document);
+        expect(reopened).toHaveLength(1);
+        expect(reopened[0]?.content.text).toBe(original);
+    });
+
     it('prefers the explicit featured image over block fallback', () => {
         expect(
             resolveEffectiveFeaturedImage(
