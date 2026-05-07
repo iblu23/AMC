@@ -18,7 +18,76 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { ManagedSubcategoryOption, PriceManagerEntry } from '@/services/adminApi';
+import type {
+    ManagedTaxonomyLocale,
+    ManagedTaxonomyLocaleLabels,
+} from '@/lib/pricing/taxonomyTranslation';
 import { Check, ChevronDown, ChevronUp, Edit2, GripVertical, Plus, Trash2, X } from 'lucide-react';
+
+const LOCALE_FIELDS: Array<{ key: ManagedTaxonomyLocale; label: string }> = [
+    { key: 'pl', label: 'PL' },
+    { key: 'en', label: 'EN' },
+    { key: 'de', label: 'DE' },
+];
+
+const toDraftLabels = (
+    labels?: ManagedTaxonomyLocaleLabels | null
+): Record<ManagedTaxonomyLocale, string> => ({
+    pl: labels?.pl ?? '',
+    en: labels?.en ?? '',
+    de: labels?.de ?? '',
+});
+
+const normalizeDraftLabels = (
+    labels: Record<ManagedTaxonomyLocale, string>
+): ManagedTaxonomyLocaleLabels | null => {
+    const normalized = LOCALE_FIELDS.reduce<ManagedTaxonomyLocaleLabels>((acc, field) => {
+        const trimmed = labels[field.key].trim();
+        if (trimmed) {
+            acc[field.key] = trimmed;
+        }
+        return acc;
+    }, {});
+
+    return Object.keys(normalized).length > 0 ? normalized : null;
+};
+
+const areLabelsEqual = (
+    left?: ManagedTaxonomyLocaleLabels | null,
+    right?: ManagedTaxonomyLocaleLabels | null
+): boolean => {
+    const normalizedLeft = normalizeDraftLabels(toDraftLabels(left));
+    const normalizedRight = normalizeDraftLabels(toDraftLabels(right));
+
+    return JSON.stringify(normalizedLeft ?? null) === JSON.stringify(normalizedRight ?? null);
+};
+
+function LocalizedLabelsEditor({
+    labels,
+    onChange,
+}: {
+    labels: Record<ManagedTaxonomyLocale, string>;
+    onChange: (locale: ManagedTaxonomyLocale, value: string) => void;
+}) {
+    return (
+        <div className="grid gap-2 sm:grid-cols-3">
+            {LOCALE_FIELDS.map((field) => (
+                <label
+                    key={field.key}
+                    className="flex flex-col gap-1 text-[11px] font-medium text-[#5B6B7F]"
+                >
+                    <span>{field.label}</span>
+                    <input
+                        value={labels[field.key]}
+                        onChange={(event) => onChange(field.key, event.target.value)}
+                        placeholder={`Etykieta ${field.label}`}
+                        className="px-2 py-1.5 text-sm border border-[#C8D1DB] rounded focus:outline-none focus:ring-2 focus:ring-[#1D5394]/30"
+                    />
+                </label>
+            ))}
+        </div>
+    );
+}
 
 // ── Sortable Row ───────────────────────────────────────────────────────────────
 
@@ -27,7 +96,15 @@ type SortableSubcategoryRowProps = {
     usageCount: number;
     isFirst: boolean;
     isLast: boolean;
-    onEdit: (id: number, name: string) => void;
+    onEdit: (
+        id: number,
+        input: {
+            name: string;
+            description?: string | null;
+            is_visible?: boolean;
+            localized_labels?: ManagedTaxonomyLocaleLabels | null;
+        }
+    ) => Promise<void>;
     onDelete: (id: number, name: string) => void;
     onMoveUp: (id: number) => void;
     onMoveDown: (id: number) => void;
@@ -45,6 +122,7 @@ function SortableSubcategoryRow({
 }: SortableSubcategoryRowProps) {
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(subcategory.name);
+    const [draftLabels, setDraftLabels] = useState(toDraftLabels(subcategory.localized_labels));
     const [saving, setSaving] = useState(false);
 
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -59,19 +137,34 @@ function SortableSubcategoryRow({
         position: isDragging ? ('relative' as const) : undefined,
     };
 
+    const resetDraft = () => {
+        setDraft(subcategory.name);
+        setDraftLabels(toDraftLabels(subcategory.localized_labels));
+    };
+
     const handleSave = async () => {
         const trimmed = draft.trim();
-        if (!trimmed || trimmed === subcategory.name) {
+        const normalizedLabels = normalizeDraftLabels(draftLabels);
+        if (
+            !trimmed ||
+            (trimmed === subcategory.name &&
+                areLabelsEqual(subcategory.localized_labels, normalizedLabels))
+        ) {
             setEditing(false);
-            setDraft(subcategory.name);
+            resetDraft();
             return;
         }
         setSaving(true);
         try {
-            await onEdit(subcategory.id, trimmed);
+            await onEdit(subcategory.id, {
+                name: trimmed,
+                description: subcategory.description,
+                is_visible: true,
+                localized_labels: normalizedLabels,
+            });
             setEditing(false);
         } catch {
-            setDraft(subcategory.name);
+            resetDraft();
         } finally {
             setSaving(false);
         }
@@ -81,7 +174,7 @@ function SortableSubcategoryRow({
         <div
             ref={setNodeRef}
             style={style}
-            className="flex items-center gap-2 py-2.5 px-3 hover:bg-[#F7F9FB] group transition-colors duration-100"
+            className="flex items-start gap-2 py-2.5 px-3 hover:bg-[#F7F9FB] group transition-colors duration-100"
         >
             <button
                 type="button"
@@ -95,7 +188,7 @@ function SortableSubcategoryRow({
             </button>
 
             {editing ? (
-                <>
+                <div className="flex-1 space-y-2">
                     <input
                         autoFocus
                         value={draft}
@@ -107,37 +200,44 @@ function SortableSubcategoryRow({
                             }
                             if (e.key === 'Escape') {
                                 setEditing(false);
-                                setDraft(subcategory.name);
+                                resetDraft();
                             }
                         }}
-                        className="flex-1 px-2 py-1 text-sm border border-[#1D5394] rounded focus:outline-none focus:ring-2 focus:ring-[#1D5394]/30"
+                        className="w-full px-2 py-1 text-sm border border-[#1D5394] rounded focus:outline-none focus:ring-2 focus:ring-[#1D5394]/30"
                     />
-                    <button
-                        type="button"
-                        onClick={() => void handleSave()}
-                        disabled={saving || !draft.trim()}
-                        className="p-1 text-green-600 hover:bg-green-50 rounded disabled:opacity-50 transition-colors"
-                        title="Zapisz"
-                    >
-                        <Check size={15} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setEditing(false);
-                            setDraft(subcategory.name);
-                        }}
-                        className="p-1 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded transition-colors"
-                        title="Anuluj"
-                    >
-                        <X size={15} />
-                    </button>
-                </>
+                    <LocalizedLabelsEditor
+                        labels={draftLabels}
+                        onChange={(locale, value) =>
+                            setDraftLabels((current) => ({ ...current, [locale]: value }))
+                        }
+                    />
+                </div>
             ) : (
                 <>
-                    <span className="flex-1 text-sm font-medium text-[#1A2332]">
-                        {subcategory.name}
-                    </span>
+                    <div className="flex-1 min-w-0">
+                        <span className="block text-sm font-medium text-[#1A2332]">
+                            {subcategory.name}
+                        </span>
+                        {subcategory.localized_labels && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                                {LOCALE_FIELDS.map((field) => {
+                                    const value = subcategory.localized_labels?.[field.key]?.trim();
+                                    if (!value) {
+                                        return null;
+                                    }
+
+                                    return (
+                                        <span
+                                            key={field.key}
+                                            className="inline-flex text-[10px] px-1.5 py-0.5 rounded bg-[#F0F4F8] text-[#4D6076]"
+                                        >
+                                            {field.label}: {value}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
                     {usageCount > 0 && (
                         <span className="text-xs text-[#8FA0B4] tabular-nums mr-1">
                             {usageCount} {usageCount === 1 ? 'poz.' : 'poz.'}
@@ -167,7 +267,7 @@ function SortableSubcategoryRow({
                         <button
                             type="button"
                             onClick={() => {
-                                setDraft(subcategory.name);
+                                resetDraft();
                                 setEditing(true);
                             }}
                             className="p-1 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded transition-colors"
@@ -188,6 +288,31 @@ function SortableSubcategoryRow({
                     </div>
                 </>
             )}
+
+            {editing && (
+                <div className="flex items-start gap-1 self-stretch pt-0.5">
+                    <button
+                        type="button"
+                        onClick={() => void handleSave()}
+                        disabled={saving || !draft.trim()}
+                        className="p-1 text-green-600 hover:bg-green-50 rounded disabled:opacity-50 transition-colors"
+                        title="Zapisz"
+                    >
+                        <Check size={15} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEditing(false);
+                            resetDraft();
+                        }}
+                        className="p-1 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded transition-colors"
+                        title="Anuluj"
+                    >
+                        <X size={15} />
+                    </button>
+                </div>
+            )}
         </div>
     );
 }
@@ -202,10 +327,16 @@ export type SubcategoryPanelProps = {
         name: string;
         description?: string | null;
         is_visible?: boolean;
+        localized_labels?: ManagedTaxonomyLocaleLabels | null;
     }) => Promise<void>;
     onUpdate: (
         id: number,
-        input: { name: string; is_visible?: boolean }
+        input: {
+            name: string;
+            description?: string | null;
+            is_visible?: boolean;
+            localized_labels?: ManagedTaxonomyLocaleLabels | null;
+        }
     ) => Promise<ManagedSubcategoryOption | undefined>;
     onDelete: (id: number) => Promise<void>;
 };
@@ -220,6 +351,9 @@ export default function SubcategoryPanel({
 }: SubcategoryPanelProps) {
     const [adding, setAdding] = useState(false);
     const [newName, setNewName] = useState('');
+    const [newLabels, setNewLabels] = useState<Record<ManagedTaxonomyLocale, string>>(
+        toDraftLabels(null)
+    );
     const [creating, setCreating] = useState(false);
 
     const sensors = useSensors(
@@ -319,8 +453,13 @@ export default function SubcategoryPanel({
         if (!trimmed) return;
         setCreating(true);
         try {
-            await onCreate({ name: trimmed, is_visible: true });
+            await onCreate({
+                name: trimmed,
+                is_visible: true,
+                localized_labels: normalizeDraftLabels(newLabels),
+            });
             setNewName('');
+            setNewLabels(toDraftLabels(null));
             setAdding(false);
         } catch (error) {
             alert(error instanceof Error ? error.message : 'Nie udało się dodać podkategorii');
@@ -343,9 +482,17 @@ export default function SubcategoryPanel({
         }
     };
 
-    const handleUpdate = async (id: number, name: string) => {
+    const handleUpdate = async (
+        id: number,
+        input: {
+            name: string;
+            description?: string | null;
+            is_visible?: boolean;
+            localized_labels?: ManagedTaxonomyLocaleLabels | null;
+        }
+    ) => {
         try {
-            await onUpdate(id, { name, is_visible: true });
+            await onUpdate(id, input);
         } catch (error) {
             alert(
                 error instanceof Error ? error.message : 'Nie udało się zaktualizować podkategorii'
@@ -422,24 +569,33 @@ export default function SubcategoryPanel({
             {/* Add new subcategory row */}
             <div className="px-3 py-2.5 border-t border-[#E8ECF0]">
                 {adding ? (
-                    <div className="flex items-center gap-2">
-                        <input
-                            autoFocus
-                            value={newName}
-                            onChange={(e) => setNewName(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    void handleCreate();
+                    <div className="flex items-start gap-2">
+                        <div className="flex-1 space-y-2">
+                            <input
+                                autoFocus
+                                value={newName}
+                                onChange={(e) => setNewName(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        void handleCreate();
+                                    }
+                                    if (e.key === 'Escape') {
+                                        setAdding(false);
+                                        setNewName('');
+                                        setNewLabels(toDraftLabels(null));
+                                    }
+                                }}
+                                placeholder="Nazwa nowej podkategorii…"
+                                className="w-full px-2 py-1.5 text-sm border border-[#C8D1DB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D5394]/30 focus:border-[#1D5394]"
+                            />
+                            <LocalizedLabelsEditor
+                                labels={newLabels}
+                                onChange={(locale, value) =>
+                                    setNewLabels((current) => ({ ...current, [locale]: value }))
                                 }
-                                if (e.key === 'Escape') {
-                                    setAdding(false);
-                                    setNewName('');
-                                }
-                            }}
-                            placeholder="Nazwa nowej podkategorii…"
-                            className="flex-1 px-2 py-1.5 text-sm border border-[#C8D1DB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D5394]/30 focus:border-[#1D5394]"
-                        />
+                            />
+                        </div>
                         <button
                             type="button"
                             onClick={() => void handleCreate()}
@@ -454,6 +610,7 @@ export default function SubcategoryPanel({
                             onClick={() => {
                                 setAdding(false);
                                 setNewName('');
+                                setNewLabels(toDraftLabels(null));
                             }}
                             className="p-1.5 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg transition-colors"
                             title="Anuluj"

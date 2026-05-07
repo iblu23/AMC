@@ -80,6 +80,7 @@ import {
     mergeProcedureStructuredSectionsFromTreatment,
     normalizeStructuredSectionsForModal,
 } from '@/features/procedures/utils/treatmentStructuredSections';
+import { normalizeManagedTaxonomyLabels } from '@/lib/pricing/taxonomyTranslation';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
@@ -208,6 +209,12 @@ export async function listPriceListInService(lang?: string) {
         procedure_id: row.procedure_id,
         category_canonical: row.category,
         subcategory_canonical: row.subcategory,
+        subcategory_labels: normalizeManagedTaxonomyLabels(
+            (row.subcategory_labels as
+                | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+                | null
+                | undefined) ?? null
+        ),
     }));
 
     const mapPricingConfig = (items: PriceListServiceRow[]) =>
@@ -842,6 +849,12 @@ export async function listProceduresInService(
             typeof row.subcategory === 'string' && row.subcategory.trim().length > 0
                 ? row.subcategory
                 : null,
+        subcategory_labels: normalizeManagedTaxonomyLabels(
+            (row.subcategory_labels as
+                | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+                | null
+                | undefined) ?? null
+        ),
     }));
 
     if (lang && lang !== 'pl' && rows.length > 0) {

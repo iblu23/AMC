@@ -32,6 +32,7 @@ const ProcedureImagePicker = lazy(() => import('./ProcedureImagePicker'));
 import AdminStatusPanel from './AdminStatusPanel';
 import ProcedureSeoFields, { type SeoFormData } from './ProcedureSeoFields';
 import TranslationTabs from './TranslationTabs';
+import ManagedSubcategoryField from './ManagedSubcategoryField';
 import ProcedureStructuredSectionsEditor, {
     buildDefaultProcedureSections,
     type ProcedureStructuredSection,
@@ -74,6 +75,7 @@ import ProcedureMediaManager from './ProcedureMediaManager';
 import ProcedureFieldSuggestions, {
     useProcedureFieldSuggestionKeyboard,
 } from './ProcedureFieldSuggestions';
+import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -124,6 +126,7 @@ const SECTION_TYPE_EMOJI: Record<ProcedureSectionType, string> = {
 };
 
 const PROCEDURE_H1_MAX_LENGTH = 200;
+const LEGACY_SUBCATEGORY_OPTION_ID = -1;
 
 /** Middle segment of `sec__${middle}__title` etc.: unique `key` when only one section uses it (legacy), else `key__id`. */
 function procedureStructuredSectionTranslationSlug(
@@ -166,6 +169,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         hasImage: boolean;
     } | null>(null);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+    const {
+        subcategories: managedSubcategories,
+        createSubcategory,
+        updateSubcategory,
+        deleteSubcategory,
+    } = useManagedSubcategories();
 
     // Form state (normalized on load/merge — see procedureEditorFormState)
     const [formData, setFormData] = useState<ProcedureEditorFormData>(() =>
@@ -190,6 +199,79 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         rich_content_blocks: [] as TreatmentBlock[],
         structured_sections: buildDefaultProcedureSections() as ProcedureStructuredSection[],
     });
+
+    const orderedManagedSubcategories = useMemo(
+        () =>
+            [...managedSubcategories]
+                .filter((subcategory) => subcategory.name?.trim() && !subcategory.is_deleted)
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                ),
+        [managedSubcategories]
+    );
+
+    const selectedManagedSubcategory = useMemo(() => {
+        const current = formData.subcategory.trim().toLocaleLowerCase('pl-PL');
+        if (!current) return null;
+        return (
+            orderedManagedSubcategories.find(
+                (item) => item.name.trim().toLocaleLowerCase('pl-PL') === current
+            ) ?? null
+        );
+    }, [formData.subcategory, orderedManagedSubcategories]);
+
+    const hasLegacySubcategorySelection =
+        formData.subcategory.trim().length > 0 && selectedManagedSubcategory == null;
+
+    const procedureEditorSubcategoryOptions = useMemo(() => {
+        if (!hasLegacySubcategorySelection) {
+            return orderedManagedSubcategories;
+        }
+
+        return [
+            {
+                id: LEGACY_SUBCATEGORY_OPTION_ID,
+                name: formData.subcategory.trim(),
+            },
+            ...orderedManagedSubcategories,
+        ];
+    }, [formData.subcategory, hasLegacySubcategorySelection, orderedManagedSubcategories]);
+
+    const handleCreateManagedSubcategory = useCallback(
+        async (name: string) => {
+            const created = await createSubcategory({ name, is_visible: true });
+            setFormData((prev) => ({ ...prev, subcategory: created?.name ?? name }));
+        },
+        [createSubcategory]
+    );
+
+    const handleEditManagedSubcategory = useCallback(
+        async (id: number, name: string) => {
+            if (id === LEGACY_SUBCATEGORY_OPTION_ID) {
+                await handleCreateManagedSubcategory(name);
+                return;
+            }
+
+            const updated = await updateSubcategory(id, { name, is_visible: true });
+            setFormData((prev) => ({ ...prev, subcategory: updated?.name ?? name }));
+        },
+        [handleCreateManagedSubcategory, updateSubcategory]
+    );
+
+    const handleDeleteManagedSubcategory = useCallback(
+        async (id: number) => {
+            if (id === LEGACY_SUBCATEGORY_OPTION_ID) {
+                setFormData((prev) => ({ ...prev, subcategory: '' }));
+                return;
+            }
+
+            await deleteSubcategory(id);
+            setFormData((prev) => ({ ...prev, subcategory: '' }));
+        },
+        [deleteSubcategory]
+    );
     const [workflowData, setWorkflowData] = useState({
         editorial_status: 'draft' as EditorialStatus,
         scheduled_publish_at: '',
@@ -606,8 +688,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
 
             values[`sec__${secSlug}__title`] = section.title ?? '';
             // Use flat-field fallback when the structured section body is empty.
-            values[`sec__${secSlug}__body`] =
-                section.body || bodyFallback[section.key] || '';
+            values[`sec__${secSlug}__body`] = section.body || bodyFallback[section.key] || '';
             if (section.summary) {
                 values[`sec__${secSlug}__summary`] = section.summary;
             }
@@ -2465,15 +2546,39 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Podkategoria
                             </label>
-                            <input
-                                type="text"
-                                value={formData.subcategory}
-                                onChange={(e) =>
-                                    setFormData({ ...formData, subcategory: e.target.value })
+                            <ManagedSubcategoryField
+                                valueId={
+                                    selectedManagedSubcategory?.id ??
+                                    (hasLegacySubcategorySelection
+                                        ? LEGACY_SUBCATEGORY_OPTION_ID
+                                        : null)
                                 }
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                placeholder="np. Twarz"
+                                options={procedureEditorSubcategoryOptions}
+                                onSelect={(id) => {
+                                    const selected = procedureEditorSubcategoryOptions.find(
+                                        (item) => item.id === id
+                                    );
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        subcategory:
+                                            selected?.id === LEGACY_SUBCATEGORY_OPTION_ID
+                                                ? prev.subcategory
+                                                : (selected?.name ?? ''),
+                                    }));
+                                }}
+                                onCreate={handleCreateManagedSubcategory}
+                                onEdit={handleEditManagedSubcategory}
+                                onDelete={handleDeleteManagedSubcategory}
+                                selectPlaceholder="Wybierz lub dodaj podkategorię"
+                                createPlaceholder="Nazwa nowej podkategorii..."
                             />
+                            {hasLegacySubcategorySelection ? (
+                                <p className="mt-2 text-xs text-amber-700">
+                                    Ta podkategoria nie jest jeszcze w zarządzanej liście. Dodaj ją
+                                    jako zarządzaną pozycję, aby zachować spójne tłumaczenia i
+                                    grupowanie.
+                                </p>
+                            ) : null}
                         </div>
 
                         <div>

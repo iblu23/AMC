@@ -2127,6 +2127,9 @@ export async function managedCreateSubcategory(input: {
     name: string;
     description?: string | null;
     isVisible?: boolean;
+    localizedLabels?:
+        | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+        | null;
 }): Promise<PriceManagerSubcategoryOption> {
     const result = await withManagedOptionError(() => repoCreateSubcategory(input));
     invalidateProceduresContent();
@@ -2135,7 +2138,14 @@ export async function managedCreateSubcategory(input: {
 
 export async function managedUpdateSubcategory(
     id: number,
-    input: { name: string; description?: string | null; isVisible?: boolean }
+    input: {
+        name: string;
+        description?: string | null;
+        isVisible?: boolean;
+        localizedLabels?:
+            | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+            | null;
+    }
 ): Promise<PriceManagerSubcategoryOption> {
     const result = await withManagedOptionError(() => repoUpdateSubcategory(id, input));
     invalidateProceduresContent();

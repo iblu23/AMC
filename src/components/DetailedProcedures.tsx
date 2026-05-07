@@ -29,6 +29,10 @@ import { resolveMediaUrl } from '@/utils/mediaUrl';
 import PricingHeaderPanel from './pricing/PricingHeaderPanel';
 import type { PriceListFilterChip } from './pricing/priceListFilters';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import {
+    resolveManagedTaxonomyLabel,
+    toTaxonomyTranslationKey,
+} from '@/lib/pricing/taxonomyTranslation';
 
 const ProcedureModal = dynamic(() => import('./ProcedureModalBridge'), {
     ssr: false,
@@ -227,9 +231,21 @@ const buildSuccessResponse = <T,>(data: T): ApiResponse<T> => ({
     data,
 });
 
+type ProcedureTaxonomyLabelResolvers = {
+    resolveCategoryLabel: (canonicalName: string, fallbackLabel: string) => string;
+    resolveSubcategoryLabel: (
+        canonicalName: string,
+        fallbackLabel: string,
+        managedLabels?:
+            | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+            | null
+    ) => string;
+};
+
 const formatProceduresToCategories = (
     procedures: Procedure[],
-    dbCats: DbProcedureCategory[]
+    dbCats: DbProcedureCategory[],
+    labelResolvers?: ProcedureTaxonomyLabelResolvers
 ): ProcedureCategoryView[] => {
     const categoryMap = new Map<string, ProcedureCategoryView>();
     const dbCategoryVisuals = buildProcedureCategoryVisualMap(dbCats);
@@ -241,10 +257,15 @@ const formatProceduresToCategories = (
         const categoryKey = dbCat.slug || matchKey.replace(/\s+/g, '-');
         if (!categoryMap.has(categoryKey)) {
             const resolvedIconUrl = dbCat.icon_url ? resolveMediaUrl(dbCat.icon_url) : undefined;
+            const canonicalCategoryName = normalizeProcedureCategoryName(dbCat.name);
             categoryMap.set(categoryKey, {
                 key: categoryKey,
-                name: normalizeProcedureCategoryName(dbCat.name),
-                canonicalName: normalizeProcedureCategoryName(dbCat.name),
+                name:
+                    labelResolvers?.resolveCategoryLabel(
+                        canonicalCategoryName,
+                        canonicalCategoryName
+                    ) ?? canonicalCategoryName,
+                canonicalName: canonicalCategoryName,
                 iconUrl: resolvedIconUrl,
                 backgroundImageUrl: dbCat.background_image_url
                     ? resolveMediaUrl(dbCat.background_image_url)
@@ -259,7 +280,10 @@ const formatProceduresToCategories = (
         const categoryCanonicalName = normalizeProcedureCategoryName(
             procedure.category_canonical ?? procedure.category
         );
-        const categoryDisplayName = normalizeProcedureCategoryName(procedure.category);
+        const rawCategoryDisplayName = normalizeProcedureCategoryName(procedure.category);
+        const categoryDisplayName =
+            labelResolvers?.resolveCategoryLabel(categoryCanonicalName, rawCategoryDisplayName) ??
+            rawCategoryDisplayName;
         const subcategoryCanonicalName =
             typeof procedure.subcategory_canonical === 'string' &&
             procedure.subcategory_canonical.trim().length > 0
@@ -272,6 +296,16 @@ const formatProceduresToCategories = (
             typeof procedure.subcategory === 'string' && procedure.subcategory.trim().length > 0
                 ? procedure.subcategory.trim()
                 : subcategoryCanonicalName;
+        const resolvedSubcategoryDisplayName =
+            subcategoryCanonicalName != null
+                ? (labelResolvers?.resolveSubcategoryLabel(
+                      subcategoryCanonicalName,
+                      subcategoryDisplayName ?? subcategoryCanonicalName,
+                      procedure.subcategory_labels ?? null
+                  ) ??
+                  subcategoryDisplayName ??
+                  subcategoryCanonicalName)
+                : subcategoryDisplayName;
 
         const matchKey = getProcedureCategoryMatchKey(categoryCanonicalName);
         const dbCategory = dbCategoryVisuals.get(matchKey);
@@ -322,7 +356,7 @@ const formatProceduresToCategories = (
             if (!subcategory) {
                 subcategory = {
                     key: normalizedSubcategoryKey,
-                    name: subcategoryDisplayName ?? subcategoryCanonicalName,
+                    name: resolvedSubcategoryDisplayName ?? subcategoryCanonicalName,
                     canonicalName: subcategoryCanonicalName,
                     items: [],
                 };
@@ -352,14 +386,66 @@ const DetailedProcedures = memo(
                 ? localeFromI18n
                 : 'pl';
         }, [i18n.language, i18n.resolvedLanguage, pathname]);
+        const resolveCategoryLabel = useCallback(
+            (canonicalName: string, fallbackLabel: string) => {
+                const sourceLabel = canonicalName.trim() || fallbackLabel.trim();
+                if (!sourceLabel) {
+                    return fallbackLabel;
+                }
+
+                return t(
+                    `pricing.categoryLabels.${toTaxonomyTranslationKey(sourceLabel)}`,
+                    fallbackLabel
+                );
+            },
+            [t]
+        );
+        const resolveSubcategoryLabel = useCallback(
+            (
+                canonicalName: string,
+                fallbackLabel: string,
+                managedLabels?:
+                    | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+                    | null
+            ) => {
+                const sourceLabel = canonicalName.trim() || fallbackLabel.trim();
+                if (!sourceLabel) {
+                    return fallbackLabel;
+                }
+
+                const managedLabel = resolveManagedTaxonomyLabel(
+                    managedLabels,
+                    currentLang,
+                    fallbackLabel
+                );
+                if (managedLabel !== fallbackLabel) {
+                    return managedLabel;
+                }
+
+                return t(
+                    `pricing.subcategoryLabels.${toTaxonomyTranslationKey(sourceLabel)}`,
+                    fallbackLabel
+                );
+            },
+            [currentLang, t]
+        );
         const hasInitialListingData =
             Array.isArray(initialProcedures) && Array.isArray(initialCategories);
         const initialFormattedCategories = useMemo(
             () =>
                 hasInitialListingData
-                    ? formatProceduresToCategories(initialProcedures, initialCategories)
+                    ? formatProceduresToCategories(initialProcedures, initialCategories, {
+                          resolveCategoryLabel,
+                          resolveSubcategoryLabel,
+                      })
                     : [],
-            [hasInitialListingData, initialCategories, initialProcedures]
+            [
+                hasInitialListingData,
+                initialCategories,
+                initialProcedures,
+                resolveCategoryLabel,
+                resolveSubcategoryLabel,
+            ]
         );
         const [categories, setCategories] = useState<ProcedureCategoryView[]>(
             () => initialFormattedCategories
@@ -379,6 +465,8 @@ const DetailedProcedures = memo(
         const queryClient = useQueryClient();
         const initialListingSeededLocaleRef = useRef<string | null>(null);
         const autoPrefetchedProcedureSlugsRef = useRef<Set<string>>(new Set());
+        const categoryLabelResolverRef = useRef(resolveCategoryLabel);
+        const subcategoryLabelResolverRef = useRef(resolveSubcategoryLabel);
         const baseProceduresQueryKey = useMemo(
             () => getProceduresQueryKey(currentLang),
             [currentLang]
@@ -387,6 +475,11 @@ const DetailedProcedures = memo(
             () => getProcedureCategoriesQueryKey(currentLang),
             [currentLang]
         );
+
+        useEffect(() => {
+            categoryLabelResolverRef.current = resolveCategoryLabel;
+            subcategoryLabelResolverRef.current = resolveSubcategoryLabel;
+        }, [resolveCategoryLabel, resolveSubcategoryLabel]);
 
         if (hasInitialListingData && initialListingSeededLocaleRef.current !== currentLang) {
             queryClient.setQueryData(
@@ -482,7 +575,10 @@ const DetailedProcedures = memo(
                     const dbCats = cachedDbCategories?.data || [];
                     setCategories(
                         procedures.length > 0
-                            ? formatProceduresToCategories(procedures, dbCats)
+                            ? formatProceduresToCategories(procedures, dbCats, {
+                                  resolveCategoryLabel: categoryLabelResolverRef.current,
+                                  resolveSubcategoryLabel: subcategoryLabelResolverRef.current,
+                              })
                             : []
                     );
                     setHasLoadedOnce(true);
@@ -528,7 +624,10 @@ const DetailedProcedures = memo(
                 const dbCats = dbCategoriesRes.data || [];
 
                 if (procedures.length > 0) {
-                    const formattedCategories = formatProceduresToCategories(procedures, dbCats);
+                    const formattedCategories = formatProceduresToCategories(procedures, dbCats, {
+                        resolveCategoryLabel: categoryLabelResolverRef.current,
+                        resolveSubcategoryLabel: subcategoryLabelResolverRef.current,
+                    });
                     setCategories(formattedCategories);
                 } else {
                     setCategories([]);
@@ -928,19 +1027,6 @@ const DetailedProcedures = memo(
                 }
             };
         }, [hasLoadedOnce, prefetchProcedureData, visibleProcedureSlugs]);
-
-        const totalProcedures = useMemo(
-            () =>
-                filteredCategories.reduce(
-                    (sum, category) =>
-                        sum +
-                        (category.items?.length ?? 0) +
-                        (category.subcategories?.reduce((acc, sub) => acc + sub.items.length, 0) ??
-                            0),
-                    0
-                ),
-            [filteredCategories]
-        );
 
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);

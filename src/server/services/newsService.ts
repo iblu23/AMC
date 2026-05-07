@@ -203,6 +203,7 @@ export async function updateNewsInService(
     slug: string,
     input: {
         title?: string;
+        slug?: string;
         excerpt?: string | null;
         content?: string;
         author_id?: number | null;
@@ -231,6 +232,16 @@ export async function updateNewsInService(
         throw new NewsDomainError('Article not found', 404);
     }
 
+    const preferredSlug = typeof input.slug === 'string' ? input.slug.trim() : '';
+    const nextSlug = preferredSlug ? generateSlug(preferredSlug) : String(existing.slug);
+
+    if (nextSlug !== String(existing.slug)) {
+        const conflicting = await findNewsBySlug(nextSlug);
+        if (conflicting && Number(conflicting.id) !== existing.id) {
+            throw new NewsDomainError('Article slug already exists', 409);
+        }
+    }
+
     const isPublished =
         input.is_published !== undefined
             ? toBool(input.is_published)
@@ -243,6 +254,7 @@ export async function updateNewsInService(
 
     await updateNews({
         id: existing.id,
+        slug: nextSlug,
         title: input.title ?? String(existing.title),
         excerpt:
             input.excerpt !== undefined
@@ -251,11 +263,11 @@ export async function updateNewsInService(
         content: input.content ?? String(existing.content),
         imageUrl:
             input.image_url !== undefined
-                ? input.image_url
+                ? input.image_url?.trim() || null
                 : ((existing.image_url as string | null | undefined) ?? null),
         imageAlt:
             input.image_alt !== undefined
-                ? input.image_alt
+                ? input.image_alt?.trim() || null
                 : ((existing.image_alt as string | null | undefined) ?? null),
         authorId:
             input.author_id !== undefined

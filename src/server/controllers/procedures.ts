@@ -1423,6 +1423,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                             name: string;
                             subcategory: string | null;
                             subcategoryCanonical: string | null;
+                            subcategoryLabels: Record<string, string> | null;
                             shortDescription: string | null;
                             description: string | null;
                             additionalFields: Record<string, string> | null;
@@ -1743,6 +1744,11 @@ export async function listProcedurePriceList(request: NextRequest) {
                         slug: (effectiveProcedure.slug as string | null) ?? null,
                         name: String(effectiveProcedure.name),
                         subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
+                        subcategoryLabels:
+                            (effectiveProcedure.subcategory_labels as Record<
+                                string,
+                                string
+                            > | null) ?? null,
                         shortDescription:
                             (effectiveProcedure.short_description as string | null) ?? null,
                         description: (effectiveProcedure.description as string | null) ?? null,

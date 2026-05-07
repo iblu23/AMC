@@ -1,4 +1,5 @@
 import type { DisplayCurrency } from '@/lib/currency';
+import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
 import type { PriceItem, PricingDoctor } from '@/services/api';
 
 export interface DoctorPrice {
@@ -23,6 +24,7 @@ export interface UnifiedProcedureRow {
     name: string;
     subcategory: string | null;
     subcategoryCanonical?: string | null;
+    subcategoryLabels?: ManagedTaxonomyLocaleLabels | null;
     shortDescription: string | null;
     description: string | null;
     additionalFields: Record<string, string> | null;
@@ -166,6 +168,7 @@ function buildBaseUnifiedProcedureRow(
         name: item.name,
         subcategory: item.subcategory ?? null,
         subcategoryCanonical: item.subcategoryCanonical ?? null,
+        subcategoryLabels: item.subcategoryLabels ?? null,
         shortDescription: item.shortDescription ?? null,
         description: item.description ?? null,
         additionalFields: item.additionalFields ?? null,
@@ -209,6 +212,7 @@ export function groupDuplicateProcedures(
             ...currentRow,
             subcategory: currentRow.subcategory ?? nextRow.subcategory,
             subcategoryCanonical: currentRow.subcategoryCanonical ?? nextRow.subcategoryCanonical,
+            subcategoryLabels: currentRow.subcategoryLabels ?? nextRow.subcategoryLabels,
             shortDescription: currentRow.shortDescription ?? nextRow.shortDescription,
             description: currentRow.description ?? nextRow.description,
             additionalFields: currentRow.additionalFields ?? nextRow.additionalFields,

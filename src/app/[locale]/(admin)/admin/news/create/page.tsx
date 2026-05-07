@@ -54,6 +54,18 @@ import { adminApi } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
 import { resolveFeaturedImageFromBlocks } from './imageFallback';
 import {
+    INITIAL_BLOCKS,
+    blocksToHtml,
+    buildNewsSavePayload,
+    createBlockId,
+    createDefaultBlockContent,
+    htmlToBlocks,
+    resolveEffectiveFeaturedImage,
+    type Block,
+    type BlockContent,
+    type BlockType,
+} from './editorPersistence';
+import {
     calculateSeoScore as calculateRichSeoScore,
     calculateKeywordDensity,
     countWords,
@@ -98,52 +110,13 @@ const SeoScorePanel = dynamic(
 // import toast, { Toaster } from "react-hot-toast";
 // Note: Toast library not found in project, using local notifications or console for now.
 
-// --- Types ---
-
-export type BlockType = 'text' | 'image' | 'video' | 'embed' | 'gallery' | 'poll' | 'cta';
-
-export interface BlockContent {
-    text: string;
-    url: string;
-    alt: string;
-    caption: string;
-    subtitleTags: boolean;
-    images: Array<{
-        url: string;
-        alt: string;
-    }>;
-    question: string;
-    options: string[];
-    label: string;
-    provider: string;
-}
-
-export interface Block {
-    id: string;
-    type: BlockType;
-    content: BlockContent;
-    settings?: Record<string, unknown>;
-}
-
-const createDefaultBlockContent = (): BlockContent => ({
-    text: '',
-    url: '',
-    alt: '',
-    caption: '',
-    subtitleTags: false,
-    images: [],
-    question: '',
-    options: [],
-    label: '',
-    provider: '',
-});
-
 export interface NewsContent {
     title: string;
     slug: string;
     excerpt: string;
     blocks: Block[];
     imageUrl?: string;
+    imageAlt?: string;
     authorId?: number;
     isPublished: boolean;
     publishedAt?: string;
@@ -196,6 +169,7 @@ const SortableBlock = ({ id, children, onRemove, type }: SortableBlockHookProps)
                             {type === 'poll' && <BarChart3 size={12} />}
                             {type === 'cta' && <MousePointer2 size={12} />}
                             {type === 'embed' && <LinkIcon size={12} />}
+                            {type === 'raw' && <FileText size={12} />}
                             {type}
                         </span>
                         <button
@@ -614,193 +588,6 @@ const CTABlock = ({
     );
 };
 
-const INITIAL_BLOCKS: Block[] = [
-    {
-        id: '1',
-        type: 'text',
-        content: {
-            ...createDefaultBlockContent(),
-            text: 'Witaj w nowym edytorze blokowym Art Medical Center.',
-        },
-    },
-];
-
-const createBlockId = (): string => {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-        return crypto.randomUUID();
-    }
-    return Math.random().toString(36).slice(2, 11);
-};
-
-const htmlToBlocks = (html: string): Block[] => {
-    if (!html?.trim() || typeof window === 'undefined') {
-        return INITIAL_BLOCKS;
-    }
-
-    const container = window.document.createElement('div');
-    container.innerHTML = html;
-    const blocks: Block[] = [];
-
-    const pushTextBlock = (text: string) => {
-        const normalized = text.replace(/\s+/g, ' ').trim();
-        if (!normalized) return;
-
-        blocks.push({
-            id: createBlockId(),
-            type: 'text',
-            content: {
-                ...createDefaultBlockContent(),
-                text: normalized,
-            },
-        });
-    };
-
-    Array.from(container.children).forEach((node) => {
-        const tagName = node.tagName.toLowerCase();
-        const el = node as HTMLElement;
-        const dataType = el.dataset?.type;
-
-        // Poll blocks
-        if (dataType === 'poll' || el.classList.contains('news-poll')) {
-            const question = el.dataset.question || '';
-            let options: string[] = [];
-            try {
-                options = JSON.parse(el.dataset.options || '[]');
-            } catch {
-                options = Array.from(el.querySelectorAll('.news-poll-option'))
-                    .map((opt) => opt.textContent?.trim() || '')
-                    .filter(Boolean);
-            }
-            if (question && options.length > 0) {
-                blocks.push({
-                    id: createBlockId(),
-                    type: 'poll',
-                    content: {
-                        ...createDefaultBlockContent(),
-                        question,
-                        options,
-                    },
-                });
-                return;
-            }
-        }
-
-        // Embed/Video blocks
-        if (dataType === 'embed' || dataType === 'video' || el.classList.contains('news-embed')) {
-            const url = el.dataset.url || '';
-            if (url) {
-                blocks.push({
-                    id: createBlockId(),
-                    type: dataType === 'video' ? 'video' : 'embed',
-                    content: {
-                        ...createDefaultBlockContent(),
-                        url,
-                    },
-                });
-                return;
-            }
-        }
-
-        // Gallery blocks
-        if (dataType === 'gallery' || el.classList.contains('news-gallery')) {
-            const images = Array.from(el.querySelectorAll('img')).map((img) => ({
-                url: img.getAttribute('src') || '',
-                alt: img.getAttribute('alt') || '',
-            }));
-            if (images.length > 0) {
-                blocks.push({
-                    id: createBlockId(),
-                    type: 'gallery',
-                    content: {
-                        ...createDefaultBlockContent(),
-                        images,
-                    },
-                });
-                return;
-            }
-        }
-
-        // CTA blocks
-        if (dataType === 'cta' || el.classList.contains('news-cta')) {
-            const link = el.querySelector('a');
-            if (link) {
-                blocks.push({
-                    id: createBlockId(),
-                    type: 'cta',
-                    content: {
-                        ...createDefaultBlockContent(),
-                        url: link.getAttribute('href') || '',
-                        label: link.textContent?.trim() || '',
-                    },
-                });
-                return;
-            }
-        }
-
-        if (tagName === 'figure') {
-            const image = node.querySelector('img');
-            if (image?.getAttribute('src')) {
-                blocks.push({
-                    id: createBlockId(),
-                    type: 'image',
-                    content: {
-                        ...createDefaultBlockContent(),
-                        url: image.getAttribute('src') || '',
-                        alt: image.getAttribute('alt') || '',
-                        caption: node.querySelector('figcaption')?.textContent?.trim() || '',
-                    },
-                });
-                return;
-            }
-        }
-
-        if (tagName === 'img' && node.getAttribute('src')) {
-            blocks.push({
-                id: createBlockId(),
-                type: 'image',
-                content: {
-                    ...createDefaultBlockContent(),
-                    url: node.getAttribute('src') || '',
-                    alt: node.getAttribute('alt') || '',
-                    caption: '',
-                },
-            });
-            return;
-        }
-
-        if (tagName === 'ul' || tagName === 'ol') {
-            const listText = Array.from(node.querySelectorAll('li'))
-                .map((li) => li.textContent?.trim() || '')
-                .filter(Boolean)
-                .join('\n');
-            pushTextBlock(listText);
-            return;
-        }
-
-        pushTextBlock(node.textContent || '');
-    });
-
-    if (blocks.length > 0) {
-        return blocks;
-    }
-
-    const plainText = container.textContent?.replace(/\s+/g, ' ').trim() || '';
-    if (!plainText) {
-        return INITIAL_BLOCKS;
-    }
-
-    return [
-        {
-            id: createBlockId(),
-            type: 'text',
-            content: {
-                ...createDefaultBlockContent(),
-                text: plainText,
-            },
-        },
-    ];
-};
-
 // --- Main Page Component ---
 
 export default function NewsCreatePage() {
@@ -835,6 +622,7 @@ export default function NewsCreatePage() {
     const [seoData, setSeoData] = useState<NewsSeoMetadata>({ ...DEFAULT_SEO });
     const [sidebarTab, setSidebarTab] = useState<'meta' | 'seo' | 'social'>('meta');
     const contentRef = useRef(content);
+    const seoDataRef = useRef(seoData);
     const isSavingRef = useRef(false);
 
     // AI Assistant State
@@ -844,6 +632,32 @@ export default function NewsCreatePage() {
     >([]);
     const [isAiLoading, setIsAiLoading] = useState(false);
     const aiMessagesEndRef = useRef<HTMLDivElement | null>(null);
+
+    const handleFeaturedImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setIsSaving(true);
+        try {
+            const result = await adminApi.uploadImage(file, 'news', content.imageAlt);
+            if (result.success && result.data) {
+                const uploadedImage = result.data;
+                setContent((prev) => ({
+                    ...prev,
+                    imageUrl: uploadedImage.url,
+                    imageAlt: prev.imageAlt || uploadedImage.alt_text || '',
+                }));
+            } else {
+                setChecklistError(result.error || 'Featured image upload failed.');
+            }
+        } catch (error) {
+            logger.error('Featured news image upload failed', { error });
+            setChecklistError('Featured image upload failed.');
+        } finally {
+            setIsSaving(false);
+            e.target.value = '';
+        }
+    };
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -869,7 +683,7 @@ export default function NewsCreatePage() {
         excerpt: content.excerpt,
         content: blockTextForSeo,
         imageUrl: content.imageUrl ?? '',
-        imageAlt: '',
+        imageAlt: content.imageAlt ?? '',
         isPublished: content.isPublished,
         seo: seoData,
         headings: [],
@@ -888,6 +702,15 @@ export default function NewsCreatePage() {
     const featuredImageForChecklist = useMemo(
         () => resolveFeaturedImageFromBlocks(content.blocks),
         [content.blocks]
+    );
+    const effectiveFeaturedImage = useMemo(
+        () =>
+            resolveEffectiveFeaturedImage(
+                content.imageUrl,
+                content.imageAlt,
+                featuredImageForChecklist
+            ),
+        [content.imageAlt, content.imageUrl, featuredImageForChecklist]
     );
 
     const checklistRequirements = useMemo(() => {
@@ -908,7 +731,7 @@ export default function NewsCreatePage() {
         const ogDescHasKeyword = keyword
             ? (seoData.ogDescription || '').toLowerCase().includes(keyword)
             : false;
-        const featuredAlt = (featuredImageForChecklist.imageAlt || '').toLowerCase();
+        const featuredAlt = (effectiveFeaturedImage.imageAlt || '').toLowerCase();
         const imageAltHasKeyword = keyword ? featuredAlt.includes(keyword) : false;
         const readabilityOk = blockReadability >= 45;
 
@@ -922,8 +745,8 @@ export default function NewsCreatePage() {
             ogComplete: Boolean(seoData.ogTitle && seoData.ogDescription && seoData.ogImageUrl),
             ogTitleHasKeyword,
             ogDescHasKeyword,
-            hasFeaturedImage: Boolean(content.imageUrl || featuredImageForChecklist.imageUrl),
-            hasImageAlt: Boolean(featuredImageForChecklist.imageAlt),
+            hasFeaturedImage: Boolean(effectiveFeaturedImage.imageUrl),
+            hasImageAlt: Boolean(effectiveFeaturedImage.imageAlt),
             imageAltHasKeyword,
             readabilityOk,
         };
@@ -931,10 +754,9 @@ export default function NewsCreatePage() {
         blockKeywordDensity,
         blockReadability,
         blockWordCount,
-        content.imageUrl,
         content.slug,
-        featuredImageForChecklist.imageAlt,
-        featuredImageForChecklist.imageUrl,
+        effectiveFeaturedImage.imageAlt,
+        effectiveFeaturedImage.imageUrl,
         keywordSlugToken,
         seoData.focusKeyword,
         seoData.metaDescription,
@@ -1055,6 +877,7 @@ export default function NewsCreatePage() {
                     excerpt?: string;
                     content: string;
                     image_url?: string;
+                    image_alt?: string;
                     author_id?: number;
                     is_published?: boolean | number;
                     published_at?: string;
@@ -1076,6 +899,7 @@ export default function NewsCreatePage() {
                     excerpt: article.excerpt || '',
                     blocks: htmlToBlocks(article.content || ''),
                     imageUrl: article.image_url,
+                    imageAlt: article.image_alt || '',
                     authorId: article.author_id,
                     isPublished: Boolean(article.is_published),
                     publishedAt: article.published_at,
@@ -1240,29 +1064,22 @@ export default function NewsCreatePage() {
         contentRef.current = content;
     }, [content]);
 
+    useEffect(() => {
+        seoDataRef.current = seoData;
+    }, [seoData]);
+
     // Auto-save: persist draft every 30s when content has a title
     const autoSaveDraft = useCallback(async () => {
         const c = contentRef.current;
         if (isSavingRef.current || !c.title || !c.slug) return;
         isSavingRef.current = true;
         try {
-            const featuredImage = resolveFeaturedImageFromBlocks(c.blocks);
-            const htmlContent = blocksToHtmlRef.current(c.blocks);
-            const payload = {
-                title: c.title,
-                excerpt:
-                    c.excerpt ||
-                    (c.blocks
-                        .find((b) => b.type === 'text' && b.content.text.trim())
-                        ?.content.text.trim()
-                        .slice(0, 220) ??
-                        null),
-                content: htmlContent,
-                image_url: c.imageUrl || featuredImage.imageUrl,
-                image_alt: featuredImage.imageAlt,
-                author_id: c.authorId ?? null,
-                is_published: false,
-            };
+            const payload = buildNewsSavePayload({
+                content: c,
+                seoData: seoDataRef.current,
+                publish: false,
+                fallbackFeaturedImage: resolveFeaturedImageFromBlocks(c.blocks),
+            });
 
             if (savedArticleSlug) {
                 const res = await fetch(`/api/news/${savedArticleSlug}`, {
@@ -1271,7 +1088,12 @@ export default function NewsCreatePage() {
                     body: JSON.stringify(payload),
                 });
                 const result = await res.json().catch(() => null);
-                if (result?.success) setLastSaved(new Date());
+                if (result?.success) {
+                    if (result.data?.slug) {
+                        setSavedArticleSlug(result.data.slug);
+                    }
+                    setLastSaved(new Date());
+                }
             } else {
                 const res = await fetch('/api/news', {
                     method: 'POST',
@@ -1340,103 +1162,8 @@ export default function NewsCreatePage() {
         }
     }, [canSubmit, checklistError]);
 
-    const escapeHtml = (value: string): string =>
-        value
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-
-    const getVideoEmbedUrl = (url: string): string | null => {
-        const ytMatch = url.match(
-            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]+)/
-        );
-        if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
-        const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
-        if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
-        return null;
-    };
-
-    const getEmbedUrl = (url: string): string | null => {
-        const videoEmbed = getVideoEmbedUrl(url);
-        if (videoEmbed) return videoEmbed;
-        const tiktokMatch = url.match(/tiktok\.com\/@[\w.-]+\/video\/(\d+)/);
-        if (tiktokMatch) return `https://www.tiktok.com/embed/v2/${tiktokMatch[1]}`;
-        return null;
-    };
-
-    const blocksToHtml = (blocks: Block[]): string => {
-        return blocks
-            .map((block) => {
-                switch (block.type) {
-                    case 'text':
-                        return block.content.text
-                            ? `<p>${escapeHtml(block.content.text).replace(/\n/g, '<br/>')}</p>`
-                            : '';
-                    case 'image':
-                        if (!block.content.url) return '';
-                        return `<figure class="article-figure"><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}" width="1600" height="900" loading="lazy" decoding="async"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
-                    case 'video': {
-                        if (!block.content.url) return '';
-                        const embedUrl = getVideoEmbedUrl(block.content.url);
-                        if (embedUrl) {
-                            return `<div class="news-embed" data-type="video" data-url="${escapeHtml(block.content.url)}"><div class="news-embed-responsive"><iframe src="${escapeHtml(embedUrl)}" frameborder="0" allowfullscreen loading="lazy" width="560" height="315" title="Video"></iframe></div></div>`;
-                        }
-                        return `<p><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.url)}</a></p>`;
-                    }
-                    case 'cta':
-                        return block.content.url
-                            ? `<div class="news-cta" data-type="cta"><a href="${escapeHtml(block.content.url)}" class="news-cta-button" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.label || block.content.url)}</a></div>`
-                            : '';
-                    case 'embed': {
-                        if (!block.content.url) return '';
-                        const embedSrc = getEmbedUrl(block.content.url);
-                        if (embedSrc) {
-                            return `<div class="news-embed" data-type="embed" data-url="${escapeHtml(block.content.url)}"><div class="news-embed-responsive"><iframe src="${escapeHtml(embedSrc)}" frameborder="0" allowfullscreen loading="lazy" width="560" height="315" title="Embedded content"></iframe></div></div>`;
-                        }
-                        return `<div class="news-embed" data-type="embed" data-url="${escapeHtml(block.content.url)}"><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.url)}</a></div>`;
-                    }
-                    case 'poll': {
-                        if (!block.content.question || block.content.options.length === 0)
-                            return '';
-                        const optionsJson = JSON.stringify(block.content.options.filter(Boolean));
-                        return `<div class="news-poll" data-type="poll" data-question="${escapeHtml(block.content.question)}" data-options="${escapeHtml(optionsJson)}"><h4 class="news-poll-question">${escapeHtml(block.content.question)}</h4><div class="news-poll-options">${block.content.options
-                            .filter(Boolean)
-                            .map(
-                                (opt, i) =>
-                                    `<div class="news-poll-option" data-index="${i}">${escapeHtml(opt)}</div>`
-                            )
-                            .join('')}</div></div>`;
-                    }
-                    case 'gallery': {
-                        if (!block.content.images || block.content.images.length === 0) return '';
-                        const imgs = block.content.images
-                            .map(
-                                (img) =>
-                                    `<figure class="news-gallery-item"><img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.alt || '')}" loading="lazy" decoding="async" width="1200" height="1200"/></figure>`
-                            )
-                            .join('');
-                        return `<div class="news-gallery" data-type="gallery">${imgs}</div>`;
-                    }
-                    default:
-                        return '';
-                }
-            })
-            .filter(Boolean)
-            .join('\n');
-    };
-
     // Keep blocksToHtml ref in sync for editor switching
     blocksToHtmlRef.current = blocksToHtml;
-
-    const buildExcerptFallback = (blocks: Block[]): string | null => {
-        const firstText = blocks.find(
-            (block) => block.type === 'text' && block.content.text.trim()
-        );
-        if (!firstText) return null;
-        return firstText.content.text.trim().slice(0, 220);
-    };
 
     const handleSaveArticle = async (publish: boolean) => {
         if (!content.title || !content.slug) {
@@ -1459,19 +1186,12 @@ export default function NewsCreatePage() {
         setChecklistError(null);
         setIsSaving(true);
         try {
-            const featuredImage = resolveFeaturedImageFromBlocks(content.blocks);
-            const htmlContent = blocksToHtml(content.blocks);
-            const payload = {
-                title: content.title,
-                slug: content.slug,
-                excerpt: content.excerpt || buildExcerptFallback(content.blocks),
-                content: htmlContent,
-                image_url: content.imageUrl || featuredImage.imageUrl,
-                image_alt: featuredImage.imageAlt,
-                author_id: content.authorId ?? null,
-                is_published: publish,
-                seo: seoData,
-            };
+            const payload = buildNewsSavePayload({
+                content,
+                seoData,
+                publish,
+                fallbackFeaturedImage: resolveFeaturedImageFromBlocks(content.blocks),
+            });
 
             let response: Response;
             if (savedArticleSlug) {
@@ -1493,7 +1213,7 @@ export default function NewsCreatePage() {
                 .catch(() => ({ success: false, error: 'Nieprawidłowa odpowiedź serwera' }));
 
             if (result.success) {
-                if (!savedArticleSlug && result.data?.slug) {
+                if (result.data?.slug) {
                     setSavedArticleSlug(result.data.slug);
                 }
                 setLastSaved(new Date());
@@ -1524,7 +1244,7 @@ export default function NewsCreatePage() {
 
     const addBlock = (type: BlockType, index?: number) => {
         const newBlock: Block = {
-            id: Math.random().toString(36).substr(2, 9),
+            id: createBlockId(),
             type,
             content: getInitialContent(type),
         };
@@ -1571,6 +1291,8 @@ export default function NewsCreatePage() {
                 return { ...base, label: 'Dowiedz się więcej', url: '' };
             case 'embed':
                 return { ...base, url: '', provider: '' };
+            case 'raw':
+                return { ...base, html: '' };
             default:
                 return base;
         }
@@ -1766,6 +1488,90 @@ export default function NewsCreatePage() {
                                         rows={3}
                                         className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm resize-none focus:ring-2 focus:ring-[#1D5394] transition-all"
                                     />
+                                </div>
+                                <div className="space-y-3">
+                                    <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                        Featured image
+                                    </label>
+
+                                    {effectiveFeaturedImage.imageUrl ? (
+                                        <div className="overflow-hidden rounded-2xl border border-[#E2E6EA] bg-[#F7F9FB]">
+                                            <div className="relative aspect-[16/10]">
+                                                <Image
+                                                    src={effectiveFeaturedImage.imageUrl}
+                                                    alt={
+                                                        effectiveFeaturedImage.imageAlt ||
+                                                        content.title ||
+                                                        'Featured image'
+                                                    }
+                                                    fill
+                                                    sizes="320px"
+                                                    className="object-cover"
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2 border-t border-[#E2E6EA] px-3 py-2">
+                                                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#EAF1FB] px-3 py-2 text-xs font-bold text-[#1D5394] transition-colors hover:bg-[#DDE9F8]">
+                                                    <Upload size={14} />
+                                                    Replace
+                                                    <input
+                                                        type="file"
+                                                        className="hidden"
+                                                        accept="image/*"
+                                                        onChange={handleFeaturedImageUpload}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setContent((prev) => ({
+                                                            ...prev,
+                                                            imageUrl: '',
+                                                            imageAlt: '',
+                                                        }))
+                                                    }
+                                                    className="rounded-xl px-3 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-50"
+                                                >
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E2E6EA] bg-[#F7F9FB] px-4 py-8 text-center transition-colors hover:bg-white">
+                                            <div className="mb-3 rounded-full bg-[#EAF1FB] p-3 text-[#1D5394]">
+                                                <ImageIcon size={20} />
+                                            </div>
+                                            <span className="text-xs font-bold text-[#5A6A7E]">
+                                                Upload featured image
+                                            </span>
+                                            <span className="mt-1 text-[10px] uppercase tracking-widest text-[#8FA0B4]">
+                                                JPG, PNG, WebP
+                                            </span>
+                                            <input
+                                                type="file"
+                                                className="hidden"
+                                                accept="image/*"
+                                                onChange={handleFeaturedImageUpload}
+                                            />
+                                        </label>
+                                    )}
+
+                                    <div>
+                                        <label className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-[#8FA0B4]">
+                                            Featured image alt text
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={content.imageAlt || ''}
+                                            onChange={(e) =>
+                                                setContent((prev) => ({
+                                                    ...prev,
+                                                    imageAlt: e.target.value,
+                                                }))
+                                            }
+                                            placeholder="Describe the featured image..."
+                                            className="w-full rounded-xl border border-[#E2E6EA] bg-[#F7F9FB] px-3 py-2 text-sm transition-all focus:ring-2 focus:ring-[#1D5394]"
+                                        />
+                                    </div>
                                 </div>
                                 <div>
                                     <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
@@ -2294,6 +2100,27 @@ export default function NewsCreatePage() {
                                                             }
                                                         />
                                                     )}
+                                                    {block.type === 'raw' && (
+                                                        <div className="space-y-3">
+                                                            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                                                                Imported custom HTML is preserved
+                                                                here to avoid losing unsupported
+                                                                media, emojis, or layout markup when
+                                                                reopening a draft.
+                                                            </p>
+                                                            <textarea
+                                                                value={block.content.html}
+                                                                onChange={(e) =>
+                                                                    updateBlockContent(block.id, {
+                                                                        ...block.content,
+                                                                        html: e.target.value,
+                                                                    })
+                                                                }
+                                                                className="min-h-[180px] w-full rounded-xl border border-[#E2E6EA] bg-[#F7F9FB] p-3 font-mono text-xs text-[#1A2332] focus:ring-2 focus:ring-[#1D5394]"
+                                                                placeholder="Custom HTML block"
+                                                            />
+                                                        </div>
+                                                    )}
                                                 </SortableBlock>
                                             </React.Fragment>
                                         ))}
@@ -2390,9 +2217,25 @@ export default function NewsCreatePage() {
                             </div>
                         ) : (
                             <div className="bg-white rounded-3xl shadow-2xl overflow-hidden min-h-[80vh]">
-                                <div className="aspect-video bg-gray-100 flex items-center justify-center text-gray-300">
-                                    <ImageIcon size={64} />
-                                </div>
+                                {effectiveFeaturedImage.imageUrl ? (
+                                    <div className="relative aspect-video overflow-hidden bg-gray-100">
+                                        <Image
+                                            src={effectiveFeaturedImage.imageUrl}
+                                            alt={
+                                                effectiveFeaturedImage.imageAlt ||
+                                                content.title ||
+                                                'Featured image'
+                                            }
+                                            fill
+                                            sizes="(max-width: 1280px) 100vw, 1280px"
+                                            className="object-cover"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="aspect-video bg-gray-100 flex items-center justify-center text-gray-300">
+                                        <ImageIcon size={64} />
+                                    </div>
+                                )}
                                 <div className="p-8 lg:p-16 max-w-3xl mx-auto">
                                     <h1 className="text-4xl lg:text-6xl font-black mb-8 leading-tight">
                                         {content.title || 'Bez tytułu'}
@@ -2407,6 +2250,30 @@ export default function NewsCreatePage() {
                                                     <div className="prose prose-lg max-w-none text-[#1A2332] leading-relaxed whitespace-pre-wrap font-serif">
                                                         {block.content.text}
                                                     </div>
+                                                )}
+                                                {block.type === 'image' && block.content.url && (
+                                                    <figure className="overflow-hidden rounded-2xl border border-[#E2E6EA] bg-[#F7F9FB]">
+                                                        <Image
+                                                            src={block.content.url}
+                                                            alt={block.content.alt || ''}
+                                                            width={1600}
+                                                            height={900}
+                                                            className="h-auto w-full object-cover"
+                                                        />
+                                                        {block.content.caption && (
+                                                            <figcaption className="px-4 py-3 text-sm text-[#5A6A7E]">
+                                                                {block.content.caption}
+                                                            </figcaption>
+                                                        )}
+                                                    </figure>
+                                                )}
+                                                {block.type === 'raw' && block.content.html && (
+                                                    <div
+                                                        className="prose prose-lg max-w-none text-[#1A2332]"
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: block.content.html,
+                                                        }}
+                                                    />
                                                 )}
                                             </div>
                                         ))}

@@ -201,12 +201,13 @@ export const newsCreateSchema = z
 export const newsUpdateSchema = z
     .object({
         title: z.string().trim().min(1).optional(),
+        slug: z.string().trim().min(1).optional(),
         excerpt: z.string().trim().optional().nullable(),
         content: z.string().trim().min(1).optional(),
         author_id: authorIdSchema,
         is_published: boolLike,
-        image_url: z.string().trim().min(1).optional(),
-        image_alt: z.string().trim().min(1).optional(),
+        image_url: z.string().trim().min(1).optional().nullable(),
+        image_alt: z.string().trim().min(1).optional().nullable(),
         seo: seoMetadataSchema,
         headings: z.array(headingItemSchema).optional().nullable(),
     })

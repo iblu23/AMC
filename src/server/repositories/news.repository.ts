@@ -157,6 +157,7 @@ export async function createNews(input: {
 
 export async function updateNews(input: {
     id: number;
+    slug: string;
     title: string;
     excerpt: string | null;
     content: string;
@@ -171,6 +172,7 @@ export async function updateNews(input: {
     await db
         .update(news)
         .set({
+            slug: input.slug,
             title: input.title,
             excerpt: input.excerpt,
             content: input.content,

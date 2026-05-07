@@ -34,6 +34,7 @@ import {
     usePriceListFilterUrlSync,
     type PriceListFilterChip,
 } from './pricing/priceListFilters';
+import { resolveManagedTaxonomyLabel } from '@/lib/pricing/taxonomyTranslation';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
@@ -982,6 +983,16 @@ export function UnifiedPriceListClientIsland({
 
     const resolveSubcategoryLabel = useCallback(
         (procedure: UnifiedProcedureRow, fallbackLabel: string) => {
+            const locale = activeLang === 'en' || activeLang === 'de' ? activeLang : 'pl';
+            const managedLabel = resolveManagedTaxonomyLabel(
+                procedure.subcategoryLabels,
+                locale,
+                fallbackLabel
+            );
+            if (managedLabel !== fallbackLabel) {
+                return managedLabel;
+            }
+
             const sourceLabel =
                 procedure.subcategoryCanonical?.trim() || procedure.subcategory?.trim() || '';
             if (!sourceLabel) return fallbackLabel;
@@ -991,7 +1002,7 @@ export function UnifiedPriceListClientIsland({
 
             return t(`pricing.subcategoryLabels.${translationKey}`, fallbackLabel);
         },
-        [t]
+        [activeLang, t]
     );
     const resolveCategoryLabel = useCallback(
         (categoryLabel: string) => {

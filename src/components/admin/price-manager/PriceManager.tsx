@@ -874,7 +874,14 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     );
 
     const handleCreateSubcategory = useCallback(
-        async (input: { name: string; description?: string | null; is_visible?: boolean }) => {
+        async (input: {
+            name: string;
+            description?: string | null;
+            is_visible?: boolean;
+            localized_labels?:
+                | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+                | null;
+        }) => {
             await createSubcategory(input);
         },
         [createSubcategory]
@@ -954,7 +961,14 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const handleUpdateSubcategory = useCallback(
         async (
             id: number,
-            input: { name: string; description?: string | null; is_visible?: boolean }
+            input: {
+                name: string;
+                description?: string | null;
+                is_visible?: boolean;
+                localized_labels?:
+                    | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+                    | null;
+            }
         ) => {
             const updated = await updateSubcategory(id, input);
             return updated ?? undefined;
@@ -1378,7 +1392,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         subcategory: form.subcategory,
         price_includes:
             form.priceIncludes ||
-            (editor.mode === 'edit' ? editor.entry.additional_fields?.[PRICE_INCLUDES_FIELD_KEY] : '') ||
+            (editor.mode === 'edit'
+                ? editor.entry.additional_fields?.[PRICE_INCLUDES_FIELD_KEY]
+                : '') ||
             '',
         additional_cost_note:
             form.additionalCostNote ||

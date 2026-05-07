@@ -134,6 +134,7 @@ async function parseUpdatePayload(request: NextRequest) {
 
         return newsUpdateSchema.parse({
             title: parseFormValue(form.get('title')),
+            slug: parseFormValue(form.get('slug')),
             excerpt: parseFormValue(form.get('excerpt')),
             content: parseFormValue(form.get('content')),
             author_id: parseFormValue(form.get('author_id')),

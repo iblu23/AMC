@@ -127,6 +127,9 @@ export type PriceEntryFormProps = {
         name: string;
         description?: string | null;
         is_visible?: boolean;
+        localized_labels?:
+            | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+            | null;
     }) => Promise<void>;
     onCreateAdditionalCostLabel: (name: string) => Promise<void>;
     onUpdateCategory: (id: number, name: string) => Promise<ManagedCategoryOption | undefined>;
@@ -138,7 +141,14 @@ export type PriceEntryFormProps = {
     onDeleteProcedureName: (id: number, name: string) => Promise<void>;
     onUpdateSubcategory: (
         id: number,
-        input: { name: string; description?: string | null; is_visible?: boolean }
+        input: {
+            name: string;
+            description?: string | null;
+            is_visible?: boolean;
+            localized_labels?:
+                | import('@/lib/pricing/taxonomyTranslation').ManagedTaxonomyLocaleLabels
+                | null;
+        }
     ) => Promise<ManagedSubcategoryOption | undefined>;
     onDeleteSubcategory: (id: number) => Promise<void>;
     onUpdateAdditionalCostLabel: (

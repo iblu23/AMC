@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminApi, type ManagedSubcategoryOption } from '@/services/adminApi';
+import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
 
 type ManagedSubcategoryInput = {
     name: string;
     description?: string | null;
     is_visible?: boolean;
+    localized_labels?: ManagedTaxonomyLocaleLabels | null;
 };
 
 type UseManagedSubcategoriesOptions = {

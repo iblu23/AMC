@@ -64,10 +64,20 @@ const managedCategoryEntryReorderSchema = z.object({
     ids: z.array(z.number().int().positive()).min(1).max(500),
 });
 
+const managedLocalizedLabelsSchema = z
+    .object({
+        pl: z.string().trim().max(160).optional().nullable(),
+        en: z.string().trim().max(160).optional().nullable(),
+        de: z.string().trim().max(160).optional().nullable(),
+    })
+    .optional()
+    .nullable();
+
 const managedSubcategoryCreateSchema = z.object({
     name: z.string().trim().min(1).max(160),
     description: z.string().trim().max(500).optional().nullable(),
     is_visible: z.boolean().optional(),
+    localized_labels: managedLocalizedLabelsSchema,
 });
 
 const managedSubcategoryUpdateSchema = managedSubcategoryCreateSchema.extend({
@@ -250,6 +260,7 @@ async function POSTHandler(request: NextRequest) {
                 name: parsed.name,
                 description: parsed.description ?? null,
                 isVisible: parsed.is_visible ?? true,
+                localizedLabels: parsed.localized_labels ?? null,
             });
             return NextResponse.json({ success: true, data: result }, { status: 201 });
         }
@@ -260,6 +271,7 @@ async function POSTHandler(request: NextRequest) {
                 name: parsed.name,
                 description: parsed.description ?? null,
                 isVisible: parsed.is_visible ?? true,
+                localizedLabels: parsed.localized_labels ?? null,
             });
             return NextResponse.json({ success: true, data: result });
         }

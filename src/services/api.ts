@@ -2,6 +2,7 @@ import { runtimeEnv } from '../lib/runtimeEnv';
 import { buildRequestHeaders } from '../lib/buildRequestHeaders';
 import { logger } from '../lib/client-logger';
 import { type DisplayCurrency } from '@/lib/currency';
+import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
 
 const API_BASE_URL = runtimeEnv.apiUrl;
 
@@ -41,6 +42,7 @@ interface PriceItem {
     name: string;
     subcategory: string | null;
     subcategoryCanonical?: string | null;
+    subcategoryLabels?: ManagedTaxonomyLocaleLabels | null;
     shortDescription: string | null;
     description: string | null;
     additionalFields: Record<string, string> | null;

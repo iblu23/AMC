@@ -3,6 +3,7 @@ import type {
     ProcedureFaqItem,
     ProcedureFaqValidationReport,
 } from '@/features/procedures/faqModule';
+import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
 
 export interface Staff {
     id: number;
@@ -929,6 +930,7 @@ export interface Procedure {
     category_canonical?: string;
     subcategory?: string;
     subcategory_canonical?: string;
+    subcategory_labels?: ManagedTaxonomyLocaleLabels | null;
     description?: string;
     detailed_description?: string;
     requirements?: string;
@@ -1188,6 +1190,7 @@ export interface ManagedSubcategoryOption {
     name: string;
     slug: string;
     description: string | null;
+    localized_labels: ManagedTaxonomyLocaleLabels | null;
     order_index: number;
     is_visible: boolean;
     is_deleted: boolean;

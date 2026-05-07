@@ -10,6 +10,10 @@ import {
     procedures,
 } from '@/db/schema';
 import { log } from '@/lib/logger';
+import {
+    normalizeManagedTaxonomyLabels,
+    type ManagedTaxonomyLocaleLabels,
+} from '@/lib/pricing/taxonomyTranslation';
 import { and, asc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 
 let schemaReadyPromise: Promise<void> | null = null;
@@ -175,6 +179,7 @@ const priceManagerSubcategoryOptionSelect = {
     name: priceManagerSubcategoryOptions.name,
     slug: priceManagerSubcategoryOptions.slug,
     description: priceManagerSubcategoryOptions.description,
+    localized_labels: priceManagerSubcategoryOptions.localizedLabels,
     order_index: priceManagerSubcategoryOptions.orderIndex,
     is_visible: priceManagerSubcategoryOptions.isVisible,
     is_deleted: priceManagerSubcategoryOptions.isDeleted,
@@ -942,6 +947,7 @@ export interface PriceManagerSubcategoryOption {
     name: string;
     slug: string;
     description: string | null;
+    localized_labels: ManagedTaxonomyLocaleLabels | null;
     order_index: number;
     is_visible: number;
     is_deleted: number;
@@ -1093,6 +1099,7 @@ export async function createPriceManagerSubcategory(input: {
     name: string;
     description?: string | null;
     isVisible?: boolean;
+    localizedLabels?: ManagedTaxonomyLocaleLabels | null;
 }): Promise<PriceManagerSubcategoryOption> {
     await assertSchemaReady();
 
@@ -1135,6 +1142,7 @@ export async function createPriceManagerSubcategory(input: {
             name: trimmedName,
             slug,
             description: input.description?.trim() || null,
+            localizedLabels: normalizeManagedTaxonomyLabels(input.localizedLabels),
             isVisible: input.isVisible === false ? 0 : 1,
             orderIndex: await getNextSubcategoryOrderIndex(),
         })
@@ -1149,6 +1157,7 @@ export async function updatePriceManagerSubcategory(
         name: string;
         description?: string | null;
         isVisible?: boolean;
+        localizedLabels?: ManagedTaxonomyLocaleLabels | null;
     }
 ): Promise<PriceManagerSubcategoryOption> {
     await assertSchemaReady();
@@ -1211,6 +1220,7 @@ export async function updatePriceManagerSubcategory(
             name: trimmedName,
             slug,
             description: input.description?.trim() || null,
+            localizedLabels: normalizeManagedTaxonomyLabels(input.localizedLabels),
             isVisible: input.isVisible === false ? 0 : 1,
             updatedAt: new Date(),
         })

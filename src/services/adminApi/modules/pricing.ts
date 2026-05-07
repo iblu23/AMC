@@ -20,6 +20,7 @@ import type {
     ManagedAdditionalCostLabelOption,
     ManagedSubcategoryOption,
 } from '../types';
+import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
 
 export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request'>) => ({
     getPriceHistory(procedureId: number) {
@@ -467,6 +468,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         name: string;
         description?: string | null;
         is_visible?: boolean;
+        localized_labels?: ManagedTaxonomyLocaleLabels | null;
     }) {
         return client.request<ManagedSubcategoryOption>('/price-management', {
             method: 'POST',
@@ -476,7 +478,12 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
 
     updateManagedSubcategory(
         id: number,
-        payload: { name: string; description?: string | null; is_visible?: boolean }
+        payload: {
+            name: string;
+            description?: string | null;
+            is_visible?: boolean;
+            localized_labels?: ManagedTaxonomyLocaleLabels | null;
+        }
     ) {
         return client.request<ManagedSubcategoryOption>('/price-management', {
             method: 'POST',

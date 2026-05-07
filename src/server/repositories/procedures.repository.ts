@@ -781,6 +781,7 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
         modernSql: `
             SELECT
                 ${MODERN_PROCEDURE_SELECT_COLUMNS},
+                pms.localized_labels AS subcategory_labels,
                 s.name AS service_name,
                 (
                     SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
@@ -811,6 +812,7 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
         legacySql: `
             SELECT
                 ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
+                pms.localized_labels AS subcategory_labels,
                 s.name AS service_name,
                 (
                     SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
@@ -1518,9 +1520,8 @@ export async function listProcedureCategories(activeOnly = false) {
         .from(procedureCategories)
         .leftJoin(countSubquery, eq(countSubquery.category, procedureCategories.name));
 
-    const rows = await (activeOnly
-        ? base.where(eq(procedureCategories.isActive, 1))
-        : base
+    const rows = await (
+        activeOnly ? base.where(eq(procedureCategories.isActive, 1)) : base
     ).orderBy(asc(procedureCategories.orderIndex), asc(procedureCategories.name));
     return rows;
 }
@@ -1541,6 +1542,7 @@ export async function listPriceList() {
                     slug: priceCatalogEntries.slug,
                     category: priceCatalogEntries.category,
                     subcategory: priceCatalogEntries.subcategory,
+                    subcategory_labels: priceManagerSubcategoryOptions.localizedLabels,
                     category_id: priceCatalogEntries.categoryId,
                     short_description: priceCatalogEntries.shortDescription,
                     description: priceCatalogEntries.description,

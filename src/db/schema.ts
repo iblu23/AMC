@@ -12,6 +12,7 @@ import {
     pgEnum,
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
+import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
 
 // Enums
 export const bookingStatusEnum = pgEnum('booking_status', [
@@ -1748,6 +1749,7 @@ export const priceManagerSubcategoryOptions = pgTable(
         name: text('name').notNull(),
         slug: text('slug').notNull(),
         description: text('description'),
+        localizedLabels: json('localized_labels').$type<ManagedTaxonomyLocaleLabels | null>(),
         orderIndex: integer('order_index').default(0).notNull(),
         isVisible: integer('is_visible').default(1).notNull(),
         isDeleted: integer('is_deleted').default(0).notNull(),
