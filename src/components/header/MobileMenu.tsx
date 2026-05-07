@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
+import Link, { useLinkStatus } from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { HeaderLabels, HeaderNavItem } from './types';
 
@@ -44,6 +44,14 @@ const landingHeaderNavTypographyStyle: CSSProperties = {
     textRendering: 'geometricPrecision',
 };
 
+/* Pending shimmer — drives the in-flight nav indicator on mobile, mirrored from
+   the desktop pill. Reuses `@keyframes shimmer` defined inline in
+   src/app/layout.tsx (CRITICAL_ABOVE_FOLD_CSS), so no new CSS is bundled. */
+const mobileNavPendingShimmerGradient: CSSProperties = {
+    background:
+        'linear-gradient(90deg, rgba(var(--beige-plum-rgb),0) 0%, rgba(var(--beige-plum-rgb),0.78) 50%, rgba(var(--beige-plum-rgb),0) 100%)',
+};
+
 interface MobileMenuProps {
     id: string;
     labels: HeaderLabels;
@@ -51,6 +59,77 @@ interface MobileMenuProps {
     isActive: (item: HeaderNavItem) => boolean;
     onClose: () => void;
     onReady?: () => void;
+    /**
+     * Optional — fires the moment a nav/CTA Link begins navigation. Lets the
+     * parent header set its optimistic active-pill state in <16ms, mirroring
+     * desktop. Mobile menu also closes instantly via `onClose`, so this is
+     * primarily relevant when the user re-opens the menu mid-navigation or
+     * rotates to a desktop viewport before the new RSC payload commits.
+     */
+    onNavigate?: (href: string) => void;
+}
+
+/**
+ * Renders the mobile nav item label with active marker + pending shimmer.
+ * Must be a descendant of `<Link>` so `useLinkStatus()` resolves to the parent
+ * Link's pending state.
+ */
+function MobileNavItemContent({ label, active }: { label: string; active: boolean }) {
+    const { pending } = useLinkStatus();
+    const reveal = active || pending;
+    return (
+        <span
+            data-testid="landing-header-mobile-nav-label"
+            className="relative flex items-center gap-3"
+        >
+            {reveal && <span aria-hidden="true" className="w-5 h-px bg-beige-plum/65" />}
+            {label}
+            {/* Pending progress shimmer — only paints while the segment cache fetch is in flight. */}
+            <span
+                aria-hidden="true"
+                data-pending={pending ? 'true' : undefined}
+                className={`absolute -bottom-1.5 left-2 right-2 h-[2px] rounded-full overflow-hidden pointer-events-none transition-opacity duration-150 ${
+                    pending ? 'opacity-100' : 'opacity-0'
+                }`}
+            >
+                <span
+                    className="absolute inset-0 -translate-x-full motion-reduce:animate-none"
+                    style={{
+                        ...mobileNavPendingShimmerGradient,
+                        animation: pending ? 'shimmer 1.1s linear infinite' : 'none',
+                    }}
+                />
+            </span>
+        </span>
+    );
+}
+
+/**
+ * CTA label + pending shimmer for the mobile menu CTA. Same useLinkStatus
+ * treatment as MobileNavItemContent for consistency.
+ */
+function MobileCtaContent({ label }: { label: string }) {
+    const { pending } = useLinkStatus();
+    return (
+        <span data-testid="landing-header-mobile-cta-label" className="relative inline-block">
+            {label}
+            <span
+                aria-hidden="true"
+                data-pending={pending ? 'true' : undefined}
+                className={`absolute -bottom-2 left-[12%] right-[12%] h-[2px] rounded-full overflow-hidden pointer-events-none transition-opacity duration-150 ${
+                    pending ? 'opacity-100' : 'opacity-0'
+                }`}
+            >
+                <span
+                    className="absolute inset-0 -translate-x-full motion-reduce:animate-none"
+                    style={{
+                        ...mobileNavPendingShimmerGradient,
+                        animation: pending ? 'shimmer 1.1s linear infinite' : 'none',
+                    }}
+                />
+            </span>
+        </span>
+    );
 }
 
 /* Simple focus trap — cycles Tab within the panel, restores focus on close. */
@@ -109,6 +188,7 @@ export default function MobileMenu({
     isActive,
     onClose,
     onReady,
+    onNavigate,
 }: MobileMenuProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     useFocusTrap(true, panelRef, onClose);
@@ -117,8 +197,33 @@ export default function MobileMenu({
         onReady?.();
     }, [onReady]);
 
-    const localizeHref = (href: string, skipLocalePrefix = false) =>
-        skipLocalePrefix ? href : `${localePrefix}${href}`;
+    const localizeHref = useCallback(
+        (href: string, skipLocalePrefix = false) =>
+            skipLocalePrefix ? href : `${localePrefix}${href}`,
+        [localePrefix]
+    );
+
+    /**
+     * Combined nav handler — closes the menu instantly + propagates the
+     * optimistic active href to the parent header. Fires on Next 16's Link
+     * `onNavigate` callback (synchronously on click, before the new RSC payload
+     * arrives), so the menu disappears the moment the user taps. Combined with
+     * the route's `loading.tsx` skeleton, this eliminates the perceived freeze
+     * between tap and the new page becoming visible.
+     */
+    const handleItemNavigate = useCallback(
+        (href: string) => {
+            onClose();
+            onNavigate?.(href);
+        },
+        [onClose, onNavigate]
+    );
+
+    const ctaHref = localizeHref(labels.ctaHref);
+    const handleCtaNavigate = useCallback(() => {
+        onClose();
+        onNavigate?.(ctaHref);
+    }, [onClose, onNavigate, ctaHref]);
 
     return (
         <AnimatePresence>
@@ -139,6 +244,7 @@ export default function MobileMenu({
                     <nav className="flex flex-col py-6 px-2" aria-label={labels.a11y.primaryNav}>
                         {labels.navItems.map((item, i) => {
                             const active = isActive(item);
+                            const href = localizeHref(item.href, item.skipLocalePrefix === true);
                             return (
                                 <motion.div
                                     key={item.href}
@@ -151,13 +257,11 @@ export default function MobileMenu({
                                     }}
                                 >
                                     <Link
-                                        href={localizeHref(
-                                            item.href,
-                                            item.skipLocalePrefix === true
-                                        )}
+                                        href={href}
                                         prefetch={true}
+                                        onNavigate={() => handleItemNavigate(href)}
                                         aria-current={active ? 'page' : undefined}
-                                        className={`group block rounded-full px-6 py-4 text-[0.84rem] tracking-[0.22em] uppercase transition-transform duration-300 hover:-translate-y-px focus-visible:-translate-y-px focus-visible:outline-none focus-visible:ring-2 ${
+                                        className={`group block rounded-full px-6 py-4 text-[0.84rem] tracking-[0.22em] uppercase transition-transform duration-300 hover:-translate-y-px active:scale-[0.98] focus-visible:-translate-y-px focus-visible:outline-none focus-visible:ring-2 ${
                                             active
                                                 ? 'font-black'
                                                 : 'font-bold hover:font-black focus-visible:font-black'
@@ -168,18 +272,7 @@ export default function MobileMenu({
                                             color: '#0a0a0a',
                                         }}
                                     >
-                                        <span
-                                            data-testid="landing-header-mobile-nav-label"
-                                            className="flex items-center gap-3"
-                                        >
-                                            {active && (
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="w-5 h-px bg-beige-plum/65"
-                                                />
-                                            )}
-                                            {item.label}
-                                        </span>
+                                        <MobileNavItemContent label={item.label} active={active} />
                                     </Link>
                                 </motion.div>
                             );
@@ -192,15 +285,16 @@ export default function MobileMenu({
                         >
                             <div className="h-px mb-5" style={mobileMenuCtaDividerStyle} />
                             <Link
-                                href={localizeHref(labels.ctaHref)}
+                                href={ctaHref}
                                 prefetch={true}
+                                onNavigate={handleCtaNavigate}
                                 className="block w-full py-4 rounded-full text-center text-[0.84rem] tracking-[0.22em] uppercase font-black transition-transform duration-300 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2"
                                 style={{
                                     ...ctaStyle,
                                     ...landingHeaderNavTypographyStyle,
                                 }}
                             >
-                                {labels.ctaLabel}
+                                <MobileCtaContent label={labels.ctaLabel} />
                             </Link>
                         </motion.div>
                     </nav>
