@@ -9,23 +9,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 const DEFAULT_WELCOME =
     "Welcome to the Art Medical Center International Patient Concierge! I'm here to help you plan your medical journey with confidence. How can I help you today?";
 
-const QUICK_ACTIONS = [
-    { label: 'Cost Estimate', prompt: 'How much does rhinoplasty cost at Art Medical Center?' },
-    { label: 'Flight Planning', prompt: 'What are the best flight options to get to Szczecin?' },
-    {
-        label: 'Recovery Timeline',
-        prompt: 'How long should I stay in Szczecin after breast augmentation?',
-    },
-    { label: 'Packing List', prompt: 'What should I pack for my surgery trip?' },
-    {
-        label: 'Consultation',
-        prompt: 'How can I schedule a private consultation with the clinic?',
-    },
-    {
-        label: 'Companion Info',
-        prompt: 'What arrangements are available for my companion or caregiver?',
-    },
-];
+const QUICK_ACTIONS: Array<{ label: string; prompt: string }> = [];
 
 interface ChatMessage {
     id: string;
@@ -476,7 +460,7 @@ export default function ChatWidget() {
                             <div ref={messagesEndRef} />
                         </div>
 
-                        {messages.length <= 2 && (
+                        {messages.length <= 2 && QUICK_ACTIONS.length > 0 && (
                             <div className="px-4 pb-2 flex flex-wrap gap-2">
                                 {QUICK_ACTIONS.map((action) => (
                                     <button
