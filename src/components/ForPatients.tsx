@@ -101,7 +101,16 @@ const ForPatients = memo(() => {
     const { t, i18n } = useTranslation();
     const prefersReducedMotion = useReducedMotion();
     const [isMounted, setIsMounted] = useState(false);
-    const [viewportSize, setViewportSize] = useState(DEFAULT_VIEWPORT_SIZE);
+    const [viewportSize, setViewportSize] = useState(() => {
+        if (typeof window === 'undefined') {
+            return DEFAULT_VIEWPORT_SIZE;
+        }
+
+        return {
+            width: window.innerWidth,
+            height: Math.round(window.visualViewport?.height ?? window.innerHeight),
+        };
+    });
     const [dynamicItems, setDynamicItems] = useState<PatientContentItem[] | null>(null);
     const [selectedContent, setSelectedContent] = useState<SelectedContent | null>(null);
     const modalRef = useRef<HTMLDivElement>(null);
@@ -142,10 +151,9 @@ const ForPatients = memo(() => {
         viewportSize.width >= 1024 ? 32 : viewportSize.width >= 640 ? 24 : 16;
     const modalVerticalPadding =
         viewportSize.width >= 1024 ? 64 : viewportSize.width >= 640 ? 48 : 32;
-    const modalTopAligned = viewportSize.width < 640 || viewportSize.height < 720;
     const modalSafeAreaMaxHeight = `calc(${viewportSize.height}px - ${modalVerticalPadding}px - var(--safe-top, env(safe-area-inset-top, 0px)) - var(--safe-bottom, env(safe-area-inset-bottom, 0px)))`;
     const modalOverlayStyle: CSSProperties = {
-        alignItems: modalTopAligned ? 'flex-start' : 'center',
+        alignItems: 'center',
         paddingTop: `calc(${modalVerticalPadding / 2}px + var(--safe-top, env(safe-area-inset-top, 0px)))`,
         paddingRight: `calc(${modalHorizontalPadding}px + var(--safe-right, env(safe-area-inset-right, 0px)))`,
         paddingBottom: `calc(${modalVerticalPadding / 2}px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))`,
@@ -208,13 +216,20 @@ const ForPatients = memo(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') handleCloseModal();
         };
+        const scrollY = window.scrollY;
         const documentElement = document.documentElement;
         const originalBodyOverflow = document.body.style.overflow;
+        const originalBodyPosition = document.body.style.position;
+        const originalBodyTop = document.body.style.top;
+        const originalBodyWidth = document.body.style.width;
         const originalHtmlOverflow = documentElement.style.overflow;
         const originalBodyPaddingRight = document.body.style.paddingRight;
         const scrollbarCompensation = Math.max(window.innerWidth - documentElement.clientWidth, 0);
 
         document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
         documentElement.style.overflow = 'hidden';
         if (scrollbarCompensation > 0) {
             document.body.style.paddingRight = `${scrollbarCompensation}px`;
@@ -225,9 +240,13 @@ const ForPatients = memo(() => {
         return () => {
             window.clearTimeout(focusTimer);
             document.body.style.overflow = originalBodyOverflow;
+            document.body.style.position = originalBodyPosition;
+            document.body.style.top = originalBodyTop;
+            document.body.style.width = originalBodyWidth;
             document.body.style.paddingRight = originalBodyPaddingRight;
             documentElement.style.overflow = originalHtmlOverflow;
             document.removeEventListener('keydown', onKey);
+            window.scrollTo(0, scrollY);
             triggerButtonRef.current?.focus();
         };
     }, [selectedContent, handleCloseModal]);
@@ -441,7 +460,7 @@ const ForPatients = memo(() => {
             <AnimatePresence>
                 <motion.div
                     data-testid="for-patients-modal-overlay"
-                    className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-6 lg:p-8"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden overscroll-none px-4 py-4 sm:px-6 sm:py-6 lg:p-8"
                     initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -680,28 +699,6 @@ const ForPatients = memo(() => {
 
                                         {/* Content area */}
                                         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pt-4 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#cea277]/20 [-webkit-overflow-scrolling:touch] sm:p-7 sm:pt-5 lg:p-9 lg:pt-6">
-                                            {selectedContent.summary && (
-                                                <motion.p
-                                                    className="text-foreground/80 text-base sm:text-lg leading-relaxed mb-7 font-medium tracking-wide text-justify"
-                                                    style={{
-                                                        textShadow: '0 1px 2px rgba(0,0,0,0.04)',
-                                                        fontFamily:
-                                                            forPatientsDescriptionFontFamily,
-                                                    }}
-                                                    initial={
-                                                        prefersReducedMotion
-                                                            ? false
-                                                            : { opacity: 0, y: 12 }
-                                                    }
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{
-                                                        duration: prefersReducedMotion ? 0.01 : 0.5,
-                                                        delay: 0.2,
-                                                    }}
-                                                >
-                                                    {selectedContent.summary}
-                                                </motion.p>
-                                            )}
                                             {selectedContent.content && (
                                                 <motion.div
                                                     className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-[0.9375rem] leading-[1.8] text-justify [&_p]:mb-5 [&_ul]:mb-5 [&_ol]:mb-5 [&_li]:mb-1.5 [&_h2]:font-script [&_h2]:tracking-wider [&_h2]:text-foreground/90 [&_h3]:font-script [&_h3]:tracking-wider [&_h3]:text-foreground/85 [&_strong]:text-foreground/90 [&_a]:text-[#cea277] [&_a]:underline-offset-2 [&_a]:decoration-[#cea277]/30 [&_a:hover]:decoration-[#cea277]/60 [&_blockquote]:border-l-[#cea277]/30 [&_blockquote]:bg-[#cea277]/[0.04] [&_blockquote]:rounded-r-xl [&_blockquote]:py-3 [&_blockquote]:px-5"
@@ -728,34 +725,31 @@ const ForPatients = memo(() => {
                                                     }}
                                                 />
                                             )}
-                                            {!selectedContent.content &&
-                                                !selectedContent.summary && (
-                                                    <motion.div
-                                                        className="text-center py-12"
-                                                        initial={
-                                                            prefersReducedMotion
-                                                                ? false
-                                                                : { opacity: 0 }
-                                                        }
-                                                        animate={{ opacity: 1 }}
-                                                        transition={{
-                                                            duration: prefersReducedMotion
-                                                                ? 0.01
-                                                                : 0.5,
-                                                            delay: 0.3,
-                                                        }}
-                                                    >
-                                                        <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-[#fff7ea]/60 to-[#f9ebd7]/60 flex items-center justify-center ring-1 ring-[#d6c0a0]/20">
-                                                            <FileText className="w-5 h-5 text-[#cea277]/60" />
-                                                        </div>
-                                                        <p className="text-foreground/45 text-sm italic tracking-wide">
-                                                            {t(
-                                                                'patients.noContentYet',
-                                                                'Detailed information coming soon.'
-                                                            )}
-                                                        </p>
-                                                    </motion.div>
-                                                )}
+                                            {!selectedContent.content && (
+                                                <motion.div
+                                                    className="text-center py-12"
+                                                    initial={
+                                                        prefersReducedMotion
+                                                            ? false
+                                                            : { opacity: 0 }
+                                                    }
+                                                    animate={{ opacity: 1 }}
+                                                    transition={{
+                                                        duration: prefersReducedMotion ? 0.01 : 0.5,
+                                                        delay: 0.3,
+                                                    }}
+                                                >
+                                                    <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-[#fff7ea]/60 to-[#f9ebd7]/60 flex items-center justify-center ring-1 ring-[#d6c0a0]/20">
+                                                        <FileText className="w-5 h-5 text-[#cea277]/60" />
+                                                    </div>
+                                                    <p className="text-foreground/45 text-sm italic tracking-wide">
+                                                        {t(
+                                                            'patients.noContentYet',
+                                                            'Detailed information coming soon.'
+                                                        )}
+                                                    </p>
+                                                </motion.div>
+                                            )}
                                         </div>
 
                                         {/* Footer */}

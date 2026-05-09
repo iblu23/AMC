@@ -140,11 +140,6 @@ export default async function PatientContentDetailPage({
                     {item.title}
                 </h1>
                 <EatByline eat={eat} locale={locale} />
-                {item.summary ? (
-                    <p className="mt-6 text-lg leading-relaxed text-foreground/80">
-                        {item.summary}
-                    </p>
-                ) : null}
                 {item.content ? (
                     <div className="mt-8 whitespace-pre-line leading-relaxed text-foreground/85">
                         {item.content}
