@@ -366,7 +366,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 role="dialog"
                 aria-modal="true"
                 aria-label={selectedItem.name}
-                className={`fixed inset-0 z-[9999] flex items-start sm:items-center justify-center p-3 sm:p-5 lg:p-8 overflow-y-auto overscroll-contain ${
+                className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 lg:p-8 overflow-y-auto overscroll-contain ${
                     showCertifications ? 'pointer-events-none' : ''
                 }`}
                 style={
@@ -704,10 +704,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                             'staff.modal.specializations',
                                                             'Specializations'
                                                         )}
-                                                                textStyle={{
-                                                                    fontFamily:
-                                                                        procedureDescriptionFontFamily,
-                                                                }}
+                                                        textStyle={{
+                                                            fontFamily:
+                                                                procedureDescriptionFontFamily,
+                                                        }}
                                                     />
                                                     <div className="flex flex-wrap gap-2">
                                                         {specializations.map((spec, index) => (

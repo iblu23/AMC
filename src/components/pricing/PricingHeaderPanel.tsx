@@ -141,7 +141,6 @@ function PricingHeaderPanel({
     showCurrencySelector = true,
 }: PricingHeaderPanelProps) {
     const [isCurrencySelectorOpen, setIsCurrencySelectorOpen] = useState(false);
-    const showToolbarStrip = showCurrencySelector || usingFallbackCurrency === true;
 
     return (
         <div
@@ -190,99 +189,73 @@ function PricingHeaderPanel({
             <GlassSeparator />
 
             <Section>
-                <ProcedureSearchBar
-                    value={searchQuery}
-                    onChange={onSearchChange}
-                    id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
-                    className="w-full"
-                    searchIconClassName="text-[#4A2236] group-focus-within/search:text-[#3A1829]"
-                    hideLabel
-                    label={t(
-                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
-                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
-                    )}
-                    fontFamily={typography.fontFamily.display}
-                    placeholder={t(
-                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderKey,
-                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderFallback
-                    )}
-                    clearSearchAriaLabel={t(
-                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
-                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
-                    )}
-                />
-            </Section>
+                <div className="flex flex-col gap-3 md:flex-row md:flex-nowrap md:items-start md:gap-4">
+                    <div className="min-w-0 w-full md:flex-1">
+                        <ProcedureSearchBar
+                            value={searchQuery}
+                            onChange={onSearchChange}
+                            id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
+                            className="w-full"
+                            searchIconClassName="text-[#4A2236] group-focus-within/search:text-[#3A1829]"
+                            hideLabel
+                            label={t(
+                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
+                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
+                            )}
+                            fontFamily={typography.fontFamily.display}
+                            placeholder={t(
+                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderKey,
+                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderFallback
+                            )}
+                            clearSearchAriaLabel={t(
+                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
+                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
+                            )}
+                        />
+                    </div>
 
-            {showToolbarStrip ? (
-                <>
-                    <GlassSeparator />
-
-                    <div
-                        className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8"
-                        data-testid="price-list-header-toolbar"
-                    >
-                        <div
-                            className={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 ${
-                                showCurrencySelector ? 'sm:justify-between' : 'sm:justify-end'
-                            }`}
-                            style={{
-                                background:
-                                    'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
-                                backdropFilter: 'blur(12px) saturate(160%)',
-                                WebkitBackdropFilter: 'blur(12px) saturate(160%)',
-                                border: '1px solid rgba(174,145,157,0.18)',
-                                borderRadius: '0.75rem',
-                                boxShadow:
-                                    'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.05)',
-                                padding: '0.75rem 1rem',
-                            }}
-                        >
-                            {showCurrencySelector ? (
-                                <div className="min-w-0 w-full sm:w-[min(100%,14rem)] sm:max-w-[14rem]">
-                                    <div className="relative z-[50] w-full">
-                                        {isCurrencySelectorOpen ? (
-                                            <CurrencySelector
-                                                value={selectedCurrency}
-                                                onChange={onCurrencyChange}
-                                                loading={priceListFetching}
-                                                searchable={true}
-                                                portalDropdown
-                                            />
-                                        ) : (
-                                            <CurrencySelectorShell
-                                                selectedCurrency={selectedCurrency}
-                                                loading={priceListFetching}
-                                                onActivate={() => setIsCurrencySelectorOpen(true)}
-                                                t={t}
-                                            />
-                                        )}
-                                    </div>
-                                </div>
-                            ) : null}
-
-                            <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-                                {usingFallbackCurrency ? (
-                                    <div
-                                        className="inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:ml-auto sm:px-3 sm:py-1.5 sm:text-[10px]"
-                                        style={{
-                                            fontFamily: typography.fontFamily.display,
-                                            color: color.textLabel,
-                                            background:
-                                                'linear-gradient(145deg,rgba(255,253,250,0.70) 0%,rgba(245,237,228,0.55) 100%)',
-                                            border: '1px solid rgba(174,145,157,0.18)',
-                                            boxShadow:
-                                                'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
-                                            whiteSpace: 'nowrap',
-                                        }}
-                                    >
-                                        {t('pricing.currencyFallbackNotice')}
-                                    </div>
-                                ) : null}
+                    {showCurrencySelector ? (
+                        <div className="min-w-0 w-full md:w-[14rem] md:max-w-[14rem] md:flex-none">
+                            <div className="relative z-[50] w-full">
+                                {isCurrencySelectorOpen ? (
+                                    <CurrencySelector
+                                        value={selectedCurrency}
+                                        onChange={onCurrencyChange}
+                                        loading={priceListFetching}
+                                        searchable={true}
+                                        portalDropdown
+                                    />
+                                ) : (
+                                    <CurrencySelectorShell
+                                        selectedCurrency={selectedCurrency}
+                                        loading={priceListFetching}
+                                        onActivate={() => setIsCurrencySelectorOpen(true)}
+                                        t={t}
+                                    />
+                                )}
                             </div>
                         </div>
+                    ) : null}
+                </div>
+
+                {usingFallbackCurrency ? (
+                    <div
+                        className="mt-3 inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:ml-auto sm:px-3 sm:py-1.5 sm:text-[10px]"
+                        style={{
+                            fontFamily: typography.fontFamily.display,
+                            color: color.textLabel,
+                            background:
+                                'linear-gradient(145deg,rgba(255,253,250,0.70) 0%,rgba(245,237,228,0.55) 100%)',
+                            border: '1px solid rgba(174,145,157,0.18)',
+                            boxShadow:
+                                'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        {t('pricing.currencyFallbackNotice')}
                     </div>
-                </>
-            ) : null}
+                ) : null}
+            </Section>
 
             <ShimmerLine position="bottom" />
         </div>
