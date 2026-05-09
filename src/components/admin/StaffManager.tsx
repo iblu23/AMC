@@ -19,7 +19,7 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
 import { StaffCertificationsManager } from '../../components/admin/StaffCertificationsManager';
 import StaffSeoFields, { type StaffSeoFormData } from '../../components/admin/StaffSeoFields';
-import { buildStaffUpdateFormData } from '../../components/admin/staffFormData';
+import { buildStaffUpdateFormData, renumberStaffOrder } from '../../components/admin/staffFormData';
 import { analyzeStaffSeo, generateSeoSlug } from '../../lib/staffSeo';
 import {
     DndContext,
@@ -173,7 +173,7 @@ export default function StaffManager() {
     const loadStaff = async () => {
         try {
             const response = await adminApi.getStaff(false);
-            const staffData = response.data || [];
+            const staffData = renumberStaffOrder(response.data || []);
             setStaff(staffData);
             setOriginalStaff(clonePlainData(staffData));
             setHasChanges(false);
@@ -445,7 +445,7 @@ export default function StaffManager() {
             setStaff((items) => {
                 const oldIndex = items.findIndex((item) => item.id === active.id);
                 const newIndex = items.findIndex((item) => item.id === over.id);
-                return arrayMove(items, oldIndex, newIndex);
+                return renumberStaffOrder(arrayMove(items, oldIndex, newIndex));
             });
         }
     };

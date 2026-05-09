@@ -38,3 +38,10 @@ export function buildStaffUpdateFormData(member: Staff): FormData {
 
     return formData;
 }
+
+export function renumberStaffOrder(staffMembers: Staff[]): Staff[] {
+    return staffMembers.map((member, index) => ({
+        ...member,
+        order_index: index,
+    }));
+}

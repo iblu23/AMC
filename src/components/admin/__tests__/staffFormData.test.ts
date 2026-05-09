@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Staff } from '@/services/adminApi';
-import { buildStaffUpdateFormData } from '../staffFormData';
+import { buildStaffUpdateFormData, renumberStaffOrder } from '../staffFormData';
 
 describe('buildStaffUpdateFormData', () => {
     it('serializes nullable and object fields safely for staff updates', () => {
@@ -105,5 +105,36 @@ describe('buildStaffUpdateFormData', () => {
         expect(formData.get('total_surgeries')).toBe('');
         expect(formData.get('happy_patients_percent')).toBe('');
         expect(formData.get('seo_data')).toBe('');
+    });
+
+    it('renumbers staff order to match the rendered array order', () => {
+        const reordered = renumberStaffOrder([
+            {
+                id: 1,
+                name: 'One',
+                title: 'Dr',
+                order_index: 7,
+                is_active: true,
+                is_doctor: true,
+                consultation_status: 'available',
+                created_at: '2026-03-08T00:00:00.000Z',
+                updated_at: '2026-03-08T00:00:00.000Z',
+            } satisfies Staff,
+            {
+                id: 2,
+                name: 'Two',
+                title: 'Dr',
+                order_index: 3,
+                is_active: true,
+                is_doctor: true,
+                consultation_status: 'available',
+                created_at: '2026-03-08T00:00:00.000Z',
+                updated_at: '2026-03-08T00:00:00.000Z',
+            } satisfies Staff,
+        ]);
+
+        expect(reordered).toHaveLength(2);
+        expect(reordered[0]?.order_index).toBe(0);
+        expect(reordered[1]?.order_index).toBe(1);
     });
 });
