@@ -19,22 +19,16 @@ import {
     QualityAssessment,
     QualityScoringStats,
     TriggerScoringRequest,
-    ListAssessmentsResponse,
     QualityScoreTier,
 } from '@/lib/seoQualityScoring';
 import {
-    Search,
-    Filter,
     Play,
-    Pause,
     RefreshCw,
     TrendingUp,
     AlertTriangle,
     CheckCircle,
     Clock,
     FileText,
-    Settings,
-    Download,
 } from 'lucide-react';
 
 // ============================================================================
@@ -87,20 +81,15 @@ export default function SeoQualityScoringDashboard() {
         try {
             setLoading(true);
             
-            // Build query params
-            const params = new URLSearchParams();
-            if (filters.minScore) params.set('minScore', filters.minScore.toString());
-            if (filters.maxScore) params.set('maxScore', filters.maxScore.toString());
-            if (filters.tier) params.set('tier', filters.tier);
-            if (filters.reviewStatus) params.set('reviewStatus', filters.reviewStatus);
-            params.set('limit', '50');
-
-            // Load assessments
-            const assessmentsResponse = await adminApi.get<ListAssessmentsResponse>(
-                `/admin/seo-quality-scoring/assessments?${params.toString()}`
-            );
+            const assessmentsResponse = await adminApi.listSeoQualityAssessments({
+                ...(filters.minScore !== undefined ? { minScore: filters.minScore } : {}),
+                ...(filters.maxScore !== undefined ? { maxScore: filters.maxScore } : {}),
+                ...(filters.tier ? { tier: filters.tier } : {}),
+                ...(filters.reviewStatus ? { reviewStatus: filters.reviewStatus } : {}),
+                limit: 50,
+            });
             
-            if (assessmentsResponse.success) {
+            if (assessmentsResponse.success && assessmentsResponse.data) {
                 setAssessments(assessmentsResponse.data.assessments);
                 setStats(assessmentsResponse.data.stats);
             }
@@ -112,10 +101,10 @@ export default function SeoQualityScoringDashboard() {
     }, [filters]);
 
     // Trigger scoring assessment
-    const triggerScoring = async (request: TriggerScoringRequest) => {
+    const _triggerScoring = async (request: TriggerScoringRequest) => {
         try {
             setProcessing(true);
-            const response = await adminApi.post('/admin/seo-quality-scoring/assess', request);
+            const response = await adminApi.triggerSeoQualityAssessment(request);
             if (response.success) {
                 // Refresh data after a delay
                 setTimeout(loadData, 2000);
@@ -248,7 +237,13 @@ export default function SeoQualityScoringDashboard() {
                                     cx="50%"
                                     cy="50%"
                                     outerRadius={100}
-                                    label={({ tier, count }) => `${tier}: ${count}`}
+                                    label={(props) => {
+                                        const entry = props.payload as
+                                            | { tier: string; count: number }
+                                            | undefined;
+                                        if (!entry) return '';
+                                        return `${entry.tier}: ${entry.count}`;
+                                    }}
                                 >
                                     {tierData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={entry.color} />
@@ -346,10 +341,13 @@ export default function SeoQualityScoringDashboard() {
                             </label>
                             <select
                                 value={filters.tier || ''}
-                                onChange={(e) => setFilters(prev => ({
-                                    ...prev,
-                                    tier: e.target.value || undefined
-                                }))}
+                                onChange={(e) => {
+                                    const v = e.target.value;
+                                    setFilters((prev) => ({
+                                        ...prev,
+                                        tier: v === '' ? undefined : (v as QualityScoreTier),
+                                    }));
+                                }}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             >
                                 <option value="">All Tiers</option>

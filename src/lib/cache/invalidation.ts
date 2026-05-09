@@ -118,6 +118,15 @@ export function invalidateStaffContent(): void {
     revalidatePath('/api/sitemap/index');
 
     revalidateTag('staff', { expire: 0 });
+
+    // When a doctor's is_active or is_doctor flag changes, the pricing-doctors
+    // list served by /api/procedures/doctors must also be purged immediately.
+    // Without this, the price-list dropdown can remain stale for up to 1 hour
+    // (PRICE_LIST_CACHE_CONFIG.PRICING_DOCTORS TTL) after the admin toggle.
+    revalidatePath('/api/procedures/doctors');
+    revalidateTag('price-list:pricing-doctors', { expire: 0 });
+    clearPriceListInFlightRequests();
+    bumpPriceListRevision('staff-status-changed');
 }
 
 export function invalidateBookingsContent(): void {

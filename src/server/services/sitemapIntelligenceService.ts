@@ -16,7 +16,6 @@ import type {
     SitemapDiff,
     SitemapAnomaly,
     SitemapDashboardSummary,
-    ShardMetrics,
     RegenerationJob,
     StaleUrlDetection,
     ShardBalanceAnalysis,
@@ -544,7 +543,7 @@ export async function analyzeShardBalance(): Promise<ShardBalanceAnalysis> {
     }));
 
     const overloaded = currentDistribution.filter(d => d.health === 'overloaded');
-    const underloaded = currentDistribution.filter(d => d.health === 'underloaded');
+    const _underloaded = currentDistribution.filter(d => d.health === 'underloaded');
 
     const recommendations: ShardBalanceAnalysis['recommendations'] = [];
 

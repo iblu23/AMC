@@ -6,17 +6,12 @@ import {
     aiHallucinationFlags,
     aiApprovals,
     aiPromptTemplates,
-    staff,
-    adminUsers,
 } from '@/db/schema';
 import { log } from '@/lib/logger';
 
-type AiGenerationHistoryType = typeof aiGenerationHistory;
-type AiPromptTemplatesType = typeof aiPromptTemplates;
-
 type EntityTypeEnum = 'procedure' | 'staff' | 'news' | 'patient_content' | 'service';
 
-interface GenerationRow {
+interface _GenerationRow {
     id: number;
     entityType: EntityTypeEnum;
     entityId: number;
@@ -44,7 +39,7 @@ interface GenerationRow {
     createdAt: Date;
 }
 
-interface PromptTemplateRow {
+interface _PromptTemplateRow {
     id: number;
     templateName: string;
     templateVersion: string;

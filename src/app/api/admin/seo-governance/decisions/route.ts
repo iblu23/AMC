@@ -13,10 +13,9 @@ import { success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     computeGovernanceDecision,
-    storeGovernanceDecision,
     batchApplyGovernance,
 } from '@/server/services/seoGovernanceEngine';
-import type { GovernanceDecision, BatchGovernanceRequest } from '@/lib/seoIndexGovernance';
+import type { BatchGovernanceRequest } from '@/lib/seoIndexGovernance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

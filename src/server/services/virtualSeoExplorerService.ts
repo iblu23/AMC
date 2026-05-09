@@ -15,15 +15,12 @@ import {
     getCachedVirtualLocalSeoProcedurePage,
     getVirtualLocalSeoProcedurePage,
     getVirtualLocalSeoShardInfo,
-    listVirtualLocalSeoSitemapItems,
     evaluateVirtualLocalSeoIndexability,
-    LOCAL_SEO_SITEMAP_SHARD_SIZE,
     type VirtualLocalSeoPage,
     type LocalSeoIndexability,
 } from './localSeoVirtualCatalog';
 import type {
     VirtualSeoPageIdentifier,
-    VirtualSeoSearchFilters,
     VirtualSeoSearchRequest,
     VirtualSeoSearchResult,
     VirtualSeoPageSummary,
@@ -32,29 +29,18 @@ import type {
     VirtualSeoGeneratedMetadata,
     VirtualSeoGeneratedSchema,
     VirtualSeoHreflangLink,
-    VirtualSeoCacheStats,
-    VirtualSeoSitemapStats,
-    VirtualSeoContentStats,
     VirtualSeoStats,
     VirtualSeoBulkCheckRequest,
     VirtualSeoBulkCheckResult,
     VirtualSeoInvalidateRequest,
     VirtualSeoInvalidateResult,
-    VirtualSeoSearchMeta,
-    ResolverExecutionTrace,
     CacheOperationDetail,
     EntityResolutionDetail,
     EligibilityEvaluationLog,
-    EligibilityRuleEvaluation,
     SqlQueryDetail,
     ResolverStepInfo,
-    CacheStatusInfo,
-    IsrRevalidationInfo,
-    SitemapShardInfo,
-    VirtualSeoSourceEntities,
     CacheStatusType,
     EligibilityDecision,
-    VirtualSeoEntityType,
 } from '@/lib/virtualSeoExplorer';
 import { buildBreadcrumbSchema, type BreadcrumbItem, type JsonLd } from '@/lib/medicalSchema';
 
@@ -371,8 +357,8 @@ function hashQuery(query: string): string {
 async function buildPageSummary(
     row: SearchRow,
     shardInfo: { totalUrls: number; shardCount: number; shardSize: number },
-    requestId: string,
-    sqlQueries: SqlQueryDetail[]
+    _requestId: string,
+    _sqlQueries: SqlQueryDetail[]
 ): Promise<VirtualSeoPageSummary> {
     const canonicalPath = `/${row.locale}/zabiegi/${row.procedure_slug}/${row.location_slug}`;
 

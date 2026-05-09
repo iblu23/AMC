@@ -12,7 +12,6 @@ import { success } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     searchVirtualSeoPages,
-    parseVirtualSeoUrl,
 } from '@/server/services/virtualSeoExplorerService';
 import {
     VirtualSeoSearchSchema,
@@ -25,7 +24,6 @@ import {
 } from '@/lib/virtualSeoValidation';
 import type {
     VirtualSeoSearchRequest,
-    VirtualSeoSearchFilters,
     VirtualSeoApiResponse,
     VirtualSeoSearchResult,
 } from '@/lib/virtualSeoExplorer';

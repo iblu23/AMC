@@ -19,34 +19,16 @@ type IdleWindow = Window & {
     cancelIdleCallback?: (id: number) => void;
 };
 
-function shouldLoadPremiumBackground(): boolean {
+export function shouldLoadPremiumBackground(): boolean {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
 
     const nav = navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-        deviceMemory?: number;
+        connection?: { saveData?: boolean };
     };
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarseSmallViewport =
-        window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024;
-    const saveData = nav.connection?.saveData === true;
-    const constrainedNetwork =
-        nav.connection?.effectiveType === 'slow-2g' || nav.connection?.effectiveType === '2g';
-    const memory = nav.deviceMemory ?? 4;
-    const cores = navigator.hardwareConcurrency ?? 2;
-    const largeViewport = window.innerWidth >= 1280 && window.innerHeight >= 720;
-    const highBandwidth =
-        !nav.connection?.effectiveType || nav.connection.effectiveType === '4g';
 
     return (
-        !reducedMotion &&
-        !coarseSmallViewport &&
-        !saveData &&
-        !constrainedNetwork &&
-        largeViewport &&
-        highBandwidth &&
-        memory >= 8 &&
-        cores >= 6
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        nav.connection?.saveData !== true
     );
 }
 
@@ -62,17 +44,17 @@ function schedulePremiumBackgroundLoad(callback: () => void): () => void {
     const scheduleIdle = () => {
         if (cancelled) return;
         if (typeof win.requestIdleCallback === 'function') {
-            idleId = win.requestIdleCallback(callback, { timeout: 12000 });
+            idleId = win.requestIdleCallback(callback, { timeout: 2000 });
             return;
         }
-        timerId = window.setTimeout(callback, 9000);
+        timerId = window.setTimeout(callback, 1500);
     };
 
     if (document.readyState === 'complete') {
-        timerId = window.setTimeout(scheduleIdle, 6000);
+        timerId = window.setTimeout(scheduleIdle, 1200);
     } else {
         loadListener = () => {
-            timerId = window.setTimeout(scheduleIdle, 6000);
+            timerId = window.setTimeout(scheduleIdle, 1200);
         };
         window.addEventListener('load', loadListener, { once: true });
     }

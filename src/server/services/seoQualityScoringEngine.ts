@@ -12,12 +12,10 @@ import { log } from '@/lib/logger';
 import {
     QUALITY_SCORE_DIMENSIONS,
     SCORE_WEIGHTS,
-    type QualityScoreDimension,
     type DimensionScore,
     type QualityAssessment,
     type QualityFlag,
     type DuplicateRiskAssessment,
-    type AssessmentMeta,
     type ScoringInput,
     type ScoringPlugin,
     type ReviewStatus,
@@ -29,9 +27,7 @@ import {
 } from '@/lib/seoQualityScoring';
 import {
     getVirtualSeoPageDetail,
-    parseVirtualSeoUrl,
 } from './virtualSeoExplorerService';
-import { getCachedVirtualLocalSeoProcedurePage } from './localSeoVirtualCatalog';
 
 // ============================================================================
 // CONFIGURATION
@@ -577,7 +573,7 @@ function countWords(text: string): number {
     return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function generateQualityFlags(dimensions: DimensionScore[], input: ScoringInput, pageData: unknown): QualityFlag[] {
+function generateQualityFlags(dimensions: DimensionScore[], _input: ScoringInput, _pageData: unknown): QualityFlag[] {
     const flags: QualityFlag[] = [];
 
     // Generate flags from dimension scores

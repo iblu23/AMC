@@ -47,7 +47,7 @@ async function POSTHandler(request: NextRequest) {
 
     try {
         switch (payload.action) {
-            case 'create':
+            case 'create': {
                 if (!payload.control) {
                     return error('Control data required', 400);
                 }
@@ -61,6 +61,7 @@ async function POSTHandler(request: NextRequest) {
                     actorId: auth.user.id,
                 });
                 return success({ control, message: 'Emergency control created. Requires approval to activate.' });
+            }
 
             case 'approve':
                 if (!payload.controlId) {

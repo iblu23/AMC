@@ -9,9 +9,8 @@
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import { success, error } from '@/db/drizzle';
+import { success, error, query } from '@/db/drizzle';
 import { detectStaleUrls } from '@/server/services/sitemapIntelligenceService';
-import { query } from '@/db/drizzle';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

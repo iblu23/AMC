@@ -10,6 +10,12 @@ import type { StructuredDataAuditResult } from '@/lib/structuredDataValidator';
 import type { SslAuditResult } from '@/lib/sslAudit';
 import type { RedirectAuditResult } from '@/lib/redirectAudit';
 
+import type {
+    ListAssessmentsResponse,
+    TriggerScoringRequest,
+    TriggerScoringResponse,
+} from '@/lib/seoQualityScoring';
+
 import type { AdminApiRequestClient } from '../core/types';
 import type {
     ContentLocationItem,
@@ -1333,5 +1339,35 @@ export const createSeoModule = (
         return client.request<PsiPageResult>(
             `/admin/seo-command-center/pagespeed-live?${params}`
         );
+    },
+
+    // ─── SEO Quality Scoring (virtual local SEO assessments) ─────────────────
+
+    listSeoQualityAssessments(opts?: {
+        minScore?: number;
+        maxScore?: number;
+        tier?: string;
+        reviewStatus?: string;
+        limit?: number;
+        offset?: number;
+    }) {
+        const params = new URLSearchParams();
+        if (opts?.minScore !== undefined) params.set('minScore', String(opts.minScore));
+        if (opts?.maxScore !== undefined) params.set('maxScore', String(opts.maxScore));
+        if (opts?.tier) params.set('tier', opts.tier);
+        if (opts?.reviewStatus) params.set('reviewStatus', opts.reviewStatus);
+        if (opts?.limit !== undefined) params.set('limit', String(opts.limit));
+        if (opts?.offset !== undefined) params.set('offset', String(opts.offset));
+        const qs = params.toString();
+        return client.request<ListAssessmentsResponse>(
+            `/admin/seo-quality-scoring/assessments${qs ? `?${qs}` : ''}`
+        );
+    },
+
+    triggerSeoQualityAssessment(payload: TriggerScoringRequest) {
+        return client.request<TriggerScoringResponse>('/admin/seo-quality-scoring/assess', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
     },
 });

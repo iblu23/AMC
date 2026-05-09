@@ -8,7 +8,6 @@
 
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
-import { assessQuality } from './seoQualityScoringEngine';
 import type {
     ScoringJob,
     ScoringBatch,
@@ -23,8 +22,8 @@ import type {
 // ============================================================================
 
 const JOB_LOCK_TIMEOUT_MS = 300000; // 5 minutes
-const MAX_CONCURRENT_JOBS = 5;
-const BATCH_SIZE = 50;
+const _MAX_CONCURRENT_JOBS = 5;
+const _BATCH_SIZE = 50;
 
 // ============================================================================
 // JOB QUEUE OPERATIONS
@@ -107,7 +106,7 @@ export async function claimNextJob(workerId: string): Promise<ScoringJob | null>
 export async function completeJob(
     jobId: string,
     assessmentId: string,
-    processingTimeMs: number
+    _processingTimeMs: number
 ): Promise<void> {
     await query(`
         UPDATE seo_scoring_jobs

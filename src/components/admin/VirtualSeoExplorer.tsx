@@ -8,8 +8,7 @@
  * - System 17: Accessibility Enforcement
  */
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useCallback, useState } from 'react';
 import {
     Search,
     Globe,
@@ -28,13 +27,10 @@ import {
     ChevronRight,
     Copy,
     ExternalLink,
-    Filter,
-    Trash2,
     BarChart3,
     Cpu,
     LayoutGrid,
     List,
-    MoreHorizontal,
     Server,
 } from 'lucide-react';
 
@@ -54,8 +50,7 @@ import type {
 // TYPES & CONSTANTS
 // ============================================================================
 
-const VIEWS = ['search', 'detail', 'stats', 'scoring'] as const;
-type ViewMode = typeof VIEWS[number];
+type ViewMode = 'search' | 'detail' | 'stats' | 'scoring';
 type ListViewMode = 'grid' | 'list';
 
 const ELIGIBILITY_COLORS: Record<EligibilityDecision, string> = {
@@ -95,7 +90,6 @@ const LOCALES = [
 // ============================================================================
 
 export default function VirtualSeoExplorer() {
-    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<ViewMode>('search');
     const [listViewMode, setListViewMode] = useState<ListViewMode>('list');
 
@@ -219,7 +213,7 @@ export default function VirtualSeoExplorer() {
                 urls: selectedPage ? [selectedPage.id.canonicalPath] : undefined,
             });
             alert('Cache invalidated successfully');
-        } catch (error) {
+        } catch {
             alert('Failed to invalidate cache');
         }
     }, [selectedPage]);

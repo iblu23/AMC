@@ -8,9 +8,8 @@
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import { success } from '@/db/drizzle';
+import { success, query } from '@/db/drizzle';
 import { getGovernanceStats } from '@/server/services/seoGovernanceEngine';
-import { query } from '@/db/drizzle';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

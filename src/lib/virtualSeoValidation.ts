@@ -26,6 +26,8 @@ export const VirtualSeoSearchSchema = z.object({
         procedureSlug: z.string().min(1).max(100).optional(),
         locationSlug: z.string().min(1).max(100).optional(),
     }).optional(),
+    includeDebug: z.boolean().optional().default(false),
+    bypassCache: z.boolean().optional().default(false),
 });
 
 export const VirtualSeoResolveSchema = z.object({
@@ -135,7 +137,7 @@ export function validateVirtualSeoUrl(url: string): { valid: boolean; error?: st
                 canonicalPath: url,
             },
         };
-    } catch (error) {
+    } catch {
         return { valid: false, error: 'Invalid URL format' };
     }
 }

@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
     CheckCircle,
-    XCircle,
     AlertTriangle,
     Clock,
     RotateCcw,
@@ -116,7 +115,7 @@ export function AiGovernanceDashboard() {
                 await fetchPendingApprovals();
                 await fetchStats();
             }
-        } catch (err) {
+        } catch {
             setError('Failed to approve generation');
         }
     };
@@ -135,7 +134,7 @@ export function AiGovernanceDashboard() {
                 await fetchPendingApprovals();
                 await fetchStats();
             }
-        } catch (err) {
+        } catch {
             setError('Failed to reject generation');
         }
     };
@@ -153,7 +152,7 @@ export function AiGovernanceDashboard() {
                 await fetchHistory();
                 await fetchStats();
             }
-        } catch (err) {
+        } catch {
             setError('Failed to rollback generation');
         }
     };

@@ -12,7 +12,6 @@ import { log } from '@/lib/logger';
 import {
     type GovernanceRule,
     type RuleConditionGroup,
-    type RuleActionConfig,
     type GovernanceDecision,
     type RuleEvaluationResult,
     type GovernanceConflict,
@@ -583,7 +582,7 @@ export async function runSimulation(
             WHERE id = $1
         `, [simId, result.totalUrls, result.processedUrls, JSON.stringify(result.summary), JSON.stringify(result.conflicts), result.warnings]);
 
-    } catch (error) {
+    } catch {
         result.status = 'failed';
         await query(`
             UPDATE seo_governance_simulations

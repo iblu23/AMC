@@ -8,9 +8,8 @@
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import { success, error } from '@/db/drizzle';
+import { success, error, query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
-import { query } from '@/db/drizzle';
 import type { QualityAssessment, ListAssessmentsResponse } from '@/lib/seoQualityScoring';
 
 export const runtime = 'nodejs';
