@@ -340,6 +340,7 @@
         "headerGuideBrowse": "Manuell durchsuchen",
         "browseHeading": "Durchsuchen Sie Eingriffe mit klaren Preisdetails",
         "browseDescription": "Suchen Sie nach Eingriffen, vergleichen Sie arztbezogene Optionen und prüfen Sie zusätzliche Kostenangaben in einem Layout, das auf schnelle Lesbarkeit auf jedem Bildschirm ausgelegt ist.",
+        "additionalCostNoteLabel": "Zusätzliche Kosten",
         "activeFilters": "aktive Filter",
         "categoriesLabel": "Kategorien",
         "allCategories": "Alle Kategorien",

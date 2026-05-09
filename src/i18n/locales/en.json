@@ -349,6 +349,7 @@
         "headerGuideBrowse": "Browse manually",
         "browseHeading": "Browse procedures with clear pricing details",
         "browseDescription": "Search by treatment, compare doctor-specific options, and review additional cost details in a layout designed for quick reading on every screen size.",
+        "additionalCostNoteLabel": "Additional costs",
         "activeFilters": "active filters",
         "categoriesLabel": "Categories",
         "allCategories": "All categories",

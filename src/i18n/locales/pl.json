@@ -340,6 +340,7 @@
         "headerGuideBrowse": "Przeglądaj ręcznie",
         "browseHeading": "Przeglądaj zabiegi z czytelnymi informacjami cenowymi",
         "browseDescription": "Wyszukuj zabiegi, porównuj opcje konkretnych lekarzy i sprawdzaj dodatkowe informacje kosztowe w układzie zaprojektowanym do szybkiego przeglądania na każdym ekranie.",
+        "additionalCostNoteLabel": "Koszty dodatkowe",
         "activeFilters": "aktywne filtry",
         "categoriesLabel": "Kategorie",
         "allCategories": "Wszystkie kategorie",
