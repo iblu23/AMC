@@ -383,6 +383,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
             >
                 {/* Backdrop — deep plum vignette with ambient halos */}
                 <div
+                    data-testid="staff-modal-backdrop"
                     className="absolute inset-0"
                     style={{
                         background:
@@ -401,6 +402,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                 {/* ── Modal container ── */}
                 <motion.div
+                    data-testid="staff-modal-container"
                     variants={scaleIn}
                     initial="hidden"
                     animate="visible"

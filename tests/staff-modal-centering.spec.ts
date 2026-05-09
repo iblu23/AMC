@@ -70,7 +70,7 @@ test.describe('Staff modal centering', () => {
         await openStaffModal(page, staffSlug);
 
         const modalOverlay = page.locator('[data-bp="team-modal"]');
-        const modalContainer = modalOverlay.locator('> div:nth-child(4)'); // The relative modal div
+        const modalContainer = page.locator('[data-testid="staff-modal-container"]');
 
         await expect(modalOverlay).toBeVisible();
         await expect(modalContainer).toBeVisible();
@@ -113,7 +113,7 @@ test.describe('Staff modal centering', () => {
         await openStaffModal(page, staffSlug);
 
         const modalOverlay = page.locator('[data-bp="team-modal"]');
-        const modalContainer = modalOverlay.locator('> div:nth-child(4)');
+        const modalContainer = page.locator('[data-testid="staff-modal-container"]');
 
         await expect(modalOverlay).toBeVisible();
         await expect(modalContainer).toBeVisible();
@@ -135,7 +135,7 @@ test.describe('Staff modal centering', () => {
         await openStaffModal(page, staffSlug);
 
         const modalOverlay = page.locator('[data-bp="team-modal"]');
-        const modalContainer = modalOverlay.locator('> div:nth-child(4)');
+        const modalContainer = page.locator('[data-testid="staff-modal-container"]');
 
         await expect(modalOverlay).toBeVisible();
         await expect(modalContainer).toBeVisible();
@@ -171,7 +171,7 @@ test.describe('Staff modal centering', () => {
         await page.setViewportSize({ width: 390, height: 844 });
         await openStaffModal(page, staffSlug);
 
-        const modalContainer = page.locator('[data-bp="team-modal"] > div:nth-child(4)').first();
+        const modalContainer = page.locator('[data-testid="staff-modal-container"]').first();
 
         await expect(modalContainer).toBeVisible();
 
@@ -188,7 +188,7 @@ test.describe('Staff modal centering', () => {
         await page.setViewportSize({ width: 1024, height: 1366 });
         await openStaffModal(page, staffSlug);
 
-        const modalContainer = page.locator('[data-bp="team-modal"] > div:nth-child(4)').first();
+        const modalContainer = page.locator('[data-testid="staff-modal-container"]').first();
 
         await expect(modalContainer).toBeVisible();
 
@@ -205,9 +205,7 @@ test.describe('Staff modal centering', () => {
             await page.setViewportSize({ width: 1280, height: 800 });
             await openStaffModal(page, staffSlug);
 
-            const modalContainer = page
-                .locator('[data-bp="team-modal"] > div:nth-child(4)')
-                .first();
+            const modalContainer = page.locator('[data-testid="staff-modal-container"]').first();
             await expect(modalContainer).toBeVisible();
 
             const box = await modalContainer.boundingBox();
@@ -224,7 +222,7 @@ test.describe('Staff modal centering', () => {
             await page.setViewportSize({ width: 1280, height: 800 });
             await openStaffModal(page, staffSlug);
 
-            const modalContainer = page.locator('[data-bp="team-modal"] > div:nth-child(4)');
+            const modalContainer = page.locator('[data-testid="staff-modal-container"]');
             await expect(modalContainer).toBeVisible();
 
             const box = await modalContainer.boundingBox();
@@ -242,7 +240,7 @@ test.describe('Staff modal centering', () => {
             await page.setViewportSize({ width: 1280, height: 800 });
             await openStaffModal(page, staffSlug);
 
-            const modalContainer = page.locator('[data-bp="team-modal"] > div:nth-child(4)');
+            const modalContainer = page.locator('[data-testid="staff-modal-container"]');
             await expect(modalContainer).toBeVisible();
 
             const box = await modalContainer.boundingBox();

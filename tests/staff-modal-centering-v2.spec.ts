@@ -80,7 +80,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         expect(classes).toContain('justify-center');
 
         // Verify the modal container is visible (should be centered due to flex layout)
-        const modalContainer = modalOverlay.locator('> div:nth-child(4)');
+        const modalContainer = page.locator('[data-testid="staff-modal-container"]');
         await expect(modalContainer).toBeVisible();
         const bounds = await modalContainer.boundingBox();
         expect(bounds?.width).toBeGreaterThan(300);
@@ -91,7 +91,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         await page.setViewportSize({ width: 1920, height: 1080 });
         await openStaffModal(page, staffSlug);
 
-        const modal = page.locator('[data-bp="team-modal"] > div:nth-child(4)');
+        const modal = page.locator('[data-testid="staff-modal-container"]');
         await expect(modal).toBeVisible();
         const bounds = await modal.boundingBox();
         expect(bounds).toBeTruthy();
@@ -109,7 +109,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         const classes = await modalOverlay.evaluate((el) => el.className);
         expect(classes).toContain('items-center'); // Should use items-center, NOT items-start
 
-        const modal = modalOverlay.locator('> div:nth-child(4)');
+        const modal = page.locator('[data-testid="staff-modal-container"]');
         const bounds = await modal.boundingBox();
         console.log(`Tablet 768x1024: Modal y position ${bounds?.y}px (should NOT be at top)`);
 
@@ -121,7 +121,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         await page.setViewportSize({ width: 1024, height: 1366 });
         await openStaffModal(page, staffSlug);
 
-        const modal = page.locator('[data-bp="team-modal"] > div:nth-child(4)');
+        const modal = page.locator('[data-testid="staff-modal-container"]');
         await expect(modal).toBeVisible();
         const bounds = await modal.boundingBox();
         expect(bounds?.y).toBeGreaterThan(10);
@@ -140,7 +140,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         const classes = await modalOverlay.evaluate((el) => el.className);
         expect(classes).toContain('items-center');
 
-        const modal = modalOverlay.locator('> div:nth-child(4)');
+        const modal = page.locator('[data-testid="staff-modal-container"]');
         const bounds = await modal.boundingBox();
 
         // Should have reasonable top position (not 12px padding which would be items-start)
@@ -154,7 +154,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         await page.setViewportSize({ width: 390, height: 844 });
         await openStaffModal(page, staffSlug);
 
-        const modal = page.locator('[data-bp="team-modal"] > div:nth-child(4)');
+        const modal = page.locator('[data-testid="staff-modal-container"]');
         await expect(modal).toBeVisible();
         const bounds = await modal.boundingBox();
         expect(bounds?.y).toBeGreaterThan(5);
@@ -165,7 +165,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         await page.setViewportSize({ width: 480, height: 800 });
         await openStaffModal(page, staffSlug);
 
-        const modal = page.locator('[data-bp="team-modal"] > div:nth-child(4)');
+        const modal = page.locator('[data-testid="staff-modal-container"]');
         await expect(modal).toBeVisible();
         const bounds = await modal.boundingBox();
         expect(bounds?.y).toBeGreaterThan(5);
@@ -232,7 +232,7 @@ test.describe('Staff Modal Centering (Cross-Browser & Multi-Device)', () => {
         await expect(overlay).toBeVisible();
 
         // Click on the backdrop (outside the modal container)
-        const backdrop = overlay.locator('> div:nth-child(1)'); // First gradient backdrop
+        const backdrop = page.locator('[data-testid="staff-modal-backdrop"]');
         await backdrop.click({ position: { x: 50, y: 50 } });
 
         await expect(overlay).not.toBeVisible({ timeout: 1000 });
