@@ -86,38 +86,6 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
 }: PriceListInteractivePanelProps) {
     return (
         <>
-            <div className="space-y-3">
-                <PricingHeaderPanel
-                    pricingDoctors={pricingDoctors}
-                    selectedCurrency={selectedCurrency}
-                    selectedDoctorId={selectedDoctorId}
-                    rateSourceLabel={rateSourceLabel}
-                    usingFallbackCurrency={usingFallbackCurrency}
-                    searchQuery={searchQuery}
-                    priceListFetching={priceListFetching}
-                    onSearchChange={onSearchChange}
-                    onCurrencyChange={onCurrencyChange}
-                    onDoctorSelect={onDoctorSelect}
-                    onClearFilters={onClearFilters}
-                    onConsultationCtaClick={onConsultationCtaClick}
-                    activeLang={activeLang}
-                    filterChips={filterChips}
-                    t={t}
-                />
-                {(priceListFetching || liveUpdateNoticeVisible) && prices && prices.length > 0 && (
-                    <RefreshIndicator
-                        isRefreshing={true}
-                        message={
-                            liveUpdateNoticeVisible
-                                ? t('pricing.liveUpdateNotice', 'Live price update applied')
-                                : currencySwitchInFlight
-                                  ? t('pricing.currencyUpdatingNotice', 'Updating prices...')
-                                  : undefined
-                        }
-                    />
-                )}
-            </div>
-
             {isLoading && (
                 <div className="py-10" aria-live="polite" aria-busy="true">
                     <div className="space-y-3 animate-pulse">
@@ -242,6 +210,38 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                             resolveCategoryLabel={resolveCategoryLabel}
                         />
                     </div>
+                )}
+            </div>
+
+            <div className="space-y-3">
+                <PricingHeaderPanel
+                    pricingDoctors={pricingDoctors}
+                    selectedCurrency={selectedCurrency}
+                    selectedDoctorId={selectedDoctorId}
+                    rateSourceLabel={rateSourceLabel}
+                    usingFallbackCurrency={usingFallbackCurrency}
+                    searchQuery={searchQuery}
+                    priceListFetching={priceListFetching}
+                    onSearchChange={onSearchChange}
+                    onCurrencyChange={onCurrencyChange}
+                    onDoctorSelect={onDoctorSelect}
+                    onClearFilters={onClearFilters}
+                    onConsultationCtaClick={onConsultationCtaClick}
+                    activeLang={activeLang}
+                    filterChips={filterChips}
+                    t={t}
+                />
+                {(priceListFetching || liveUpdateNoticeVisible) && prices && prices.length > 0 && (
+                    <RefreshIndicator
+                        isRefreshing={true}
+                        message={
+                            liveUpdateNoticeVisible
+                                ? t('pricing.liveUpdateNotice', 'Live price update applied')
+                                : currencySwitchInFlight
+                                  ? t('pricing.currencyUpdatingNotice', 'Updating prices...')
+                                  : undefined
+                        }
+                    />
                 )}
             </div>
         </>
