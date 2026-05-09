@@ -359,23 +359,31 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
     return createPortal(
         <AnimatePresence>
-            {/* ── Overlay ── */}
+            {/*
+             * ── Overlay architecture ──────────────────────────────────────────
+             * Layer 1 (fixed, non-scrolling): backdrop + fade animation.
+             *   overflow:hidden so the backdrop never scrolls.
+             * Layer 2 (absolute inset, overflow-y-auto): the scroll container.
+             *   Uses min-h-full + flex items-center so the modal is always
+             *   geometrically centered, even when content is shorter than the
+             *   viewport. When content is taller, the scroll container takes
+             *   over — the modal starts at the top of the scrollable area with
+             *   padding, which is the correct UX on all browsers (Chrome,
+             *   Firefox, Safari).
+             * This pattern is identical to how Radix Dialog, MUI Modal, and
+             * Headless UI center their overlays cross-browser.
+             * ─────────────────────────────────────────────────────────────────
+             */}
             <motion.div
                 key={`staff-modal-overlay-${selectedItem.id ?? selectedItem.name}`}
                 data-bp="team-modal"
                 role="dialog"
                 aria-modal="true"
                 aria-label={selectedItem.name}
-                className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 lg:p-8 overflow-y-auto overscroll-contain ${
+                className={`fixed inset-0 z-[9999] overflow-hidden ${
                     showCertifications ? 'pointer-events-none' : ''
                 }`}
-                style={
-                    {
-                        WebkitOverflowScrolling: 'touch',
-                        isolation: 'isolate',
-                    } as React.CSSProperties
-                }
-                onClick={onClose}
+                style={{ isolation: 'isolate' } as React.CSSProperties}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -384,7 +392,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 {/* Backdrop — deep plum vignette with ambient halos */}
                 <div
                     data-testid="staff-modal-backdrop"
-                    className="absolute inset-0"
+                    className="absolute inset-0 pointer-events-none"
                     style={{
                         background:
                             'radial-gradient(ellipse at 50% 30%, rgba(63,33,46,0.82) 0%, rgba(18,8,14,0.94) 100%)',
@@ -400,6 +408,20 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     }}
                 />
 
+                {/* ── Scroll container + centering wrapper ── */}
+                <div
+                    className="absolute inset-0 overflow-y-auto overscroll-contain"
+                    onClick={onClose}
+                    style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
+                >
+                    {/*
+                     * min-h-full ensures this inner div stretches to at least
+                     * the full scroll container height, so items-center has
+                     * something to center against. Works in Chrome, Firefox,
+                     * and Safari 14+.
+                     */}
+                    <div className="flex min-h-full items-center justify-center p-3 sm:p-5 lg:p-8">
+
                 {/* ── Modal container ── */}
                 <motion.div
                     data-testid="staff-modal-container"
@@ -407,11 +429,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     initial="hidden"
                     animate="visible"
                     exit="hidden"
-                    className="relative w-full max-w-5xl my-auto flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
+                    className="relative w-full max-w-5xl flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
                     onClick={(e) => e.stopPropagation()}
                     style={{
-                        minHeight: 'min(560px, 90dvh)',
-                        maxHeight: '92dvh',
+                        minHeight: 'min(560px, 90vh)',
+                        maxHeight: '92vh',
                         willChange: 'transform, opacity',
                         WebkitBackfaceVisibility: 'hidden',
                         backfaceVisibility: 'hidden',
@@ -1036,6 +1058,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         </div>
                     </div>
                 </motion.div>
+                    </div>{/* end centering wrapper */}
+                </div>{/* end scroll container */}
             </motion.div>
 
             {selectedItem.id && (
