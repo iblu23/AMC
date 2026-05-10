@@ -269,7 +269,7 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                                     <Image
                                                         src={getMainImageSrc(images[current])}
                                                         alt={images[current].alt}
-                                                        className="h-full w-full object-cover"
+                                                        className="h-full w-full object-contain"
                                                         fill
                                                         sizes={FEATURED_GALLERY_IMAGE_SIZES}
                                                         loading="lazy"

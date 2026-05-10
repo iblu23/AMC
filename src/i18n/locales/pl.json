@@ -43,6 +43,7 @@
     "home": {
         "team": {
             "label": "Nasz Zespół",
+            "ctaLabel": "Poznaj Zespół",
             "altText": "Zespół Art Medical Center"
         },
         "specialties": {

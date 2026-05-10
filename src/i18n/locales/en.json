@@ -46,6 +46,7 @@
     "home": {
         "team": {
             "label": "Our Team",
+            "ctaLabel": "Meet the Team",
             "altText": "Art Medical Center Team"
         },
         "specialties": {

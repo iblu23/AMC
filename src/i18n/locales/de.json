@@ -43,6 +43,7 @@
     "home": {
         "team": {
             "label": "Unser Team",
+            "ctaLabel": "Team kennenlernen",
             "altText": "Art Medical Center Team"
         },
         "specialties": {

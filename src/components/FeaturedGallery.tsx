@@ -380,8 +380,8 @@ const FeaturedGallery = () => {
 
                             {/* Thumbnail rail for desktop/tablet */}
                             {count > 1 && (
-                                <div className="hidden sm:flex absolute bottom-4 left-4 right-4 z-20 items-center justify-center">
-                                    <div className="max-w-[min(92%,46rem)] flex gap-2 rounded-2xl border border-white/18 bg-black/20 p-2 backdrop-blur-lg">
+                                <div className="hidden sm:flex absolute bottom-4 left-4 z-20">
+                                    <div className="flex gap-2 rounded-2xl border border-white/18 bg-black/20 p-2 backdrop-blur-lg overflow-x-auto">
                                         {images.map((image, i) => (
                                             <button
                                                 key={i}
@@ -432,9 +432,6 @@ const FeaturedGallery = () => {
                                             }`}
                                         />
                                     ))}
-                                    <span className="ml-1 text-[10px] uppercase tracking-[0.14em] text-white/72">
-                                        {t('gallery.swipeHint', { defaultValue: 'Swipe' })}
-                                    </span>
                                 </div>
                             )}
                         </>
