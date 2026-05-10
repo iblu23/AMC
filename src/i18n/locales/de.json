@@ -420,6 +420,7 @@
             "recurringCharges": "enthält wiederkehrende Aufenthaltskosten",
             "startingAt": "ab {{price}}"
         },
+        "fromPrefix": "ab",
         "importantInfo": {
             "badge": "Wichtige Informationen",
             "heading": "AMC Preis-, Organisations- und Abrechnungsbedingungen",

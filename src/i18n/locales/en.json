@@ -429,6 +429,7 @@
             "recurringCharges": "includes recurring stay charges",
             "startingAt": "from {{price}}"
         },
+        "fromPrefix": "from",
         "importantInfo": {
             "badge": "Important information",
             "heading": "AMC pricing, organizational, and settlement terms",

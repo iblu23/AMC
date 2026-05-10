@@ -420,6 +420,7 @@
             "recurringCharges": "zawiera opłaty cykliczne za pobyt",
             "startingAt": "od {{price}}"
         },
+        "fromPrefix": "od",
         "importantInfo": {
             "badge": "Ważne informacje",
             "heading": "Warunki cenowe, organizacyjne i rozliczeniowe AMC",
