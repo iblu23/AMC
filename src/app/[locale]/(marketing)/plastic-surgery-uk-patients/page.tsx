@@ -8,6 +8,7 @@ import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import SatellitePageClient from '@/components/international/SatellitePageClient';
 import { UK_FAQS } from '@/components/international/internationalData';
+import { fetchInternationalShowcasePricing } from '@/server/services/internationalShowcasePricing';
 
 export async function generateMetadata({
     params,
@@ -42,6 +43,7 @@ const faqSchema = buildFAQSchema(UK_FAQS);
 
 export default async function PlasticSurgeryUKPatientsPage() {
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const internationalShowcasePricing = await fetchInternationalShowcasePricing('gb');
 
     return (
         <div className="pt-0">
@@ -62,6 +64,7 @@ export default async function PlasticSurgeryUKPatientsPage() {
                 title="Plastic Surgery in Poland for UK Patients"
                 subtitle="Art Medical Center · Szczecin — Direct Flights from London"
                 description="Experience world-class plastic surgery at Art Medical Center in Szczecin, Poland. Our English-speaking team, led by Dr. Artur Śliwiński with over 30 years of experience, delivers EU-standard care at 50–70% less than UK private clinic prices."
+                internationalShowcasePricing={internationalShowcasePricing}
             />
         </div>
     );

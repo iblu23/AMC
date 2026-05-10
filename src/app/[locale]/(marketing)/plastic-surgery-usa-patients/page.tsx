@@ -8,6 +8,7 @@ import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import SatellitePageClient from '@/components/international/SatellitePageClient';
 import { USA_FAQS } from '@/components/international/internationalData';
+import { fetchInternationalShowcasePricing } from '@/server/services/internationalShowcasePricing';
 
 export async function generateMetadata({
     params,
@@ -42,6 +43,7 @@ const faqSchema = buildFAQSchema(USA_FAQS);
 
 export default async function PlasticSurgeryUSAPatientsPage() {
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const internationalShowcasePricing = await fetchInternationalShowcasePricing('us');
 
     return (
         <div className="pt-0">
@@ -62,6 +64,7 @@ export default async function PlasticSurgeryUSAPatientsPage() {
                 title="Plastic Surgery in Poland for American Patients"
                 subtitle="Art Medical Center · Szczecin — Via Berlin (BER) Gateway"
                 description="Discover premium plastic surgery at Art Medical Center in Szczecin, Poland. Our English-speaking team, led by Dr. Artur Śliwiński with over 30 years of experience, delivers EU-certified care at 60–75% less than US prices. Fly via Berlin for convenient access."
+                internationalShowcasePricing={internationalShowcasePricing}
             />
         </div>
     );

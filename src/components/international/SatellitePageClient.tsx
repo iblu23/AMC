@@ -9,12 +9,14 @@ import InternationalFAQSection from './InternationalFAQSection';
 import InternationalGalleryGridCarousel from './InternationalGalleryGridCarousel';
 import { COUNTRY_CONFIG, CLINIC_INFO, type CountryCode } from './internationalData';
 import { CostComparisonWidget } from '@/components/medical-travel/CostComparisonWidget';
+import type { InternationalShowcasePricingRow } from './internationalPricingShowcase.types';
 
 interface SatellitePageClientProps {
     country: CountryCode;
     title: string;
     subtitle: string;
     description: string;
+    internationalShowcasePricing?: InternationalShowcasePricingRow[] | null;
 }
 
 export default function SatellitePageClient({
@@ -22,6 +24,7 @@ export default function SatellitePageClient({
     title,
     subtitle,
     description,
+    internationalShowcasePricing = null,
 }: SatellitePageClientProps) {
     const config = COUNTRY_CONFIG[country];
 
@@ -49,7 +52,7 @@ export default function SatellitePageClient({
 
             <WhyPolandSection targetCountry={config.name} savingsRange={config.savingsRange} />
 
-            <PricingComparison country={country} />
+            <PricingComparison country={country} livePricingRows={internationalShowcasePricing} />
 
             <PatientJourneySection />
 

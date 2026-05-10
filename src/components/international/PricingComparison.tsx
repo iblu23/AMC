@@ -3,14 +3,36 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { PROCEDURES, COUNTRY_CONFIG, type CountryCode } from './internationalData';
+import type { InternationalShowcasePricingRow } from './internationalPricingShowcase.types';
 
 interface PricingComparisonProps {
     country: CountryCode;
+    /** When set, ranges come from the live AMC price list (same pipeline as /cennik). */
+    livePricingRows?: InternationalShowcasePricingRow[] | null;
 }
 
-export default function PricingComparison({ country }: PricingComparisonProps) {
+export default function PricingComparison({
+    country,
+    livePricingRows = null,
+}: PricingComparisonProps) {
     const config = COUNTRY_CONFIG[country];
     const priceKey = config.priceKey;
+
+    const proceduresSource =
+        livePricingRows && livePricingRows.length === PROCEDURES.length
+            ? livePricingRows
+            : PROCEDURES.map((p) => ({
+                  nameEn: p.nameEn,
+                  displayMin: (p[priceKey] as [number, number])[0],
+                  displayMax: (p[priceKey] as [number, number])[1],
+                  recoveryDays: p.recoveryDays,
+                  stayRecommendedDays: p.stayRecommendedDays,
+              }));
+
+    const footnoteExtra =
+        livePricingRows && livePricingRows.length === PROCEDURES.length
+            ? ' Figures reflect the current AMC price list in this currency (official NBP reference rates where applicable).'
+            : '';
 
     return (
         <section className="relative py-20 md:py-28 overflow-hidden bg-transparent">
@@ -49,11 +71,10 @@ export default function PricingComparison({ country }: PricingComparisonProps) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {PROCEDURES.map((proc, i) => {
-                        const range = proc[priceKey] as [number, number];
+                    {proceduresSource.map((proc, i) => {
                         return (
                             <motion.div
-                                key={proc.name}
+                                key={proc.nameEn}
                                 initial={{ opacity: 0, y: 30 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
@@ -77,16 +98,13 @@ export default function PricingComparison({ country }: PricingComparisonProps) {
                                     style={{ color: '#2d202c' }}
                                 >
                                     {config.currencySymbol}
-                                    {range[0].toLocaleString()}–{config.currencySymbol}
-                                    {range[1].toLocaleString()}
+                                    {proc.displayMin.toLocaleString()}–{config.currencySymbol}
+                                    {proc.displayMax.toLocaleString()}
                                 </p>
                                 <div
                                     className="flex items-center gap-4 text-xs"
                                     style={{ color: 'rgba(45, 32, 44, 0.5)' }}
-                                >
-                                    <span>🕐 {proc.stayRecommendedDays} day stay</span>
-                                    <span>🔄 {proc.recoveryDays} day recovery</span>
-                                </div>
+                                ></div>
                             </motion.div>
                         );
                     })}
@@ -102,7 +120,7 @@ export default function PricingComparison({ country }: PricingComparisonProps) {
                 >
                     Prices are indicative ranges in {config.currency}. Final pricing confirmed
                     during consultation. All prices include consultations, surgery, and standard
-                    post-operative care.
+                    post-operative care.{footnoteExtra}
                 </motion.p>
             </div>
         </section>

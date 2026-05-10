@@ -8,6 +8,7 @@ import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import SatellitePageClient from '@/components/international/SatellitePageClient';
 import { GERMANY_FAQS } from '@/components/international/internationalData';
+import { fetchInternationalShowcasePricing } from '@/server/services/internationalShowcasePricing';
 
 export async function generateMetadata({
     params,
@@ -43,6 +44,7 @@ const faqSchema = buildFAQSchema(GERMANY_FAQS);
 
 export default async function PlasticSurgeryGermanyPatientsPage() {
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const internationalShowcasePricing = await fetchInternationalShowcasePricing('de');
 
     return (
         <div className="pt-0">
@@ -63,6 +65,7 @@ export default async function PlasticSurgeryGermanyPatientsPage() {
                 title="Plastische Chirurgie in Polen für Deutsche Patienten"
                 subtitle="Art Medical Center · Szczecin — Nur 150 km von Berlin"
                 description="Erleben Sie erstklassige plastische Chirurgie im Art Medical Center in Szczecin. Unser deutschsprachiges Team unter der Leitung von Dr. Artur Śliwiński mit über 30 Jahren Erfahrung bietet höchste EU-Standards bei 50–70% Ersparnis gegenüber deutschen Kliniken."
+                internationalShowcasePricing={internationalShowcasePricing}
             />
         </div>
     );
