@@ -49,6 +49,11 @@ const QUALITY_PROFILES: Record<Exclude<PremiumQuality, 'auto'>, RuntimeQualityPr
     high: { id: 'high', maxDpr: 2, targetFps: 60, waveCount: 3, antialias: true, updateStride: 1 },
 };
 
+const PREMIUM_BASE_GRADIENT_DESKTOP =
+    'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)';
+const PREMIUM_BASE_GRADIENT_MOBILE =
+    'linear-gradient(135deg, #f2ece4 0%, #ede4d5 30%, #ebe2d3 55%, #ede4d5 80%, #f2ece4 100%)';
+
 // Vertex shader for flowing wave lines
 const WAVE_VERTEX = `
   varying vec2 vUv;
@@ -631,13 +636,16 @@ export const PremiumBackground = ({
         return <PremiumBackgroundFallback />;
     }
 
+    const baseGradient = isMobile ? PREMIUM_BASE_GRADIENT_MOBILE : PREMIUM_BASE_GRADIENT_DESKTOP;
+
     return (
         <div
             ref={containerRef}
-            className="fixed inset-0 z-0 h-[100dvh] w-screen overflow-hidden rounded-none pointer-events-none sm:rounded-[2rem]"
+            className="fixed inset-0 z-0 overflow-hidden rounded-none pointer-events-none sm:rounded-[2rem]"
             style={{
-                background:
-                    'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)',
+                // Keep mobile base tone warm so the premium layer does not appear
+                // clipped after intro sections on tall narrow viewports.
+                background: baseGradient,
             }}
         >
             <div
