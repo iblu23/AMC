@@ -12,13 +12,13 @@ This file is the **Cursor-native** mirror of `.github/copilot-instructions.md`. 
 
 **Precedence (unchanged):** `.AMCrules` → this mesh contract (and `.github/copilot-instructions.md` as the shared source) → `AGENTS.md` → `AI_SYSTEM_PROMPT.md` → `DESIGN.md` (see `amc-governance.mdc`).
 
-**Cursor runtime note:** In GitHub Copilot / LangChain docs, delegation may reference `runSubagent` or Python tools. In **Cursor**, use the **Task** tool with `subagent_type` from the mapping below. The Python entrypoint `main.py` / `AMC_LangChain.py` is separate; align behaviour with this contract when users run that stack.
+**IDE runtime note:** This repo’s mesh applies in **Cursor** (Cursor Agent + **Task** tool), **GitHub Copilot** (Copilot Chat / agent flows in VS Code), **Kilocode** (materialized `.kilocode/rules/`), and **Windsurf** (Cascade + `.windsurfrules`). Copilot / LangChain docs may reference `runSubagent` or Python tools; in **Cursor** map those to the **Task** tool with `subagent_type` from the table below. The Python entrypoint `main.py` / `AMC_LangChain.py` is separate; align behaviour when users run that stack.
 
 ---
 
 ## CRITICAL — PRE-COMPUTATION PROTOCOL (READ BEFORE THINKING)
 
-Before generating **non-trivial** code or multi-file edits, ingest the following **in order** (use the Read tool; skip only for trivial Q&A):
+**Workspace default — full mesh:** On **every** Agent turn in this AMC workspace, ingest the following **in order** with the Read tool **before** the substantive answer (no skipping for “short” or “simple” prompts). If a listed file is missing on disk, state that once and continue.
 
 1. **Optional ECC layer:** If `ECC-AMC-MASTER-DOCS.md` exists at the workspace root (or your team’s agreed path next to this repo), read it first as a single-file context reduction layer. If the file is missing, **skip** this step and continue.
 2. `ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md` — Graph audit snapshot; read **before** drilling into application source files.
@@ -27,7 +27,11 @@ Before generating **non-trivial** code or multi-file edits, ingest the following
 5. `ai-docs/roadmap.md` — The “why” and direction.
 6. `ai-docs/NEXT_STEPS.md` — Immediate priority (scope control).
 
-**Python orchestrator:** After the graph summary, when **starting** work via the LangChain stack, run `python AMC_LangChain.py <workspace_root>` (repo root; see file docstring). Cursor Agent implements parallel policy in-editor unless the user runs that script.
+**Primary IDE runtimes (no repo `OPENAI_API_KEY` for normal chat):** Use the mesh in **Cursor** (Cursor Agent, rules, skills, Task, Cursor-configured models), **GitHub Copilot** (workspace + Copilot instructions), **Kilocode** (synced `amc.md` rules), or **Windsurf** (Cascade + `.windsurfrules`). Each product carries its **own** model and API billing configuration.
+
+**Python orchestrator (optional):** `python AMC_LangChain.py <workspace_root>` without `--task` is the legacy standalone LangChain demo launcher (see file docstring); use it only when you deliberately exercise that stack.
+
+**Python mesh probe (Cursor `beforeSubmitPrompt`, no external LLM API):** In this checkout, `python AMC_LangChain.py <workspace_root> --task "<prompt>"` runs deterministic subsystem **2** + **3** with stable local embeddings; Cursor’s `beforeSubmitPrompt` hook invokes it (see `.cursor/hooks.json`). **Copilot / Kilocode / Windsurf** do not run that hook automatically — run the same command manually or from their automation if you want the probe. The in-editor agent (whichever IDE) must still apply the **full** contract below every turn; the hook does not replace IDE model layers.
 
 For broader routing: `ai-docs/INDEX.md`, `ai-docs/agent-rules.md`, `ai-docs/skill-routing.md`.
 
@@ -35,7 +39,7 @@ For broader routing: `ai-docs/INDEX.md`, `ai-docs/agent-rules.md`, `ai-docs/skil
 
 ## MANDATORY — AGENT, SKILLS, AND SUB-AGENT DELEGATION
 
-**Every substantive reply** should use the mesh: infer intent, **read** matching workspace skills under `.agents/skills/` (and plugin skills when relevant), and **delegate** via the **Task** tool when a specialised subagent clearly improves quality or speed. Do **not** handle large exploration, risky refactors, or isolated deep audits entirely inline when delegation fits. **Trivial** turns (acknowledgements, single facts) may skip delegation and file reads.
+**Every** Agent reply in this workspace uses the **full** mesh: infer intent (subsystem **6**), note applicable subsystems **6–21**, apply **8** (PII/secrets posture) in all outputs, **read** matching workspace skills under `.agents/skills/` (and plugin skills when relevant) with the Read tool when the topic touches that domain, and **delegate** via the **Task** tool whenever exploration, multi-file work, shell/git/CI, risky refactors, performance, deployment, or isolated deep audits would benefit — do **not** skip Task purely because the user message is brief.
 
 ### Delegation rules
 
@@ -216,14 +220,14 @@ For features and fixes, process through:
 
 ---
 
-## OUTPUT FORMAT (SUBSTANTIVE / DELIVERY TURNS)
+## OUTPUT FORMAT (EVERY AGENT TURN)
 
-For **non-trivial** implementation or review completions, end with a short status block (omit for trivial replies):
+End **every** Agent reply with the following status block (use `N/A` on a line when that dimension did not apply this turn):
 
-**Phase status:** [Current 7-phase step]  
-**Optimizations:** [Systems 9–11 touches when relevant]  
-**Compliance:** [System 8 PII / secrets, System 17 a11y]  
-**Delegation:** [Task `subagent_type`s and skills used]
+**Phase status:** [Current 7-phase step or `N/A`]  
+**Optimizations:** [Systems 9–11 touches or `N/A`]  
+**Compliance:** [System 8 PII / secrets, System 17 a11y or `N/A`]  
+**Delegation:** [Task `subagent_type`s and skills used, or `none`]
 
 ---
 

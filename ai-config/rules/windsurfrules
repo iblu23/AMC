@@ -2,6 +2,8 @@
 
 # Branch: main
 
+Orchestration parity: the **21-system mesh** and delivery policy are canonical in `.github/copilot-instructions.md` (same substance as Cursor’s `000-amc-cursor-orchestrator-contract.mdc` and Kilocode’s synced `amc.md`). After policy edits, run `npm run ai-config:sync` and keep this file aligned.
+
 ## MASTER SYSTEM PROMPT
 
 Apply `AI_SYSTEM_PROMPT.md` before all other workspace rules.

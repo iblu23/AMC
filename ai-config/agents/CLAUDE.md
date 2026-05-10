@@ -25,7 +25,7 @@ Before generating any code or content, ingest the following context files in ord
 5. `ai-docs/roadmap.md` — strategic direction.
 6. `ai-docs/NEXT_STEPS.md` — immediate priorities (prevents scope creep).
 
-After the graph summary, when **starting** Python orchestration work, run `python AMC_LangChain.py /home/iblu/AMC` (or pass your checkout path; see `AMC_LangChain.py` docstring).
+After the graph summary, rely on your **IDE agent** — **Cursor**, **GitHub Copilot**, **Kilocode**, or **Windsurf** — for orchestrated work (each has its own model configuration). Run `python AMC_LangChain.py /home/iblu/AMC` (or your checkout path) only when you intentionally use the optional Python launcher or `--task` mesh probe; see `AMC_LangChain.py` docstring.
 
 Canonical orchestration contract: [.github/copilot-instructions.md](.github/copilot-instructions.md).
 Workspace governance layer: `.AMCrules`.

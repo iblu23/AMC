@@ -13,7 +13,9 @@ Load `/home/iblu/everything-claude-code/ECC-AMC-MASTER-DOCS.md` first as the sin
 5. `ai-docs/roadmap.md` -> The "Why" and "Where we are going".
 6. `ai-docs/NEXT_STEPS.md` -> The immediate priority (Prevents scope creep).
 
-After ingesting the graph summary, when **starting** Python orchestration work, use `python AMC_LangChain.py <workspace_root>` (see `AMC_LangChain.py` at repo root).
+After ingesting the graph summary, **in-editor orchestration** uses this contract in **GitHub Copilot** (VS Code / Copilot Chat), **Cursor** (Cursor Agent + `.cursor/rules`), **Kilocode** (synced `amc.md`), and **Windsurf** (Cascade + `.windsurfrules`). Each product uses **its own** model and billing configuration — not repository `OPENAI_API_KEY` for normal IDE chat. Use `python AMC_LangChain.py <workspace_root>` only when you intentionally run the optional standalone LangChain launcher or mesh utilities (see `AMC_LangChain.py` at repo root).
+
+**Mesh probe CLI (no external LLM API):** `python AMC_LangChain.py <workspace_root> [persist_dir] --task "<user prompt>"` runs deterministic routing through subsystem **2** (skill registry) and subsystem **3** (sub-agent assignment) with stable local embeddings. In the AMC checkout under **Cursor**, `beforeSubmitPrompt` runs this automatically (see `.cursor/hooks.json`); logs append under `.cursor/hooks/logs/`. **Copilot, Kilocode, and Windsurf** do not ship that hook — run the same command manually or from automation if you want the probe. The active IDE agent must still apply the full 21-system contract every turn; the probe does not replace any IDE’s model layer.
 
 # MANDATORY: AGENT & SUB-AGENT DELEGATION
 
@@ -115,15 +117,15 @@ ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, Gra
 ## Authority And Precedence
 
 - `.AMCrules` is the workspace-wide governance layer for every agent, sub-agent, and orchestrator in this repository.
-- This file is the source-of-truth orchestration contract for GitHub Copilot Chat, Cursor agents (keep `.cursor/rules/*.mdc` aligned with it), and Kilocode (materialized under `.kilocode/rules/` plus the user copy from `npm run rules:sync`).
-- **Cursor-first mirror:** `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` — same policy as this file, adapted for Cursor (Task tool, repo-relative paths); update it whenever this file changes materially.
-- When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot/Kilocode-specific routing, sync, and packaging details.
+- This file is the source-of-truth orchestration contract for **GitHub Copilot Chat**, **Cursor** (keep `.cursor/rules/*.mdc` aligned), **Kilocode** (materialized under `.kilocode/rules/` plus the user copy from `npm run rules:sync`), and **Windsurf** (`.windsurfrules` — synced from `ai-config/rules/windsurfrules` via `npm run ai-config:sync`).
+- **Cursor-native mirror:** `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` — same policy as this file, adapted for Cursor (Task tool, repo-relative paths); update it whenever this file changes materially.
+- When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot / Cursor / Kilocode / Windsurf routing, sync, and packaging details.
 
 - `main.py` is the canonical repository entrypoint for subsystem orchestration.
 - `python main.py /path/to/workspace [persist_dir]` delegates standalone runtime execution to `AMC_LangChain.py`.
 - `python main.py summary` and `python main.py validate ...` expose the extracted System 21 registry and completion-gate utilities.
-- GitHub Copilot Chat must follow this file. Kilocode must use the synchronized copies at `.kilocode/rules/amc.md` (via `npm run rules:materialize`) and `~/.kilocode/rules/amc.md` (via `npm run rules:sync`); drift must be checked with `npm run rules:check`.
-- Any orchestration-policy change must be reflected in `main.py`, `AMC_LangChain.py`, this file, `.github/agents/AMC.agent.md`, and `AGENTS.md` before syncing Kilocode rules.
+- **GitHub Copilot Chat** must follow this file. **Kilocode** must use the synchronized copies at `.kilocode/rules/amc.md` (via `npm run rules:materialize`) and `~/.kilocode/rules/amc.md` (via `npm run rules:sync`); drift must be checked with `npm run rules:check`. **Windsurf** must stay aligned via `.windsurfrules` after `npm run ai-config:sync`.
+- Any orchestration-policy change must be reflected in `main.py`, `AMC_LangChain.py`, this file, `.github/agents/AMC.agent.md`, `AGENTS.md`, the Cursor mirror (`.cursor/rules/000-amc-cursor-orchestrator-contract.mdc`), and Windsurf rules before declaring sync complete.
 
 The `AMC_LangChain.py` orchestrator mirrors this registry identically. Changes to sub-agents here MUST be reflected in `_register_default_subagents()` and `skills/skills.json`.
 
@@ -298,4 +300,4 @@ As of 2026-04-19 these surfaces are live and must not be silently rewritten; rea
 - `ProcedureIntentFilterSet`, `ServiceManager`
 - External exchange-rate feed → migrated to NBP
 
-When editing any surface above, mirror changes into the Cursor-native contract at `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` and re-run `npm run rules:materialize` / `npm run rules:check`.
+When editing any surface above, mirror changes into the Cursor contract at `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc`, keep **Windsurf** (`.windsurfrules`) and **Kilocode** rules in sync via `npm run ai-config:sync`, then `npm run rules:materialize` / `npm run rules:check` (and `npm run rules:sync` when updating user Kilocode copies).

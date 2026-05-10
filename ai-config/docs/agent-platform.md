@@ -34,6 +34,8 @@ External systems are integrated through a mixed connector model so the platform 
 
 ### LLM connectors
 
+**IDE agents (Cursor, GitHub Copilot, Kilocode, Windsurf):** In-editor chat uses models and keys you configure inside each product (Cursor Settings, Copilot subscription / enterprise, Kilocode, Windsurf Cascade) — **not** the repository `OPENAI_*` variables below, unless you separately point automation or scripts at the same provider.
+
 - `OPENAI_API_KEY`
 - `OPENAI_BASE_URL` (optional override)
 - `ANTHROPIC_API_KEY`

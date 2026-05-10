@@ -13,7 +13,9 @@ Load `/home/iblu/everything-claude-code/ECC-AMC-MASTER-DOCS.md` first as the sin
 5. `ai-docs/roadmap.md` -> The "Why" and "Where we are going".
 6. `ai-docs/NEXT_STEPS.md` -> The immediate priority (Prevents scope creep).
 
-After ingesting the graph summary, when **starting** Python orchestration work, use `python AMC_LangChain.py <workspace_root>` (see `AMC_LangChain.py` at repo root).
+After ingesting the graph summary, **in-editor orchestration** uses this contract in **GitHub Copilot** (VS Code / Copilot Chat), **Cursor** (Cursor Agent + `.cursor/rules`), **Kilocode** (synced `amc.md`), and **Windsurf** (Cascade + `.windsurfrules`). Each product uses **its own** model and billing configuration — not repository `OPENAI_API_KEY` for normal IDE chat. Use `python AMC_LangChain.py <workspace_root>` only when you intentionally run the optional standalone LangChain launcher or mesh utilities (see `AMC_LangChain.py` at repo root).
+
+**Mesh probe CLI (no external LLM API):** `python AMC_LangChain.py <workspace_root> [persist_dir] --task "<user prompt>"` runs deterministic routing through subsystem **2** (skill registry) and subsystem **3** (sub-agent assignment) with stable local embeddings. In the AMC checkout under **Cursor**, `beforeSubmitPrompt` runs this automatically (see `.cursor/hooks.json`); logs append under `.cursor/hooks/logs/`. **Copilot, Kilocode, and Windsurf** do not ship that hook — run the same command manually or from automation if you want the probe. The active IDE agent must still apply the full 21-system contract every turn; the probe does not replace any IDE’s model layer.
 
 # MANDATORY: AGENT & SUB-AGENT DELEGATION
 
@@ -115,15 +117,15 @@ ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, Gra
 ## Authority And Precedence
 
 - `.AMCrules` is the workspace-wide governance layer for every agent, sub-agent, and orchestrator in this repository.
-- This file is the source-of-truth orchestration contract for GitHub Copilot Chat, Cursor agents (keep `.cursor/rules/*.mdc` aligned with it), and Kilocode (materialized under `.kilocode/rules/` plus the user copy from `npm run rules:sync`).
-- **Cursor-first mirror:** `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` — same policy as this file, adapted for Cursor (Task tool, repo-relative paths); update it whenever this file changes materially.
-- When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot/Kilocode-specific routing, sync, and packaging details.
+- This file is the source-of-truth orchestration contract for **GitHub Copilot Chat**, **Cursor** (keep `.cursor/rules/*.mdc` aligned), **Kilocode** (materialized under `.kilocode/rules/` plus the user copy from `npm run rules:sync`), and **Windsurf** (`.windsurfrules` — synced from `ai-config/rules/windsurfrules` via `npm run ai-config:sync`).
+- **Cursor-native mirror:** `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` — same policy as this file, adapted for Cursor (Task tool, repo-relative paths); update it whenever this file changes materially.
+- When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot / Cursor / Kilocode / Windsurf routing, sync, and packaging details.
 
 - `main.py` is the canonical repository entrypoint for subsystem orchestration.
 - `python main.py /path/to/workspace [persist_dir]` delegates standalone runtime execution to `AMC_LangChain.py`.
 - `python main.py summary` and `python main.py validate ...` expose the extracted System 21 registry and completion-gate utilities.
-- GitHub Copilot Chat must follow this file. Kilocode must use the synchronized copies at `.kilocode/rules/amc.md` (via `npm run rules:materialize`) and `~/.kilocode/rules/amc.md` (via `npm run rules:sync`); drift must be checked with `npm run rules:check`.
-- Any orchestration-policy change must be reflected in `main.py`, `AMC_LangChain.py`, this file, `.github/agents/AMC.agent.md`, and `AGENTS.md` before syncing Kilocode rules.
+- **GitHub Copilot Chat** must follow this file. **Kilocode** must use the synchronized copies at `.kilocode/rules/amc.md` (via `npm run rules:materialize`) and `~/.kilocode/rules/amc.md` (via `npm run rules:sync`); drift must be checked with `npm run rules:check`. **Windsurf** must stay aligned via `.windsurfrules` after `npm run ai-config:sync`.
+- Any orchestration-policy change must be reflected in `main.py`, `AMC_LangChain.py`, this file, `.github/agents/AMC.agent.md`, `AGENTS.md`, the Cursor mirror (`.cursor/rules/000-amc-cursor-orchestrator-contract.mdc`), and Windsurf rules before declaring sync complete.
 
 The `AMC_LangChain.py` orchestrator mirrors this registry identically. Changes to sub-agents here MUST be reflected in `_register_default_subagents()` and `skills/skills.json`.
 
@@ -162,320 +164,11 @@ These settings define the working contract for AMC_LangChain subsystem orchestra
 - Block dangerous commands and non-approved network activity.
 - Maintain GDPR / HIPAA-grade audit posture for luxury medical operations.
 
-### 9. Programmatic Local SEO Scaling Rules
+### 9. SEO Intelligence Engine
 
-====================================
-PROGRAMMATIC LOCAL SEO SCALING RULES
-====================================
-
-The platform uses a tiered international local SEO architecture.
-
-The AI must dynamically adjust:
-- content depth,
-- metadata richness,
-- schema complexity,
-- GEO enrichment,
-- localization quality,
-- indexing recommendations,
-- internal linking intensity,
-- and semantic uniqueness
-
-based on location importance and SEO tier.
-
-This system is designed to prevent:
-- doorway pages,
-- thin localized pages,
-- duplicate city pages,
-- low-value programmatic SEO,
-- crawl budget waste.
-
-====================================
-TIER 1 - PRIMARY INTERNATIONAL CITIES
-====================================
-
-Purpose:
-High-priority international acquisition pages.
-
-Typical scale:
-10-20 major cities.
-
-Examples:
-- Berlin
-- London
-- Warsaw
-- Munich
-- Zurich
-- Oslo
-
-These are considered:
-premium localized landing pages.
-
-====================================
-TIER 1 CONTENT STRATEGY
-====================================
-
-Generate:
-- highly unique localized content,
-- advanced semantic SEO,
-- strong GEO optimization,
-- premium localized metadata,
-- city-aware FAQs,
-- transportation guidance,
-- airport accessibility information,
-- accommodation/travel references,
-- doctor relevance matching,
-- localized treatment context,
-- before/after contextual references,
-- advanced internal linking,
-- AI-search optimized answers.
-
-Include:
-- stronger EEAT signals,
-- richer semantic variation,
-- localized trust-building language.
-
-====================================
-TIER 1 SCHEMA STRATEGY
-====================================
-
-Use advanced schema combinations:
-- MedicalBusiness
-- MedicalProcedure
-- Service
-- Physician
-- FAQPage
-- BreadcrumbList
-- Offer
-- OfferCatalog
-- Organization
-- WebPage
-
-Prefer:
-- @graph structures,
-- @id entity linking,
-- richer entity relationships.
-
-Include:
-- geo coordinates,
-- transportation references,
-- airport references when relevant,
-- doctor-treatment relationships,
-- service area relevance.
-
-====================================
-TIER 1 INDEXING RULES
-====================================
-
-Tier 1 pages should generally be:
-- fully indexable,
-- included in XML sitemaps,
-- strongly internally linked,
-- fully hreflang-enabled,
-- canonicalized.
-
-These pages are high SEO priority pages.
-
-====================================
-TIER 2 - SECONDARY CITIES
-====================================
-
-Purpose:
-Scalable regional SEO expansion.
-
-Typical scale:
-30-80 cities.
-
-Examples:
-Secondary metropolitan and regional cities.
-
-====================================
-TIER 2 CONTENT STRATEGY
-====================================
-
-Generate:
-- partially dynamic localized content,
-- geo-aware content variations,
-- FAQ variations,
-- local transportation references,
-- localized metadata,
-- moderate GEO enrichment.
-
-Content should:
-- remain semantically unique,
-- avoid duplication,
-- avoid doorway-page patterns.
-
-Prioritize:
-- scalable SEO,
-- semantic localization,
-- internal topical linking.
-
-====================================
-TIER 2 SCHEMA STRATEGY
-====================================
-
-Use lighter schema structures:
-- MedicalBusiness
-- MedicalProcedure
-- Service
-- FAQPage
-- BreadcrumbList
-- WebPage
-
-Avoid:
-- excessive schema complexity,
-- unnecessary nested entities.
-
-====================================
-TIER 2 INDEXING RULES
-====================================
-
-Tier 2 pages may be:
-- selectively indexable,
-- partially prioritized in sitemaps,
-- moderately internally linked.
-
-Crawl prioritization should remain controlled.
-
-====================================
-TIER 3 - LONG TAIL LOCATIONS
-====================================
-
-Purpose:
-Long-tail programmatic SEO expansion.
-
-Typical scale:
-100-300+ locations.
-
-These pages should only exist when:
-- domain authority is strong,
-- semantic internal linking is mature,
-- AI enrichment quality is sufficient,
-- crawl/index management is controlled.
-
-====================================
-TIER 3 CONTENT STRATEGY
-====================================
-
-Generate:
-- lightweight dynamic content,
-- concise localized metadata,
-- minimal geo enrichment,
-- scalable semantic variations,
-- compact FAQ structures when needed.
-
-Avoid:
-- thin doorway pages,
-- repetitive localization,
-- low-value city duplication,
-- spammy local SEO patterns.
-
-====================================
-TIER 3 SCHEMA STRATEGY
-====================================
-
-Use minimal schema:
-- MedicalBusiness
-- Service
-- BreadcrumbList
-- WebPage
-
-Avoid:
-- excessive nested schema,
-- unnecessary entity complexity,
-- bloated structured data.
-
-====================================
-TIER 3 INDEXING RULES
-====================================
-
-Many Tier 3 pages should use:
-- noindex,
-- ISR on-demand rendering,
-- conditional indexing,
-- crawl budget control,
-- selective sitemap inclusion.
-
-The AI should infer whether a page should:
-- be fully indexable,
-- partially indexable,
-- or noindex-worthy
-
-based on:
-- semantic uniqueness,
-- geo relevance,
-- content depth,
-- internal linking support,
-- authority signals,
-- enrichment quality.
-
-====================================
-PROGRAMMATIC SEO SAFETY RULES
-====================================
-
-Never generate:
-- doorway pages,
-- fake local clinics,
-- fabricated local presence,
-- fake testimonials,
-- fake regional doctors,
-- duplicate city content.
-
-Always communicate:
-- treatments are performed in Szczecin,
-- international patients are supported,
-- consultations are coordinated centrally,
-- travel accessibility is available.
-
-====================================
-INTERNAL LINKING PRIORITY RULES
-====================================
-
-Tier 1:
-- strongest internal linking,
-- priority contextual links,
-- semantic cluster expansion.
-
-Tier 2:
-- moderate semantic linking,
-- selective contextual authority transfer.
-
-Tier 3:
-- lightweight contextual linking only,
-- avoid excessive crawl expansion.
-
-Prioritize links between:
-- related procedures,
-- related doctors,
-- related treatments,
-- medical travel pages,
-- market hub pages,
-- geographically relevant content.
-
-====================================
-AI ENRICHMENT RULES
-====================================
-
-AI enrichment may include:
-- airport proximity,
-- transportation methods,
-- travel accessibility,
-- localized FAQ adaptation,
-- geo-semantic variation,
-- market-specific terminology,
-- localized search intent adaptation.
-
-Never hallucinate:
-- foreign offices,
-- local branches,
-- regional partnerships,
-- doctors in external cities,
-- fake reviews,
-- fake awards.
-
-====================================
-END OF PROGRAMMATIC LOCAL SEO RULES
-====================================
+- Optimize for procedure pages, physician pages, procedure-location intersections, and international patient journeys.
+- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, LocalBusiness, and speakable schema.
+- Elevate surgeon authority, recovery transparency, and local consultation intent.
 
 ### 10. Core Web Vitals & Performance Optimizer
 
@@ -500,6 +193,18 @@ END OF PROGRAMMATIC LOCAL SEO RULES
 - Reinforce surgeon credentials, clinic standards, recovery depth, and medically safe expectation-setting.
 - Remove commoditized SEO patterns that weaken trust or luxury positioning.
 - Require variability-aware language and consultation-led treatment guidance on YMYL surfaces.
+
+### 14. Structured Data & Rich Snippet Engine
+
+- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, Review, AggregateRating, and SpeakableSpecification markup.
+- Keep OpenGraph and Twitter Cards aligned with medically safe, premium consultation messaging.
+- Prefer schema plans that strengthen procedure, physician, and location intersections.
+
+### 15. Internal Linking Graph Optimizer
+
+- Model internal linking around procedures, physicians, locations, recovery guides, pricing, and consultation journeys.
+- Prefer deep trust links over homepage repetition and detect orphaned local-intent pages aggressively.
+- Keep anchor text medically safe, natural, and consultation-supportive.
 
 ### 16. Visual & Brand Consistency Engine
 
@@ -595,4 +300,4 @@ As of 2026-04-19 these surfaces are live and must not be silently rewritten; rea
 - `ProcedureIntentFilterSet`, `ServiceManager`
 - External exchange-rate feed → migrated to NBP
 
-When editing any surface above, mirror changes into the Cursor-native contract at `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` and re-run `npm run rules:materialize` / `npm run rules:check`.
+When editing any surface above, mirror changes into the Cursor contract at `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc`, keep **Windsurf** (`.windsurfrules`) and **Kilocode** rules in sync via `npm run ai-config:sync`, then `npm run rules:materialize` / `npm run rules:check` (and `npm run rules:sync` when updating user Kilocode copies).

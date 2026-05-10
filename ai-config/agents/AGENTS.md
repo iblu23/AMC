@@ -71,7 +71,7 @@ For any code change, read **in order**:
 3. `ai-docs/file-map.md` — File locations
 4. `ai-docs/NEXT_STEPS.md` — Current priorities
 
-When **starting** substantive work or the Python orchestrator stack (after the graph summary), use the repo launcher: `python AMC_LangChain.py /path/to/AMC` (see `AMC_LangChain.py` docstring). In Cursor-only sessions the in-editor agent follows the same policy via rules and tools unless you explicitly run that script.
+**In-editor orchestration** follows this mesh in **Cursor** (Cursor Agent + `.cursor/rules`), **GitHub Copilot**, **Kilocode** (synced rules), and **Windsurf** (`.windsurfrules`); each product uses its own model settings. After the graph summary, run `python AMC_LangChain.py /path/to/AMC` only when you need the optional Python launcher or mesh probe (`--task`); see `AMC_LangChain.py` docstring.
 
 ## Task-Specific
 

@@ -31,13 +31,25 @@ Pipeline:
 
 Usage:
   python AMC_LangChain.py /path/to/your/medical_saas [persist_dir]
+  python AMC_LangChain.py /path/to/your/medical_saas [persist_dir] --task "prompt"
+
+  The --task form runs a deterministic mesh probe (subsystems 2–3: skill routing
+  plus sub-agent assignment) with stable local embeddings and no external LLM API.
+  Cursor beforeSubmitPrompt hooks use this path. Cursor Agent (and Copilot/Kilocode
+  chat) use the IDE’s own model connection; they do not rely on this script for
+  inference.
+
+  The default path without --task is an optional standalone LangChain demo launcher.
+  It uses the multi-provider adapter stack (Copilot → Windsurf → Kilocode → Cursor)
+  and requires at least one of: GITHUB_TOKEN, COPILOT_API_KEY, WINDSURF_API_KEY,
+  CODEIUM_API_KEY, KILOCODE_API_KEY, or CURSOR_API_KEY. No OpenAI API key is used.
 
 Notes:
-    - This standalone Python launcher requires the LangChain-compatible runtime
-        configured in this file.
-    - GitHub Copilot Chat in VS Code and Kilocode do not use this standalone
-        launcher path, so they do not require OPENAI_API_KEY here when they are
-        using their own extension-managed model/runtime.
+    - Cursor / Copilot / Kilocode / Windsurf: use each product's in-editor agent; run
+      python AMC_LangChain.py … --task "…" only for the local mesh probe or
+      CI-style routing checks (no external API required for --task).
+    - The standalone launcher without --task needs the LangChain-compatible runtime
+      plus at least one provider credential from the list above.
 """
 
 from __future__ import annotations
@@ -65,8 +77,6 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 try:
     from langchain.agents import AgentType, Tool, initialize_agent
     from langchain.chains import RetrievalQA
-    from langchain.embeddings.openai import OpenAIEmbeddings
-    from langchain.llms import OpenAI
     from langchain.text_splitter import RecursiveCharacterTextSplitter
     from langchain.vectorstores import Chroma
     _LANGCHAIN_IMPORT_ERROR: Optional[Exception] = None
@@ -74,8 +84,6 @@ except Exception as exc:  # pragma: no cover - environment compatibility guard
     AgentType = Any  # type: ignore[assignment]
     Tool = Any  # type: ignore[assignment]
     RetrievalQA = Any  # type: ignore[assignment]
-    OpenAIEmbeddings = None  # type: ignore[assignment]
-    OpenAI = None  # type: ignore[assignment]
     RecursiveCharacterTextSplitter = None  # type: ignore[assignment]
     Chroma = Any  # type: ignore[assignment]
     _LANGCHAIN_IMPORT_ERROR = exc
@@ -586,8 +594,8 @@ _metrics_collector = MetricsCollector(
 
 # Provider priority order (first available wins).
 # Set AMC_LLM_PROVIDERS env var to a comma-separated list to override, e.g.:
-#   AMC_LLM_PROVIDERS=copilot,junie,windsurf,kilocode,cursor,openai
-_DEFAULT_LLM_PROVIDERS = ["copilot", "junie", "windsurf", "kilocode", "cursor", "openai"]
+#   AMC_LLM_PROVIDERS=copilot,windsurf,kilocode,cursor
+_DEFAULT_LLM_PROVIDERS = ["copilot", "windsurf", "kilocode", "cursor"]
 
 
 class MultiProviderLLM:
@@ -600,11 +608,9 @@ class MultiProviderLLM:
 
     Supported providers (resolved via environment / LangChain adapters):
       - copilot   : GitHub Copilot Chat API (GITHUB_TOKEN)
-      - junie     : JetBrains Junie / AI Assistant (JUNIE_API_KEY)
       - windsurf  : Windsurf / Codeium API (WINDSURF_API_KEY / CODEIUM_API_KEY)
       - kilocode  : Kilocode orchestrator endpoint (KILOCODE_API_KEY)
       - cursor    : Cursor AI API (CURSOR_API_KEY)
-      - openai    : OpenAI direct API (OPENAI_API_KEY) — legacy fallback
     """
 
     def __init__(
@@ -634,24 +640,11 @@ class MultiProviderLLM:
 
     def _build_provider(self, name: str) -> Any:
         """Return a callable LLM object for *name*, or None if unavailable."""
-        if name == "openai":
-            if not os.environ.get("OPENAI_API_KEY"):
-                return None
-            if OpenAI is None:
-                return None
-            return OpenAI(model_name=self._model_name, temperature=self._temperature)
-
         if name == "copilot":
             token = os.environ.get("GITHUB_TOKEN") or os.environ.get("COPILOT_API_KEY")
             if not token:
                 return None
             return _CopilotLLMAdapter(token=token, model=self._model_name)
-
-        if name == "junie":
-            key = os.environ.get("JUNIE_API_KEY")
-            if not key:
-                return None
-            return _JunieLLMAdapter(api_key=key, model=self._model_name)
 
         if name == "windsurf":
             key = os.environ.get("WINDSURF_API_KEY") or os.environ.get("CODEIUM_API_KEY")
@@ -1173,8 +1166,8 @@ def _require_langchain_runtime() -> None:
         "LangChain runtime imports are unavailable in this environment. "
         "Routing utilities can still run, but standalone AMC_LangChain.py "
         "agent/vector-store execution requires compatible langchain packages. "
-        "This does not apply to Copilot VS Code or Kilocode extension usage "
-        "when those tools are using their own managed LLM/runtime."
+        "This does not apply to Cursor, Copilot in VS Code, Kilocode, or Windsurf "
+        "when those tools use their own managed model/runtime (not this script)."
     ) from _LANGCHAIN_IMPORT_ERROR
 
 # ---------------------------------------------------------------------------
@@ -4085,7 +4078,14 @@ def build_vector_store(base_path: Path, persist_dir: Path) -> Chroma:
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=100)
     chunks = text_splitter.split_text("\n".join(all_code))
 
-    embeddings = OpenAIEmbeddings()
+    class _LocalEmbeddings:
+        """LangChain-compatible embeddings using stable_text_embedding (no external API)."""
+        def embed_documents(self, texts: List[str]) -> List[List[float]]:
+            return [stable_text_embedding(t) for t in texts]
+        def embed_query(self, text: str) -> List[float]:
+            return stable_text_embedding(text)
+
+    embeddings = _LocalEmbeddings()
     vectorstore = Chroma.from_texts(chunks, embeddings, persist_directory=str(persist_dir))
     vectorstore.persist()
     return vectorstore
@@ -5214,6 +5214,70 @@ def run_amc_task(
 
 
 # ---------------------------------------------------------------------------
+# Cursor hook: deterministic mesh (systems 2–3) without LLM
+# ---------------------------------------------------------------------------
+
+
+def _parse_cli_args(argv: List[str]) -> Tuple[Path, Path, Optional[str]]:
+    """Parse ``AMC_LangChain.py`` CLI into workspace path, persist dir, optional --task prompt."""
+    args = argv[1:]
+    if not args:
+        raise SystemExit(
+            "Usage: python AMC_LangChain.py /path/to/workspace [persist_dir] [--task \"prompt\"]"
+        )
+    code_path = Path(args[0]).expanduser().resolve()
+    if "--task" not in args:
+        persist = (
+            Path(args[1]).expanduser().resolve()
+            if len(args) > 1
+            else Path("db").expanduser().resolve()
+        )
+        return code_path, persist, None
+
+    idx = args.index("--task")
+    if idx + 1 >= len(args):
+        raise SystemExit("Missing prompt string after --task")
+    task = args[idx + 1]
+    middle = args[1:idx]
+    persist = (
+        Path(middle[0]).expanduser().resolve()
+        if middle
+        else Path("db").expanduser().resolve()
+    )
+    return code_path, persist, task
+
+
+def run_cursor_mesh_probe(user_prompt: str) -> Dict[str, Any]:
+    """
+    Deterministic 21-system mesh handshake for Cursor hooks (no LLM API).
+
+    Exercises subsystem 2 (SkillRegistry / ``select_skills``) and subsystem 3
+    (``assign_sub_agents``) with stable local embeddings. Applies subsystem 8-style
+    redaction only to the logged prompt snapshot (no network).
+    """
+    set_correlation_id(uuid.uuid4().hex[:12])
+    safe_prompt = scrub_pii(user_prompt)
+    skills_config = HotConfig(_SKILLS_PATH)
+    try:
+        skill_registry = SkillRegistry(skills_config, stable_text_embedding)
+        subagent_registry = SubAgentRegistry()
+        _register_default_subagents(subagent_registry)
+        selected = skill_registry.select_skills(safe_prompt, top_k=8)
+        assigned = assign_sub_agents(selected, subagent_registry)
+        assignment_lines = [f"{agent.name}:{work.task_id}" for agent, work in assigned]
+        return {
+            "mesh": "21-system",
+            "mode": "cursor_mesh_probe",
+            "subsystem_2_skills": [{"id": sid, "score": score} for sid, score in selected],
+            "subsystem_3_assignments": assignment_lines,
+            "subsystems_declared": list(range(1, 22)),
+            "prompt_chars": len(user_prompt),
+        }
+    finally:
+        skills_config.stop()
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -5812,26 +5876,20 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        print("Usage: python AMC_LangChain.py /path/to/your/medical_saas [persist_dir]")
-        sys.exit(1)
-
-    _require_langchain_runtime()
-
-    code_path = Path(sys.argv[1]).expanduser().resolve()
+    code_path, persist_dir, cursor_task = _parse_cli_args(sys.argv)
     if not code_path.is_dir():
         raise SystemExit(f"Path does not exist or is not a directory: {code_path}")
 
-    persist_dir = Path(sys.argv[2] if len(sys.argv) > 2 else "db").expanduser().resolve()
-    persist_dir.mkdir(parents=True, exist_ok=True)
+    if cursor_task is not None:
+        if os.environ.get("AMC_QUIET_MODE") == "1":
+            logger.setLevel(logging.WARNING)
+        snapshot = run_cursor_mesh_probe(cursor_task)
+        print(json.dumps(snapshot, indent=2, sort_keys=True))
+        return
 
-    openai_key = os.environ.get("OPENAI_API_KEY")
-    if not openai_key:
-        raise SystemExit(
-            "Missing OPENAI_API_KEY for standalone AMC_LangChain.py execution. "
-            "If you are using GitHub Copilot Chat in VS Code or Kilocode with "
-            "their own configured model/runtime, this standalone requirement does not apply."
-        )
+    _require_langchain_runtime()
+
+    persist_dir.mkdir(parents=True, exist_ok=True)
 
     # --- Bootstrap subsystems ---
     set_correlation_id(uuid.uuid4().hex[:12])

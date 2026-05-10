@@ -1,29 +1,36 @@
-# Keep required Cursor rule adapters available; ignore heavy AI/meta stores.
-ai-config/generated/
-ai-config/platform/
-ai-config/ide/opencode/node_modules/
-# Allow graph summary for @-mentions and agent pre-read; keep rest of adapters excluded.
-ai-docs/**
-!ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md
-amc-agents/
-amc-context/
-amc-memory/
-amc-systems/
-skills/
-graphify-out/
-plans/
-reports/
-summaries/
-.agents/
-.claude/
-.continue/
-.kilocode/
-.opencode/
+# AMC `.cursorignore` — permissive AI/meta access
+#
+# Policy (set 2026-05-10): the in-IDE Cursor Agent must be able to read every
+# AMC mesh artefact (ai-docs/, .agents/skills/, amc-agents/, amc-context/,
+# amc-memory/, amc-systems/, skills/, .claude/, .continue/, .kilocode/,
+# .opencode/, plans/, reports/, summaries/, graphify-out/) so the 21-System
+# Mesh pre-computation order in
+# `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` can actually be
+# executed by the Read tool.
+#
+# Only paths excluded below are: dependency installs, build/framework output,
+# test/coverage artefacts, and the generated adapter caches (canonical sources
+# live in `ai-config/`). Nothing AI/mesh related is excluded.
 
+# Dependency installs
 node_modules/
+**/node_modules/
+
+# Build & framework output
 .next/
 .vercel/
+.turbo/
+.swc/
+dist/
+build/
+out/
+
+# Test / QA artefacts
 coverage/
 test-results/
 playwright-report/
 storybook-static/
+
+# Generated adapter caches (canonical sources in ai-config/)
+ai-config/generated/
+ai-config/platform/

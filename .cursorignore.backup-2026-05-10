@@ -1,0 +1,29 @@
+# Keep required Cursor rule adapters available; ignore heavy AI/meta stores.
+ai-config/generated/
+ai-config/platform/
+ai-config/ide/opencode/node_modules/
+# Allow graph summary for @-mentions and agent pre-read; keep rest of adapters excluded.
+ai-docs/**
+!ai-docs/KNOWLEDGE_GRAPH_SUMMARY.md
+amc-agents/
+amc-context/
+amc-memory/
+amc-systems/
+skills/
+graphify-out/
+plans/
+reports/
+summaries/
+.agents/
+.claude/
+.continue/
+.kilocode/
+.opencode/
+
+node_modules/
+.next/
+.vercel/
+coverage/
+test-results/
+playwright-report/
+storybook-static/
