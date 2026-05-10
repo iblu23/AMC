@@ -338,7 +338,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     }, [selectedItem, handleEsc]);
 
     useEffect(() => {
-        if (!selectedItem) return;
+        if (!selectedItem || !scrollContainerRef.current) return;
         requestAnimationFrame(() => {
             if (scrollContainerRef.current) {
                 scrollContainerRef.current.scrollTop = 0;
