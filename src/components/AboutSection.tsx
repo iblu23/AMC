@@ -1,9 +1,7 @@
 'use client';
 
 import { useRef, memo } from 'react';
-import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
@@ -15,8 +13,6 @@ const ABOUT_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(174, 145, 159, 0.45) 24%, rgba(151, 124, 137, 0.45) 36%, rgba(143, 116, 129, 0.45) 48%, rgba(134, 104, 119, 0.45) 60%, rgba(119, 82, 98, 0.45) 72%, rgba(91, 59, 74, 0.45) 84%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)';
 
 const ABOUT_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
-
-const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 
 /* ─── Glass Shimmer (subtle variant) ────────────────────────────────────── */
 
@@ -53,8 +49,7 @@ AboutGlassShimmer.displayName = 'AboutGlassShimmer';
 /* ─── Component ─────────────────────────────────────────────────────────── */
 
 const AboutSection = () => {
-    const { t, i18n } = useTranslation();
-    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const { t } = useTranslation();
     const { shouldReduceAnimations } = usePerformanceMode();
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
@@ -236,43 +231,6 @@ const AboutSection = () => {
                                     }}
                                 />
                             </div>
-                        </motion.div>
-
-                        {/* CTA — hero-style pill */}
-                        <motion.div
-                            className="flex justify-center"
-                            initial={{ opacity: 0, y: 14 }}
-                            animate={isInView ? { opacity: 1, y: 0 } : {}}
-                            transition={{ duration: 0.34, delay: stagger * 6, ease: ABOUT_EASE }}
-                        >
-                            <Link
-                                href={`/${currentLang}/nasze-centrum`}
-                                prefetch={false}
-                                className="group/cta relative inline-flex items-center gap-2 px-9 py-3.5 rounded-full overflow-hidden transition-all duration-300"
-                                style={{
-                                    background: 'rgba(255, 252, 248, 0.88)',
-                                    backdropFilter: 'blur(12px)',
-                                    WebkitBackdropFilter: 'blur(12px)',
-                                    border: '1px solid rgba(206, 163, 120, 0.32)',
-                                    boxShadow:
-                                        '0 2px 12px rgba(46, 25, 43, 0.06), 0 1px 0 rgba(255,255,255,0.9) inset',
-                                }}
-                            >
-                                <span
-                                    className="relative z-10 flex items-center gap-2 font-medium text-sm uppercase"
-                                    style={{
-                                        letterSpacing: '0.14em',
-                                        color: 'rgba(46, 25, 43, 0.75)',
-                                        fontFamily: premiumUiSansFontFamily,
-                                    }}
-                                >
-                                    {t('buttons.readMore')}
-                                    <ChevronRight
-                                        size={14}
-                                        className="group-hover/cta:translate-x-0.5 transition-transform duration-200"
-                                    />
-                                </span>
-                            </Link>
                         </motion.div>
                     </div>
                 </div>
