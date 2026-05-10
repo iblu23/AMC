@@ -17,22 +17,12 @@ import {
     type NewsArticlePublic,
 } from '@/lib/newsContent';
 import { listFeaturedProceduresInService } from '@/server/services/proceduresService';
+import { listNewsInService } from '@/server/services/newsService';
 import { db } from '@/db/drizzle';
 import { contentTranslations, siteSettings, testimonials } from '@/db/schema';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 
-// ─── Shared server utility ────────────────────────────────────────────────────
-
-function resolveBaseUrl(): string {
-    if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-    if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-    const port = process.env.PORT ?? '3000';
-    return `http://127.0.0.1:${port}`;
-}
-
-// ─── News data fetch (inlined from News.tsx) ──────────────────────────────────
-
-type NewsApiPayload = { success?: boolean; data?: NewsArticlePublic[] };
+// ─── News data fetch ─────────────────────────────────────────────────────────
 
 function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
     const normalizedContent = normalizeContentImageSources(article.content || '');
@@ -50,19 +40,27 @@ function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
     };
 }
 
+function getCachedHomeNews(locale: string) {
+    const lang = locale && locale !== 'pl' ? locale : undefined;
+    return unstable_cache(
+        () =>
+            listNewsInService({
+                page: 1,
+                limit: 10,
+                publishedOnly: true,
+                lang,
+            }),
+        ['home-news', locale],
+        { revalidate: 300, tags: ['news-public'] }
+    );
+}
+
 async function getInitialNews(): Promise<NewsArticlePublic[]> {
     try {
         const locale = await getLocale();
-        const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
-        const baseUrl = resolveBaseUrl();
-        const response = await fetch(
-            `${baseUrl}/api/news?page=1&limit=10&published_only=true${langParam}`,
-            { next: { revalidate: 300, tags: ['news-public'] } }
-        );
-        if (!response.ok) return [];
-        const payload = (await response.json()) as NewsApiPayload;
-        if (!payload.success || !Array.isArray(payload.data)) return [];
-        return payload.data.map(normalizeArticle);
+        const result = await getCachedHomeNews(locale || 'pl')();
+        if (!Array.isArray(result.rows) || result.rows.length === 0) return [];
+        return result.rows.map((row) => normalizeArticle(row as unknown as NewsArticlePublic));
     } catch {
         return [];
     }
