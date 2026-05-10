@@ -29,10 +29,29 @@ interface QueryMetrics {
     windowStart: number;
 }
 
+interface AcquisitionRecord {
+    durationMs: number;
+    waitingAtStart: number;
+    timestamp: number;
+}
+
+interface AcquisitionMetrics {
+    attempts: number;
+    successes: number;
+    failures: number;
+    timeouts: number;
+    latencies: number[];
+    slowAcquisitions: AcquisitionRecord[];
+    windowStart: number;
+}
+
 // ---------------------------------------------------------------------------
 // Global singleton metrics (survives HMR + across Lambda invocations)
 // ---------------------------------------------------------------------------
 const globalForMetrics = globalThis as unknown as { _dbQueryMetrics?: QueryMetrics };
+const globalForAcquisitionMetrics = globalThis as unknown as {
+    _dbAcquisitionMetrics?: AcquisitionMetrics;
+};
 
 function getMetrics(): QueryMetrics {
     const now = Date.now();
@@ -48,6 +67,25 @@ function getMetrics(): QueryMetrics {
         };
     }
     return globalForMetrics._dbQueryMetrics;
+}
+
+function getAcquisitionMetrics(): AcquisitionMetrics {
+    const now = Date.now();
+    if (
+        !globalForAcquisitionMetrics._dbAcquisitionMetrics ||
+        now - globalForAcquisitionMetrics._dbAcquisitionMetrics.windowStart > METRICS_WINDOW_MS
+    ) {
+        globalForAcquisitionMetrics._dbAcquisitionMetrics = {
+            attempts: 0,
+            successes: 0,
+            failures: 0,
+            timeouts: 0,
+            latencies: [],
+            slowAcquisitions: [],
+            windowStart: now,
+        };
+    }
+    return globalForAcquisitionMetrics._dbAcquisitionMetrics;
 }
 
 // ---------------------------------------------------------------------------
@@ -117,6 +155,73 @@ function recordQueryLatency(sql: string, durationMs: number): void {
         if (metrics.topSlow.length > TOP_SLOW_QUERIES_COUNT) {
             metrics.topSlow = metrics.topSlow.slice(0, TOP_SLOW_QUERIES_COUNT);
         }
+    }
+}
+
+const ACQUISITION_WARN_MS = 120;
+const ACQUISITION_ERROR_MS = 1000;
+const ACQUISITION_TOP_SLOW_COUNT = 20;
+
+function recordConnectionAcquisition(
+    durationMs: number,
+    waitingAtStart: number,
+    error?: unknown
+): void {
+    const metrics = getAcquisitionMetrics();
+    const rounded = Math.round(durationMs * 100) / 100;
+
+    metrics.attempts += 1;
+    if (error) {
+        metrics.failures += 1;
+    } else {
+        metrics.successes += 1;
+    }
+    if (error instanceof Error && /timeout/i.test(error.message)) {
+        metrics.timeouts += 1;
+    }
+
+    metrics.latencies.push(rounded);
+    if (metrics.latencies.length > MAX_LATENCY_SAMPLES) {
+        metrics.latencies = metrics.latencies.slice(-MAX_LATENCY_SAMPLES / 2);
+    }
+
+    if (
+        metrics.slowAcquisitions.length < ACQUISITION_TOP_SLOW_COUNT ||
+        rounded > (metrics.slowAcquisitions[metrics.slowAcquisitions.length - 1]?.durationMs ?? 0)
+    ) {
+        metrics.slowAcquisitions.push({
+            durationMs: rounded,
+            waitingAtStart,
+            timestamp: Date.now(),
+        });
+        metrics.slowAcquisitions.sort((a, b) => b.durationMs - a.durationMs);
+        if (metrics.slowAcquisitions.length > ACQUISITION_TOP_SLOW_COUNT) {
+            metrics.slowAcquisitions = metrics.slowAcquisitions.slice(0, ACQUISITION_TOP_SLOW_COUNT);
+        }
+    }
+
+    if (error) {
+        log.warn('Database connection acquisition failed', {
+            route: 'db/query-monitor',
+            acquisitionMs: rounded,
+            waitingAtStart,
+            error: error instanceof Error ? error.message : String(error),
+        });
+        return;
+    }
+
+    if (rounded >= ACQUISITION_ERROR_MS) {
+        log.error('CRITICAL slow database connection acquisition', {
+            route: 'db/query-monitor',
+            acquisitionMs: rounded,
+            waitingAtStart,
+        });
+    } else if (rounded >= ACQUISITION_WARN_MS || waitingAtStart > 0) {
+        log.warn('Elevated database connection acquisition latency', {
+            route: 'db/query-monitor',
+            acquisitionMs: rounded,
+            waitingAtStart,
+        });
     }
 }
 
@@ -230,6 +335,9 @@ function instrumentPoolConnect(pool: Pool): void {
             done: (release?: boolean) => void
         ) => void
     ): Promise<PoolClient> | void {
+        const startedAt = performance.now();
+        const waitingAtStart = pool.waitingCount;
+
         if (callback) {
             (prevConnect as (cb: typeof callback) => void)(
                 (
@@ -237,6 +345,7 @@ function instrumentPoolConnect(pool: Pool): void {
                     client: PoolClient | undefined,
                     done: (release?: boolean) => void
                 ) => {
+                    recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart, err);
                     if (client) instrumentClient(client);
                     callback(err, client, done);
                 }
@@ -245,8 +354,12 @@ function instrumentPoolConnect(pool: Pool): void {
         }
 
         return (prevConnect() as Promise<PoolClient>).then((client) => {
+            recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart);
             instrumentClient(client);
             return client;
+        }, (error: unknown) => {
+            recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart, error);
+            throw error;
         });
     } as Pool['connect'];
 }
@@ -343,6 +456,32 @@ export function getQueryPerformanceMetrics(): {
         p95Ms: Math.round(computePercentile(sorted, 95)),
         p99Ms: Math.round(computePercentile(sorted, 99)),
         topSlow: metrics.topSlow.map((r) => ({ ...r })),
+        windowStartedAt: new Date(metrics.windowStart).toISOString(),
+    };
+}
+
+export function getConnectionAcquisitionMetrics(): {
+    attempts: number;
+    successes: number;
+    failures: number;
+    timeouts: number;
+    p50Ms: number;
+    p95Ms: number;
+    p99Ms: number;
+    topSlow: AcquisitionRecord[];
+    windowStartedAt: string;
+} {
+    const metrics = getAcquisitionMetrics();
+    const sorted = [...metrics.latencies].sort((a, b) => a - b);
+    return {
+        attempts: metrics.attempts,
+        successes: metrics.successes,
+        failures: metrics.failures,
+        timeouts: metrics.timeouts,
+        p50Ms: Math.round(computePercentile(sorted, 50)),
+        p95Ms: Math.round(computePercentile(sorted, 95)),
+        p99Ms: Math.round(computePercentile(sorted, 99)),
+        topSlow: metrics.slowAcquisitions.map((record) => ({ ...record })),
         windowStartedAt: new Date(metrics.windowStart).toISOString(),
     };
 }

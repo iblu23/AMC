@@ -19,7 +19,7 @@
 
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
-import { buildCacheKey, CACHE_PREFIX, cacheFetch, cacheGet } from '@/lib/cache/distributed';
+import { buildCacheKey, CACHE_PREFIX, cacheFetchWithOutcome } from '@/lib/cache/distributed';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { listProcedurePriceList } from '@/server/controllers/procedures';
 import {
@@ -290,25 +290,24 @@ class PriceListOrchestratorService {
         fetcher: () => Promise<T>,
         ttlSeconds: number
     ): Promise<{ data: T; cacheOutcome: CacheOutcome }> {
-        let cacheOutcome: CacheOutcome = 'miss';
-
         try {
-            const probe = await cacheGet<T>(cacheKey);
-            if (probe !== null) {
-                cacheOutcome = 'hit';
-            }
+            // Single read path: avoid probe + fetch double-GET against Redis under load.
+            const result = await cacheFetchWithOutcome<T>(cacheKey, fetcher, { ttlSeconds });
+            return {
+                data: result.data,
+                cacheOutcome: result.outcome,
+            };
         } catch (error) {
-            log.warn('Cache probe failed; treating as miss', {
+            log.warn('Cache fetch failed; returning unknown cache outcome', {
                 tier,
                 cacheKey,
                 error,
             });
-            cacheOutcome = 'error';
+            return {
+                data: await fetcher(),
+                cacheOutcome: 'error',
+            };
         }
-
-        const data = await cacheFetch<T>(cacheKey, fetcher, { ttlSeconds });
-
-        return { data, cacheOutcome };
     }
 
     /**
@@ -441,24 +440,10 @@ class PriceListOrchestratorService {
                 currency,
             });
 
-            let cacheOutcome: CacheOutcome = 'miss';
-            try {
-                const cached = await cacheGet<{ data?: PriceCategory[]; meta?: PriceListMeta | null }>(
-                    cacheKey
-                );
-                if (cached !== null) {
-                    cacheOutcome = 'hit';
-                }
-            } catch (cacheError) {
-                cacheOutcome = 'error';
-                log.warn('Price list direct cache probe failed', {
-                    cacheKey,
-                    locale,
-                    error: cacheError,
-                });
-            }
-
-            const payload = await cacheFetch<{ data?: PriceCategory[]; meta?: PriceListMeta | null }>(
+            const payload = await cacheFetchWithOutcome<{
+                data?: PriceCategory[];
+                meta?: PriceListMeta | null;
+            }>(
                 cacheKey,
                 async () => {
                     const request = new NextRequest(
@@ -485,10 +470,10 @@ class PriceListOrchestratorService {
 
             return {
                 data: {
-                    data: payload.data ?? [],
-                    meta: payload.meta ?? null,
+                    data: payload.data.data ?? [],
+                    meta: payload.data.meta ?? null,
                 },
-                cacheOutcome,
+                cacheOutcome: payload.outcome,
             };
         } catch (error) {
             log.error('Error fetching price list', {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { logger } from '@/lib/client-logger';
+import { reportEvent } from '@/lib/observability/reporter';
 
 type PriceListUpdatePayload = {
     revision: number;
@@ -17,6 +18,11 @@ export function usePriceListSSE(options: {
     const [lastRevision, setLastRevision] = useState<number | null>(null);
     const sourceRef = useRef<EventSource | null>(null);
     const onPriceListUpdatedRef = useRef(onPriceListUpdated);
+    const reconnectAttemptsRef = useRef(0);
+    const reconnectWindowStartRef = useRef<number>(0);
+    const connectionStartTimeRef = useRef<number>(0);
+    const reconnectTimeoutRef = useRef<number | null>(null);
+    const consecutiveErrorsRef = useRef(0);
 
     useEffect(() => {
         onPriceListUpdatedRef.current = onPriceListUpdated;
@@ -27,8 +33,6 @@ export function usePriceListSSE(options: {
             return;
         }
 
-        let idleId: number | null = null;
-        let fallbackTimerId: ReturnType<typeof setTimeout> | null = null;
         let cancelled = false;
 
         const closeSource = () => {
@@ -37,11 +41,59 @@ export function usePriceListSSE(options: {
             setStatus('disconnected');
         };
 
+        const clearReconnectTimeout = () => {
+            if (reconnectTimeoutRef.current !== null) {
+                window.clearTimeout(reconnectTimeoutRef.current);
+                reconnectTimeoutRef.current = null;
+            }
+        };
+
+        const emitReconnectLoopTelemetryIfNeeded = (now: number) => {
+            const windowStart = reconnectWindowStartRef.current;
+            if (!windowStart || now - windowStart > 60_000) {
+                reconnectWindowStartRef.current = now;
+                reconnectAttemptsRef.current = 1;
+                return;
+            }
+
+            reconnectAttemptsRef.current += 1;
+            if (reconnectAttemptsRef.current >= 5) {
+                reportEvent('sse_reconnect_loop', {
+                    endpoint: '/api/procedures/price-list/updates',
+                    reconnectAttempts: reconnectAttemptsRef.current,
+                    visibilityState: document.visibilityState,
+                    sinceWindowStartMs: now - reconnectWindowStartRef.current,
+                });
+            }
+        };
+
+        const computeBackoffMs = () => {
+            const attempt = Math.min(consecutiveErrorsRef.current, 6);
+            const base = Math.min(1500 * 2 ** attempt, 15000);
+            const jitter = Math.floor(Math.random() * 400);
+            return base + jitter;
+        };
+
+        const scheduleReconnect = (reason: 'initial' | 'error' | 'visibility') => {
+            clearReconnectTimeout();
+
+            if (cancelled || document.visibilityState === 'hidden') {
+                return;
+            }
+
+            const delay = reason === 'initial' ? 120 : computeBackoffMs();
+            reconnectTimeoutRef.current = window.setTimeout(() => {
+                reconnectTimeoutRef.current = null;
+                openSource();
+            }, delay);
+        };
+
         const openSource = () => {
             if (cancelled || document.visibilityState === 'hidden' || sourceRef.current) {
                 return;
             }
 
+            connectionStartTimeRef.current = Date.now();
             setStatus('connecting');
             const source = new EventSource('/api/procedures/price-list/updates');
             sourceRef.current = source;
@@ -53,7 +105,12 @@ export function usePriceListSSE(options: {
                 } catch {
                     // noop
                 }
+                consecutiveErrorsRef.current = 0;
                 setStatus('connected');
+                reportEvent('sse_connected', {
+                    endpoint: '/api/procedures/price-list/updates',
+                    connectLatencyMs: Math.max(0, Date.now() - connectionStartTimeRef.current),
+                });
             });
 
             source.addEventListener('price-list-updated', (event) => {
@@ -67,32 +124,24 @@ export function usePriceListSSE(options: {
             });
 
             source.onerror = () => {
+                const now = Date.now();
+                const backoffMs = computeBackoffMs();
+                consecutiveErrorsRef.current += 1;
                 setStatus('disconnected');
+                closeSource();
+                emitReconnectLoopTelemetryIfNeeded(now);
+                reportEvent('sse_error', {
+                    endpoint: '/api/procedures/price-list/updates',
+                    consecutiveErrors: consecutiveErrorsRef.current,
+                    visibilityState: document.visibilityState,
+                    nextReconnectBackoffMs: backoffMs,
+                });
+                scheduleReconnect('error');
             };
         };
 
         const cancelScheduledOpen = () => {
-            if (idleId !== null && 'cancelIdleCallback' in window) {
-                window.cancelIdleCallback(idleId);
-                idleId = null;
-            }
-            if (fallbackTimerId !== null) {
-                globalThis.clearTimeout(fallbackTimerId);
-                fallbackTimerId = null;
-            }
-        };
-
-        const scheduleOpen = () => {
-            cancelScheduledOpen();
-            if (document.visibilityState === 'hidden') {
-                return;
-            }
-
-            if ('requestIdleCallback' in window) {
-                idleId = window.requestIdleCallback(openSource, { timeout: 2500 });
-            } else {
-                fallbackTimerId = globalThis.setTimeout(openSource, 1800);
-            }
+            clearReconnectTimeout();
         };
 
         const handleVisibilityChange = () => {
@@ -102,15 +151,16 @@ export function usePriceListSSE(options: {
                 return;
             }
 
-            scheduleOpen();
+            scheduleReconnect('visibility');
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
-        scheduleOpen();
+        scheduleReconnect('initial');
 
         return () => {
             cancelled = true;
             cancelScheduledOpen();
+            clearReconnectTimeout();
             document.removeEventListener('visibilitychange', handleVisibilityChange);
             closeSource();
         };

@@ -20,11 +20,15 @@ export interface RateLimitEvent {
     kind: 'rate_limit';
     ipHashed: string;
     endpoint: string;
+    endpointCategory: string;
     method: string;
     tier: string;
+    authState: 'anonymous' | 'authenticated';
+    browserFamily: string;
     remainingTokens: number;
     retryAfterSeconds: number;
     source: string;
+    layer: 'middleware' | 'waf';
     geoCountry: string;
     timestamp: number;
 }
@@ -226,10 +230,14 @@ export function emitRateLimitSecurityEvent(
     log.warn('security_event:rate_limit', {
         route: 'security/aggregator',
         eventKind: 'rate_limit',
+        layer: event.layer,
         ipHashed: event.ipHashed,
         endpoint: event.endpoint,
+        endpointCategory: event.endpointCategory,
         method: event.method,
         tier: event.tier,
+        authState: event.authState,
+        browserFamily: event.browserFamily,
         remainingTokens: event.remainingTokens,
         retryAfterSeconds: event.retryAfterSeconds,
         source: event.source,

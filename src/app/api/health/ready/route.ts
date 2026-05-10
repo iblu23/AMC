@@ -1,7 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { pool, query, getCircuitBreakerStatus, POOL_MAX_CONNECTIONS } from '@/db/drizzle';
-import { getQueryPerformanceMetrics, getPoolUtilization } from '@/db/queryMonitor';
+import {
+    getDatabasePoolerConnectionHint,
+    getConnectionHostname,
+    isLocalDatabaseConnectionString,
+} from '@/db/connectionConfig';
+import {
+    getConnectionAcquisitionMetrics,
+    getPoolUtilization,
+    getQueryPerformanceMetrics,
+} from '@/db/queryMonitor';
+import { getDistributedCacheMetrics } from '@/lib/cache/distributed';
+import { getDistributedRateLimitMetrics } from '@/server/utils/distributedRateLimit';
+
+function resolveRawDatabaseUrl(): string | undefined {
+    const v =
+        process.env.DATABASE_URL ||
+        process.env.data_DATABASE_URL ||
+        process.env.POSTGRES_URL ||
+        process.env.data_POSTGRES_URL;
+    return v?.trim() || undefined;
+}
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,6 +47,45 @@ export const GET = withErrorHandling(
         requestCount++;
 
         const checks: Record<string, ReadinessCheck> = {};
+
+        const rawDbUrl = resolveRawDatabaseUrl();
+        const poolerHint = getDatabasePoolerConnectionHint(rawDbUrl);
+        const upstashConfigured = Boolean(
+            process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+        );
+        const wafMode = (process.env.WAF_MODE ?? 'monitor').trim().toLowerCase();
+
+        const dbHost = getConnectionHostname(rawDbUrl);
+        const looksLikeNeonHost = dbHost ? /\.neon\.tech$/i.test(dbHost) : false;
+
+        const prodMissingPooler =
+            Boolean(process.env.VERCEL) &&
+            process.env.VERCEL_ENV === 'production' &&
+            !!rawDbUrl &&
+            looksLikeNeonHost &&
+            !poolerHint.likelyPooler &&
+            !isLocalDatabaseConnectionString(rawDbUrl);
+
+        checks.capacityHints = {
+            status: 'ok',
+            details: {
+                databasePoolerLikely: poolerHint.likelyPooler,
+                databasePoolerDetail: poolerHint.detail,
+                distributedRateLimitConfigured: upstashConfigured,
+                wafMode,
+                vercelEnv: process.env.VERCEL_ENV ?? null,
+            },
+            ...(prodMissingPooler
+                ? {
+                      error:
+                          'Production Neon DATABASE_URL should use a pooler hostname for serverless — see ai-docs/concurrent-capacity-runbook.md',
+                  }
+                : {}),
+        };
+
+        if (prodMissingPooler) {
+            checks.capacityHints.status = 'error';
+        }
 
         // --- Neon pool ---
         const poolStart = performance.now();
@@ -182,6 +241,64 @@ export const GET = withErrorHandling(
                 : queryPerf.p95Ms > 500
                   ? { error: `p95 query latency warning: ${queryPerf.p95Ms}ms` }
                   : {}),
+        };
+
+        // --- Connection acquisition latency / queue pressure ---
+        const acquisition = getConnectionAcquisitionMetrics();
+        checks.connectionAcquisition = {
+            status:
+                acquisition.p95Ms > 1000 || acquisition.timeouts > 0
+                    ? 'error'
+                    : acquisition.p95Ms > 350
+                      ? 'error'
+                      : 'ok',
+            details: {
+                attempts: acquisition.attempts,
+                successes: acquisition.successes,
+                failures: acquisition.failures,
+                timeouts: acquisition.timeouts,
+                p50Ms: acquisition.p50Ms,
+                p95Ms: acquisition.p95Ms,
+                p99Ms: acquisition.p99Ms,
+                windowStartedAt: acquisition.windowStartedAt,
+                topSlowCount: acquisition.topSlow.length,
+            },
+            ...(acquisition.timeouts > 0
+                ? { error: `Connection acquisition timeouts observed: ${acquisition.timeouts}` }
+                : acquisition.p95Ms > 1000
+                  ? { error: `Connection acquisition p95 critical: ${acquisition.p95Ms}ms` }
+                  : acquisition.p95Ms > 350
+                    ? { error: `Connection acquisition p95 warning: ${acquisition.p95Ms}ms` }
+                    : {}),
+        };
+
+        // --- Distributed cache hit/miss telemetry ---
+        const cacheMetrics = getDistributedCacheMetrics();
+        checks.distributedCache = {
+            status: cacheMetrics.hitRatio < 0.2 && cacheMetrics.reads >= 100 ? 'error' : 'ok',
+            details: cacheMetrics,
+            ...(cacheMetrics.hitRatio < 0.2 && cacheMetrics.reads >= 100
+                ? {
+                      error: `Distributed cache hit ratio low: ${Math.round(cacheMetrics.hitRatio * 100)}%`,
+                  }
+                : {}),
+        };
+
+        // --- Distributed rate-limit fallback telemetry ---
+        const distributedRateLimitMetrics = getDistributedRateLimitMetrics();
+        checks.distributedRateLimit = {
+            status:
+                distributedRateLimitMetrics.errorFallbackCount > 20 &&
+                distributedRateLimitMetrics.windowRequests > 100
+                    ? 'error'
+                    : 'ok',
+            details: distributedRateLimitMetrics,
+            ...(distributedRateLimitMetrics.errorFallbackCount > 20 &&
+            distributedRateLimitMetrics.windowRequests > 100
+                ? {
+                      error: 'Distributed limiter frequently falling back to in-memory mode',
+                  }
+                : {}),
         };
 
         const allOk = Object.values(checks).every((c) => c.status === 'ok');

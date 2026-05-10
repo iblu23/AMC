@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 import { PerformanceProvider } from '@/lib/performance/PerformanceContext';
 import { ThemeConfigProvider } from '@/contexts/ThemeConfigContext';
 import { LoadingOverlayProvider } from '@/contexts/LoadingOverlayContext';
-import { useNavigationTracking, useLongTaskObservability } from '@/lib/observability';
+import { useNavigationTracking, useLongTaskObservability, useUnifiedWebVitals } from '@/lib/observability';
 
 /**
  * Post-FCP Providers Component
@@ -24,6 +24,7 @@ export function PostFcpProvidersContent({ children = null }: { children?: ReactN
     // Detailed observers are internally gated by observability env flags.
     useNavigationTracking();
     useLongTaskObservability();
+    useUnifiedWebVitals();
 
     return (
         <PerformanceProvider>

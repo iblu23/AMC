@@ -548,8 +548,8 @@
         "collapse": "Zuklappen"
     },
     "patients": {
-        "title": "Wichtige",
-        "titleHighlight": "Infos",
+        "title": "Patienten",
+        "titleHighlight": "Ratgeber",
         "items": {
             "prep": {
                 "title": "Vorbereitung",

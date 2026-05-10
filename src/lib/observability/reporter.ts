@@ -35,6 +35,8 @@ export interface UnifiedEvent {
         routeName: string;
         routePath: string;
         deviceType: 'mobile' | 'tablet' | 'desktop' | 'bot' | 'unknown';
+        /** Safari / Firefox / Chrome / edge / other — capacity observability only */
+        browserFamily?: string;
         connectionType: string;
         navigationType?: 'hard' | 'soft' | 'back_forward' | 'prerender' | 'unknown';
         locale?: string;
@@ -98,6 +100,19 @@ function detectDeviceType(): 'mobile' | 'tablet' | 'desktop' | 'bot' | 'unknown'
     return 'desktop';
 }
 
+/** Coarse browser bucket for capacity/RUM segmentation (no fingerprinting). */
+function detectBrowserFamily(): string {
+    if (typeof navigator === 'undefined') return 'unknown';
+
+    const ua = navigator.userAgent;
+    if (/\bEdg\//i.test(ua)) return 'edge';
+    if (/\bFirefox\//i.test(ua)) return 'firefox';
+    if (/\bCriOS\//i.test(ua)) return 'chrome';
+    if (/\bChrome\//i.test(ua)) return 'chrome';
+    if (/\bSafari\//i.test(ua) && !/\bChrome\//i.test(ua)) return 'safari';
+    return 'other';
+}
+
 /**
  * Derive route name from pathname (locale-neutral, lowercase).
  */
@@ -123,6 +138,7 @@ function buildClientContext(pathname?: string): UnifiedEvent['context'] {
             routeName: 'ssr',
             routePath: '/',
             deviceType: 'unknown',
+            browserFamily: 'unknown',
             connectionType: 'unknown',
             environment: (process.env.NODE_ENV || 'development') as
                 | 'development'
@@ -150,6 +166,7 @@ function buildClientContext(pathname?: string): UnifiedEvent['context'] {
         routeName: deriveRouteName(path),
         routePath: isSensitiveRoute ? path.split('?')[0] : path.split('?')[0],
         deviceType: detectDeviceType(),
+        browserFamily: detectBrowserFamily(),
         connectionType: conn.effectiveType || 'unknown',
         navigationType: navType as 'hard' | 'soft' | 'back_forward' | 'prerender' | 'unknown',
         locale,

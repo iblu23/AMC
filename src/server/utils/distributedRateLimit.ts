@@ -31,12 +31,45 @@ type SlidingWindowConfig = {
     windowSeconds: number;
 };
 
+type DistributedRateLimitMetrics = {
+    windowStartedAt: number;
+    windowRequests: number;
+    redisAllowed: number;
+    redisDenied: number;
+    memoryDenied: number;
+    errorFallbackCount: number;
+};
+
 // ---------------------------------------------------------------------------
 // Redis Rate Limiter Singleton (lazy)
 // ---------------------------------------------------------------------------
 
 let redisRateLimitInstance: Ratelimit | null = null;
 let redisInitAttempted = false;
+
+const DISTRIBUTED_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const globalForDistributedRateLimitMetrics = globalThis as unknown as {
+    __distributedRateLimitMetrics?: DistributedRateLimitMetrics;
+};
+
+function getMetricsStore(): DistributedRateLimitMetrics {
+    const now = Date.now();
+    const existing = globalForDistributedRateLimitMetrics.__distributedRateLimitMetrics;
+    if (existing && now - existing.windowStartedAt < DISTRIBUTED_RATE_LIMIT_WINDOW_MS) {
+        return existing;
+    }
+
+    const reset: DistributedRateLimitMetrics = {
+        windowStartedAt: now,
+        windowRequests: 0,
+        redisAllowed: 0,
+        redisDenied: 0,
+        memoryDenied: 0,
+        errorFallbackCount: 0,
+    };
+    globalForDistributedRateLimitMetrics.__distributedRateLimitMetrics = reset;
+    return reset;
+}
 
 function getRedisRateLimiter(): Ratelimit | null {
     if (redisInitAttempted) return redisRateLimitInstance;
@@ -192,12 +225,15 @@ export async function checkDistributedRateLimit(
     config: SlidingWindowConfig
 ): Promise<DistributedRateLimitResult> {
     pruneL1();
+    const metrics = getMetricsStore();
+    metrics.windowRequests += 1;
 
     const l1Key = `l1:${config.maxRequests}:${config.windowSeconds}:${identifier}`;
 
     // ── L1 fast-path ─────────────────────────────────────────────────────
     const l1Allowed = l1Check(l1Key, config.maxRequests, config.windowSeconds);
     if (!l1Allowed) {
+        metrics.memoryDenied += 1;
         return {
             allowed: false,
             retryAfterSeconds: Math.max(1, Math.ceil(config.windowSeconds / config.maxRequests)),
@@ -222,6 +258,11 @@ export async function checkDistributedRateLimit(
 
     try {
         const result = await limiter.limit(identifier);
+        if (result.success) {
+            metrics.redisAllowed += 1;
+        } else {
+            metrics.redisDenied += 1;
+        }
 
         return {
             allowed: result.success,
@@ -234,6 +275,7 @@ export async function checkDistributedRateLimit(
         };
     } catch (error) {
         // Redis unreachable — graceful degradation to in-memory
+        metrics.errorFallbackCount += 1;
         log.warn('Redis rate limit check failed — falling back to in-memory', {
             route: 'rateLimit/distributed',
             identifier: identifier.replace(/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/, '[IP]'),
@@ -296,4 +338,31 @@ export function _resetForTesting(): void {
     configuredLimiters.clear();
     redisRateLimitInstance = null;
     redisInitAttempted = false;
+    globalForDistributedRateLimitMetrics.__distributedRateLimitMetrics = undefined;
+}
+
+export function getDistributedRateLimitMetrics(): {
+    windowStartedAt: string;
+    windowRequests: number;
+    redisAllowed: number;
+    redisDenied: number;
+    memoryDenied: number;
+    errorFallbackCount: number;
+    redisDenyRatio: number;
+    fallbackRatio: number;
+} {
+    const metrics = getMetricsStore();
+    const safeRatio = (value: number) =>
+        metrics.windowRequests > 0 ? Number((value / metrics.windowRequests).toFixed(4)) : 0;
+
+    return {
+        windowStartedAt: new Date(metrics.windowStartedAt).toISOString(),
+        windowRequests: metrics.windowRequests,
+        redisAllowed: metrics.redisAllowed,
+        redisDenied: metrics.redisDenied,
+        memoryDenied: metrics.memoryDenied,
+        errorFallbackCount: metrics.errorFallbackCount,
+        redisDenyRatio: safeRatio(metrics.redisDenied),
+        fallbackRatio: safeRatio(metrics.errorFallbackCount),
+    };
 }

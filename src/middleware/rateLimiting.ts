@@ -84,6 +84,18 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         readBurstAllowance: 80,
         authenticatedReadBurstAllowance: 120,
     },
+    '/api/procedures/price-list': {
+        // Price list reads are high-frequency during filtering/currency changes.
+        // Keep sustained ceiling unchanged; add burst headroom to absorb short
+        // same-IP fan-out without broadening abuse envelope.
+        readLimit: 60,
+        writeLimit: 10,
+        authenticatedReadLimit: 120,
+        authenticatedWriteLimit: 24,
+        windowMs: 60_000,
+        readBurstAllowance: 40,
+        authenticatedReadBurstAllowance: 70,
+    },
     '/api/admin/exchange-rates/refresh': {
         readLimit: 2,
         writeLimit: 2,
@@ -211,6 +223,9 @@ export async function rateLimitMiddlewareAsync(request: NextRequest): Promise<Ne
 
     const clientIdentifier = getClientIdentifier(request);
     const requestTier = getRequestTier(request);
+    const authState = getAuthState(requestTier);
+    const browserFamily = detectBrowserFamilyFromRequest(request);
+    const endpointCategory = getEndpointCategory(pathname);
 
     const config = resolveConfig(pathname, requestTier);
     if (!config) return null;
@@ -233,10 +248,14 @@ export async function rateLimitMiddlewareAsync(request: NextRequest): Promise<Ne
                 pathname,
                 method: requestMethod,
                 tier: requestTier,
+                authState,
+                browserFamily,
+                endpointCategory,
                 clientIdentifier,
                 limit,
                 remaining: result.remaining,
                 source: result.source,
+                layer: 'middleware',
                 retryAfterSeconds: result.retryAfterSeconds,
                 geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
             });
@@ -248,6 +267,8 @@ export async function rateLimitMiddlewareAsync(request: NextRequest): Promise<Ne
                 tier: requestTier,
                 isRead: isReadRequest,
                 source: result.source,
+                endpointCategory,
+                layer: 'middleware',
             });
         }
     } catch {
@@ -278,6 +299,9 @@ export async function rateLimitDocumentRequestAsync(
 
     const clientIdentifier = getClientIdentifier(request);
     const requestTier = getRequestTier(request);
+    const authState = getAuthState(requestTier);
+    const browserFamily = detectBrowserFamilyFromRequest(request);
+    const endpointCategory = 'document';
     const limit = resolveLimit(DOCUMENT_ROUTE_LIMIT, true, requestTier);
     const windowSeconds = Math.max(1, Math.floor(DOCUMENT_ROUTE_LIMIT.windowMs / 1000));
 
@@ -294,10 +318,14 @@ export async function rateLimitDocumentRequestAsync(
                 pathname,
                 method: requestMethod,
                 tier: requestTier,
+                authState,
+                browserFamily,
+                endpointCategory,
                 clientIdentifier,
                 limit,
                 remaining: result.remaining,
                 source: result.source,
+                layer: 'middleware',
                 retryAfterSeconds: result.retryAfterSeconds,
                 geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
             });
@@ -309,6 +337,8 @@ export async function rateLimitDocumentRequestAsync(
                 tier: requestTier,
                 isRead: true,
                 source: result.source,
+                endpointCategory,
+                layer: 'middleware',
             });
         }
     } catch {
@@ -331,6 +361,9 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
 
     const clientIdentifier = getClientIdentifier(request);
     const requestTier = getRequestTier(request);
+    const authState = getAuthState(requestTier);
+    const browserFamily = detectBrowserFamilyFromRequest(request);
+    const endpointCategory = getEndpointCategory(pathname);
 
     const config = resolveConfig(pathname, requestTier);
     if (!config) return null;
@@ -361,10 +394,14 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
             pathname,
             method: requestMethod,
             tier: requestTier,
+            authState,
+            browserFamily,
+            endpointCategory,
             clientIdentifier,
             limit,
             remaining: 0,
             source: 'memory',
+            layer: 'middleware',
             retryAfterSeconds: result.retryAfterSeconds,
             geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
         });
@@ -376,6 +413,8 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
             tier: requestTier,
             isRead: isReadRequest,
             source: 'memory',
+            endpointCategory,
+            layer: 'middleware',
         });
     }
 
@@ -396,6 +435,9 @@ export function rateLimitDocumentRequest(request: NextRequest): NextResponse | n
 
     const clientIdentifier = getClientIdentifier(request);
     const requestTier = getRequestTier(request);
+    const authState = getAuthState(requestTier);
+    const browserFamily = detectBrowserFamilyFromRequest(request);
+    const endpointCategory = 'document';
     const limit = resolveLimit(DOCUMENT_ROUTE_LIMIT, true, requestTier);
     const burstAllowance =
         requestTier === 'authenticated'
@@ -416,10 +458,14 @@ export function rateLimitDocumentRequest(request: NextRequest): NextResponse | n
             pathname,
             method: requestMethod,
             tier: requestTier,
+            authState,
+            browserFamily,
+            endpointCategory,
             clientIdentifier,
             limit,
             remaining: 0,
             source: 'memory',
+            layer: 'middleware',
             retryAfterSeconds: result.retryAfterSeconds,
             geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
         });
@@ -431,6 +477,8 @@ export function rateLimitDocumentRequest(request: NextRequest): NextResponse | n
             tier: requestTier,
             isRead: true,
             source: 'memory',
+            endpointCategory,
+            layer: 'middleware',
         });
     }
 
@@ -477,6 +525,8 @@ function buildRateLimitResponse(opts: {
     tier: RequestTier;
     isRead: boolean;
     source: string;
+    endpointCategory: string;
+    layer: 'middleware';
 }): NextResponse {
     return NextResponse.json(
         {
@@ -497,6 +547,9 @@ function buildRateLimitResponse(opts: {
                 'X-RateLimit-Policy': opts.isRead ? 'public-read' : 'public-write',
                 'X-RateLimit-Algorithm':
                     opts.source === 'redis' ? 'sliding-window' : 'token-bucket',
+                'X-RateLimit-Source': opts.source,
+                'X-RateLimit-Layer': opts.layer,
+                'X-RateLimit-Endpoint-Category': opts.endpointCategory,
             },
         }
     );
@@ -543,10 +596,14 @@ type RateLimitTelemetryEvent = {
     pathname: string;
     method: string;
     tier: string;
+    authState: 'anonymous' | 'authenticated';
+    browserFamily: string;
+    endpointCategory: string;
     clientIdentifier: string;
     limit: number;
     remaining: number;
     source: string;
+    layer: 'middleware';
     retryAfterSeconds: number;
     geoCountry?: string;
 };
@@ -586,9 +643,13 @@ function emitRateLimitTelemetry(event: RateLimitTelemetryEvent): void {
 
     log.warn('rate_limit_exceeded', {
         route: 'rateLimit/telemetry',
+        layer: event.layer,
         endpoint: event.pathname,
+        endpointCategory: event.endpointCategory,
         method: event.method,
         tier: event.tier,
+        authState: event.authState,
+        browserFamily: event.browserFamily,
         client: hashedClient,
         limit: event.limit,
         remaining: event.remaining,
@@ -600,11 +661,15 @@ function emitRateLimitTelemetry(event: RateLimitTelemetryEvent): void {
     emitRateLimitSecurityEvent({
         ipHashed: hashedClient,
         endpoint: event.pathname,
+        endpointCategory: event.endpointCategory,
         method: event.method,
         tier: event.tier,
+        authState: event.authState,
+        browserFamily: event.browserFamily,
         remainingTokens: event.remaining,
         retryAfterSeconds: event.retryAfterSeconds,
         source: event.source,
+        layer: event.layer,
         geoCountry: event.geoCountry ?? 'unknown',
     });
 }
@@ -681,4 +746,36 @@ function getRequestTier(request: NextRequest): RequestTier {
     }
 
     return 'public';
+}
+
+function getAuthState(requestTier: RequestTier): 'anonymous' | 'authenticated' {
+    return requestTier === 'authenticated' ? 'authenticated' : 'anonymous';
+}
+
+function detectBrowserFamilyFromRequest(request: NextRequest): string {
+    const ua = request.headers.get('user-agent') ?? '';
+    if (/\bEdg\//i.test(ua)) return 'edge';
+    if (/\bFirefox\//i.test(ua)) return 'firefox';
+    if (/\bCriOS\//i.test(ua) || /\bChrome\//i.test(ua)) return 'chrome';
+    if (/\bSafari\//i.test(ua) && !/\bChrome\//i.test(ua)) return 'safari';
+    return 'other';
+}
+
+function getEndpointCategory(pathname: string): string {
+    if (pathname.startsWith('/api/auth/')) return 'auth';
+    if (pathname.startsWith('/api/admin/')) return 'admin';
+    if (pathname.startsWith('/api/procedures/price-list/updates')) return 'sse';
+    if (pathname.startsWith('/api/procedures/')) return 'procedures';
+    if (pathname.startsWith('/api/news/')) return 'news';
+    if (pathname.startsWith('/api/staff/')) return 'staff';
+    if (
+        pathname.startsWith('/api/contact') ||
+        pathname.startsWith('/api/bookings/consultation') ||
+        pathname.startsWith('/api/medical-travel/dossier/email')
+    ) {
+        return 'forms';
+    }
+    if (pathname.startsWith('/api/optimize-image') || pathname.includes('/upload')) return 'uploads';
+    if (pathname.startsWith('/api/health')) return 'health';
+    return 'api-other';
 }

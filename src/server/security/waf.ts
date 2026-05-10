@@ -277,7 +277,11 @@ const CF_API_RATE_LIMIT_EXEMPT_PREFIXES = [
     '/api/auth/login',
     '/api/dashboard',
     '/api/images/upload',
-    '/api/procedures',
+    // High-volume public pricing reads are additionally protected by
+    // middleware route-specific limits + SSE/flood rules; keep them out of
+    // the coarse aggregate provider-style bucket to reduce false positives.
+    '/api/procedures/price-list',
+    '/api/procedures/price-list/updates',
     // Image optimization is cache-immutable (1yr) and has dedicated per-IP
     // limits in the middleware + route handler — exclude it from the shared
     // aggregate API budget so gallery/page-load bursts don't 429 other calls.

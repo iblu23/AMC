@@ -2,6 +2,7 @@
 
 import { Profiler, useCallback, useEffect, type ReactNode } from 'react';
 import { initializeObservability } from '../../../lib/observability/init';
+import { setupClientHttpSignals, setupClientRuntimeSignals } from '@/lib/observability/integration';
 import { ObservabilityProvider, pushMetric } from '../../../lib/observability/store';
 
 const ENABLE_REACT_PROFILER =
@@ -11,6 +12,8 @@ const ENABLE_REACT_PROFILER =
 export function ObservabilityBootstrap({ children }: { children: ReactNode }) {
     useEffect(() => {
         initializeObservability();
+        setupClientHttpSignals();
+        setupClientRuntimeSignals();
     }, []);
 
     const onRender = useCallback(

@@ -168,6 +168,8 @@ const SEMI_DYNAMIC_API_PREFIXES = [
     '/api/sitemap',
     '/api/data',
 ];
+const SEMI_DYNAMIC_API_EXACT_PATHS = ['/api/news', '/api/staff', '/api/procedures'];
+const SEMI_DYNAMIC_API_EXCLUDED_PATHS = new Set<string>(['/api/procedures/price-list/updates']);
 const HASHED_ASSET_PATTERN = /(?:^|[._-])[a-f0-9]{8,}(?:[._-]|\.)/i;
 const WAF_AUDIT_LOG_HEADERS = process.env.WAF_AUDIT_LOG_HEADERS !== 'false';
 type PrefetchProfile = 'constrained' | 'standard' | 'aggressive';
@@ -292,8 +294,66 @@ function isProtectedApiPath(pathname: string): boolean {
     );
 }
 
+function detectBrowserFamilyFromRequest(request: NextRequest): string {
+    const ua = request.headers.get('user-agent') ?? '';
+    if (/\bEdg\//i.test(ua)) return 'edge';
+    if (/\bFirefox\//i.test(ua)) return 'firefox';
+    if (/\bCriOS\//i.test(ua) || /\bChrome\//i.test(ua)) return 'chrome';
+    if (/\bSafari\//i.test(ua) && !/\bChrome\//i.test(ua)) return 'safari';
+    return 'other';
+}
+
+function getRequestAuthState(request: NextRequest): 'anonymous' | 'authenticated' {
+    const authHeader = request.headers.get('authorization');
+    if (authHeader && authHeader.startsWith('Bearer ')) return 'authenticated';
+    if (request.cookies.get('admin_token')?.value) return 'authenticated';
+    return 'anonymous';
+}
+
+function getEndpointCategory(pathname: string): string {
+    if (!pathname.startsWith('/api')) return 'document';
+    if (pathname.startsWith('/api/auth/')) return 'auth';
+    if (pathname.startsWith('/api/admin/')) return 'admin';
+    if (pathname.startsWith('/api/procedures/price-list/updates')) return 'sse';
+    if (pathname.startsWith('/api/procedures/')) return 'procedures';
+    if (pathname.startsWith('/api/news/')) return 'news';
+    if (pathname.startsWith('/api/staff/')) return 'staff';
+    if (
+        pathname.startsWith('/api/contact') ||
+        pathname.startsWith('/api/bookings/consultation') ||
+        pathname.startsWith('/api/medical-travel/dossier/email')
+    ) {
+        return 'forms';
+    }
+    if (pathname.includes('/upload') || pathname.startsWith('/api/optimize-image')) return 'uploads';
+    if (pathname.startsWith('/api/health')) return 'health';
+    return 'api-other';
+}
+
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {
     return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function shouldUseSemiDynamicApiCache(request: NextRequest): boolean {
+    const { pathname, searchParams } = request.nextUrl;
+    if (SEMI_DYNAMIC_API_EXCLUDED_PATHS.has(pathname)) {
+        return false;
+    }
+
+    if (matchesPrefix(pathname, SEMI_DYNAMIC_API_PREFIXES)) {
+        return true;
+    }
+
+    if (!SEMI_DYNAMIC_API_EXACT_PATHS.includes(pathname)) {
+        return false;
+    }
+
+    // Preserve admin freshness and draft views as no-store to avoid stale-sensitive leakage.
+    if (searchParams.get('admin_fresh') === 'true' || searchParams.get('active_only') === 'false') {
+        return false;
+    }
+
+    return true;
 }
 
 function isVersionedStaticAsset(pathname: string): boolean {
@@ -736,6 +796,9 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
     }
 
     const wafDecision = evaluateWafRequest(request, { requestId, geoCountry });
+    const endpointCategory = getEndpointCategory(pathname);
+    const authState = getRequestAuthState(request);
+    const browserFamily = detectBrowserFamilyFromRequest(request);
 
     if (pathname.startsWith('/api')) {
         recordApiRequest();
@@ -753,6 +816,9 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
             route: pathname,
             requestId,
             method: request.method,
+            endpointCategory,
+            authState,
+            browserFamily,
             wafMode: wafDecision.mode,
             wafAction: wafDecision.action,
             wafScore: wafDecision.anomalyScore,
@@ -761,6 +827,25 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
             wafRateLimitSource: wafDecision.rateLimitSource,
             wafMatches: wafDecision.matches,
             geoCountry,
+        });
+    }
+
+    if (wafDecision.rateLimitSource || wafDecision.matches.some((match) => match.ruleId.startsWith('ddos-http-flood-'))) {
+        const floodRuleIds = wafDecision.matches
+            .filter((match) => match.ruleId.startsWith('ddos-http-flood-'))
+            .map((match) => match.ruleId);
+        log.warn('waf_throttle_event', {
+            route: pathname,
+            requestId,
+            method: request.method,
+            endpointCategory,
+            authState,
+            browserFamily,
+            wafMode: wafDecision.mode,
+            action: wafDecision.action,
+            rateLimitSource: wafDecision.rateLimitSource ?? null,
+            floodRuleIds,
+            retryAfterSeconds: wafDecision.retryAfterSeconds ?? null,
         });
     }
 
@@ -783,6 +868,9 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
             'x-request-id': requestId,
             'x-waf-action': wafDecision.action,
             'x-waf-score': String(wafDecision.anomalyScore),
+            'x-rate-limit-layer': 'waf',
+            'x-rate-limit-source': wafDecision.rateLimitSource ?? 'waf',
+            'x-rate-limit-endpoint-category': endpointCategory,
         });
 
         if (wafDecision.rateLimitSource) {
@@ -884,7 +972,7 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
                 CACHE_CONTROL.PRIVATE_SHORT_LIVED,
                 'Authorization, Cookie, x-request-id'
             );
-        } else if (matchesPrefix(pathname, SEMI_DYNAMIC_API_PREFIXES)) {
+        } else if (shouldUseSemiDynamicApiCache(request)) {
             applyCacheControl(
                 apiResponse.headers,
                 CACHE_CONTROL.SEMI_DYNAMIC_SWR,

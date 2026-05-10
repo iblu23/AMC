@@ -49,4 +49,6 @@ export {
     useReactQueryObservability,
     useLongTaskObservability,
     initializeObservability,
+    setupClientHttpSignals,
+    setupClientRuntimeSignals,
 } from './integration';

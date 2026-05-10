@@ -43,6 +43,43 @@ export function isLocalDatabaseConnectionString(connectionString: string): boole
     return LOCAL_DATABASE_HOSTS.has(parsed.hostname);
 }
 
+/**
+ * Non-secret hint for readiness probes: whether DATABASE_URL points at a typical
+ * Neon pooler hostname (`…-pooler…`) — serverless should prefer pooler endpoints.
+ */
+/** Parsed hostname from a Postgres URL, or null if invalid (never throws). */
+export function getConnectionHostname(connectionString: string | undefined): string | null {
+    if (!connectionString?.trim()) return null;
+    try {
+        const parsed = parseConnectionString(connectionString.trim());
+        return parsed?.hostname?.toLowerCase() ?? null;
+    } catch {
+        return null;
+    }
+}
+
+export function getDatabasePoolerConnectionHint(connectionString: string | undefined): {
+    likelyPooler: boolean;
+    detail: 'likely-pooler-hostname' | 'direct-or-unknown' | 'missing-url';
+} {
+    if (!connectionString?.trim()) {
+        return { likelyPooler: false, detail: 'missing-url' };
+    }
+
+    const parsed = parseConnectionString(connectionString.trim());
+    if (!parsed?.hostname) {
+        return { likelyPooler: false, detail: 'missing-url' };
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    const likelyPooler = host.includes('pooler');
+
+    return {
+        likelyPooler,
+        detail: likelyPooler ? 'likely-pooler-hostname' : 'direct-or-unknown',
+    };
+}
+
 export function normalizeDatabaseConnectionString(connectionString: string): string {
     if (isLocalDatabaseConnectionString(connectionString)) {
         return connectionString;

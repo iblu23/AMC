@@ -310,6 +310,9 @@ export function UnifiedPriceListClientIsland({
     const didTrackInitialCurrencyRef = useRef(false);
     const didTrackInitialDoctorRef = useRef(false);
     const currencyParamSnapshotForRefreshRef = useRef<string | undefined>(undefined);
+    const liveRefreshTimerRef = useRef<number | null>(null);
+    const latestLiveRevisionRef = useRef<number | null>(null);
+    const lastAppliedLiveRevisionRef = useRef<number | null>(null);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const procedureCategories: DbProcedureCategory[] = initialProcedureCategories;
 
@@ -463,6 +466,9 @@ export function UnifiedPriceListClientIsland({
             startRefreshTransition(() => {
                 router.refresh();
             });
+            if (latestLiveRevisionRef.current != null) {
+                lastAppliedLiveRevisionRef.current = latestLiveRevisionRef.current;
+            }
         } catch (error) {
             logger.warn('Live price-list refetch failed', { error });
         } finally {
@@ -472,9 +478,26 @@ export function UnifiedPriceListClientIsland({
         }
     }, [hideLiveUpdateNotice, router, showLiveUpdateNotice, startRefreshTransition]);
 
-    const onPriceListUpdated = useCallback(() => {
-        void handleLivePriceListUpdate();
-    }, [handleLivePriceListUpdate]);
+    const onPriceListUpdated = useCallback(
+        (payload: { revision: number }) => {
+            latestLiveRevisionRef.current = payload.revision;
+            const lastApplied = lastAppliedLiveRevisionRef.current;
+            if (lastApplied != null && payload.revision <= lastApplied) {
+                return;
+            }
+
+            if (liveRefreshTimerRef.current !== null) {
+                window.clearTimeout(liveRefreshTimerRef.current);
+            }
+
+            // Coalesce bursty update events (e.g. rapid admin edits) into one refresh.
+            liveRefreshTimerRef.current = window.setTimeout(() => {
+                liveRefreshTimerRef.current = null;
+                void handleLivePriceListUpdate();
+            }, 900);
+        },
+        [handleLivePriceListUpdate]
+    );
 
     const { status: liveStatus, lastRevision } = usePriceListSSE({
         enabled: hasHydrated,
@@ -490,6 +513,16 @@ export function UnifiedPriceListClientIsland({
     useEffect(() => {
         setLastRevision(lastRevision);
     }, [lastRevision, setLastRevision]);
+
+    useEffect(
+        () => () => {
+            if (liveRefreshTimerRef.current !== null) {
+                window.clearTimeout(liveRefreshTimerRef.current);
+                liveRefreshTimerRef.current = null;
+            }
+        },
+        []
+    );
 
     const handleCurrencyChange = useCallback(
         (currency: DisplayCurrency) => {
