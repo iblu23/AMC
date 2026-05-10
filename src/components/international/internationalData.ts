@@ -385,7 +385,7 @@ export const PILLAR_FAQS: FAQItem[] = [
     },
     {
         question: 'What post-operative care and accommodation options are available?',
-        answer: 'We offer premium recovery suites with 24/7 nursing care, or can arrange stays at partner hotels near the clinic. Companion accommodation is available for caregivers. All post-operative check-ups and follow-up care are included in your treatment plan.',
+        answer: 'We offer premium recovery suites with 24/7 nursing care, or can arrange stays at nearby hotels near the clinic. Companion accommodation is available for caregivers. All post-operative check-ups and follow-up care are included in your treatment plan.',
     },
     {
         question: 'How are follow-up appointments handled for international patients?',

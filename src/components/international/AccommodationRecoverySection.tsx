@@ -137,7 +137,7 @@ export default function AccommodationRecoverySection() {
                         </div>
                     </motion.div>
 
-                    {/* Partner Hotels */}
+                    {/* Nearby Hotels */}
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -159,13 +159,13 @@ export default function AccommodationRecoverySection() {
                                 className="font-serif text-xl font-medium mb-3"
                                 style={{ color: '#2d202c' }}
                             >
-                                Partner Hotels
+                                Nearby Hotels
                             </h3>
                             <p
                                 className="text-sm leading-relaxed mb-6"
                                 style={{ color: 'rgba(45, 32, 44, 0.65)' }}
                             >
-                                Carefully selected partner hotels near the clinic, offering special
+                                Carefully selected nearby hotels near the clinic, offering special
                                 rates for our surgical patients with comfort-focused amenities.
                             </p>
                             {TRAVEL_LOGISTICS.accommodation.partnerHotels.map((hotel, i) => (
