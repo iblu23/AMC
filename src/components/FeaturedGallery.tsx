@@ -412,28 +412,6 @@ const FeaturedGallery = () => {
                                     </div>
                                 </div>
                             )}
-
-                            {/* Mobile indicator row */}
-                            {count > 1 && (
-                                <div className="sm:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 backdrop-blur-md">
-                                    {images.map((_, i) => (
-                                        <button
-                                            key={i}
-                                            type="button"
-                                            onClick={() => setCurrent(i)}
-                                            aria-label={t('gallery.goToImage', {
-                                                index: i + 1,
-                                                defaultValue: 'Go to image {{index}}',
-                                            })}
-                                            className={`relative h-1.5 rounded-full transition-all duration-200 hover:scale-[1.15] ${
-                                                i === current
-                                                    ? 'w-7 bg-gradient-to-r from-[rgba(255,253,250,0.96)] to-[rgba(206,163,120,0.82)]'
-                                                    : 'w-1.5 bg-white/46 hover:bg-white/68'
-                                            }`}
-                                        />
-                                    ))}
-                                </div>
-                            )}
                         </>
                     )}
                 </div>

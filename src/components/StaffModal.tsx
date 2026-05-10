@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import {
@@ -172,16 +172,27 @@ const LangChip = ({ label }: { label: string }) => (
 // ─── Specialization tag ───────────────────────────────────────────────────────
 const SpecTag = ({ label }: { label: string }) => (
     <span
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold tracking-wide"
+        className="group inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold tracking-wide transition-all duration-200 ease-in-out"
         style={{
-            background: INSET_SURFACE,
-            border: '1px solid rgba(255,255,255,0.58)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.72)',
+            background:
+                'linear-gradient(140deg, rgba(255,255,255,0.76) 0%, rgba(248,241,235,0.62) 58%, rgba(243,232,219,0.58) 100%)',
+            border: '1px solid rgba(255,255,255,0.66)',
+            boxShadow:
+                'inset 0 1px 0 rgba(255,255,255,0.82), 0 8px 18px -14px rgba(63,33,46,0.34), 0 0 0 1px rgba(206,163,120,0.10)',
             color: '#3F212E',
             fontFamily: procedureDescriptionFontFamily,
         }}
     >
-        <Star className="w-3 h-3 flex-shrink-0" style={{ color: '#977C89' }} />
+        <span
+            className="h-2 w-2 rounded-full transition-all duration-200 ease-in-out group-hover:scale-110"
+            style={{
+                background:
+                    'linear-gradient(135deg, rgba(206,163,120,0.95) 0%, rgba(151,124,137,0.82) 100%)',
+                boxShadow: '0 0 10px rgba(206,163,120,0.34)',
+            }}
+            aria-hidden="true"
+        />
+        <Star className="h-3 w-3 flex-shrink-0" style={{ color: '#977C89' }} />
         {label}
     </span>
 );
@@ -277,6 +288,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     const [mounted, setMounted] = useState(false);
     const [showCertifications, setShowCertifications] = useState(false);
     const [rotatingImages, setRotatingImages] = useState<string[]>([]);
+    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
     const staffLayoutKey =
         selectedItem?.slug ||
@@ -324,6 +336,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
             window.removeEventListener('keydown', handleEsc);
         };
     }, [selectedItem, handleEsc]);
+
+    useEffect(() => {
+        if (!selectedItem) return;
+        requestAnimationFrame(() => {
+            if (scrollContainerRef.current) {
+                scrollContainerRef.current.scrollTop = 0;
+            }
+        });
+    }, [selectedItem]);
 
     if (!selectedItem || !mounted) return null;
 
@@ -410,6 +431,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                 {/* ── Scroll container + centering wrapper ── */}
                 <div
+                    ref={scrollContainerRef}
                     className="absolute inset-0 overflow-y-auto overscroll-contain"
                     onClick={onClose}
                     style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
@@ -420,7 +442,16 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                      * something to center against. Works in Chrome, Firefox,
                      * and Safari 14+.
                      */}
-                    <div className="flex min-h-full items-center justify-center p-3 sm:p-5 lg:p-8">
+                    <div
+                        data-testid="staff-modal-centering-wrapper"
+                        className="flex min-h-screen items-center justify-center p-3 sm:p-5 lg:p-8"
+                        style={
+                            {
+                                paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+                                paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+                            } as React.CSSProperties
+                        }
+                    >
 
                 {/* ── Modal container ── */}
                 <motion.div
@@ -721,7 +752,14 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                         {/* Specializations */}
                                         {specializations.length > 0 && (
                                             <GlassCard>
-                                                <div className="p-5 sm:p-6">
+                                                <div className="relative overflow-hidden p-5 sm:p-6">
+                                                    <div
+                                                        className="pointer-events-none absolute inset-0"
+                                                        style={{
+                                                            background:
+                                                                'radial-gradient(ellipse at 14% 4%, rgba(255,255,255,0.58) 0%, transparent 48%), radial-gradient(ellipse at 84% 100%, rgba(206,163,120,0.16) 0%, transparent 45%)',
+                                                        }}
+                                                    />
                                                     <SectionLabel
                                                         icon={Sparkles}
                                                         label={t(
@@ -733,13 +771,26 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 procedureDescriptionFontFamily,
                                                         }}
                                                     />
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {specializations.map((spec, index) => (
-                                                            <SpecTag
-                                                                key={`spec-${spec}-${index}`}
-                                                                label={spec}
-                                                            />
-                                                        ))}
+                                                    <div
+                                                        className="relative z-10 rounded-2xl p-3 sm:p-4"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(145deg, rgba(255,255,255,0.54) 0%, rgba(247,241,235,0.36) 100%)',
+                                                            border: '1px solid rgba(255,255,255,0.58)',
+                                                            boxShadow:
+                                                                'inset 0 1px 0 rgba(255,255,255,0.82), 0 12px 24px -18px rgba(63,33,46,0.24)',
+                                                        }}
+                                                    >
+                                                        <ul className="flex flex-wrap gap-2.5" aria-label={t(
+                                                            'staff.modal.specializations',
+                                                            'Specializations'
+                                                        )}>
+                                                            {specializations.map((spec, index) => (
+                                                                <li key={`spec-${spec}-${index}`}>
+                                                                    <SpecTag label={spec} />
+                                                                </li>
+                                                            ))}
+                                                        </ul>
                                                     </div>
                                                 </div>
                                             </GlassCard>
