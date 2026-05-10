@@ -30,6 +30,10 @@ export default function ScrollNarrativeSectionInner({
 }: ScrollNarrativeInnerProps) {
     const sectionRef = useRef<HTMLDivElement>(null);
     const depth = DEPTH_CONFIG[depthPlane];
+    const initialMotion = pin
+        ? { opacity: 0.2, y: revealOffset, z: depth.z * 0.5 }
+        : { opacity: 0.2, y: revealOffset };
+    const visibleMotion = pin ? { opacity: depth.opacityTo, y: 0, z: depth.z } : { opacity: depth.opacityTo, y: 0 };
 
     const inView = useInView(sectionRef, { amount: 0.25, once: true, margin: '-10% 0px -10% 0px' });
 
@@ -41,19 +45,15 @@ export default function ScrollNarrativeSectionInner({
         >
             <motion.div
                 className={pin ? 'sticky top-20' : ''}
-                initial={{ opacity: 0.2, y: revealOffset, z: depth.z * 0.5 }}
-                animate={
-                    inView
-                        ? { opacity: depth.opacityTo, y: 0, z: depth.z }
-                        : { opacity: 0.2, y: revealOffset, z: depth.z * 0.5 }
-                }
+                initial={initialMotion}
+                animate={inView ? visibleMotion : initialMotion}
                 transition={{
                     opacity: { duration: 0.5, ease: MOTION_EASING.standard },
                     y: { duration: 0.6, ease: MOTION_EASING.entrance },
-                    z: { ...MOTION_SPRINGS.responsive },
+                    ...(pin ? { z: { ...MOTION_SPRINGS.responsive } } : {}),
                 }}
                 style={{
-                    transformStyle: 'preserve-3d',
+                    transformStyle: pin ? 'preserve-3d' : 'flat',
                     pointerEvents: 'auto',
                 }}
             >

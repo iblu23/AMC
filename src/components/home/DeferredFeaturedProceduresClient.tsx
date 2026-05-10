@@ -4,11 +4,6 @@ import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import type { FeaturedProcedurePublic } from './featuredProceduresShared';
 
-type IdleCapableGlobal = typeof globalThis & {
-    requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
-    cancelIdleCallback?: (handle: number) => void;
-};
-
 function CarouselPlaceholder() {
     return (
         <div
@@ -48,62 +43,31 @@ export function DeferredFeaturedProceduresClient({
 }: DeferredFeaturedProceduresClientProps) {
     const [visible, setVisible] = useState(false);
     const hostRef = useRef<HTMLDivElement>(null);
-    const idleIdRef = useRef<number | null>(null);
-    const timeoutIdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
         const node = hostRef.current;
         if (!node) return;
 
-        const revealWhenIdle = () => {
-            if (visible) return;
-            const runReveal = () => {
-                startTransition(() => setVisible(true));
-            };
-            if (typeof window === 'undefined') {
-                runReveal();
-                return;
-            }
-            const idleGlobal = globalThis as IdleCapableGlobal;
-            if (typeof idleGlobal.requestIdleCallback === 'function') {
-                idleIdRef.current = idleGlobal.requestIdleCallback(() => runReveal(), {
-                    timeout: 1200,
-                });
-                return;
-            }
-            timeoutIdRef.current = globalThis.setTimeout(runReveal, 220);
-        };
+        const reveal = () => startTransition(() => setVisible(true));
 
         if (typeof IntersectionObserver === 'undefined') {
-            revealWhenIdle();
+            reveal();
             return;
         }
 
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries[0]?.isIntersecting) {
-                    revealWhenIdle();
                     observer.disconnect();
+                    reveal();
                 }
             },
-            { rootMargin: '0px 0px 160px 0px', threshold: 0.01 }
+            { rootMargin: '0px 0px 400px 0px', threshold: 0.01 }
         );
         observer.observe(node);
 
-        return () => {
-            observer.disconnect();
-            const idleGlobal = globalThis as IdleCapableGlobal;
-            if (
-                idleIdRef.current !== null &&
-                typeof idleGlobal.cancelIdleCallback === 'function'
-            ) {
-                idleGlobal.cancelIdleCallback(idleIdRef.current);
-            }
-            if (timeoutIdRef.current !== null) {
-                globalThis.clearTimeout(timeoutIdRef.current);
-            }
-        };
-    }, [visible]);
+        return () => observer.disconnect();
+    }, []);
 
     return (
         <div ref={hostRef}>

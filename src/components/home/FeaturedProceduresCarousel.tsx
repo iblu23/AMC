@@ -11,8 +11,9 @@ import {
     useState,
 } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SmartImage from '@/components/images/SmartImage';
@@ -25,6 +26,178 @@ import {
     type SupportedLocale,
     type FeaturedProcedurePublic,
 } from './featuredProceduresShared';
+
+// ─── Lightweight types for modal integration ──────────────────────────────────
+
+/**
+ * Minimal shape of the public `/api/procedures/[slug]` GET response used by the
+ * carousel modal. Kept local so the home bundle does not import the full adminApi
+ * module or the Procedure type.
+ */
+interface RawProcedureDetail {
+    slug: string;
+    name: string;
+    description?: string | null;
+    detailed_description?: string | null;
+    image_url?: string | null;
+    duration_minutes?: number | null;
+    requirements?: string | null;
+    preparations?: string | null;
+    contraindications?: string | null;
+    adverse_events?: string | null;
+    subcategory?: string | null;
+    treatment?: { duration?: string | null } | null;
+    assigned_staff?: Array<{
+        id: number;
+        name: string;
+        title?: string;
+        specialization?: string;
+        image_url?: string;
+    }>;
+    steps?: Array<{
+        id?: number;
+        title?: string;
+        instructions?: string;
+        image_url?: string;
+    }>;
+    mediaAssets?: Array<{
+        id: number;
+        mediaType: 'image' | 'video';
+        url: string;
+        cdnUrl?: string | null;
+        posterUrl?: string | null;
+        mimeType?: string;
+        originalName?: string | null;
+    }>;
+    normalizedFaqs?: Array<{ question: string; answer: string }>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    normalizedStructuredSections?: any[];
+}
+
+/**
+ * Matches the `ProcedureItemLike` interface consumed by `ProcedureModalBridge`.
+ * Defined here so the carousel does not depend on the bridge's internal types.
+ */
+interface ModalProcedureItem {
+    slug?: string;
+    title: string;
+    description: string;
+    longDescription?: string;
+    image?: string;
+    durationDisplay?: string;
+    duration?: number;
+    requirements?: string;
+    preparations?: string;
+    contraindications?: string;
+    adverseEvents?: string;
+    steps?: Array<{ id?: number; title?: string; instructions?: string; image_url?: string }>;
+    mediaAssets?: Array<{
+        id: number;
+        mediaType: 'image' | 'video';
+        url: string;
+        cdnUrl?: string | null;
+        posterUrl?: string | null;
+        mimeType?: string;
+        originalName?: string | null;
+    }>;
+    assignedStaff?: Array<{
+        id: number;
+        name: string;
+        title?: string;
+        specialization?: string;
+        image_url?: string;
+    }>;
+    faqs?: Array<{ question: string; answer: string }>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    structuredSections?: any[];
+}
+
+// ─── Dynamic import — modal chunk is loaded only when a card is first opened ──
+
+const ProcedureModalBridgeLazy = dynamic(
+    () => import('@/components/ProcedureModalBridge').then((mod) => mod.ProcedureModal),
+    { ssr: false, loading: () => null }
+);
+
+// ─── Public procedure fetch (no auth required for GET) ───────────────────────
+
+async function fetchProcedureForModal(
+    slug: string,
+    lang: string
+): Promise<RawProcedureDetail> {
+    const params = new URLSearchParams({ include_media: 'true' });
+    if (lang && lang !== 'pl') params.append('lang', lang);
+    const res = await fetch(`/api/procedures/${encodeURIComponent(slug)}?${params.toString()}`, {
+        headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) {
+        throw new Error(`Procedure fetch failed: ${res.status}`);
+    }
+    const json: { data?: RawProcedureDetail } | RawProcedureDetail = await res.json();
+    return ('data' in json && json.data ? json.data : json) as RawProcedureDetail;
+}
+
+function mapDetailToModalItem(
+    raw: RawProcedureDetail,
+    fallback: FeaturedProcedurePublic
+): ModalProcedureItem {
+    return {
+        slug: raw.slug ?? fallback.slug,
+        title: raw.name ?? fallback.name,
+        description: raw.description ?? fallback.description ?? '',
+        longDescription: raw.detailed_description ?? undefined,
+        image:
+            resolveMediaUrl(raw.image_url ?? '') ||
+            resolveMediaUrl(fallback.image_url ?? '') ||
+            undefined,
+        durationDisplay: raw.treatment?.duration?.trim() || undefined,
+        duration: raw.duration_minutes ?? fallback.duration_minutes ?? undefined,
+        requirements: raw.requirements ?? undefined,
+        preparations: raw.preparations ?? undefined,
+        contraindications: raw.contraindications ?? undefined,
+        adverseEvents: raw.adverse_events ?? undefined,
+        steps: (raw.steps ?? []).map((s) => ({
+            id: s.id,
+            title: s.title,
+            instructions: s.instructions,
+            image_url: resolveMediaUrl(s.image_url ?? '') || undefined,
+        })),
+        mediaAssets: (raw.mediaAssets ?? []).map((a) => ({
+            id: a.id,
+            mediaType: a.mediaType,
+            url: resolveMediaUrl(a.url) || a.url,
+            cdnUrl: a.cdnUrl ?? undefined,
+            posterUrl: a.posterUrl ?? undefined,
+            mimeType: a.mimeType,
+            originalName: a.originalName ?? undefined,
+        })),
+        assignedStaff: (raw.assigned_staff ?? []).map((s) => ({
+            id: s.id,
+            name: s.name,
+            title: s.title,
+            specialization: s.specialization,
+            image_url: resolveMediaUrl(s.image_url ?? '') || undefined,
+        })),
+        faqs: raw.normalizedFaqs ?? [],
+        structuredSections: raw.normalizedStructuredSections ?? [],
+    };
+}
+
+/** Optimistic preview built from the trimmed carousel data (no fetch required). */
+function buildOptimisticModalItem(procedure: FeaturedProcedurePublic): ModalProcedureItem {
+    return {
+        slug: procedure.slug,
+        title: procedure.name,
+        description: procedure.description ?? procedure.detailed_description ?? '',
+        image: resolveMediaUrl(procedure.image_url ?? '') || undefined,
+        duration: procedure.duration_minutes ?? undefined,
+        steps: [],
+        mediaAssets: [],
+        assignedStaff: [],
+        faqs: [],
+        structuredSections: [],
+    };
+}
 
 export type { FeaturedProcedurePublic };
 
@@ -66,11 +239,14 @@ function ProcedureCard({
     href,
     fallbackDescription,
     learnMoreLabel,
+    onCardOpen,
 }: {
     procedure: FeaturedProcedurePublic;
     href: string;
     fallbackDescription: string;
     learnMoreLabel: string;
+    /** When provided, clicking the card body opens the modal preview instead of navigating. */
+    onCardOpen?: () => void;
 }) {
     const description = clampDescription(
         procedure.description ?? procedure.detailed_description,
@@ -80,9 +256,39 @@ function ProcedureCard({
     const imageSrc = resolvedImage || '/images/procedures/general.png';
     const imageAlt = procedure.image_alt?.trim() || procedure.name;
     const category = (procedure.subcategory ?? procedure.category ?? '').trim();
+
+    const handleArticleKey = (e: KeyboardEvent<HTMLElement>) => {
+        if (onCardOpen && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onCardOpen();
+        }
+    };
+
     return (
         <article
-            className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] ring-0 ring-[rgba(91,59,74,0.22)] outline-none transition-shadow duration-300 ease-out hover:ring-2 hover:shadow-[0_20px_48px_-22px_rgba(63,33,46,0.22)] focus-within:ring-2 focus-within:ring-[rgba(91,59,74,0.55)] focus-within:ring-offset-2 focus-within:ring-offset-transparent"
+            /*
+             * Modal open pattern — event delegation on the article element:
+             *   • Click on card body → article onClick fires → modal opens.
+             *   • Click on "Learn more" Link → Link's onClick/onPointerDown calls
+             *     stopPropagation, so the event never reaches the article handler.
+             *     The Link navigates normally to the procedure page.
+             * No invisible overlay button: avoids stacking-context and scroll-container
+             * hit-testing ambiguities that were silently swallowing all card clicks.
+             */
+            onClick={onCardOpen}
+            onKeyDown={handleArticleKey}
+            tabIndex={onCardOpen ? 0 : undefined}
+            role={onCardOpen ? 'button' : undefined}
+            aria-label={onCardOpen ? procedure.name : undefined}
+            className={[
+                'group/card relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem]',
+                'ring-0 ring-[rgba(91,59,74,0.22)] outline-none transition-shadow duration-300 ease-out',
+                'hover:ring-2 hover:shadow-[0_20px_48px_-22px_rgba(63,33,46,0.22)]',
+                'focus-within:ring-2 focus-within:ring-[rgba(91,59,74,0.55)] focus-within:ring-offset-2 focus-within:ring-offset-transparent',
+                onCardOpen
+                    ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent'
+                    : '',
+            ].join(' ')}
             style={{
                 background: CARD_GLASS_BG,
                 backdropFilter: 'blur(28px) saturate(1.55) brightness(1.02)',
@@ -175,7 +381,6 @@ function ProcedureCard({
                     href={href}
                     prefetch={false}
                     data-bp="featured-procedure-cta"
-                    onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => event.stopPropagation()}
                     className="relative z-[40] inline-flex min-h-[2.75rem] shrink-0 cursor-pointer pointer-events-auto touch-manipulation items-center gap-2 rounded-full border border-[rgba(91,59,74,0.22)] bg-[rgba(255,253,250,0.62)] px-4 py-2 text-sm font-semibold leading-none text-[rgb(91,59,74)] shadow-[0_1px_0_rgba(255,255,255,0.72)_inset] transition-all duration-200 ease-in-out hover:border-[rgba(91,59,74,0.38)] hover:bg-[rgba(255,253,250,0.92)] hover:gap-2.5 hover:shadow-[0_10px_26px_-14px_rgba(63,33,46,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.45)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent group-hover/card:border-[rgba(91,59,74,0.35)] group-hover/card:bg-[rgba(255,253,250,0.88)]"
                     aria-label={`${learnMoreLabel} — ${procedure.name}`}
@@ -198,11 +403,50 @@ export function FeaturedProceduresCarousel({
     localizedBasePath,
 }: FeaturedProceduresCarouselProps) {
     const t = useTranslations('home.recommended');
+    const locale = useLocale();
     const trackRef = useRef<HTMLDivElement>(null);
     const [activeIndex, setActiveIndex] = useState(0);
     const reducedMotion = useReducedMotion();
     const headingId = useId();
+    const trackId = useId();
     const liveRegionId = useId();
+
+    // ─── Modal state ──────────────────────────────────────────────────────────
+    const [selectedProcedure, setSelectedProcedure] = useState<ModalProcedureItem | null>(null);
+    const [loadingDetail, setLoadingDetail] = useState(false);
+    const latestModalRequestRef = useRef(0);
+
+    const handleCardOpen = useCallback(
+        (procedure: FeaturedProcedurePublic) => {
+            const requestId = ++latestModalRequestRef.current;
+
+            // Optimistic open: show basic card data immediately so the modal appears
+            // on the same frame as the click (zero-latency perceived response).
+            setSelectedProcedure(buildOptimisticModalItem(procedure));
+            setLoadingDetail(true);
+
+            fetchProcedureForModal(procedure.slug, locale)
+                .then((raw) => {
+                    if (latestModalRequestRef.current !== requestId) return;
+                    setSelectedProcedure(mapDetailToModalItem(raw, procedure));
+                })
+                .catch(() => {
+                    // Optimistic data is still shown; detail-loading ends gracefully.
+                })
+                .finally(() => {
+                    if (latestModalRequestRef.current === requestId) {
+                        setLoadingDetail(false);
+                    }
+                });
+        },
+        [locale]
+    );
+
+    const handleModalClose = useCallback(() => {
+        latestModalRequestRef.current++;
+        setSelectedProcedure(null);
+        setLoadingDetail(false);
+    }, []);
 
     const items = useMemo(
         () =>
@@ -218,7 +462,6 @@ export function FeaturedProceduresCarousel({
     const previousLabel = t('carousel.previous');
     const nextLabel = t('carousel.next');
     const carouselLabel = t('carousel.label');
-    const canLoop = items.length > 1;
 
     const updateScrollState = useCallback(() => {
         const node = trackRef.current;
@@ -373,50 +616,49 @@ export function FeaturedProceduresCarousel({
                 {carouselLabel}
             </h3>
 
-            <div className="relative z-10">
-                <div
-                    ref={trackRef}
-                    role="group"
-                    tabIndex={0}
-                    onKeyDown={handleKeyDown}
-                    className="featured-procedures-track min-w-0 flex-1 flex gap-5 sm:gap-6 lg:gap-7 overflow-x-auto scroll-smooth pb-6 px-1 sm:px-2 outline-none focus-visible:[box-shadow:0_0_0_2px_rgba(91,59,74,0.45)] rounded-[1.75rem] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-default"
-                    style={trackStyle}
-                    aria-live="off"
-                >
-                    {items.map((procedure, index) => {
-                        const href = buildLocalizedHref(localizedBasePath, procedure.slug);
-                        const initial = reducedMotion ? false : { opacity: 0, y: 18 };
-                        const animate = reducedMotion
-                            ? { opacity: 1, y: 0 }
-                            : { opacity: 1, y: 0 };
-                        return (
-                            <motion.div
-                                key={procedure.id}
-                                data-carousel-card
-                                role="group"
-                                aria-roledescription="slide"
-                                aria-label={`${index + 1} / ${items.length}: ${procedure.name}`}
-                                initial={initial}
-                                whileInView={animate}
-                                viewport={{ once: true, amount: 0.25 }}
-                                transition={{
-                                    duration: 0.55,
-                                    delay: Math.min(index * 0.06, 0.3),
-                                    ease: MOTION_EASING.entrance,
-                                }}
-                                className="snap-center shrink-0 first:pl-2 last:pr-2 w-[min(82%,20rem)] xs:w-[min(76%,20.5rem)] sm:w-[min(52%,21rem)] md:w-[min(40%,21.5rem)] lg:w-[min(32%,22rem)] xl:w-[min(26%,22.5rem)] 2xl:w-[min(22%,23rem)]"
-                            >
-                                <ProcedureCard
-                                    procedure={procedure}
-                                    href={href}
-                                    fallbackDescription={fallbackDescription}
-                                    learnMoreLabel={learnMoreLabel}
-                                />
-                            </motion.div>
-                        );
-                    })}
-                </div>
-
+            <div
+                id={trackId}
+                ref={trackRef}
+                role="group"
+                tabIndex={0}
+                onKeyDown={handleKeyDown}
+                className="featured-procedures-track min-w-0 flex-1 flex gap-5 sm:gap-6 lg:gap-7 overflow-x-auto scroll-smooth pb-6 px-1 sm:px-2 outline-none focus-visible:[box-shadow:0_0_0_2px_rgba(91,59,74,0.45)] rounded-[1.75rem] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                style={trackStyle}
+                aria-live="off"
+            >
+                {items.map((procedure, index) => {
+                    const href = buildLocalizedHref(localizedBasePath, procedure.slug);
+                    const initial = reducedMotion ? false : { opacity: 0, y: 18 };
+                    const animate = reducedMotion
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 1, y: 0 };
+                    return (
+                        <motion.div
+                            key={procedure.id}
+                            data-carousel-card
+                            role="group"
+                            aria-roledescription="slide"
+                            aria-label={`${index + 1} / ${items.length}: ${procedure.name}`}
+                            initial={initial}
+                            whileInView={animate}
+                            viewport={{ once: true, amount: 0.25 }}
+                            transition={{
+                                duration: 0.55,
+                                delay: Math.min(index * 0.06, 0.3),
+                                ease: MOTION_EASING.entrance,
+                            }}
+                            className="snap-center shrink-0 first:pl-2 last:pr-2 w-[min(82%,20rem)] xs:w-[min(76%,20.5rem)] sm:w-[min(52%,21rem)] md:w-[min(40%,21.5rem)] lg:w-[min(32%,22rem)] xl:w-[min(26%,22.5rem)] 2xl:w-[min(22%,23rem)]"
+                        >
+                            <ProcedureCard
+                                procedure={procedure}
+                                href={href}
+                                fallbackDescription={fallbackDescription}
+                                learnMoreLabel={learnMoreLabel}
+                                onCardOpen={() => handleCardOpen(procedure)}
+                            />
+                        </motion.div>
+                    );
+                })}
             </div>
 
             {/* Pagination dots */}
@@ -425,10 +667,9 @@ export function FeaturedProceduresCarousel({
                     <button
                         type="button"
                         aria-label={previousLabel}
-                        aria-controls={liveRegionId}
+                        aria-controls={trackId}
                         onClick={() => scrollByDirection(-1)}
-                        disabled={!canLoop}
-                        className="hidden sm:flex shrink-0 group/btn relative z-20 h-11 w-11 cursor-pointer pointer-events-auto touch-manipulation select-none items-center justify-center rounded-full transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                        className="hidden sm:flex shrink-0 group/btn relative z-20 h-11 w-11 cursor-pointer pointer-events-auto touch-manipulation select-none items-center justify-center rounded-full transition-all duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
                         style={{
                             background: NAV_BUTTON_GLASS,
                             backdropFilter: 'blur(20px) saturate(1.5)',
@@ -476,10 +717,9 @@ export function FeaturedProceduresCarousel({
                     <button
                         type="button"
                         aria-label={nextLabel}
-                        aria-controls={liveRegionId}
+                        aria-controls={trackId}
                         onClick={() => scrollByDirection(1)}
-                        disabled={!canLoop}
-                        className="hidden sm:flex shrink-0 group/btn relative z-20 h-11 w-11 cursor-pointer pointer-events-auto touch-manipulation select-none items-center justify-center rounded-full transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                        className="hidden sm:flex shrink-0 group/btn relative z-20 h-11 w-11 cursor-pointer pointer-events-auto touch-manipulation select-none items-center justify-center rounded-full transition-all duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(91,59,74,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
                         style={{
                             background: NAV_BUTTON_GLASS,
                             backdropFilter: 'blur(20px) saturate(1.5)',
@@ -504,6 +744,15 @@ export function FeaturedProceduresCarousel({
                     ? `${activeIndex + 1} / ${items.length}: ${items[activeIndex]!.name}`
                     : ''}
             </p>
+
+            {/* Procedure detail modal — lazily loaded; portal-rendered to document.body */}
+            {selectedProcedure ? (
+                <ProcedureModalBridgeLazy
+                    selectedItem={selectedProcedure}
+                    onClose={handleModalClose}
+                    loading={loadingDetail}
+                />
+            ) : null}
         </section>
     );
 }
