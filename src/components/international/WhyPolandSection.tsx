@@ -38,7 +38,7 @@ const ADVANTAGES = [
         icon: '🏨',
         title: 'Premium Recovery Experience',
         description:
-            'Private recovery suites with 24/7 nursing care. Partner hotel arrangements with special medical guest rates. Five-star hospitality throughout your healing journey.',
+            'Private recovery suites with 24/7 nursing care. Nearby hotel arrangements with special medical guest rates. Five-star hospitality throughout your healing journey.',
     },
     {
         icon: '🎓',

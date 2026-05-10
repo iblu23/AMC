@@ -67,7 +67,7 @@ const JOURNEY_STEPS = [
             'Recover in comfort with premium accommodation options and attentive nursing care. We have designed every detail for your optimal healing.',
         details: [
             'Private recovery suites with 24/7 nursing care available',
-            'Partner hotel arrangements at special medical guest rates',
+            'Nearby hotel arrangements at special medical guest rates',
             'Companion accommodation options for caregivers',
             'Daily post-operative check-ups with your surgeon',
             'Nutritional guidance and pain management protocols',

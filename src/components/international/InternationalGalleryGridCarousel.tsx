@@ -6,10 +6,7 @@ import Image from 'next/image';
 import { useSectionPhotos } from '@/hooks/useGallerySections';
 import { useSectionBackground } from '@/hooks/useSectionBackground';
 import { COUNTRY_CONFIG, type CountryCode } from './internationalData';
-import {
-    buildOptimizedImageUrl,
-    normalizeImageSource,
-} from '@/utils/responsiveImageUrl';
+import { buildOptimizedImageUrl, normalizeImageSource } from '@/utils/responsiveImageUrl';
 
 const DEFAULT_SECTION_KEY = 'international_plastic_surgery_poland';
 const DEFAULT_BACKGROUND_PAGE_KEY = 'international-plastic-surgery-poland';
@@ -53,6 +50,8 @@ export default function InternationalGalleryGridCarousel({
           };
 
     const { photos, loading: sectionLoading } = useSectionPhotos(galleryConfig.sectionKey);
+    const { photos: featuredPhotos, loading: featuredLoading } = useSectionPhotos('home_featured');
+    const { photos: teamPhotos, loading: teamLoading } = useSectionPhotos('home_team');
     const { backgroundUrl } = useSectionBackground(galleryConfig.pageKey);
     const [activeIndex, setActiveIndex] = useState(0);
     const [isHovering, setIsHovering] = useState(false);
@@ -75,8 +74,55 @@ export default function InternationalGalleryGridCarousel({
         [photos]
     );
 
-    const items = sectionItems;
-    const loading = sectionLoading;
+    const featuredItems = useMemo(
+        () =>
+            featuredPhotos
+                .map((photo) => {
+                    const source = normalizeImageSource(photo.url);
+                    if (!source) return null;
+                    return {
+                        id: photo.id,
+                        url: source,
+                        alt: photo.alt_text || photo.original_name || 'Art Medical Center',
+                        width: photo.width ?? 1280,
+                        height: photo.height ?? 860,
+                    } satisfies GalleryItem;
+                })
+                .filter((item): item is GalleryItem => item !== null),
+        [featuredPhotos]
+    );
+
+    const teamItems = useMemo(
+        () =>
+            teamPhotos
+                .map((photo) => {
+                    const source = normalizeImageSource(photo.url);
+                    if (!source) return null;
+                    return {
+                        id: photo.id,
+                        url: source,
+                        alt: photo.alt_text || photo.original_name || 'Art Medical Center',
+                        width: photo.width ?? 1280,
+                        height: photo.height ?? 860,
+                    } satisfies GalleryItem;
+                })
+                .filter((item): item is GalleryItem => item !== null),
+        [teamPhotos]
+    );
+
+    const items = useMemo(() => {
+        const seen = new Set<string>();
+        const merged = [...sectionItems, ...featuredItems, ...teamItems];
+
+        return merged.filter((item) => {
+            const key = item.url;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }, [sectionItems, featuredItems, teamItems]);
+
+    const loading = sectionLoading || featuredLoading || teamLoading;
 
     useEffect(() => {
         if (items.length === 0) {
@@ -134,7 +180,7 @@ export default function InternationalGalleryGridCarousel({
                         style={{ color: '#2d202c' }}
                     >
                         {country
-                            ? `${COUNTRY_CONFIG[country].name} Patient Results & Recovery Experience`
+                            ? `What ${COUNTRY_CONFIG[country].name} Patients can excpect`
                             : 'Clinic Results & Recovery Experience'}
                     </motion.h2>
                 </div>
