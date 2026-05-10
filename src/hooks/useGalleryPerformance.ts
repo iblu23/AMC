@@ -18,7 +18,7 @@ export interface GalleryPerformanceConfig {
 const GALLERY_CONFIG_BY_TIER: Record<HardwareTier, GalleryPerformanceConfig> = {
     high: {
         shouldShowCarousel: true,
-        maxVisibleImages: 6,
+        maxVisibleImages: 10,
         animationDurationScale: 1.0,
         useGlassmorphism: true,
         loadingStrategy: 'eager',
@@ -29,7 +29,7 @@ const GALLERY_CONFIG_BY_TIER: Record<HardwareTier, GalleryPerformanceConfig> = {
     },
     mid: {
         shouldShowCarousel: true,
-        maxVisibleImages: 4,
+        maxVisibleImages: 10,
         animationDurationScale: 0.8,
         useGlassmorphism: true,
         loadingStrategy: 'lazy',
@@ -40,7 +40,7 @@ const GALLERY_CONFIG_BY_TIER: Record<HardwareTier, GalleryPerformanceConfig> = {
     },
     low: {
         shouldShowCarousel: true,
-        maxVisibleImages: 3,
+        maxVisibleImages: 10,
         animationDurationScale: 0.6,
         useGlassmorphism: true,
         loadingStrategy: 'progressive',
@@ -53,7 +53,7 @@ const GALLERY_CONFIG_BY_TIER: Record<HardwareTier, GalleryPerformanceConfig> = {
 
 const DEFAULT_CONFIG: GalleryPerformanceConfig = {
     shouldShowCarousel: true,
-    maxVisibleImages: 4,
+    maxVisibleImages: 10,
     animationDurationScale: 0.8,
     useGlassmorphism: true,
     loadingStrategy: 'lazy',

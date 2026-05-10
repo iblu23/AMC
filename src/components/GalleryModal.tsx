@@ -42,6 +42,7 @@ export const GalleryModal = ({
             previousFocusRef.current = document.activeElement;
             setTimeout(() => closeButtonRef.current?.focus(), 100);
             document.body.style.overflow = 'hidden';
+            modalRef.current?.scrollTo({ top: 0, behavior: 'auto' });
         }
 
         return () => {
@@ -103,7 +104,7 @@ export const GalleryModal = ({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[10000] overflow-y-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-10"
+                className="amc-modal-overlay fixed inset-0 z-[10000] overflow-y-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-10"
                 style={{
                     background:
                         'radial-gradient(circle at top, rgba(255,255,255,0.58) 0%, rgba(244,237,230,0.42) 24%, rgba(228,221,226,0.28) 48%, rgba(46,25,43,0.68) 100%)',
@@ -151,7 +152,7 @@ export const GalleryModal = ({
 
                 <div className="photo-fx-sparkles absolute inset-0 pointer-events-none opacity-20" />
 
-                <div className="relative z-10 flex min-h-full items-center justify-center">
+                <div className="relative z-10 flex min-h-full items-start justify-center sm:items-center">
                     <motion.div
                         initial={
                             prefersReducedMotion
