@@ -19,9 +19,6 @@ import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/pe
 const AUTOPLAY_MS = 5600;
 const DRAG_THRESHOLD = 52;
 
-const TEAM_GALLERY_LINE_GRAD =
-    'linear-gradient(90deg, transparent 0%, rgba(174,145,157,0.45) 12%, rgba(151,124,137,0.45) 40%, rgba(119,82,98,0.45) 60%, rgba(91,59,74,0.45) 84%, transparent 100%)';
-
 const GalleryModal = lazy(() =>
     import('./GalleryModal').then((mod) => ({ default: mod.GalleryModal }))
 );
@@ -130,24 +127,6 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     return (
         <LayoutGroup id="team-gallery-shared-elements">
             <div className="mt-10 sm:mt-12 w-full">
-                {/* Section header */}
-                <div className="flex items-center justify-center gap-3 mb-5 sm:mb-6">
-                    <div
-                        className="h-px flex-1 max-w-[72px]"
-                        style={{ background: TEAM_GALLERY_LINE_GRAD }}
-                    />
-                    <p
-                        className="text-xs uppercase font-medium"
-                        style={{ letterSpacing: '0.22em', color: 'rgba(46,25,43,0.55)' }}
-                    >
-                        {t('home.team.label')}
-                    </p>
-                    <div
-                        className="h-px flex-1 max-w-[72px]"
-                        style={{ background: TEAM_GALLERY_LINE_GRAD }}
-                    />
-                </div>
-
                 {/* Gallery panel */}
                 <motion.div
                     ref={sectionRef}

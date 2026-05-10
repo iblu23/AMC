@@ -572,6 +572,7 @@
     "gallery": {
         "title": "Nasza",
         "titleHighlight": "Galeria",
+        "featuredLabel": "WNĘTRZA AMC",
         "view": "Zobacz",
         "emptySectionPhotos": "Brak zdjęć w tej sekcji",
         "emptySections": "Brak sekcji galerii.",
