@@ -56,8 +56,8 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
         const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
         const baseUrl = resolveBaseUrl();
         const response = await fetch(
-            `${baseUrl}/api/news?page=1&limit=6&published_only=true&featured=true${langParam}`,
-            { next: { revalidate: 300, tags: ['news-public', 'news-featured'] } }
+            `${baseUrl}/api/news?page=1&limit=10&published_only=true${langParam}`,
+            { next: { revalidate: 300, tags: ['news-public'] } }
         );
         if (!response.ok) return [];
         const payload = (await response.json()) as NewsApiPayload;
