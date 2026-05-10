@@ -6,10 +6,7 @@ import { motion, AnimatePresence, LayoutGroup, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
-import {
-    buildOptimizedImageUrl,
-    normalizeImageSource,
-} from '../utils/responsiveImageUrl';
+import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
 import {
     FEATURED_GALLERY_BACKGROUND_TRANSFORM,
     FEATURED_GALLERY_FRAME_ASPECT_RATIO,
@@ -69,7 +66,13 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     const getBackgroundImageSrc = useCallback(
         (image: (typeof images)[number]) =>
             image.thumbnailUrl ||
-            buildOptimizedImageUrl(image.url, 960, 'webp', 35, FEATURED_GALLERY_BACKGROUND_TRANSFORM),
+            buildOptimizedImageUrl(
+                image.url,
+                960,
+                'webp',
+                35,
+                FEATURED_GALLERY_BACKGROUND_TRANSFORM
+            ),
         []
     );
 
@@ -86,9 +89,20 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                 }
                 return;
             }
-            if (event.key === 'ArrowRight') { event.preventDefault(); next(); return; }
-            if (event.key === 'ArrowLeft') { event.preventDefault(); prev(); return; }
-            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCurrent(); }
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                next();
+                return;
+            }
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                prev();
+                return;
+            }
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openCurrent();
+            }
         },
         [count, next, prev, openCurrent]
     );
@@ -106,7 +120,10 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     }, [count, next, isInteracting, shouldReduceAnimations]);
 
     useEffect(() => {
-        if (loading) { markComponentSkeleton('team-gallery'); return; }
+        if (loading) {
+            markComponentSkeleton('team-gallery');
+            return;
+        }
         markComponentReveal('team-gallery');
     }, [loading]);
 
@@ -115,14 +132,20 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
             <div className="mt-10 sm:mt-12 w-full">
                 {/* Section header */}
                 <div className="flex items-center justify-center gap-3 mb-5 sm:mb-6">
-                    <div className="h-px flex-1 max-w-[72px]" style={{ background: TEAM_GALLERY_LINE_GRAD }} />
+                    <div
+                        className="h-px flex-1 max-w-[72px]"
+                        style={{ background: TEAM_GALLERY_LINE_GRAD }}
+                    />
                     <p
                         className="text-xs uppercase font-medium"
                         style={{ letterSpacing: '0.22em', color: 'rgba(46,25,43,0.55)' }}
                     >
                         {t('home.team.label')}
                     </p>
-                    <div className="h-px flex-1 max-w-[72px]" style={{ background: TEAM_GALLERY_LINE_GRAD }} />
+                    <div
+                        className="h-px flex-1 max-w-[72px]"
+                        style={{ background: TEAM_GALLERY_LINE_GRAD }}
+                    />
                 </div>
 
                 {/* Gallery panel */}
@@ -135,8 +158,14 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                     aria-label={t('home.team.galleryLabel', { defaultValue: 'Team gallery' })}
                     tabIndex={0}
                     initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
-                    animate={shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={shouldReduceAnimations ? undefined : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    animate={
+                        shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}
+                    }
+                    transition={
+                        shouldReduceAnimations
+                            ? undefined
+                            : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                    }
                     onMouseEnter={() => setIsInteracting(true)}
                     onMouseLeave={() => setIsInteracting(false)}
                     onFocusCapture={() => setIsInteracting(true)}
@@ -145,7 +174,9 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                 >
                     <div className="sr-only" aria-live="polite">
                         {count > 0
-                            ? t('gallery.status', { defaultValue: `Image ${current + 1} of ${count}` })
+                            ? t('gallery.status', {
+                                  defaultValue: `Image ${current + 1} of ${count}`,
+                              })
                             : t('gallery.empty', { defaultValue: 'No gallery images available' })}
                     </div>
 
@@ -223,9 +254,17 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                     <motion.div
                                         key={current}
                                         className="absolute inset-0 w-full h-full"
-                                        initial={shouldReduceAnimations ? false : { opacity: 0, scale: 1.02 }}
+                                        initial={
+                                            shouldReduceAnimations
+                                                ? false
+                                                : { opacity: 0, scale: 1.02 }
+                                        }
                                         animate={{ opacity: 1, scale: 1 }}
-                                        exit={shouldReduceAnimations ? undefined : { opacity: 0, scale: 0.985 }}
+                                        exit={
+                                            shouldReduceAnimations
+                                                ? undefined
+                                                : { opacity: 0, scale: 0.985 }
+                                        }
                                         transition={
                                             shouldReduceAnimations
                                                 ? undefined
@@ -237,8 +276,13 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                         dragElastic={0.08}
                                         whileDrag={{ cursor: 'grabbing' }}
                                         onDragEnd={(_, info) => {
-                                            if (info.offset.x <= -DRAG_THRESHOLD) { next(); return; }
-                                            if (info.offset.x >= DRAG_THRESHOLD) { prev(); }
+                                            if (info.offset.x <= -DRAG_THRESHOLD) {
+                                                next();
+                                                return;
+                                            }
+                                            if (info.offset.x >= DRAG_THRESHOLD) {
+                                                prev();
+                                            }
                                         }}
                                     >
                                         <div
@@ -259,7 +303,9 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                                 type="button"
                                                 onClick={openCurrent}
                                                 className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)] transition-transform duration-300 cursor-zoom-in touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.75)] focus-visible:ring-offset-2 focus-visible:ring-offset-black/30 fine-pointer:hover:scale-[1.004]"
-                                                aria-label={t('gallery.openImage', { defaultValue: 'Open gallery image' })}
+                                                aria-label={t('gallery.openImage', {
+                                                    defaultValue: 'Open gallery image',
+                                                })}
                                             >
                                                 <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
                                                 <SharedElement
@@ -307,8 +353,18 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                             className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[rgba(46,25,43,0.38)] backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-[rgba(46,25,43,0.58)] hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.78)]"
                                             aria-label={t('a11y.previous', 'Poprzednie')}
                                         >
-                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                                            <svg
+                                                className="w-5 h-5"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke="currentColor"
+                                                strokeWidth={2}
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M15 19l-7-7 7-7"
+                                                />
                                             </svg>
                                         </button>
                                         <button
@@ -317,8 +373,18 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                             className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[rgba(46,25,43,0.38)] backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-[rgba(46,25,43,0.58)] hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.78)]"
                                             aria-label={t('a11y.next', 'Następne')}
                                         >
-                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                                            <svg
+                                                className="w-5 h-5"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke="currentColor"
+                                                strokeWidth={2}
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M9 5l7 7-7 7"
+                                                />
                                             </svg>
                                         </button>
                                     </>
@@ -387,11 +453,24 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                 <a
                                     href={localizeHref('/zespol')}
                                     className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[10px] sm:text-xs font-medium uppercase backdrop-blur-md border border-white/25 text-white transition-all duration-200 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.78)] focus-visible:outline-none"
-                                    style={{ letterSpacing: '0.12em', background: 'rgba(0,0,0,0.2)' }}
+                                    style={{
+                                        letterSpacing: '0.12em',
+                                        background: 'rgba(0,0,0,0.2)',
+                                    }}
                                 >
                                     {t('home.team.ctaLabel', 'Meet the Team')}
-                                    <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                                    <svg
+                                        className="w-2.5 h-2.5 sm:w-3 sm:h-3"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2.5}
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M9 5l7 7-7 7"
+                                        />
                                     </svg>
                                 </a>
                             </>
