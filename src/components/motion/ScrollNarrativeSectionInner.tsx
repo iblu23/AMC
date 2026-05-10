@@ -33,9 +33,15 @@ export default function ScrollNarrativeSectionInner({
     const initialMotion = pin
         ? { opacity: 0.2, y: revealOffset, z: depth.z * 0.5 }
         : { opacity: 0.2, y: revealOffset };
-    const visibleMotion = pin ? { opacity: depth.opacityTo, y: 0, z: depth.z } : { opacity: depth.opacityTo, y: 0 };
+    const visibleMotion = pin
+        ? { opacity: depth.opacityTo, y: 0, z: depth.z }
+        : { opacity: depth.opacityTo, y: 0 };
 
-    const inView = useInView(sectionRef, { amount: 0.25, once: true, margin: '-10% 0px -10% 0px' });
+    const inView = useInView(sectionRef, {
+        amount: 0.25,
+        once: true,
+        margin: '-10% 0px -10% 0px',
+    });
 
     return (
         <section

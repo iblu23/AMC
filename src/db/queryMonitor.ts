@@ -159,7 +159,7 @@ function recordQueryLatency(sql: string, durationMs: number): void {
 }
 
 const ACQUISITION_WARN_MS = 120;
-const ACQUISITION_ERROR_MS = 1000;
+const ACQUISITION_ERROR_MS = process.env.NODE_ENV === 'production' ? 1000 : 5000;
 const ACQUISITION_TOP_SLOW_COUNT = 20;
 
 function recordConnectionAcquisition(
@@ -196,7 +196,10 @@ function recordConnectionAcquisition(
         });
         metrics.slowAcquisitions.sort((a, b) => b.durationMs - a.durationMs);
         if (metrics.slowAcquisitions.length > ACQUISITION_TOP_SLOW_COUNT) {
-            metrics.slowAcquisitions = metrics.slowAcquisitions.slice(0, ACQUISITION_TOP_SLOW_COUNT);
+            metrics.slowAcquisitions = metrics.slowAcquisitions.slice(
+                0,
+                ACQUISITION_TOP_SLOW_COUNT
+            );
         }
     }
 
@@ -353,14 +356,17 @@ function instrumentPoolConnect(pool: Pool): void {
             return;
         }
 
-        return (prevConnect() as Promise<PoolClient>).then((client) => {
-            recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart);
-            instrumentClient(client);
-            return client;
-        }, (error: unknown) => {
-            recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart, error);
-            throw error;
-        });
+        return (prevConnect() as Promise<PoolClient>).then(
+            (client) => {
+                recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart);
+                instrumentClient(client);
+                return client;
+            },
+            (error: unknown) => {
+                recordConnectionAcquisition(performance.now() - startedAt, waitingAtStart, error);
+                throw error;
+            }
+        );
     } as Pool['connect'];
 }
 
