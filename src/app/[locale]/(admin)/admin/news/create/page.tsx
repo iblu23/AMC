@@ -727,6 +727,7 @@ export default function NewsCreatePage() {
         imageUrl: content.imageUrl ?? '',
         imageAlt: content.imageAlt ?? '',
         isPublished: content.isPublished,
+        isFeatured: false,
         seo: seoData,
         headings: [],
     });

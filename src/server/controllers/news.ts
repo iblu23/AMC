@@ -153,6 +153,7 @@ async function parseCreatePayload(request: NextRequest) {
             content: parseFormValue(form.get('content')),
             author_id: parseFormValue(form.get('author_id')) ?? null,
             is_published: parseFormValue(form.get('is_published')),
+            is_featured: parseFormValue(form.get('is_featured')),
             image_url: parseFormValue(form.get('image_url')) ?? null,
             image_alt: parseFormValue(form.get('image_alt')) ?? null,
             display_published_at: parseOptionalDateValue(form.get('display_published_at')),
@@ -192,6 +193,7 @@ async function parseUpdatePayload(request: NextRequest) {
             content: parseFormValue(form.get('content')),
             author_id: parseFormValue(form.get('author_id')),
             is_published: parseFormValue(form.get('is_published')),
+            is_featured: parseFormValue(form.get('is_featured')),
             image_url: parseFormValue(form.get('image_url')),
             image_alt: parseFormValue(form.get('image_alt')),
             display_published_at: parseOptionalDateValue(form.get('display_published_at')),
@@ -221,6 +223,7 @@ export async function listNews(request: NextRequest) {
             page: url.searchParams.get('page') ?? '1',
             limit: url.searchParams.get('limit') ?? '10',
             published_only: url.searchParams.get('published_only') ?? undefined,
+            featured: url.searchParams.get('featured') ?? undefined,
             lang: url.searchParams.get('lang') ?? undefined,
         });
 
@@ -228,6 +231,7 @@ export async function listNews(request: NextRequest) {
             page: String(query.page),
             limit: String(query.limit),
             published_only: query.published_only,
+            featured: query.featured,
             lang: query.lang,
         });
 
@@ -238,6 +242,7 @@ export async function listNews(request: NextRequest) {
                     page: query.page,
                     limit: query.limit,
                     publishedOnly: query.published_only !== 'false',
+                    featured: query.featured === 'true',
                     lang: query.lang,
                 });
                 return {

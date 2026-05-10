@@ -154,6 +154,7 @@ describe('calculateSeoScore', () => {
         imageUrl: 'https://example.com/image.jpg',
         imageAlt: 'Best botox treatment results',
         isPublished: false,
+        isFeatured: false,
         seo: {
             seoTitle: 'Best Botox Treatment in Warsaw | AMC',
             metaDescription:

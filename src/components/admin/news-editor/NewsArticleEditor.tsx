@@ -62,6 +62,7 @@ interface ApiNewsResponse {
     author_id?: number;
     author_name?: string;
     is_published: boolean | number;
+    is_featured?: boolean | number;
     published_at?: string;
     created_at: string;
     updated_at: string;
@@ -135,6 +136,7 @@ async function saveArticle(
         image_url?: string;
         image_alt?: string;
         is_published: boolean;
+        is_featured?: boolean;
         author_id?: number;
         seo: NewsPostFormValues['seo'];
         headings: HeadingItem[];
@@ -151,6 +153,7 @@ async function saveArticle(
         content: payload.content,
         image_url: payload.image_url || null,
         is_published: payload.is_published,
+        is_featured: payload.is_featured || false,
         author_id: payload.author_id ?? null,
         seo: payload.seo,
         headings: payload.headings,
@@ -182,6 +185,7 @@ function mapApiToForm(data: ApiNewsResponse): NewsPostFormValues {
         imageUrl: data.image_url ?? '',
         imageAlt: data.image_alt ?? '',
         isPublished: Boolean(data.is_published),
+        isFeatured: Boolean(data.is_featured),
         authorId: data.author_id,
         seo: {
             seoTitle: seo?.seoTitle ?? '',
@@ -265,6 +269,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
             imageUrl: '',
             imageAlt: '',
             isPublished: false,
+            isFeatured: false,
             seo: { ...DEFAULT_SEO },
             headings: [],
         },
@@ -615,6 +620,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     image_url: data.imageUrl || undefined,
                     image_alt: data.imageAlt || undefined,
                     is_published: data.isPublished,
+                    is_featured: data.isFeatured,
                     author_id: data.authorId,
                     seo: data.seo,
                     headings: data.headings,
@@ -1591,6 +1597,16 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                             />
                             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                                 Published
+                            </span>
+                        </label>
+                        <label className="mt-3 flex cursor-pointer items-center gap-3">
+                            <input
+                                type="checkbox"
+                                {...register('isFeatured')}
+                                className="h-4 w-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
+                            />
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Featured (Show on Homepage)
                             </span>
                         </label>
                         {isEditMode && existingArticle?.published_at && (

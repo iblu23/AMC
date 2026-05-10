@@ -38,7 +38,10 @@ function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
     const normalizedContent = normalizeContentImageSources(article.content || '');
     const normalizedExcerpt = article.excerpt?.trim()
         ? article.excerpt
-        : normalizedContent.replace(/<[^>]+>/g, '').trim().slice(0, 220);
+        : normalizedContent
+              .replace(/<[^>]+>/g, '')
+              .trim()
+              .slice(0, 220);
     return {
         ...article,
         content: normalizedContent,
@@ -53,8 +56,8 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
         const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
         const baseUrl = resolveBaseUrl();
         const response = await fetch(
-            `${baseUrl}/api/news?page=1&limit=9&published=true${langParam}`,
-            { next: { revalidate: 300, tags: ['news-public'] } }
+            `${baseUrl}/api/news?page=1&limit=6&published_only=true&featured=true${langParam}`,
+            { next: { revalidate: 300, tags: ['news-public', 'news-featured'] } }
         );
         if (!response.ok) return [];
         const payload = (await response.json()) as NewsApiPayload;
@@ -171,8 +174,7 @@ type ApiTestimonial = {
 function mapTestimonialRow(row: typeof testimonials.$inferSelect): ApiTestimonial {
     const reviewRaw = row.reviewDate as unknown;
     const createdAtRaw = row.createdAt as unknown;
-    const reviewDateValue =
-        reviewRaw instanceof Date ? reviewRaw.toISOString() : row.reviewDate;
+    const reviewDateValue = reviewRaw instanceof Date ? reviewRaw.toISOString() : row.reviewDate;
     const createdAtValue =
         createdAtRaw instanceof Date ? createdAtRaw.toISOString() : String(row.createdAt);
 
@@ -198,7 +200,10 @@ function getCachedHomeTestimonials(locale: string) {
                 .select()
                 .from(testimonials)
                 .where(eq(testimonials.isVisible, 1))
-                .orderBy(sql`${testimonials.reviewDate} DESC NULLS LAST`, desc(testimonials.createdAt))
+                .orderBy(
+                    sql`${testimonials.reviewDate} DESC NULLS LAST`,
+                    desc(testimonials.createdAt)
+                )
                 .limit(TESTIMONIALS_LIMIT);
 
             const apiRows = rows.map(mapTestimonialRow);

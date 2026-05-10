@@ -7,6 +7,7 @@ import {
     listNewsBySlugOrId,
     listNewsFieldTranslations,
     listNewsTranslations,
+    listFeaturedNews,
     updateNews,
 } from '@/server/repositories/news.repository';
 import { JwtPayload } from '@/server/services/authService';
@@ -100,12 +101,19 @@ export async function listNewsInService(input: {
     page: number;
     limit: number;
     publishedOnly: boolean;
+    featured?: boolean;
     lang?: string;
 }) {
     const offset = (input.page - 1) * input.limit;
+
+    // When featured=true, only fetch featured published articles
+    const isFeaturedQuery = input.featured === true;
+
     const [total, rows] = await Promise.all([
         countNews(input.publishedOnly),
-        listNews({ publishedOnly: input.publishedOnly, limit: input.limit, offset }),
+        isFeaturedQuery
+            ? listFeaturedNews({ limit: input.limit, offset })
+            : listNews({ publishedOnly: input.publishedOnly, limit: input.limit, offset }),
     ]);
 
     if (input.lang && input.lang !== 'pl' && rows.length > 0) {
@@ -176,6 +184,7 @@ export async function createNewsInService(input: {
     content: string;
     author_id?: number | null;
     is_published?: unknown;
+    is_featured?: unknown;
     image_url?: string | null;
     image_alt?: string | null;
     display_published_at?: string | null;
@@ -191,6 +200,7 @@ export async function createNewsInService(input: {
     }
 
     const isPublished = toBool(input.is_published);
+    const isFeatured = toBool(input.is_featured);
     const publishedAt = isPublished ? new Date().toISOString() : null;
 
     const createPayload = {
@@ -201,6 +211,7 @@ export async function createNewsInService(input: {
         imageAlt: input.image_alt ?? null,
         authorId: input.author_id ?? null,
         isPublished,
+        isFeatured,
         publishedAt,
         displayPublishedAt: input.display_published_at ?? null,
         seoMetadata: (input.seo as Record<string, unknown>) ?? null,
@@ -234,6 +245,7 @@ export async function updateNewsInService(
         content?: string;
         author_id?: number | null;
         is_published?: unknown;
+        is_featured?: unknown;
         image_url?: string | null;
         image_alt?: string | null;
         display_published_at?: string | null;
@@ -251,6 +263,7 @@ export async function updateNewsInService(
         | (Record<string, unknown> & {
               id: number;
               is_published: number | boolean;
+              is_featured: number | boolean;
               published_at: string | null;
           })
         | null;
@@ -273,6 +286,9 @@ export async function updateNewsInService(
         input.is_published !== undefined
             ? toBool(input.is_published)
             : toBool(existing.is_published);
+
+    const isFeatured =
+        input.is_featured !== undefined ? toBool(input.is_featured) : toBool(existing.is_featured);
 
     const publishedAt =
         isPublished && !toBool(existing.is_published)
@@ -312,6 +328,7 @@ export async function updateNewsInService(
                 ? input.author_id
                 : ((existing.author_id as number | null | undefined) ?? null),
         isPublished,
+        isFeatured,
         publishedAt,
         seoMetadata:
             input.seo !== undefined

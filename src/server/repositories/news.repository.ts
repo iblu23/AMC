@@ -26,6 +26,37 @@ export async function countNews(publishedOnly: boolean) {
     return Number.parseInt(rows[0]?.count ?? '0', 10);
 }
 
+export async function listFeaturedNews(input: { limit: number; offset: number }) {
+    const rows = await db.query.news.findMany({
+        where: and(eq(news.isPublished, 1), eq(news.isFeatured, 1)),
+        with: {
+            author: {
+                columns: {
+                    name: true,
+                },
+            },
+        },
+        orderBy: [desc(news.publishedAt), desc(news.createdAt)],
+        limit: input.limit,
+        offset: input.offset,
+    });
+
+    return rows.map((row) => ({
+        ...row,
+        image_url: row.imageUrl,
+        image_alt: row.imageAlt,
+        author_id: row.authorId,
+        is_published: row.isPublished,
+        is_featured: row.isFeatured,
+        published_at: row.publishedAt,
+        display_published_at: row.displayPublishedAt,
+        seo_metadata: row.seoMetadata,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+        author_name: (row.author as { name: string } | null)?.name ?? null,
+    }));
+}
+
 export async function listNews(input: { publishedOnly: boolean; limit: number; offset: number }) {
     const rows = await db.query.news.findMany({
         where: input.publishedOnly ? eq(news.isPublished, 1) : undefined,
@@ -136,6 +167,7 @@ export async function createNews(input: {
     imageAlt: string | null;
     authorId: number | null;
     isPublished: boolean;
+    isFeatured?: boolean;
     publishedAt: string | null;
     displayPublishedAt: string | null;
     seoMetadata: Record<string, unknown> | null;
@@ -152,6 +184,7 @@ export async function createNews(input: {
             imageAlt: input.imageAlt,
             authorId: input.authorId,
             isPublished: input.isPublished ? 1 : 0,
+            isFeatured: input.isFeatured ? 1 : 0,
             publishedAt: toStoredDate(input.publishedAt),
             displayPublishedAt: toStoredDate(input.displayPublishedAt),
             seoMetadata: input.seoMetadata,
@@ -186,6 +219,7 @@ export async function updateNews(input: {
     imageAlt: string | null;
     authorId: number | null;
     isPublished: boolean;
+    isFeatured?: boolean;
     publishedAt: string | null;
     displayPublishedAt: string | null;
     seoMetadata: Record<string, unknown> | null;
@@ -202,6 +236,7 @@ export async function updateNews(input: {
             imageAlt: input.imageAlt,
             authorId: input.authorId,
             isPublished: input.isPublished ? 1 : 0,
+            isFeatured: input.isFeatured ? 1 : 0,
             publishedAt: toStoredDate(input.publishedAt),
             displayPublishedAt: toStoredDate(input.displayPublishedAt),
             seoMetadata: input.seoMetadata,

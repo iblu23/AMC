@@ -1,5 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { db, success, error } from '@/db/drizzle';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -96,6 +97,8 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
             .where(eq(testimonials.id, tid))
             .returning();
 
+        revalidateTag('testimonials-public', { expire: 0 });
+
         return success(updatedRows[0] ? toTestimonialApiRow(updatedRows[0]) : null);
     } catch (e) {
         log.error('Error updating testimonial', { error: e, route: '/api/testimonials/[id]' });
@@ -135,6 +138,8 @@ async function DELETEHandler(
                 )
             );
         await db.delete(testimonials).where(eq(testimonials.id, tid));
+
+        revalidateTag('testimonials-public', { expire: 0 });
 
         return success({ message: 'Testimonial deleted' });
     } catch (e) {

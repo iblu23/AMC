@@ -195,6 +195,7 @@ export const news = pgTable(
         imageAlt: text('image_alt'),
         authorId: integer('author_id').references(() => staff.id, { onDelete: 'set null' }),
         isPublished: integer('is_published').default(0).notNull(),
+        isFeatured: integer('is_featured').default(0).notNull(),
         publishedAt: timestamp('published_at'),
         displayPublishedAt: timestamp('display_published_at'),
         seoMetadata: json('seo_metadata'),
@@ -205,6 +206,11 @@ export const news = pgTable(
     (table) => ({
         slugIdx: uniqueIndex('news_slug_idx').on(table.slug),
         publishedIdx: index('news_published_idx').on(table.isPublished),
+        featuredIdx: index('news_featured_idx').on(
+            table.isFeatured,
+            table.isPublished,
+            table.publishedAt
+        ),
     })
 );
 
@@ -3612,7 +3618,10 @@ export const keywordClusters = pgTable(
         id: serial('id').primaryKey(),
         clusterName: text('cluster_name').notNull(),
         primaryKeyword: text('primary_keyword').notNull(),
-        variants: json('variants').$type<string[]>().notNull().default(sql`'[]'::json`),
+        variants: json('variants')
+            .$type<string[]>()
+            .notNull()
+            .default(sql`'[]'::json`),
         entityType: text('entity_type'),
         locationId: integer('location_id').references(() => locations.id, { onDelete: 'set null' }),
         assignedContentLocationId: integer('assigned_content_location_id').references(
@@ -3670,7 +3679,9 @@ export const aiGenerationHistory = pgTable(
         }),
         medicalReviewedAt: timestamp('medical_reviewed_at'),
         // Human approval
-        approvedBy: integer('approved_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        approvedBy: integer('approved_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         approvedAt: timestamp('approved_at'),
         approvalNotes: text('approval_notes'),
         // Rollback reference
@@ -3713,7 +3724,9 @@ export const aiContentDiffs = pgTable(
         fieldsChanged: integer('fields_changed').notNull().default(0),
         // Trigger
         diffTrigger: text('diff_trigger'), // 'human_edit', 'regeneration', 'model_update', 'rollback'
-        triggeredBy: integer('triggered_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        triggeredBy: integer('triggered_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         triggerReason: text('trigger_reason'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
     },
@@ -3741,7 +3754,9 @@ export const aiHallucinationFlags = pgTable(
         riskFactors: json('risk_factors'), // [{factor, weight, detected}]
         // Validation status
         validationStatus: text('validation_status').default('pending'), // 'pending', 'validated', 'dismissed', 'false_positive'
-        validatedBy: integer('validated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        validatedBy: integer('validated_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         validatedAt: timestamp('validated_at'),
         validationNotes: text('validation_notes'),
         // Resolution
@@ -3768,7 +3783,9 @@ export const aiApprovals = pgTable(
         stage: text('stage').notNull(), // 'content', 'medical', 'final'
         status: text('status').notNull().default('pending'), // 'pending', 'approved', 'rejected', 'changes_requested'
         // Approver info
-        approverId: integer('approver_id').references(() => adminUsers.id, { onDelete: 'set null' }),
+        approverId: integer('approver_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         approverRole: text('approver_role'), // 'admin', 'medical', 'quality'
         // Approval details
         decision: text('decision'), // 'approved', 'rejected', 'changes_requested'
@@ -3919,7 +3936,9 @@ export const linkGraphNodes = pgTable(
 
         // Content analysis
         wordCount: integer('word_count').default(0),
-        topicKeywords: json('topic_keywords').$type<string[]>().default(sql`'[]'::json`),
+        topicKeywords: json('topic_keywords')
+            .$type<string[]>()
+            .default(sql`'[]'::json`),
         semanticVector: json('semantic_vector').$type<number[]>(),
 
         // Status flags
@@ -3938,7 +3957,11 @@ export const linkGraphNodes = pgTable(
         lastUpdatedAt: timestamp('last_updated_at').defaultNow().notNull(),
     },
     (table) => ({
-        entityIdx: uniqueIndex('link_nodes_entity_idx').on(table.entityType, table.entityId, table.locale),
+        entityIdx: uniqueIndex('link_nodes_entity_idx').on(
+            table.entityType,
+            table.entityId,
+            table.locale
+        ),
         typeIdx: index('link_nodes_type_idx').on(table.entityType),
         orphanIdx: index('link_nodes_orphan_idx').on(table.isOrphan),
         authorityIdx: index('link_nodes_authority_idx').on(table.authorityScore),
@@ -3952,8 +3975,12 @@ export const linkGraphEdges = pgTable(
     'link_graph_edges',
     {
         id: serial('id').primaryKey(),
-        sourceNodeId: integer('source_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
-        targetNodeId: integer('target_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        sourceNodeId: integer('source_node_id')
+            .notNull()
+            .references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        targetNodeId: integer('target_node_id')
+            .notNull()
+            .references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
 
         // Link metadata
         linkType: text('link_type').notNull().default('contextual'),
@@ -3986,7 +4013,11 @@ export const linkGraphEdges = pgTable(
         relevanceIdx: index('link_edges_relevance_idx').on(table.relevanceScore),
         activeIdx: index('link_edges_active_idx').on(table.isActive),
         brokenIdx: index('link_edges_broken_idx').on(table.isBroken),
-        uniqueIdx: uniqueIndex('link_edges_unique_idx').on(table.sourceNodeId, table.targetNodeId, table.linkType),
+        uniqueIdx: uniqueIndex('link_edges_unique_idx').on(
+            table.sourceNodeId,
+            table.targetNodeId,
+            table.linkType
+        ),
     })
 );
 
@@ -4004,7 +4035,9 @@ export const contentClusters = pgTable(
         locale: text('locale').notNull().default('pl'),
 
         // Semantic center
-        topicKeywords: json('topic_keywords').$type<string[]>().default(sql`'[]'::json`),
+        topicKeywords: json('topic_keywords')
+            .$type<string[]>()
+            .default(sql`'[]'::json`),
         primaryKeyword: text('primary_keyword'),
         centroidVector: json('centroid_vector').$type<number[]>(),
 
@@ -4012,7 +4045,9 @@ export const contentClusters = pgTable(
         memberCount: integer('member_count').default(0),
         totalAuthority: decimal('total_authority', { precision: 10, scale: 2 }).default('0'),
         avgAuthority: decimal('avg_authority', { precision: 5, scale: 2 }).default('0'),
-        internalLinkDensity: decimal('internal_link_density', { precision: 5, scale: 2 }).default('0'),
+        internalLinkDensity: decimal('internal_link_density', { precision: 5, scale: 2 }).default(
+            '0'
+        ),
 
         // Hierarchy - self-reference declared after table creation to avoid circular type issues
         parentClusterId: integer('parent_cluster_id'),
@@ -4040,8 +4075,12 @@ export const clusterMemberships = pgTable(
     'cluster_memberships',
     {
         id: serial('id').primaryKey(),
-        clusterId: integer('cluster_id').notNull().references(() => contentClusters.id, { onDelete: 'cascade' }),
-        nodeId: integer('node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        clusterId: integer('cluster_id')
+            .notNull()
+            .references(() => contentClusters.id, { onDelete: 'cascade' }),
+        nodeId: integer('node_id')
+            .notNull()
+            .references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
 
         // Membership metadata
         membershipType: text('membership_type').default('spoke'),
@@ -4052,7 +4091,10 @@ export const clusterMemberships = pgTable(
 
         // Cluster-specific metrics
         intraClusterLinks: integer('intra_cluster_links').default(0),
-        clusterAuthorityContribution: decimal('cluster_authority_contribution', { precision: 5, scale: 2 }).default('0'),
+        clusterAuthorityContribution: decimal('cluster_authority_contribution', {
+            precision: 5,
+            scale: 2,
+        }).default('0'),
 
         joinedAt: timestamp('joined_at').defaultNow().notNull(),
     },
@@ -4069,17 +4111,26 @@ export const autoLinkRecommendations = pgTable(
     'auto_link_recommendations',
     {
         id: serial('id').primaryKey(),
-        sourceNodeId: integer('source_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
-        targetNodeId: integer('target_node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        sourceNodeId: integer('source_node_id')
+            .notNull()
+            .references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        targetNodeId: integer('target_node_id')
+            .notNull()
+            .references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
 
         // Recommendation metadata
         recommendationType: text('recommendation_type').notNull(),
 
         // Suggestion details
-        suggestedAnchorTexts: json('suggested_anchor_texts').$type<string[]>().default(sql`'[]'::json`),
+        suggestedAnchorTexts: json('suggested_anchor_texts')
+            .$type<string[]>()
+            .default(sql`'[]'::json`),
         suggestedContext: text('suggested_context'),
         relevanceScore: decimal('relevance_score', { precision: 5, scale: 2 }).default('0'),
-        expectedTrafficValue: decimal('expected_traffic_value', { precision: 10, scale: 2 }).default('0'),
+        expectedTrafficValue: decimal('expected_traffic_value', {
+            precision: 10,
+            scale: 2,
+        }).default('0'),
         authorityImpact: decimal('authority_impact', { precision: 5, scale: 2 }).default('0'),
 
         // Status
@@ -4098,7 +4149,11 @@ export const autoLinkRecommendations = pgTable(
         typeIdx: index('link_rec_type_idx').on(table.recommendationType),
         statusIdx: index('link_rec_status_idx').on(table.status),
         scoreIdx: index('link_rec_score_idx').on(table.relevanceScore),
-        uniqueIdx: uniqueIndex('link_rec_unique_idx').on(table.sourceNodeId, table.targetNodeId, table.recommendationType),
+        uniqueIdx: uniqueIndex('link_rec_unique_idx').on(
+            table.sourceNodeId,
+            table.targetNodeId,
+            table.recommendationType
+        ),
     })
 );
 
@@ -4107,7 +4162,9 @@ export const orphanDetectionLog = pgTable(
     'orphan_detection_log',
     {
         id: serial('id').primaryKey(),
-        nodeId: integer('node_id').notNull().references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
+        nodeId: integer('node_id')
+            .notNull()
+            .references(() => linkGraphNodes.id, { onDelete: 'cascade' }),
 
         // Orphan criteria
         detectionReason: text('detection_reason').notNull(),
@@ -4116,7 +4173,10 @@ export const orphanDetectionLog = pgTable(
         incomingLinkCount: integer('incoming_link_count').default(0),
         outgoingLinkCount: integer('outgoing_link_count').default(0),
         clickDepthAtDetection: integer('click_depth_at_detection').default(0),
-        authorityScoreAtDetection: decimal('authority_score_at_detection', { precision: 5, scale: 2 }).default('0'),
+        authorityScoreAtDetection: decimal('authority_score_at_detection', {
+            precision: 5,
+            scale: 2,
+        }).default('0'),
 
         // Resolution
         resolvedAt: timestamp('resolved_at'),
@@ -4148,8 +4208,12 @@ export const linkGraphComputationQueue = pgTable(
         localeFilter: text('locale_filter'),
 
         // Job data
-        jobParams: json('job_params').$type<Record<string, unknown>>().default(sql`'{}'::json`),
-        resultData: json('result_data').$type<Record<string, unknown>>().default(sql`'{}'::json`),
+        jobParams: json('job_params')
+            .$type<Record<string, unknown>>()
+            .default(sql`'{}'::json`),
+        resultData: json('result_data')
+            .$type<Record<string, unknown>>()
+            .default(sql`'{}'::json`),
         errorMessage: text('error_message'),
 
         // Processing

@@ -68,6 +68,7 @@ export const newsPostFormSchema = z
         imageUrl: z.string().trim().min(1, 'Featured image is required'),
         imageAlt: z.string().trim().min(1, 'Featured image alt text is required'),
         isPublished: z.boolean(),
+        isFeatured: z.boolean().optional().default(false),
         authorId: z.number().optional(),
         seo: newsSeoSchema,
         headings: z.array(headingItemSchema),
