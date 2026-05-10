@@ -186,7 +186,7 @@ export default function InternationalGalleryGridCarousel({
                         style={{ color: '#2d202c' }}
                     >
                         {country
-                            ? `What ${COUNTRY_CONFIG[country].name} Patients can excpect`
+                            ? `What ${COUNTRY_CONFIG[country].name} Patients can expect`
                             : 'Clinic Results & Recovery Experience'}
                     </motion.h2>
                 </div>
