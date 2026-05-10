@@ -19,7 +19,7 @@ export async function generateMetadata({
     return generatePageMetadata(applyPageSeoOverride({
         title: 'Plastische Chirurgie Polen für deutsche Patienten — Art Medical Center',
         description:
-            'Plastische Chirurgie in Szczecin, nur 150 km von Berlin. Sparen Sie 50–70% bei Nasenkorrekturen, Brustvergrößerungen und mehr. Deutschsprachiges Team. EU-Standards.',
+            'Plastische Chirurgie in Szczecin, nur 150 km von Berlin, unter der Leitung von Dr. Artur Śliwiński mit über 30 Jahren Erfahrung. Sparen Sie 50–70% bei Nasenkorrekturen, Brustvergrößerungen und mehr. Deutschsprachiges Team. EU-Standards.',
         canonical: '/plastic-surgery-germany-patients',
         keywords: [
             'plastische Chirurgie Polen',
@@ -62,7 +62,7 @@ export default async function PlasticSurgeryGermanyPatientsPage() {
                 country="de"
                 title="Plastische Chirurgie in Polen für Deutsche Patienten"
                 subtitle="Art Medical Center · Szczecin — Nur 150 km von Berlin"
-                description="Erleben Sie erstklassige plastische Chirurgie im Art Medical Center in Szczecin. Unser deutschsprachiges Team bietet höchste EU-Standards bei 50–70% Ersparnis gegenüber deutschen Kliniken."
+                description="Erleben Sie erstklassige plastische Chirurgie im Art Medical Center in Szczecin. Unser deutschsprachiges Team unter der Leitung von Dr. Artur Śliwiński mit über 30 Jahren Erfahrung bietet höchste EU-Standards bei 50–70% Ersparnis gegenüber deutschen Kliniken."
             />
         </div>
     );

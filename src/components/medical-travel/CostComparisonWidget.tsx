@@ -80,7 +80,15 @@ const HOME_COUNTRIES = [
 
 // ── Component ──
 
-export function CostComparisonWidget() {
+interface CostComparisonWidgetProps {
+    forceRender?: boolean;
+    defaultProcedureType?: string;
+}
+
+export function CostComparisonWidget({
+    forceRender = false,
+    defaultProcedureType = '',
+}: CostComparisonWidgetProps = {}) {
     const { t } = useTranslation();
     const { medicalAssessment, completedPhases } = useMedicalTravelWizard();
     const { snapshot, loadingState, error, calculate } = useFinancialStore();
@@ -88,8 +96,8 @@ export function CostComparisonWidget() {
     const [manualCountry, setManualCountry] = useState('');
     const [expanded, setExpanded] = useState(false);
 
-    const procedureType = medicalAssessment.primaryProcedure?.name ?? '';
-    const isMedicalComplete = completedPhases.includes('medical-assessment');
+    const procedureType = medicalAssessment.primaryProcedure?.name ?? defaultProcedureType;
+    const isMedicalComplete = forceRender || completedPhases.includes('medical-assessment');
 
     const homeCountry = manualCountry || '';
 

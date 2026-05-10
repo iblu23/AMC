@@ -17,33 +17,29 @@ interface InternationalHeroProps {
     onSecondaryCta?: () => void;
     badges?: string[];
     countryFlag?: string;
-    medicalTravelCtaLabel?: string;
 }
 
 export default function InternationalHero({
     title,
     subtitle,
     description,
-    primaryCtaLabel = 'Book Online Consultation',
-    primaryCtaHref = '/konsultacja',
+    primaryCtaLabel = 'See Our Clinic',
+    primaryCtaHref,
     secondaryCtaLabel = 'Speak to AMC Assistant',
     onSecondaryCta,
     badges,
     countryFlag,
-    medicalTravelCtaLabel = 'Plan Medical Travel',
 }: InternationalHeroProps) {
     const pathname = usePathname();
     const locale = pathname?.split('/')[1] || 'en';
     const supportedLocales = new Set(['pl', 'en', 'de']);
     const activeLocale = supportedLocales.has(locale) ? locale : 'en';
-    const medicalTravelHref = `/${activeLocale}/medical-travel`;
-
+    const clinicCtaHref = `/${activeLocale}/nasze-centrum`;
     const internationalSubPages = [
         { label: 'Poland', href: '/international-plastic-surgery-poland' },
         { label: 'UK', href: '/plastic-surgery-uk-patients' },
         { label: 'Germany', href: '/plastic-surgery-germany-patients' },
         { label: 'USA', href: '/plastic-surgery-usa-patients' },
-        { label: 'Medical Travel', href: '/medical-travel' },
     ];
 
     return (
@@ -207,7 +203,7 @@ export default function InternationalHero({
                             className="flex flex-col sm:flex-row items-center justify-center gap-4"
                         >
                             <Link
-                                href={primaryCtaHref}
+                                href={primaryCtaHref ?? clinicCtaHref}
                                 className="group relative inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 overflow-hidden"
                                 style={{
                                     background: 'linear-gradient(135deg, #cea277 0%, #bb9067 100%)',
@@ -242,21 +238,6 @@ export default function InternationalHero({
                                     {secondaryCtaLabel}
                                 </button>
                             )}
-
-                            <Link
-                                href={medicalTravelHref}
-                                className="group inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 border"
-                                style={{
-                                    background:
-                                        'linear-gradient(135deg, rgba(240,232,239,0.78) 0%, rgba(237,232,245,0.62) 100%)',
-                                    borderColor: 'rgba(206, 162, 119, 0.34)',
-                                    color: '#2d202c',
-                                    backdropFilter: 'blur(16px)',
-                                }}
-                            >
-                                <span className="mr-2">✈</span>
-                                {medicalTravelCtaLabel}
-                            </Link>
                         </motion.div>
 
                         <motion.div

@@ -19,7 +19,7 @@ export async function generateMetadata({
     return generatePageMetadata(applyPageSeoOverride({
         title: 'Plastic Surgery in Poland for American Patients — Art Medical Center',
         description:
-            'Premium plastic surgery in Szczecin, Poland for US patients. Save 60–75% on rhinoplasty, breast augmentation, facelift & more. English-speaking team. EU medical standards.',
+            'Premium plastic surgery in Szczecin, Poland for US patients, led by Dr. Artur Śliwiński with over 30 years of experience. Save 60–75% on rhinoplasty, breast augmentation, facelift & more. English-speaking team. EU medical standards.',
         canonical: '/plastic-surgery-usa-patients',
         keywords: [
             'plastic surgery Poland USA patients',
@@ -61,7 +61,7 @@ export default async function PlasticSurgeryUSAPatientsPage() {
                 country="us"
                 title="Plastic Surgery in Poland for American Patients"
                 subtitle="Art Medical Center · Szczecin — Via Berlin (BER) Gateway"
-                description="Discover premium plastic surgery at Art Medical Center in Szczecin, Poland. Our English-speaking team delivers EU-certified care at 60–75% less than US prices. Fly via Berlin for convenient access."
+                description="Discover premium plastic surgery at Art Medical Center in Szczecin, Poland. Our English-speaking team, led by Dr. Artur Śliwiński with over 30 years of experience, delivers EU-certified care at 60–75% less than US prices. Fly via Berlin for convenient access."
             />
         </div>
     );

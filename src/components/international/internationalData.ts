@@ -39,7 +39,7 @@ export const CLINIC_INFO = {
     languages: ['Polish', 'German', 'English'],
     founder: 'dr n. med. Artur Śliwiński',
     founderTitle: 'Specialist in Plastic, Reconstructive and Aesthetic Surgery',
-    founderExperience: 15,
+    founderExperience: 30,
     certifications: [
         'EU Medical Standards Compliant',
         'Board-Certified Plastic Surgeons',
@@ -393,7 +393,7 @@ export const PILLAR_FAQS: FAQItem[] = [
     },
     {
         question: 'What qualifications does the lead surgeon have?',
-        answer: 'Dr. Artur Śliwiński holds an M.D. Ph.D. in Plastic Surgery, with over 15 years of experience. He is a board-certified specialist in Plastic, Reconstructive and Aesthetic Surgery as well as General Surgery. He previously headed the Plastic Surgery Department at the 109th Military Hospital in Szczecin.',
+        answer: 'Dr. Artur Śliwiński holds an M.D. Ph.D. in Plastic Surgery, with over 30 years of experience. He is a board-certified specialist in Plastic, Reconstructive and Aesthetic Surgery as well as General Surgery. He previously headed the Plastic Surgery Department at the 109th Military Hospital in Szczecin.',
     },
 ];
 

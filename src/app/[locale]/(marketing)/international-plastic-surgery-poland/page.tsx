@@ -19,7 +19,7 @@ export async function generateMetadata({
     return generatePageMetadata(applyPageSeoOverride({
         title: 'International Plastic Surgery Poland — Medical Tourism Szczecin',
         description:
-            'World-class plastic surgery in Szczecin, Poland. Save 50–70% on rhinoplasty, breast augmentation, facelift & more. EU-certified, multilingual team. Book your online consultation today.',
+            'World-class plastic surgery in Szczecin, Poland, led by Dr. Artur Śliwiński with over 30 years of experience. Save 50–70% on rhinoplasty, breast augmentation, facelift & more. EU-certified, multilingual team. Book your online consultation today.',
         canonical: '/international-plastic-surgery-poland',
         keywords: [
             'plastic surgery Poland',
