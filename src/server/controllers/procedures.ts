@@ -51,6 +51,7 @@ import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/
 import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
 import {
     convertFromPln,
+    ensureFxSnapshotHydrated,
     getFxSnapshotSync,
     type ExchangeRatesSnapshot,
 } from '@/server/services/exchangeRatesService';
@@ -1374,6 +1375,10 @@ export async function listProcedurePriceList(request: NextRequest) {
                             }
                         }
                     }
+                }
+
+                if (requestedCurrency !== 'PLN' && getFxSnapshotSync().revision === 'unavailable') {
+                    await ensureFxSnapshotHydrated();
                 }
 
                 const rates = getRequestedExchangeRatesSnapshot(requestedCurrency);
