@@ -344,9 +344,9 @@ export default function ChatWidget() {
                 {!isOpen && (
                     <motion.button
                         ref={triggerRef}
-                        initial={{ opacity: 0, scale: 0.85 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.85 }}
+                        initial={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        animate={isMobile ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                        exit={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
                         drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
                         dragListener={false}
@@ -364,7 +364,7 @@ export default function ChatWidget() {
                                 : 'flex cursor-grab items-center gap-3 rounded-full px-6 py-4 hover:scale-105 active:cursor-grabbing',
                         ].join(' ')}
                         style={{
-                            x: isMobile ? 0 : dragX,
+                            x: isMobile ? undefined : dragX,
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
@@ -401,9 +401,9 @@ export default function ChatWidget() {
                 {isOpen && (
                     <motion.div
                         ref={panelRef}
-                        initial={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, scale: 0.92, y: 8 }}
-                        animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, y: 0 }}
-                        exit={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, scale: 0.92, y: 8 }}
+                        initial={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 8 }}
+                        animate={isMobile ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                        exit={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 8 }}
                         transition={{ duration: 0.25, ease: [0.22, 0.61, 0.36, 1] }}
                         drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
@@ -414,18 +414,18 @@ export default function ChatWidget() {
                         className={[
                             'fixed z-[9999] flex flex-col overflow-hidden shadow-2xl',
                             isMobile
-                                ? 'bottom-0 left-0 right-0 w-full rounded-t-2xl'
+                                ? 'inset-x-0 bottom-0 rounded-t-2xl'
                                 : 'bottom-6 right-6 w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl',
                         ].join(' ')}
                         style={{
-                            x: isMobile ? 0 : dragX,
-                            height: isMobile ? 'min(90dvh, 620px)' : 'min(600px, calc(100dvh - 5rem))',
-                            maxHeight: isMobile ? 'none' : 'calc(100dvh - 5rem)',
+                            x: isMobile ? undefined : dragX,
+                            height: isMobile ? 'min(88dvh, 620px)' : 'min(600px, calc(100dvh - 5rem))',
+                            maxHeight: isMobile ? 'calc(100dvh - env(safe-area-inset-top, 0px))' : 'calc(100dvh - 5rem)',
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
-                            border: '1px solid rgba(206, 162, 119, 0.2)',
-                            boxShadow:
-                                '0 20px 60px rgba(45, 32, 44, 0.2), 0 0 0 1px rgba(206, 162, 119, 0.1)',
-                            paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined,
+                            border: isMobile ? 'none' : '1px solid rgba(206, 162, 119, 0.2)',
+                            borderTop: isMobile ? '1px solid rgba(206, 162, 119, 0.2)' : undefined,
+                            boxShadow: '0 -4px 40px rgba(45, 32, 44, 0.18), 0 20px 60px rgba(45, 32, 44, 0.2)',
+                            paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 16px)' : undefined,
                             transformOrigin: isMobile ? 'bottom center' : 'bottom right',
                         }}
                     >
