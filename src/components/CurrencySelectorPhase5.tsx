@@ -131,7 +131,7 @@ export function CurrencySelectorPhase5({
     label,
     searchable = true,
     portalDropdown = false,
-    size = 'md',
+    size: _size = 'md',
     inlineQuickSelect = false,
 }: CurrencySelectorProps) {
     const { t } = useTranslation();
@@ -425,7 +425,7 @@ export function CurrencySelectorPhase5({
     const dropdownAriaLabel = t('pricing.currencySelectorLabel', 'Display currency');
 
     // Size variants
-    const sizeClasses = {
+    const _sizeClasses = {
         sm: 'px-3 py-2 text-xs',
         md: 'px-4 py-3 text-sm',
         lg: 'px-5 py-4 text-base',

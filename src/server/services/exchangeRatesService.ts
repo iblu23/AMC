@@ -797,12 +797,6 @@ export async function updateExchangeRatesManually(input: {
     return getFxSnapshotSync();
 }
 
-export function convertFromPln(amountPln: number, currency: string): number | null;
-export function convertFromPln(
-    amountPln: number,
-    currency: string,
-    rates: ExchangeRatesSnapshot
-): number | null;
 export function convertFromPln(
     amountPln: number,
     currency: string,

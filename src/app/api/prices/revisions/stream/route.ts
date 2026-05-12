@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from 'next/server';
+import { type NextRequest } from 'next/server';
 import { getPriceListRealtimeSnapshot } from '@/lib/cache/priceListRealtime';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
@@ -55,7 +55,7 @@ async function GETHandler(request: NextRequest): Promise<Response> {
                     enqueue(`data: ${JSON.stringify(current)}\n\n`);
                     log.debug('fx_sse:revision_pushed', { requestId, revision: current.revision });
                 } else {
-                    enqueue(`: heartbeat\n\n`);
+                    enqueue(': heartbeat\n\n');
                 }
             }, HEARTBEAT_INTERVAL_MS);
 

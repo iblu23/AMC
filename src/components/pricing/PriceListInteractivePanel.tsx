@@ -78,7 +78,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     error,
     liveUpdateNoticeVisible,
     prices,
-    currencySwitchInFlight,
+    currencySwitchInFlight: _currencySwitchInFlight,
     exchangeRates,
     listReady,
     selectedDoctorName,

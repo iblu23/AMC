@@ -164,7 +164,7 @@ function PricingHeaderPanel({
     selectedDoctorId,
     usingFallbackCurrency = false,
     searchQuery,
-    priceListFetching,
+    priceListFetching: _priceListFetching,
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,

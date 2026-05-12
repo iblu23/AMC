@@ -720,7 +720,7 @@ export default function StaffManager() {
                                         onChange={(e) =>
                                             setFormData({ ...formData, top_skills: e.target.value })
                                         }
-                                        placeholder={"Precision rhinoplasty\nRevision surgery\nMinimally invasive techniques"}
+                                        placeholder={'Precision rhinoplasty\nRevision surgery\nMinimally invasive techniques'}
                                         rows={4}
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                     />
@@ -740,7 +740,7 @@ export default function StaffManager() {
                                                 patient_style: e.target.value,
                                             })
                                         }
-                                        placeholder={"Empathetic and reassuring\nDetailed pre-op consultations\nPersonalised aftercare plans"}
+                                        placeholder={'Empathetic and reassuring\nDetailed pre-op consultations\nPersonalised aftercare plans'}
                                         rows={4}
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                     />

@@ -630,7 +630,7 @@ function analyzeAudit(
             impact: 'high',
             risk: 'low',
             title: `/api/staff/available response too slow (${Math.round(staffApiCall.durationMs)}ms > ${BUDGETS.staffApiMs}ms)`,
-            detail: `The staff API call is in the critical user path — the entire doctor selection list is blocked on it. Database query to staff table with consultation_status filter may be missing an index.`,
+            detail: 'The staff API call is in the critical user path — the entire doctor selection list is blocked on it. Database query to staff table with consultation_status filter may be missing an index.',
             metric: 'API Latency',
             current: Math.round(staffApiCall.durationMs),
             target: BUDGETS.staffApiMs,

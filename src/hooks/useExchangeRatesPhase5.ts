@@ -16,10 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-    useCurrencyStore,
-    getEffectiveCurrency,
-} from '@/stores/currencyStore';
+import { useCurrencyStore } from '@/stores/currencyStore';
 
 // =============================================================================
 // Types
@@ -364,7 +361,6 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
         if (!storeState.isHydrated) {
             storeState.hydrateFromStorage();
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // TanStack Query for server data
@@ -398,7 +394,6 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
         if (!storeState.isPrefetching) {
             void storeState.prefetchCommonCurrencies();
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [options.prefetch, query.isSuccess]);
 
     // SSE: connect to the revision stream for push-based cache invalidation.
@@ -443,7 +438,6 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
             es?.close();
             if (reconnectTimer) clearTimeout(reconnectTimer);
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Manual refresh — stable ref, only query.refetch identity matters

@@ -14,7 +14,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { readExchangeRatesSnapshot, convertFromPln } from '@/server/services/exchangeRatesService';
 import { formatCurrencyValue } from '@/lib/currency';
-import { log } from '@/lib/logger';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

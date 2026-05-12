@@ -566,8 +566,7 @@ export function TreatmentProcedureModal({
         // startTransition wraps the heavy-content reveal so React treats it as a low-priority
         // update — the browser can paint the skeleton frame first, then spread the heavier
         // section renders without blocking user interaction.
-        let raf: number;
-        raf = requestAnimationFrame(() => {
+        const raf = requestAnimationFrame(() => {
             startTransition(() => setHeavyContentVisible(true));
         });
         return () => {

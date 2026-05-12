@@ -1,0 +1,394 @@
+/**
+ * Gallery Modal - Mobile Responsive Styles
+ * 
+ * Mobile-specific overrides that ONLY apply at mobile breakpoints (<= 768px).
+ * Desktop styles remain completely untouched.
+ * 
+ * ⚠️ CRITICAL: These styles are ADDITIVE ONLY.
+ * They enhance mobile experience without regressing desktop appearance.
+ */
+
+/* Mobile-only overrides (max-width: 768px) */
+@media (max-width: 768px) {
+    /* Fullscreen mobile overlay with safe-area support */
+    .galleryOverlay {
+        padding: env(safe-area-inset-top, 1rem) env(safe-area-inset-right, 1rem)
+            env(safe-area-inset-bottom, 1rem) env(safe-area-inset-left, 1rem) !important;
+        padding-top: max(env(safe-area-inset-top), 1rem) !important;
+        padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
+    }
+
+    /* Mobile container: smaller max-width for better mobile fit */
+    .modalContainer {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    /* Simplified mobile glass panel (reduce backdrop layers for performance) */
+    .glassPanel {
+        backdrop-filter: blur(20px) saturate(1.1) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(1.1) !important;
+        border-radius: 1.5rem !important;
+    }
+
+    /* Mobile content wrapper: optimized spacing */
+    .contentWrapper {
+        padding: 1rem 0.75rem 0.75rem !important;
+        padding-top: 3.5rem !important; /* Room for close button */
+        min-height: 80dvh !important; /* Dynamic viewport height */
+    }
+
+    /* Mobile image container: fullscreen-optimized */
+    .imageContainer {
+        padding: 0.75rem !important;
+        min-height: 60dvh !important;
+        border-radius: 1.25rem !important;
+    }
+
+    /* Mobile image sizing: optimized for vertical viewports */
+    .galleryImage {
+        max-height: 65dvh !important;
+        border-radius: 1.25rem !important;
+    }
+
+    /* Mobile close button: touch-optimized sizing */
+    .closeButton {
+        width: 2.75rem !important; /* 44px touch target */
+        height: 2.75rem !important;
+        right: 0.75rem !important;
+        top: 0.75rem !important;
+    }
+
+    /* Mobile navigation buttons: larger touch targets */
+    .navButton {
+        width: 2.75rem !important; /* 44px touch target */
+        height: 2.75rem !important;
+        left: 0.5rem !important;
+    }
+
+    .navButton:last-of-type {
+        right: 0.5rem !important;
+        left: auto !important;
+    }
+
+    /* Mobile footer: stack layout */
+    .footer {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.75rem !important;
+        margin-top: 0.75rem !important;
+        padding: 0 !important;
+    }
+
+    /* Mobile counter: smaller, compact */
+    .counter {
+        padding: 0.5rem 0.75rem !important;
+        font-size: 0.8125rem !important;
+    }
+
+    /* Mobile pagination: horizontal scroll with better touch targets */
+    .pagination {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        padding: 0.5rem 0.75rem !important;
+        gap: 0.5rem !important;
+    }
+
+    /* Mobile pagination dots: larger touch targets */
+    .pagination button {
+        min-width: 0.75rem !important; /* Larger minimum touch target */
+        min-height: 0.75rem !important;
+    }
+
+    /* Hide elaborate dekstop decorative layers on mobile for performance */
+    .galleryOverlay > div:not(.photo-fx-sparkles):nth-child(1),
+    .galleryOverlay > div:not(.photo-fx-sparkles):nth-child(2),
+    .galleryOverlay > div:not(.photo-fx-sparkles):nth-child(3) {
+        opacity: 0.2 !important; /* Reduce intensity for battery savings */
+    }
+}
+
+/* Extra small mobile devices (max-width: 375px) */
+@media (max-width: 375px) {
+    .contentWrapper {
+        padding: 1rem 0.5rem 0.5rem !important;
+        padding-top: 3rem !important;
+    }
+
+    .imageContainer {
+        padding: 0.5rem !important;
+        min-height: 55dvh !important;
+    }
+
+    .galleryImage {
+        max-height: 60dvh !important;
+        border-radius: 1rem !important;
+    }
+
+    .closeButton {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+        right: 0.5rem !important;
+        top: 0.5rem !important;
+    }
+
+    .navButton {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+    }
+
+    .counter {
+        font-size: 0.75rem !important;
+        padding: 0.4rem 0.6rem !important;
+    }
+}
+
+/* Landscape mobile optimization */
+@media (max-width: 768px) and (orientation: landscape) {
+    .contentWrapper {
+        min-height: 92dvh !important; /* Use more vertical space in landscape */
+    }
+
+    .imageContainer {
+        min-height: 70dvh !important;
+    }
+
+    .galleryImage {
+        max-height: 75dvh !important;
+    }
+
+    /* Hide footer in landscape for more image space */
+    .footer {
+        position: fixed !important;
+        bottom: env(safe-area-inset-bottom, 0.5rem) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        background: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border-radius: 1.5rem !important;
+        padding: 0.5rem 1rem !important;
+        box-shadow: 0 8px 24px rgba(46, 25, 43, 0.16) !important;
+        z-index: 50 !important;
+    }
+}
+
+/* Reduced motion preference (all viewports) */
+@media (prefers-reduced-motion: reduce) {
+    .galleryOverlay * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* High contrast mode support (accessibility) */
+@media (prefers-contrast: high) {
+    .glassPanel {
+        border-width: 2px !important;
+        border-color: currentColor !important;
+    }
+
+    .closeButton,
+    .navButton {
+        border-width: 2px !important;
+        border-color: currentColor !important;
+    }
+}
+
+/* Dark mode support (future-proof) */
+@media (prefers-color-scheme: dark) {
+    /* Mobile-only dark mode adjustments */
+    @media (max-width: 768px) {
+        .galleryOverlay {
+            background: radial-gradient(
+                circle at top,
+                rgba(46, 25, 43, 0.95) 0%,
+                rgba(30, 15, 28, 0.98) 50%,
+                rgba(20, 10, 18, 1) 100%
+            ) !important;
+        }
+
+        .glassPanel {
+            background: linear-gradient(
+                145deg,
+                rgba(46, 25, 43, 0.6) 0%,
+                rgba(30, 15, 28, 0.5) 28%,
+                rgba(20, 10, 18, 0.4) 58%,
+                rgba(46, 25, 43, 0.5) 100%
+            ) !important;
+            border-color: rgba(206, 163, 120, 0.3) !important;
+        }
+
+        .imageContainer {
+            background: linear-gradient(
+                180deg,
+                rgba(30, 15, 28, 0.4) 0%,
+                rgba(20, 10, 18, 0.3) 50%,
+                rgba(46, 25, 43, 0.2) 100%
+            ) !important;
+        }
+    }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+    /* Increase touch targets on touch devices */
+    .closeButton {
+        min-width: 44px !important; /* iOS/Android minimum touch target */
+        min-height: 44px !important;
+    }
+
+    .navButton {
+        min-width: 44px !important;
+        min-height: 44px !important;
+    }
+
+    .pagination button {
+        min-width: 32px !important; /* Larger touch target for pagination */
+        min-height: 32px !important;
+    }
+
+    /* Remove hover states on touch devices */
+    .closeButton:hover,
+    .navButton:hover {
+        transform: none !important;
+        scale: 1 !important;
+    }
+
+    /* Add active/pressed state for touch feedback */
+    .closeButton:active,
+    .navButton:active {
+        opacity: 0.7;
+        transform: scale(0.95);
+        transition:
+            transform 0.1s ease,
+            opacity 0.1s ease;
+    }
+}
+
+/* =================================================================
+ * MOBILE GESTURE INTERACTIONS (System 11: UX Polish & Microinteraction Engine)
+ * ================================================================= */
+
+/* Tap-to-toggle: Hide controls when user taps image (mobile only) */
+.controlHidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale(0.95) translateY(-10px) !important;
+    transition:
+        opacity 0.3s ease-out,
+        transform 0.3s ease-out !important;
+}
+
+/* Touch device: Visual feedback for active touch gestures */
+@media (hover: none) and (pointer: coarse) {
+    /* Swipe-down-to-close visual indicator (mobile only) */
+    .galleryOverlay[data-swipe-progress] {
+        transition: transform 0.1s linear !important;
+    }
+
+    /* Touch ripple effect for interactive elements */
+    .closeButton::after,
+    .navButton::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(206, 163, 120, 0.2) 0%, transparent 70%);
+        opacity: 0;
+        transform: scale(0.8);
+        transition:
+            opacity 0.3s ease,
+            transform 0.3s ease;
+        pointer-events: none;
+    }
+
+    .closeButton:active::after,
+    .navButton:active::after {
+        opacity: 1;
+        transform: scale(1.2);
+        transition:
+            opacity 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    /* Drag handle hint for mobile image (subtle visual cue) */
+    .galleryImage::before {
+        content: '';
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(206, 163, 120, 0.3);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+
+    /* Show drag hint on first touch */
+    .galleryImage:active::before {
+        opacity: 1;
+    }
+
+    /* Pinch-to-zoom visual feedback (future enhancement) */
+    .galleryImage[data-zoomed] {
+        cursor: grab;
+        transition: transform 0.2s ease-out !important;
+    }
+
+    .galleryImage[data-zoomed]:active {
+        cursor: grabbing;
+    }
+}
+
+/* Mobile-only: Smooth transition when controls toggle */
+@media (max-width: 768px) {
+    .closeButton,
+    .navButton,
+    .footer {
+        transition:
+            opacity 0.3s ease,
+            transform 0.3s ease,
+            visibility 0.3s ease !important;
+    }
+
+    /* When controls hidden, also hide footer */
+    .controlHidden ~ .footer {
+        opacity: 0 !important;
+        transform: translateY(20px) !important;
+        pointer-events: none !important;
+    }
+
+    /* Preserve keyboard focus visibility even when controls hidden */
+    .closeButton:focus-visible,
+    .navButton:focus-visible {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        outline: 2px solid rgba(206, 163, 120, 0.8) !important;
+        outline-offset: 2px !important;
+    }
+}
+
+/* Performance optimization: GPU acceleration for mobile gestures */
+@media (max-width: 768px) {
+    .galleryOverlay,
+    .closeButton,
+    .navButton,
+    .galleryImage {
+        will-change: transform, opacity;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+    }
+
+    /* Remove will-change after interaction completes (performance) */
+    .galleryOverlay:not(:active):not(:focus-within) {
+        will-change: auto;
+    }
+}
