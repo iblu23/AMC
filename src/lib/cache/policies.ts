@@ -4,6 +4,13 @@ export const CACHE_CONTROL = {
     SEMI_DYNAMIC_SWR: 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
     PRIVATE_SHORT_LIVED: 'private, max-age=30, stale-while-revalidate=120',
     NO_STORE: 'no-store, no-cache, must-revalidate',
+    /**
+     * FX exchange-rate endpoint: CDN may cache for 15 min; clients get ETag-based
+     * conditional requests so 304 Not Modified is served without re-transferring the body.
+     * stale-if-error keeps serving stale rates for 24 h if the origin is unreachable.
+     */
+    PUBLIC_SWR_FX:
+        'public, max-age=0, s-maxage=900, stale-while-revalidate=3600, stale-if-error=86400',
 } as const;
 
 export function applyCacheControl(

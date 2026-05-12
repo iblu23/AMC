@@ -9,6 +9,9 @@ import {
     listExchangeRatesWithSettings,
     type ExchangeRateRoundingMode,
 } from '@/server/repositories/exchangeRateSettings.repository';
+import { upsertFxRevision } from '@/server/repositories/fxRevisions.repository';
+import { generateFxRevision } from '@/lib/fxRevision';
+import { setCurrentFxRevision } from '@/lib/cache/priceListRealtime';
 import { log } from '@/lib/logger';
 
 const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
@@ -198,7 +201,7 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     }
     const fetchedAt = maxFetchedAt;
     const effectiveDate = fetchedAt ? toBusinessDateKey(new Date(fetchedAt)) : null;
-    const revision = fetchedAt ?? 'unavailable';
+    const revision = generateFxRevision(effectiveDate, rates);
 
     const staleByDay = REQUIRED_BUSINESS_DAY_CURRENCIES.some((currency) => {
         const dateKey = requiredDateKeys.get(currency);
@@ -296,6 +299,11 @@ export function publishFxSnapshotIfValid(candidate: ExchangeRatesSnapshot): bool
     currentFxSnapshot = frozen;
     fxSnapshotPublishGeneration += 1;
 
+    // Keep the SSE realtime module's FX revision in sync (non-blocking).
+    if (frozen.revision !== 'unavailable') {
+        setCurrentFxRevision(frozen.revision);
+    }
+
     log.info('exchange_rates:snapshot_published', {
         generation: fxSnapshotPublishGeneration,
         revision: frozen.revision,
@@ -303,6 +311,27 @@ export function publishFxSnapshotIfValid(candidate: ExchangeRatesSnapshot): bool
         stale: frozen.stale,
         source: frozen.source,
     });
+
+    // Persist revision metadata asynchronously — non-blocking, errors logged only.
+    if (frozen.revision !== 'unavailable' && frozen.fetchedAt && frozen.effectiveDate) {
+        const rateCount = Object.values(frozen.rates).filter(
+            (v) => typeof v === 'number' && Number.isFinite(v) && v > 0
+        ).length;
+        const ratesHash = frozen.revision.split('-').pop() ?? '';
+        void upsertFxRevision({
+            revision: frozen.revision,
+            effectiveDate: frozen.effectiveDate,
+            fetchedAt: frozen.fetchedAt,
+            source: frozen.source,
+            rateCount,
+            ratesHash,
+        }).catch((err: unknown) => {
+            log.warn('exchange_rates:revision_persist_failed', {
+                revision: frozen.revision,
+                error: err instanceof Error ? err.message : String(err),
+            });
+        });
+    }
 
     return true;
 }

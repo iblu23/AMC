@@ -5,6 +5,8 @@ import { reportEvent } from '@/lib/observability/reporter';
 type PriceListUpdatePayload = {
     revision: number;
     changedAt: string;
+    /** Phase 3: FX revision token from the server's current ExchangeRatesSnapshot. */
+    fxRevision?: string;
 };
 
 type SseStatus = 'connecting' | 'connected' | 'disconnected';
@@ -100,7 +102,9 @@ export function usePriceListSSE(options: {
 
             source.addEventListener('connected', (event) => {
                 try {
-                    const parsed = JSON.parse((event as MessageEvent).data) as PriceListUpdatePayload;
+                    const parsed = JSON.parse(
+                        (event as MessageEvent).data
+                    ) as PriceListUpdatePayload;
                     setLastRevision(parsed.revision);
                 } catch {
                     // noop
@@ -115,7 +119,9 @@ export function usePriceListSSE(options: {
 
             source.addEventListener('price-list-updated', (event) => {
                 try {
-                    const parsed = JSON.parse((event as MessageEvent).data) as PriceListUpdatePayload;
+                    const parsed = JSON.parse(
+                        (event as MessageEvent).data
+                    ) as PriceListUpdatePayload;
                     setLastRevision(parsed.revision);
                     onPriceListUpdatedRef.current(parsed);
                 } catch (error) {

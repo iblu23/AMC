@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useFounderPhotos } from '../../hooks/useFounderPhotos';
@@ -106,6 +107,7 @@ const SegmentCell = ({
 );
 
 const FounderSection = () => {
+    const { t } = useTranslation();
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
     const prefersReducedMotion = useReducedMotion();
@@ -284,7 +286,7 @@ const FounderSection = () => {
                                 {!loading && count === 0 && (
                                     <div className="absolute inset-0 flex items-center justify-center">
                                         <p className="text-sm text-foreground/50 font-light">
-                                            Galeria zdjęć
+                                            {t('ourCenter.founder.galleryPlaceholder')}
                                         </p>
                                     </div>
                                 )}
@@ -457,7 +459,7 @@ const FounderSection = () => {
                                                 color: 'rgba(46, 25, 43, 0.55)',
                                             }}
                                         >
-                                            Założyciel &amp; Właściciel
+                                            {t('ourCenter.founder.tag')}
                                         </span>
                                         <div
                                             className="h-px w-8"
@@ -480,7 +482,7 @@ const FounderSection = () => {
                                         className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight"
                                         style={{ color: 'rgb(119, 82, 98)' }}
                                     >
-                                        dr n. med Artur Śliwiński
+                                        {t('ourCenter.founder.name')}
                                     </motion.h3>
 
                                     {/* Plum decorative divider */}
@@ -519,35 +521,25 @@ const FounderSection = () => {
                                             className="text-lg sm:text-xl md:text-2xl leading-snug text-center font-extrabold tracking-tight"
                                             style={{ color: 'rgba(46, 25, 43, 0.92)' }}
                                         >
-                                            Zapraszamy do AMC Art Medical Center – prywatnego
-                                            centrum medycznego, które w całości zostało
-                                            zaprojektowane i wygotowane zgodnie z najnowszymi
-                                            standardami szpitalnymi oraz międzynarodowymi
-                                            standardami bezpieczeństwa.
+                                            {t('ourCenter.founder.introduction')}
                                         </h2>
                                         <p
                                             className="text-lg sm:text-xl leading-relaxed text-center font-bold"
                                             style={{ color: 'rgba(46, 25, 43, 0.85)' }}
                                         >
-                                            Centrum Chirurgii Plastycznej - AMC ART MEDICAL CENTER w
-                                            Szczecinie prowadzona przez dr n. med Artura
-                                            Śliwińskiego.
+                                            {t('ourCenter.founder.clinicDescription')}
                                         </p>
                                         <p
                                             className="text-lg sm:text-xl leading-relaxed text-center font-bold"
                                             style={{ color: 'rgba(46, 25, 43, 0.85)' }}
                                         >
-                                            Konsultant w zakresie chirurgii plastycznej i
-                                            rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologii
-                                            w Szczecinie gdzie wykonuje głównie zabiegi operacyjne
-                                            rekonstrukcji piersi w ramach kontraktu z NFZ.
+                                            {t('ourCenter.founder.consultantRole')}
                                         </p>
                                         <p
                                             className="text-lg sm:text-xl leading-relaxed text-center font-bold"
                                             style={{ color: 'rgba(46, 25, 43, 0.85)' }}
                                         >
-                                            Ordynator Oddziału Chirurgii Plastycznej 109 Szpitala
-                                            Wojskowego w Szczecinie w latach 2010-2012.
+                                            {t('ourCenter.founder.departmentHead')}
                                         </p>
                                     </motion.div>
 

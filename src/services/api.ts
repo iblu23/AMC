@@ -121,6 +121,8 @@ interface PriceListMeta {
     ratesStale: boolean;
     fallbackApplied: boolean;
     marginBps: number;
+    /** Phase 3: immutable FX revision token — e.g. "2026-05-12-a4f0b2". */
+    fxRevision: string | null;
 }
 
 interface PricingDoctor {

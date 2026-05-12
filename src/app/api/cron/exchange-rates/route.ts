@@ -4,6 +4,7 @@ import {
     refreshExchangeRatesFromExternal,
     readExchangeRatesSnapshot,
 } from '@/server/services/exchangeRatesService';
+import { invalidateFxContent } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
 
 export const runtime = 'nodejs';
@@ -50,6 +51,11 @@ async function handler(request: NextRequest): Promise<Response> {
 
     const snapshot = readExchangeRatesSnapshot();
     const elapsedMs = Date.now() - startedAt;
+
+    // Propagate new FX revision to SSE clients and invalidate price-list L1 cache.
+    if (refreshError === null) {
+        invalidateFxContent(snapshot.revision);
+    }
 
     log.info('exchange_rates:cron_completed', {
         success: refreshError === null,

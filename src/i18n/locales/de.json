@@ -248,6 +248,15 @@
                     "desc": "Privates Apartment mit Garage für Patienten und Begleitpersonen."
                 }
             }
+        },
+        "founder": {
+            "galleryPlaceholder": "Fotogalerie",
+            "tag": "Gründer & Inhaber",
+            "name": "Dr. n. med. Artur Śliwiński",
+            "introduction": "Willkommen im AMC Art Medical Center – einem privaten medizinischen Zentrum, das in seiner Gesamtheit nach den neuesten Krankenhausstandards sowie internationalen Sicherheitsstandards geplant und vorbereitet wurde.",
+            "clinicDescription": "Das AMC Art Medical Center in Stettin ist ein plastisch-chirurgisches Zentrum unter der Leitung von Dr. n. med. Artur Śliwiński.",
+            "consultantRole": "Fachberater für plastische und rekonstruktive Chirurgie am Onkologiezentrum Westpommern in Stettin, wo er überwiegend Brustrekonstruktionseingriffe im Rahmen der gesetzlichen Krankenversicherung durchführt.",
+            "departmentHead": "Chefarzt der Abteilung für plastische Chirurgie im 109. Militärkrankenhaus in Stettin von 2010 bis 2012."
         }
     },
     "services": {

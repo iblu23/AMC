@@ -49,7 +49,11 @@ import {
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
-import { convertFromPln, getFxSnapshotSync, type ExchangeRatesSnapshot } from '@/server/services/exchangeRatesService';
+import {
+    convertFromPln,
+    getFxSnapshotSync,
+    type ExchangeRatesSnapshot,
+} from '@/server/services/exchangeRatesService';
 import {
     calculateProcedurePricing,
     getLocalizedPricingText,
@@ -241,7 +245,9 @@ function toPriceListCurrency(currency: DisplayCurrency): PriceListCurrency {
     return currency;
 }
 
-function getRequestedExchangeRatesSnapshot(currency: PriceListCurrency): ExchangeRatesSnapshot | null {
+function getRequestedExchangeRatesSnapshot(
+    currency: PriceListCurrency
+): ExchangeRatesSnapshot | null {
     if (currency === 'PLN') {
         return null;
     }
@@ -521,17 +527,13 @@ async function buildProcedurePricingResponse(input: {
             summary: {
                 ...calculation.summary,
                 startingAt: formatCurrencyValue(
-                    convertPriceValue(
+                    convertPriceValue(calculation.summary.startingAtPln, effectiveCurrency) ??
                         calculation.summary.startingAtPln,
-                        effectiveCurrency
-                    ) ?? calculation.summary.startingAtPln,
                     effectiveCurrency
                 ),
                 totalDefault: formatCurrencyValue(
-                    convertPriceValue(
+                    convertPriceValue(calculation.summary.totalDefaultPln, effectiveCurrency) ??
                         calculation.summary.totalDefaultPln,
-                        effectiveCurrency
-                    ) ?? calculation.summary.totalDefaultPln,
                     effectiveCurrency
                 ),
                 included: formatCurrencyValue(
@@ -540,10 +542,8 @@ async function buildProcedurePricingResponse(input: {
                     effectiveCurrency
                 ),
                 additional: formatCurrencyValue(
-                    convertPriceValue(
+                    convertPriceValue(calculation.summary.additionalPln, effectiveCurrency) ??
                         calculation.summary.additionalPln,
-                        effectiveCurrency
-                    ) ?? calculation.summary.additionalPln,
                     effectiveCurrency
                 ),
                 pricingNote: getLocalizedPricingText(config.notes, locale) || null,
@@ -1705,8 +1705,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                             : Number(effectiveProcedure.exact_price);
                     const exactPrice =
                         exactPriceRaw != null && Number.isFinite(exactPriceRaw)
-                            ? (convertPriceValue(exactPriceRaw, effectiveCurrency) ??
-                              exactPriceRaw)
+                            ? (convertPriceValue(exactPriceRaw, effectiveCurrency) ?? exactPriceRaw)
                             : null;
 
                     const priceRangeMinRaw =
@@ -1888,15 +1887,11 @@ export async function listProcedurePriceList(request: NextRequest) {
                                           pricing_config: entry.override?.pricing_config ?? null,
                                       });
                                       const convertedMin =
-                                          convertPriceValue(
-                                              entry.minPricePln,
-                                              effectiveCurrency
-                                          ) ?? entry.minPricePln;
+                                          convertPriceValue(entry.minPricePln, effectiveCurrency) ??
+                                          entry.minPricePln;
                                       const convertedMax =
-                                          convertPriceValue(
-                                              entry.maxPricePln,
-                                              effectiveCurrency
-                                          ) ?? entry.maxPricePln;
+                                          convertPriceValue(entry.maxPricePln, effectiveCurrency) ??
+                                          entry.maxPricePln;
                                       const hasRange = entry.maxPricePln > entry.minPricePln;
 
                                       return {
@@ -2049,6 +2044,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                             effectiveCurrency === 'PLN'
                                 ? 0
                                 : (rates?.settings[effectiveCurrency]?.marginBps ?? 0),
+                        fxRevision: rates?.revision ?? null,
                     },
                 });
             } finally {

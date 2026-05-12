@@ -1891,6 +1891,25 @@ export const exchangeRateAuditLog = pgTable(
     })
 );
 
+// FX Rate Revisions Table — Phase 3 immutable snapshot revisions
+export const fxRateRevisions = pgTable(
+    'fx_rate_revisions',
+    {
+        id: serial('id').primaryKey(),
+        revision: text('revision').notNull().unique(),
+        effectiveDate: text('effective_date').notNull(),
+        fetchedAt: text('fetched_at').notNull(),
+        source: text('source').default('NBP').notNull(),
+        rateCount: integer('rate_count').default(0).notNull(),
+        ratesHash: text('rates_hash').default('').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        effectiveDateIdx: index('fx_rate_revisions_effective_date_idx').on(table.effectiveDate),
+        createdAtIdx: index('fx_rate_revisions_created_at_idx').on(table.createdAt),
+    })
+);
+
 // Staff Blocked Times Table
 export const staffBlockedTimes = pgTable(
     'staff_blocked_times',

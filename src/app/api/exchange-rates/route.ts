@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
     const response = await getExchangeRates(request);
-    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED);
+    // Apply public FX cache headers only on 200 responses (skip 304 which already has headers).
+    if (response.status === 200) {
+        applyCacheControl(response.headers, CACHE_CONTROL.PUBLIC_SWR_FX);
+    }
     return response;
 }
 

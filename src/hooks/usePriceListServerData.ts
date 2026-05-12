@@ -52,6 +52,8 @@ export function usePriceListServerData({
     );
     const isFetchingRef = useRef(false);
     const hasBootstrappedRef = useRef(false);
+    /** Track the FX revision of the most recently fetched data to detect rate changes. */
+    const lastFxRevisionRef = useRef<string | null>(initialMeta?.fxRevision ?? null);
     const initialCurrencyRef = useRef<DisplayCurrency>(
         initialMeta?.effectiveCurrency ?? initialMeta?.requestedCurrency ?? 'PLN'
     );
@@ -124,6 +126,7 @@ export function usePriceListServerData({
 
             setPrices(payload.data ?? []);
             setMeta(payload.meta ?? null);
+            lastFxRevisionRef.current = payload.meta?.fxRevision ?? null;
 
             // Persist to localStorage for offline/fast hydration
             try {
@@ -133,8 +136,12 @@ export function usePriceListServerData({
                     timestamp: Date.now(),
                     currency,
                     lang,
+                    fxRevision: payload.meta?.fxRevision ?? null,
                 };
-                window.localStorage.setItem(getCacheKey(currency, lang), JSON.stringify(cachePayload));
+                window.localStorage.setItem(
+                    getCacheKey(currency, lang),
+                    JSON.stringify(cachePayload)
+                );
             } catch (storageError) {
                 logger.warn('Failed to persist price list to localStorage', {
                     error: storageError,
@@ -203,5 +210,45 @@ export function usePriceListServerData({
         isBootstrappingInitialLoad,
         error,
         refetch,
+        /**
+         * Phase 3: Call when SSE delivers a price-list-updated event.
+         * If the incoming fxRevision differs from what we last fetched,
+         * we clear the localStorage cache and re-fetch to ensure price accuracy.
+         */
+        handleSseUpdate(payload: { revision: number; changedAt: string; fxRevision?: string }) {
+            const incomingFxRevision = payload.fxRevision ?? null;
+            const fxRevisionChanged =
+                incomingFxRevision !== null && incomingFxRevision !== lastFxRevisionRef.current;
+
+            if (fxRevisionChanged && typeof window !== 'undefined') {
+                // Invalidate all price-list localStorage entries with stale FX rates.
+                try {
+                    const keysToDelete: string[] = [];
+                    for (let i = 0; i < window.localStorage.length; i++) {
+                        const key = window.localStorage.key(i);
+                        if (key?.startsWith('amc-price-list-cache:')) {
+                            try {
+                                const raw = window.localStorage.getItem(key);
+                                if (raw) {
+                                    const parsed = JSON.parse(raw) as {
+                                        fxRevision?: string | null;
+                                    };
+                                    if (parsed.fxRevision !== incomingFxRevision) {
+                                        keysToDelete.push(key);
+                                    }
+                                }
+                            } catch {
+                                keysToDelete.push(key);
+                            }
+                        }
+                    }
+                    keysToDelete.forEach((k) => window.localStorage.removeItem(k));
+                } catch {
+                    // localStorage may be unavailable in some environments
+                }
+            }
+
+            void refetch();
+        },
     };
 }

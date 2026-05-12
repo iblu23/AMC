@@ -248,6 +248,15 @@
                     "desc": "Prywatny apartament z garażem dla pacjentów i osób towarzyszących."
                 }
             }
+        },
+        "founder": {
+            "galleryPlaceholder": "Galeria zdjęć",
+            "tag": "Założyciel & Właściciel",
+            "name": "dr n. med Artur Śliwiński",
+            "introduction": "Zapraszamy do AMC Art Medical Center – prywatnego centrum medycznego, które w całości zostało zaprojektowane i przygotowane zgodnie z najnowszymi standardami szpitalnymi oraz międzynarodowymi standardami bezpieczeństwa.",
+            "clinicDescription": "Centrum Chirurgii Plastycznej – AMC ART MEDICAL CENTER w Szczecinie prowadzone przez dr n. med. Artura Śliwińskiego.",
+            "consultantRole": "Konsultant w zakresie chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologii w Szczecinie, gdzie wykonuje głównie zabiegi operacyjne rekonstrukcji piersi w ramach kontraktu z NFZ.",
+            "departmentHead": "Ordynator Oddziału Chirurgii Plastycznej 109 Szpitala Wojskowego w Szczecinie w latach 2010–2012."
         }
     },
     "services": {

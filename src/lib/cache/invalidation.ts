@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { apiCache, CACHE_PREFIX } from './memory';
 import { redisInvalidateByPattern } from './redis';
-import { bumpPriceListRevision } from './priceListRealtime';
+import { bumpPriceListRevision, setCurrentFxRevision } from './priceListRealtime';
 import { clearPriceListInFlightRequests } from './priceListRequestCoalescing';
 
 const LOCALES = ['pl', 'en', 'de'] as const;
@@ -154,4 +154,31 @@ export function invalidateLocationsContent(slug?: string): void {
 export function invalidateChatbotConfigCache(): void {
     invalidateBothTiers(CACHE_PREFIX.CHATBOT);
     revalidateTag('chatbot', { expire: 0 });
+}
+
+/**
+ * Invalidate all caches that depend on FX exchange rates.
+ *
+ * Called after every successful FX refresh (cron, admin manual, or rate-setting change)
+ * to propagate the new revision to SSE clients and clear stale price-list responses.
+ *
+ * @param fxRevision - The new revision token from ExchangeRatesSnapshot.revision
+ */
+export function invalidateFxContent(fxRevision?: string): void {
+    // Update the in-process FX revision reference so SSE events carry the new token.
+    if (fxRevision) {
+        setCurrentFxRevision(fxRevision);
+    }
+
+    // Price-list responses embed converted prices — must be re-computed after a rate change.
+    invalidateBothTiers(CACHE_PREFIX.PROCEDURES);
+    clearPriceListInFlightRequests();
+
+    // Bump SSE counter so connected clients receive a push notification.
+    bumpPriceListRevision('fx-rates-refreshed', fxRevision);
+
+    // Revalidate Next.js data cache for the price-list route.
+    revalidatePath('/api/procedures/price-list');
+    revalidatePath('/api/exchange-rates');
+    revalidateTag('price-list', { expire: 0 });
 }

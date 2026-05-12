@@ -6,6 +6,9 @@ import {
     updateExchangeRatesManually,
 } from '@/server/services/exchangeRatesService';
 import { exchangeRatesUpdateSchema } from '@/server/validators/exchangeRates';
+import { computeETag, isMatchingETag } from '@/lib/fxRevision';
+import { CACHE_CONTROL } from '@/lib/cache/policies';
+import { invalidateFxContent } from '@/lib/cache/invalidation';
 
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
     if (error instanceof ZodError) {
@@ -36,8 +39,22 @@ export async function getExchangeRates(request: NextRequest) {
         }
 
         const data = readExchangeRatesSnapshot();
+        const etag = computeETag(data.revision);
 
-        return NextResponse.json({
+        // Conditional GET: return 304 Not Modified if client already has this revision.
+        const ifNoneMatch = request.headers.get('if-none-match');
+        if (ifNoneMatch && isMatchingETag(ifNoneMatch, data.revision)) {
+            return new NextResponse(null, {
+                status: 304,
+                headers: {
+                    ETag: etag,
+                    'Cache-Control': CACHE_CONTROL.PUBLIC_SWR_FX,
+                    Vary: 'Accept-Encoding',
+                },
+            });
+        }
+
+        const response = NextResponse.json({
             success: true,
             data: {
                 ...data,
@@ -48,6 +65,11 @@ export async function getExchangeRates(request: NextRequest) {
                 },
             },
         });
+
+        response.headers.set('ETag', etag);
+        response.headers.set('Vary', 'Accept-Encoding');
+
+        return response;
     } catch (error) {
         return handleError(error, 'Failed to fetch exchange rates');
     }
@@ -68,6 +90,9 @@ export async function updateExchangeRates(
             source: payload.source,
             updatedBy: actor?.id ?? null,
         });
+
+        // Propagate new revision to SSE clients and bust price-list caches.
+        invalidateFxContent(data.revision);
 
         return NextResponse.json({ success: true, data });
     } catch (error) {

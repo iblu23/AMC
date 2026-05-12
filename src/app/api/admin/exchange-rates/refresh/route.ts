@@ -4,6 +4,7 @@ import { requireRole, ROLES } from '@/app/api/_lib/adminAuth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { log } from '@/lib/logger';
 import { getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import { invalidateFxContent } from '@/lib/cache/invalidation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,9 @@ async function POSTHandler(request: NextRequest) {
         stale: snapshot.stale,
         rateCount: Object.keys(snapshot.rates).length,
     });
+
+    // Propagate new revision to SSE clients and bust price-list caches.
+    invalidateFxContent(snapshot.revision);
 
     return NextResponse.json({
         success: true,

@@ -24,6 +24,8 @@ export interface ExchangeRatesData {
     rates: ExchangeRate[];
     fetchedAt: string | null;
     source: 'nbp' | 'backend' | 'fallback';
+    /** Phase 3: immutable FX revision token — e.g. "2026-05-12-a4f0b2". */
+    revision: string | null;
 }
 
 interface ExchangeRatesApiSnapshot {
@@ -32,6 +34,11 @@ interface ExchangeRatesApiSnapshot {
     effectiveRates: Record<string, number | null>;
     fetchedAt: string | null;
     source: string;
+    _meta?: {
+        revision: string;
+        effectiveDate: string | null;
+        stale: boolean;
+    };
 }
 
 interface ExchangeRatesApiResponse {
@@ -47,13 +54,14 @@ const FALLBACK_RATES: ExchangeRate[] = [
     { code: 'USD', currency: 'US Dollar', mid: 4.05, multiplier: 0.2469 },
 ];
 
-// Cache key for localStorage
-const RATES_CACHE_KEY = 'amc-exchange-rates-cache';
+// Cache key for localStorage — versioned so old entries are automatically ignored.
+const RATES_CACHE_KEY = 'amc-exchange-rates-v2';
 const CACHE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 
 interface CachedRates {
     data: ExchangeRatesData;
     expiresAt: number;
+    revision: string | null;
 }
 
 function getCachedRates(): ExchangeRatesData | null {
@@ -82,6 +90,7 @@ function setCachedRates(data: ExchangeRatesData): void {
         const cached: CachedRates = {
             data,
             expiresAt: Date.now() + CACHE_DURATION_MS,
+            revision: data.revision,
         };
         localStorage.setItem(RATES_CACHE_KEY, JSON.stringify(cached));
     } catch {
@@ -192,6 +201,7 @@ async function fetchExchangeRatesFromBackend(): Promise<ExchangeRatesData> {
             rates: rates.sort((a, b) => a.code.localeCompare(b.code)),
             fetchedAt: snapshot.fetchedAt ?? null,
             source: 'backend',
+            revision: snapshot._meta?.revision ?? null,
         };
 
         // Cache the result
@@ -211,6 +221,7 @@ function getFallbackRates(): ExchangeRatesData {
         rates: FALLBACK_RATES,
         fetchedAt: null,
         source: 'fallback',
+        revision: null,
     };
 }
 

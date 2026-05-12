@@ -545,6 +545,9 @@ const nextConfig: NextConfig = {
         'bcryptjs',
         'jsonwebtoken',
         'pg',
+        'pg-pool',
+        'pg-connection-string',
+        'pgpass',
         'express',
         '@neondatabase/serverless',
         '@node-rs/argon2',
@@ -567,6 +570,10 @@ const nextConfig: NextConfig = {
             config.externals.push('dompurify');
             if (nextRuntime !== 'edge') {
                 config.externals.push(/^@opentelemetry\//);
+                // Ensure pg and its sub-deps are never bundled in Node.js server
+                // contexts (including instrumentation.ts which serverExternalPackages
+                // does not cover).
+                config.externals.push('pg', 'pg-pool', 'pg-connection-string', 'pgpass', 'split2');
             }
         }
 
@@ -575,6 +582,19 @@ const nextConfig: NextConfig = {
             ...config.resolve.alias,
             'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
         };
+
+        // Prevent Node.js modules from being bundled into the client
+        if (!isServer) {
+            config.resolve.fallback = {
+                ...config.resolve.fallback,
+                fs: false,
+                path: false,
+                stream: false,
+                util: false,
+                events: false,
+                crypto: false,
+            };
+        }
 
         if (!isServer) {
             config.optimization = config.optimization || {};
