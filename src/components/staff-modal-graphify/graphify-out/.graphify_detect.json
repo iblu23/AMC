@@ -1,0 +1,22 @@
+{
+  "files": {
+    "code": [
+      "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "/home/iblu/AMC/src/components/staff-modal-graphify/StaffSlugModal.tsx",
+      "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "/home/iblu/AMC/src/components/staff-modal-graphify/Staff.tsx",
+      "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "/home/iblu/AMC/src/components/staff-modal-graphify/StaffCarousel.tsx"
+    ],
+    "document": [],
+    "paper": [],
+    "image": [],
+    "video": []
+  },
+  "total_files": 6,
+  "total_words": 6988,
+  "needs_graph": false,
+  "warning": "Corpus is ~6,988 words - fits in a single context window. You may not need a graph.",
+  "skipped_sensitive": [],
+  "graphifyignore_patterns": 0
+}

@@ -72,7 +72,10 @@ export const NewsModal = ({
     }, [article?.content]);
 
     useEffect(() => {
-        if (!article) return;
+        // Guard on resolvedOpen so cleanup fires when the modal closes even while the
+        // warm-standby article prop (article={selectedItem ?? lastRef.current}) is still
+        // non-null — otherwise the body scroll lock would never be released on mobile.
+        if (!resolvedOpen || !article) return;
 
         previousFocusRef.current = document.activeElement;
         const previousOverflow = document.body.style.overflow;
@@ -95,7 +98,7 @@ export const NewsModal = ({
             window.scrollTo(0, scrollYRef.current);
             (previousFocusRef.current as HTMLElement)?.focus();
         };
-    }, [article]);
+    }, [resolvedOpen, article]);
 
     const handleEscapeKey = useCallback(
         (event: KeyboardEvent) => {
@@ -107,12 +110,10 @@ export const NewsModal = ({
     );
 
     useEffect(() => {
-        if (article) {
-            window.addEventListener('keydown', handleEscapeKey);
-            return () => window.removeEventListener('keydown', handleEscapeKey);
-        }
-        return undefined;
-    }, [article, handleEscapeKey]);
+        if (!resolvedOpen || !article) return;
+        window.addEventListener('keydown', handleEscapeKey);
+        return () => window.removeEventListener('keydown', handleEscapeKey);
+    }, [resolvedOpen, article, handleEscapeKey]);
 
     const springTransition = prefersReducedMotion
         ? { duration: 0.01 }

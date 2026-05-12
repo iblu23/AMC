@@ -1,0 +1,61 @@
+{
+  "communities": {
+    "0": [
+      "staffmodal_clamp",
+      "staffmodal_loadrotatingimages",
+      "staffmodal_normalizelist",
+      "staffmodal_tsx",
+      "staffmodal_updateviewportsize"
+    ],
+    "1": [
+      "client_loadstaff",
+      "client_parselist",
+      "client_preloadstaffmodalchunk",
+      "client_tsx"
+    ],
+    "2": [
+      "page_parselist",
+      "page_staffmodalinterceptpage",
+      "page_tsx"
+    ],
+    "3": [
+      "staffslugmodal_staffslugmodal",
+      "staffslugmodal_tsx"
+    ],
+    "4": [
+      "staffcarousel_getstafflayoutkey",
+      "staffcarousel_tsx"
+    ],
+    "5": [
+      "staff_tsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.4,
+    "1": 0.5,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0
+  },
+  "gods": [
+    {
+      "id": "page_parselist",
+      "label": "parseList()",
+      "degree": 2
+    },
+    {
+      "id": "page_staffmodalinterceptpage",
+      "label": "StaffModalInterceptPage()",
+      "degree": 2
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}

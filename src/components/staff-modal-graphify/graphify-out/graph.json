@@ -1,0 +1,307 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "_client.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L1",
+      "id": "client_tsx",
+      "community": 1,
+      "norm_label": "_client.tsx"
+    },
+    {
+      "label": "preloadStaffModalChunk()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L8",
+      "id": "client_preloadstaffmodalchunk",
+      "community": 1,
+      "norm_label": "preloadstaffmodalchunk()"
+    },
+    {
+      "label": "loadStaff()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L56",
+      "id": "client_loadstaff",
+      "community": 1,
+      "norm_label": "loadstaff()"
+    },
+    {
+      "label": "parseList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L74",
+      "id": "client_parselist",
+      "community": 1,
+      "norm_label": "parselist()"
+    },
+    {
+      "label": "StaffSlugModal.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffSlugModal.tsx",
+      "source_location": "L1",
+      "id": "staffslugmodal_tsx",
+      "community": 3,
+      "norm_label": "staffslugmodal.tsx"
+    },
+    {
+      "label": "StaffSlugModal()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffSlugModal.tsx",
+      "source_location": "L11",
+      "id": "staffslugmodal_staffslugmodal",
+      "community": 3,
+      "norm_label": "staffslugmodal()"
+    },
+    {
+      "label": "StaffModal.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L1",
+      "id": "staffmodal_tsx",
+      "community": 0,
+      "norm_label": "staffmodal.tsx"
+    },
+    {
+      "label": "loadRotatingImages()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L399",
+      "id": "staffmodal_loadrotatingimages",
+      "community": 0,
+      "norm_label": "loadrotatingimages()"
+    },
+    {
+      "label": "updateViewportSize()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L425",
+      "id": "staffmodal_updateviewportsize",
+      "community": 0,
+      "norm_label": "updateviewportsize()"
+    },
+    {
+      "label": "normalizeList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L531",
+      "id": "staffmodal_normalizelist",
+      "community": 0,
+      "norm_label": "normalizelist()"
+    },
+    {
+      "label": "clamp()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L575",
+      "id": "staffmodal_clamp",
+      "community": 0,
+      "norm_label": "clamp()"
+    },
+    {
+      "label": "Staff.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/Staff.tsx",
+      "source_location": "L1",
+      "id": "staff_tsx",
+      "community": 5,
+      "norm_label": "staff.tsx"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "source_location": "L1",
+      "id": "page_tsx",
+      "community": 2,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "parseList()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "source_location": "L7",
+      "id": "page_parselist",
+      "community": 2,
+      "norm_label": "parselist()"
+    },
+    {
+      "label": "StaffModalInterceptPage()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "source_location": "L14",
+      "id": "page_staffmodalinterceptpage",
+      "community": 2,
+      "norm_label": "staffmodalinterceptpage()"
+    },
+    {
+      "label": "StaffCarousel.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffCarousel.tsx",
+      "source_location": "L1",
+      "id": "staffcarousel_tsx",
+      "community": 4,
+      "norm_label": "staffcarousel.tsx"
+    },
+    {
+      "label": "getStaffLayoutKey()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffCarousel.tsx",
+      "source_location": "L45",
+      "id": "staffcarousel_getstafflayoutkey",
+      "community": 4,
+      "norm_label": "getstafflayoutkey()"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "client_tsx",
+      "_tgt": "client_preloadstaffmodalchunk",
+      "source": "client_tsx",
+      "target": "client_preloadstaffmodalchunk",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L56",
+      "weight": 1.0,
+      "_src": "client_tsx",
+      "_tgt": "client_loadstaff",
+      "source": "client_tsx",
+      "target": "client_loadstaff",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/_client.tsx",
+      "source_location": "L74",
+      "weight": 1.0,
+      "_src": "client_tsx",
+      "_tgt": "client_parselist",
+      "source": "client_tsx",
+      "target": "client_parselist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffSlugModal.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "staffslugmodal_tsx",
+      "_tgt": "staffslugmodal_staffslugmodal",
+      "source": "staffslugmodal_tsx",
+      "target": "staffslugmodal_staffslugmodal",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L399",
+      "weight": 1.0,
+      "_src": "staffmodal_tsx",
+      "_tgt": "staffmodal_loadrotatingimages",
+      "source": "staffmodal_tsx",
+      "target": "staffmodal_loadrotatingimages",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L425",
+      "weight": 1.0,
+      "_src": "staffmodal_tsx",
+      "_tgt": "staffmodal_updateviewportsize",
+      "source": "staffmodal_tsx",
+      "target": "staffmodal_updateviewportsize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L531",
+      "weight": 1.0,
+      "_src": "staffmodal_tsx",
+      "_tgt": "staffmodal_normalizelist",
+      "source": "staffmodal_tsx",
+      "target": "staffmodal_normalizelist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffModal.tsx",
+      "source_location": "L575",
+      "weight": 1.0,
+      "_src": "staffmodal_tsx",
+      "_tgt": "staffmodal_clamp",
+      "source": "staffmodal_tsx",
+      "target": "staffmodal_clamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "page_tsx",
+      "_tgt": "page_parselist",
+      "source": "page_tsx",
+      "target": "page_parselist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_src": "page_tsx",
+      "_tgt": "page_staffmodalinterceptpage",
+      "source": "page_tsx",
+      "target": "page_staffmodalinterceptpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/page.tsx",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_src": "page_staffmodalinterceptpage",
+      "_tgt": "page_parselist",
+      "source": "page_parselist",
+      "target": "page_staffmodalinterceptpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/staff-modal-graphify/StaffCarousel.tsx",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_src": "staffcarousel_tsx",
+      "_tgt": "staffcarousel_getstafflayoutkey",
+      "source": "staffcarousel_tsx",
+      "target": "staffcarousel_getstafflayoutkey",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}

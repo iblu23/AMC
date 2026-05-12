@@ -438,7 +438,10 @@ export const StaffModal = ({
     }, []);
 
     useEffect(() => {
-        if (!selectedItem) return;
+        // Guard on resolvedOpen so cleanup fires when the modal closes even while the
+        // warm-standby selectedItem prop (selectedItem={staff ?? lastRef.current}) is
+        // still non-null — otherwise the body scroll lock would never be released on mobile.
+        if (!resolvedOpen || !selectedItem) return;
         const body = document.body;
         const scrollY = window.scrollY;
         const previousBodyOverflow = body.style.overflow;
@@ -487,7 +490,6 @@ export const StaffModal = ({
             }
         }
 
-        window.addEventListener('keydown', handleEsc);
         return () => {
             body.style.overflow = previousBodyOverflow;
             body.style.overscrollBehavior = previousBodyOverscrollBehavior;
@@ -498,9 +500,18 @@ export const StaffModal = ({
                 body.style.width = previousBodyWidth;
                 window.scrollTo(0, scrollY);
             }
-            window.removeEventListener('keydown', handleEsc);
         };
-    }, [selectedItem, handleEsc]);
+    }, [resolvedOpen, selectedItem]);
+
+    // Keyboard handler is intentionally separate from the scroll-lock effect so that
+    // changes to handleEsc (e.g. when showCertifications toggles) do not tear down
+    // and recreate the body scroll lock, which would cause a visible scroll-position
+    // reset mid-session on iOS.
+    useEffect(() => {
+        if (!resolvedOpen || !selectedItem) return;
+        window.addEventListener('keydown', handleEsc);
+        return () => window.removeEventListener('keydown', handleEsc);
+    }, [resolvedOpen, selectedItem, handleEsc]);
 
     useEffect(() => {
         if (!selectedItem || !scrollContainerRef.current) return;
