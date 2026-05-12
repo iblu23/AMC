@@ -430,22 +430,58 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
 
     useEffect(() => {
         if (!selectedItem) return;
-        const previousOverflow = document.body.style.overflow;
-        const previousPaddingRight = document.body.style.paddingRight;
-        const shouldLockBodyOnDesktop = window.matchMedia('(min-width: 640px)').matches;
+        const body = document.body;
+        const html = document.documentElement;
+        const scrollY = window.scrollY;
+        const previousBodyOverflow = body.style.overflow;
+        const previousBodyTouchAction = body.style.touchAction;
+        const previousHtmlOverflow = html.style.overflow;
+        const previousPaddingRight = body.style.paddingRight;
 
-        if (shouldLockBodyOnDesktop) {
+        // Only use position:fixed on iOS touch devices (prevents bounce-scroll bleed-through).
+        // On desktop Chrome/Firefox/Safari, overflow:hidden is sufficient and — critically —
+        // does NOT reset window.scrollY to 0 as Chrome does with position:fixed.
+        // Chrome resetting scrollY to 0 triggers scroll-dependent parent components to
+        // re-fetch/re-select different data, which propagates wrong treatment props into the modal.
+        const isIOSTouch =
+            typeof navigator !== 'undefined' &&
+            (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+        let previousBodyPosition = '';
+        let previousBodyTop = '';
+        let previousBodyWidth = '';
+
+        body.style.overflow = 'hidden';
+        body.style.touchAction = 'none';
+        html.style.overflow = 'hidden';
+
+        if (isIOSTouch) {
+            previousBodyPosition = body.style.position;
+            previousBodyTop = body.style.top;
+            previousBodyWidth = body.style.width;
+            body.style.position = 'fixed';
+            body.style.top = `-${scrollY}px`;
+            body.style.width = '100%';
+        } else {
             const scrollbarGutter = window.innerWidth - document.documentElement.clientWidth;
-            document.body.style.overflow = 'hidden';
             if (scrollbarGutter > 0) {
-                document.body.style.paddingRight = `${scrollbarGutter}px`;
+                body.style.paddingRight = `${scrollbarGutter}px`;
             }
         }
 
         window.addEventListener('keydown', handleEsc);
         return () => {
-            document.body.style.overflow = previousOverflow;
-            document.body.style.paddingRight = previousPaddingRight;
+            body.style.overflow = previousBodyOverflow;
+            body.style.touchAction = previousBodyTouchAction;
+            html.style.overflow = previousHtmlOverflow;
+            body.style.paddingRight = previousPaddingRight;
+            if (isIOSTouch) {
+                body.style.position = previousBodyPosition;
+                body.style.top = previousBodyTop;
+                body.style.width = previousBodyWidth;
+                window.scrollTo(0, scrollY);
+            }
             window.removeEventListener('keydown', handleEsc);
         };
     }, [selectedItem, handleEsc]);
