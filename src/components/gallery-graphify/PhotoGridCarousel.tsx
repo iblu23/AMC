@@ -1,19 +1,19 @@
 'use client';
 
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
-import { adminApi } from '../services/adminApi';
-import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { adminApi } from '@/services/adminApi';
+import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { useGalleryImageOptimization } from '@/hooks/useGalleryPerformance';
-import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { fetchWithRetry } from '@/utils/fetchWithRetry';
 import { domBatch } from '@/lib/performance/domBatch';
 import {
     buildOptimizedImageUrl,
     getGalleryDecorativeImageSource,
     getGalleryPrimaryImageSource,
     type GalleryImageSources,
-} from '../utils/responsiveImageUrl';
+} from '@/utils/responsiveImageUrl';
 import SmartImage from '@/components/images/SmartImage';
-import './PhotoGridCarousel.css';
+import '@/components/PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
     className?: string;

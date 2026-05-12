@@ -12,14 +12,14 @@ import {
 } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import BackgroundDecoration from './shared/BackgroundDecoration';
-import { getPhotoEffect } from './PhotoEffects';
-import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
-import SectionIntroBackground from './SectionIntroBackground';
-import SectionIntroPanel from './SectionIntroPanel';
-import { resolveMediaUrl } from '../utils/mediaUrl';
+import BackgroundDecoration from '@/components/shared/BackgroundDecoration';
+import { getPhotoEffect } from '@/components/PhotoEffects';
+import { useGallerySections, useSectionPhotos } from '@/hooks/useGallerySections';
+import SectionIntroBackground from '@/components/SectionIntroBackground';
+import SectionIntroPanel from '@/components/SectionIntroPanel';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import { domBatch } from '@/lib/performance/domBatch';
-import { SharedElement } from './motion/SharedElement';
+import { SharedElement } from '@/components/motion/SharedElement';
 
 const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
     ssr: false,

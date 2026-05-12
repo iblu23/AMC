@@ -4,19 +4,19 @@ import Image from 'next/image';
 import { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, LayoutGroup, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { useSectionPhotos } from '../hooks/useGallerySections';
-import { useBreakpoint, usePerformanceMode } from '../hooks/useReducedMotion';
+import { useSectionPhotos } from '@/hooks/useGallerySections';
+import { useBreakpoint, usePerformanceMode } from '@/hooks/useReducedMotion';
 import {
     buildOptimizedImageUrl,
     normalizeImageSource,
-} from '../utils/responsiveImageUrl';
+} from '@/utils/responsiveImageUrl';
 import {
     FEATURED_GALLERY_BACKGROUND_TRANSFORM,
     FEATURED_GALLERY_FRAME_ASPECT_RATIO,
     FEATURED_GALLERY_IMAGE_SIZES,
     FEATURED_GALLERY_TRANSFORM,
-} from '../utils/featuredGallerySettings';
-import { SharedElement } from './motion/SharedElement';
+} from '@/utils/featuredGallerySettings';
+import { SharedElement } from '@/components/motion/SharedElement';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 
 const AUTOPLAY_MS = 5600;

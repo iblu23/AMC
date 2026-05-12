@@ -4,8 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SmartImage from '@/components/images/SmartImage';
-import { useGalleryNavigation } from '../hooks/useGalleryNavigation';
-import { SharedElement } from './motion/SharedElement';
+import { useGalleryNavigation } from '@/hooks/useGalleryNavigation';
+import { SharedElement } from '@/components/motion/SharedElement';
 
 interface GalleryModalProps {
     images: string[];
