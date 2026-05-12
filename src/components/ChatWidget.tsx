@@ -57,7 +57,12 @@ export default function ChatWidget() {
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
     const welcomeMessage = status?.welcomeMessage || defaultWelcome;
-    const viewportBottomOffset = isMobile
+    // FAB (closed state) must never inherit keyboardOffset — that offset is only
+    // meaningful when the panel is open and the soft keyboard pushes content.
+    const fabBottomOffset = isMobile
+        ? `calc(env(safe-area-inset-bottom, 0px) + ${VIEWPORT_GUTTER}px)`
+        : `${VIEWPORT_GUTTER}px`;
+    const panelBottomOffset = isMobile
         ? `calc(env(safe-area-inset-bottom, 0px) + ${VIEWPORT_GUTTER + keyboardOffset}px)`
         : `${VIEWPORT_GUTTER + keyboardOffset}px`;
     const viewportRightOffset = isMobile
@@ -125,10 +130,12 @@ export default function ChatWidget() {
         checkStatus();
     }, []);
 
-    // Scroll to bottom when messages change
+    // Scroll to bottom when messages change — only while panel is open to avoid
+    // nudging the outer document scroll on mobile when the chat is closed.
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
+        if (!isOpen) return;
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, [messages, isOpen]);
 
     // Focus input when chat opens — skip on mobile to avoid immediate keyboard popup
     useEffect(() => {
@@ -425,7 +432,7 @@ export default function ChatWidget() {
                         dragMomentum={false}
                         transformTemplate={(_, generatedTransform) =>
                             isMobile
-                                ? `${generatedTransform ?? ''} translateZ(0)`.trim()
+                                ? `translateZ(0) ${generatedTransform ?? ''}`.trim()
                                 : (generatedTransform ?? 'none')
                         }
                         type="button"
@@ -444,12 +451,11 @@ export default function ChatWidget() {
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
-                            bottom: viewportBottomOffset,
+                            bottom: fabBottomOffset,
                             right: viewportRightOffset,
                             pointerEvents: 'auto',
                             transformOrigin: 'bottom right',
                             ...(isMobile && {
-                                willChange: 'transform',
                                 backfaceVisibility: 'hidden' as const,
                             }),
                         }}
@@ -505,7 +511,7 @@ export default function ChatWidget() {
                         dragMomentum={false}
                         transformTemplate={(_, generatedTransform) =>
                             isMobile
-                                ? `${generatedTransform ?? ''} translateZ(0)`.trim()
+                                ? `translateZ(0) ${generatedTransform ?? ''}`.trim()
                                 : (generatedTransform ?? 'none')
                         }
                         id="amc-chat-widget-panel"
@@ -516,7 +522,7 @@ export default function ChatWidget() {
                         style={{
                             x: dragX,
                             scale: forceTransform,
-                            bottom: viewportBottomOffset,
+                            bottom: panelBottomOffset,
                             right: viewportRightOffset,
                             height: 'min(600px, calc(100dvh - 5rem))',
                             maxHeight: 'calc(100dvh - 5rem)',
@@ -530,7 +536,6 @@ export default function ChatWidget() {
                                 : undefined,
                             transformOrigin: 'bottom right',
                             ...(isMobile && {
-                                willChange: 'transform',
                                 backfaceVisibility: 'hidden' as const,
                             }),
                         }}
@@ -598,7 +603,7 @@ export default function ChatWidget() {
                             </div>
                         )}
 
-                        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+                        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" style={{ overscrollBehavior: 'contain' }}>
                             {messages.map((msg) => (
                                 <MessageBubble key={msg.id} message={msg} />
                             ))}
