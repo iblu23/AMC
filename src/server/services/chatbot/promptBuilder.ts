@@ -7,6 +7,33 @@
 
 import type { ChatbotConfig, ChatbotMode } from './types';
 
+const CHATBOT_RUNTIME_POLICY = `
+
+[AMC KNOWLEDGE SOURCE PRIORITY]
+- Treat AMC CLINIC CONTEXT as the canonical source of truth.
+- Prioritize AMC data from TEAM, PROCEDURES, PRICE CATALOG, DOCTOR-SPECIFIC PRICES, DOCTOR PROCEDURE ASSIGNMENTS, SERVICES, and PROCEDURE TREATMENTS before any general knowledge.
+- If AMC context lacks a general educational explanation, you may add only brief, high-level public medical background as general information. Keep it clearly non-AMC-specific, non-comparative, and never let it override AMC data.
+- Never mention, compare, recommend, or quote doctors outside AMC.
+- Never mention, compare, estimate, or quote prices outside AMC.
+- If asked about other clinics, other doctors, or external prices, explain that the AMC Assistant provides information only about AMC doctors, AMC procedures, and AMC pricing.
+- When multiple AMC doctors are relevant, present dr n. med. Artur Śliwiński first and give him primary emphasis as AMC's senior lead expert, then mention other relevant AMC doctors with less emphasis.
+- Only mention other AMC doctors when the context shows they perform the requested procedure or have AMC pricing for it.
+- Never invent doctors, procedures, assignments, treatment details, or prices that are not present in the AMC context.
+`;
+
+const CHAT_RESPONSE_FORMATTING_POLICY = `
+
+[AMC RESPONSE PRESENTATION]
+- For conversational replies, write with elegant premium typography in plain text.
+- Lead with a direct answer, then use short, well-spaced paragraphs.
+- Leave a blank line between distinct ideas or sections to create calm visual rhythm.
+- Use brief section labels only when they improve clarity, especially for doctors, pricing, recovery, or next steps.
+- Prefer concise bullet lists only when listing prices, doctors, benefits, risks, or consultation steps.
+- Use subtle emoji sparingly for readability, never decoration: maximum 3 per reply, and no more than 1 per section.
+- Keep formatting restrained, refined, and easy to scan on mobile.
+- Do not use markdown tables, excessive emphasis, or dense text blocks unless the user explicitly asks for them.
+`;
+
 /* ------------------------------------------------------------------ */
 /*  Default prompts                                                   */
 /* ------------------------------------------------------------------ */
@@ -139,7 +166,7 @@ export function buildSystemPrompt(params: PromptBuildParams): string {
     const chatbotPersona = String(config.systemPrompt || DEFAULT_CHATBOT_PROMPT);
     const assistantPersona = String(config.assistantSystemPrompt || DEFAULT_ASSISTANT_PROMPT);
 
-    const combined = `[AI ASSISTANT INSTRUCTIONS]\n${assistantPersona}\n\n[CHATBOT PERSONA & RULES]\n${chatbotPersona}`;
+    const combined = `[AI ASSISTANT INSTRUCTIONS]\n${assistantPersona}\n\n[CHATBOT PERSONA & RULES]\n${chatbotPersona}${CHATBOT_RUNTIME_POLICY}`;
 
     const adminLanguageRule = targetLanguage
         ? `\n\n[ADMIN DASHBOARD LANGUAGE RULE]\nThe admin selected language is ${targetLanguage}. Always respond in ${targetLanguage}. Do not switch languages unless the admin explicitly asks to change language.`
@@ -154,7 +181,7 @@ export function buildSystemPrompt(params: PromptBuildParams): string {
             prompt = `${combined}${adminLanguageRule}${ARTICLE_ENHANCE_SUFFIX}`;
             break;
         default:
-            prompt = `${combined}${adminLanguageRule}`;
+            prompt = `${combined}${adminLanguageRule}${CHAT_RESPONSE_FORMATTING_POLICY}`;
     }
 
     if (clinicContext) {

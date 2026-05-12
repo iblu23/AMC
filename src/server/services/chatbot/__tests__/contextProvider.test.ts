@@ -9,6 +9,7 @@ describe('resolveClinicContextIntent', () => {
         expect(intent.hasDetailedProcedureIntent).toBe(true);
         expect(intent.hasDoctorAssignmentIntent).toBe(true);
         expect(intent.hasDoctorPricingIntent).toBe(false);
+        expect(intent.shouldFetchDoctorPricing).toBe(true);
         expect(intent.shouldFetchPriceCatalog).toBe(true);
     });
 
@@ -23,6 +24,7 @@ describe('resolveClinicContextIntent', () => {
         const intent = resolveClinicContextIntent('How much with Dr Kowalska for liposuction?');
 
         expect(intent.hasDoctorPricingIntent).toBe(true);
+        expect(intent.shouldFetchDoctorPricing).toBe(true);
         expect(intent.hasDoctorAssignmentIntent).toBe(true);
         expect(intent.shouldFetchPriceCatalog).toBe(true);
     });
@@ -38,6 +40,7 @@ describe('resolveClinicContextIntent', () => {
         const intent = resolveClinicContextIntent('What is the clinic address in Szczecin?');
 
         expect(intent.hasDoctorAssignmentIntent).toBe(false);
+        expect(intent.shouldFetchDoctorPricing).toBe(false);
         expect(intent.needsClinicInfo).toBe(true);
     });
 });

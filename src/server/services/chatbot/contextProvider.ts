@@ -249,6 +249,25 @@ function matchesAny(message: string, keywords: readonly string[]): boolean {
     return keywords.some((keyword) => normalizedMessage.includes(normalizeIntentText(keyword)));
 }
 
+function isPriorityDoctor(name: string | null | undefined): boolean {
+    if (!name) return false;
+    return normalizeIntentText(name).includes('artur sliwinski');
+}
+
+function compareDoctorsByPriority(
+    left: { name: string | null | undefined },
+    right: { name: string | null | undefined }
+): number {
+    const leftIsPriority = isPriorityDoctor(left.name);
+    const rightIsPriority = isPriorityDoctor(right.name);
+
+    if (leftIsPriority !== rightIsPriority) {
+        return leftIsPriority ? -1 : 1;
+    }
+
+    return (left.name || '').localeCompare(right.name || '', 'pl', { sensitivity: 'base' });
+}
+
 export function resolveClinicContextIntent(message: string) {
     const hasTeamIntent = matchesAny(message, TEAM_KEYWORDS);
     const hasProcedureIntent = matchesAny(message, PROCEDURE_KEYWORDS);
@@ -256,6 +275,7 @@ export function resolveClinicContextIntent(message: string) {
     const hasDoctorPricingIntent = matchesAny(message, DOCTOR_PRICING_KEYWORDS);
     const hasDoctorAssignmentIntent =
         hasDoctorPricingIntent ||
+        hasDetailedProcedureIntent ||
         matchesAny(message, DOCTOR_ASSIGNMENT_KEYWORDS) ||
         ((hasProcedureIntent || hasDetailedProcedureIntent) && hasTeamIntent);
     const hasServiceIntent = matchesAny(message, SERVICE_KEYWORDS);
@@ -269,6 +289,7 @@ export function resolveClinicContextIntent(message: string) {
         hasProcedureIntent,
         hasDetailedProcedureIntent,
         hasDoctorPricingIntent,
+        shouldFetchDoctorPricing: hasDoctorPricingIntent || hasDetailedProcedureIntent,
         hasDoctorAssignmentIntent,
         hasServiceIntent,
         shouldFetchPriceCatalog:
@@ -304,10 +325,14 @@ async function fetchTeamContext(): Promise<string | null> {
         .where(eq(staff.isActive, 1))
         .orderBy(asc(staff.orderIndex))
         .limit(10);
+
     if (rows.length === 0) return null;
+
+    const orderedRows = [...rows].sort(compareDoctorsByPriority);
+
     return (
         'TEAM:\n' +
-        rows
+        orderedRows
             .map(
                 (r) => `- ${r.name}: ${r.title}${r.specialization ? ` (${r.specialization})` : ''}`
             )
@@ -525,9 +550,24 @@ async function fetchDoctorPricingContext(): Promise<string | null> {
 
     if (rows.length === 0) return null;
 
+    const orderedRows = [...rows].sort((left, right) => {
+        const doctorOrder = compareDoctorsByPriority(
+            { name: left.doctor_name },
+            { name: right.doctor_name }
+        );
+
+        if (doctorOrder !== 0) {
+            return doctorOrder;
+        }
+
+        return left.procedure_name.localeCompare(right.procedure_name, 'pl', {
+            sensitivity: 'base',
+        });
+    });
+
     return (
         'DOCTOR-SPECIFIC PRICES:\n' +
-        rows
+        orderedRows
             .map((r) => {
                 let priceDisplay: string;
                 if (
@@ -610,6 +650,8 @@ async function fetchDoctorProcedureAssignments(): Promise<string | null> {
 
     if (staffRows.length === 0) return null;
 
+    const orderedStaffRows = [...staffRows].sort(compareDoctorsByPriority);
+
     const assignmentRows = [
         ...legacyAssignmentRows,
         ...overrideAssignmentRows,
@@ -628,7 +670,7 @@ async function fetchDoctorProcedureAssignments(): Promise<string | null> {
 
     return (
         'DOCTOR PROCEDURE ASSIGNMENTS:\n' +
-        staffRows
+        orderedStaffRows
             .map((doctor) => {
                 const procedures = assignments.get(doctor.id) ?? [];
                 const bestProcs = doctor.best_procedures
@@ -743,7 +785,7 @@ export async function getClinicContext(message: string): Promise<string> {
         fetchers.push(fetchPriceCatalogContext());
     }
 
-    if (intent.hasDoctorPricingIntent) {
+    if (intent.shouldFetchDoctorPricing) {
         fetchers.push(fetchDoctorPricingContext());
     }
 

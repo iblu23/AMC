@@ -17,6 +17,14 @@ describe('buildSystemPrompt', () => {
 
         expect(prompt).toContain('[AI ASSISTANT INSTRUCTIONS]');
         expect(prompt).toContain('[CHATBOT PERSONA & RULES]');
+        expect(prompt).toContain('[AMC KNOWLEDGE SOURCE PRIORITY]');
+        expect(prompt).toContain(
+            'Never mention, compare, recommend, or quote doctors outside AMC.'
+        );
+        expect(prompt).toContain('dr n. med. Artur Śliwiński first');
+        expect(prompt).toContain('[AMC RESPONSE PRESENTATION]');
+        expect(prompt).toContain('Use subtle emoji sparingly for readability');
+        expect(prompt).toContain('Leave a blank line between distinct ideas or sections');
     });
 
     it('appends admin language rule when targetLanguage is set', () => {
@@ -52,6 +60,7 @@ describe('buildSystemPrompt', () => {
 
         expect(prompt).toContain('senior medical copywriter for AMC');
         expect(prompt).toContain('Language: Polish');
+        expect(prompt).not.toContain('[AMC RESPONSE PRESENTATION]');
     });
 
     it('includes article_enhance suffix for article_enhance mode', () => {
