@@ -63,6 +63,9 @@ export interface StaffModalOriginRect {
     left: number;
     width: number;
     height: number;
+    /** Viewport dimensions captured at tap time — avoids race with deferred viewportSize state. */
+    vpWidth?: number;
+    vpHeight?: number;
 }
 
 interface StaffModalProps {
@@ -365,7 +368,12 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
     const [showCertifications, setShowCertifications] = useState(false);
     const [rotatingImages, setRotatingImages] = useState<string[]>([]);
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-    const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
+    // Lazy initialiser: reads actual viewport on first CSR render so the
+    // tap-origin calculations are correct even before the resize effect fires.
+    const [viewportSize, setViewportSize] = useState(() => {
+        if (typeof window === 'undefined') return { width: 0, height: 0 };
+        return { width: window.innerWidth, height: window.innerHeight };
+    });
 
     const staffLayoutKey =
         selectedItem?.slug ||
@@ -488,25 +496,57 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
         notableAchievements.length > 0;
 
     const isMobileViewport = viewportSize.width > 0 && viewportSize.width < 640;
+
+    // Prefer the viewport snapshot captured at tap time so the initial animation
+    // values are always consistent with the originRect coordinates — regardless of
+    // any subsequent resize / orientation-change events.
+    const snapVpW = originRect?.vpWidth ?? viewportSize.width;
+    const snapVpH = originRect?.vpHeight ?? viewportSize.height;
+
+    // Require a valid viewport snapshot alongside the originRect so all three
+    // values are coherent. Falls back to false when navigating directly via URL.
     const shouldUseTapOrigin = Boolean(
-        isMobileViewport && originRect && viewportSize.width > 0 && viewportSize.height > 0
+        isMobileViewport && originRect && snapVpW > 0 && snapVpH > 0
     );
 
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+    // Horizontal offset: image centre relative to viewport centre.
+    // Clamp proportionally so far-edge images still animate from the correct side.
     const modalInitialX =
         shouldUseTapOrigin && originRect
             ? clamp(
-                  originRect.left + originRect.width / 2 - viewportSize.width / 2,
-                  -180,
-                  180
+                  originRect.left + originRect.width / 2 - snapVpW / 2,
+                  -snapVpW * 0.48,
+                  snapVpW * 0.48
               )
             : 0;
+
+    // Vertical offset: image centre relative to viewport centre.
+    // BUG FIX: was using `* 0.2` (20 % of viewport height) as the reference —
+    // the modal is items-start on mobile, not at 20 % height, so all Y offsets
+    // were systematically wrong. Corrected to `/ 2` (true viewport midpoint).
     const modalInitialY =
         shouldUseTapOrigin && originRect
-            ? clamp(originRect.top + originRect.height / 2 - viewportSize.height * 0.2, -260, 260)
+            ? clamp(
+                  originRect.top + originRect.height / 2 - snapVpH / 2,
+                  -snapVpH * 0.55,
+                  snapVpH * 0.55
+              )
             : isMobileViewport
               ? 28
               : 0;
+
+    // Scale transform origin: percentage of modal surface that aligns with the
+    // tapped image so the scale-up animation visually expands from that direction.
+    const tapOriginX =
+        shouldUseTapOrigin && originRect
+            ? clamp((originRect.left + originRect.width / 2) / snapVpW, 0.08, 0.92)
+            : 0.5;
+    const tapOriginY =
+        shouldUseTapOrigin && originRect
+            ? clamp((originRect.top + originRect.height / 2) / snapVpH, 0.08, 0.92)
+            : 0.5;
 
     return createPortal(
         <AnimatePresence>
@@ -574,7 +614,7 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
                             data-testid="staff-modal-container"
                             initial={{
                                 opacity: 0,
-                                scale: shouldUseTapOrigin ? 0.88 : 0.96,
+                                scale: shouldUseTapOrigin ? 0.82 : 0.96,
                                 x: modalInitialX,
                                 y: modalInitialY,
                             }}
@@ -597,6 +637,9 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
                             className="relative w-full max-w-5xl flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
                             onClick={(e) => e.stopPropagation()}
                             style={{
+                                // Transform origin makes scale expand FROM the tapped image direction.
+                                originX: tapOriginX,
+                                originY: tapOriginY,
                                 willChange: 'transform, opacity',
                                 WebkitBackfaceVisibility: 'hidden',
                                 backfaceVisibility: 'hidden',

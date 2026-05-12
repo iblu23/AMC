@@ -18,6 +18,9 @@ export interface StaffCardOriginRect {
     left: number;
     width: number;
     height: number;
+    /** Viewport dimensions captured at tap time — prevents any race with resize listeners. */
+    vpWidth: number;
+    vpHeight: number;
 }
 
 interface StaffCarouselProps {
@@ -97,6 +100,10 @@ const PortraitCard = ({
                                   left: rect.left,
                                   width: rect.width,
                                   height: rect.height,
+                                  // Snapshot viewport at exact tap time so StaffModal
+                                  // never has to race against a deferred resize effect.
+                                  vpWidth: window.innerWidth,
+                                  vpHeight: window.innerHeight,
                               }
                             : undefined
                     );
