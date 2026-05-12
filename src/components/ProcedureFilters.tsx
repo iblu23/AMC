@@ -175,19 +175,19 @@ const SubcategorySection = memo(
                     aria-expanded={isExpanded}
                 >
                     <div className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-2xl border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-[color:var(--beige-lightest-hex,#f6ede3)]/76 backdrop-blur-[10px] px-3.5 py-3 sm:px-5 sm:py-4 transition-all duration-300 hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:bg-[color:var(--beige-pearl-hex,#fbf7f1)]/88 shadow-[0_10px_24px_rgba(133,96,68,0.08),inset_0_1px_0_rgba(255,255,255,0.42)] hover:shadow-[0_14px_32px_rgba(133,96,68,0.12)]">
-                            <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
-                                            <div className="w-1.5 h-7 sm:h-8 rounded-full bg-gradient-to-b from-[color:var(--beige-richest-hex,#cea277)] to-[color:var(--beige-rich-hex,#d6b79a)]" />
-                                            <h4
-                                                className="truncate text-lg sm:text-xl lg:text-[1.375rem] font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
-                                                style={{ fontFamily: procedureAndCategoryNameFontFamily }}
-                                            >
-                                                {resolveProcedureSubcategoryTitle(
-                                                    t,
-                                                    [sub.canonicalName, sub.name, sub.key],
-                                                    sub.name
-                                                )}
-                                            </h4>
-                                        </div>
+                        <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
+                            <div className="w-1.5 h-7 sm:h-8 rounded-full bg-gradient-to-b from-[color:var(--beige-richest-hex,#cea277)] to-[color:var(--beige-rich-hex,#d6b79a)]" />
+                            <h4
+                                className="truncate text-lg sm:text-xl lg:text-[1.375rem] font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
+                                style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                            >
+                                {resolveProcedureSubcategoryTitle(
+                                    t,
+                                    [sub.canonicalName, sub.name, sub.key],
+                                    sub.name
+                                )}
+                            </h4>
+                        </div>
                         <div className="flex items-center justify-center">
                             <motion.div
                                 animate={{ rotate: isExpanded ? 180 : 0 }}
@@ -340,14 +340,14 @@ const CategorySection = memo(
                         <div className="relative z-10 flex items-center justify-between gap-3 p-4 sm:p-6">
                             <div className="min-w-0 flex items-center gap-3 sm:gap-4">
                                 <CategoryIcon category={category} />
-                                <div className="min-w-0 text-left">
+                                <div className="min-w-0 text-left flex min-h-[3.5rem] sm:min-h-[4rem] md:min-h-[4.5rem] flex-col justify-center">
                                     <h3
-                                        className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
+                                        className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold leading-[1.18] text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
                                         style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                                     >
                                         {categoryTitle}
                                     </h3>
-                                    <p className="text-[color:var(--beige-dark-hex,#6f5542)] text-sm sm:text-base mt-0.5">
+                                    <p className="text-[color:var(--beige-dark-hex,#6f5542)] text-sm sm:text-base leading-[1.35] mt-0.5">
                                         {categoryDescription}
                                     </p>
                                 </div>

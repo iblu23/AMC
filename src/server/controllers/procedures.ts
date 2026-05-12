@@ -253,6 +253,20 @@ async function getRequestedExchangeRates(currency: PriceListCurrency) {
     }
 }
 
+function hasAvailableExchangeRate(
+    currency: PriceListCurrency,
+    rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
+): boolean {
+    if (currency === 'PLN') {
+        return true;
+    }
+    if (!rates) {
+        return false;
+    }
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0;
+}
+
 function convertPriceValue(
     amountPln: number,
     currency: PriceListCurrency,
@@ -424,7 +438,7 @@ async function buildProcedurePricingResponse(input: {
     const rates = await getRequestedExchangeRates(input.requestedCurrency);
     const effectiveCurrency =
         input.requestedCurrency !== 'PLN' &&
-        (rates == null || rates.rates[input.requestedCurrency] == null)
+        !hasAvailableExchangeRate(input.requestedCurrency, rates)
             ? 'PLN'
             : input.requestedCurrency;
 
@@ -1383,7 +1397,7 @@ export async function listProcedurePriceList(request: NextRequest) {
 
                 const effectiveCurrency =
                     requestedCurrency !== 'PLN' &&
-                    (rates == null || rates.rates[requestedCurrency] == null)
+                    !hasAvailableExchangeRate(requestedCurrency, rates)
                         ? 'PLN'
                         : requestedCurrency;
                 const visibleProcedures = procedures.filter((procedure) => {

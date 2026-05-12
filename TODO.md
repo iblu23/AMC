@@ -17,7 +17,7 @@
 - [x]   9. `src/app/[locale]/(marketing)/cennik/page.tsx` — server component + `generateMetadata()`
 - [x]   10. `src/app/[locale]/(marketing)/nasze-centrum/page.tsx` — server component + `generateMetadata()`
 - [x]   11. `src/app/[locale]/(marketing)/dla-pacjentow/page.tsx` — server component + `generateMetadata()`
-- [x]   12. `src/app/[locale]/(marketing)/rezerwacja/page.tsx` — server component + `generateMetadata()`, dynamic import BookingWidget
+- [x]   12. `src/app/[locale]/(marketing)/rezerwacja/page.tsx` — server component + `generateMetadata()` (deprecated/removed)
 - [x]   13. `src/app/[locale]/(marketing)/konsultacja/page.tsx` — remove unnecessary `'use client'`
 - [x]   14. `src/app/[locale]/(marketing)/aktualnosci/_client.tsx` — extracted client component (full page logic)
 - [x]   15. `src/app/[locale]/(marketing)/aktualnosci/page.tsx` — thin server wrapper + `generateMetadata()`
@@ -34,7 +34,6 @@
 - `react-helmet-async` removed from client bundle (HelmetProvider eliminated)
 - AdminDashboard now lazy-loaded with `ssr: false` — entire admin chunk excluded from initial load
 - Gallery3D dynamically imported on galeria page
-- BookingWidget dynamically imported on rezerwacja page
 - Production source maps disabled (`productionBrowserSourceMaps: false`)
 
 ### Server Components

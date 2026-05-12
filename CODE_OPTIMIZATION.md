@@ -776,7 +776,7 @@ export async function POST(request: NextRequest) {
     - `StaffBioSection.tsx`
     - `StaffProceduresList.tsx`
     - `StaffCertifications.tsx`
-    - `StaffBookingWidget.tsx`
+    - `StaffContactWidget.tsx`
 
 **Priority:** Low (maintenance)  
 **Effort:** High

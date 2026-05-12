@@ -159,7 +159,9 @@ function recordQueryLatency(sql: string, durationMs: number): void {
 }
 
 const ACQUISITION_WARN_MS = 120;
-const ACQUISITION_ERROR_MS = process.env.NODE_ENV === 'production' ? 1000 : 5000;
+// Production: fail fast on pool starvation. Non-production: allow Neon/serverless
+// cold wake + TLS + first compile (e.g. Turbopack) without spamming console.error.
+const ACQUISITION_ERROR_MS = process.env.NODE_ENV === 'production' ? 1000 : 10_000;
 const ACQUISITION_TOP_SLOW_COUNT = 20;
 
 function recordConnectionAcquisition(

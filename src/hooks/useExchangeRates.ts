@@ -20,9 +20,9 @@ export interface ExchangeRate {
 
 export interface ExchangeRatesData {
     baseCurrency: string;
-    effectiveDate: string;
+    effectiveDate: string | null;
     rates: ExchangeRate[];
-    fetchedAt: string;
+    fetchedAt: string | null;
     source: 'nbp' | 'backend' | 'fallback';
 }
 
@@ -188,9 +188,9 @@ async function fetchExchangeRatesFromBackend(): Promise<ExchangeRatesData> {
 
         const result: ExchangeRatesData = {
             baseCurrency: 'PLN',
-            effectiveDate: (snapshot.fetchedAt ?? new Date().toISOString()).slice(0, 10),
+            effectiveDate: snapshot.fetchedAt ? snapshot.fetchedAt.slice(0, 10) : null,
             rates: rates.sort((a, b) => a.code.localeCompare(b.code)),
-            fetchedAt: new Date().toISOString(),
+            fetchedAt: snapshot.fetchedAt ?? null,
             source: 'backend',
         };
 
@@ -207,9 +207,9 @@ async function fetchExchangeRatesFromBackend(): Promise<ExchangeRatesData> {
 function getFallbackRates(): ExchangeRatesData {
     return {
         baseCurrency: 'PLN',
-        effectiveDate: new Date().toISOString().split('T')[0],
+        effectiveDate: null,
         rates: FALLBACK_RATES,
-        fetchedAt: new Date().toISOString(),
+        fetchedAt: null,
         source: 'fallback',
     };
 }

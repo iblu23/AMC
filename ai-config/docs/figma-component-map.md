@@ -74,7 +74,6 @@ Multi-element, feature-rich components — panels, modals, cards, forms, carouse
 | `CertificationsModal`    | `src/components/CertificationsModal.tsx`                     |       — | Certifications display                              |
 | `ProcedureCard`          | `src/components/ProcedureCard.tsx`                           |       — | Procedure listing card                              |
 | `ServiceCard`            | `src/components/Services/ServiceCard.tsx`                    |       — | Service offering card                               |
-| `BookingWidget`          | `src/components/BookingWidget.tsx`                           |       1 | Booking CTA widget                                  |
 | `ChatWidget`             | `src/components/ChatWidget.tsx`                              |       — | Chat bubble widget                                  |
 | `ContactForm`            | `src/components/ContactForm.tsx`                             |       2 | Contact form with validation                        |
 | `ContactInfo`            | `src/components/ContactInfo.tsx`                             |       2 | Contact details block                               |

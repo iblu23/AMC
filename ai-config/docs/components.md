@@ -142,12 +142,6 @@ GlassPanel component uses multi-layer glassmorphism:
     - `ProfilesMediaUploader`, `AIFormFillButton`
     - `AccountSettings`, `SaveStatusBar`, `CategoryEditor`
 
-## Booking
-
-- `src/components/booking/*` - booking flow steps:
-    - `ServiceStep`, `DateTimeStep`, `DetailsStep`, `PaymentStep`, `ConfirmationStep`
-    - `types.ts` - booking type definitions
-
 ## 3D Components
 
 - `src/components/3d/*` - Three.js/R3F components:
@@ -348,7 +342,6 @@ GlassPanel component uses multi-layer glassmorphism:
 - `AdminLayout.tsx` - Admin layout wrapper.
 - `PublicLayout.tsx` - Public layout wrapper.
 - `TransitionLink.tsx` - View transition link.
-- `BookingWidget.tsx` - Booking CTA widget.
 - `ProcedureCard.tsx` - Procedure display card.
 - `ProcedureFilters.tsx` - Procedure filter controls.
 - `ProcedureModal.tsx` - Procedure detail modal.

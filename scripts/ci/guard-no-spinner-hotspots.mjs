@@ -11,7 +11,6 @@ const TARGETS = [
     'src/components/OurCenter',
     'src/components/ConsultationPage.tsx',
     'src/components/FeaturedGallery.tsx',
-    'src/components/BookingWidget.tsx',
     'src/components/UnifiedPriceList.tsx',
     'src/components/CurrencySelector.tsx',
     'src/components/CertificationsModal.tsx',

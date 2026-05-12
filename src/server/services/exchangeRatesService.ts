@@ -3,7 +3,7 @@ import {
     upsertExchangeRate,
     type ExchangeRateRow,
 } from '@/server/repositories/exchangeRates.repository';
-import { type ExchangeRatesMap } from '@/lib/currency';
+import { SERVER_EXCHANGE_RATE_CURRENCY_CODES, type ExchangeRatesMap } from '@/lib/currency';
 import {
     insertExchangeRateAuditLog,
     listExchangeRatesWithSettings,
@@ -15,7 +15,7 @@ const MEMORY_TTL_MS = 2 * 60 * 1000;
 const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
 // Use NBP Table A as the external authoritative source for exchange rates
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
-const MIN_REQUIRED_CURRENCIES = ['EUR', 'USD'] as const;
+const REQUIRED_BUSINESS_DAY_CURRENCIES = SERVER_EXCHANGE_RATE_CURRENCY_CODES;
 const BUSINESS_TIME_ZONE = 'Europe/Warsaw';
 
 type TargetCurrency = string;
@@ -63,18 +63,34 @@ function roundToSix(value: number): number {
     return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-function getRequiredCurrencyDateKeys(rows: ExchangeRateRow[]): string[] {
-    const requiredCodes = new Set<string>(MIN_REQUIRED_CURRENCIES as unknown as string[]);
-    const dayKeys: string[] = [];
+function createBaseRatesMap(): ExchangeRatesMap {
+    const baseRates: ExchangeRatesMap = {
+        PLN: 1,
+        EUR: null,
+        USD: null,
+    };
 
-    for (const row of rows) {
-        if (!requiredCodes.has(row.target_currency.trim().toUpperCase())) continue;
-        const timestamp = Date.parse(row.fetched_at);
-        if (Number.isNaN(timestamp)) continue;
-        dayKeys.push(toBusinessDateKey(new Date(timestamp)));
+    for (const currency of REQUIRED_BUSINESS_DAY_CURRENCIES) {
+        if (currency in baseRates) continue;
+        baseRates[currency] = null;
     }
 
-    return dayKeys;
+    return baseRates;
+}
+
+function getRequiredCurrencyDateKeys(rows: ExchangeRateRow[]): Map<string, string> {
+    const requiredCodes = new Set<string>(REQUIRED_BUSINESS_DAY_CURRENCIES);
+    const dayKeysByCurrency = new Map<string, string>();
+
+    for (const row of rows) {
+        const targetCurrency = row.target_currency.trim().toUpperCase();
+        if (!requiredCodes.has(targetCurrency)) continue;
+        const timestamp = Date.parse(row.fetched_at);
+        if (Number.isNaN(timestamp)) continue;
+        dayKeysByCurrency.set(targetCurrency, toBusinessDateKey(new Date(timestamp)));
+    }
+
+    return dayKeysByCurrency;
 }
 
 function defaultSettings(): Record<TargetCurrency, RateSettings> {
@@ -131,9 +147,9 @@ function roundAmount(
 }
 
 function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
-    // Initialize with PLN base and required display currencies.
-    const rates: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
-    const effectiveRates: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
+    // Initialize with PLN base and all supported display currencies.
+    const rates = createBaseRatesMap();
+    const effectiveRates = createBaseRatesMap();
 
     const settings = defaultSettings();
 
@@ -168,11 +184,23 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
 
     const requiredDateKeys = getRequiredCurrencyDateKeys(rows);
     const todayDateKey = getCurrentBusinessDateKey();
-    const fetchedAt = rows.length > 0 ? rows[0].fetched_at : null;
-    const staleByDay =
-        requiredDateKeys.length === 0 ||
-        requiredDateKeys.some((dateKey) => dateKey !== todayDateKey);
-    const missingRates = MIN_REQUIRED_CURRENCIES.some((currency) => rates[currency] == null);
+
+    let maxFetchedAt: string | null = null;
+    for (const row of rows) {
+        if (!row.fetched_at) continue;
+        if (maxFetchedAt === null || row.fetched_at > maxFetchedAt) {
+            maxFetchedAt = row.fetched_at;
+        }
+    }
+    const fetchedAt = maxFetchedAt;
+    const staleByDay = REQUIRED_BUSINESS_DAY_CURRENCIES.some((currency) => {
+        const dateKey = requiredDateKeys.get(currency);
+        return !dateKey || dateKey !== todayDateKey;
+    });
+    const missingRates = REQUIRED_BUSINESS_DAY_CURRENCIES.some((currency) => {
+        const rate = rates[currency];
+        return typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0;
+    });
 
     return {
         baseCurrency: 'PLN',
@@ -216,8 +244,8 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
 
         return {
             baseCurrency: 'PLN',
-            rates: { PLN: 1, EUR: null, USD: null },
-            effectiveRates: { PLN: 1, EUR: null, USD: null },
+            rates: createBaseRatesMap(),
+            effectiveRates: createBaseRatesMap(),
             settings: defaultSettings(),
             fetchedAt: null,
             source: 'unavailable',
@@ -236,8 +264,8 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
 
             return {
                 baseCurrency: 'PLN',
-                rates: { PLN: 1, EUR: null, USD: null },
-                effectiveRates: { PLN: 1, EUR: null, USD: null },
+                rates: createBaseRatesMap(),
+                effectiveRates: createBaseRatesMap(),
                 settings: defaultSettings(),
                 fetchedAt: null,
                 source: 'unavailable',
