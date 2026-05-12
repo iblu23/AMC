@@ -1,13 +1,28 @@
-/* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import ConsultationPage from '@/components/ConsultationPage';
+import { ConsultationPageServer } from './_components/ConsultationPage.server';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
-// ISR: consultation page is mostly static — revalidate hourly
+/**
+ * ISR Strategy: Time-based + On-demand Revalidation
+ * 
+ * - Time-based: Page revalidates every 1 hour (3600s) automatically
+ * - On-demand: Admin updates trigger revalidateTag('available-doctors')
+ * - Edge-safe: Fetch uses next: { tags } for cross-edge consistency
+ * 
+ * Following AMC 21-System Mesh:
+ * - System 10 (Performance): Optimal cache TTL balance
+ * - System 19 (Deployment): Safe ISR with rollback capability
+ */
 export const revalidate = 3600;
+
+/** 
+ * Ensure static generation at build time with ISR fallback.
+ * Dynamic params handled via generateStaticParams at layout level.
+ */
+export const dynamic = 'force-static';
 
 export async function generateMetadata({
     params,
@@ -45,6 +60,12 @@ export async function generateMetadata({
     };
 }
 
-export default function KonsultacjaPage() {
-    return <ConsultationPage />;
+interface KonsultacjaPageProps {
+    params: Promise<{ locale: string }>;
+}
+
+export default async function KonsultacjaPage({ params }: KonsultacjaPageProps) {
+    const { locale } = await params;
+
+    return <ConsultationPageServer locale={locale} />;
 }
