@@ -154,7 +154,9 @@ const MetricPill = ({
         }}
     >
         <Icon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#866877' }} />
-        <span className="font-bold" style={{ letterSpacing: '0.02em' }}>{value}</span>
+        <span className="font-bold" style={{ letterSpacing: '0.02em' }}>
+            {value}
+        </span>
         <span style={{ color: 'rgba(46,25,43,0.58)', letterSpacing: '0.03em' }}>{label}</span>
     </div>
 );
@@ -180,7 +182,7 @@ const LangChip = ({ label }: { label: string }) => (
 /* ─── Specialization tag ───────────────────────────────────────────────────── */
 const SpecTag = ({ label }: { label: string }) => (
     <span
-        className="group inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold tracking-[0.03em] transition-all duration-200 ease-in-out hover:translate-y-[-1px]"
+        className="inline-flex items-center rounded-2xl px-4 py-2.5 text-sm font-semibold tracking-[0.03em] transition-all duration-200 ease-in-out hover:translate-y-[-1px]"
         style={{
             background:
                 'linear-gradient(142deg, rgba(255,255,255,0.72) 0%, rgba(248,241,235,0.58) 56%, rgba(243,232,219,0.54) 100%)',
@@ -194,16 +196,6 @@ const SpecTag = ({ label }: { label: string }) => (
             lineHeight: '1.5',
         }}
     >
-        <span
-            className="h-[7px] w-[7px] rounded-full transition-all duration-200 ease-in-out group-hover:scale-110"
-            style={{
-                background:
-                    'linear-gradient(135deg, rgba(206,163,120,0.92) 0%, rgba(151,124,137,0.78) 100%)',
-                boxShadow: '0 0 8px rgba(206,163,120,0.30)',
-            }}
-            aria-hidden="true"
-        />
-        <Star className="h-3 w-3 flex-shrink-0" style={{ color: '#977C89' }} />
         {label}
     </span>
 );
@@ -225,7 +217,7 @@ const BulletRow = ({ text }: { text: string }) => (
     </li>
 );
 
-/* ─── Section label ────────────────────────────────────────────────────────── */
+/* ─── Section label — premium glass pill (6-layer GlassPanel at small scale) ── */
 const SectionLabel = ({
     label,
     textStyle,
@@ -235,17 +227,66 @@ const SectionLabel = ({
     textStyle?: React.CSSProperties;
 }) => (
     <div className="mb-5">
-        <h4
-            className="text-[0.688rem] font-bold uppercase"
+        {/* Frosted glass wrapper */}
+        <div
+            className="relative inline-flex items-center gap-2.5 pl-4 pr-5 py-2.5 rounded-xl overflow-hidden"
             style={{
-                color: '#775262',
-                letterSpacing: '0.22em',
-                lineHeight: '1.2',
-                ...textStyle,
+                background:
+                    'linear-gradient(148deg, rgba(255,255,255,0.68) 0%, rgba(248,241,235,0.52) 56%, rgba(243,232,219,0.46) 100%)',
+                border: '0.5px solid rgba(255,255,255,0.60)',
+                boxShadow: [
+                    'inset 0 1px 0 rgba(255,255,255,0.88)',
+                    'inset 0 -0.5px 0 rgba(206,163,120,0.06)',
+                    '0 2px 8px -4px rgba(63,33,46,0.08)',
+                    '0 0 0 0.5px rgba(206,163,120,0.06)',
+                ].join(', '),
+                backdropFilter: 'blur(20px) saturate(1.4)',
+                WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
             }}
         >
-            {label}
-        </h4>
+            {/* L1: Champagne accent left bar */}
+            <div
+                className="absolute left-0 top-0 bottom-0 w-[2.5px] pointer-events-none"
+                style={{
+                    background:
+                        'linear-gradient(180deg, rgba(240,222,180,0.92) 0%, rgba(206,163,120,0.58) 60%, rgba(206,163,120,0.14) 100%)',
+                    borderRadius: '4px 0 0 4px',
+                }}
+                aria-hidden="true"
+            />
+            {/* L4: Radial luminance bloom at left edge */}
+            <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                    background:
+                        'radial-gradient(ellipse at 0% 50%, rgba(255,253,250,0.46) 0%, transparent 62%)',
+                }}
+                aria-hidden="true"
+            />
+            {/* Label text */}
+            <h4
+                className="relative z-10 text-[0.75rem] font-bold uppercase"
+                style={{
+                    color: '#775262',
+                    letterSpacing: '0.22em',
+                    lineHeight: '1.2',
+                    fontFamily: FONT_STACK,
+                    ...textStyle,
+                }}
+            >
+                {label}
+            </h4>
+            {/* L5: Right diamond accent */}
+            <div
+                className="relative z-10 w-[5px] h-[5px] rotate-45 rounded-[1px] flex-shrink-0"
+                style={{
+                    background:
+                        'linear-gradient(135deg, rgba(206,163,120,0.72) 0%, rgba(151,124,137,0.48) 100%)',
+                    boxShadow: '0 0 4px rgba(206,163,120,0.22)',
+                }}
+                aria-hidden="true"
+            />
+        </div>
     </div>
 );
 
@@ -525,7 +566,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 style={{
                                     background: MODAL_SURFACE,
                                     backdropFilter: 'blur(48px) saturate(1.22) brightness(1.01)',
-                                    WebkitBackdropFilter: 'blur(48px) saturate(1.22) brightness(1.01)',
+                                    WebkitBackdropFilter:
+                                        'blur(48px) saturate(1.22) brightness(1.01)',
                                 }}
                             >
                                 {/* L4: Inner luminance wash */}
@@ -677,7 +719,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                     className="object-cover"
                                                                     fill
                                                                     sizes="(max-width: 640px) 100vw, 264px"
-                                                                    style={{ objectPosition: '50% 15%' }}
+                                                                    style={{
+                                                                        objectPosition: '50% 15%',
+                                                                    }}
                                                                     criticalVisual
                                                                 />
                                                             </SharedElement>
@@ -744,7 +788,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         style={{
                                                             background:
                                                                 'linear-gradient(135deg, rgba(240,222,180,0.92) 0%, rgba(206,185,148,0.66) 100%)',
-                                                            boxShadow: '0 0 5px rgba(228,210,168,0.52)',
+                                                            boxShadow:
+                                                                '0 0 5px rgba(228,210,168,0.52)',
                                                         }}
                                                     />
                                                     <div
@@ -762,7 +807,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         <MetricPill
                                                             icon={Clock}
                                                             value={`${selectedItem.yearsOfExperience}+`}
-                                                            label={t('staff.modal.yearsExp', 'yrs exp.')}
+                                                            label={t(
+                                                                'staff.modal.yearsExp',
+                                                                'yrs exp.'
+                                                            )}
                                                         />
                                                     )}
                                                     {totalSurgeries && (
@@ -855,15 +903,24 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                         'inset 0 1px 0 rgba(255,255,255,0.78), 0 8px 20px -14px rgba(63,33,46,0.18)',
                                                                 }}
                                                             >
-                                                                <ul className="flex flex-wrap gap-2.5" aria-label={t(
-                                                                    'staff.modal.specializations',
-                                                                    'Specializations'
-                                                                )}>
-                                                                    {specializations.map((spec, index) => (
-                                                                        <li key={`spec-${spec}-${index}`}>
-                                                                            <SpecTag label={spec} />
-                                                                        </li>
-                                                                    ))}
+                                                                <ul
+                                                                    className="flex flex-wrap gap-2.5"
+                                                                    aria-label={t(
+                                                                        'staff.modal.specializations',
+                                                                        'Specializations'
+                                                                    )}
+                                                                >
+                                                                    {specializations.map(
+                                                                        (spec, index) => (
+                                                                            <li
+                                                                                key={`spec-${spec}-${index}`}
+                                                                            >
+                                                                                <SpecTag
+                                                                                    label={spec}
+                                                                                />
+                                                                            </li>
+                                                                        )
+                                                                    )}
                                                                 </ul>
                                                             </div>
                                                         </div>
@@ -885,9 +942,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                     />
                                                                     {topSkills.includes('\n') ? (
                                                                         <ul className="space-y-2">
-                                                                            {topSkills.split('\n').filter(Boolean).map((skill, i) => (
-                                                                                <BulletRow key={`skill-${i}`} text={skill.trim()} />
-                                                                            ))}
+                                                                            {topSkills
+                                                                                .split('\n')
+                                                                                .filter(Boolean)
+                                                                                .map((skill, i) => (
+                                                                                    <BulletRow
+                                                                                        key={`skill-${i}`}
+                                                                                        text={skill.trim()}
+                                                                                    />
+                                                                                ))}
                                                                         </ul>
                                                                     ) : (
                                                                         <p
@@ -895,7 +958,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                             style={{
                                                                                 color: '#2E192B',
                                                                                 lineHeight: '1.76',
-                                                                                letterSpacing: '0.01em',
+                                                                                letterSpacing:
+                                                                                    '0.01em',
                                                                             }}
                                                                         >
                                                                             {topSkills}
@@ -916,9 +980,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                     />
                                                                     {patientStyle.includes('\n') ? (
                                                                         <ul className="space-y-2">
-                                                                            {patientStyle.split('\n').filter(Boolean).map((line, i) => (
-                                                                                <BulletRow key={`ps-${i}`} text={line.trim()} />
-                                                                            ))}
+                                                                            {patientStyle
+                                                                                .split('\n')
+                                                                                .filter(Boolean)
+                                                                                .map((line, i) => (
+                                                                                    <BulletRow
+                                                                                        key={`ps-${i}`}
+                                                                                        text={line.trim()}
+                                                                                    />
+                                                                                ))}
                                                                         </ul>
                                                                     ) : (
                                                                         <p
@@ -926,7 +996,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                             style={{
                                                                                 color: '#2E192B',
                                                                                 lineHeight: '1.76',
-                                                                                letterSpacing: '0.01em',
+                                                                                letterSpacing:
+                                                                                    '0.01em',
                                                                             }}
                                                                         >
                                                                             {patientStyle}
@@ -939,7 +1010,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 )}
 
                                                 {/* Groups & Clubs + Best Procedures */}
-                                                {(groupsClubs.length > 0 || bestProcedures.length > 0) && (
+                                                {(groupsClubs.length > 0 ||
+                                                    bestProcedures.length > 0) && (
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                         {groupsClubs.length > 0 && (
                                                             <GlassCard>
@@ -952,23 +1024,28 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                         )}
                                                                     />
                                                                     <div className="flex flex-wrap gap-2">
-                                                                        {groupsClubs.map((group, index) => (
-                                                                            <span
-                                                                                key={`group-${group}-${index}`}
-                                                                                className="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ease-in-out"
-                                                                                style={{
-                                                                                    background: INSET_SURFACE,
-                                                                                    border: '0.5px solid rgba(255,255,255,0.48)',
-                                                                                    boxShadow:
-                                                                                        'inset 0 1px 0 rgba(255,255,255,0.68), 0 1px 4px -2px rgba(63,33,46,0.08)',
-                                                                                    color: '#3F212E',
-                                                                                    lineHeight: '1.5',
-                                                                                    letterSpacing: '0.01em',
-                                                                                }}
-                                                                            >
-                                                                                {group}
-                                                                            </span>
-                                                                        ))}
+                                                                        {groupsClubs.map(
+                                                                            (group, index) => (
+                                                                                <span
+                                                                                    key={`group-${group}-${index}`}
+                                                                                    className="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ease-in-out"
+                                                                                    style={{
+                                                                                        background:
+                                                                                            INSET_SURFACE,
+                                                                                        border: '0.5px solid rgba(255,255,255,0.48)',
+                                                                                        boxShadow:
+                                                                                            'inset 0 1px 0 rgba(255,255,255,0.68), 0 1px 4px -2px rgba(63,33,46,0.08)',
+                                                                                        color: '#3F212E',
+                                                                                        lineHeight:
+                                                                                            '1.5',
+                                                                                        letterSpacing:
+                                                                                            '0.01em',
+                                                                                    }}
+                                                                                >
+                                                                                    {group}
+                                                                                </span>
+                                                                            )
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                             </GlassCard>
@@ -1036,12 +1113,14 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 )}
                                                             />
                                                             <ul className="space-y-2.5">
-                                                                {specializedRoles.map((role, index) => (
-                                                                    <BulletRow
-                                                                        key={`role-${role}-${index}`}
-                                                                        text={role}
-                                                                    />
-                                                                ))}
+                                                                {specializedRoles.map(
+                                                                    (role, index) => (
+                                                                        <BulletRow
+                                                                            key={`role-${role}-${index}`}
+                                                                            text={role}
+                                                                        />
+                                                                    )
+                                                                )}
                                                             </ul>
                                                         </div>
                                                     </GlassCard>
@@ -1059,53 +1138,66 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 )}
                                                             />
                                                             <div className="space-y-2.5">
-                                                                {certifications.map((cert, index) => (
-                                                                    <div
-                                                                        key={`cert-${cert.name}-${cert.year ?? 'na'}-${cert.institution ?? 'na'}-${index}`}
-                                                                        className="flex items-start gap-3.5 p-4 rounded-xl transition-all duration-200 ease-in-out"
-                                                                        style={{
-                                                                            background: INSET_SURFACE,
-                                                                            border: '0.5px solid rgba(255,255,255,0.48)',
-                                                                            boxShadow:
-                                                                                'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 6px -3px rgba(63,33,46,0.06)',
-                                                                        }}
-                                                                    >
-                                                                        <Award
-                                                                            className="w-4 h-4 mt-[3px] flex-shrink-0"
-                                                                            style={{ color: '#866877' }}
-                                                                        />
-                                                                        <div className="min-w-0">
-                                                                            <p
-                                                                                className="text-sm font-semibold"
+                                                                {certifications.map(
+                                                                    (cert, index) => (
+                                                                        <div
+                                                                            key={`cert-${cert.name}-${cert.year ?? 'na'}-${cert.institution ?? 'na'}-${index}`}
+                                                                            className="flex items-start gap-3.5 p-4 rounded-xl transition-all duration-200 ease-in-out"
+                                                                            style={{
+                                                                                background:
+                                                                                    INSET_SURFACE,
+                                                                                border: '0.5px solid rgba(255,255,255,0.48)',
+                                                                                boxShadow:
+                                                                                    'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 6px -3px rgba(63,33,46,0.06)',
+                                                                            }}
+                                                                        >
+                                                                            <Award
+                                                                                className="w-4 h-4 mt-[3px] flex-shrink-0"
                                                                                 style={{
-                                                                                    color: '#3F212E',
-                                                                                    lineHeight: '1.44',
-                                                                                    letterSpacing: '0.01em',
+                                                                                    color: '#866877',
                                                                                 }}
-                                                                            >
-                                                                                {cert.name}
-                                                                            </p>
-                                                                            {(cert.year ||
-                                                                                cert.institution) && (
+                                                                            />
+                                                                            <div className="min-w-0">
                                                                                 <p
-                                                                                    className="text-xs mt-1"
+                                                                                    className="text-sm font-semibold"
                                                                                     style={{
-                                                                                        color: 'rgba(46,25,43,0.52)',
-                                                                                        lineHeight: '1.5',
-                                                                                        letterSpacing: '0.02em',
+                                                                                        color: '#3F212E',
+                                                                                        lineHeight:
+                                                                                            '1.44',
+                                                                                        letterSpacing:
+                                                                                            '0.01em',
                                                                                     }}
                                                                                 >
-                                                                                    {[
-                                                                                        cert.institution,
-                                                                                        cert.year,
-                                                                                    ]
-                                                                                        .filter(Boolean)
-                                                                                        .join(' \u00B7 ')}
+                                                                                    {cert.name}
                                                                                 </p>
-                                                                            )}
+                                                                                {(cert.year ||
+                                                                                    cert.institution) && (
+                                                                                    <p
+                                                                                        className="text-xs mt-1"
+                                                                                        style={{
+                                                                                            color: 'rgba(46,25,43,0.52)',
+                                                                                            lineHeight:
+                                                                                                '1.5',
+                                                                                            letterSpacing:
+                                                                                                '0.02em',
+                                                                                        }}
+                                                                                    >
+                                                                                        {[
+                                                                                            cert.institution,
+                                                                                            cert.year,
+                                                                                        ]
+                                                                                            .filter(
+                                                                                                Boolean
+                                                                                            )
+                                                                                            .join(
+                                                                                                ' \u00B7 '
+                                                                                            )}
+                                                                                    </p>
+                                                                                )}
+                                                                            </div>
                                                                         </div>
-                                                                    </div>
-                                                                ))}
+                                                                    )
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </GlassCard>
@@ -1125,34 +1217,18 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                             <div className="space-y-3">
                                                                 {notableAchievements.map(
                                                                     (achievement, index) => (
-                                                                        <div
+                                                                        <p
                                                                             key={`ach-${achievement}-${index}`}
-                                                                            className="flex items-start gap-3 text-sm sm:text-[0.938rem]"
+                                                                            className="text-sm sm:text-[0.938rem]"
                                                                             style={{
                                                                                 color: '#2E192B',
                                                                                 lineHeight: '1.72',
-                                                                                letterSpacing: '0.01em',
+                                                                                letterSpacing:
+                                                                                    '0.01em',
                                                                             }}
                                                                         >
-                                                                            <div
-                                                                                className="flex items-center justify-center w-5 h-5 rounded-lg mt-[2px] flex-shrink-0"
-                                                                                style={{
-                                                                                    background:
-                                                                                        'linear-gradient(138deg, rgba(174,145,157,0.18) 0%, rgba(134,104,119,0.10) 100%)',
-                                                                                    border: '0.5px solid rgba(151,124,137,0.16)',
-                                                                                    boxShadow:
-                                                                                        'inset 0 1px 0 rgba(255,255,255,0.52)',
-                                                                                }}
-                                                                            >
-                                                                                <Sparkles
-                                                                                    className="w-2.5 h-2.5"
-                                                                                    style={{
-                                                                                        color: '#866877',
-                                                                                    }}
-                                                                                />
-                                                                            </div>
                                                                             {achievement}
-                                                                        </div>
+                                                                        </p>
                                                                     )
                                                                 )}
                                                             </div>
@@ -1186,7 +1262,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                         className="flex flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8 py-4 sm:py-5"
                                         initial={{ opacity: 0, y: 6 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: 0.38, duration: 0.38, ease: 'easeOut' }}
+                                        transition={{
+                                            delay: 0.38,
+                                            duration: 0.38,
+                                            ease: 'easeOut',
+                                        }}
                                     >
                                         {selectedItem.id && (
                                             <button
@@ -1209,7 +1289,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                     className="w-3.5 h-3.5"
                                                     style={{ color: '#866877' }}
                                                 />
-                                                {t('staff.viewCertifications', 'View Certifications')}
+                                                {t(
+                                                    'staff.viewCertifications',
+                                                    'View Certifications'
+                                                )}
                                                 <ChevronRight className="w-3.5 h-3.5 ml-0.5 opacity-45" />
                                             </button>
                                         )}
