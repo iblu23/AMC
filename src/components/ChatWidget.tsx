@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useDragControls, useMotionValue } from 'framer-motion';
 import { X, Phone, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -334,7 +335,10 @@ export default function ChatWidget() {
         </motion.div>
     );
 
-    return (
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => { setMounted(true); }, []);
+
+    const ui = (
         <>
             <AnimatePresence>
                 {!isOpen && (
@@ -578,4 +582,7 @@ export default function ChatWidget() {
             </AnimatePresence>
         </>
     );
+
+    if (!mounted) return null;
+    return createPortal(ui, document.body);
 }
