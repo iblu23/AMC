@@ -72,7 +72,7 @@ const TechnologyFeatures = () => {
                 key: 'transmission',
                 icon: (
                     <span className={iconShellClassName}>
-                        <Wifi className="text-[color:var(--beige-richest-hex,#cea277)]" size={28} />
+                        <Wifi className="text-[color:var(--beige-ebony-hex,#3e2f25)]" size={32} />
                     </span>
                 ),
             },
@@ -193,10 +193,10 @@ const TechnologyFeatures = () => {
                             </motion.div>
 
                             <div className="relative z-10 min-w-0 flex-1">
-                                <h4 className="text-sm font-semibold tracking-tight text-[color:var(--beige-ebony-hex,#3e2f25)] sm:text-base">
+                                <h4 className="text-[calc(0.875rem+0.5px)] font-semibold tracking-tight text-[color:var(--beige-ebony-hex,#3e2f25)] sm:text-[calc(1rem+0.5px)]">
                                     {t(`ourCenter.innovation.items.${tech.key}.title`)}
                                 </h4>
-                                <p className="mt-1 text-xs leading-relaxed text-[color:var(--beige-dark-hex,#6f5542)]/90 sm:text-sm line-clamp-2">
+                                <p className="mt-1 text-[calc(0.75rem+0.5px)] leading-relaxed text-[color:var(--beige-dark-hex,#6f5542)]/90 sm:text-[calc(0.875rem+0.5px)] line-clamp-2">
                                     {t(`ourCenter.innovation.items.${tech.key}.desc`)}
                                 </p>
                             </div>

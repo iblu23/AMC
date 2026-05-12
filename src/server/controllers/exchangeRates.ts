@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { log } from '@/lib/logger';
 import {
+    ensureFxSnapshotHydrated,
     readExchangeRatesSnapshot,
     updateExchangeRatesManually,
 } from '@/server/services/exchangeRatesService';
@@ -38,6 +39,7 @@ export async function getExchangeRates(request: NextRequest) {
             );
         }
 
+        await ensureFxSnapshotHydrated();
         const data = readExchangeRatesSnapshot();
         const etag = computeETag(data.revision);
 

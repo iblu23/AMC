@@ -31,6 +31,7 @@ const MOCK_SNAPSHOT = {
 };
 
 vi.mock('@/server/services/exchangeRatesService', () => ({
+    ensureFxSnapshotHydrated: vi.fn().mockResolvedValue(undefined),
     readExchangeRatesSnapshot: () => MOCK_SNAPSHOT,
     updateExchangeRatesManually: vi.fn(),
 }));
