@@ -1,26 +1,95 @@
 'use client';
 
-import { memo, type ReactNode } from 'react';
+import React, { memo, useCallback, useMemo, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
 import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
+import SearchPromptTag from './SearchPromptTag';
 import type { PricingDoctor } from '@/services/api';
-import type { DisplayCurrency } from '@/lib/currency';
+import { normalizeDisplayCurrency, type DisplayCurrency } from '@/lib/currency';
+import { getCurrencyFlag, useExchangeRates } from '@/hooks/useExchangeRatesPhase5';
+import { useCurrencyStore } from '@/stores/currencyStore';
+import { logger } from '@/lib/client-logger';
 
-const CurrencySelector = dynamic(
-    () => import('../CurrencySelectorPhase5').then((m) => ({ default: m.CurrencySelectorPhase5 })),
-    {
-        loading: () => (
-            <div
-                className="h-[46px] rounded-xl border border-[rgba(174,145,157,0.18)] bg-[linear-gradient(145deg,rgba(255,253,250,0.55)_0%,rgba(245,237,228,0.40)_100%)]"
-                aria-hidden
-            />
-        ),
-    }
-);
+const CURRENCY_STORAGE_KEY = 'amc-preferred-currency';
+const QUICK_CURRENCIES: DisplayCurrency[] = [
+    'PLN','EUR','USD','GBP','CHF','CAD','NOK','SEK','BRL',
+    'AUD','NZD','BGN','CZK','DKK','HUF','ISK','UAH','RON',
+];
+
+const pillBase: React.CSSProperties = {
+    backdropFilter: 'blur(12px) saturate(140%)',
+    WebkitBackdropFilter: 'blur(12px) saturate(140%)',
+    border: '1px solid rgba(174,145,157,0.16)',
+};
+const pillIdle: React.CSSProperties = {
+    ...pillBase,
+    background: 'linear-gradient(145deg,rgba(255,253,250,0.50) 0%,rgba(245,237,228,0.35) 100%)',
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35),0 1px 2px rgba(63,33,46,0.02)',
+};
+const pillActive: React.CSSProperties = {
+    ...pillBase,
+    background: 'linear-gradient(145deg,rgba(255,253,250,0.65) 0%,rgba(245,237,228,0.50) 100%)',
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45),0 1px 4px rgba(63,33,46,0.04)',
+};
+
+function CurrencyQuickPills({
+    selectedCurrency,
+    onChange,
+}: {
+    selectedCurrency: DisplayCurrency;
+    onChange: (c: DisplayCurrency) => void;
+}) {
+    const { rates } = useExchangeRates();
+    const { setCurrency, confirmCurrencyChange } = useCurrencyStore();
+
+    const available = useMemo(() => {
+        const set = new Set(rates.rates.map((r) => r.code));
+        return QUICK_CURRENCIES.filter((c) => set.has(c) || c === 'PLN');
+    }, [rates.rates]);
+
+    const handleClick = useCallback((code: DisplayCurrency) => {
+        const normalized = normalizeDisplayCurrency(code);
+        if (!normalized || normalized === selectedCurrency) return;
+        setCurrency(normalized, { optimistic: true });
+        confirmCurrencyChange(normalized);
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem(CURRENCY_STORAGE_KEY, normalized);
+        }
+        onChange(normalized);
+        logger.info('Currency preference synced', { currency: normalized });
+    }, [selectedCurrency, setCurrency, confirmCurrencyChange, onChange]);
+
+    return (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Wybór waluty">
+            {available.map((c) => {
+                const isActive = c === selectedCurrency;
+                return (
+                    <button
+                        key={c}
+                        type="button"
+                        onClick={() => handleClick(c)}
+                        className={[
+                            'inline-flex flex-col items-center justify-center gap-0.5 rounded-xl w-11 h-11 shrink-0',
+                            'text-[10px] font-semibold tracking-wide transition-all duration-150',
+                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
+                            isActive ? 'text-[#3F212E]' : 'text-foreground/60 hover:text-[#3F212E]',
+                        ].join(' ')}
+                        style={isActive ? pillActive : pillIdle}
+                        aria-label={c}
+                        aria-pressed={isActive}
+                    >
+                        <span className="text-base leading-none">{getCurrencyFlag(c)}</span>
+                        <span>{c}</span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
 
 const FilterSummary = dynamic(
     () => import('./FilterSummary').then((module) => module.FilterSummary),
@@ -152,45 +221,35 @@ function PricingHeaderPanel({
             <GlassSeparator />
 
             <Section>
-                <div className="flex flex-col gap-3 md:flex-row md:flex-nowrap md:items-start md:gap-4">
-                    <div className="min-w-0 w-full md:flex-1">
-                        <ProcedureSearchBar
-                            value={searchQuery}
-                            onChange={onSearchChange}
-                            id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
-                            className="w-full"
-                            searchIconClassName="text-[#4A2236] group-focus-within/search:text-[#3A1829]"
-                            hideLabel
-                            label={t(
-                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
-                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
-                            )}
-                            fontFamily={typography.fontFamily.display}
-                            placeholder={t(
-                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderKey,
-                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderFallback
-                            )}
-                            clearSearchAriaLabel={t(
-                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
-                                UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
-                            )}
-                        />
-                    </div>
+                <div className="flex flex-col gap-3">
+                    <SearchPromptTag className="mb-1" />
+                    <ProcedureSearchBar
+                        value={searchQuery}
+                        onChange={onSearchChange}
+                        id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
+                        className="w-full"
+                        searchIconClassName="text-[#4A2236] group-focus-within/search:text-[#3A1829]"
+                        hideLabel
+                        label={t(
+                            UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
+                            UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
+                        )}
+                        fontFamily={typography.fontFamily.display}
+                        placeholder={t(
+                            UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderKey,
+                            UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderFallback
+                        )}
+                        clearSearchAriaLabel={t(
+                            UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
+                            UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
+                        )}
+                    />
 
                     {showCurrencySelector ? (
-                        <div className="min-w-0 w-full md:w-auto md:flex-none">
-                            <div className="relative z-[50] w-full">
-                                <CurrencySelector
-                                    value={selectedCurrency}
-                                    onChange={onCurrencyChange}
-                                    loading={priceListFetching}
-                                    searchable={true}
-                                    portalDropdown
-                                    inlineQuickSelect
-                                    size="sm"
-                                />
-                            </div>
-                        </div>
+                        <CurrencyQuickPills
+                            selectedCurrency={selectedCurrency}
+                            onChange={onCurrencyChange}
+                        />
                     ) : null}
                 </div>
 

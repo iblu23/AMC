@@ -74,7 +74,7 @@ export default function ProcedureSearchBar({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={resolvedPlaceholder}
-                    className="w-full pl-11 pr-20 py-3 text-[14px] outline-none transition-all duration-200 ease-in-out"
+                    className="w-full pl-11 pr-20 py-4 text-[14px] outline-none transition-all duration-200 ease-in-out"
                     aria-label={resolvedLabel}
                     style={{
                         fontFamily,

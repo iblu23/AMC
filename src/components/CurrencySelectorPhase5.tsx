@@ -600,9 +600,9 @@ export function CurrencySelectorPhase5({
                     </label>
                 )}
 
-                {/* Trigger row: [flag+code button] [quick pills?] */}
+                {/* Unified trigger + pills: one flex-wrap row. Trigger compact, pills 44×44px grid. */}
                 <div className={inlineQuickSelect ? 'flex flex-wrap items-center gap-1.5' : undefined}>
-                    {/* Main trigger button */}
+                    {/* Main trigger button — compact natural width, 44px tall to match pills */}
                     <button
                         ref={triggerButtonRef}
                         type="button"
@@ -610,13 +610,12 @@ export function CurrencySelectorPhase5({
                         onKeyDown={handleTriggerKeyDown}
                         disabled={disabled}
                         className={[
-                            'relative flex items-center justify-between gap-2 rounded-xl',
-                            inlineQuickSelect ? 'shrink-0' : 'w-full min-w-0',
+                            'relative flex items-center gap-2 rounded-xl h-11 px-3',
+                            inlineQuickSelect ? 'shrink-0' : 'w-full min-w-0 justify-between',
                             'text-foreground transition-all duration-200',
                             'focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/30',
                             disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
                             error ? 'border-red-300 dark:border-red-500/30' : '',
-                            sizeClasses[size],
                         ].join(' ')}
                         style={createCurrencyPillStyle(isOpen)}
                         aria-haspopup="listbox"
@@ -660,35 +659,32 @@ export function CurrencySelectorPhase5({
                         </span>
                     </button>
 
-                    {/* Inline quick-select pills — always visible, one-click switching */}
-                    {inlineQuickSelect && (
-                        <div className="flex items-center gap-1" role="group" aria-label={t('pricing.quickSelect', 'Quick select')}>
-                            {quickCurrencies.map((c) => {
-                                const isActive = c.code === displayCurrency;
-                                return (
-                                    <button
-                                        key={c.code}
-                                        type="button"
-                                        onClick={(e) => { e.stopPropagation(); void handleSelect(c.code); }}
-                                        disabled={disabled}
-                                        className={[
-                                            'inline-flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl',
-                                            'text-[10px] font-semibold tracking-wide transition-all duration-150',
-                                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
-                                            isActive ? 'text-[#3F212E]' : 'text-foreground/60 hover:text-[#3F212E]',
-                                            disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
-                                        ].join(' ')}
-                                        style={createCurrencySubtleStyle(isActive)}
-                                        aria-label={`${c.code}${isActive ? ' (active)' : ''}`}
-                                        aria-pressed={isActive}
-                                    >
-                                        <span className="text-sm leading-none">{c.flag}</span>
-                                        <span>{c.code}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
+                    {/* Inline quick-select pills — uniform 44×44px, flex-wrap grid */}
+                    {inlineQuickSelect && quickCurrencies.map((c) => {
+                        const isActive = c.code === displayCurrency;
+                        return (
+                            <button
+                                key={c.code}
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); void handleSelect(c.code); }}
+                                disabled={disabled}
+                                className={[
+                                    'inline-flex flex-col items-center justify-center gap-0.5 rounded-xl shrink-0',
+                                    'w-11 h-11',
+                                    'text-[10px] font-semibold tracking-wide transition-all duration-150',
+                                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
+                                    isActive ? 'text-[#3F212E]' : 'text-foreground/60 hover:text-[#3F212E]',
+                                    disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
+                                ].join(' ')}
+                                style={createCurrencySubtleStyle(isActive)}
+                                aria-label={`${c.code}${isActive ? ' (active)' : ''}`}
+                                aria-pressed={isActive}
+                            >
+                                <span className="text-base leading-none">{c.flag}</span>
+                                <span>{c.code}</span>
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {/* Error message */}

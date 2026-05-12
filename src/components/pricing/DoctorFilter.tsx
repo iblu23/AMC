@@ -113,20 +113,62 @@ function DoctorFilterTrigger({
             aria-expanded={expanded}
             aria-controls={panelId}
             data-testid="doctor-filter-trigger"
-            className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_4px_16px_-6px_rgba(63,33,46,0.12)]"
-            style={{
-                background:
-                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.58) 100%)',
-                backdropFilter: glass.blur,
-                WebkitBackdropFilter: glass.blur,
-                border: '1px solid rgba(174,145,157,0.22)',
-                borderRadius: radius.sm,
-                boxShadow:
-                    'inset 0 1px 0 rgba(255,255,255,0.65), 0 2px 8px -4px rgba(63,33,46,0.06)',
-                transition: transition.normal,
-            }}
+            className="group relative flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)]"
         >
-            <span className="flex min-w-0 items-center gap-3">
+            {/* Outer glow layer */}
+            <div
+                className="absolute -inset-0.5 rounded-xl blur-md opacity-30 group-hover:opacity-45 transition-opacity duration-300"
+                style={{
+                    background:
+                        'linear-gradient(135deg, rgba(206,163,120,0.6) 0%, rgba(119,82,98,0.5) 50%, rgba(174,145,157,0.6) 100%)',
+                }}
+                aria-hidden
+            />
+
+            {/* Main glass container */}
+            <div
+                className="absolute inset-0 rounded-xl"
+                style={{
+                    background:
+                        'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(252,248,242,0.65) 50%,rgba(250,245,238,0.58) 100%)',
+                    backdropFilter: glass.blur,
+                    WebkitBackdropFilter: glass.blur,
+                    border: '1px solid rgba(206,163,120,0.22)',
+                    borderRadius: radius.sm,
+                    boxShadow:
+                        'inset 0 1px 0 rgba(255,255,255,0.7), 0 4px 16px -4px rgba(63,33,46,0.08), 0 2px 6px -2px rgba(119,82,98,0.06)',
+                    transition: transition.normal,
+                }}
+            >
+                {/* Inner shimmer highlight */}
+                <div
+                    className="absolute inset-0 rounded-xl pointer-events-none overflow-hidden"
+                    aria-hidden
+                >
+                    <div
+                        className="absolute inset-0"
+                        style={{
+                            background:
+                                'linear-gradient(105deg, transparent 40%, rgba(206,163,120,0.12) 50%, rgba(255,255,255,0.35) 55%, rgba(206,163,120,0.12) 60%, transparent 70%)',
+                            backgroundSize: '200% 100%',
+                            animation: 'shimmer 6s ease-in-out infinite',
+                        }}
+                    />
+                </div>
+
+                {/* Bottom gradient line */}
+                <div
+                    className="absolute bottom-0 left-4 right-4 h-px rounded-full"
+                    style={{
+                        background:
+                            'linear-gradient(90deg, transparent 0%, rgba(206,163,120,0.45) 20%, rgba(174,145,157,0.35) 50%, rgba(206,163,120,0.45) 80%, transparent 100%)',
+                    }}
+                    aria-hidden
+                />
+            </div>
+
+            {/* Content wrapper */}
+            <span className="relative z-10 flex min-w-0 items-center gap-3">
                 {selectedDoctor?.image_url ? (
                     <span
                         className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden shrink-0"
@@ -160,7 +202,17 @@ function DoctorFilterTrigger({
                     </span>
                 )}
                 <span className="flex min-w-0 flex-col justify-center">
-                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                        {/* Decorative left accent dot */}
+                        <span
+                            className="flex-shrink-0 w-1.5 h-1.5 rounded-full"
+                            style={{
+                                background:
+                                    'linear-gradient(135deg, rgba(206,163,120,0.9) 0%, rgba(119,82,98,0.9) 100%)',
+                                boxShadow: '0 0 6px rgba(206,163,120,0.4)',
+                            }}
+                            aria-hidden
+                        />
                         <span
                             style={{
                                 fontSize: '0.8125rem',
@@ -174,6 +226,16 @@ function DoctorFilterTrigger({
                         >
                             {t('pricing.filterByDoctor', 'Filter by doctor')}
                         </span>
+                        {/* Decorative right accent dot */}
+                        <span
+                            className="flex-shrink-0 w-1.5 h-1.5 rounded-full"
+                            style={{
+                                background:
+                                    'linear-gradient(135deg, rgba(119,82,98,0.9) 0%, rgba(206,163,120,0.9) 100%)',
+                                boxShadow: '0 0 6px rgba(119,82,98,0.3)',
+                            }}
+                            aria-hidden
+                        />
                         <span
                             style={{
                                 fontSize: '0.625rem',
@@ -206,7 +268,7 @@ function DoctorFilterTrigger({
                 </span>
             </span>
             <span
-                className="flex h-7 w-7 items-center justify-center rounded-full shrink-0 transition-transform duration-300 ease-out"
+                className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full shrink-0 transition-transform duration-300 ease-out"
                 style={{
                     color: color.plumDeep,
                     transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
@@ -311,6 +373,13 @@ export default function DoctorFilter({
                         </div>
                 </div>
             )}
+            <style>{`
+                @keyframes shimmer {
+                    0%, 100% { background-position: 200% 0; }
+                    50% { background-position: -200% 0; }
+                }
+            `}</style>
         </div>
     );
 }
+
