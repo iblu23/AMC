@@ -227,12 +227,20 @@ function ListViewImpl({
     const [expandedCategoryKeys, setExpandedCategoryKeys] = useState<string[]>(allCategoryKeys);
     const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = useState<string[]>([]);
 
+    // Track which category keys have already been seen so we never re-expand a key
+    // the user explicitly collapsed.  Only keys that are *genuinely new* (not present
+    // in a previous render) get auto-expanded.
+    const knownCategoryKeysRef = useRef<Set<string>>(new Set());
+
     useEffect(() => {
+        const allowed = new Set(allCategoryKeys);
+        const genuinelyNew = allCategoryKeys.filter(
+            (key) => !knownCategoryKeysRef.current.has(key)
+        );
+        knownCategoryKeysRef.current = allowed;
         setExpandedCategoryKeys((current) => {
-            const allowed = new Set(allCategoryKeys);
-            const merged = current.filter((key) => allowed.has(key));
-            const missing = allCategoryKeys.filter((key) => !merged.includes(key));
-            return [...merged, ...missing];
+            const pruned = current.filter((key) => allowed.has(key));
+            return genuinelyNew.length > 0 ? [...new Set([...pruned, ...genuinelyNew])] : pruned;
         });
     }, [allCategoryKeys]);
 
@@ -366,7 +374,9 @@ function ListViewImpl({
                         </tr>
                     </thead>
 
-                    <tbody style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 1600px' }}>
+                    <tbody
+                        style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 1600px' }}
+                    >
                         {(() => {
                             let visibleProcedureIndex = 0;
                             const visibleRowRange = null as { from: number; to: number } | null;
@@ -974,23 +984,23 @@ function PriceListRowItem({
                                 {scopeBadge && <ScopeBadge variant={scopeBadge} size="sm" t={t} />}
                             </div>
                             {!hideContextLabels && (
-                            <span
-                                className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[9px] font-semibold uppercase tracking-[0.12em] sm:gap-1.5 sm:text-[10px]"
-                                style={{ color: color.textMuted }}
-                            >
                                 <span
-                                    className="inline-block h-1 w-1 shrink-0 rounded-full"
-                                    style={{ background: color.champagne }}
-                                    aria-hidden
-                                />
-                                <span className="truncate">{row.category}</span>
-                                {row.subcategory ? (
-                                    <>
-                                        <span aria-hidden>·</span>
-                                        <span className="truncate">{row.subcategory}</span>
-                                    </>
-                                ) : null}
-                            </span>
+                                    className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[9px] font-semibold uppercase tracking-[0.12em] sm:gap-1.5 sm:text-[10px]"
+                                    style={{ color: color.textMuted }}
+                                >
+                                    <span
+                                        className="inline-block h-1 w-1 shrink-0 rounded-full"
+                                        style={{ background: color.champagne }}
+                                        aria-hidden
+                                    />
+                                    <span className="truncate">{row.category}</span>
+                                    {row.subcategory ? (
+                                        <>
+                                            <span aria-hidden>·</span>
+                                            <span className="truncate">{row.subcategory}</span>
+                                        </>
+                                    ) : null}
+                                </span>
                             )}
                             {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
                             <div className="mt-1.5 sm:hidden">
