@@ -799,10 +799,8 @@ export function useCurrencySelector(defaultCurrency?: DisplayCurrency) {
                 window.localStorage.setItem(CURRENCY_STORAGE_KEY, currency);
             }
 
-            // Confirm after brief delay (simulating server sync)
-            setTimeout(() => {
-                store.confirmCurrencyChange(currency);
-            }, 100);
+            // Confirm synchronously — localStorage is source of truth, no server round-trip needed
+            store.confirmCurrencyChange(currency);
         },
         [store]
     );

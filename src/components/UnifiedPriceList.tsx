@@ -33,7 +33,9 @@ import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
     type DisplayCurrency,
+    type ExchangeRatesMap,
 } from '@/lib/currency';
+import { useExchangeRates } from '@/hooks/useExchangeRatesPhase5';
 import {
     groupDuplicateProcedures,
     type UnifiedProcedureRow,
@@ -328,6 +330,17 @@ export function UnifiedPriceListClientIsland({
     });
 
     const animConfig = usePricelistAnimations();
+
+    // Load exchange rates for instant client-side price conversion on currency change.
+    // This makes displayed prices update synchronously without waiting for RSC refresh.
+    const { rates: exchangeRatesData } = useExchangeRates();
+    const exchangeRates = useMemo<ExchangeRatesMap>(() => {
+        const map: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
+        for (const r of exchangeRatesData.rates) {
+            map[r.code] = r.multiplier;
+        }
+        return map;
+    }, [exchangeRatesData.rates]);
 
     // Fetch prices per selected currency while keeping prior data visible during refetch
     // Fetch prices from server-rendered data (no TanStack Query)
@@ -1060,6 +1073,7 @@ export function UnifiedPriceListClientIsland({
                         liveUpdateNoticeVisible={liveUpdateNoticeVisible}
                         prices={prices}
                         currencySwitchInFlight={currencySwitchInFlight}
+                        exchangeRates={exchangeRates}
                         listReady={listReady}
                         selectedDoctorName={selectedDoctor?.name}
                         flatPriceListRows={localizedFlatPriceListRows}

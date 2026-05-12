@@ -46,7 +46,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const STALE_TIME_MS = 30 * 1000; // 30 seconds
 
 // =============================================================================
-// Fetch function
+// Fetch functions
 // =============================================================================
 
 async function fetchMultiCurrencyPrice(
@@ -76,6 +76,36 @@ async function fetchMultiCurrencyPrice(
         entityId,
         payload: data.data as MultiCurrencyPricePayload,
     };
+}
+
+async function fetchMultiCurrencyPriceBatch(
+    entityIds: string[],
+    signal?: AbortSignal
+): Promise<MultiCurrencyPriceResponse[]> {
+    const response = await fetch('/api/prices/multi-currency', {
+        method: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ entityIds }),
+        signal,
+        cache: 'no-store',
+    });
+
+    if (!response.ok) {
+        throw new Error(`Batch price fetch failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !data.data) {
+        throw new Error(data.error || 'Invalid batch price response');
+    }
+
+    return Object.entries(data.data as Record<string, MultiCurrencyPricePayload>).map(
+        ([entityId, payload]) => ({ entityId, payload })
+    );
 }
 
 // =============================================================================
@@ -218,38 +248,42 @@ export function useMultiCurrencyPrices({
     entityIds,
     enabled = true,
 }: UseMultiCurrencyPricesOptions) {
-    const store = useCurrencyStore();
+    // Subscribe only to the fields needed for cache checks
+    const cachedFxRevision = useCurrencyStore((s) => s.cachedFxRevision);
+    const priceCache = useCurrencyStore((s) => s.priceCache);
 
-    // Fetch all prices in parallel
+    // Fetch all prices in a single batch POST instead of N parallel GETs
     const query = useQuery({
-        queryKey: ['multi-currency-prices', entityIds, store.cachedFxRevision],
+        queryKey: ['multi-currency-prices', entityIds, cachedFxRevision],
         queryFn: async ({ signal }) => {
-            const results = await Promise.all(
-                entityIds.map(async (id) => {
-                    try {
-                        return await fetchMultiCurrencyPrice(id, signal);
-                    } catch (error) {
-                        logger.warn('Failed to fetch price for entity', { entityId: id, error });
-                        return null;
-                    }
-                })
-            );
-
-            return results.filter((r): r is MultiCurrencyPriceResponse => r !== null);
+            try {
+                return await fetchMultiCurrencyPriceBatch(entityIds, signal);
+            } catch (error) {
+                logger.warn('Batch price fetch failed, retrying individually', { error });
+                // Graceful fallback: fetch individually for resilience
+                const results = await Promise.allSettled(
+                    entityIds.map((id) => fetchMultiCurrencyPrice(id, signal))
+                );
+                return results
+                    .filter((r): r is PromiseFulfilledResult<MultiCurrencyPriceResponse> => r.status === 'fulfilled')
+                    .map((r) => r.value);
+            }
         },
         staleTime: STALE_TIME_MS,
         gcTime: CACHE_TTL_MS,
         enabled: enabled && entityIds.length > 0,
     });
 
-    // Update store cache for all results
+    // Update store cache for all results in a single pass
+    // Use stable getState() to avoid store object as dep (would re-run on every store change)
     useEffect(() => {
-        if (query.data) {
-            for (const { entityId, payload } of query.data) {
-                store.setPricePayload(entityId, payload, CACHE_TTL_MS);
-            }
+        if (!query.data || query.data.length === 0) return;
+
+        const storeState = useCurrencyStore.getState();
+        for (const { entityId, payload } of query.data) {
+            storeState.setPricePayload(entityId, payload, CACHE_TTL_MS);
         }
-    }, [query.data, store]);
+    }, [query.data]);
 
     // Build lookup map
     const priceMap = useMemo(() => {
@@ -263,14 +297,14 @@ export function useMultiCurrencyPrices({
         }
 
         // Add from store cache
-        for (const [id, entry] of store.priceCache.entries()) {
+        for (const [id, entry] of priceCache.entries()) {
             if (!map.has(id)) {
                 map.set(id, entry.payload);
             }
         }
 
         return map;
-    }, [query.data, store.priceCache]);
+    }, [query.data, priceCache]);
 
     // Get price for specific entity and currency
     const getPrice = useCallback(

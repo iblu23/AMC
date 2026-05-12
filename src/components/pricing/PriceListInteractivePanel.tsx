@@ -5,7 +5,7 @@ import { SearchIcon, UserIcon } from './PriceListIcons';
 import { memo } from 'react';
 import type { PricingDoctor, PriceCategory } from '@/services/api';
 import type { PriceListRow } from './priceListViewModel';
-import type { DisplayCurrency } from '@/lib/currency';
+import type { DisplayCurrency, ExchangeRatesMap } from '@/lib/currency';
 import type { PriceListFilterChip } from './priceListFilters';
 import PricingHeaderPanel from './PricingHeaderPanel';
 import RefreshIndicator from './RefreshIndicator';
@@ -48,6 +48,7 @@ type PriceListInteractivePanelProps = {
     liveUpdateNoticeVisible: boolean;
     prices?: PriceCategory[] | null;
     currencySwitchInFlight: boolean;
+    exchangeRates?: ExchangeRatesMap;
     listReady: boolean;
     selectedDoctorName?: string | null;
     flatPriceListRows: PriceListRow[];
@@ -78,6 +79,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
     liveUpdateNoticeVisible,
     prices,
     currencySwitchInFlight,
+    exchangeRates,
     listReady,
     selectedDoctorName,
     flatPriceListRows,
@@ -208,6 +210,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                             pricingDoctors={pricingDoctors}
                             t={t}
                             resolveCategoryLabel={resolveCategoryLabel}
+                            exchangeRates={exchangeRates}
                         />
                     </div>
                 )}
@@ -237,9 +240,7 @@ export const PriceListInteractivePanel = memo(function PriceListInteractivePanel
                         message={
                             liveUpdateNoticeVisible
                                 ? t('pricing.liveUpdateNotice', 'Live price update applied')
-                                : currencySwitchInFlight
-                                  ? t('pricing.currencyUpdatingNotice', 'Updating prices...')
-                                  : undefined
+                                : undefined
                         }
                     />
                 )}

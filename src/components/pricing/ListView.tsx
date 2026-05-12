@@ -38,7 +38,7 @@ import {
 import Image from 'next/image';
 import { ChevronDownIcon, ChevronRightIcon, UserIcon } from './PriceListIcons';
 import type { PricingDoctor } from '@/services/api';
-import { formatCurrencyValue, type DisplayCurrency } from '@/lib/currency';
+import { convertPlnAmount, formatCurrencyValue, type DisplayCurrency, type ExchangeRatesMap } from '@/lib/currency';
 import { color, radius, shadow, typography } from './tokens';
 import PriceTag from './PriceTag';
 import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
@@ -63,6 +63,8 @@ export interface ListViewProps {
     emptyLabelDefault?: string;
     className?: string;
     resolveCategoryLabel?: (categoryLabel: string) => string;
+    /** Live exchange rates for instant client-side price conversion on currency switch */
+    exchangeRates?: ExchangeRatesMap;
     /**
      * Explicit override for which scope badge to display for a given
      * procedure id. When `undefined`, the component derives the badge
@@ -144,6 +146,7 @@ function ListViewImpl({
     rows,
     t,
     selectedCurrency,
+    exchangeRates,
     pricingDoctors,
     onRowActivate,
     emptyLabelKey = 'pricing.listViewEmpty',
@@ -616,6 +619,9 @@ function ListViewImpl({
                                                                                 selectedCurrency={
                                                                                     selectedCurrency
                                                                                 }
+                                                                                exchangeRates={
+                                                                                    exchangeRates
+                                                                                }
                                                                                 onActivate={
                                                                                     onRowActivate
                                                                                 }
@@ -692,6 +698,7 @@ interface PriceListRowItemProps {
     zebra: boolean;
     doctorLookup: Map<number, PricingDoctor>;
     selectedCurrency: DisplayCurrency;
+    exchangeRates?: ExchangeRatesMap;
     onActivate?: (row: PriceListRow) => void;
     t: ListViewProps['t'];
     scopeBadge: ScopeBadgeVariant | null;
@@ -707,17 +714,28 @@ function PriceListRowItem({
     zebra,
     doctorLookup,
     selectedCurrency,
+    exchangeRates,
     onActivate,
     t,
     scopeBadge,
     hideContextLabels = false,
 }: PriceListRowItemProps) {
-    const displayPriceText =
-        typeof row.priceRangeMin === 'number' &&
-        typeof row.priceRangeMax === 'number' &&
-        row.priceRangeMax > row.priceRangeMin
+    // Instant price display: when exchange rates are loaded, convert PLN base prices
+    // client-side so the UI updates synchronously on currency change (no RSC wait).
+    const displayPriceText = (() => {
+        if (exchangeRates && row.displayPricePln > 0) {
+            const converted = convertPlnAmount(row.displayPricePln, selectedCurrency, exchangeRates);
+            if (converted !== null) {
+                return formatCurrencyValue(converted, selectedCurrency);
+            }
+        }
+        // Fallback: use server-pre-formatted values
+        return typeof row.priceRangeMin === 'number' &&
+            typeof row.priceRangeMax === 'number' &&
+            row.priceRangeMax > row.priceRangeMin
             ? `${formatCurrencyValue(row.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(row.priceRangeMax, selectedCurrency)}`
             : row.displayPrice;
+    })();
     const showFromIndicator = hasFromPriceFlag(row.additionalFields);
 
     const [expanded, setExpanded] = useState(false);
@@ -852,14 +870,22 @@ function PriceListRowItem({
                                                     dp.description.trim().length > 0
                                                         ? dp.description.trim()
                                                         : null;
-                                                const convertedPriceText =
-                                                    customPrice ??
-                                                    (dp.priceRangeMax > dp.priceRangeMin
+                                                const convertedPriceText = (() => {
+                                                    if (customPrice) return customPrice;
+                                                    // Instant: convert from PLN base when rates available
+                                                    if (exchangeRates && dp.priceRangeMinPln > 0) {
+                                                        const minC = convertPlnAmount(dp.priceRangeMinPln, selectedCurrency, exchangeRates);
+                                                        const maxC = convertPlnAmount(dp.priceRangeMaxPln, selectedCurrency, exchangeRates);
+                                                        if (minC !== null && maxC !== null && maxC > minC) {
+                                                            return `${formatCurrencyValue(minC, selectedCurrency)} - ${formatCurrencyValue(maxC, selectedCurrency)}`;
+                                                        }
+                                                        if (minC !== null) return formatCurrencyValue(minC, selectedCurrency);
+                                                    }
+                                                    // Fallback to server-converted values
+                                                    return dp.priceRangeMax > dp.priceRangeMin
                                                         ? `${formatCurrencyValue(dp.priceRangeMin, selectedCurrency)} - ${formatCurrencyValue(dp.priceRangeMax, selectedCurrency)}`
-                                                        : formatCurrencyValue(
-                                                              dp.priceRangeMin,
-                                                              selectedCurrency
-                                                          ));
+                                                        : formatCurrencyValue(dp.priceRangeMin, selectedCurrency);
+                                                })();
                                                 return (
                                                     <>
                                                         <div className="sm:hidden">

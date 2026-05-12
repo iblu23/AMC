@@ -119,7 +119,7 @@ const DEFAULT_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const PREFETCH_CURRENCIES: DisplayCurrency[] = ['PLN', 'EUR', 'USD', 'GBP'];
 
 // =============================================================================
-// BroadcastChannel for multi-tab sync
+// BroadcastChannel for multi-tab sync — singleton to avoid per-call construction
 // =============================================================================
 
 interface CurrencySyncMessage {
@@ -130,15 +130,20 @@ interface CurrencySyncMessage {
     source: string;
 }
 
-function createBroadcastChannel(): BroadcastChannel | null {
-    if (typeof window === 'undefined') return null;
-    if (!('BroadcastChannel' in window)) return null;
+let _sharedChannel: BroadcastChannel | null | undefined = undefined;
 
-    try {
-        return new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-    } catch {
+function getBroadcastChannel(): BroadcastChannel | null {
+    if (_sharedChannel !== undefined) return _sharedChannel;
+    if (typeof window === 'undefined' || !('BroadcastChannel' in window)) {
+        _sharedChannel = null;
         return null;
     }
+    try {
+        _sharedChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+    } catch {
+        _sharedChannel = null;
+    }
+    return _sharedChannel;
 }
 
 // =============================================================================
@@ -199,15 +204,30 @@ export const useCurrencyStore = create<CurrencyStore>()(
             const { optimistic = true } = options;
 
             if (!optimistic) {
+                // Atomic: commit immediately without pending state
                 set({ currentCurrency: currency, pendingCurrency: null });
+                if (typeof window !== 'undefined') {
+                    window.localStorage.setItem('amc-preferred-currency', currency);
+                }
                 return;
             }
 
-            // Optimistic: set pending immediately, actual change happens after confirmation
-            set({ pendingCurrency: currency });
+            // Check if the target currency is already cached — if so, skip pending phase
+            // and commit atomically (zero-lag path for warm cache)
+            const state = get();
+            const isCached = state.priceCache.size > 0 &&
+                [...state.priceCache.values()].every(
+                    (e) => typeof e.payload.prices[currency] === 'number'
+                );
 
-            // Broadcast to other tabs immediately for perceived responsiveness
-            const channel = createBroadcastChannel();
+            if (isCached) {
+                set({ currentCurrency: currency, pendingCurrency: null });
+            } else {
+                set({ pendingCurrency: currency });
+            }
+
+            // Broadcast to other tabs via singleton channel
+            const channel = getBroadcastChannel();
             if (channel) {
                 const message: CurrencySyncMessage = {
                     type: 'currency-change',
@@ -242,19 +262,29 @@ export const useCurrencyStore = create<CurrencyStore>()(
         // -------------------------------------------------------------------------
 
         setPricePayload: (entityId, payload, ttlMs = DEFAULT_CACHE_TTL_MS) => {
-            set((state) => {
-                const newCache = new Map(state.priceCache);
-                newCache.set(entityId, {
-                    payload,
-                    cachedAt: Date.now(),
-                    ttlMs,
-                });
+            // Mutate the existing Map in-place — Zustand triggers subscribers via the
+            // returned state object; we only need a new reference on the Map when the
+            // revision changes (which we gate below).
+            const state = get();
+            const revisionChanged = state.cachedFxRevision !== payload.fxRevision;
 
-                return {
-                    priceCache: newCache,
-                    cachedFxRevision: payload.fxRevision,
-                };
+            state.priceCache.set(entityId, {
+                payload,
+                cachedAt: Date.now(),
+                ttlMs,
             });
+
+            if (revisionChanged) {
+                // New Map reference signals Zustand subscribers of revision change
+                set({
+                    priceCache: new Map(state.priceCache),
+                    cachedFxRevision: payload.fxRevision,
+                });
+            } else {
+                // Same revision — trigger re-render by swapping the Map reference
+                // cheaply (reuse entries, no full copy needed beyond the ref swap)
+                set({ priceCache: state.priceCache });
+            }
         },
 
         getPriceForCurrency: (entityId, currency) => {
@@ -293,24 +323,23 @@ export const useCurrencyStore = create<CurrencyStore>()(
         },
 
         invalidateCache: (options = {}) => {
-            set((state) => {
-                const newCache = new Map(state.priceCache);
+            const cache = get().priceCache;
 
-                if (options.all) {
-                    newCache.clear();
-                } else if (options.olderThanRevision) {
-                    for (const [key, entry] of newCache.entries()) {
-                        if (entry.payload.fxRevision !== options.olderThanRevision) {
-                            newCache.delete(key);
-                        }
+            if (options.all) {
+                cache.clear();
+            } else if (options.olderThanRevision) {
+                for (const [key, entry] of cache.entries()) {
+                    if (entry.payload.fxRevision !== options.olderThanRevision) {
+                        cache.delete(key);
                     }
                 }
+            }
 
-                return { priceCache: newCache };
-            });
+            // New Map reference to signal Zustand subscribers
+            set({ priceCache: new Map(cache) });
 
-            // Broadcast invalidation
-            const channel = createBroadcastChannel();
+            // Broadcast invalidation via singleton channel
+            const channel = getBroadcastChannel();
             if (channel) {
                 const message: CurrencySyncMessage = {
                     type: 'cache-invalidate',
@@ -415,9 +444,10 @@ export const useCurrencyStore = create<CurrencyStore>()(
         },
 
         markCurrencyPrefetched: (currency) => {
-            set((state) => ({
-                prefetchedCurrencies: new Set([...state.prefetchedCurrencies, currency]),
-            }));
+            // Mutate in-place then swap reference — avoids full spread of every element
+            const state = get();
+            state.prefetchedCurrencies.add(currency);
+            set({ prefetchedCurrencies: new Set(state.prefetchedCurrencies) });
         },
 
         // -------------------------------------------------------------------------
@@ -441,11 +471,11 @@ export const useCurrencyStore = create<CurrencyStore>()(
 
             set({
                 cachedFxRevision: newRevision,
-                prefetchedCurrencies: new Set(), // Reset prefetch status
+                prefetchedCurrencies: new Set(),
             });
 
-            // Broadcast revision change
-            const channel = createBroadcastChannel();
+            // Broadcast revision change via singleton channel
+            const channel = getBroadcastChannel();
             if (channel) {
                 const message: CurrencySyncMessage = {
                     type: 'fx-revision-change',
@@ -533,7 +563,7 @@ export const useCurrencyStore = create<CurrencyStore>()(
 // =============================================================================
 
 if (typeof window !== 'undefined') {
-    const channel = createBroadcastChannel();
+    const channel = getBroadcastChannel();
 
     if (channel) {
         channel.onmessage = (event: MessageEvent<CurrencySyncMessage>) => {

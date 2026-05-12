@@ -82,23 +82,31 @@ async function GETHandler(
         );
     }
 
+    // ETag short-circuit: if client has the same FX revision, return 304 immediately
+    const etag = `"${fxSnapshot.revision}-${entityId}"`;
+    const ifNoneMatch = request.headers.get('if-none-match');
+    if (ifNoneMatch === etag) {
+        return new NextResponse(null, {
+            status: 304,
+            headers: {
+                ETag: etag,
+                'Cache-Control': 'private, max-age=300, stale-while-revalidate=600',
+            },
+        });
+    }
+
     // TODO: Replace with actual entity price lookup from database
-    // This is a placeholder implementation that demonstrates the pattern
-    // In production, fetch the PLN base price from your database/procedure repository
     const mockBasePrice = 499; // Would come from: await getProcedureBasePrice(entityId)
 
     const payload = buildMultiCurrencyPayload(mockBasePrice, fxSnapshot);
 
-    // Build response with cache headers based on FX revision
     const response = NextResponse.json(
         { success: true, data: payload },
         { status: 200 }
     );
 
-    // Cache based on FX revision - if revision changes, cache is invalidated
-    const etag = `"${payload.fxRevision}-${entityId}"`;
     response.headers.set('ETag', etag);
-    response.headers.set('Cache-Control', 'private, max-age=60, stale-while-revalidate=300');
+    response.headers.set('Cache-Control', 'private, max-age=300, stale-while-revalidate=600');
 
     return response;
 }
@@ -161,7 +169,7 @@ async function POSTHandler(request: NextRequest) {
         { status: 200 }
     );
 
-    response.headers.set('Cache-Control', 'private, max-age=60');
+    response.headers.set('Cache-Control', 'private, max-age=300, stale-while-revalidate=600');
 
     return response;
 }

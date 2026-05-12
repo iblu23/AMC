@@ -117,6 +117,10 @@ function setCachedRates(data: ExchangeRatesData): void {
     }
 }
 
+// Read localStorage once at module init — avoids sync I/O on every render
+const _moduleInitCachedRates: ExchangeRatesData | null =
+    typeof window !== 'undefined' ? getCachedRates() : null;
+
 // =============================================================================
 // Currency name/symbol/flag mappings
 // =============================================================================
@@ -354,20 +358,23 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
     const store = useCurrencyStore();
     const isRetryingRef = useRef(false);
 
-    // Hydrate store on mount
+    // Hydrate store on mount — use stable getState() to avoid subscribing to all store changes
     useEffect(() => {
-        if (!store.isHydrated) {
-            store.hydrateFromStorage();
+        const storeState = useCurrencyStore.getState();
+        if (!storeState.isHydrated) {
+            storeState.hydrateFromStorage();
         }
-    }, [store]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // TanStack Query for server data
+    // placeholderData uses the module-level snapshot so it never re-reads localStorage
     const query = useQuery({
         queryKey: ['exchange-rates', 'nbp', 'phase5'],
         queryFn: fetchExchangeRatesFromBackend,
         staleTime: CACHE_DURATION_MS,
         gcTime: CACHE_DURATION_MS * 2,
-        placeholderData: () => getCachedRates() ?? undefined,
+        placeholderData: _moduleInitCachedRates ?? undefined,
         refetchOnWindowFocus: false,
         retry: 2,
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
@@ -382,15 +389,17 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
     }, [query.data]);
 
     // Prefetch common currencies on mount
+    // Use stable getState() ref to avoid re-running when unrelated store fields change
     useEffect(() => {
         if (!options.prefetch) return;
-        if (store.isPrefetching) return;
+        if (!query.isSuccess) return;
 
-        // Prefetch after initial data load
-        if (query.isSuccess) {
-            void store.prefetchCommonCurrencies();
+        const storeState = useCurrencyStore.getState();
+        if (!storeState.isPrefetching) {
+            void storeState.prefetchCommonCurrencies();
         }
-    }, [options.prefetch, query.isSuccess, store]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [options.prefetch, query.isSuccess]);
 
     // SSE: connect to the revision stream for push-based cache invalidation.
     // When the server pushes a new FX revision, invalidate stale price caches.
@@ -437,6 +446,20 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // Manual refresh — stable ref, only query.refetch identity matters
+    const queryRefetch = query.refetch;
+    const refresh = useCallback(async () => {
+        isRetryingRef.current = true;
+        try {
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem(RATES_CACHE_KEY);
+            }
+            await queryRefetch();
+        } finally {
+            isRetryingRef.current = false;
+        }
+    }, [queryRefetch]);
+
     // Auto-refresh interval
     useEffect(() => {
         if (!options.refreshInterval || options.refreshInterval <= 0) return;
@@ -446,26 +469,14 @@ export function useExchangeRates(options: UseExchangeRatesOptions = {}) {
         }, options.refreshInterval);
 
         return () => clearInterval(interval);
-    }, [options.refreshInterval]);
+    }, [options.refreshInterval, refresh]);
 
-    // Manual refresh
-    const refresh = useCallback(async () => {
-        isRetryingRef.current = true;
-        try {
-            // Clear cache and refetch
-            if (typeof window !== 'undefined') {
-                localStorage.removeItem(RATES_CACHE_KEY);
-            }
-            await query.refetch();
-        } finally {
-            isRetryingRef.current = false;
-        }
-    }, [query]);
-
-    // Effective currency (with optimistic pending)
+    // Effective currency — subscribe only to the two fields that affect this value
+    const currentCurrency = useCurrencyStore((s) => s.currentCurrency);
+    const pendingCurrency = useCurrencyStore((s) => s.pendingCurrency);
     const effectiveCurrency = useMemo(
-        () => getEffectiveCurrency(store),
-        [store.currentCurrency, store.pendingCurrency]
+        () => pendingCurrency ?? currentCurrency,
+        [currentCurrency, pendingCurrency]
     );
 
     return {
