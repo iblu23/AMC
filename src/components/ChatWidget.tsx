@@ -46,9 +46,11 @@ export default function ChatWidget() {
     });
     const dragControls = useDragControls();
     const dragX = useMotionValue(0);
+    const forceTransform = useMotionValue(1); // Always 1, but forces transform
     const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
     const sendMessageRef = useRef<(messageText?: string) => Promise<void>>(null!);
     const [keyboardOffset, setKeyboardOffset] = useState(0);
+    const [scrollY, setScrollY] = useState(0);
 
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
@@ -130,6 +132,32 @@ export default function ChatWidget() {
             setKeyboardOffset(0);
         };
     }, [isMobile, isOpen]);
+
+    // iOS Safari position:fixed fallback: update position on scroll
+    useEffect(() => {
+        if (typeof window === 'undefined' || !isMobile) return;
+
+        const updateScroll = () => {
+            setScrollY(window.scrollY);
+        };
+
+        window.addEventListener('scroll', updateScroll, { passive: true });
+        updateScroll();
+
+        return () => {
+            window.removeEventListener('scroll', updateScroll);
+        };
+    }, [isMobile]);
+
+    // Ensure body has overflow: visible for iOS Safari position:fixed to work reliably
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        document.body.style.overflow = 'visible';
+        document.documentElement.style.overflow = 'visible';
+        return () => {
+            // Cleanup is not needed since we want this to persist
+        };
+    }, []);
 
     useEffect(() => {
         if (typeof window === 'undefined' || isMobile) return;
@@ -388,7 +416,7 @@ export default function ChatWidget() {
                         onPointerDown={handleDragStart}
                         onClick={handleOpen}
                         className={[
-                            'fixed bottom-6 right-6 z-[9999] shadow-2xl transition-all duration-200 ease-in-out',
+                            isMobile ? 'absolute bottom-6 right-6 z-[9999] shadow-2xl' : 'fixed bottom-6 right-6 z-[9999] shadow-2xl transition-all duration-200 ease-in-out',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cea277] focus-visible:ring-offset-2',
                             isMobile
                                 ? 'flex flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 hover:scale-105 active:scale-95'
@@ -396,10 +424,14 @@ export default function ChatWidget() {
                         ].join(' ')}
                         style={{
                             x: dragX,
+                            scale: forceTransform,
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
                             transformOrigin: 'bottom right',
+                            bottom: isMobile ? undefined : 24,
+                            top: isMobile ? `${scrollY + window.innerHeight - 80}px` : undefined,
+                            // scale+ x forces transform on mobile for iOS Safari GPU layer
                         }}
                         aria-label={t('chatbot.actions.open', 'Otwórz czat AI AMC')}
                     >
@@ -442,10 +474,12 @@ export default function ChatWidget() {
                         dragConstraints={dragConstraints}
                         dragElastic={0}
                         dragMomentum={false}
-                        className="fixed z-[9999] flex flex-col overflow-hidden shadow-2xl bottom-6 right-6 w-[min(420px,calc(100vw-3rem))] rounded-2xl"
+                        className={isMobile ? 'absolute z-[9999] flex flex-col overflow-hidden shadow-2xl right-6 w-[min(420px,calc(100vw-3rem))] rounded-2xl' : 'fixed z-[9999] flex flex-col overflow-hidden shadow-2xl bottom-6 right-6 w-[min(420px,calc(100vw-3rem))] rounded-2xl'}
                         style={{
                             x: dragX,
-                            bottom: keyboardOffset > 0 ? keyboardOffset + 24 : undefined,
+                            scale: forceTransform,
+                            bottom: isMobile ? undefined : (keyboardOffset > 0 ? keyboardOffset + 24 : 24),
+                            top: isMobile ? `${scrollY + (keyboardOffset > 0 ? keyboardOffset + 24 : 24)}px` : undefined,
                             height: 'min(600px, calc(100dvh - 5rem))',
                             maxHeight: 'calc(100dvh - 5rem)',
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
@@ -453,6 +487,7 @@ export default function ChatWidget() {
                             boxShadow: '0 -4px 40px rgba(45, 32, 44, 0.18), 0 20px 60px rgba(45, 32, 44, 0.2)',
                             paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined,
                             transformOrigin: 'bottom right',
+                            // scale+ x forces transform on mobile for iOS Safari GPU layer
                         }}
                     >
                         <div
@@ -612,5 +647,20 @@ export default function ChatWidget() {
     );
 
     if (!mounted) return null;
-    return createPortal(ui, document.body as Element);
+    const portalWrapper = (
+        <div
+            style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                pointerEvents: 'none',
+                zIndex: 9998,
+            }}
+        >
+            <div style={{ pointerEvents: 'auto' }}>{ui}</div>
+        </div>
+    );
+    return createPortal(portalWrapper, document.body as Element);
 }

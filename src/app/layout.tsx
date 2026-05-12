@@ -309,6 +309,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
     themeColor: SEO_CONFIG.themeColor,
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 5,
+    userScalable: true,
+    viewportFit: 'cover',
 };
 
 export default async function RootLayout({
