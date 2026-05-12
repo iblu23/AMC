@@ -36,6 +36,7 @@ import {
     listFeaturedProcedures as repoListFeatured,
     listProcedureCategories as repoListCategories,
     updateProcedureOrder as repoUpdateOrder,
+    updateProcedureIsFeatured as repoUpdateIsFeatured,
     listPriceList as repoListPriceList,
     upsertProcedureTreatment,
     getProcedureTreatmentByProcedureId,
@@ -269,6 +270,14 @@ export async function reorderProceduresInService(
     for (const item of items) {
         await repoUpdateOrder(item.id, item.order_index);
     }
+}
+
+export async function toggleProcedureFeaturedInService(id: number) {
+    const procedure = await findProcedureById(id);
+    if (!procedure) throw new ProceduresDomainError('Procedure not found', 404);
+    const next = !procedure.is_featured;
+    await repoUpdateIsFeatured(id, next);
+    return { id, is_featured: next };
 }
 
 export async function removeProcedureCategoryInService(category: string, subcategory?: string) {

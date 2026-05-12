@@ -39,6 +39,7 @@ import {
     Check,
     Film,
     GripVertical,
+    Star,
 } from 'lucide-react';
 import {
     DndContext,
@@ -74,6 +75,9 @@ const ProcedureSeoFields = lazy(() => import('../../components/admin/ProcedureSe
 const ProcedureImagePicker = lazy(() => import('../../components/admin/ProcedureImagePicker'));
 import ManagedSubcategoryField from '../../components/admin/ManagedSubcategoryField';
 const ProcedureDesignerModal = lazy(() => import('../../components/admin/ProcedureDesignerModal'));
+const FeaturedProceduresPanel = lazy(
+    () => import('../../components/admin/FeaturedProceduresPanel')
+);
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
@@ -247,6 +251,7 @@ type SortableProcedureCardProps = {
     selectedProcedureIds: number[];
     onOpenEditor: (id: number) => void;
     onToggleSelect: (id: number) => void;
+    onToggleFeatured: (id: number) => void;
     onEdit: (procedure: Procedure) => void;
     onMediaUpload: (procedure: Procedure) => void;
     onManageStaff: (procedure: Procedure) => void;
@@ -258,6 +263,7 @@ function SortableProcedureCard({
     selectedProcedureIds,
     onOpenEditor,
     onToggleSelect,
+    onToggleFeatured,
     onEdit,
     onMediaUpload,
     onManageStaff,
@@ -330,6 +336,26 @@ function SortableProcedureCard({
                     </div>
                 )}
                 <div className="absolute top-1 right-1 flex items-center gap-1">
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleFeatured(procedure.id);
+                        }}
+                        className={`p-0.5 rounded transition-colors backdrop-blur-sm ${
+                            procedure.is_featured
+                                ? 'text-amber-500 hover:text-amber-600'
+                                : 'text-white/70 hover:text-amber-400'
+                        }`}
+                        aria-label={
+                            procedure.is_featured
+                                ? `Usuń ${procedure.name} z wyróżnionych`
+                                : `Wyróżnij zabieg ${procedure.name}`
+                        }
+                        title={procedure.is_featured ? 'Usuń z wyróżnionych' : 'Wyróżnij'}
+                    >
+                        <Star size={11} className={procedure.is_featured ? 'fill-amber-500' : ''} />
+                    </button>
                     {procedure.is_featured && (
                         <span className="px-1 py-px text-[8px] font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200 leading-none">
                             Wyróżniony
@@ -452,6 +478,7 @@ type SortableProcedureGroupProps = {
     onDragEnd: (activeId: number, overId: number) => void;
     onOpenEditor: (id: number) => void;
     onToggleSelect: (id: number) => void;
+    onToggleFeatured: (id: number) => void;
     onEdit: (procedure: Procedure) => void;
     onMediaUpload: (procedure: Procedure) => void;
     onManageStaff: (procedure: Procedure) => void;
@@ -464,6 +491,7 @@ function SortableProcedureGroup({
     onDragEnd,
     onOpenEditor,
     onToggleSelect,
+    onToggleFeatured,
     onEdit,
     onMediaUpload,
     onManageStaff,
@@ -499,6 +527,7 @@ function SortableProcedureGroup({
                             selectedProcedureIds={selectedProcedureIds}
                             onOpenEditor={onOpenEditor}
                             onToggleSelect={onToggleSelect}
+                            onToggleFeatured={onToggleFeatured}
                             onEdit={onEdit}
                             onMediaUpload={onMediaUpload}
                             onManageStaff={onManageStaff}
@@ -536,6 +565,7 @@ export default function ProceduresManager() {
         open: boolean;
         procedureId?: number;
     }>({ open: false });
+    const [showFeaturedPanel, setShowFeaturedPanel] = useState(false);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -719,6 +749,29 @@ export default function ProceduresManager() {
             }
         }
     }, []);
+
+    const handleToggleFeatured = useCallback(
+        async (id: number) => {
+            const previous = procedures;
+            // Optimistic update — flip is_featured immediately
+            setProcedures((prev) =>
+                prev.map((p) => (p.id === id ? { ...p, is_featured: !p.is_featured } : p))
+            );
+            try {
+                await adminApi.toggleProcedureFeatured(id);
+                void loadData();
+            } catch {
+                // Roll back on failure
+                setProcedures(previous);
+                setSaveStatus({
+                    type: 'error',
+                    message: 'Nie udało się zmienić statusu wyróżnienia',
+                });
+                setTimeout(() => setSaveStatus(null), 4000);
+            }
+        },
+        [procedures, loadData]
+    );
 
     useEffect(() => {
         void loadData();
@@ -1640,6 +1693,19 @@ export default function ProceduresManager() {
                         )}
                     </button>
                     <button
+                        onClick={() => setShowFeaturedPanel(true)}
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors text-sm sm:text-base border border-amber-200"
+                        title="Zarządzaj wyróżnionymi zabiegami"
+                    >
+                        <Star size={16} className="fill-amber-500 stroke-amber-500" />
+                        Wyróżnione
+                        {procedures.filter((p) => p.is_featured).length > 0 && (
+                            <span className="text-xs font-bold bg-amber-200 text-amber-800 rounded-full px-1.5 py-px leading-none">
+                                {procedures.filter((p) => p.is_featured).length}
+                            </span>
+                        )}
+                    </button>
+                    <button
                         onClick={handleNewCategory}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#EAF1FB] text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm sm:text-base"
                         title="Dodaj nową kategorię z ikoną i tłem"
@@ -1759,22 +1825,24 @@ export default function ProceduresManager() {
                                         onDragEnd={(event) => void handleSubcategoryDragEnd(event)}
                                     >
                                         <SortableContext
-                                            items={Object.keys(subcategories).sort((left, right) => {
-                                                const leftOrder =
-                                                    subcategoryPosition.get(
-                                                        left.toLocaleLowerCase('pl-PL')
-                                                    ) ?? Number.MAX_SAFE_INTEGER;
-                                                const rightOrder =
-                                                    subcategoryPosition.get(
-                                                        right.toLocaleLowerCase('pl-PL')
-                                                    ) ?? Number.MAX_SAFE_INTEGER;
-                                                if (leftOrder !== rightOrder) {
-                                                    return leftOrder - rightOrder;
+                                            items={Object.keys(subcategories).sort(
+                                                (left, right) => {
+                                                    const leftOrder =
+                                                        subcategoryPosition.get(
+                                                            left.toLocaleLowerCase('pl-PL')
+                                                        ) ?? Number.MAX_SAFE_INTEGER;
+                                                    const rightOrder =
+                                                        subcategoryPosition.get(
+                                                            right.toLocaleLowerCase('pl-PL')
+                                                        ) ?? Number.MAX_SAFE_INTEGER;
+                                                    if (leftOrder !== rightOrder) {
+                                                        return leftOrder - rightOrder;
+                                                    }
+                                                    return left.localeCompare(right, 'pl', {
+                                                        sensitivity: 'base',
+                                                    });
                                                 }
-                                                return left.localeCompare(right, 'pl', {
-                                                    sensitivity: 'base',
-                                                });
-                                            })}
+                                            )}
                                             strategy={verticalListSortingStrategy}
                                         >
                                             {Object.keys(subcategories)
@@ -1926,6 +1994,9 @@ export default function ProceduresManager() {
                                                                     }
                                                                     onToggleSelect={
                                                                         toggleSelectProcedure
+                                                                    }
+                                                                    onToggleFeatured={
+                                                                        handleToggleFeatured
                                                                     }
                                                                     onEdit={handleEdit}
                                                                     onMediaUpload={
@@ -2761,6 +2832,14 @@ export default function ProceduresManager() {
                         onSelect={handleImagePickerSelect}
                         onClose={() => setShowImagePicker(false)}
                         category="procedure"
+                    />
+                </Suspense>
+            )}
+            {showFeaturedPanel && (
+                <Suspense fallback={null}>
+                    <FeaturedProceduresPanel
+                        onClose={() => setShowFeaturedPanel(false)}
+                        onProceduresMutated={() => void loadData()}
                     />
                 </Suspense>
             )}

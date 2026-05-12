@@ -1530,6 +1530,13 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
     await db.update(procedures).set({ orderIndex }).where(eq(procedures.id, id));
 }
 
+export async function updateProcedureIsFeatured(id: number, isFeatured: boolean) {
+    await db
+        .update(procedures)
+        .set({ isFeatured: isFeatured ? 1 : 0, updatedAt: new Date() })
+        .where(eq(procedures.id, id));
+}
+
 export async function listPriceList() {
     return tracer.startActiveSpan('repository.listPriceList', async (span) => {
         try {

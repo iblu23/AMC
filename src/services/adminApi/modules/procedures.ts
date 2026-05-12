@@ -128,6 +128,13 @@ export const createProceduresModule = (
         });
     },
 
+    toggleProcedureFeatured(id: number) {
+        return client.request<{ id: number; is_featured: boolean }>(
+            `/procedures/${id}/toggle-featured`,
+            { method: 'PATCH' }
+        );
+    },
+
     deleteCategory(category: string, subcategory?: string) {
         const url = subcategory
             ? `/procedures/categories/${encodeURIComponent(category)}?subcategory=${encodeURIComponent(subcategory)}`

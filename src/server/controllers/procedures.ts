@@ -15,6 +15,7 @@ import {
     deleteProcedureStepInService,
     listCategoriesInService,
     listFeaturedProceduresInService,
+    toggleProcedureFeaturedInService,
     listProcedurePriceHistoryInService,
     listProcedureStepsInService,
     listPriceListInService,
@@ -1028,6 +1029,26 @@ export async function reorderProcedures(request: NextRequest) {
         return NextResponse.json({ success: true });
     } catch (error) {
         return handleError(error, 'Failed to reorder procedures');
+    }
+}
+
+export async function toggleProcedureFeatured(request: NextRequest, slugOrId: string) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const id = parseNumericId(slugOrId);
+        if (id == null) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
+        }
+        const result = await toggleProcedureFeaturedInService(id);
+        invalidateProceduresContent();
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleError(error, 'Failed to toggle featured status');
     }
 }
 
