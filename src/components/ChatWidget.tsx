@@ -48,6 +48,8 @@ export default function ChatWidget() {
     const dragX = useMotionValue(0);
     const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
     const sendMessageRef = useRef<(messageText?: string) => Promise<void>>(null!);
+    const [keyboardOffset, setKeyboardOffset] = useState(0);
+    const [vvHeight, setVvHeight] = useState(0);
 
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
@@ -88,9 +90,9 @@ export default function ChatWidget() {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
-    // Focus input when chat opens
+    // Focus input when chat opens — skip on mobile to avoid immediate keyboard popup
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && !isMobile) {
             focusTimerRef.current = setTimeout(() => inputRef.current?.focus(), 100);
         }
 
@@ -100,7 +102,38 @@ export default function ChatWidget() {
                 focusTimerRef.current = null;
             }
         };
-    }, [isOpen]);
+    }, [isOpen, isMobile]);
+
+    // Track visual viewport to offset panel above soft keyboard (Android Chrome + iOS Safari).
+    // Chrome 108+ default (interactive-widget=resizes-visual) only shrinks the visual viewport
+    // when the keyboard opens; position:fixed stays anchored to the layout viewport bottom and
+    // gets covered. Listening to visualViewport resize/scroll gives us the exact offset needed.
+    useEffect(() => {
+        if (typeof window === 'undefined' || !isMobile || !isOpen) {
+            setKeyboardOffset(0);
+            setVvHeight(0);
+            return;
+        }
+        const vv = window.visualViewport;
+        if (!vv) return;
+
+        const update = () => {
+            const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+            setKeyboardOffset(offset);
+            setVvHeight(vv.height);
+        };
+
+        vv.addEventListener('resize', update, { passive: true });
+        vv.addEventListener('scroll', update, { passive: true });
+        update();
+
+        return () => {
+            vv.removeEventListener('resize', update);
+            vv.removeEventListener('scroll', update);
+            setKeyboardOffset(0);
+            setVvHeight(0);
+        };
+    }, [isMobile, isOpen]);
 
     useEffect(() => {
         if (typeof window === 'undefined' || isMobile) return;
@@ -421,8 +454,17 @@ export default function ChatWidget() {
                         ].join(' ')}
                         style={{
                             x: isMobile ? undefined : dragX,
-                            height: isMobile ? 'min(88dvh, 620px)' : 'min(600px, calc(100dvh - 5rem))',
-                            maxHeight: isMobile ? 'calc(100dvh - env(safe-area-inset-top, 0px))' : 'calc(100dvh - 5rem)',
+                            bottom: isMobile ? keyboardOffset : undefined,
+                            height: isMobile
+                                ? vvHeight > 0
+                                    ? `min(${Math.floor(vvHeight * 0.92)}px, 620px)`
+                                    : 'min(88dvh, 620px)'
+                                : 'min(600px, calc(100dvh - 5rem))',
+                            maxHeight: isMobile
+                                ? vvHeight > 0
+                                    ? `${Math.floor(vvHeight)}px`
+                                    : 'calc(100dvh - env(safe-area-inset-top, 0px))'
+                                : 'calc(100dvh - 5rem)',
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
                             border: isMobile ? 'none' : '1px solid rgba(206, 162, 119, 0.2)',
                             borderTop: isMobile ? '1px solid rgba(206, 162, 119, 0.2)' : undefined,
@@ -564,6 +606,7 @@ export default function ChatWidget() {
                                 style={{
                                     border: '1px solid rgba(206, 162, 119, 0.15)',
                                     color: '#2d202c',
+                                    fontSize: isMobile ? '16px' : undefined,
                                 }}
                             />
                             <button
