@@ -1,5 +1,6 @@
 // Client Components (hydration islands)
 export { BookingCTA } from './BookingCTA.client';
+export { BookingWidgetSkeleton } from './BookingWidgetSkeleton';
 export { ConsultationShell } from './ConsultationShell.client';
 export {
     DoctorSelector,

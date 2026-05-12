@@ -1,4 +1,4 @@
-type LuxuryRouteLoadingVariant = 'location' | 'blog' | 'staff' | 'admin';
+type LuxuryRouteLoadingVariant = 'location' | 'blog' | 'staff' | 'admin' | 'consultation-widget';
 
 interface LuxuryRouteLoadingProps {
     variant: LuxuryRouteLoadingVariant;
@@ -141,10 +141,54 @@ function AdminSkeletonLayout() {
     );
 }
 
+function ConsultationWidgetSkeletonLayout() {
+    return (
+        <div className="space-y-6">
+            <div className="luxury-loader-card space-y-3">
+                <SkeletonLine className="h-2.5 w-16 rounded-full" />
+                <SkeletonLine className="h-5 w-[60%] rounded-md" />
+                <SkeletonLine className="h-4 w-full rounded-md" />
+                <SkeletonLine className="h-4 w-[82%] rounded-md" />
+            </div>
+
+            <div className="space-y-3">
+                {Array.from({ length: 3 }).map((_, i) => (
+                    <div
+                        key={`consult-sk-doctor-${i}`}
+                        className="luxury-loader-card flex items-center gap-4"
+                    >
+                        <SkeletonLine className="h-12 w-12 flex-shrink-0 rounded-full" />
+                        <div className="flex-1 space-y-2">
+                            <SkeletonLine className="h-4 w-[55%] rounded-md" />
+                            <SkeletonLine className="h-3 w-[35%] rounded-md" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(200px,260px)]">
+                <div className="luxury-loader-card space-y-3">
+                    <SkeletonLine className="h-4 w-[55%] rounded-md" />
+                    <SkeletonLine className="h-3 w-[30%] rounded-md" />
+                    <SkeletonLine className="h-3 w-3 rounded-full" />
+                </div>
+                <div className="luxury-loader-card space-y-3">
+                    <SkeletonLine className="h-2.5 w-24 rounded-full" />
+                    <SkeletonLine className="h-5 w-[55%] rounded-md" />
+                    <SkeletonLine className="h-3 w-[40%] rounded-md" />
+                    <SkeletonLine className="h-4 w-full rounded-md" />
+                    <SkeletonLine className="h-4 w-[78%] rounded-md" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function VariantLayout({ variant }: { variant: LuxuryRouteLoadingVariant }) {
     if (variant === 'location') return <LocationSkeletonLayout />;
     if (variant === 'blog') return <BlogSkeletonLayout />;
     if (variant === 'staff') return <StaffSkeletonLayout />;
+    if (variant === 'consultation-widget') return <ConsultationWidgetSkeletonLayout />;
     return <AdminSkeletonLayout />;
 }
 

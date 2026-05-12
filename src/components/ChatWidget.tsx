@@ -39,6 +39,7 @@ export default function ChatWidget() {
     const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
+    const [isMobile, setIsMobile] = useState(false);
     const dragControls = useDragControls();
     const dragX = useMotionValue(0);
     const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
@@ -47,6 +48,16 @@ export default function ChatWidget() {
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
     const welcomeMessage = status?.welcomeMessage || defaultWelcome;
+
+    // Detect mobile/touch viewport
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const mq = window.matchMedia('(max-width: 639px)');
+        setIsMobile(mq.matches);
+        const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+        mq.addEventListener('change', handler);
+        return () => mq.removeEventListener('change', handler);
+    }, []);
 
     // Check backend status (non-blocking — widget always renders)
     useEffect(() => {
@@ -88,7 +99,7 @@ export default function ChatWidget() {
     }, [isOpen]);
 
     useEffect(() => {
-        if (typeof window === 'undefined') return;
+        if (typeof window === 'undefined' || isMobile) return;
 
         const updateDragConstraints = () => {
             const activeWidth = isOpen
@@ -142,13 +153,14 @@ export default function ChatWidget() {
             });
             resizeObserver?.disconnect();
         };
-    }, [dragX, isOpen]);
+    }, [dragX, isOpen, isMobile]);
 
     const handleDragStart = useCallback(
         (event: React.PointerEvent<HTMLElement>) => {
+            if (isMobile) return;
             dragControls.start(event);
         },
-        [dragControls]
+        [dragControls, isMobile]
     );
 
     const handleQuickAction = useCallback(
@@ -331,7 +343,7 @@ export default function ChatWidget() {
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
-                        drag="x"
+                        drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
                         dragListener={false}
                         dragConstraints={dragConstraints}
@@ -340,17 +352,42 @@ export default function ChatWidget() {
                         type="button"
                         onPointerDown={handleDragStart}
                         onClick={handleOpen}
-                        className="fixed bottom-6 right-6 z-[9999] flex cursor-grab items-center gap-3 rounded-full px-6 py-4 shadow-2xl transition-all duration-300 hover:scale-105 active:cursor-grabbing"
+                        className={[
+                            'fixed z-[9999] shadow-2xl transition-all duration-200 ease-in-out',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cea277] focus-visible:ring-offset-2',
+                            isMobile
+                                ? 'bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] right-4 flex flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 hover:scale-105 active:scale-95'
+                                : 'bottom-6 right-6 flex cursor-grab items-center gap-3 rounded-full px-6 py-4 hover:scale-105 active:cursor-grabbing',
+                        ].join(' ')}
                         style={{
-                            x: dragX,
+                            x: isMobile ? 0 : dragX,
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
                         }}
-                        aria-label={t('chatbot.actions.open', 'Otwórz czat')}
+                        aria-label={t('chatbot.actions.open', 'Otwórz czat AI AMC')}
                     >
-                        <span className="text-lg">✦</span>
-                        <span className="text-sm font-medium tracking-wide">AI AMC Concierge</span>
+                        {isMobile ? (
+                            <>
+                                <img
+                                    src="/Kwiatek.png"
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="w-7 h-7 object-contain drop-shadow-sm"
+                                />
+                                <span className="text-[9px] font-semibold uppercase tracking-widest leading-none" style={{ color: 'rgba(206,162,119,0.9)' }}>AI AMC</span>
+                            </>
+                        ) : (
+                            <>
+                                <img
+                                    src="/Kwiatek.png"
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="w-6 h-6 object-contain drop-shadow-sm"
+                                />
+                                <span className="text-sm font-medium tracking-wide">AI AMC Assistant</span>
+                            </>
+                        )}
                     </motion.button>
                 )}
             </AnimatePresence>
@@ -359,36 +396,55 @@ export default function ChatWidget() {
                 {isOpen && (
                     <motion.div
                         ref={panelRef}
-                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        transition={{ duration: 0.3 }}
-                        drag="x"
+                        initial={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, y: 20, scale: 0.95 }}
+                        animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+                        exit={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, y: 20, scale: 0.95 }}
+                        transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+                        drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
                         dragListener={false}
                         dragConstraints={dragConstraints}
                         dragElastic={0}
                         dragMomentum={false}
-                        className="fixed bottom-6 right-6 z-[9999] flex flex-col w-[420px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[calc(100vh-4rem)] rounded-2xl shadow-2xl overflow-hidden"
+                        className={[
+                            'fixed z-[9999] flex flex-col overflow-hidden shadow-2xl',
+                            isMobile
+                                ? 'bottom-0 left-0 right-0 w-full rounded-t-2xl'
+                                : 'bottom-6 right-6 w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl',
+                        ].join(' ')}
                         style={{
-                            x: dragX,
+                            x: isMobile ? 0 : dragX,
+                            height: isMobile ? 'min(92dvh, 640px)' : undefined,
+                            maxHeight: isMobile ? 'none' : 'calc(100vh - 4rem)',
+                            ...(isMobile ? {} : { height: '600px' }),
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
                             border: '1px solid rgba(206, 162, 119, 0.2)',
                             boxShadow:
                                 '0 20px 60px rgba(45, 32, 44, 0.2), 0 0 0 1px rgba(206, 162, 119, 0.1)',
+                            paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined,
                         }}
                     >
                         <div
                             onPointerDown={handleDragStart}
-                            className="flex cursor-grab items-center justify-between px-6 py-4 flex-shrink-0 active:cursor-grabbing"
+                            className={[
+                                'flex items-center justify-between px-6 py-4 flex-shrink-0',
+                                isMobile ? '' : 'cursor-grab active:cursor-grabbing',
+                            ].join(' ')}
                             style={{
                                 background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                                 borderBottom: '1px solid rgba(206, 162, 119, 0.3)',
                             }}
                         >
-                            <div>
+                            <div className="flex items-center gap-2.5">
+                                <img
+                                    src="/Kwiatek.png"
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="w-7 h-7 object-contain drop-shadow-sm flex-shrink-0"
+                                />
+                                <div>
                                 <h3 className="text-sm font-semibold text-white tracking-wide">
-                                    ✦ AI AMC Concierge
+                                    AI AMC Assistant
                                 </h3>
                                 <p
                                     className="text-[10px] uppercase tracking-widest"
@@ -396,6 +452,7 @@ export default function ChatWidget() {
                                 >
                                     Art Medical Center · Szczecin
                                 </p>
+                                </div>
                             </div>
                             <button
                                 type="button"
