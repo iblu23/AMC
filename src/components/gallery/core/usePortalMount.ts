@@ -32,13 +32,61 @@ import { UsePortalMountOptions } from './types';
 export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMountOptions) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
+    const scrollYRef = useRef<number>(0);
+    const scrollbarWidthRef = useRef<number>(0);
+    const isMobileRef = useRef<boolean>(false);
+    const originalStylesRef = useRef<{
+        position: string;
+        top: string;
+        width: string;
+        overflow: string;
+        paddingRight: string;
+    } | null>(null);
 
     // Handle body scroll lock and focus management
     useEffect(() => {
         if (!isOpen) return;
 
+        // Detect mobile/touch devices (iOS Safari, Android Chrome)
+        const isMobile = window.matchMedia('(pointer: coarse)').matches ||
+                        window.matchMedia('(hover: none)').matches ||
+                        /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        isMobileRef.current = isMobile;
+
         // Store current focus before opening modal
         previousFocusRef.current = document.activeElement;
+
+        // Save current scroll position (needed for mobile restore)
+        scrollYRef.current = window.scrollY;
+
+        // Calculate scrollbar width for desktop compensation
+        scrollbarWidthRef.current = window.innerWidth - document.documentElement.clientWidth;
+
+        // Store original body styles
+        const body = document.body;
+        originalStylesRef.current = {
+            position: body.style.position,
+            top: body.style.top,
+            width: body.style.width,
+            overflow: body.style.overflow,
+            paddingRight: body.style.paddingRight,
+        };
+
+        if (isMobile) {
+            // MOBILE: Fixed positioning prevents scroll on iOS Safari
+            body.style.position = 'fixed';
+            body.style.top = `-${scrollYRef.current}px`;
+            body.style.width = '100%';
+            body.style.overflow = 'hidden';
+        } else {
+            // DESKTOP: Simple overflow hidden preserves centering
+            body.style.overflow = 'hidden';
+        }
+
+        // Add scrollbar width compensation to prevent layout shift
+        if (scrollbarWidthRef.current > 0) {
+            body.style.paddingRight = `${scrollbarWidthRef.current}px`;
+        }
 
         // Focus initial element after mount (e.g., close button)
         const focusTimeout = setTimeout(() => {
@@ -47,16 +95,33 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
             }
         }, 100);
 
-        // Lock body scroll
-        document.body.style.overflow = 'hidden';
-
         // Reset modal scroll position
         modalRef.current?.scrollTo({ top: 0, behavior: 'auto' });
 
-        // Cleanup on unmount
+        // Cleanup: restore scroll and styles
         return () => {
             clearTimeout(focusTimeout);
-            document.body.style.overflow = '';
+
+            const savedScrollY = scrollYRef.current;
+            const wasMobile = isMobileRef.current;
+            const savedStyles = originalStylesRef.current;
+
+            // Restore original body styles
+            if (savedStyles) {
+                body.style.position = savedStyles.position;
+                body.style.top = savedStyles.top;
+                body.style.width = savedStyles.width;
+                body.style.overflow = savedStyles.overflow;
+                body.style.paddingRight = savedStyles.paddingRight;
+            }
+
+            // Restore scroll position (mobile only - desktop never changed it)
+            if (wasMobile) {
+                window.scrollTo({
+                    top: savedScrollY,
+                    behavior: 'auto',
+                });
+            }
 
             // Restore focus to element that opened modal
             if (previousFocusRef.current instanceof HTMLElement) {
@@ -64,6 +129,36 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
             }
         };
     }, [isOpen, initialFocusRef]);
+
+    // Cleanup on unmount: ensure styles are always restored
+    useEffect(() => {
+        return () => {
+            const savedStyles = originalStylesRef.current;
+            const wasMobile = isMobileRef.current;
+            const savedScrollY = scrollYRef.current;
+
+            if (savedStyles) {
+                const body = document.body;
+                body.style.position = savedStyles.position;
+                body.style.top = savedStyles.top;
+                body.style.width = savedStyles.width;
+                body.style.overflow = savedStyles.overflow;
+                body.style.paddingRight = savedStyles.paddingRight;
+
+                // Restore scroll position for mobile if needed
+                if (wasMobile) {
+                    window.scrollTo({
+                        top: savedScrollY,
+                        behavior: 'auto',
+                    });
+                }
+            }
+
+            // Reset refs
+            isMobileRef.current = false;
+            originalStylesRef.current = null;
+        };
+    }, []);
 
     // Handle Escape key to close modal
     useEffect(() => {

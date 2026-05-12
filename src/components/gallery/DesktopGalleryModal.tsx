@@ -216,7 +216,7 @@ const DesktopGalleryModalComponent = ({
 
                 <div className="photo-fx-sparkles absolute inset-0 pointer-events-none opacity-20" />
 
-                <div className="relative z-10 flex min-h-full items-center justify-center">
+                <div className="relative z-10 flex min-h-full items-start justify-center sm:items-center">
                     <motion.div
                         initial={
                             prefersReducedMotion
