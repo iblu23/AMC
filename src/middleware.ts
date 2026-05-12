@@ -701,10 +701,8 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
      *
      * Browsers send `Purpose: prefetch` or `Sec-Purpose: prefetch` when
      * executing `<link rel="prefetch">` or `<Link>` auto-prefetch.
-     * If we let these hit the full middleware (especially locale redirects),
-     * a single prefetch can become 2–3 edge requests.  Short-circuit here
-     * so prefetch traffic never triggers redirects, WAF scoring, or auth
-     * checks — it just passes through to the origin/cache unchanged.
+     * We allow a fast-path for public pages, but never bypass protected
+     * admin/API surfaces where auth gating must still execute.
      */
     const isPrefetch =
         request.headers.get('purpose') === 'prefetch' ||
@@ -712,7 +710,10 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         request.headers.get('x-purpose') === 'prefetch' ||
         request.headers.get('sec-fetch-purpose') === 'prefetch';
 
-    if (isPrefetch) {
+    const isProtectedPrefetchPath =
+        isAdminPage(pathname) || isProtectedApiPath(pathname) || pathname.startsWith('/api/admin');
+
+    if (isPrefetch && !isProtectedPrefetchPath) {
         const prefetchRequestHeaders = new Headers(request.headers);
         prefetchRequestHeaders.set('x-request-id', requestId);
         prefetchRequestHeaders.set('x-nonce', cspNonce);
@@ -915,7 +916,7 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         return finalizeResponse(blockedResponse, request, requestId, startedAt, cspNonce);
     }
 
-    if (isAdminPage(pathname) || isProtectedApiPath(pathname)) {
+    if (isAdminPage(pathname) || isProtectedApiPath(pathname) || pathname.startsWith('/api/admin')) {
         const isAuthenticated = await hasValidAuthCookie(request);
 
         if (!isAuthenticated) {

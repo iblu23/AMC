@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSettingsAdmin } from '@/app/api/ai/auth';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import {
     createIntegrationCorrelationId,
     evaluateProcedureIntegration,
@@ -17,7 +17,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function POSTHandler(request: NextRequest) {
-    const auth = await requireSettingsAdmin(request);
+    const auth = await requireAdminRole(request);
     if (!auth.allowed) {
         return auth.response;
     }
