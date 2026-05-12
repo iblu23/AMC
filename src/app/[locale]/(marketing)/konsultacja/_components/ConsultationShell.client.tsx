@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import SectionIntroPanel from '@/components/SectionIntroPanel';
-import { DoctorSelector, SelectedDoctorPanel, type StaffMember } from './DoctorSelector.client';
+import type { StaffMember } from '../_lib/types';
+import { DoctorSelector, SelectedDoctorPanel } from './DoctorSelector.client';
 import { BookingCTA } from './BookingCTA.client';
-import { AMC_OPTIMIZED_ANIMATIONS_CSS } from '../_lib/motion-optimizations';
 
 interface ConsultationShellProps {
     initialStaff?: StaffMember[];
@@ -25,8 +25,6 @@ export function ConsultationShell({ initialStaff, consultationTitle }: Consultat
 
     return (
         <>
-            {/* Inject optimized animation CSS */}
-            <style dangerouslySetInnerHTML={{ __html: AMC_OPTIMIZED_ANIMATIONS_CSS }} />
             <div className="min-h-screen pt-32 pb-20 px-4 bg-transparent relative overflow-hidden">
                 <PageIntroBackground />
             <div className="max-w-4xl mx-auto">

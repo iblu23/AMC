@@ -21,7 +21,7 @@ export const headingFont = Poltawski_Nowy({
 
 export const bodyFont = Lato({
     subsets: ['latin', 'latin-ext'],
-    weight: ['100', '300', '400', '700', '900'],
+    weight: ['300', '400', '700'],
     display: 'swap',
     preload: true,
     variable: '--font-lato',

@@ -2,10 +2,7 @@ import 'server-only';
 
 import { getTranslations } from 'next-intl/server';
 import { ConsultationShell } from './ConsultationShell.client';
-import {
-    fetchAvailableDoctors,
-    type StaffMember,
-} from '../_lib/doctorAvailabilityCache';
+import { fetchAvailableDoctors } from '../_lib/doctorAvailabilityCache';
 
 interface ConsultationPageServerProps {
     locale: string;
@@ -29,5 +26,3 @@ export async function ConsultationPageServer({ locale }: ConsultationPageServerP
     );
 }
 
-export { fetchAvailableDoctors };
-export type { StaffMember };

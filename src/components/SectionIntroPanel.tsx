@@ -1,7 +1,6 @@
 'use client';
 
 import { type ReactNode, memo } from 'react';
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 
 const INTRO_DECORATIVE_LINE_GRADIENT =
@@ -132,8 +131,9 @@ const SectionIntroPanel = memo(
                         rgba(252, 248, 242, 0.72) 45%,
                         rgba(250, 245, 238, 0.68) 100%
                     )`,
-                        backdropFilter: 'blur(32px) saturate(1.6) brightness(1.02)',
-                        WebkitBackdropFilter: 'blur(32px) saturate(1.6) brightness(1.02)',
+                        backdropFilter: 'blur(24px) saturate(1.2)',
+                        WebkitBackdropFilter: 'blur(24px) saturate(1.2)',
+                        contain: 'layout paint',
                         border: '1px solid rgba(206, 163, 120, 0.18)',
                         boxShadow:
                             '0 1px 0 rgba(255,255,255,0.92) inset, 0 8px 32px rgba(0,0,0,0.05)',
@@ -165,36 +165,21 @@ const SectionIntroPanel = memo(
                     >
                         {/* Logo */}
                         {showLogo && (
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.92 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{
-                                    duration: 0.55,
-                                    delay: 0.05,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="flex justify-center mb-5"
-                            >
+                            <div className="flex justify-center mb-5 text-safe-reveal" style={{ animationDelay: '0.05s', animationDuration: '0.55s' }}>
                                 <Image
                                     src="/Kwiatek.png"
                                     alt="Art Medical Center"
                                     width={44}
                                     height={44}
                                     priority
-                                    className="w-11 h-auto object-contain"
+                                    className="w-11 h-11 object-contain"
+                                    fetchPriority="high"
                                 />
-                            </motion.div>
+                            </div>
                         )}
 
                         {/* Wordmark */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.08 }}
-                            className="flex items-center gap-3 mb-4"
-                        >
+                        <div className="flex items-center gap-3 mb-4 text-safe-reveal" style={{ animationDelay: '0.08s', animationDuration: '0.5s' }}>
                             <div
                                 className="h-px w-6 sm:w-8"
                                 style={{
@@ -213,16 +198,10 @@ const SectionIntroPanel = memo(
                                     background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
-                        </motion.div>
+                        </div>
 
                         {/* Diamond separator */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            whileInView={{ opacity: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.1 }}
-                            className="flex items-center gap-2 mb-6"
-                        >
+                        <div className="flex items-center gap-2 mb-6 text-safe-reveal" style={{ animationDelay: '0.1s', animationDuration: '0.5s' }}>
                             <div
                                 className="h-px w-8 sm:w-10"
                                 style={{
@@ -239,20 +218,16 @@ const SectionIntroPanel = memo(
                                     background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
-                        </motion.div>
+                        </div>
 
                         {/* Title */}
-                        <motion.h2
-                            initial={{ y: 18 }}
-                            whileInView={{ y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                        <h2
                             className={`relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal ${
                                 titleFontFamily
                                     ? 'font-semibold'
                                     : 'font-[family-name:var(--font-poltawski-nowy)] font-semibold'
                             }`}
-                            style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
+                            style={titleFontFamily ? { fontFamily: titleFontFamily, animationDelay: '0.12s', animationDuration: '0.65s' } : { animationDelay: '0.12s', animationDuration: '0.65s' }}
                         >
                             {titleHtml ? (
                                 <span
@@ -286,29 +261,22 @@ const SectionIntroPanel = memo(
                                         {highlight}
                                     </span>
                                 ))}
-                        </motion.h2>
+                        </h2>
 
                         {/* Subtitle */}
                         {subtitle && (
-                            <motion.p
-                                initial={{ y: 12 }}
-                                whileInView={{ y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.55, delay: 0.18 }}
+                            <p
                                 className="relative text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2 leading-relaxed font-light tracking-wide mt-6 text-center text-safe-reveal"
-                                style={{ color: 'rgba(46,25,43,0.78)' }}
+                                style={{ color: 'rgba(46,25,43,0.78)', animationDelay: '0.18s', animationDuration: '0.55s' }}
                             >
                                 {subtitle}
-                            </motion.p>
+                            </p>
                         )}
 
                         {/* Bottom ornament */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            whileInView={{ opacity: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: subtitle ? 0.22 : 0.18 }}
-                            className={`flex items-center gap-3 ${subtitle ? 'mt-8' : 'mt-6'}`}
+                        <div
+                            className={`flex items-center gap-3 text-safe-reveal ${subtitle ? 'mt-8' : 'mt-6'}`}
+                            style={{ animationDelay: subtitle ? '0.22s' : '0.18s', animationDuration: '0.5s' }}
                         >
                             <div
                                 className="h-px w-6"
@@ -326,7 +294,7 @@ const SectionIntroPanel = memo(
                                     background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
-                        </motion.div>
+                        </div>
                     </div>
                 </div>
             </div>

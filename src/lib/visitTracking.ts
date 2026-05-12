@@ -145,39 +145,93 @@ function resolveAttribution(): AttributionSnapshot {
     return resolved;
 }
 
-export function trackVisitEvent(payload: VisitTrackingPayload): void {
-    if (typeof window === 'undefined') return;
-
+function buildEventBody(payload: VisitTrackingPayload): string {
     const pagePath = payload.path ?? window.location.pathname;
     const fullPath = `${pagePath}${window.location.search || ''}`;
     const visitorId = getOrCreateStorageValue(VISITOR_ID_KEY, 'anonymous');
     const sessionId = getOrCreateStorageValue(SESSION_ID_KEY, 'session');
     const landingPath = getOrCreateLandingPath();
     const attribution = resolveAttribution();
+    return JSON.stringify({
+        path: pagePath,
+        fullPath,
+        queryString: window.location.search || null,
+        pageTitle: document.title || null,
+        eventType: payload.eventType || 'page_view',
+        visitorId,
+        sessionId,
+        landingPath,
+        referrer: document.referrer || null,
+        referrerDomain: attribution.referrerDomain,
+        source: classifyTrafficSource(attribution.referrerDomain, attribution.utmMedium),
+        utmSource: attribution.utmSource,
+        utmMedium: attribution.utmMedium,
+        utmCampaign: attribution.utmCampaign,
+        utmTerm: attribution.utmTerm,
+        utmContent: attribution.utmContent,
+        isConversion: payload.isConversion ?? false,
+    });
+}
+
+export function trackVisitEvent(payload: VisitTrackingPayload): void {
+    if (typeof window === 'undefined') return;
+
+    const body = buildEventBody(payload);
     void fetch('/api/visits', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         keepalive: true,
-        body: JSON.stringify({
-            path: pagePath,
-            fullPath,
-            queryString: window.location.search || null,
-            pageTitle: document.title || null,
-            eventType: payload.eventType || 'page_view',
-            visitorId,
-            sessionId,
-            landingPath,
-            referrer: document.referrer || null,
-            referrerDomain: attribution.referrerDomain,
-            source: classifyTrafficSource(attribution.referrerDomain, attribution.utmMedium),
-            utmSource: attribution.utmSource,
-            utmMedium: attribution.utmMedium,
-            utmCampaign: attribution.utmCampaign,
-            utmTerm: attribution.utmTerm,
-            utmContent: attribution.utmContent,
-            isConversion: payload.isConversion ?? false,
-        }),
+        body,
     }).catch(() => undefined);
+}
+
+/**
+ * Fire a conversion beacon using navigator.sendBeacon where available.
+ *
+ * Critical for redirect flows (System 10 — INP / System 12 — CRO):
+ * - sendBeacon dispatches off the main thread; the browser queues it
+ *   as a background task after the current event handler returns.
+ * - This means the redirect (window.open / location.href) is NOT
+ *   blocked by attribution resolution or network I/O.
+ * - Falls back to keepalive fetch when sendBeacon is unavailable
+ *   (e.g. older iOS Safari).
+ *
+ * Usage: call AFTER initiating the navigation, not before.
+ */
+export function trackConversionBeacon(payload: VisitTrackingPayload): void {
+    if (typeof window === 'undefined') return;
+
+    const body = buildEventBody({ ...payload, isConversion: true });
+
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        navigator.sendBeacon('/api/visits', new Blob([body], { type: 'application/json' }));
+        return;
+    }
+
+    void fetch('/api/visits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body,
+    }).catch(() => undefined);
+}
+
+/**
+ * Pre-warm attribution cache during idle time.
+ *
+ * Call this on component mount (useEffect) so that attribution data
+ * is already resolved and cached in sessionStorage by the time the
+ * user clicks the CTA. This eliminates all storage reads from the
+ * click → redirect critical path.
+ */
+export function preWarmAttribution(): void {
+    if (typeof window === 'undefined') return;
+
+    const run = () => resolveAttribution();
+
+    if (typeof requestIdleCallback !== 'undefined') {
+        requestIdleCallback(run, { timeout: 2000 });
+    } else {
+        setTimeout(run, 200);
+    }
 }

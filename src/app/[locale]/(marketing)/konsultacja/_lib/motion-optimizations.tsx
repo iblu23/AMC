@@ -16,7 +16,6 @@
  */
 
 import type { ReactNode } from 'react';
-import { LazyMotion, domAnimation, m } from 'framer-motion';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CSS Transition Components (Zero JS bundle cost)
@@ -102,18 +101,11 @@ interface LazyMotionProviderProps {
 }
 
 /**
- * LazyMotion Provider
- * Loads framer-motion DOM features on-demand (saves ~20KB initial bundle)
- * 
- * Usage: Wrap your app or page with this provider, then use 'm' components
- * instead of 'motion' components for reduced bundle size.
+ * LazyMotionProvider — CSS-only passthrough for konsultacja flow.
+ * framer-motion is not loaded in this chunk.
  */
 export function LazyMotionProvider({ children }: LazyMotionProviderProps) {
-    return (
-        <LazyMotion features={domAnimation} strict>
-            {children}
-        </LazyMotion>
-    );
+    return <>{children}</>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -121,15 +113,15 @@ export function LazyMotionProvider({ children }: LazyMotionProviderProps) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Optimized motion components using 'm' (motion) from LazyMotion
- * These work within LazyMotion provider with reduced bundle size
+ * Motion stubs — not used in konsultacja flow (CSS animations only).
+ * framer-motion is not imported in this chunk.
  */
 export const Motion = {
-    div: m.div,
-    button: m.button,
-    li: m.li,
-    ul: m.ul,
-};
+    div: 'div',
+    button: 'button',
+    li: 'li',
+    ul: 'ul',
+} as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Animation Presets (AMC Brand Consistency)

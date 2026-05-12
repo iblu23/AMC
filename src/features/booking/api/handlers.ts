@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { randomBytes } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';

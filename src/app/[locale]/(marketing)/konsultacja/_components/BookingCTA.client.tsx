@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect } from 'react';
 import { ArrowRight, Lock, Mail, Phone, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { trackVisitEvent } from '@/lib/visitTracking';
-import type { StaffMember } from './DoctorSelector.client';
+import { trackConversionBeacon, preWarmAttribution } from '@/lib/visitTracking';
+import type { StaffMember } from '../_lib/types';
 import { requiresReceptionBooking, EXTERNAL_BOOKING_URL } from './DoctorSelector.client';
 
 interface BookingCTAProps {
@@ -18,6 +19,10 @@ export function BookingCTA({ selectedStaffId, selectedStaff }: BookingCTAProps) 
         ? requiresReceptionBooking(selectedStaff.name)
         : false;
 
+    useEffect(() => {
+        preWarmAttribution();
+    }, []);
+
     const handleContinue = () => {
         if (!selectedStaffId) {
             return;
@@ -25,13 +30,9 @@ export function BookingCTA({ selectedStaffId, selectedStaff }: BookingCTAProps) 
 
         if (selectedStaffRequiresReception) {
             window.location.href = 'tel:+48918202020';
+            trackConversionBeacon({ eventType: 'consultation_reception_call' });
             return;
         }
-
-        trackVisitEvent({
-            eventType: 'consultation_external_redirect',
-            isConversion: true,
-        });
 
         const bookingWindow = window.open(EXTERNAL_BOOKING_URL, '_blank', 'noopener,noreferrer');
 
@@ -39,6 +40,8 @@ export function BookingCTA({ selectedStaffId, selectedStaff }: BookingCTAProps) 
             bookingWindow.opener = null;
             bookingWindow.focus();
         }
+
+        trackConversionBeacon({ eventType: 'consultation_external_redirect' });
     };
 
     return (

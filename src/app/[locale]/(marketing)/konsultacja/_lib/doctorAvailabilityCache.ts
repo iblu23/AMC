@@ -1,5 +1,7 @@
-import { revalidateTag, unstable_cache } from 'next/cache';
 import 'server-only';
+
+import { revalidateTag, unstable_cache } from 'next/cache';
+import type { StaffMember } from './types';
 
 /**
  * Cache tag constants for doctor availability
@@ -35,16 +37,7 @@ export interface StaffApiResponse {
     is_doctor?: boolean;
 }
 
-/**
- * Normalized Staff Member for client consumption
- */
-export interface StaffMember {
-    id: number;
-    name: string;
-    title: string;
-    specialization?: string;
-    image_url?: string | null;
-}
+export type { StaffMember };
 
 /**
  * API envelope response

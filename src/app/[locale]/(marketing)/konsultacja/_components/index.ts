@@ -12,17 +12,8 @@ export {
 // Server Components
 export { ConsultationPageServer } from './ConsultationPage.server';
 
-// Cache Utilities
-export {
-    fetchAvailableDoctors,
-    DOCTOR_CACHE_TAGS,
-    DOCTOR_CACHE_TTL,
-    revalidateDoctorAvailability,
-    revalidateDoctorsAction,
-} from '../_lib/doctorAvailabilityCache';
-
-// Types
-export type { StaffMember } from '../_lib/doctorAvailabilityCache';
+// Types (shared, no server-only dependency)
+export type { StaffMember } from '../_lib/types';
 
 // Glassmorphism Utilities
 export {

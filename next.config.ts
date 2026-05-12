@@ -42,8 +42,8 @@ export const ROUTE_PERFORMANCE_BUDGETS = {
     '/': { lcpMs: 1400, inpMs: 150, cls: 0.05 },
     '/services': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/contact': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
-    '/konsultacja': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
-    '/konsultacje': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/konsultacja': { lcpMs: 1800, inpMs: 100, cls: 0.05 },
+    '/konsultacje': { lcpMs: 1800, inpMs: 100, cls: 0.05 },
     '/cennik': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     // Primary navigation pages
     '/nasze-centrum': { lcpMs: 1800, inpMs: 150, cls: 0.05 },

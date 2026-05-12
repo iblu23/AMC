@@ -4,16 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { adminApi } from '@/services/adminApi';
-import { logger } from '@/lib/client-logger';
-
-interface StaffMember {
-    id: number;
-    name: string;
-    title: string;
-    specialization?: string;
-    image_url?: string | null;
-}
+import type { StaffMember } from '../_lib/types';
 
 interface DoctorSelectorProps {
     /** Pre-fetched staff data from server. If empty, client will fetch. */
@@ -57,10 +48,13 @@ export function DoctorSelector({
 
         const fetchAvailableStaff = async () => {
             try {
-                const response = await adminApi.getAvailableDoctors();
-                setAvailableStaff(response.data || []);
-            } catch (err) {
-                logger.error('Failed to load available staff:', { error: err });
+                const res = await fetch('/api/staff/available?doctors_only=true', {
+                    headers: { 'Accept': 'application/json' },
+                });
+                if (res.ok) {
+                    const json = await res.json() as { success: boolean; data?: StaffMember[] };
+                    setAvailableStaff(json.data ?? []);
+                }
             } finally {
                 setLoadingStaff(false);
             }
@@ -160,6 +154,9 @@ export function DoctorSelector({
                                                     alt={staffMember.name}
                                                     width={48}
                                                     height={48}
+                                                    sizes="48px"
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="object-cover w-full h-full"
                                                 />
                                             </div>
@@ -284,3 +281,4 @@ export function SelectedDoctorPanel({ selectedStaff, className }: SelectedDoctor
 
 export type { StaffMember };
 export { requiresReceptionBooking, ARTUR_RECEPTION_MESSAGE, EXTERNAL_BOOKING_URL };
+
