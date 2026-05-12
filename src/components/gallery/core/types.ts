@@ -92,6 +92,9 @@ export interface UseGalleryStateOptions {
 
     /** Enable keyboard navigation (default: true) */
     enableKeyboardNav?: boolean;
+
+    /** Callback when Escape key is pressed */
+    onClose?: () => void;
 }
 
 /**

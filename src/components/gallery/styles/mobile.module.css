@@ -275,11 +275,14 @@
 /* Tap-to-toggle: Hide controls when user taps image (mobile only) */
 .controlHidden {
     opacity: 0 !important;
-    pointer-events: none !important;
     transform: scale(0.95) translateY(-10px) !important;
     transition:
         opacity 0.3s ease-out,
         transform 0.3s ease-out !important;
+    /* NOTE: pointer-events is intentionally NOT set to none here */
+    /* The nav buttons need to remain clickable when visible */
+    /* When hidden (opacity: 0), clicks pass through to the image behind */
+    /* which has tap-to-toggle to re-show controls */
 }
 
 /* Touch device: Visual feedback for active touch gestures */

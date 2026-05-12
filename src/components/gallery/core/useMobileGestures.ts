@@ -171,16 +171,20 @@ export const useMobileGestures = ({
                 const deltaY = touch.clientY - touchStartRef.current.y;
                 const deltaX = Math.abs(touch.clientX - touchStartRef.current.x);
 
-                // Only treat as vertical swipe if mostly vertical movement
+                // Only treat as vertical swipe if mostly vertical movement (more than 2x vertical than horizontal)
+                // This ensures horizontal swipes (for image navigation) are NOT blocked
                 if (deltaY > 20 && deltaY > deltaX * 2) {
                     const progress = Math.min(1, deltaY / swipeDownThreshold);
                     setSwipeProgress(progress);
 
-                    // Prevent scroll during vertical swipe
+                    // Only prevent default for clear vertical swipes (close gesture)
+                    // Horizontal swipes pass through to framer-motion drag
                     if (progress > 0.1) {
                         e.preventDefault();
                     }
                 }
+                // Note: If horizontal movement dominates, we do NOT call preventDefault()
+                // allowing the touch event to propagate to framer-motion's drag handlers
             }
         },
         [

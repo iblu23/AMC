@@ -48,8 +48,9 @@ const DesktopGalleryModalComponent = ({
         totalImages: images.length,
         initialIndex,
         isOpen,
-        enableKeyboardNav: true, // Enable Arrow Left/Right (desktop + mobile)
+        enableKeyboardNav: true, // Enable Arrow Left/Right + ESC (desktop + mobile)
         swipeThreshold: 50,
+        onClose, // Enable ESC key to close modal
     });
 
     // Mobile-only gesture support (swipe down to close, tap-to-toggle)
@@ -179,8 +180,6 @@ const DesktopGalleryModalComponent = ({
                 aria-modal="true"
                 aria-label={t('a11y.galleryViewer')}
                 onClick={onClose}
-                // Apply mobile gesture handlers (touch events only)
-                {...(isMobile ? gestureHandlers : {})}
             >
                 <div
                     className="pointer-events-none absolute inset-0"
@@ -302,7 +301,6 @@ const DesktopGalleryModalComponent = ({
                                             '0 14px 30px rgba(46,25,43,0.12), inset 0 1px 0 rgba(255,255,255,0.72)',
                                     }}
                                     aria-label={t('a11y.closeGallery')}
-                                    aria-hidden={isMobile && !controlsVisible}
                                 >
                                     <X size={22} />
                                 </button>
@@ -317,6 +315,9 @@ const DesktopGalleryModalComponent = ({
                                             background:
                                                 'linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.16) 34%, rgba(206,163,120,0.28) 100%)',
                                         }}
+                                        // Mobile: Apply gesture handlers here for swipe-down-to-close only
+                                        // This allows framer-motion drag on the image to handle horizontal swipes
+                                        {...(isMobile ? gestureHandlers : {})}
                                     >
                                         <div
                                             className={`relative flex h-full items-center justify-center overflow-hidden rounded-[calc(2rem-1px)] px-3 py-4 sm:px-6 sm:py-6 lg:px-12 lg:py-10 ${styles.imageContainer}`}
@@ -371,7 +372,6 @@ const DesktopGalleryModalComponent = ({
                                                         aria-label={t('a11y.previousImage', {
                                                             defaultValue: 'Previous image',
                                                         })}
-                                                        aria-hidden={isMobile && !controlsVisible}
                                                     >
                                                         <ChevronLeft size={26} />
                                                     </button>
@@ -399,7 +399,6 @@ const DesktopGalleryModalComponent = ({
                                                         aria-label={t('a11y.nextImage', {
                                                             defaultValue: 'Next image',
                                                         })}
-                                                        aria-hidden={isMobile && !controlsVisible}
                                                     >
                                                         <ChevronRight size={26} />
                                                     </button>

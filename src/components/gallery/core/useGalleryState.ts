@@ -34,6 +34,7 @@ export const useGalleryState = ({
     isOpen = true,
     swipeThreshold = 50,
     enableKeyboardNav = true,
+    onClose,
 }: UseGalleryStateOptions): UseGalleryStateReturn => {
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [direction, setDirection] = useState(0);
@@ -79,18 +80,22 @@ export const useGalleryState = ({
         [showNext, showPrev, swipeThreshold]
     );
 
-    // Keyboard navigation (Arrow Left/Right)
+    // Keyboard navigation (Arrow Left/Right + Escape to close)
     useEffect(() => {
         if (!enableKeyboardNav || !isOpen) return;
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'ArrowLeft') showPrev();
             if (e.key === 'ArrowRight') showNext();
+            if (e.key === 'Escape' && onClose) {
+                e.preventDefault();
+                onClose();
+            }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, showNext, showPrev, enableKeyboardNav]);
+    }, [isOpen, showNext, showPrev, enableKeyboardNav, onClose]);
 
     return {
         currentIndex,
