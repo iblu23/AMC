@@ -58,7 +58,7 @@ Cennik AMC zawiera ceny brutto (wliczony podatek VAT). Cena zabiegu zawiera peł
 
 Ceny mogą ulec zmianie w zależności od stopnia skomplikowania zabiegu.
 
-Każda dodatkowa doba w AMC, nie uwarunkowana względami medycznymi - dodatkowo płatna: 500 zł.
+Każda dodatkowa doba w AMC, nie uwarunkowana względami medycznymi, jest dodatkowo płatna: 800 zł.
 
 Po zabiegu Pacjenci otrzymują jeden zestaw niezbędnej specjalistycznej odzieży medycznej.
 

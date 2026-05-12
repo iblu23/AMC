@@ -250,36 +250,34 @@ test.describe('Staff modal centering', () => {
         });
     });
 
-    test('should have correct flex alignment classes', async ({ page }) => {
+    test('should have correct flex alignment on centering wrapper', async ({ page }) => {
         await page.setViewportSize({ width: 768, height: 1024 });
         await openStaffModal(page, staffSlug);
 
-        const modalOverlay = page.locator('[data-bp="team-modal"]');
+        const centeringWrapper = page.locator('[data-testid="staff-modal-centering-wrapper"]');
+        await expect(centeringWrapper).toBeAttached();
 
-        // Verify the overlay has proper flex centering
-        const classStr = await modalOverlay.evaluate((el) => el.className);
-        console.log(`Modal overlay classes: ${classStr}`);
+        const classStr = await centeringWrapper.evaluate((el) => el.className);
+        console.log(`Centering wrapper classes: ${classStr}`);
 
-        // Should have: flex justify-center items-center (or items-start/items-end with sm: breakpoint)
         expect(classStr).toContain('flex');
         expect(classStr).toContain('justify-center');
-        // The key fix: should use items-center for all breakpoints, not just sm
-        expect(classStr).toMatch(/items-center|items-start/);
+        expect(classStr).toContain('items-center');
+        expect(classStr).toContain('min-h-full');
     });
 
     test('should scroll internally if content exceeds viewport', async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 600 });
         await openStaffModal(page, staffSlug);
 
-        const modalOverlay = page.locator('[data-bp="team-modal"]');
+        const scrollContainer = page.locator('[data-testid="staff-modal-scroll-container"]');
+        await expect(scrollContainer).toBeAttached();
 
-        // Get overlay styles to verify overflow handling
-        const overflowY = await modalOverlay.evaluate(
+        const overflowY = await scrollContainer.evaluate(
             (el) => window.getComputedStyle(el).overflowY
         );
-        console.log(`Modal overlay overflow-y: ${overflowY}`);
+        console.log(`Scroll container overflow-y: ${overflowY}`);
 
-        // Should allow scrolling within the modal container
         expect(['auto', 'scroll']).toContain(overflowY);
     });
 });

@@ -210,10 +210,7 @@ test.describe('Staff Modal — Geometric Centering (Cross-Browser & Multi-Device
         await page.setViewportSize({ width: 375, height: 600 });
         await openStaffModal(page, staffSlug);
 
-        // The scroll container is the first absolute inset-0 div after the backdrop layers
-        const scrollContainer = page
-            .locator('[data-bp="team-modal"] > div.absolute.inset-0.overflow-y-auto')
-            .first();
+        const scrollContainer = page.locator('[data-testid="staff-modal-scroll-container"]');
         await expect(scrollContainer).toBeAttached();
 
         const overflowY = await scrollContainer.evaluate(
@@ -254,10 +251,7 @@ test.describe('Staff Modal — Geometric Centering (Cross-Browser & Multi-Device
         await openStaffModal(page, staffSlug);
         await expect(page.locator('[data-bp="team-modal"]')).toBeVisible();
 
-        // Click in the top-left padding region of the scroll container — outside the modal card
-        const scrollContainer = page.locator(
-            '[data-bp="team-modal"] > div.absolute.inset-0.overflow-y-auto'
-        );
+        const scrollContainer = page.locator('[data-testid="staff-modal-scroll-container"]');
         await scrollContainer.click({ position: { x: 20, y: 20 } });
         await expect(page.locator('[data-bp="team-modal"]')).not.toBeVisible({ timeout: 1500 });
     });

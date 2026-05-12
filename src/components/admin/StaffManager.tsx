@@ -126,8 +126,6 @@ export default function StaffManager() {
             ['patient_style', formData.patient_style],
             ['groups_clubs', formData.groups_clubs],
             ['best_procedures', formData.best_procedures],
-            ['total_surgeries', formData.total_surgeries],
-            ['happy_patients_percent', formData.happy_patients_percent],
             ['bio', formData.bio],
             ['email', formData.email],
             ['phone', formData.phone],
@@ -715,24 +713,26 @@ export default function StaffManager() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Top Skills
+                                        Top Skills (one per line)
                                     </label>
-                                    <input
-                                        type="text"
+                                    <textarea
                                         value={formData.top_skills}
                                         onChange={(e) =>
                                             setFormData({ ...formData, top_skills: e.target.value })
                                         }
-                                        placeholder="np. precision surgery, revision cases"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        placeholder={"Precision rhinoplasty\nRevision surgery\nMinimally invasive techniques"}
+                                        rows={4}
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                     />
+                                    <p className="mt-1 text-xs text-[#8A95A5]">
+                                        Each line becomes a bullet point on the public profile.
+                                    </p>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Patient Style
+                                        Patient Style (one per line)
                                     </label>
-                                    <input
-                                        type="text"
+                                    <textarea
                                         value={formData.patient_style}
                                         onChange={(e) =>
                                             setFormData({
@@ -740,9 +740,13 @@ export default function StaffManager() {
                                                 patient_style: e.target.value,
                                             })
                                         }
-                                        placeholder="np. calm, caring"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        placeholder={"Empathetic and reassuring\nDetailed pre-op consultations\nPersonalised aftercare plans"}
+                                        rows={4}
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                     />
+                                    <p className="mt-1 text-xs text-[#8A95A5]">
+                                        Each line becomes a bullet point on the public profile.
+                                    </p>
                                 </div>
                             </div>
 
@@ -799,46 +803,6 @@ export default function StaffManager() {
                                     placeholder="np. rhinoplasty, facelift"
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Stats: Total Surgeries
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min={0}
-                                        value={formData.total_surgeries}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                total_surgeries: e.target.value,
-                                            })
-                                        }
-                                        placeholder="np. 2000"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Stats: Happy Patients (%)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min={0}
-                                        max={100}
-                                        value={formData.happy_patients_percent}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                happy_patients_percent: e.target.value,
-                                            })
-                                        }
-                                        placeholder="np. 98"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
                             </div>
 
                             <div>
@@ -903,13 +867,13 @@ export default function StaffManager() {
                                         label: 'Specialties (lista)',
                                         type: 'textarea',
                                     },
-                                    { key: 'top_skills', label: 'Top Skills', type: 'text' },
+                                    { key: 'top_skills', label: 'Top Skills (lista)', type: 'textarea' },
                                     {
                                         key: 'achievements',
                                         label: 'Achievements (lista)',
                                         type: 'textarea',
                                     },
-                                    { key: 'patient_style', label: 'Patient Style', type: 'text' },
+                                    { key: 'patient_style', label: 'Patient Style (lista)', type: 'textarea' },
                                     {
                                         key: 'groups_clubs',
                                         label: 'Groups/Clubs (lista)',
@@ -1156,23 +1120,16 @@ function SortableStaffItem({
                             </p>
                         )}
                         {member.top_skills && (
-                            <p className="text-[11px] text-[#5A6A7E] leading-relaxed">
-                                <span className="font-medium text-[#1A2332]">Top Skills:</span>{' '}
-                                {member.top_skills}
-                            </p>
-                        )}
-                        {(member.total_surgeries != null ||
-                            member.happy_patients_percent != null) && (
-                            <div className="flex flex-wrap gap-1.5 pt-0.5">
-                                {member.total_surgeries != null && (
-                                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#EAF1FB] text-[#1D5394]">
-                                        {member.total_surgeries.toLocaleString()}+ surgeries
-                                    </span>
-                                )}
-                                {member.happy_patients_percent != null && (
-                                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#EAF6EF] text-[#0F7A52]">
-                                        {member.happy_patients_percent}% happy patients
-                                    </span>
+                            <div className="text-[11px] text-[#5A6A7E] leading-relaxed">
+                                <span className="font-medium text-[#1A2332]">Top Skills:</span>
+                                {member.top_skills.includes('\n') ? (
+                                    <ul className="mt-0.5 ml-3 list-disc space-y-0.5">
+                                        {member.top_skills.split('\n').filter(Boolean).map((skill, i) => (
+                                            <li key={i}>{skill.trim()}</li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <span> {member.top_skills}</span>
                                 )}
                             </div>
                         )}
