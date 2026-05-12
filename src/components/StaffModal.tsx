@@ -58,9 +58,17 @@ export interface StaffMember {
     };
 }
 
+export interface StaffModalOriginRect {
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+}
+
 interface StaffModalProps {
     selectedItem: StaffMember | null;
     onClose: () => void;
+    originRect?: StaffModalOriginRect | null;
 }
 
 interface DescPhoto {
@@ -81,15 +89,6 @@ const fadeUp: Variants = {
     visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: 0.5, ease: heroEase },
-    },
-};
-
-const scaleIn: Variants = {
-    hidden: { opacity: 0, scale: 0.96 },
-    visible: {
-        opacity: 1,
-        scale: 1,
         transition: { duration: 0.5, ease: heroEase },
     },
 };
@@ -360,12 +359,13 @@ const GlassCard = ({
 /* ═══════════════════════════════════════════════════════════════════════════════
    STAFF MODAL — main component
    ═══════════════════════════════════════════════════════════════════════════════ */
-export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
+export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffModalProps) => {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
     const [showCertifications, setShowCertifications] = useState(false);
     const [rotatingImages, setRotatingImages] = useState<string[]>([]);
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
 
     const staffLayoutKey =
         selectedItem?.slug ||
@@ -404,12 +404,26 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     }, []);
 
     useEffect(() => {
+        if (!mounted) return;
+        const updateViewportSize = () => {
+            setViewportSize({
+                width: window.innerWidth || 0,
+                height: window.innerHeight || 0,
+            });
+        };
+        updateViewportSize();
+        window.addEventListener('resize', updateViewportSize);
+        window.addEventListener('orientationchange', updateViewportSize);
+        return () => {
+            window.removeEventListener('resize', updateViewportSize);
+            window.removeEventListener('orientationchange', updateViewportSize);
+        };
+    }, [mounted]);
+
+    useEffect(() => {
         if (!selectedItem) return;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
         window.addEventListener('keydown', handleEsc);
         return () => {
-            document.body.style.overflow = previousOverflow;
             window.removeEventListener('keydown', handleEsc);
         };
     }, [selectedItem, handleEsc]);
@@ -459,6 +473,27 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
         specializedRoles.length > 0 ||
         notableAchievements.length > 0;
 
+    const isMobileViewport = viewportSize.width > 0 && viewportSize.width < 640;
+    const shouldUseTapOrigin = Boolean(
+        isMobileViewport && originRect && viewportSize.width > 0 && viewportSize.height > 0
+    );
+
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+    const modalInitialX =
+        shouldUseTapOrigin && originRect
+            ? clamp(
+                  originRect.left + originRect.width / 2 - viewportSize.width / 2,
+                  -180,
+                  180
+              )
+            : 0;
+    const modalInitialY =
+        shouldUseTapOrigin && originRect
+            ? clamp(originRect.top + originRect.height / 2 - viewportSize.height * 0.2, -260, 260)
+            : isMobileViewport
+              ? 28
+              : 0;
+
     return createPortal(
         <AnimatePresence>
             <motion.div
@@ -506,6 +541,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     data-testid="staff-modal-scroll-container"
                     className="absolute inset-0 overflow-y-auto overscroll-contain"
                     onClick={onClose}
+                    style={{ touchAction: 'pan-y' }}
                 >
                     <div
                         data-testid="staff-modal-centering-wrapper"
@@ -522,10 +558,28 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         ════════════════════════════════════════════════ */}
                         <motion.div
                             data-testid="staff-modal-container"
-                            variants={scaleIn}
-                            initial="hidden"
-                            animate="visible"
-                            exit="hidden"
+                            initial={{
+                                opacity: 0,
+                                scale: shouldUseTapOrigin ? 0.88 : 0.96,
+                                x: modalInitialX,
+                                y: modalInitialY,
+                            }}
+                            animate={{
+                                opacity: 1,
+                                scale: 1,
+                                x: 0,
+                                y: 0,
+                                transition: {
+                                    duration: shouldUseTapOrigin ? 0.44 : 0.5,
+                                    ease: heroEase,
+                                },
+                            }}
+                            exit={{
+                                opacity: 0,
+                                scale: 0.98,
+                                y: 12,
+                                transition: { duration: 0.24, ease: 'easeOut' },
+                            }}
                             className="relative w-full max-w-5xl flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
                             onClick={(e) => e.stopPropagation()}
                             style={{

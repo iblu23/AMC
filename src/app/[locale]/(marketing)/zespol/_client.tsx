@@ -7,7 +7,7 @@ import { LayoutGroup } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@/lib/client-logger';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
-import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
+import type { StaffMember as ModalStaffMember, StaffModalOriginRect } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { fetchPublicStaff, type Staff } from '@/services/public/staffApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
@@ -30,6 +30,7 @@ export default function StaffPageClient() {
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
     const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
+    const [selectedStaffOrigin, setSelectedStaffOrigin] = useState<StaffModalOriginRect | null>(null);
     const [staffFromApi, setStaffFromApi] = useState<Staff[]>([]);
     const [loadError, setLoadError] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -116,10 +117,12 @@ export default function StaffPageClient() {
     useEffect(() => {
         if (!currentSlug) {
             setSelectedStaff((previous) => (previous === null ? previous : null));
+            setSelectedStaffOrigin(null);
             return;
         }
 
         const matched = specialists.find((member) => member.slug === currentSlug) ?? null;
+        setSelectedStaffOrigin(null);
         setSelectedStaff((previous) => {
             if (previous?.id === matched?.id) {
                 return previous;
@@ -130,8 +133,9 @@ export default function StaffPageClient() {
     }, [currentSlug, specialists]);
 
     const handleSelectStaff = useCallback(
-        (member: StaffMember) => {
+        (member: StaffMember, originRect?: StaffModalOriginRect) => {
             if (!member.slug) return;
+            setSelectedStaffOrigin(originRect ?? null);
             setSelectedStaff(member);
             if (window.location.pathname !== `${listingPath}/${member.slug}`) {
                 window.history.pushState(null, '', `${listingPath}/${member.slug}`);
@@ -141,6 +145,7 @@ export default function StaffPageClient() {
     );
 
     const handleCloseStaffModal = useCallback(() => {
+        setSelectedStaffOrigin(null);
         setSelectedStaff(null);
         if (window.location.pathname !== listingPath) {
             window.history.pushState(null, '', listingPath);
@@ -192,7 +197,11 @@ export default function StaffPageClient() {
                     )}
 
                     {selectedStaff ? (
-                        <StaffModal selectedItem={selectedStaff} onClose={handleCloseStaffModal} />
+                        <StaffModal
+                            selectedItem={selectedStaff}
+                            onClose={handleCloseStaffModal}
+                            originRect={selectedStaffOrigin}
+                        />
                     ) : null}
                 </LayoutGroup>
             </div>

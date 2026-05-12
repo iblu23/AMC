@@ -13,9 +13,16 @@ interface StaffMember {
     slug?: string;
 }
 
+export interface StaffCardOriginRect {
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+}
+
 interface StaffCarouselProps {
     specialists: StaffMember[];
-    onSelectStaff: (member: StaffMember) => void;
+    onSelectStaff: (member: StaffMember, originRect?: StaffCardOriginRect) => void;
 }
 
 // Premium portrait card with glassmorphism and refined animations
@@ -26,11 +33,12 @@ const PortraitCard = ({
 }: {
     member: StaffMember;
     index: number;
-    onSelectStaff: (member: StaffMember) => void;
+    onSelectStaff: (member: StaffMember, originRect?: StaffCardOriginRect) => void;
 }) => {
     const getStaffLayoutKey = (staff: StaffMember) =>
         staff.slug || (staff.id ? String(staff.id) : staff.name.toLowerCase().replace(/\s+/g, '-'));
     const cardRef = useRef<HTMLDivElement>(null);
+    const portraitRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(cardRef, {
         once: true,
         amount: 0.15,
@@ -79,7 +87,20 @@ const PortraitCard = ({
                 className="premium-staff-card relative cursor-pointer mx-auto group"
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                onClick={() => onSelectStaff(member)}
+                onClick={() => {
+                    const rect = portraitRef.current?.getBoundingClientRect();
+                    onSelectStaff(
+                        member,
+                        rect
+                            ? {
+                                  top: rect.top,
+                                  left: rect.left,
+                                  width: rect.width,
+                                  height: rect.height,
+                              }
+                            : undefined
+                    );
+                }}
                 style={{
                     width: '20rem',
                     height: '30rem',
@@ -140,7 +161,7 @@ const PortraitCard = ({
                     />
 
                     {/* Portrait image */}
-                    <div className="relative w-full h-full">
+                    <div ref={portraitRef} className="relative w-full h-full">
                         <SharedElement
                             layoutId={`staff-image-${getStaffLayoutKey(member)}`}
                             className="w-full h-full"
