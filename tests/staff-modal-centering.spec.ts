@@ -262,8 +262,14 @@ test.describe('Staff modal centering', () => {
 
         expect(classStr).toContain('flex');
         expect(classStr).toContain('justify-center');
-        expect(classStr).toContain('items-center');
         expect(classStr).toContain('min-h-full');
+        expect(classStr).toMatch(/items-start/);
+        expect(classStr).toMatch(/sm:items-center/);
+
+        const alignItems = await centeringWrapper.evaluate(
+            (el) => window.getComputedStyle(el).alignItems
+        );
+        expect(alignItems).toBe('center');
     });
 
     test('should scroll internally if content exceeds viewport', async ({ page }) => {

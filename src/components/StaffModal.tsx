@@ -416,11 +416,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
     useEffect(() => {
         if (!selectedItem || !scrollContainerRef.current) return;
+        const el = scrollContainerRef.current;
+        el.scrollTop = 0;
         requestAnimationFrame(() => {
-            if (scrollContainerRef.current) {
-                scrollContainerRef.current.scrollTop = 0;
-            }
+            if (el) el.scrollTop = 0;
         });
+        const raf2 = requestAnimationFrame(() => {
+            if (el) el.scrollTop = 0;
+        });
+        return () => cancelAnimationFrame(raf2);
     }, [selectedItem]);
 
     if (!selectedItem || !mounted) return null;
@@ -505,7 +509,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 >
                     <div
                         data-testid="staff-modal-centering-wrapper"
-                        className="flex min-h-full items-center justify-center p-3 sm:p-5 lg:p-8"
+                        className="flex min-h-full items-start sm:items-center justify-center p-3 sm:p-5 lg:p-8"
                         style={
                             {
                                 paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
@@ -1342,6 +1346,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     [data-testid='staff-modal-container'] {
                         min-height: min(560px, 90dvh);
                         max-height: 92dvh;
+                    }
+                }
+                @media (max-width: 639px) {
+                    [data-testid='staff-modal-container'] {
+                        max-height: none;
                     }
                 }
                 [data-bp='team-modal'] .amc-staff-name {
