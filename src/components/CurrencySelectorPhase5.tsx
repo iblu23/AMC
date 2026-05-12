@@ -37,7 +37,7 @@ import { logger } from '@/lib/client-logger';
 // =============================================================================
 
 const CURRENCY_STORAGE_KEY = 'amc-preferred-currency';
-const PRIORITY_CURRENCIES: DisplayCurrency[] = ['PLN', 'EUR', 'USD', 'GBP', 'CHF'];
+const PRIORITY_CURRENCIES: DisplayCurrency[] = ['PLN', 'EUR', 'USD', 'GBP', 'CHF', 'CAD', 'NOK', 'SEK', 'BRL', 'AUD', 'NZD', 'BGN', 'CZK', 'DKK', 'HUF', 'ISK', 'UAH', 'RON'];
 
 // =============================================================================
 // Styles (matching AMC glassmorphism design system)
@@ -110,6 +110,12 @@ interface CurrencySelectorProps {
     portalDropdown?: boolean;
     /** Size variant */
     size?: 'sm' | 'md' | 'lg';
+    /**
+     * When true, the top-4 priority currencies are rendered as inline pill buttons
+     * directly beside the trigger button for one-click switching without opening
+     * the dropdown. The quick-select section is removed from the dropdown in this mode.
+     */
+    inlineQuickSelect?: boolean;
 }
 
 // =============================================================================
@@ -126,6 +132,7 @@ export function CurrencySelectorPhase5({
     searchable = true,
     portalDropdown = false,
     size = 'md',
+    inlineQuickSelect = false,
 }: CurrencySelectorProps) {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
@@ -136,6 +143,7 @@ export function CurrencySelectorPhase5({
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+    const triggerButtonRef = useRef<HTMLButtonElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const [portalLayout, setPortalLayout] = useState<{
@@ -211,10 +219,10 @@ export function CurrencySelectorPhase5({
         [displayCurrency, availableCurrencies]
     );
 
-    // Quick-access chips — top 4 currencies
+    // Quick-access chips — all priority currencies
     const quickCurrencies = useMemo(
         () =>
-            PRIORITY_CURRENCIES.slice(0, 4)
+            PRIORITY_CURRENCIES.slice(0, 18)
                 .map((code) => availableCurrencies.find((c) => c.code === code))
                 .filter((c): c is CurrencyOption => Boolean(c)),
         [availableCurrencies]
@@ -232,7 +240,8 @@ export function CurrencySelectorPhase5({
         items[focusedIndex]?.scrollIntoView?.({ block: 'nearest' });
     }, [focusedIndex]);
 
-    // Portal positioning
+    // Portal positioning — always `position: fixed` so no scroll offsets are needed.
+    // Anchors to the trigger button, not the full container (which includes inline pills).
     useEffect(() => {
         if (!isOpen || !portalDropdown) {
             setPortalLayout(null);
@@ -250,35 +259,38 @@ export function CurrencySelectorPhase5({
         };
 
         const measure = () => {
-            const el = containerRef.current;
-            if (!el) return;
+            // Anchor to the trigger button (not the container which includes inline pills)
+            const anchor = triggerButtonRef.current ?? containerRef.current;
+            if (!anchor) return;
 
-            const r = el.getBoundingClientRect();
+            const r = anchor.getBoundingClientRect();
             const visualViewport = window.visualViewport;
             const pad = 8;
             const viewportWidth = visualViewport?.width ?? window.innerWidth;
             const isMobileViewport = viewportWidth < 640;
-            const maxW = Math.min(480, viewportWidth - 2 * pad);
-            const width = Math.min(Math.max(r.width, 220), maxW);
 
-            const triggerCenterX = r.left + r.width / 2;
-            const idealLeft = isMobileViewport ? r.left : triggerCenterX - width / 2;
-            const viewportLeft = visualViewport?.offsetLeft ?? 0;
-            const viewportRight = viewportLeft + viewportWidth;
-            const left = Math.min(Math.max(viewportLeft + pad, idealLeft), viewportRight - width - pad);
+            let left: number;
+            let width: number;
 
-            const scrollX = isMobileViewport ? window.scrollX : 0;
-            const scrollY = isMobileViewport ? window.scrollY : 0;
-            const viewportTop = visualViewport?.offsetTop ?? 0;
+            if (isMobileViewport) {
+                // Full-width panel on mobile, inset 8px from each side
+                left = pad;
+                width = viewportWidth - 2 * pad;
+            } else {
+                // Left-align to trigger button, min 240px, max 480px, clamped to viewport
+                const minW = Math.max(r.width, 240);
+                width = Math.min(minW, 480);
+                left = Math.min(
+                    Math.max(pad, r.left),
+                    viewportWidth - width - pad
+                );
+            }
+
+            // `fixed` positioning — top is simply viewport-relative, no scroll offset
+            const top = r.bottom + 6;
 
             setPortalLayout((prev) => {
-                const nextLayout = {
-                    top: r.bottom + 8 + viewportTop + scrollY,
-                    left: left + scrollX,
-                    width,
-                    isMobileViewport,
-                };
-
+                const nextLayout = { top, left, width, isMobileViewport };
                 if (
                     prev &&
                     Math.abs(prev.top - nextLayout.top) < 0.5 &&
@@ -425,40 +437,42 @@ export function CurrencySelectorPhase5({
 
     const dropdownInner = (
         <>
-            {/* Quick select chips */}
-            <div className="px-3 pt-3 pb-2 border-b border-foreground/5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/40 mb-2">
-                    {t('pricing.quickSelect', 'Quick select')}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                    {quickCurrencies.map((c) => {
-                        const isActive = c.code === displayCurrency;
-                        return (
-                            <button
-                                key={c.code}
-                                type="button"
-                                onClick={() => handleSelect(c.code)}
-                                className={[
-                                    'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold',
-                                    'transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
-                                    isActive
-                                        ? 'text-[#3F212E]'
-                                        : 'text-foreground/65 hover:text-[#3F212E]',
-                                ].join(' ')}
-                                style={createCurrencySubtleStyle(isActive)}
-                                role="option"
-                                aria-selected={isActive}
-                            >
-                                <span>{c.flag}</span>
-                                <span>{c.code}</span>
-                                {isActive && (
-                                    <Check className="w-2.5 h-2.5 ml-0.5 text-[#775262]" aria-hidden />
-                                )}
-                            </button>
-                        );
-                    })}
+            {/* Quick select chips — only inside dropdown when NOT in inlineQuickSelect mode */}
+            {!inlineQuickSelect && (
+                <div className="px-3 pt-3 pb-2 border-b border-foreground/5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/40 mb-2">
+                        {t('pricing.quickSelect', 'Quick select')}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                        {quickCurrencies.map((c) => {
+                            const isActive = c.code === displayCurrency;
+                            return (
+                                <button
+                                    key={c.code}
+                                    type="button"
+                                    onClick={() => handleSelect(c.code)}
+                                    className={[
+                                        'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold',
+                                        'transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
+                                        isActive
+                                            ? 'text-[#3F212E]'
+                                            : 'text-foreground/65 hover:text-[#3F212E]',
+                                    ].join(' ')}
+                                    style={createCurrencySubtleStyle(isActive)}
+                                    role="option"
+                                    aria-selected={isActive}
+                                >
+                                    <span>{c.flag}</span>
+                                    <span>{c.code}</span>
+                                    {isActive && (
+                                        <Check className="w-2.5 h-2.5 ml-0.5 text-[#775262]" aria-hidden />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Search input */}
             {searchable && (
@@ -586,61 +600,96 @@ export function CurrencySelectorPhase5({
                     </label>
                 )}
 
-                {/* Trigger button */}
-                <button
-                    type="button"
-                    onClick={() => !disabled && setIsOpen((o) => !o)}
-                    onKeyDown={handleTriggerKeyDown}
-                    disabled={disabled}
-                    className={[
-                        'relative w-full flex items-center justify-between gap-2 rounded-xl',
-                        'text-foreground transition-all duration-200',
-                        'focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/30',
-                        disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
-                        error ? 'border-red-300 dark:border-red-500/30' : '',
-                        sizeClasses[size],
-                    ].join(' ')}
-                    style={createCurrencyPillStyle(isOpen)}
-                    aria-haspopup="listbox"
-                    aria-expanded={isOpen}
-                    aria-label={`${t('pricing.currencyAriaLabel', 'Display currency')}: ${selectedOption?.code ?? displayCurrency}`}
-                >
-                    {/* Selected value */}
-                    <span className="relative z-10 flex items-center gap-2 min-w-0">
-                        <span className="text-base leading-none shrink-0">
-                            {selectedOption?.flag ?? '🌐'}
-                        </span>
-                        <span className="font-medium truncate">
-                            {selectedOption?.code ?? displayCurrency}
-                            <span className="text-foreground/55 ml-1">
-                                ({selectedOption?.symbol ?? ''})
+                {/* Trigger row: [flag+code button] [quick pills?] */}
+                <div className={inlineQuickSelect ? 'flex flex-wrap items-center gap-1.5' : undefined}>
+                    {/* Main trigger button */}
+                    <button
+                        ref={triggerButtonRef}
+                        type="button"
+                        onClick={() => !disabled && setIsOpen((o) => !o)}
+                        onKeyDown={handleTriggerKeyDown}
+                        disabled={disabled}
+                        className={[
+                            'relative flex items-center justify-between gap-2 rounded-xl',
+                            inlineQuickSelect ? 'shrink-0' : 'w-full min-w-0',
+                            'text-foreground transition-all duration-200',
+                            'focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/30',
+                            disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+                            error ? 'border-red-300 dark:border-red-500/30' : '',
+                            sizeClasses[size],
+                        ].join(' ')}
+                        style={createCurrencyPillStyle(isOpen)}
+                        aria-haspopup="listbox"
+                        aria-expanded={isOpen}
+                        aria-label={`${t('pricing.currencyAriaLabel', 'Display currency')}: ${selectedOption?.code ?? displayCurrency}`}
+                    >
+                        {/* Selected value */}
+                        <span className="relative z-10 flex items-center gap-2 min-w-0">
+                            <span className="text-base leading-none shrink-0">
+                                {selectedOption?.flag ?? '🌐'}
                             </span>
-                        </span>
-                        {/* Optimistic indicator - subtle pulse when switching */}
-                        {isCurrencySwitching && (
-                            <span className="relative flex h-2 w-2 ml-1">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#775262] opacity-75" />
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#775262]" />
+                            <span className="font-medium truncate">
+                                {selectedOption?.code ?? displayCurrency}
+                                <span className="text-foreground/55 ml-1">
+                                    ({selectedOption?.symbol ?? ''})
+                                </span>
                             </span>
-                        )}
-                    </span>
+                            {/* Optimistic indicator - subtle pulse when switching */}
+                            {isCurrencySwitching && (
+                                <span className="relative flex h-2 w-2 ml-1">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#775262] opacity-75" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#775262]" />
+                                </span>
+                            )}
+                        </span>
 
-                    {/* Chevron indicator */}
-                    <span className="relative z-10 shrink-0 flex items-center gap-1.5">
-                        {isRatesLoading ? (
-                            <span
-                                className="w-4 h-4 rounded-full border border-[#AE919D]/40 border-t-[#866877] animate-spin"
-                                aria-hidden="true"
-                            />
-                        ) : (
-                            <ChevronDown
-                                className={`w-4 h-4 transition-transform duration-300 ${
-                                    isOpen ? 'rotate-180 text-[#775262]' : 'text-[#AE919D]'
-                                }`}
-                            />
-                        )}
-                    </span>
-                </button>
+                        {/* Chevron indicator */}
+                        <span className="relative z-10 shrink-0 flex items-center gap-1.5">
+                            {isRatesLoading ? (
+                                <span
+                                    className="w-4 h-4 rounded-full border border-[#AE919D]/40 border-t-[#866877] animate-spin"
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <ChevronDown
+                                    className={`w-4 h-4 transition-transform duration-300 ${
+                                        isOpen ? 'rotate-180 text-[#775262]' : 'text-[#AE919D]'
+                                    }`}
+                                />
+                            )}
+                        </span>
+                    </button>
+
+                    {/* Inline quick-select pills — always visible, one-click switching */}
+                    {inlineQuickSelect && (
+                        <div className="flex items-center gap-1" role="group" aria-label={t('pricing.quickSelect', 'Quick select')}>
+                            {quickCurrencies.map((c) => {
+                                const isActive = c.code === displayCurrency;
+                                return (
+                                    <button
+                                        key={c.code}
+                                        type="button"
+                                        onClick={(e) => { e.stopPropagation(); void handleSelect(c.code); }}
+                                        disabled={disabled}
+                                        className={[
+                                            'inline-flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl',
+                                            'text-[10px] font-semibold tracking-wide transition-all duration-150',
+                                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30',
+                                            isActive ? 'text-[#3F212E]' : 'text-foreground/60 hover:text-[#3F212E]',
+                                            disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
+                                        ].join(' ')}
+                                        style={createCurrencySubtleStyle(isActive)}
+                                        aria-label={`${c.code}${isActive ? ' (active)' : ''}`}
+                                        aria-pressed={isActive}
+                                    >
+                                        <span className="text-sm leading-none">{c.flag}</span>
+                                        <span>{c.code}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
 
                 {/* Error message */}
                 {error && (
@@ -708,10 +757,7 @@ export function CurrencySelectorPhase5({
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 6, scale: 0.97 }}
                                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                                className={[
-                                    portalLayout.isMobileViewport ? 'absolute' : 'fixed',
-                                    'z-[400] rounded-xl overflow-hidden max-w-[calc(100vw-16px)]',
-                                ].join(' ')}
+                                className="fixed z-[400] rounded-xl overflow-hidden"
                                 style={{
                                     ...currencyDropdownStyle,
                                     top: portalLayout.top,

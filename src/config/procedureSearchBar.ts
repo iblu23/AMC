@@ -7,7 +7,7 @@ export const UNIFIED_PROCEDURE_SEARCH_BAR = {
         labelKey: 'pricing.searchLabel',
         labelFallback: 'Search procedures',
         placeholderKey: 'pricing.searchPlaceholder',
-        placeholderFallback: 'Type to filter...',
+        placeholderFallback: 'Wpisz tutaj nazwę zabiegu jakiego szukasz aby pokazać ceny oraz specjalistów AMC przypisanych do procedury',
         clearSearchKey: 'pricing.clearSearch',
         clearSearchFallback: 'Clear search',
     },

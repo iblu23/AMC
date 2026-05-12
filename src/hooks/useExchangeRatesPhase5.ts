@@ -522,6 +522,10 @@ export interface CurrencyOption {
     flag: string;
 }
 
+export function getCurrencyFlag(code: string): string {
+    return FLAG_MAP[code] ?? '🏳️';
+}
+
 export function getCurrencyOption(rate: ExchangeRate): CurrencyOption {
     return {
         code: rate.code,

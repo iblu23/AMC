@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState, type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import DoctorFilter from './DoctorFilter';
@@ -10,14 +10,17 @@ import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 
-const CurrencySelector = dynamic(() => import('../CurrencySelector'), {
-    loading: () => (
-        <div
-            className="h-[46px] rounded-xl border border-[rgba(174,145,157,0.18)] bg-[linear-gradient(145deg,rgba(255,253,250,0.55)_0%,rgba(245,237,228,0.40)_100%)]"
-            aria-hidden
-        />
-    ),
-});
+const CurrencySelector = dynamic(
+    () => import('../CurrencySelectorPhase5').then((m) => ({ default: m.CurrencySelectorPhase5 })),
+    {
+        loading: () => (
+            <div
+                className="h-[46px] rounded-xl border border-[rgba(174,145,157,0.18)] bg-[linear-gradient(145deg,rgba(255,253,250,0.55)_0%,rgba(245,237,228,0.40)_100%)]"
+                aria-hidden
+            />
+        ),
+    }
+);
 
 const FilterSummary = dynamic(
     () => import('./FilterSummary').then((module) => module.FilterSummary),
@@ -85,45 +88,6 @@ function Section({ children }: { children: ReactNode }) {
     return <div className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8">{children}</div>;
 }
 
-function CurrencySelectorShell({
-    selectedCurrency,
-    loading,
-    onActivate,
-    t,
-}: {
-    selectedCurrency: DisplayCurrency;
-    loading: boolean;
-    onActivate: () => void;
-    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onActivate}
-            onFocus={onActivate}
-            onMouseEnter={onActivate}
-            className="flex h-[46px] w-full items-center justify-between rounded-xl border px-3 text-left text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5B3B4A] transition-all duration-200 ease-in-out"
-            style={{
-                background:
-                    'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
-                backdropFilter: 'blur(12px) saturate(160%)',
-                WebkitBackdropFilter: 'blur(12px) saturate(160%)',
-                borderColor: 'rgba(174,145,157,0.18)',
-                boxShadow:
-                    'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.05)',
-            }}
-            aria-label={t('pricing.currencySelectorTriggerAria', {
-                defaultValue: 'Load currency selector for {currency}',
-                currency: selectedCurrency,
-            })}
-        >
-            <span>{selectedCurrency}</span>
-            <span className="text-[10px] tracking-[0.16em] text-[#866877]">
-                {loading ? '...' : t('pricing.currencyShortLabel', 'Currency')}
-            </span>
-        </button>
-    );
-}
 
 function PricingHeaderPanel({
     pricingDoctors,
@@ -140,7 +104,6 @@ function PricingHeaderPanel({
     t,
     showCurrencySelector = true,
 }: PricingHeaderPanelProps) {
-    const [isCurrencySelectorOpen, setIsCurrencySelectorOpen] = useState(false);
 
     return (
         <div
@@ -215,24 +178,17 @@ function PricingHeaderPanel({
                     </div>
 
                     {showCurrencySelector ? (
-                        <div className="min-w-0 w-full md:w-[14rem] md:max-w-[14rem] md:flex-none">
+                        <div className="min-w-0 w-full md:w-auto md:flex-none">
                             <div className="relative z-[50] w-full">
-                                {isCurrencySelectorOpen ? (
-                                    <CurrencySelector
-                                        value={selectedCurrency}
-                                        onChange={onCurrencyChange}
-                                        loading={priceListFetching}
-                                        searchable={true}
-                                        portalDropdown
-                                    />
-                                ) : (
-                                    <CurrencySelectorShell
-                                        selectedCurrency={selectedCurrency}
-                                        loading={priceListFetching}
-                                        onActivate={() => setIsCurrencySelectorOpen(true)}
-                                        t={t}
-                                    />
-                                )}
+                                <CurrencySelector
+                                    value={selectedCurrency}
+                                    onChange={onCurrencyChange}
+                                    loading={priceListFetching}
+                                    searchable={true}
+                                    portalDropdown
+                                    inlineQuickSelect
+                                    size="sm"
+                                />
                             </div>
                         </div>
                     ) : null}
