@@ -157,7 +157,7 @@ function PriceTagImpl({
             )}
 
             <div
-                className={`flex min-w-0 flex-wrap items-baseline gap-1.5 ${align === 'start' ? 'justify-start' : align === 'center' ? 'justify-center' : 'justify-end'}`}
+                className={`flex min-w-0 flex-nowrap items-baseline gap-1.5 ${align === 'start' ? 'justify-start' : align === 'center' ? 'justify-center' : 'justify-end'}`}
             >
                 {showFromPrefix && (
                     <span
@@ -180,7 +180,7 @@ function PriceTagImpl({
                 )}
 
                 <span
-                    className="amc-price-shimmer leading-none"
+                    className="amc-price-shimmer whitespace-nowrap leading-none"
                     style={{
                         fontSize: amountFontSize,
                         fontFamily: typography.fontFamily.mono,

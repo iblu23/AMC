@@ -13,6 +13,7 @@ import { upsertFxRevision } from '@/server/repositories/fxRevisions.repository';
 import { generateFxRevision } from '@/lib/fxRevision';
 import { setCurrentFxRevision } from '@/lib/cache/priceListRealtime';
 import { log } from '@/lib/logger';
+import { rebuildAllCurrencySnapshots } from '@/server/services/priceListSnapshotService';
 
 const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
@@ -302,6 +303,16 @@ export function publishFxSnapshotIfValid(candidate: ExchangeRatesSnapshot): bool
     // Keep the SSE realtime module's FX revision in sync (non-blocking).
     if (frozen.revision !== 'unavailable') {
         setCurrentFxRevision(frozen.revision);
+    }
+
+    // Phase 4: Trigger precomputed price list rebuild for all currencies (non-blocking).
+    if (frozen.revision !== 'unavailable') {
+        void rebuildAllCurrencySnapshots(frozen).catch((err: unknown) => {
+            log.warn('exchange_rates:snapshot_rebuild_failed', {
+                revision: frozen.revision,
+                error: err instanceof Error ? err.message : String(err),
+            });
+        });
     }
 
     log.info('exchange_rates:snapshot_published', {

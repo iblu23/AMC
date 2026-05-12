@@ -16,7 +16,7 @@ export default async function MarketingLayout({
     const currentYear = new Date().getFullYear();
 
     return (
-        <Providers enableQueryClient={false}>
+        <Providers enableQueryClient={true}>
             <div className="relative isolate min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
                 <BrowserEngineGlassManager />
                 <IntentPrefetchManager />

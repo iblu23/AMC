@@ -3,6 +3,7 @@ import { apiCache, CACHE_PREFIX } from './memory';
 import { redisInvalidateByPattern } from './redis';
 import { bumpPriceListRevision, setCurrentFxRevision } from './priceListRealtime';
 import { clearPriceListInFlightRequests } from './priceListRequestCoalescing';
+import { invalidateAllSnapshots } from '@/server/services/priceListSnapshotService';
 
 const LOCALES = ['pl', 'en', 'de'] as const;
 
@@ -66,6 +67,7 @@ export function invalidateProceduresContent(slug?: string, procedureId?: number)
     }
 
     clearPriceListInFlightRequests();
+    invalidateAllSnapshots();
     bumpPriceListRevision('procedures-content-invalidated');
 
     const canonicalPaths = appendSlugPath('/procedures', slug);
@@ -173,6 +175,7 @@ export function invalidateFxContent(fxRevision?: string): void {
     // Price-list responses embed converted prices — must be re-computed after a rate change.
     invalidateBothTiers(CACHE_PREFIX.PROCEDURES);
     clearPriceListInFlightRequests();
+    invalidateAllSnapshots();
 
     // Bump SSE counter so connected clients receive a push notification.
     bumpPriceListRevision('fx-rates-refreshed', fxRevision);

@@ -8,7 +8,7 @@ import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonSh
  * renders `PriceListSkeletonShell` while orchestrator data resolves. This
  * `loading.tsx` ensures the same skeleton appears the *moment* the user
  * clicks the nav pill — without waiting for the RSC payload that carries
- * the JSON-LD/preload-hints/QueryProviders shell.
+ * the JSON-LD and preload-hint shell.
  */
 export default function PriceListLoading() {
     return (

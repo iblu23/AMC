@@ -18,7 +18,6 @@ import { loadPriceListSeoConfig } from '@/lib/priceListSeoConfig.server';
 import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
 import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonShell';
 import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
-import { QueryProviders } from '@/app/providers/QueryProviders';
 import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPortalClient';
 import { PriceListWebVitalsClient } from '@/components/performance/PriceListWebVitalsClient';
 import PriceListServer from './_PriceListServer';
@@ -204,27 +203,25 @@ export default async function PriceListPage({
               pointer/touch listeners and inline script work, so it's omitted.
             */}
             <PageIntroBackground />
-            <QueryProviders>
-                <Suspense
-                    fallback={
-                        <section
-                            className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-12"
-                            aria-busy="true"
-                            aria-live="polite"
-                        >
-                            <PerceivedRouteMark routeId="price-list" event="start" />
-                            <PriceListSkeletonShell />
-                            <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
-                        </section>
-                    }
-                >
-                    <PriceListServer
-                        locale={locale}
-                        baseUrl={baseUrl}
-                        searchParams={resolvedSearchParams}
-                    />
-                </Suspense>
-            </QueryProviders>
+            <Suspense
+                fallback={
+                    <section
+                        className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-12"
+                        aria-busy="true"
+                        aria-live="polite"
+                    >
+                        <PerceivedRouteMark routeId="price-list" event="start" />
+                        <PriceListSkeletonShell />
+                        <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
+                    </section>
+                }
+            >
+                <PriceListServer
+                    locale={locale}
+                    baseUrl={baseUrl}
+                    searchParams={resolvedSearchParams}
+                />
+            </Suspense>
 
             {/* Web Vitals monitoring */}
             <Suspense fallback={null}>

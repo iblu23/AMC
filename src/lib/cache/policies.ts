@@ -11,6 +11,13 @@ export const CACHE_CONTROL = {
      */
     PUBLIC_SWR_FX:
         'public, max-age=0, s-maxage=900, stale-while-revalidate=3600, stale-if-error=86400',
+    /**
+     * Precomputed price-list snapshots: stable until next FX refresh (cron invalidates via
+     * revalidatePath). CDN may cache for 5 min; swr window covers the rebuild latency.
+     * stale-if-error keeps serving the last good payload for 24 h on origin failure.
+     */
+    PRECOMPUTED_PRICE_LIST:
+        'public, max-age=0, s-maxage=300, stale-while-revalidate=3600, stale-if-error=86400',
 } as const;
 
 export function applyCacheControl(

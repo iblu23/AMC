@@ -74,7 +74,6 @@ export default function PriceOverview({
         >
             <PriceTag
                 amount={fromPrice}
-                eyebrow={shouldShowFromIndicator ? priceLabel : undefined}
                 from={shouldShowFromIndicator}
                 size="lg"
                 align="end"
