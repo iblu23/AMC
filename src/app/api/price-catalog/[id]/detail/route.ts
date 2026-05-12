@@ -16,7 +16,11 @@ import {
     type ProcedurePriceCurrency,
     type ServerExchangeRateCurrency,
 } from '@/lib/currency';
-import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import {
+    convertFromPln,
+    getFxSnapshotSync,
+    type ExchangeRatesSnapshot,
+} from '@/server/services/exchangeRatesService';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
 import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
 import { withErrorHandling } from '@/lib/withErrorHandling';
@@ -38,12 +42,12 @@ function isServerExchangeRateCurrency(
 function convertPriceValue(
     amountPln: number,
     currency: 'PLN' | ServerExchangeRateCurrency,
-    rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
+    rates: ExchangeRatesSnapshot | null
 ) {
     if (currency === 'PLN' || !rates) {
         return amountPln;
     }
-    return convertFromPln(amountPln, currency, rates);
+    return convertFromPln(amountPln, currency);
 }
 
 async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -139,9 +143,9 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
             pricing_config: effectiveProcedure.pricing_config,
         });
 
-        const rates =
+        const rates: ExchangeRatesSnapshot | null =
             requestedCurrency !== 'PLN' && isServerExchangeRateCurrency(requestedCurrency)
-                ? await getCurrentExchangeRates({ allowExternalRefresh: true }).catch(() => null)
+                ? getFxSnapshotSync()
                 : null;
 
         const effectiveCurrency =

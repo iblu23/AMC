@@ -24,7 +24,7 @@ import type {
 import type { PriceEntryFiltersInput, PriceAuditFiltersInput } from '@/domains/price-management';
 import { formatCurrencyValue } from '@/lib/currency';
 import { areJsonValuesEqual } from '@/lib/objectSerialization';
-import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import { convertFromPln, getFxSnapshotSync, type ExchangeRatesSnapshot } from '@/server/services/exchangeRatesService';
 import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 import {
@@ -1831,14 +1831,7 @@ export async function exportPriceData(
 
     const doctorOverrideCountMap = await loadDoctorOverrideCountMap(result.map((row) => row.id));
 
-    let rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null = null;
-    if (currency !== 'PLN') {
-        try {
-            rates = await getCurrentExchangeRates({ allowExternalRefresh: true });
-        } catch {
-            rates = null;
-        }
-    }
+    const rates: ExchangeRatesSnapshot | null = currency !== 'PLN' ? getFxSnapshotSync() : null;
 
     return result.map((row) => {
         const pricePln = Number(row.price) || 0;
@@ -1847,12 +1840,12 @@ export async function exportPriceData(
 
         if (rates) {
             try {
-                priceEur = convertFromPln(pricePln, 'EUR', rates) ?? null;
+                priceEur = convertFromPln(pricePln, 'EUR') ?? null;
             } catch {
                 priceEur = null;
             }
             try {
-                priceUsd = convertFromPln(pricePln, 'USD', rates) ?? null;
+                priceUsd = convertFromPln(pricePln, 'USD') ?? null;
             } catch {
                 priceUsd = null;
             }

@@ -31,7 +31,7 @@ const ROUTE_IMPORTS: Record<string, () => Promise<unknown>> = {
     '/aktualnosci': () => import('../app/[locale]/(marketing)/aktualnosci/page'),
     '/galeria': () => import('../app/[locale]/(marketing)/galeria/page'),
     '/kontakt': () => import('../app/[locale]/(marketing)/kontakt/page'),
-    '/rezerwacja': () => import('../app/[locale]/booking/page'),
+    '/rezerwacja': () => import('../app/[locale]/(marketing)/konsultacja/page'),
     '/konsultacja': () => import('../app/[locale]/(marketing)/konsultacja/page'),
 };
 

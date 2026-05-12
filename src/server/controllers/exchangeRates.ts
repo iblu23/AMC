@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { log } from '@/lib/logger';
 import {
-    getCurrentExchangeRates,
+    readExchangeRatesSnapshot,
     updateExchangeRatesManually,
 } from '@/server/services/exchangeRatesService';
 import { exchangeRatesUpdateSchema } from '@/server/validators/exchangeRates';
@@ -35,11 +35,19 @@ export async function getExchangeRates(request: NextRequest) {
             );
         }
 
-        const data = await getCurrentExchangeRates({
-            allowExternalRefresh: true,
-        });
+        const data = readExchangeRatesSnapshot();
 
-        return NextResponse.json({ success: true, data });
+        return NextResponse.json({
+            success: true,
+            data: {
+                ...data,
+                _meta: {
+                    stale: data.stale,
+                    revision: data.revision,
+                    effectiveDate: data.effectiveDate,
+                },
+            },
+        });
     } catch (error) {
         return handleError(error, 'Failed to fetch exchange rates');
     }

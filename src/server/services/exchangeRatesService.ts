@@ -11,9 +11,7 @@ import {
 } from '@/server/repositories/exchangeRateSettings.repository';
 import { log } from '@/lib/logger';
 
-const MEMORY_TTL_MS = 2 * 60 * 1000;
 const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
-// Use NBP Table A as the external authoritative source for exchange rates
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
 const REQUIRED_BUSINESS_DAY_CURRENCIES = SERVER_EXCHANGE_RATE_CURRENCY_CODES;
 const BUSINESS_TIME_ZONE = 'Europe/Warsaw';
@@ -32,11 +30,17 @@ export interface ExchangeRatesSnapshot {
     effectiveRates: ExchangeRatesMap;
     settings: Record<string, RateSettings>;
     fetchedAt: string | null;
+    /** YYYY-MM-DD business date derived from fetchedAt. Null when fetchedAt is unavailable. */
+    effectiveDate: string | null;
+    /** Opaque revision token derived from fetchedAt; stable across cache hits for the same fetch. */
+    revision: string;
     source: string;
     stale: boolean;
 }
 
-let ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = null;
+/** Alias for docs / external naming parity with architecture diagrams. */
+export type ExchangeRateSnapshot = ExchangeRatesSnapshot;
+
 let refreshInFlight: Promise<void> | null = null;
 let lastExternalRefreshAttemptAt = 0;
 
@@ -193,6 +197,9 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
         }
     }
     const fetchedAt = maxFetchedAt;
+    const effectiveDate = fetchedAt ? toBusinessDateKey(new Date(fetchedAt)) : null;
+    const revision = fetchedAt ?? 'unavailable';
+
     const staleByDay = REQUIRED_BUSINESS_DAY_CURRENCIES.some((currency) => {
         const dateKey = requiredDateKeys.get(currency);
         return !dateKey || dateKey !== todayDateKey;
@@ -208,20 +215,11 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
         effectiveRates,
         settings,
         fetchedAt,
+        effectiveDate,
+        revision,
         source,
         stale: staleByDay || missingRates,
     };
-}
-
-function setCache(snapshot: ExchangeRatesSnapshot) {
-    ratesCache = {
-        expiresAt: Date.now() + MEMORY_TTL_MS,
-        snapshot,
-    };
-}
-
-function clearCache() {
-    ratesCache = null;
 }
 
 function isSnapshotFromCurrentBusinessDay(snapshot: ExchangeRatesSnapshot): boolean {
@@ -230,6 +228,88 @@ function isSnapshotFromCurrentBusinessDay(snapshot: ExchangeRatesSnapshot): bool
     }
 
     return toBusinessDateKey(new Date(snapshot.fetchedAt)) === getCurrentBusinessDateKey();
+}
+
+function makeUnavailableSnapshot(): ExchangeRatesSnapshot {
+    return {
+        baseCurrency: 'PLN',
+        rates: createBaseRatesMap(),
+        effectiveRates: createBaseRatesMap(),
+        settings: defaultSettings(),
+        fetchedAt: null,
+        effectiveDate: null,
+        revision: 'unavailable',
+        source: 'unavailable',
+        stale: true,
+    };
+}
+
+function freezeSnapshot(input: ExchangeRatesSnapshot): ExchangeRatesSnapshot {
+    const settingsFrozen: Record<string, RateSettings> = {};
+    for (const [code, cfg] of Object.entries(input.settings)) {
+        settingsFrozen[code] = Object.freeze({ ...cfg });
+    }
+
+    return Object.freeze({
+        ...input,
+        rates: Object.freeze({ ...input.rates }) as ExchangeRatesMap,
+        effectiveRates: Object.freeze({ ...input.effectiveRates }) as ExchangeRatesMap,
+        settings: Object.freeze(settingsFrozen),
+    });
+}
+
+/**
+ * Process-local FX snapshot — readers dereference this pointer only (atomic swap on publish).
+ */
+let currentFxSnapshot: ExchangeRatesSnapshot = freezeSnapshot(makeUnavailableSnapshot());
+
+/** Single-flight DB hydration (durability → memory) on cold start. */
+let hydrationPromise: Promise<void> | null = null;
+
+/** Increments only on successful snapshot publish (observability). */
+let fxSnapshotPublishGeneration = 0;
+
+/** Structural validation before atomic publish — rejects partial/corrupt builds. */
+export function validateFxSnapshot(candidate: ExchangeRatesSnapshot): boolean {
+    if (!candidate || candidate.baseCurrency !== 'PLN') return false;
+    if (candidate.rates?.PLN !== 1) return false;
+    if (typeof candidate.revision !== 'string' || candidate.revision.length === 0) return false;
+    if (!candidate.rates || !candidate.effectiveRates || !candidate.settings) return false;
+    return true;
+}
+
+/**
+ * Atomically replace in-memory snapshot after validation.
+ * Refresh/build completes off-thread; callers keep the prior frozen object until swap.
+ */
+export function publishFxSnapshotIfValid(candidate: ExchangeRatesSnapshot): boolean {
+    if (!validateFxSnapshot(candidate)) {
+        log.warn('exchange_rates:invalid_snapshot_rejected', {
+            revision: candidate?.revision,
+            baseCurrency: candidate?.baseCurrency,
+            plnRate: candidate?.rates?.PLN,
+        });
+        return false;
+    }
+
+    const frozen = freezeSnapshot(candidate);
+    currentFxSnapshot = frozen;
+    fxSnapshotPublishGeneration += 1;
+
+    log.info('exchange_rates:snapshot_published', {
+        generation: fxSnapshotPublishGeneration,
+        revision: frozen.revision,
+        effectiveDate: frozen.effectiveDate,
+        stale: frozen.stale,
+        source: frozen.source,
+    });
+
+    return true;
+}
+
+/** Lock-free read — immutable snapshot reference (pointer deref only). */
+export function getFxSnapshotSync(): ExchangeRatesSnapshot {
+    return currentFxSnapshot;
 }
 
 async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
@@ -241,16 +321,7 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
         if (!isPgSchemaCompatibilityError(error)) {
             throw error;
         }
-
-        return {
-            baseCurrency: 'PLN',
-            rates: createBaseRatesMap(),
-            effectiveRates: createBaseRatesMap(),
-            settings: defaultSettings(),
-            fetchedAt: null,
-            source: 'unavailable',
-            stale: true,
-        };
+        return makeUnavailableSnapshot();
     }
 
     if (rows.length === 0) {
@@ -261,21 +332,36 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
             if (!isPgSchemaCompatibilityError(error)) {
                 throw error;
             }
-
-            return {
-                baseCurrency: 'PLN',
-                rates: createBaseRatesMap(),
-                effectiveRates: createBaseRatesMap(),
-                settings: defaultSettings(),
-                fetchedAt: null,
-                source: 'unavailable',
-                stale: true,
-            };
+            return makeUnavailableSnapshot();
         }
         return mapRowsToSnapshot(fallbackRows);
     }
 
     return mapRowsToSnapshot(rows as Array<ExchangeRateRow>);
+}
+
+async function hydrateFxSnapshotFromDbOnce(): Promise<void> {
+    log.info('exchange_rates:hydration_started', { generation: fxSnapshotPublishGeneration });
+    try {
+        const snapshot = await fetchRatesFromDb();
+        publishFxSnapshotIfValid(snapshot);
+    } catch (error) {
+        log.error('exchange_rates:hydration_failed', {
+            error: error instanceof Error ? error.message : String(error),
+            generation: fxSnapshotPublishGeneration,
+            revision: currentFxSnapshot.revision,
+        });
+    }
+}
+
+/**
+ * Loads durable rates into memory once per process (idempotent, concurrent-safe single-flight).
+ */
+export async function ensureFxSnapshotHydrated(): Promise<void> {
+    if (!hydrationPromise) {
+        hydrationPromise = hydrateFxSnapshotFromDbOnce();
+    }
+    await hydrationPromise;
 }
 
 async function fetchExternalRatesFromProvider(): Promise<Record<string, number>> {
@@ -354,12 +440,30 @@ export async function refreshExchangeRatesFromExternal(options?: { bypassCooldow
         !options?.bypassCooldown &&
         now - lastExternalRefreshAttemptAt < EXTERNAL_REFRESH_COOLDOWN_MS
     ) {
+        log.info('exchange_rates:refresh_skipped_cooldown', {
+            msSinceLastAttempt: now - lastExternalRefreshAttemptAt,
+            cooldownMs: EXTERNAL_REFRESH_COOLDOWN_MS,
+        });
         return;
     }
 
     if (!refreshInFlight) {
         refreshInFlight = (async () => {
-            const rates = await fetchExternalRatesFromProvider();
+            log.info('exchange_rates:refresh_started', {
+                bypassCooldown: options?.bypassCooldown ?? false,
+            });
+
+            let rates: Record<string, number>;
+            try {
+                rates = await fetchExternalRatesFromProvider();
+            } catch (error) {
+                log.error('exchange_rates:nbp_fetch_failed', {
+                    error: error instanceof Error ? error.message : String(error),
+                    servingRevision: currentFxSnapshot.revision,
+                });
+                lastExternalRefreshAttemptAt = Date.now();
+                throw error;
+            }
 
             lastExternalRefreshAttemptAt = Date.now();
 
@@ -375,73 +479,103 @@ export async function refreshExchangeRatesFromExternal(options?: { bypassCooldow
             );
 
             const failures = results.filter((r) => r.status === 'rejected');
+            const successes = results.length - failures.length;
+
             if (failures.length > 0) {
-                log.error('Exchange rate upsert failures', {
+                log.error('exchange_rates:upsert_partial_failure', {
                     failedCount: failures.length,
+                    succeededCount: successes,
                     totalCount: results.length,
                     firstError: (failures[0] as PromiseRejectedResult).reason?.message ?? 'unknown',
                 });
             }
 
-            if (failures.length < results.length) {
-                clearCache();
+            if (successes > 0) {
+                try {
+                    const fresh = await fetchRatesFromDb();
+                    const published = publishFxSnapshotIfValid(fresh);
+                    if (published && !fresh.stale) {
+                        log.info('exchange_rates:refresh_completed', {
+                            revision: fresh.revision,
+                            effectiveDate: fresh.effectiveDate,
+                            rateCount: Object.keys(fresh.rates).filter(
+                                (k) => fresh.rates[k] !== null
+                            ).length,
+                            source: fresh.source,
+                        });
+                    }
+                } catch {
+                    log.warn('exchange_rates:refresh_db_read_after_upsert_failed', {
+                        revision: currentFxSnapshot.revision,
+                    });
+                }
             }
 
             if (failures.length === results.length) {
+                log.error('exchange_rates:all_upserts_failed', {
+                    failedCount: failures.length,
+                    servingRevision: currentFxSnapshot.revision,
+                });
                 throw new Error(`All ${failures.length} exchange rate upserts failed`);
             }
         })().finally(() => {
             refreshInFlight = null;
+        });
+    } else {
+        log.info('exchange_rates:refresh_deduplicated', {
+            message: 'Concurrent refresh already in-flight; awaiting shared result',
         });
     }
 
     await refreshInFlight;
 }
 
+/**
+ * Read-only snapshot for public request paths — pure memory read (lock-free).
+ *
+ * NEVER triggers NBP, DB writes, or refresh. For cold processes before instrumentation
+ * hydration completes, serves the initial unavailable sentinel until `ensureFxSnapshotHydrated`.
+ */
+export function readExchangeRatesSnapshot(): ExchangeRatesSnapshot {
+    return getFxSnapshotSync();
+}
+
+/**
+ * Admin / cron paths that may refresh or reconcile against durable storage.
+ * Always updates the process-local snapshot after reading DB (durability as source of truth).
+ */
 export async function getCurrentExchangeRates(options?: {
     forceExternalRefresh?: boolean;
     allowExternalRefresh?: boolean;
 }): Promise<ExchangeRatesSnapshot> {
-    const now = Date.now();
-    const todayDateKey = getCurrentBusinessDateKey();
-
-    if (
-        !options?.forceExternalRefresh &&
-        ratesCache &&
-        ratesCache.expiresAt > now &&
-        ratesCache.snapshot.fetchedAt &&
-        toBusinessDateKey(new Date(ratesCache.snapshot.fetchedAt)) === todayDateKey
-    ) {
-        return ratesCache.snapshot;
-    }
-
     if (options?.forceExternalRefresh) {
-        clearCache();
         try {
             await refreshExchangeRatesFromExternal({ bypassCooldown: true });
         } catch (error) {
-            log.error('Failed to refresh exchange rates from external provider', {
+            log.error('exchange_rates:forced_refresh_failed', {
                 error: error instanceof Error ? error.message : String(error),
+                servingRevision: currentFxSnapshot.revision,
             });
         }
     }
 
     let snapshot = await fetchRatesFromDb();
 
-    if ((options?.allowExternalRefresh ?? true) && snapshot.stale) {
+    if ((options?.allowExternalRefresh ?? false) && snapshot.stale) {
         const isNewBusinessDay = !isSnapshotFromCurrentBusinessDay(snapshot);
         try {
             await refreshExchangeRatesFromExternal({ bypassCooldown: isNewBusinessDay });
             snapshot = await fetchRatesFromDb();
         } catch (error) {
-            log.error('Background exchange rate refresh failed', {
+            log.error('exchange_rates:background_refresh_failed', {
                 error: error instanceof Error ? error.message : String(error),
+                servingRevision: currentFxSnapshot.revision,
             });
         }
     }
 
-    setCache(snapshot);
-    return snapshot;
+    publishFxSnapshotIfValid(snapshot);
+    return getFxSnapshotSync();
 }
 
 export async function updateExchangeRatesManually(input: {
@@ -451,7 +585,7 @@ export async function updateExchangeRatesManually(input: {
     updatedBy?: number | null;
 }): Promise<ExchangeRatesSnapshot> {
     const source = input.source?.trim() || 'admin-manual';
-    const previousSnapshot = await getCurrentExchangeRates({ allowExternalRefresh: false });
+    const previousSnapshot = getFxSnapshotSync();
 
     await Promise.all([
         upsertExchangeRate({
@@ -491,24 +625,33 @@ export async function updateExchangeRatesManually(input: {
         }),
     ]);
 
-    clearCache();
+    const snapshot = await fetchRatesFromDb();
+    publishFxSnapshotIfValid(snapshot);
 
-    return getCurrentExchangeRates({ allowExternalRefresh: false });
+    return getFxSnapshotSync();
 }
 
+export function convertFromPln(amountPln: number, currency: string): number | null;
 export function convertFromPln(
     amountPln: number,
     currency: string,
     rates: ExchangeRatesSnapshot
+): number | null;
+export function convertFromPln(
+    amountPln: number,
+    currency: string,
+    rates?: ExchangeRatesSnapshot
 ): number | null {
     if (currency === 'PLN') return amountPln;
 
-    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    const snapshot = rates ?? currentFxSnapshot;
+
+    const rate = snapshot.effectiveRates[currency] ?? snapshot.rates[currency];
     if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
         return null;
     }
 
-    const currencySettings = rates.settings?.[currency];
+    const currencySettings = snapshot.settings?.[currency];
     const roundingMode = currencySettings?.roundingMode ?? 'HALF_UP';
     const roundingIncrement = currencySettings?.roundingIncrement ?? 0.01;
     const rounded = roundAmount(amountPln * rate, roundingMode, roundingIncrement);
