@@ -1267,7 +1267,12 @@ const DetailedProcedures = memo(
                             )}
                         </div>
 
-                        {selectedProcedure && (
+                        {/* Pre-instantiate the modal component once the listing is loaded so
+                            it is already in the React tree when a card is clicked.
+                            ProcedureModalBridge renders nothing (TreatmentProcedureModal is
+                            open={false}) until selectedProcedure is set, but all hooks are
+                            already initialised — eliminating instantiation cost on first open. */}
+                        {hasLoadedOnce && (
                             <ProcedureModal
                                 selectedItem={selectedProcedure}
                                 onClose={handleModalClose}

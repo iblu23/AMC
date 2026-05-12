@@ -1,6 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    startTransition,
+    type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useMessages } from 'next-intl';
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
@@ -471,7 +481,13 @@ export function TreatmentProcedureModal({
 }: TreatmentProcedureModalProps) {
     const locale = useLocale() as SupportedLocale;
     const currentMessages = useMessages() as MessagesMap;
-    const [mounted, setMounted] = useState(false);
+    // useSyncExternalStore: returns false on server (SSR/hydration) and true synchronously
+    // on the client — eliminates the useEffect+setState render-cycle that delayed portal creation.
+    const mounted = useSyncExternalStore(
+        (_cb) => () => {},
+        () => true,
+        () => false
+    );
     const [internalOpen, setInternalOpen] = useState(false);
     const [heavyContentVisible, setHeavyContentVisible] = useState(!lazyLoadHeavyContent);
     const [selectedLocale, setSelectedLocale] = useState<SupportedLocale>(locale);
@@ -490,10 +506,6 @@ export function TreatmentProcedureModal({
 
     const isControlled = typeof open === 'boolean';
     const isOpen = isControlled ? Boolean(open) : internalOpen;
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     useEffect(() => {
         if (!isOpen) {
@@ -550,15 +562,16 @@ export function TreatmentProcedureModal({
 
     useEffect(() => {
         if (!isOpen || !lazyLoadHeavyContent) return;
-        // Double-RAF: first frame commits the modal skeleton to screen,
-        // second frame renders heavy sections after the browser has painted.
-        let inner: number;
-        const outer = requestAnimationFrame(() => {
-            inner = requestAnimationFrame(() => setHeavyContentVisible(true));
+        // Single RAF: ensures the first frame (modal shell + skeleton) is committed to screen.
+        // startTransition wraps the heavy-content reveal so React treats it as a low-priority
+        // update — the browser can paint the skeleton frame first, then spread the heavier
+        // section renders without blocking user interaction.
+        let raf: number;
+        raf = requestAnimationFrame(() => {
+            startTransition(() => setHeavyContentVisible(true));
         });
         return () => {
-            cancelAnimationFrame(outer);
-            cancelAnimationFrame(inner);
+            cancelAnimationFrame(raf);
             setHeavyContentVisible(false);
         };
     }, [isOpen, lazyLoadHeavyContent]);
@@ -817,13 +830,20 @@ export function TreatmentProcedureModal({
                                                   <div
                                                       className="flex items-center gap-0.5 rounded-full border border-[rgba(206,163,120,0.38)] bg-white/70 p-1 shadow-sm backdrop-blur-sm"
                                                       role="group"
-                                                      aria-label={t('treatmentModal.langSwitcher.label', 'Description language')}
+                                                      aria-label={t(
+                                                          'treatmentModal.langSwitcher.label',
+                                                          'Description language'
+                                                      )}
                                                   >
-                                                      {(['pl', 'en', 'de'] as SupportedLocale[]).map((lang) => (
+                                                      {(
+                                                          ['pl', 'en', 'de'] as SupportedLocale[]
+                                                      ).map((lang) => (
                                                           <button
                                                               key={lang}
                                                               type="button"
-                                                              onClick={() => setSelectedLocale(lang)}
+                                                              onClick={() =>
+                                                                  setSelectedLocale(lang)
+                                                              }
                                                               className={cn(
                                                                   'inline-flex h-7 w-7 items-center justify-center rounded-full text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-1',
                                                                   selectedLocale === lang
@@ -894,7 +914,10 @@ export function TreatmentProcedureModal({
                                                       onClick={() => setSummaryExpanded((v) => !v)}
                                                       className="mb-1 flex w-full items-center gap-1.5 text-left text-xs font-semibold uppercase tracking-wide text-[rgba(91,59,74,0.60)] hover:text-[rgba(91,59,74,0.85)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-1"
                                                       aria-expanded={summaryExpanded}
-                                                      style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                                                      style={{
+                                                          fontFamily:
+                                                              procedureAndCategoryNameFontFamily,
+                                                      }}
                                                   >
                                                       <ChevronDown
                                                           className={cn(
@@ -904,8 +927,14 @@ export function TreatmentProcedureModal({
                                                           aria-hidden
                                                       />
                                                       {summaryExpanded
-                                                          ? t('treatmentModal.structured.collapse', 'Collapse')
-                                                          : t('treatmentModal.structured.expand', 'Expand')}
+                                                          ? t(
+                                                                'treatmentModal.structured.collapse',
+                                                                'Collapse'
+                                                            )
+                                                          : t(
+                                                                'treatmentModal.structured.expand',
+                                                                'Expand'
+                                                            )}
                                                   </button>
                                                   {summaryExpanded ? (
                                                       <p

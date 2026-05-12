@@ -119,12 +119,20 @@ const ProcedureModalBridgeLazy = dynamic(
     { ssr: false, loading: () => null }
 );
 
+// Module-level flag so the prefetch fires only once regardless of how many
+// carousel instances exist on the page.
+let _carouselModalChunkPrefetched = false;
+function preloadCarouselModalChunk(): void {
+    if (_carouselModalChunkPrefetched) return;
+    _carouselModalChunkPrefetched = true;
+    void import('@/components/ProcedureModalBridge').catch(() => {
+        _carouselModalChunkPrefetched = false;
+    });
+}
+
 // ─── Public procedure fetch (no auth required for GET) ───────────────────────
 
-async function fetchProcedureForModal(
-    slug: string,
-    lang: string
-): Promise<RawProcedureDetail> {
+async function fetchProcedureForModal(slug: string, lang: string): Promise<RawProcedureDetail> {
     const params = new URLSearchParams({ include_media: 'true' });
     if (lang && lang !== 'pl') params.append('lang', lang);
     const res = await fetch(`/api/procedures/${encodeURIComponent(slug)}?${params.toString()}`, {
@@ -240,6 +248,7 @@ function ProcedureCard({
     fallbackDescription,
     learnMoreLabel,
     onCardOpen,
+    onCardHover,
 }: {
     procedure: FeaturedProcedurePublic;
     href: string;
@@ -247,6 +256,8 @@ function ProcedureCard({
     learnMoreLabel: string;
     /** When provided, clicking the card body opens the modal preview instead of navigating. */
     onCardOpen?: () => void;
+    /** Called on pointer-enter to warm up the modal chunk and prefetch procedure data. */
+    onCardHover?: () => void;
 }) {
     const description = clampDescription(
         procedure.description ?? procedure.detailed_description,
@@ -266,6 +277,8 @@ function ProcedureCard({
 
     return (
         <article
+            onPointerEnter={onCardHover}
+            onFocus={onCardHover}
             /*
              * Modal open pattern — event delegation on the article element:
              *   • Click on card body → article onClick fires → modal opens.
@@ -415,6 +428,29 @@ export function FeaturedProceduresCarousel({
     const [selectedProcedure, setSelectedProcedure] = useState<ModalProcedureItem | null>(null);
     const [loadingDetail, setLoadingDetail] = useState(false);
     const latestModalRequestRef = useRef(0);
+    // Tracks whether the modal has ever been opened so we can keep it warm in the
+    // React tree (open=false) after the user closes it — eliminating instantiation
+    // cost on re-opens.
+    const [hasEverOpened, setHasEverOpened] = useState(false);
+
+    // Per-slug fetch promise cache populated on pointer-enter.
+    // Reusing a pre-warmed promise on click makes the detail data arrive immediately
+    // if the user hovered the card even briefly before clicking.
+    const prefetchCacheRef = useRef<Map<string, Promise<RawProcedureDetail>>>(new Map());
+
+    const handleCardPrefetch = useCallback(
+        (procedure: FeaturedProcedurePublic) => {
+            preloadCarouselModalChunk();
+            if (prefetchCacheRef.current.has(procedure.slug)) return;
+            const promise = fetchProcedureForModal(procedure.slug, locale).catch((err: unknown) => {
+                // Remove failed entries so a subsequent hover or click retries.
+                prefetchCacheRef.current.delete(procedure.slug);
+                return Promise.reject(err instanceof Error ? err : new Error(String(err)));
+            });
+            prefetchCacheRef.current.set(procedure.slug, promise);
+        },
+        [locale]
+    );
 
     const handleCardOpen = useCallback(
         (procedure: FeaturedProcedurePublic) => {
@@ -424,8 +460,15 @@ export function FeaturedProceduresCarousel({
             // on the same frame as the click (zero-latency perceived response).
             setSelectedProcedure(buildOptimisticModalItem(procedure));
             setLoadingDetail(true);
+            setHasEverOpened(true);
 
-            fetchProcedureForModal(procedure.slug, locale)
+            // Reuse a pre-warmed fetch promise if available (populated on pointer-enter),
+            // otherwise start a fresh fetch.
+            const pending =
+                prefetchCacheRef.current.get(procedure.slug) ??
+                fetchProcedureForModal(procedure.slug, locale);
+
+            pending
                 .then((raw) => {
                     if (latestModalRequestRef.current !== requestId) return;
                     setSelectedProcedure(mapDetailToModalItem(raw, procedure));
@@ -446,6 +489,8 @@ export function FeaturedProceduresCarousel({
         latestModalRequestRef.current++;
         setSelectedProcedure(null);
         setLoadingDetail(false);
+        // hasEverOpened stays true — keeps the modal component in the tree (open=false)
+        // so subsequent opens skip instantiation entirely.
     }, []);
 
     const items = useMemo(
@@ -456,6 +501,33 @@ export function FeaturedProceduresCarousel({
             ),
         [procedures]
     );
+
+    // Preload the modal JS chunk on idle once the carousel has items — same
+    // strategy as DetailedProcedures so the chunk is ready before any click.
+    const hasItems = items.length > 0;
+    useEffect(() => {
+        if (!hasItems || typeof window === 'undefined') return;
+        let idleId: number | undefined;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
+        const run = () => preloadCarouselModalChunk();
+        if ('requestIdleCallback' in window) {
+            idleId = (
+                window as Window & {
+                    requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+                }
+            ).requestIdleCallback(run, { timeout: 2000 });
+        } else {
+            timeoutId = setTimeout(run, 0);
+        }
+        return () => {
+            if (timeoutId !== undefined) clearTimeout(timeoutId);
+            if (idleId !== undefined && 'cancelIdleCallback' in window) {
+                (
+                    window as Window & { cancelIdleCallback: (id: number) => void }
+                ).cancelIdleCallback(idleId);
+            }
+        };
+    }, [hasItems]);
 
     const fallbackDescription = t('defaultDescription');
     const learnMoreLabel = t('carousel.learnMore');
@@ -548,7 +620,7 @@ export function FeaturedProceduresCarousel({
                 }
             }
 
-            const nextIndex = ((activeIndex + direction) % total + total) % total;
+            const nextIndex = (((activeIndex + direction) % total) + total) % total;
             scrollToIndex(nextIndex);
         },
         [activeIndex, items.length, scrollToIndex]
@@ -629,9 +701,7 @@ export function FeaturedProceduresCarousel({
                 {items.map((procedure, index) => {
                     const href = buildLocalizedHref(localizedBasePath, procedure.slug);
                     const initial = reducedMotion ? false : { opacity: 0, y: 18 };
-                    const animate = reducedMotion
-                        ? { opacity: 1, y: 0 }
-                        : { opacity: 1, y: 0 };
+                    const animate = reducedMotion ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 };
                     return (
                         <motion.div
                             key={procedure.id}
@@ -655,6 +725,7 @@ export function FeaturedProceduresCarousel({
                                 fallbackDescription={fallbackDescription}
                                 learnMoreLabel={learnMoreLabel}
                                 onCardOpen={() => handleCardOpen(procedure)}
+                                onCardHover={() => handleCardPrefetch(procedure)}
                             />
                         </motion.div>
                     );
@@ -745,14 +816,16 @@ export function FeaturedProceduresCarousel({
                     : ''}
             </p>
 
-            {/* Procedure detail modal — lazily loaded; portal-rendered to document.body */}
-            {selectedProcedure ? (
+            {/* Procedure detail modal — lazily loaded; portal-rendered to document.body.
+                Kept in the tree (selectedItem=null) after first open so the component stays
+                warm and re-opens are near-instant (no re-instantiation cost). */}
+            {hasEverOpened && (
                 <ProcedureModalBridgeLazy
                     selectedItem={selectedProcedure}
                     onClose={handleModalClose}
                     loading={loadingDetail}
                 />
-            ) : null}
+            )}
         </section>
     );
 }
@@ -766,9 +839,9 @@ export function useProceduresBasePath(fallbackLocale: string): string {
         const safeLocale: SupportedLocale =
             localeFromPath && SUPPORTED_LOCALES.includes(localeFromPath)
                 ? localeFromPath
-                : (SUPPORTED_LOCALES.includes(fallbackLocale as SupportedLocale)
-                      ? (fallbackLocale as SupportedLocale)
-                      : 'pl');
+                : SUPPORTED_LOCALES.includes(fallbackLocale as SupportedLocale)
+                  ? (fallbackLocale as SupportedLocale)
+                  : 'pl';
         return `/${safeLocale}/${PROCEDURES_ROUTE_SEGMENT[safeLocale]}`;
     }, [pathname, fallbackLocale]);
 }

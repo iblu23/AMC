@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePathname } from 'next/navigation';
 import {
@@ -191,7 +191,14 @@ export function ProcedureModal({
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
 
-    const treatment = useMemo(() => {
+    // Keep the last valid treatment in a ref so TreatmentProcedureModal stays
+    // mounted (open=false) after the user closes the modal. This amortises the
+    // component-instantiation cost so subsequent opens are near-instant.
+    const lastTreatmentRef = useRef<NonNullable<ReturnType<typeof mapProcedureToTreatment>> | null>(
+        null
+    );
+
+    const freshTreatment = useMemo(() => {
         if (!selectedItem) {
             return null;
         }
@@ -201,6 +208,13 @@ export function ProcedureModal({
             t('procedureModal.minutes', { defaultValue: 'min' })
         );
     }, [selectedItem, t]);
+
+    // Persist the last valid treatment so the warm-standby render keeps a stable prop.
+    if (freshTreatment !== null) {
+        lastTreatmentRef.current = freshTreatment;
+    }
+
+    const treatment = freshTreatment ?? lastTreatmentRef.current;
 
     const faqPagePath = useMemo(() => {
         if (!selectedItem?.slug) {
@@ -213,15 +227,18 @@ export function ProcedureModal({
         return `/${safe}/zabiegi/${selectedItem.slug}`;
     }, [i18n.language, i18n.resolvedLanguage, pathname, selectedItem?.slug]);
 
-    if (!selectedItem || !treatment) {
+    // No treatment yet — first render before any procedure was ever selected.
+    if (!treatment) {
         return null;
     }
+
+    const open = !!selectedItem;
 
     return (
         <TreatmentProcedureModal
             treatment={treatment}
-            faqPagePath={faqPagePath}
-            open
+            faqPagePath={open ? faqPagePath : '/'}
+            open={open}
             onClose={onClose}
             lazyLoadHeavyContent
             loading={loading}
