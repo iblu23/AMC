@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { toggleProcedureFeatured } from '@/server/controllers/procedures';
-import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
+import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';

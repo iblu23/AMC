@@ -49,7 +49,6 @@ export default function ChatWidget() {
     const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
     const sendMessageRef = useRef<(messageText?: string) => Promise<void>>(null!);
     const [keyboardOffset, setKeyboardOffset] = useState(0);
-    const [vvHeight, setVvHeight] = useState(0);
 
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
@@ -111,7 +110,6 @@ export default function ChatWidget() {
     useEffect(() => {
         if (typeof window === 'undefined' || !isMobile || !isOpen) {
             setKeyboardOffset(0);
-            setVvHeight(0);
             return;
         }
         const vv = window.visualViewport;
@@ -120,7 +118,6 @@ export default function ChatWidget() {
         const update = () => {
             const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
             setKeyboardOffset(offset);
-            setVvHeight(vv.height);
         };
 
         vv.addEventListener('resize', update, { passive: true });
@@ -131,7 +128,6 @@ export default function ChatWidget() {
             vv.removeEventListener('resize', update);
             vv.removeEventListener('scroll', update);
             setKeyboardOffset(0);
-            setVvHeight(0);
         };
     }, [isMobile, isOpen]);
 
@@ -379,9 +375,9 @@ export default function ChatWidget() {
                 {!isOpen && (
                     <motion.button
                         ref={triggerRef}
-                        initial={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
-                        animate={isMobile ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-                        exit={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.85 }}
                         drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
                         dragListener={false}
@@ -399,7 +395,7 @@ export default function ChatWidget() {
                                 : 'flex cursor-grab items-center gap-3 rounded-full px-6 py-4 hover:scale-105 active:cursor-grabbing',
                         ].join(' ')}
                         style={{
-                            x: isMobile ? undefined : dragX,
+                            x: dragX,
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
@@ -436,9 +432,9 @@ export default function ChatWidget() {
                 {isOpen && (
                     <motion.div
                         ref={panelRef}
-                        initial={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 8 }}
-                        animate={isMobile ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-                        exit={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 8 }}
+                        initial={{ opacity: 0, scale: 0.92, y: 8 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.92, y: 8 }}
                         transition={{ duration: 0.25, ease: [0.22, 0.61, 0.36, 1] }}
                         drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
@@ -446,31 +442,17 @@ export default function ChatWidget() {
                         dragConstraints={dragConstraints}
                         dragElastic={0}
                         dragMomentum={false}
-                        className={[
-                            'fixed z-[9999] flex flex-col overflow-hidden shadow-2xl',
-                            isMobile
-                                ? 'inset-x-0 bottom-0 rounded-t-2xl'
-                                : 'bottom-6 right-6 w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl',
-                        ].join(' ')}
+                        className="fixed z-[9999] flex flex-col overflow-hidden shadow-2xl bottom-6 right-6 w-[min(420px,calc(100vw-3rem))] rounded-2xl"
                         style={{
-                            x: isMobile ? undefined : dragX,
-                            bottom: isMobile ? keyboardOffset : undefined,
-                            height: isMobile
-                                ? vvHeight > 0
-                                    ? `min(${Math.floor(vvHeight * 0.92)}px, 620px)`
-                                    : 'min(88dvh, 620px)'
-                                : 'min(600px, calc(100dvh - 5rem))',
-                            maxHeight: isMobile
-                                ? vvHeight > 0
-                                    ? `${Math.floor(vvHeight)}px`
-                                    : 'calc(100dvh - env(safe-area-inset-top, 0px))'
-                                : 'calc(100dvh - 5rem)',
+                            x: dragX,
+                            bottom: keyboardOffset > 0 ? keyboardOffset + 24 : undefined,
+                            height: 'min(600px, calc(100dvh - 5rem))',
+                            maxHeight: 'calc(100dvh - 5rem)',
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
-                            border: isMobile ? 'none' : '1px solid rgba(206, 162, 119, 0.2)',
-                            borderTop: isMobile ? '1px solid rgba(206, 162, 119, 0.2)' : undefined,
+                            border: '1px solid rgba(206, 162, 119, 0.2)',
                             boxShadow: '0 -4px 40px rgba(45, 32, 44, 0.18), 0 20px 60px rgba(45, 32, 44, 0.2)',
-                            paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 16px)' : undefined,
-                            transformOrigin: isMobile ? 'bottom center' : 'bottom right',
+                            paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined,
+                            transformOrigin: 'bottom right',
                         }}
                     >
                         <div
