@@ -422,8 +422,22 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
 
     useEffect(() => {
         if (!selectedItem) return;
+        const previousOverflow = document.body.style.overflow;
+        const previousPaddingRight = document.body.style.paddingRight;
+        const shouldLockBodyOnDesktop = window.matchMedia('(min-width: 640px)').matches;
+
+        if (shouldLockBodyOnDesktop) {
+            const scrollbarGutter = window.innerWidth - document.documentElement.clientWidth;
+            document.body.style.overflow = 'hidden';
+            if (scrollbarGutter > 0) {
+                document.body.style.paddingRight = `${scrollbarGutter}px`;
+            }
+        }
+
         window.addEventListener('keydown', handleEsc);
         return () => {
+            document.body.style.overflow = previousOverflow;
+            document.body.style.paddingRight = previousPaddingRight;
             window.removeEventListener('keydown', handleEsc);
         };
     }, [selectedItem, handleEsc]);
