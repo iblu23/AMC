@@ -127,3 +127,59 @@ export interface DeviceContext {
     /** User prefers reduced motion */
     prefersReducedMotion: boolean;
 }
+
+/**
+ * Props for isolated modal trigger component
+ * Used to prevent gallery grid re-renders when modal opens
+ */
+export interface GalleryModalTriggerProps {
+    /** Image index in the gallery */
+    index: number;
+
+    /** Callback when image is clicked */
+    onClick: (index: number) => void;
+
+    /** Image source URL */
+    src: string;
+
+    /** Image alt text */
+    alt?: string;
+
+    /** Shared layout prefix for Framer Motion */
+    sharedLayoutPrefix?: string;
+
+    /** Optional CSS class */
+    className?: string;
+
+    /** Optional style object */
+    style?: React.CSSProperties;
+
+    /** Child elements */
+    children?: React.ReactNode;
+}
+
+/**
+ * Props for optimized gallery grid component
+ */
+export interface OptimizedGalleryGridProps {
+    /** Array of image URLs or GalleryImage objects */
+    images: string[] | GalleryImage[];
+
+    /** Image alt texts */
+    imageAlts?: string[];
+
+    /** Callback when an image is clicked */
+    onImageClick: (index: number) => void;
+
+    /** Shared layout prefix for Framer Motion */
+    sharedLayoutPrefix?: string;
+
+    /** Optional CSS class for grid container */
+    className?: string;
+
+    /** Loading state */
+    loading?: boolean;
+
+    /** Error state */
+    error?: Error | null;
+}

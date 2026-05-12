@@ -20,24 +20,29 @@ export async function generateMetadata({
         loadPageSeoOverride('konsultacja', locale),
     ]);
 
-    return generatePageMetadata(
-        applyPageSeoOverride(
-            {
-                title: t('title'),
-                description: t('description'),
-                canonical: '/konsultacja',
-                keywords: [
-                    'consultation',
-                    'plastic surgery consultation',
-                    'schedule appointment',
-                    'konsultacja',
-                    'konsultacja chirurgia plastyczna',
-                ],
-                locale,
-            },
-            override
-        )
-    );
+    return {
+        ...generatePageMetadata(
+            applyPageSeoOverride(
+                {
+                    title: t('title'),
+                    description: t('description'),
+                    canonical: '/konsultacja',
+                    keywords: [
+                        'consultation',
+                        'plastic surgery consultation',
+                        'schedule appointment',
+                        'konsultacja',
+                        'konsultacja chirurgia plastyczna',
+                    ],
+                    locale,
+                },
+                override
+            )
+        ),
+        other: {
+            'link-preload-kwiatek': '<link rel="preload" as="image" href="/Kwiatek.png" fetchpriority="high">',
+        },
+    };
 }
 
 export default function KonsultacjaPage() {

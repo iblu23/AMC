@@ -19,35 +19,16 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { useDeviceCapabilities } from './useDeviceCapabilities';
 
 export interface MobileGestureOptions {
-    /** Callback when swipe-down-to-close gesture completes */
     onClose: () => void;
-
-    /** Callback for horizontal swipe navigation */
     onSwipeLeft?: () => void;
     onSwipeRight?: () => void;
-
-    /** Enable swipe down to close (default: true) */
     enableSwipeToClose?: boolean;
-
-    /** Enable horizontal swipe navigation (default: true) */
     enableSwipeNavigation?: boolean;
-
-    /** Enable tap-to-toggle controls (default: true) */
     enableTapToToggle?: boolean;
-
-    /** Enable pinch-to-zoom (default: false - future enhancement) */
     enablePinchZoom?: boolean;
-
-    /** Swipe down threshold in pixels (default: 100) */
     swipeDownThreshold?: number;
-
-    /** Horizontal swipe threshold in pixels (default: 50) */
     swipeHorizontalThreshold?: number;
-
-    /** Tap debounce delay in ms (default: 300) */
     tapDebounceMs?: number;
-
-    /** Momentum velocity threshold for swipe detection (default: 0.5) */
     momentumThreshold?: number;
 }
 
@@ -85,6 +66,9 @@ export interface MobileGestureState {
 
     /** CSS transition for smooth momentum release */
     imageTransition: string;
+
+    /** Ref to attach to the image layer DOM node for direct transform writes during gestures */
+    imageNodeRef: React.RefObject<HTMLElement | null>;
 }
 
 /**
@@ -141,33 +125,65 @@ export const useMobileGestures = ({
 }: MobileGestureOptions): MobileGestureState => {
     const { isMobile } = useDeviceCapabilities();
 
+    // Coarse React state — drives CSS classes / custom properties, not per-pixel
     const [controlsVisible, setControlsVisible] = useState(true);
     const [zoomScale, setZoomScale] = useState(1.0);
     const [swipeProgress, setSwipeProgress] = useState(0);
     const [isSwiping, setIsSwiping] = useState(false);
-    const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
 
-    // Touch state tracking with momentum physics
+    // dragOffset as ref only — written directly to DOM, zero React renders during drag
+    const dragOffsetRef = useRef({ x: 0, y: 0 });
+
+    // Stable config ref — prevents handler recreation when parent re-renders
+    const configRef = useRef({
+        onClose, onSwipeLeft, onSwipeRight,
+        enableSwipeToClose, enableSwipeNavigation, enableTapToToggle, enablePinchZoom,
+        swipeDownThreshold, swipeHorizontalThreshold, tapDebounceMs, momentumThreshold,
+    });
+    useEffect(() => {
+        configRef.current = {
+            onClose, onSwipeLeft, onSwipeRight,
+            enableSwipeToClose, enableSwipeNavigation, enableTapToToggle, enablePinchZoom,
+            swipeDownThreshold, swipeHorizontalThreshold, tapDebounceMs, momentumThreshold,
+        };
+    });
+
+    // Touch tracking refs
     const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
     const touchMoveRef = useRef<{ x: number; y: number; time: number } | null>(null);
     const velocityRef = useRef({ x: 0, y: 0 });
     const lastTapRef = useRef<number>(0);
     const initialPinchDistanceRef = useRef<number | null>(null);
+    // Mirrors zoomScale state so pinch handler never needs it in deps
+    const zoomScaleRef = useRef(1.0);
     const gestureTypeRef = useRef<'none' | 'vertical' | 'horizontal' | 'pinch'>('none');
     const rafRef = useRef<number | null>(null);
+    // Stores latest touch coords for RAF batching — only newest position applied per frame
+    const pendingTouchRef = useRef<{ clientX: number; clientY: number } | null>(null);
     const isActiveRef = useRef(false);
 
-    // Toggle controls visibility
+    // DOM ref for the image layer — transforms written here directly, bypassing React
+    const imageNodeRef = useRef<HTMLElement | null>(null);
+
+    const applyNodeTransform = useCallback(
+        (x: number, y: number, scale: number, transition: string) => {
+            const node = imageNodeRef.current;
+            if (!node) return;
+            node.style.transition = transition;
+            node.style.transform = `translate3d(${x}px, ${y}px, 0) scale3d(${scale}, ${scale}, 1)`;
+        },
+        []
+    );
+
     const toggleControls = useCallback(() => {
         setControlsVisible((prev) => !prev);
     }, []);
 
-    // Reset zoom to default
     const resetZoom = useCallback(() => {
+        zoomScaleRef.current = 1.0;
         setZoomScale(1.0);
     }, []);
 
-    // Calculate distance between two touch points (for pinch detection)
     const getTouchDistance = useCallback((touches: React.TouchList): number => {
         if (touches.length < 2) return 0;
         const dx = touches[0].clientX - touches[1].clientX;
@@ -175,7 +191,6 @@ export const useMobileGestures = ({
         return Math.sqrt(dx * dx + dy * dy);
     }, []);
 
-    // Reset gesture state with smooth momentum decay
     const resetGestureState = useCallback(() => {
         if (rafRef.current) {
             cancelAnimationFrame(rafRef.current);
@@ -183,41 +198,72 @@ export const useMobileGestures = ({
         }
         isActiveRef.current = false;
         gestureTypeRef.current = 'none';
+        pendingTouchRef.current = null;
+        dragOffsetRef.current = { x: 0, y: 0 };
+        velocityRef.current = { x: 0, y: 0 };
         setIsSwiping(false);
         setSwipeProgress(0);
-        setDragOffset({ x: 0, y: 0 });
-        velocityRef.current = { x: 0, y: 0 };
-    }, []);
+        applyNodeTransform(0, 0, zoomScaleRef.current, 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)');
+    }, [applyNodeTransform]);
 
-    // Momentum-based smooth return animation
+    // RAF-driven momentum decay — writes directly to DOM, no setState per frame
     const animateMomentumReturn = useCallback(() => {
         if (!isActiveRef.current) return;
 
-        const decay = 0.85; // Momentum decay factor
-        const minVelocity = 0.5; // Minimum velocity to continue animation
+        const decay = 0.85;
+        const minVelocity = 0.5;
 
         velocityRef.current.x *= decay;
         velocityRef.current.y *= decay;
+        dragOffsetRef.current.x *= decay;
+        dragOffsetRef.current.y *= decay;
 
-        setDragOffset(prev => ({
-            x: prev.x * decay,
-            y: prev.y * decay,
-        }));
+        applyNodeTransform(
+            dragOffsetRef.current.x,
+            dragOffsetRef.current.y,
+            zoomScaleRef.current,
+            'none',
+        );
 
-        if (Math.abs(velocityRef.current.x) > minVelocity ||
-            Math.abs(velocityRef.current.y) > minVelocity) {
+        if (
+            Math.abs(velocityRef.current.x) > minVelocity ||
+            Math.abs(velocityRef.current.y) > minVelocity
+        ) {
             rafRef.current = requestAnimationFrame(animateMomentumReturn);
         } else {
             resetGestureState();
         }
-    }, [resetGestureState]);
+    }, [applyNodeTransform, resetGestureState]);
 
-    // Touch start handler
+    // RAF flush — processes the latest pending touch position, once per frame
+    const flushMove = useCallback(() => {
+        rafRef.current = null;
+        const pending = pendingTouchRef.current;
+        if (!pending || !touchStartRef.current || !isActiveRef.current) return;
+        pendingTouchRef.current = null;
+
+        const { clientX, clientY } = pending;
+        const cfg = configRef.current;
+        const totalDeltaX = clientX - touchStartRef.current.x;
+        const totalDeltaY = clientY - touchStartRef.current.y;
+
+        if (gestureTypeRef.current === 'vertical' && cfg.enableSwipeToClose && totalDeltaY > 0) {
+            const progress = Math.min(1, totalDeltaY / cfg.swipeDownThreshold);
+            const y = totalDeltaY * (1 - progress * 0.4);
+            dragOffsetRef.current = { x: 0, y };
+            applyNodeTransform(0, y, zoomScaleRef.current, 'none');
+            setSwipeProgress(progress);
+        } else if (gestureTypeRef.current === 'horizontal' && cfg.enableSwipeNavigation) {
+            const x = totalDeltaX * 0.85;
+            dragOffsetRef.current = { x, y: 0 };
+            applyNodeTransform(x, 0, zoomScaleRef.current, 'none');
+        }
+    }, [applyNodeTransform]);
+
     const handleTouchStart = useCallback(
         (e: React.TouchEvent) => {
             if (!isMobile) return;
 
-            // Cancel any ongoing momentum animation
             if (rafRef.current) {
                 cancelAnimationFrame(rafRef.current);
                 rafRef.current = null;
@@ -226,23 +272,15 @@ export const useMobileGestures = ({
             const touch = e.touches[0];
             const now = Date.now();
 
-            touchStartRef.current = {
-                x: touch.clientX,
-                y: touch.clientY,
-                time: now,
-            };
-            touchMoveRef.current = {
-                x: touch.clientX,
-                y: touch.clientY,
-                time: now,
-            };
-
+            touchStartRef.current = { x: touch.clientX, y: touch.clientY, time: now };
+            touchMoveRef.current = { x: touch.clientX, y: touch.clientY, time: now };
+            pendingTouchRef.current = null;
+            dragOffsetRef.current = { x: 0, y: 0 };
             isActiveRef.current = true;
             gestureTypeRef.current = 'none';
             velocityRef.current = { x: 0, y: 0 };
             setIsSwiping(true);
 
-            // Pinch zoom: track initial distance
             if (enablePinchZoom && e.touches.length === 2) {
                 initialPinchDistanceRef.current = getTouchDistance(e.touches);
                 gestureTypeRef.current = 'pinch';
@@ -251,22 +289,18 @@ export const useMobileGestures = ({
         [isMobile, enablePinchZoom, getTouchDistance]
     );
 
-    // Touch move handler with stable container positioning
     const handleTouchMove = useCallback(
         (e: React.TouchEvent) => {
             if (!isMobile || !touchStartRef.current || !isActiveRef.current) return;
 
-            // Pinch zoom handling
             if (gestureTypeRef.current === 'pinch' && e.touches.length === 2) {
                 const currentDistance = getTouchDistance(e.touches);
                 const initialDistance = initialPinchDistanceRef.current;
-
                 if (initialDistance && initialDistance > 0) {
-                    const newScale = Math.max(
-                        1.0,
-                        Math.min(3.0, (currentDistance / initialDistance) * zoomScale)
-                    );
+                    const newScale = Math.max(1.0, Math.min(3.0, (currentDistance / initialDistance) * zoomScaleRef.current));
+                    zoomScaleRef.current = newScale;
                     setZoomScale(newScale);
+                    applyNodeTransform(dragOffsetRef.current.x, dragOffsetRef.current.y, newScale, 'none');
                 }
                 return;
             }
@@ -276,181 +310,120 @@ export const useMobileGestures = ({
             const touch = e.touches[0];
             const now = Date.now();
             const prevMove = touchMoveRef.current;
+            const cfg = configRef.current;
 
-            // Calculate deltas
             const totalDeltaX = touch.clientX - touchStartRef.current.x;
             const totalDeltaY = touch.clientY - touchStartRef.current.y;
             const absDeltaX = Math.abs(totalDeltaX);
             const absDeltaY = Math.abs(totalDeltaY);
 
-            // Determine gesture type on first significant movement
+            // Lock gesture direction on first significant movement
             if (gestureTypeRef.current === 'none' && (absDeltaX > 10 || absDeltaY > 10)) {
-                // More vertical = close gesture, more horizontal = navigation
-                if (absDeltaY > absDeltaX * 1.5 && enableSwipeToClose) {
+                if (absDeltaY > absDeltaX * 1.5 && cfg.enableSwipeToClose) {
                     gestureTypeRef.current = 'vertical';
-                } else if (absDeltaX > absDeltaY * 0.8 && enableSwipeNavigation) {
+                } else if (absDeltaX > absDeltaY * 0.8 && cfg.enableSwipeNavigation) {
                     gestureTypeRef.current = 'horizontal';
                 }
             }
 
-            // Calculate velocity for momentum
+            // Velocity for momentum (normalized to ~60fps)
             const dt = now - prevMove.time;
             if (dt > 0) {
                 velocityRef.current = {
-                    x: (touch.clientX - prevMove.x) / dt * 16, // Normalize to ~60fps
+                    x: (touch.clientX - prevMove.x) / dt * 16,
                     y: (touch.clientY - prevMove.y) / dt * 16,
                 };
             }
 
-            // Update move tracking
-            touchMoveRef.current = {
-                x: touch.clientX,
-                y: touch.clientY,
-                time: now,
-            };
+            touchMoveRef.current = { x: touch.clientX, y: touch.clientY, time: now };
 
-            // Handle vertical swipe (close gesture)
-            if (gestureTypeRef.current === 'vertical' && enableSwipeToClose) {
-                // Only allow downward movement for close
-                if (totalDeltaY > 0) {
-                    const progress = Math.min(1, totalDeltaY / swipeDownThreshold);
-                    setSwipeProgress(progress);
-
-                    // Apply stable offset to image layer only (NOT container)
-                    // Use resistance curve for natural feel
-                    const resistance = 1 - (progress * 0.4); // Increase resistance as we go
-                    setDragOffset({
-                        x: 0,
-                        y: totalDeltaY * resistance,
-                    });
-
-                    // Prevent default only for clear close gestures
-                    if (progress > 0.1) {
-                        e.preventDefault();
-                    }
-                }
-            }
-
-            // Handle horizontal swipe (navigation)
-            if (gestureTypeRef.current === 'horizontal' && enableSwipeNavigation) {
-                // Apply transform to image layer only with slight resistance
-                const resistance = 0.85;
-                setDragOffset({
-                    x: totalDeltaX * resistance,
-                    y: 0,
-                });
-
-                // Prevent default to handle navigation ourselves
+            // Gate preventDefault to locked gesture directions only (avoids passive-listener warnings)
+            const type = gestureTypeRef.current;
+            if (type === 'vertical' && cfg.enableSwipeToClose && totalDeltaY > 0) {
+                const progress = Math.min(1, totalDeltaY / cfg.swipeDownThreshold);
+                if (progress > 0.1) e.preventDefault();
+            } else if (type === 'horizontal' && cfg.enableSwipeNavigation) {
                 e.preventDefault();
             }
+
+            // RAF batch: store latest position, schedule one flush per frame
+            pendingTouchRef.current = { clientX: touch.clientX, clientY: touch.clientY };
+            if (rafRef.current === null) {
+                rafRef.current = requestAnimationFrame(flushMove);
+            }
         },
-        [
-            isMobile,
-            enableSwipeToClose,
-            enableSwipeNavigation,
-            enablePinchZoom,
-            swipeDownThreshold,
-            zoomScale,
-            getTouchDistance,
-        ]
+        [isMobile, enablePinchZoom, getTouchDistance, applyNodeTransform, flushMove]
     );
 
-    // Touch end handler with momentum-based completion
     const handleTouchEnd = useCallback(
         (e: React.TouchEvent) => {
             if (!isMobile || !touchStartRef.current) return;
+
+            // Cancel any pending RAF move flush
+            if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = null;
+            }
+            pendingTouchRef.current = null;
 
             const touchEnd = e.changedTouches[0];
             const deltaY = touchEnd.clientY - touchStartRef.current.y;
             const deltaX = touchEnd.clientX - touchStartRef.current.x;
             const duration = Date.now() - touchStartRef.current.time;
             const velocity = velocityRef.current;
-
             const gestureType = gestureTypeRef.current;
+            const cfg = configRef.current;
 
-            // Handle vertical close gesture
-            if (gestureType === 'vertical' && enableSwipeToClose) {
-                const velocityY = velocity.y;
-                const shouldClose = deltaY > swipeDownThreshold || velocityY > momentumThreshold * 2;
-
+            if (gestureType === 'vertical' && cfg.enableSwipeToClose) {
+                const shouldClose = deltaY > cfg.swipeDownThreshold || velocity.y > cfg.momentumThreshold * 2;
                 if (shouldClose && deltaY > 0) {
-                    // Close with momentum animation
-                    onClose();
+                    cfg.onClose();
                     resetGestureState();
                     return;
                 }
             }
 
-            // Handle horizontal navigation gesture
-            if (gestureType === 'horizontal' && enableSwipeNavigation) {
-                const velocityX = velocity.x;
-                const shouldNavigate = Math.abs(deltaX) > swipeHorizontalThreshold ||
-                                       Math.abs(velocityX) > momentumThreshold * 3;
-
+            if (gestureType === 'horizontal' && cfg.enableSwipeNavigation) {
+                const shouldNavigate =
+                    Math.abs(deltaX) > cfg.swipeHorizontalThreshold ||
+                    Math.abs(velocity.x) > cfg.momentumThreshold * 3;
                 if (shouldNavigate) {
-                    if (deltaX > 0 && onSwipeRight) {
-                        // Swiped right = go to previous
-                        onSwipeRight();
-                    } else if (deltaX < 0 && onSwipeLeft) {
-                        // Swiped left = go to next
-                        onSwipeLeft();
-                    }
+                    if (deltaX > 0 && cfg.onSwipeRight) cfg.onSwipeRight();
+                    else if (deltaX < 0 && cfg.onSwipeLeft) cfg.onSwipeLeft();
                 }
             }
 
-            // Tap to toggle controls (short duration, minimal movement, no gesture lock)
             if (
-                enableTapToToggle &&
+                cfg.enableTapToToggle &&
                 gestureType === 'none' &&
-                duration < tapDebounceMs &&
+                duration < cfg.tapDebounceMs &&
                 Math.abs(deltaX) < 10 &&
                 Math.abs(deltaY) < 10
             ) {
                 const now = Date.now();
-                const timeSinceLastTap = now - lastTapRef.current;
-
-                // Ignore rapid double-taps (likely zoom or navigation intent)
-                if (timeSinceLastTap > 250) {
+                if (now - lastTapRef.current > 250) {
                     toggleControls();
                     lastTapRef.current = now;
                 }
             }
 
-            // Smooth momentum return for incomplete gestures
             if (gestureType !== 'none') {
+                isActiveRef.current = true; // keep active for momentum loop
                 animateMomentumReturn();
             } else {
                 resetGestureState();
             }
 
-            // Reset pinch tracking
             initialPinchDistanceRef.current = null;
             touchStartRef.current = null;
         },
-        [
-            isMobile,
-            enableSwipeToClose,
-            enableSwipeNavigation,
-            enableTapToToggle,
-            swipeDownThreshold,
-            swipeHorizontalThreshold,
-            tapDebounceMs,
-            momentumThreshold,
-            onClose,
-            onSwipeLeft,
-            onSwipeRight,
-            toggleControls,
-            resetGestureState,
-            animateMomentumReturn,
-        ]
+        [isMobile, toggleControls, resetGestureState, animateMomentumReturn]
     );
 
     // Cleanup on unmount
     useEffect(() => {
         return () => {
-            if (rafRef.current) {
-                cancelAnimationFrame(rafRef.current);
-            }
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
             touchStartRef.current = null;
             touchMoveRef.current = null;
             initialPinchDistanceRef.current = null;
@@ -458,24 +431,20 @@ export const useMobileGestures = ({
         };
     }, []);
 
-    // Generate stable CSS transform for image layer only
-    // Container remains FIXED - no spatial warping
-    const imageTransform = isSwiping
-        ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) scale(${zoomScale})`
-        : `translate3d(0px, 0px, 0) scale(${zoomScale})`;
-
-    // Natural easing for momentum release
-    // System 11: UX Polish - cubic-bezier [0.22, 1, 0.36, 1] for natural feel
+    // Static baseline transform returned to DesktopGalleryModal.
+    // During an active gesture the image node is mutated directly via applyNodeTransform,
+    // so the React inline style is only the post-gesture resting value.
+    const imageTransform = `translate3d(0px, 0px, 0) scale3d(${zoomScale}, ${zoomScale}, 1)`;
     const imageTransition = isSwiping
-        ? 'none' // No transition during active drag for instant response
-        : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'; // Smooth momentum return
+        ? 'none'
+        : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
 
     return {
         controlsVisible,
         zoomScale,
         swipeProgress,
         isSwiping,
-        dragOffset,
+        dragOffset: dragOffsetRef.current,
         toggleControls,
         resetZoom,
         gestureHandlers: {
@@ -485,5 +454,6 @@ export const useMobileGestures = ({
         },
         imageTransform,
         imageTransition,
+        imageNodeRef,
     };
 };

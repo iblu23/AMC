@@ -4,12 +4,8 @@ import {
     LayoutGroup,
     motion,
     AnimatePresence,
-    useScroll,
-    useTransform,
-    useSpring,
-    useReducedMotion,
-    useInView,
 } from 'framer-motion';
+import { useScroll, useTransform, useSpring, useReducedMotion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import BackgroundDecoration from './shared/BackgroundDecoration';
@@ -20,16 +16,17 @@ import SectionIntroPanel from './SectionIntroPanel';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { domBatch } from '@/lib/performance/domBatch';
 import { SharedElement } from './motion/SharedElement';
+import { useIsolatedModalState } from './gallery/core/useIsolatedModalState';
+import { getBlurDataURL } from '@/lib/images/blurPlaceholders';
 
 const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
     ssr: false,
     loading: () => null,
 });
 
-function getBlurDataURL(seed: string): string {
-    const encoded = encodeURIComponent(seed.slice(0, 64));
-    return `data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237f6699' stop-opacity='0.26'/%3E%3Cstop offset='55%25' stop-color='%23f0e8ef' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%23cea277' stop-opacity='0.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='16' fill='url(%23g)'/%3E%3Ctext x='1' y='15' font-size='2' fill='rgba(0,0,0,0.08)'%3E${encoded}%3C/text%3E%3C/svg%3E`;
-}
+// Stable photo effect — hoisted outside component tree so React never sees
+// a new component type between renders (avoids unmount/remount on every render).
+const PhotoEffect = getPhotoEffect();
 
 const SECTION_CHROMATICS = [
     {
@@ -56,6 +53,48 @@ const SECTION_CHROMATICS = [
 
 const EASE_LUXE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+interface PhotoItemProps {
+    photo: { id: number | string; alt_text?: string; original_name?: string; url: string; width?: number; height?: number; created_at?: string };
+    url: string;
+    originalIndex: number;
+    sectionKey: string;
+    sectionIndex: number;
+    onOpen: (index: number) => void;
+}
+
+const PhotoItem = memo(({ photo, url, originalIndex, sectionKey, sectionIndex, onOpen }: PhotoItemProps) => (
+    <motion.div
+        key={photo.id}
+        className="relative gallery-diffusion-shadow rounded-2xl overflow-hidden"
+        initial={{ opacity: 0, scale: 0.88, y: 30, filter: 'blur(8px)' }}
+        animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, scale: 0.92, filter: 'blur(4px)' }}
+        transition={{ duration: 0.5, delay: originalIndex * 0.04, ease: EASE_LUXE }}
+        layout
+    >
+        <div className="relative aspect-[3/4] w-full">
+            <SharedElement
+                layoutId={`gallery-image-${sectionKey}-${originalIndex}`}
+                className="absolute inset-0"
+            >
+                <PhotoEffect
+                    src={url}
+                    alt={photo.alt_text || photo.original_name || ''}
+                    index={originalIndex}
+                    priority={sectionIndex === 0 && originalIndex === 0}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    blurDataURL={getBlurDataURL(photo.alt_text || photo.original_name || photo.url)}
+                    width={photo.width}
+                    height={photo.height}
+                    onClick={() => onOpen(originalIndex)}
+                    className="absolute inset-0 w-full h-full"
+                />
+            </SharedElement>
+        </div>
+    </motion.div>
+));
+PhotoItem.displayName = 'PhotoItem';
+
 interface GallerySectionBlockProps {
     sectionKey: string;
     title: string;
@@ -68,7 +107,10 @@ const GallerySectionBlock = memo(
         const { t } = useTranslation();
         const { photos, loading, error } = useSectionPhotos(sectionKey);
         const [expanded, setExpanded] = useState(false);
-        const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+        // Isolated modal state - prevents entire gallery section re-render on modal open
+        const { modalState, openModal, closeModal } = useIsolatedModalState();
+
         const sectionRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
         const prefersReduced = useReducedMotion();
@@ -82,25 +124,29 @@ const GallerySectionBlock = memo(
         const parallaxY = useTransform(scrollYProgress, [0, 1], [30, -30]);
         const meshScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.95, 1.02, 0.98]);
 
+        // cursorPos drives only decorative layers — kept in a ref-backed state
+        // so frequent mouse events don't propagate into memoized photo children.
+        const cursorPosRef = useRef({ x: 50, y: 50 });
         const [cursorPos, setCursorPos] = useState({ x: 50, y: 50 });
+
         const handleMouseMove = useCallback(
             (e: React.MouseEvent<HTMLDivElement>) => {
                 if (prefersReduced) return;
                 domBatch.measure(() => {
                     const rect = e.currentTarget.getBoundingClientRect();
-                    domBatch.mutate(() => {
-                        setCursorPos({
-                            x: ((e.clientX - rect.left) / rect.width) * 100,
-                            y: ((e.clientY - rect.top) / rect.height) * 100,
-                        });
-                    });
+                    const next = {
+                        x: ((e.clientX - rect.left) / rect.width) * 100,
+                        y: ((e.clientY - rect.top) / rect.height) * 100,
+                    };
+                    cursorPosRef.current = next;
+                    domBatch.mutate(() => setCursorPos(next));
                 });
             },
             [prefersReduced]
         );
 
-        const visiblePhotos = expanded ? photos : photos.slice(0, 8);
-
+        // Single memoized array of items — includes originalIndex so
+        // openModal and layoutId always reference the correct position.
         const galleryUrls = useMemo(
             () =>
                 photos.map((p) => {
@@ -112,7 +158,19 @@ const GallerySectionBlock = memo(
                 }),
             [photos]
         );
-        const displayedImages = expanded ? galleryUrls : galleryUrls.slice(0, 8);
+
+        // Unified visible items. sliceIdx is the position inside the displayed slice;
+        // because slice(0,8) always starts at index 0, sliceIdx equals the real index
+        // in the full photos/galleryUrls arrays for both collapsed and expanded states.
+        const visibleItems = useMemo(
+            () =>
+                (expanded ? photos : photos.slice(0, 8)).map((photo, sliceIdx) => ({
+                    photo,
+                    url: galleryUrls[sliceIdx] ?? resolveMediaUrl(photo.url) ?? '',
+                    originalIndex: sliceIdx,
+                })),
+            [photos, galleryUrls, expanded]
+        );
 
         return (
             <motion.div
@@ -244,67 +302,17 @@ const GallerySectionBlock = memo(
                                     style={{ y: prefersReduced ? 0 : parallaxY }}
                                 >
                                     <AnimatePresence mode="popLayout">
-                                        {visiblePhotos.map((photo, i) => {
-                                            const PhotoEffect = getPhotoEffect();
-                                            return (
-                                                <motion.div
-                                                    key={photo.id}
-                                                    className="relative gallery-diffusion-shadow rounded-2xl overflow-hidden"
-                                                    initial={{
-                                                        opacity: 0,
-                                                        scale: 0.88,
-                                                        y: 30,
-                                                        filter: 'blur(8px)',
-                                                    }}
-                                                    animate={{
-                                                        opacity: 1,
-                                                        scale: 1,
-                                                        y: 0,
-                                                        filter: 'blur(0px)',
-                                                    }}
-                                                    exit={{
-                                                        opacity: 0,
-                                                        scale: 0.92,
-                                                        filter: 'blur(4px)',
-                                                    }}
-                                                    transition={{
-                                                        duration: 0.5,
-                                                        delay: i * 0.04,
-                                                        ease: EASE_LUXE,
-                                                    }}
-                                                    layout
-                                                >
-                                                    <div className="relative aspect-[3/4] w-full">
-                                                        <SharedElement
-                                                            layoutId={`gallery-image-${sectionKey}-${i}`}
-                                                            className="absolute inset-0"
-                                                        >
-                                                            <PhotoEffect
-                                                                src={
-                                                                    galleryUrls[i] ||
-                                                                    resolveMediaUrl(photo.url)
-                                                                }
-                                                                alt={
-                                                                    photo.alt_text ||
-                                                                    photo.original_name
-                                                                }
-                                                                index={i}
-                                                                priority={index === 0 && i === 0}
-                                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                                                blurDataURL={getBlurDataURL(
-                                                                    photo.alt_text ||
-                                                                        photo.original_name
-                                                                )}
-                                                                width={photo.width}
-                                                                height={photo.height}
-                                                                onClick={() => setSelectedIndex(i)}
-                                                                className="absolute inset-0 w-full h-full"
-                                                            />
-                                                        </SharedElement>
-                                                    </div>
-                                                </motion.div>
-                                            );
-                                        })}
+                                        {visibleItems.map(({ photo, url, originalIndex }) => (
+                                            <PhotoItem
+                                                key={photo.id}
+                                                photo={photo}
+                                                url={url}
+                                                originalIndex={originalIndex}
+                                                sectionKey={sectionKey}
+                                                sectionIndex={index}
+                                                onOpen={openModal}
+                                            />
+                                        ))}
                                     </AnimatePresence>
                                 </motion.div>
 
@@ -345,15 +353,14 @@ const GallerySectionBlock = memo(
                                     </motion.div>
                                 )}
 
-                                {selectedIndex !== null && (
-                                    <GalleryModal
-                                        images={displayedImages}
-                                        initialIndex={selectedIndex}
-                                        isOpen={true}
-                                        sharedLayoutPrefix={`gallery-image-${sectionKey}`}
-                                        onClose={() => setSelectedIndex(null)}
-                                    />
-                                )}
+                                {/* Modal receives full URL array so navigation index matches originalIndex */}
+                                <GalleryModal
+                                    images={galleryUrls}
+                                    initialIndex={modalState.initialIndex}
+                                    isOpen={modalState.isOpen}
+                                    sharedLayoutPrefix={`gallery-image-${sectionKey}`}
+                                    onClose={closeModal}
+                                />
                             </LayoutGroup>
                         )}
                     </div>

@@ -15,6 +15,19 @@ export { useDeviceCapabilities } from './core/useDeviceCapabilities';
 export { useMobileGestures } from './core/useMobileGestures';
 export { useImagePreload } from './core/useImagePreload';
 
+// Export performance-optimized hooks
+export {
+    useIsolatedModalState,
+    GalleryModalContainer,
+    type ModalState,
+    type UseIsolatedModalStateReturn,
+} from './core/useIsolatedModalState';
+export {
+    useStableGalleryCallbacks,
+    useStableImageClickHandler,
+    useMemoizedImages,
+} from './core/useStableCallbacks';
+
 // Export types
 export type {
     GalleryImage,
@@ -25,6 +38,8 @@ export type {
     UseGalleryStateOptions,
     UsePortalMountOptions,
     DeviceContext,
+    GalleryModalTriggerProps,
+    OptimizedGalleryGridProps,
 } from './core/types';
 
 // Future: Enable responsive orchestration by uncommenting below

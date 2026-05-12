@@ -16,6 +16,7 @@ import {
 } from '../utils/featuredGallerySettings';
 import { SharedElement } from './motion/SharedElement';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
+import { useIsolatedModalState } from './gallery/core/useIsolatedModalState';
 
 const AUTOPLAY_MS = 5600;
 const DRAG_THRESHOLD = 52;
@@ -33,6 +34,10 @@ const FeaturedGallery = () => {
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
+    // Isolated modal state - prevents gallery grid re-render on modal open
+    const { modalState, openModal, closeModal } = useIsolatedModalState();
+
+    // Memoized image transformation - stable reference
     const images = useMemo(
         () =>
             photos.map((p) => ({
@@ -46,7 +51,6 @@ const FeaturedGallery = () => {
     );
 
     const [current, setCurrent] = useState(0);
-    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     const [isInteracting, setIsInteracting] = useState(false);
     const count = images.length;
     const galleryMinHeightClass = 'min-h-[210px] sm:min-h-[300px] lg:min-h-[380px]';
@@ -76,8 +80,10 @@ const FeaturedGallery = () => {
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
-    const openCurrent = useCallback(() => setSelectedIndex(current), [current]);
+    // Stable callback for opening modal at current index
+    const openCurrent = useCallback(() => openModal(current), [openModal, current]);
 
+    // Stable keyboard handler with all dependencies stable
     const handleKeyDown = useCallback(
         (event: React.KeyboardEvent<HTMLDivElement>) => {
             if (count <= 1) {
@@ -377,7 +383,7 @@ const FeaturedGallery = () => {
                                 </>
                             )}
 
-                            {/* Thumbnail rail for desktop/tablet */}
+                            {/* Thumbnail rail for desktop/tablet — each tile shows a real preview */}
                             {count > 1 && (
                                 <div className="hidden sm:flex absolute bottom-4 left-4 z-20">
                                     <div className="flex gap-2 rounded-2xl border border-white/18 bg-black/20 p-2 backdrop-blur-lg overflow-x-auto">
@@ -390,7 +396,7 @@ const FeaturedGallery = () => {
                                                     index: i + 1,
                                                     defaultValue: 'Go to image {{index}}',
                                                 })}
-                                                className={`relative overflow-hidden rounded-xl border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.78)] ${
+                                                className={`relative overflow-hidden rounded-xl border transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.78)] ${
                                                     i === current
                                                         ? 'border-[rgba(206,163,120,0.76)] w-16 md:w-20 h-10 md:h-12 opacity-100 shadow-[0_0_0_1px_rgba(255,255,255,0.3)]'
                                                         : 'border-white/30 w-12 md:w-14 h-10 md:h-12 opacity-70 hover:opacity-95'
@@ -416,16 +422,15 @@ const FeaturedGallery = () => {
                 </div>
             </motion.div>
 
-            {selectedIndex !== null && (
-                <GalleryModal
-                    images={images.map((image) => image.url)}
-                    imageAlts={images.map((image) => image.alt)}
-                    initialIndex={selectedIndex}
-                    isOpen={true}
-                    sharedLayoutPrefix="featured-gallery-image"
-                    onClose={() => setSelectedIndex(null)}
-                />
-            )}
+            {/* Modal rendered independently - doesn't cause gallery re-render */}
+            <GalleryModal
+                images={images.map((image) => image.url)}
+                imageAlts={images.map((image) => image.alt)}
+                initialIndex={modalState.initialIndex}
+                isOpen={modalState.isOpen}
+                sharedLayoutPrefix="featured-gallery-image"
+                onClose={closeModal}
+            />
         </LayoutGroup>
     );
 };

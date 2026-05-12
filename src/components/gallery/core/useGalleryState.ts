@@ -58,11 +58,13 @@ export const useGalleryState = ({
         setCurrentIndex((prev) => (prev - 1 + totalImages) % totalImages);
     }, [totalImages]);
 
-    // Navigate to specific index with direction calculation
+    // Navigate to a specific index using shortest arc on the circle (System 10: one transition, not N steps)
     const goToIndex = useCallback(
         (index: number) => {
-            if (index < 0 || index >= totalImages) return;
-            setDirection(index > currentIndex ? 1 : -1);
+            if (totalImages <= 0 || index < 0 || index >= totalImages || index === currentIndex) return;
+            const forward = (index - currentIndex + totalImages) % totalImages;
+            const backward = (currentIndex - index + totalImages) % totalImages;
+            setDirection(forward <= backward ? 1 : -1);
             setCurrentIndex(index);
         },
         [currentIndex, totalImages]
@@ -86,16 +88,13 @@ export const useGalleryState = ({
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'ArrowLeft') showPrev();
-            if (e.key === 'ArrowRight') showNext();
-            if (e.key === 'Escape' && onClose) {
-                e.preventDefault();
-                onClose();
-            }
+            else if (e.key === 'ArrowRight') showNext();
+            // Escape is handled exclusively by usePortalMount to avoid double-close.
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, showNext, showPrev, enableKeyboardNav, onClose]);
+    }, [isOpen, showNext, showPrev, enableKeyboardNav]);
 
     return {
         currentIndex,

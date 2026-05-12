@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useState, useEffect, memo } from 'react';
+import { type ReactNode, memo } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 
@@ -35,12 +35,6 @@ const GlassShimmer = memo(() => (
                 animation: 'sectionShimmer 6s ease-in-out infinite',
             }}
         />
-        <style>{`
-            @keyframes sectionShimmer {
-                0%, 100% { background-position: 200% center; }
-                50%      { background-position: -200% center; }
-            }
-        `}</style>
     </div>
 ));
 GlassShimmer.displayName = 'GlassShimmer';
@@ -89,12 +83,6 @@ const SectionIntroPanel = memo(
         headingColor,
         titleFontFamily,
     }: SectionIntroPanelProps) => {
-        const [mounted, setMounted] = useState(false);
-        useEffect(() => {
-            const id = setTimeout(() => setMounted(true), 80);
-            return () => clearTimeout(id);
-        }, []);
-
         const py = compact ? 'py-8 sm:py-10 md:py-12' : 'py-10 sm:py-14 md:py-16';
         const px = compact ? 'px-5 sm:px-8' : 'px-6 sm:px-10';
         const titleSize = compact
@@ -105,39 +93,34 @@ const SectionIntroPanel = memo(
             <div
                 className={`
                 relative w-full max-w-3xl mx-auto pointer-events-auto
-                transition-transform duration-700 ease-[cubic-bezier(.4,0,.2,1)]
-                ${mounted ? 'translate-y-0' : '-translate-y-2'}
+                translate-y-0
                 ${className}
             `}
             >
-                {mounted && (
-                    <>
-                        {/* Layer C — gradient stroke border (plum via mask) */}
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0"
-                            style={{
-                                borderRadius: '2rem',
-                                padding: '16px',
-                                background: `linear-gradient(
-                                148deg,
-                                rgba(91, 59, 74, 0.75)     0%,
-                                rgba(119, 82, 98, 0.75)   18%,
-                                rgba(151, 124, 137, 0.75)  38%,
-                                rgba(174, 145, 157, 0.75)  50%,
-                                rgba(151, 124, 137, 0.75)  62%,
-                                rgba(134, 104, 119, 0.75)  82%,
-                                rgba(63, 33, 46, 0.75)    100%
-                            )`,
-                                WebkitMask:
-                                    'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                                WebkitMaskComposite: 'xor',
-                                maskComposite: 'exclude',
-                                zIndex: 10,
-                            }}
-                        />
-                    </>
-                )}
+                {/* Layer C — gradient stroke border (plum via mask) */}
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        borderRadius: '2rem',
+                        padding: '16px',
+                        background: `linear-gradient(
+                        148deg,
+                        rgba(91, 59, 74, 0.75)     0%,
+                        rgba(119, 82, 98, 0.75)   18%,
+                        rgba(151, 124, 137, 0.75)  38%,
+                        rgba(174, 145, 157, 0.75)  50%,
+                        rgba(151, 124, 137, 0.75)  62%,
+                        rgba(134, 104, 119, 0.75)  82%,
+                        rgba(63, 33, 46, 0.75)    100%
+                    )`,
+                        WebkitMask:
+                            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        WebkitMaskComposite: 'xor',
+                        maskComposite: 'exclude',
+                        zIndex: 10,
+                    }}
+                />
 
                 {/* Main Panel — warm off-white beige surface */}
                 <div
@@ -188,7 +171,7 @@ const SectionIntroPanel = memo(
                                 viewport={{ once: true }}
                                 transition={{
                                     duration: 0.55,
-                                    delay: 0.15,
+                                    delay: 0.05,
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
                                 className="flex justify-center mb-5"
@@ -198,6 +181,7 @@ const SectionIntroPanel = memo(
                                     alt="Art Medical Center"
                                     width={44}
                                     height={44}
+                                    priority
                                     className="w-11 h-auto object-contain"
                                 />
                             </motion.div>
@@ -208,7 +192,7 @@ const SectionIntroPanel = memo(
                             initial={{ opacity: 0, y: 8 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.22 }}
+                            transition={{ duration: 0.5, delay: 0.08 }}
                             className="flex items-center gap-3 mb-4"
                         >
                             <div
@@ -236,7 +220,7 @@ const SectionIntroPanel = memo(
                             initial={{ opacity: 0 }}
                             whileInView={{ opacity: 1 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.28 }}
+                            transition={{ duration: 0.5, delay: 0.1 }}
                             className="flex items-center gap-2 mb-6"
                         >
                             <div
@@ -262,7 +246,7 @@ const SectionIntroPanel = memo(
                             initial={{ y: 18 }}
                             whileInView={{ y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                             className={`relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal ${
                                 titleFontFamily
                                     ? 'font-semibold'
@@ -310,7 +294,7 @@ const SectionIntroPanel = memo(
                                 initial={{ y: 12 }}
                                 whileInView={{ y: 0 }}
                                 viewport={{ once: true }}
-                                transition={{ duration: 0.55, delay: 0.42 }}
+                                transition={{ duration: 0.55, delay: 0.18 }}
                                 className="relative text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2 leading-relaxed font-light tracking-wide mt-6 text-center text-safe-reveal"
                                 style={{ color: 'rgba(46,25,43,0.78)' }}
                             >
@@ -323,7 +307,7 @@ const SectionIntroPanel = memo(
                             initial={{ opacity: 0 }}
                             whileInView={{ opacity: 1 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: subtitle ? 0.52 : 0.42 }}
+                            transition={{ duration: 0.5, delay: subtitle ? 0.22 : 0.18 }}
                             className={`flex items-center gap-3 ${subtitle ? 'mt-8' : 'mt-6'}`}
                         >
                             <div

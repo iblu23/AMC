@@ -37,8 +37,10 @@ export const useGalleryNavigation = ({
 
     const goToIndex = useCallback(
         (index: number) => {
-            if (index < 0 || index >= totalImages) return;
-            setDirection(index > currentIndex ? 1 : -1);
+            if (totalImages <= 0 || index < 0 || index >= totalImages || index === currentIndex) return;
+            const forward = (index - currentIndex + totalImages) % totalImages;
+            const backward = (currentIndex - index + totalImages) % totalImages;
+            setDirection(forward <= backward ? 1 : -1);
             setCurrentIndex(index);
         },
         [currentIndex, totalImages]

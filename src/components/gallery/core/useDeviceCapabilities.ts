@@ -27,6 +27,67 @@ export interface DeviceCapabilities {
     supportsPassive: boolean;
 }
 
+// ── Module-level singleton ────────────────────────────────────────────────────
+// This hook is called by DesktopGalleryModal, useMobileGestures, and useImagePreload
+// simultaneously. Without a singleton, each instance would:
+//   • probe supportsPassive on every mount (DOM listener create/remove)
+//   • install 3 MediaQueryList listeners → 9 total per modal open
+//   • cause one extra React render per instance (SSR→client state flip)
+// The singleton reduces this to: 1 probe (page lifetime) + 3 MQL listeners total.
+
+// supportsPassive: probed once per page load, never re-probed.
+let _supportsPassive: boolean | null = null;
+function getSupportsPassive(): boolean {
+    if (_supportsPassive !== null) return _supportsPassive;
+    if (typeof window === 'undefined') return false;
+    _supportsPassive = false;
+    try {
+        const opts = Object.defineProperty({}, 'passive', {
+            get() { _supportsPassive = true; return true; },
+        });
+        const noop = (() => {}) as EventListener;
+        window.addEventListener('test', noop, opts as AddEventListenerOptions);
+        window.removeEventListener('test', noop, opts as EventListenerOptions);
+    } catch { /* not supported */ }
+    return _supportsPassive!;
+}
+
+// Shared MQL state — all hook instances read from one set of 3 listeners.
+type CapsCore = Omit<DeviceCapabilities, 'supportsPassive'>;
+type CapsListener = (caps: CapsCore) => void;
+
+const _capsListeners = new Set<CapsListener>();
+let _capsCache: CapsCore | null = null;
+
+function _readCaps(): CapsCore {
+    if (typeof window === 'undefined') {
+        return { isTouchDevice: false, cannotHover: false, isMobile: false, prefersReducedMotion: false };
+    }
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    const cannotHover = window.matchMedia('(hover: none)').matches;
+    return {
+        isTouchDevice,
+        cannotHover,
+        isMobile: isTouchDevice && cannotHover,
+        prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    };
+}
+
+function _ensureSingleton(): void {
+    if (_capsCache !== null) return;
+    _capsCache = _readCaps();
+    if (typeof window === 'undefined') return;
+    const update = () => {
+        _capsCache = _readCaps();
+        _capsListeners.forEach((fn) => fn(_capsCache!));
+    };
+    window.matchMedia('(pointer: coarse)').addEventListener('change', update);
+    window.matchMedia('(hover: none)').addEventListener('change', update);
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', update);
+    // Singleton listeners intentionally live for the page lifetime.
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
  * Detect device capabilities using feature detection.
  *
@@ -41,83 +102,21 @@ export interface DeviceCapabilities {
  * ```
  */
 export const useDeviceCapabilities = (): DeviceCapabilities => {
-    const [capabilities, setCapabilities] = useState<DeviceCapabilities>({
-        isTouchDevice: false,
-        cannotHover: false,
-        isMobile: false,
-        prefersReducedMotion: false,
-        supportsPassive: false,
+    // Synchronous client-side init from singleton cache — no hydration re-render.
+    const [caps, setCaps] = useState<CapsCore>(() => {
+        if (typeof window === 'undefined') {
+            return { isTouchDevice: false, cannotHover: false, isMobile: false, prefersReducedMotion: false };
+        }
+        _ensureSingleton();
+        return _capsCache!;
     });
 
     useEffect(() => {
-        // SSR safety
-        if (typeof window === 'undefined') return;
+        _ensureSingleton();
+        const listener: CapsListener = (newCaps) => setCaps(newCaps);
+        _capsListeners.add(listener);
+        return () => { _capsListeners.delete(listener); };
+    }, []); // subscribe once — singleton fires updates to all instances
 
-        // Detect touch capability (pointer: coarse)
-        const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-
-        // Detect hover capability (hover: none)
-        const cannotHover = window.matchMedia('(hover: none)').matches;
-
-        // Mobile = touch-first device without hover
-        const isMobile = isTouchDevice && cannotHover;
-
-        // Reduced motion preference
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        // Passive listener support detection
-        let supportsPassive = false;
-        const noopListener = (() => {}) as EventListener;
-        try {
-            const opts = Object.defineProperty({}, 'passive', {
-                get() {
-                    supportsPassive = true;
-                    return true;
-                },
-            });
-            window.addEventListener('test', noopListener, opts as AddEventListenerOptions);
-            window.removeEventListener('test', noopListener, opts as EventListenerOptions);
-        } catch {
-            supportsPassive = false;
-        }
-
-        setCapabilities({
-            isTouchDevice,
-            cannotHover,
-            isMobile,
-            prefersReducedMotion,
-            supportsPassive,
-        });
-
-        // Optional: Listen for changes (rare but possible on hybrid devices)
-        const pointerQuery = window.matchMedia('(pointer: coarse)');
-        const hoverQuery = window.matchMedia('(hover: none)');
-        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-        const updateCapabilities = () => {
-            const updatedTouch = pointerQuery.matches;
-            const updatedHover = hoverQuery.matches;
-            const updatedMotion = motionQuery.matches;
-
-            setCapabilities((prev) => ({
-                ...prev,
-                isTouchDevice: updatedTouch,
-                cannotHover: updatedHover,
-                isMobile: updatedTouch && updatedHover,
-                prefersReducedMotion: updatedMotion,
-            }));
-        };
-
-        pointerQuery.addEventListener('change', updateCapabilities);
-        hoverQuery.addEventListener('change', updateCapabilities);
-        motionQuery.addEventListener('change', updateCapabilities);
-
-        return () => {
-            pointerQuery.removeEventListener('change', updateCapabilities);
-            hoverQuery.removeEventListener('change', updateCapabilities);
-            motionQuery.removeEventListener('change', updateCapabilities);
-        };
-    }, []);
-
-    return capabilities;
+    return { ...caps, supportsPassive: getSupportsPassive() };
 };

@@ -12,7 +12,7 @@
  * - Adapts to mobile bandwidth constraints
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDeviceCapabilities } from './useDeviceCapabilities';
 
 export interface ImagePreloadOptions {
@@ -33,25 +33,53 @@ export interface ImagePreloadOptions {
 }
 
 /**
+ * Build the /_next/image URL for a given src and display width.
+ * Routes through Next.js image optimization (AVIF/WebP negotiation, CDN caching).
+ */
+function nextImageUrl(src: string, width: number): string {
+    if (!src) return src;
+    // Already a Next.js optimized URL — don't double-wrap
+    if (src.startsWith('/_next/image')) return src;
+    return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=85`;
+}
+
+/**
+ * Inject a <link rel="preload"> tag for an image URL.
+ * Uses imagesrcset with 1× and 2× for retina support.
+ * Returns the injected element for cleanup.
+ */
+function injectPreloadLink(src: string, isMobile: boolean): HTMLLinkElement | null {
+    if (typeof document === 'undefined' || !src) return null;
+
+    // Deduplicate: skip if an equivalent preload already exists
+    const existing = document.head.querySelector<HTMLLinkElement>(
+        `link[rel="preload"][data-gallery-preload="${CSS.escape(src)}"]`
+    );
+    if (existing) return null;
+
+    const displayWidth = isMobile ? 828 : 1280;
+    const retinaWidth = isMobile ? 1656 : 2560;
+
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.setAttribute('imagesrcset', `${nextImageUrl(src, displayWidth)} 1x, ${nextImageUrl(src, retinaWidth)} 2x`);
+    link.setAttribute('imagesizes', isMobile ? '100vw' : '(max-width: 1480px) 90vw, 1280px');
+    link.setAttribute('fetchpriority', 'low');
+    link.setAttribute('data-gallery-preload', src);
+
+    document.head.appendChild(link);
+    return link;
+}
+
+/**
  * Preload adjacent images for smoother navigation.
  *
- * Uses browser's native Image() constructor for async preloading.
- * Does NOT render hidden images (avoids DOM overhead).
- * Desktop gets more preload range (better network conditions).
- * Mobile gets conservative range (bandwidth/battery savings).
+ * Uses <link rel="preload" imagesrcset> to route through Next.js image
+ * optimization (AVIF/WebP, CDN caching). Skips on slow connections.
+ * Desktop gets more preload range. Mobile gets conservative range.
  *
  * @param options - Preload configuration
- *
- * @example
- * ```tsx
- * useImagePreload({
- *   images: imageUrls,
- *   currentIndex: 2,
- *   isOpen: true,
- * });
- * // Desktop: Preloads images 0, 1, 3, 4 (±2)
- * // Mobile: Preloads images 1, 3 (±1)
- * ```
  */
 export const useImagePreload = ({
     images,
@@ -61,57 +89,42 @@ export const useImagePreload = ({
     mobileRange = 1,
 }: ImagePreloadOptions): void => {
     const { isMobile } = useDeviceCapabilities();
+    const injectedLinksRef = useRef<HTMLLinkElement[]>([]);
 
     useEffect(() => {
-        // Only preload when modal is open
         if (!isOpen || images.length === 0) return;
 
-        // Determine preload range based on device
+        // Skip preloading on slow connections to preserve bandwidth
+        if (typeof navigator !== 'undefined') {
+            const conn = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+            if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') {
+                return;
+            }
+        }
+
         const range = isMobile ? mobileRange : desktopRange;
 
-        // Calculate adjacent indices to preload (circular)
         const indicesToPreload: number[] = [];
         for (let offset = 1; offset <= range; offset++) {
-            // Previous images
-            const prevIndex = (currentIndex - offset + images.length) % images.length;
-            indicesToPreload.push(prevIndex);
-
-            // Next images
-            const nextIndex = (currentIndex + offset) % images.length;
-            indicesToPreload.push(nextIndex);
+            indicesToPreload.push((currentIndex - offset + images.length) % images.length);
+            indicesToPreload.push((currentIndex + offset) % images.length);
         }
 
-        // Preload images using native Image() constructor
-        const preloadPromises = indicesToPreload.map((index) => {
-            const imageUrl = images[index];
-            if (!imageUrl) return Promise.resolve();
-
-            return new Promise<void>((resolve, reject) => {
-                const img = new Image();
-
-                img.onload = () => resolve();
-                img.onerror = () => reject(new Error(`Failed to preload image: ${imageUrl}`));
-
-                // Start preload
-                img.src = imageUrl;
-            }).catch((error) => {
-                // Silently handle preload failures (graceful degradation)
-                if (process.env.NODE_ENV === 'development') {
-                    console.warn('Image preload failed:', error);
-                }
-            });
-        });
-
-        // Track preload status (for debugging in dev mode)
-        if (process.env.NODE_ENV === 'development') {
-            Promise.all(preloadPromises).then(() => {
-                console.debug(
-                    `[Gallery] Preloaded ${indicesToPreload.length} adjacent images (${isMobile ? 'mobile' : 'desktop'} mode)`
-                );
-            });
+        const newLinks: HTMLLinkElement[] = [];
+        for (const index of indicesToPreload) {
+            const url = images[index];
+            if (!url) continue;
+            const link = injectPreloadLink(url, isMobile);
+            if (link) newLinks.push(link);
         }
 
-        // Cleanup: Cancel pending preloads on unmount (via AbortController would be ideal, but Image() doesn't support it)
-        // Instead, we rely on browser's native resource management
+        injectedLinksRef.current = newLinks;
+
+        return () => {
+            for (const link of injectedLinksRef.current) {
+                link.parentNode?.removeChild(link);
+            }
+            injectedLinksRef.current = [];
+        };
     }, [images, currentIndex, isOpen, isMobile, mobileRange, desktopRange]);
 };

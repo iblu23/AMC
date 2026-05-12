@@ -23,39 +23,50 @@ export interface ResponsiveImageSet {
   sizes: string;
 }
 
+// Cached format support — detected once per page load, never re-computed
+let _formatSupportPromise: Promise<{ avif: boolean; webp: boolean }> | null = null;
+
 /**
- * Detects browser support for modern image formats
+ * Detects browser support for modern image formats.
+ * Result is cached for the lifetime of the page — canvas created once only.
  */
 export function detectImageFormatSupport(): Promise<{
   avif: boolean;
   webp: boolean;
 }> {
-  return new Promise((resolve) => {
+  if (_formatSupportPromise) return _formatSupportPromise;
+
+  _formatSupportPromise = new Promise((resolve) => {
+    if (typeof document === 'undefined') {
+      resolve({ avif: false, webp: false });
+      return;
+    }
     const canvas = document.createElement('canvas');
     canvas.width = 1;
     canvas.height = 1;
     const ctx = canvas.getContext('2d');
-    
+
     if (!ctx) {
       resolve({ avif: false, webp: false });
       return;
     }
-    
-    // Test WebP support
+
     const webpTest = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
-    
-    // Test AVIF support (more comprehensive check)
+    // Release canvas immediately after use
+    canvas.width = 0;
+    canvas.height = 0;
+
     const avifTest = new Promise<boolean>((resolveAvif) => {
       const img = new Image();
       img.onload = () => resolveAvif(true);
       img.onerror = () => resolveAvif(false);
       img.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAABcAAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQAMAAAAABNjb2xybmNseAACAAIABoAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAAB9tZGF0EgAKCBgABogQEDQgMgkQAAAAB8dSLfI=';
     });
-    
-    avifTest.then((avif) => {
-      resolve({ avif, webp: webpTest });
-    });
+
+    avifTest.then((avif) => resolve({ avif, webp: webpTest }));
   });
+
+  return _formatSupportPromise;
 }
 
 /**
@@ -122,30 +133,50 @@ export async function generateResponsiveImageSet(
   };
 }
 
+// Track injected preload links by original src so they can be released
+const _preloadLinks = new Map<string, HTMLLinkElement>();
+
 /**
- * Preloads critical images with modern format support
+ * Release a previously injected preload <link> for the given src.
+ * Call this when the image is no longer needed (e.g. modal close, component unmount).
+ */
+export function releasePreloadLink(src: string): void {
+  const link = _preloadLinks.get(src);
+  if (link) {
+    link.parentNode?.removeChild(link);
+    _preloadLinks.delete(src);
+  }
+}
+
+/**
+ * Preloads critical images with modern format support.
+ * Injects a single tracked <link rel="preload"> per src — call releasePreloadLink() to clean up.
  */
 export function preloadCriticalImage(
   src: string,
   options: ImageOptimizationOptions = {}
 ): void {
   if (typeof document === 'undefined') return;
-  
+
   const {
     width = 800,
     quality = 85,
     priority = 'high'
   } = options;
-  
-  // Check if already preloaded
-  const existingPreload = document.querySelector(`link[rel="preload"][href*="${src}"]`);
-  if (existingPreload) return;
-  
-  // Detect format support and preload accordingly
+
+  // Already tracked — do not duplicate
+  if (_preloadLinks.has(src)) return;
+
+  // Reserve slot immediately to prevent concurrent calls from duplicating
+  _preloadLinks.set(src, null as unknown as HTMLLinkElement);
+
   detectImageFormatSupport().then(({ avif, webp }) => {
+    // Slot may have been released while detection was pending
+    if (!_preloadLinks.has(src)) return;
+
     let format: string;
     let mimeType: string;
-    
+
     if (avif) {
       format = 'avif';
       mimeType = 'image/avif';
@@ -156,26 +187,26 @@ export function preloadCriticalImage(
       format = 'auto';
       mimeType = src.endsWith('.png') ? 'image/png' : 'image/jpeg';
     }
-    
+
     const optimizedUrl = getOptimizedImageUrl(src, {
       width,
       quality,
       format: format as ImageOptimizationOptions['format']
     });
-    
+
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
     link.href = optimizedUrl;
     link.type = mimeType;
     link.fetchPriority = priority;
-    
-    // Add responsive preload for mobile/desktop
-    if (window.innerWidth <= 768) {
+
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
       link.media = '(max-width: 768px)';
     }
-    
+
     document.head.appendChild(link);
+    _preloadLinks.set(src, link);
   });
 }
 
@@ -202,38 +233,54 @@ export function getOptimalImageSize(
   return { width };
 }
 
+// Cache blur placeholder results — canvas created once per unique key
+const _blurPlaceholderCache = new Map<string, string>();
+
 /**
- * Generates blur placeholder data URL
+ * Generates blur placeholder data URL.
+ * Results are cached by input key — canvas is created once and released immediately.
  */
 export function generateBlurPlaceholder(
   width: number = 10,
   height: number = 10,
   color: string = 'rgba(255, 253, 250, 0.8)'
 ): string {
+  if (typeof document === 'undefined') return '';
+
+  const cacheKey = `${width}x${height}:${color}`;
+  const cached = _blurPlaceholderCache.get(cacheKey);
+  if (cached) return cached;
+
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  
+
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
-  
-  // Create gradient blur effect
+
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, color);
   gradient.addColorStop(0.5, color.replace(/[\d.]+\)$/g, '0.6)'));
   gradient.addColorStop(1, color.replace(/[\d.]+\)$/g, '0.4)'));
-  
+
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
-  
-  return canvas.toDataURL('image/jpeg', 0.1);
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.1);
+
+  // Release GPU texture backing immediately — Safari holds canvas GPU memory until cleared
+  canvas.width = 0;
+  canvas.height = 0;
+
+  _blurPlaceholderCache.set(cacheKey, dataUrl);
+  return dataUrl;
 }
 
 /**
- * LCP-specific image optimization for hero elements
+ * LCP-specific image optimization for hero elements.
+ * Returns a cancel function — call it on component unmount to prevent stale timers.
  */
-export function optimizeForLCP(src: string, dimensions: { width: number; height: number }) {
-  // Immediate preload for LCP candidate
+export function optimizeForLCP(src: string, dimensions: { width: number; height: number }): () => void {
   preloadCriticalImage(src, {
     width: dimensions.width,
     height: dimensions.height,
@@ -241,20 +288,30 @@ export function optimizeForLCP(src: string, dimensions: { width: number; height:
     priority: 'high',
     loading: 'eager'
   });
-  
-  // Preload next-likely image sizes
+
   const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
-  
+  let timerId: ReturnType<typeof setTimeout> | null = null;
+
   if (viewportWidth > 768) {
-    // Preload mobile version for responsive scenarios
-    setTimeout(() => {
-      preloadCriticalImage(src, {
-        width: Math.round(dimensions.width * 0.6),
-        quality: 75,
-        priority: 'low'
-      });
-    }, 100);
+    const mobileSrc = `${src}__mobile_${Math.round(dimensions.width * 0.6)}`;
+    if (!_preloadLinks.has(mobileSrc)) {
+      timerId = setTimeout(() => {
+        timerId = null;
+        preloadCriticalImage(src, {
+          width: Math.round(dimensions.width * 0.6),
+          quality: 75,
+          priority: 'low'
+        });
+      }, 100);
+    }
   }
+
+  return () => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  };
 }
 
 export default {

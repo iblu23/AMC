@@ -24,6 +24,36 @@ import { useImagePreload } from './core/useImagePreload';
 import { GalleryModalBaseProps } from './core/types';
 import styles from './styles/mobile.module.css';
 
+// ── PaginationDot ────────────────────────────────────────────────────────────
+// memo'd so only the 2 dots whose isActive changes re-render on each navigation.
+// onActivate is the stable useCallback from the parent; dotIndex is a primitive.
+interface PaginationDotProps {
+    dotIndex: number;
+    isActive: boolean;
+    onActivate: (index: number) => void;
+    label: string;
+}
+const PaginationDot = memo(({ dotIndex, isActive, onActivate, label }: PaginationDotProps) => {
+    const handleClick = useCallback(() => onActivate(dotIndex), [onActivate, dotIndex]);
+    return (
+        <button
+            type="button"
+            onClick={handleClick}
+            aria-label={label}
+            className="relative h-2.5 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cea378]/45"
+            style={{
+                width: isActive ? '2.5rem' : '0.65rem',
+                background: isActive
+                    ? 'linear-gradient(90deg, rgba(206,163,120,0.94) 0%, rgba(255,255,255,0.94) 100%)'
+                    : 'rgba(134,104,119,0.28)',
+                boxShadow: isActive ? '0 8px 18px rgba(206,163,120,0.24)' : 'none',
+            }}
+        />
+    );
+});
+PaginationDot.displayName = 'PaginationDot';
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
  * Performance-optimized gallery modal component.
  * Uses React.memo to prevent unnecessary rerenders.
@@ -44,7 +74,7 @@ const DesktopGalleryModalComponent = ({
     const { isMobile } = useDeviceCapabilities();
 
     // Use extracted state management hook
-    const { currentIndex, direction, showNext, showPrev, handleDragEnd } = useGalleryState({
+    const { currentIndex, direction, showNext, showPrev, goToIndex, handleDragEnd } = useGalleryState({
         totalImages: images.length,
         initialIndex,
         isOpen,
@@ -62,6 +92,7 @@ const DesktopGalleryModalComponent = ({
         gestureHandlers,
         imageTransform,
         imageTransition,
+        imageNodeRef,
     } = useMobileGestures({
         onClose,
         onSwipeLeft: showNext,
@@ -120,51 +151,22 @@ const DesktopGalleryModalComponent = ({
         [t]
     );
 
-    /**
-     * Stable pagination click handler with stepped navigation.
-     * Uses setTimeout to animate through multiple images when jumping non-adjacent.
-     */
+    /** Pagination: adjacent uses step handlers; jumps use one transition + shortest-arc direction (see useGalleryState.goToIndex). */
     const handlePaginationClick = useCallback(
         (index: number) => {
             if (index === currentIndex) return;
-
-            // Adjacent navigation: use showNext/showPrev for smooth transition
-            if (index === (currentIndex + 1) % images.length) {
+            const len = images.length;
+            if (index === (currentIndex + 1) % len) {
                 showNext();
                 return;
             }
-            if (index === (currentIndex - 1 + images.length) % images.length) {
+            if (index === (currentIndex - 1 + len) % len) {
                 showPrev();
                 return;
             }
-
-            // Non-adjacent: stepped navigation with 18ms delay between steps
-            const delta = index - currentIndex;
-            if (Math.abs(delta) <= images.length / 2) {
-                // Forward navigation
-                if (delta > 0) {
-                    for (let step = 0; step < delta; step += 1) {
-                        setTimeout(showNext, step * 18);
-                    }
-                } else {
-                    // Backward navigation
-                    for (let step = 0; step < Math.abs(delta); step += 1) {
-                        setTimeout(showPrev, step * 18);
-                    }
-                }
-            } else if (delta > 0) {
-                // Wrap around backward (shorter path)
-                for (let step = 0; step < images.length - delta; step += 1) {
-                    setTimeout(showPrev, step * 18);
-                }
-            } else {
-                // Wrap around forward (shorter path)
-                for (let step = 0; step < images.length - Math.abs(delta); step += 1) {
-                    setTimeout(showNext, step * 18);
-                }
-            }
+            goToIndex(index);
         },
-        [currentIndex, showNext, showPrev, images.length]
+        [currentIndex, showNext, showPrev, goToIndex, images.length]
     );
 
     // SSR safety
@@ -208,8 +210,8 @@ const DesktopGalleryModalComponent = ({
                     }}
                 />
 
+                {/* Stable layer: avoid remounting full blur stack on every slide (System 10) */}
                 <motion.div
-                    key={`glow-${currentIndex}`}
                     className="absolute inset-0 pointer-events-none"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 0.48 }}
@@ -221,18 +223,19 @@ const DesktopGalleryModalComponent = ({
                 />
 
                 <motion.div
-                    key={`halo-${currentIndex}`}
                     className="pointer-events-none absolute left-1/2 top-1/2 h-[55vh] w-[55vh] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 0.28, scale: 1 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.28 }}
                     transition={{ duration: prefersReducedMotion ? 0.2 : 1.1 }}
                     style={{
                         background:
                             'radial-gradient(circle, rgba(255,255,255,0.34) 0%, rgba(228,221,226,0.20) 32%, rgba(206,163,120,0.08) 55%, transparent 74%)',
+                        transform: 'translate3d(-50%, -50%, 0)',
+                        willChange: 'opacity',
                     }}
                 />
 
-                <div className="photo-fx-sparkles absolute inset-0 pointer-events-none opacity-20" />
+                <div className="photo-fx-sparkles absolute inset-0 pointer-events-none opacity-20" style={{ transform: 'translateZ(0)' }} />
 
                 <div className="relative z-10 flex min-h-full items-start justify-center sm:items-center">
                     <motion.div
@@ -256,6 +259,7 @@ const DesktopGalleryModalComponent = ({
                             willChange: 'transform, opacity',
                             WebkitBackfaceVisibility: 'hidden',
                             backfaceVisibility: 'hidden',
+                            contain: 'layout style',
                         }}
                         onClick={(event) => event.stopPropagation()}
                     >
@@ -265,6 +269,8 @@ const DesktopGalleryModalComponent = ({
                                 background:
                                     'radial-gradient(circle at 25% 18%, rgba(255,255,255,0.42) 0%, rgba(245,237,228,0.30) 24%, transparent 58%), radial-gradient(circle at 80% 80%, rgba(206,163,120,0.18) 0%, rgba(234,228,236,0.12) 28%, transparent 62%)',
                                 opacity: 0.95,
+                                transform: 'translateZ(0)',
+                                contain: 'strict',
                             }}
                         />
 
@@ -286,6 +292,9 @@ const DesktopGalleryModalComponent = ({
                                     WebkitBackdropFilter: 'blur(28px) saturate(1.15)',
                                     boxShadow:
                                         'inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(255,255,255,0.12), 0 30px 80px rgba(46,25,43,0.18)',
+                                    WebkitBackfaceVisibility: 'hidden',
+                                    backfaceVisibility: 'hidden',
+                                    transform: 'translateZ(0)',
                                 }}
                             >
                                 <div
@@ -345,17 +354,26 @@ const DesktopGalleryModalComponent = ({
                                                 minHeight: 'min(56dvh, 560px)',
                                             }}
                                         >
-                                            <div
-                                                aria-hidden="true"
-                                                className="absolute inset-0 scale-[1.06] opacity-50"
-                                                style={{
-                                                    backgroundImage: `url("${currentImage}")`,
-                                                    backgroundPosition: 'center center',
-                                                    backgroundRepeat: 'no-repeat',
-                                                    backgroundSize: 'cover',
-                                                    filter: 'blur(34px) saturate(1.05)',
-                                                }}
-                                            />
+                                            <AnimatePresence mode="sync" initial={false}>
+                                                <motion.div
+                                                    key={`bg-${currentIndex}`}
+                                                    aria-hidden="true"
+                                                    className="absolute inset-0 scale-[1.06]"
+                                                    initial={{ opacity: 0 }}
+                                                    animate={{ opacity: 0.5 }}
+                                                    exit={{ opacity: 0 }}
+                                                    transition={{ duration: prefersReducedMotion ? 0 : 0.32, ease: 'easeInOut' }}
+                                                    style={{
+                                                        backgroundImage: `url("${currentImage}")`,
+                                                        backgroundPosition: 'center center',
+                                                        backgroundRepeat: 'no-repeat',
+                                                        backgroundSize: 'cover',
+                                                        filter: 'blur(34px) saturate(1.05)',
+                                                        transform: 'scale(1.06) translateZ(0)',
+                                                        contain: 'strict',
+                                                    }}
+                                                />
+                                            </AnimatePresence>
                                             <div
                                                 className="pointer-events-none absolute inset-0"
                                                 style={{
@@ -423,8 +441,14 @@ const DesktopGalleryModalComponent = ({
                                                 </>
                                             )}
 
-                                            <div className="relative z-10 mx-auto w-full max-w-[1180px]">
-                                                <AnimatePresence custom={direction} mode="wait">
+                                            {/* Stable-height anchor: position:relative + min-height locks geometry.
+                                                 All motion children are position:absolute so they never contribute
+                                                 to flow — the wrapper height never reflows on enter/exit. */}
+                                            <div
+                                                className="relative z-10 mx-auto w-full max-w-[1180px]"
+                                                style={{ minHeight: 'min(56dvh, 560px)' }}
+                                            >
+                                                <AnimatePresence custom={direction} mode="sync">
                                                     <motion.div
                                                         key={currentIndex}
                                                         custom={direction}
@@ -433,35 +457,31 @@ const DesktopGalleryModalComponent = ({
                                                                 ? { opacity: 0 }
                                                                 : {
                                                                       opacity: 0,
-                                                                      x: direction > 0 ? 80 : -80,
-                                                                      scale: 0.975,
-                                                                      filter: 'blur(5px)',
+                                                                      x: direction > 0 ? 12 : -12,
+                                                                      scale: 0.986,
                                                                   }
                                                         }
                                                         animate={{
                                                             opacity: 1,
                                                             x: 0,
                                                             scale: 1,
-                                                            filter: 'blur(0px)',
                                                         }}
                                                         exit={
                                                             prefersReducedMotion
                                                                 ? { opacity: 0 }
                                                                 : {
                                                                       opacity: 0,
-                                                                      x: direction > 0 ? -80 : 80,
-                                                                      scale: 0.985,
-                                                                      filter: 'blur(5px)',
+                                                                      x: direction > 0 ? -12 : 12,
+                                                                      scale: 0.992,
                                                                   }
                                                         }
                                                         transition={{
-                                                            duration: prefersReducedMotion
-                                                                ? 0.16
-                                                                : 0.42,
-                                                            ease: [0.22, 1, 0.36, 1],
+                                                            duration: prefersReducedMotion ? 0.12 : 0.26,
+                                                            ease: [0.16, 1, 0.3, 1],
                                                         }}
                                                         // MOBILE: Disable framer-motion drag, use custom gesture system
                                                         // This prevents double gesture handling and rubber-band distortion
+                                                        ref={isMobile ? (node: HTMLElement | null) => { (imageNodeRef as React.MutableRefObject<HTMLElement | null>).current = node; } : undefined}
                                                         drag={canNavigate && !isMobile ? 'x' : false}
                                                         dragConstraints={{ left: 0, right: 0 }}
                                                         // Reduced elastic on desktop, none on mobile
@@ -469,7 +489,7 @@ const DesktopGalleryModalComponent = ({
                                                         onDragEnd={
                                                             canNavigate && !isMobile ? handleDragEnd : undefined
                                                         }
-                                                        className="relative select-none cursor-grab active:cursor-grabbing"
+                                                        className="absolute inset-0 flex items-center justify-center select-none cursor-grab active:cursor-grabbing"
                                                         style={{
                                                             WebkitBackfaceVisibility: 'hidden',
                                                             backfaceVisibility: 'hidden',
@@ -478,9 +498,9 @@ const DesktopGalleryModalComponent = ({
                                                                 : 'auto',
                                                             // MOBILE: Apply stable transform from gesture system
                                                             // Container stays fixed, only image layer moves
-                                                            transform: isMobile ? imageTransform : undefined,
+                                                            transform: isMobile ? imageTransform : 'translateZ(0)',
                                                             transition: isMobile ? imageTransition : undefined,
-                                                            willChange: isSwiping ? 'transform' : 'auto',
+                                                            willChange: isSwiping ? 'transform' : undefined,
                                                         }}
                                                     >
                                                         <div
@@ -495,7 +515,12 @@ const DesktopGalleryModalComponent = ({
                                                             }}
                                                         />
 
-                                                        {sharedLayoutPrefix ? (
+                                                        {/* SharedElement only on the initial image (the one opened from the grid).
+                                                             During in-modal navigation we use a plain SmartImage — binding a new
+                                                             layoutId on every currentIndex change would animate FROM the matching
+                                                             grid thumbnail (different LayoutGroup) causing the grid cell to
+                                                             visually snap/jump outside the modal. */}
+                                                        {sharedLayoutPrefix && currentIndex === initialIndex ? (
                                                             <SharedElement
                                                                 layoutId={`${sharedLayoutPrefix}-${currentIndex}`}
                                                                 className="block"
@@ -507,14 +532,13 @@ const DesktopGalleryModalComponent = ({
                                                                     className={`relative z-20 mx-auto w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)] ${styles.galleryImage}`}
                                                                     style={{
                                                                         border: '1px solid rgba(255,255,255,0.48)',
-                                                                        maxHeight:
-                                                                            'min(66dvh, 660px)',
+                                                                        maxHeight: 'min(66dvh, 660px)',
                                                                     }}
                                                                     width={1200}
                                                                     height={900}
-                                                                    sizes="(max-width: 768px) 100vw, 1200px"
+                                                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, (max-width: 1480px) 80vw, 1180px"
                                                                     priority
-                                                                    criticalVisual
+                                                                    decoding="async"
                                                                 />
                                                             </SharedElement>
                                                         ) : (
@@ -529,9 +553,9 @@ const DesktopGalleryModalComponent = ({
                                                                 }}
                                                                 width={1200}
                                                                 height={900}
-                                                                sizes="(max-width: 768px) 100vw, 1200px"
+                                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, (max-width: 1480px) 80vw, 1180px"
                                                                 priority
-                                                                criticalVisual
+                                                                decoding="async"
                                                             />
                                                         )}
 
@@ -546,13 +570,11 @@ const DesktopGalleryModalComponent = ({
                                                         <motion.div
                                                             key={`shimmer-${currentIndex}`}
                                                             className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.7rem]"
-                                                            initial={{ opacity: 0.8 }}
+                                                            initial={{ opacity: 1 }}
                                                             animate={{ opacity: 0 }}
                                                             transition={{
-                                                                duration: prefersReducedMotion
-                                                                    ? 0.18
-                                                                    : 1.1,
-                                                                delay: 0.15,
+                                                                duration: prefersReducedMotion ? 0.14 : 0.75,
+                                                                ease: [0.16, 1, 0.3, 1],
                                                             }}
                                                         >
                                                             <div
@@ -605,30 +627,16 @@ const DesktopGalleryModalComponent = ({
                                                         '0 12px 24px rgba(46,25,43,0.08), inset 0 1px 0 rgba(255,255,255,0.6)',
                                                 }}
                                             >
-                                                {imageArray.map((_, index) => (
-                                                    <button
-                                                        key={index}
-                                                        type="button"
-                                                        onClick={() => handlePaginationClick(index)}
-                                                        aria-label={t('gallery.goToImage', {
-                                                            index: index + 1,
-                                                            defaultValue: `Go to image ${index + 1}`,
+                                                {imageArray.map((_, dotIdx) => (
+                                                    <PaginationDot
+                                                        key={dotIdx}
+                                                        dotIndex={dotIdx}
+                                                        isActive={dotIdx === currentIndex}
+                                                        onActivate={handlePaginationClick}
+                                                        label={t('gallery.goToImage', {
+                                                            index: dotIdx + 1,
+                                                            defaultValue: `Go to image ${dotIdx + 1}`,
                                                         })}
-                                                        className="relative h-2.5 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cea378]/45"
-                                                        style={{
-                                                            width:
-                                                                index === currentIndex
-                                                                    ? '2.5rem'
-                                                                    : '0.65rem',
-                                                            background:
-                                                                index === currentIndex
-                                                                    ? 'linear-gradient(90deg, rgba(206,163,120,0.94) 0%, rgba(255,255,255,0.94) 100%)'
-                                                                    : 'rgba(134,104,119,0.28)',
-                                                            boxShadow:
-                                                                index === currentIndex
-                                                                    ? '0 8px 18px rgba(206,163,120,0.24)'
-                                                                    : 'none',
-                                                        }}
                                                     />
                                                 ))}
                                             </div>
@@ -654,14 +662,9 @@ const DesktopGalleryModalComponent = ({
  * Performance optimizations applied:
  * - React.memo wrapper (component-level memoization)
  * - useMemo for derived values (imageArray, navigation state, i18n lookups)
- * - useCallback for pagination handler (stable function reference)
- * - useImagePreload for adjacent images (device-aware: ±2 desktop, ±1 mobile)
- *
- * Desktop quality preserved:
- * - Image priority flag unchanged (priority={true})
- * - Image dimensions unchanged (1200×900)
- * - Animation timing unchanged (0.42s cubic-bezier)
- * - Glassmorphism layers unchanged (5-layer radial gradients)
- * - Preload range: ±2 images (full bandwidth utilization)
+ * - Adjacent + jump pagination: goToIndex uses shortest arc on the circle (no stepped timeouts)
+ * - Ambient glow/halo: stable subtree (no per-slide remount)
+ * - AnimatePresence mode="sync": enter/exit overlap for snappier perceived swap
+ * - SmartImage: priority for sharp swap; criticalVisual omitted in overlay to avoid repeated LCP preload work
  */
 export const DesktopGalleryModal = memo(DesktopGalleryModalComponent);

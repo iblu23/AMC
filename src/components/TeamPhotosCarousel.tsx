@@ -16,6 +16,7 @@ import {
 } from '../utils/featuredGallerySettings';
 import { SharedElement } from './motion/SharedElement';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
+import { useIsolatedModalState } from './gallery/core/useIsolatedModalState';
 
 const AUTOPLAY_MS = 5600;
 const DRAG_THRESHOLD = 52;
@@ -36,6 +37,9 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
+    // Isolated modal state - prevents gallery grid re-render on modal open
+    const { modalState, openModal, closeModal } = useIsolatedModalState();
+
     const images = useMemo(
         () =>
             photos.map((p) => ({
@@ -49,7 +53,6 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     );
 
     const [current, setCurrent] = useState(0);
-    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     const [isInteracting, setIsInteracting] = useState(false);
     const count = images.length;
     const galleryMinHeightClass = 'min-h-[210px] sm:min-h-[300px] lg:min-h-[380px]';
@@ -77,7 +80,8 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
-    const openCurrent = useCallback(() => setSelectedIndex(current), [current]);
+    // Stable callback for opening modal at current index
+    const openCurrent = useCallback(() => openModal(current), [openModal, current]);
 
     const handleKeyDown = useCallback(
         (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -460,16 +464,15 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                 </motion.div>
             </div>
 
-            {selectedIndex !== null && (
-                <GalleryModal
-                    images={images.map((image) => image.url)}
-                    imageAlts={images.map((image) => image.alt)}
-                    initialIndex={selectedIndex}
-                    isOpen={true}
-                    sharedLayoutPrefix="team-gallery-image"
-                    onClose={() => setSelectedIndex(null)}
-                />
-            )}
+            {/* Modal rendered independently - doesn't cause gallery re-render */}
+            <GalleryModal
+                images={images.map((image) => image.url)}
+                imageAlts={images.map((image) => image.alt)}
+                initialIndex={modalState.initialIndex}
+                isOpen={modalState.isOpen}
+                sharedLayoutPrefix="team-gallery-image"
+                onClose={closeModal}
+            />
         </LayoutGroup>
     );
 });

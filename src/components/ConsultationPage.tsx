@@ -178,9 +178,8 @@ export default function Consultation() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.28, ease: 'easeOut' }}
                             >
-                                <div
-                                    className="space-y-3"
-                                    role="list"
+                                <ul
+                                    className="space-y-3 list-none p-0 m-0"
                                     aria-label={t(
                                         'consultation.specialist.listAriaLabel',
                                         'Lista dostępnych specjalistów'
@@ -209,10 +208,9 @@ export default function Consultation() {
                                                 selectedStaffId === String(staffMember.id);
 
                                             return (
+                                                <li key={staffMember.id}>
                                                 <button
-                                                    key={staffMember.id}
                                                     type="button"
-                                                    role="listitem"
                                                     aria-pressed={isSelected}
                                                     aria-label={t(
                                                         'consultation.specialist.selectDoctorAria',
@@ -300,10 +298,11 @@ export default function Consultation() {
                                                         )}
                                                     </div>
                                                 </button>
+                                                </li>
                                             );
                                         })
                                     )}
-                                </div>
+                                </ul>
 
                                 <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
                                     <div className="flex flex-col gap-2">

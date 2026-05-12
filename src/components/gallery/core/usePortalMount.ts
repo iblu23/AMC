@@ -144,10 +144,11 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
                 });
             }
 
-            // Restore focus to element that opened modal
+            // Restore focus to element that opened modal, then release the ref
             if (previousFocusRef.current instanceof HTMLElement) {
                 previousFocusRef.current.focus();
             }
+            previousFocusRef.current = null;
         };
     }, [isOpen, initialFocusRef]);
 

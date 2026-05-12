@@ -7,6 +7,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Glass panel shimmer sweep — used by SectionIntroPanel / GlassShimmer */
+@keyframes sectionShimmer {
+    0%, 100% { background-position: 200% center; }
+    50%      { background-position: -200% center; }
+}
+
 /* Shimmer animation for loading states */
 @keyframes shimmer {
     0% {

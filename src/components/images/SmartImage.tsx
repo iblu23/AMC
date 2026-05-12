@@ -8,7 +8,7 @@ import {
     resolveImageFromManifest,
     type AssetManifest,
 } from '@/lib/images/assetManifestResolver';
-import { optimizeForLCP, preloadCriticalImage } from '@/lib/images/imageOptimization';
+import { optimizeForLCP, preloadCriticalImage, releasePreloadLink } from '@/lib/images/imageOptimization';
 
 let cachedAssetManifest: AssetManifest | null = null;
 let cachedAssetManifestPromise: Promise<AssetManifest | null> | null = null;
@@ -82,19 +82,27 @@ export function SmartImage({
 
     useEffect(() => {
         setCurrentSrc(src as SmartImageSource);
-        
-        // Optimize LCP candidates
-        if (criticalVisual && typeof src === 'string' && props.width && props.height) {
-            optimizeForLCP(src, { width: props.width as number, height: props.height as number });
+
+        if (typeof src !== 'string') return;
+
+        // Only schedule LCP optimization for the active hero image
+        if (criticalVisual && props.width && props.height) {
+            const cancelLCP = optimizeForLCP(src, { width: props.width as number, height: props.height as number });
+            return () => {
+                cancelLCP();
+                releasePreloadLink(src);
+            };
         }
-        
-        // Preload critical images immediately
-        if ((criticalVisual || priority) && typeof src === 'string') {
+
+        // Preload only when both criticalVisual AND priority are set
+        // (avoids preloading every adjacent slide via SmartImage — useImagePreload handles those)
+        if (criticalVisual && priority) {
             preloadCriticalImage(src, {
                 width: props.width as number || 800,
                 quality: 85,
                 priority: 'high'
             });
+            return () => { releasePreloadLink(src); };
         }
     }, [src, criticalVisual, priority, props.width, props.height]);
 

@@ -162,7 +162,7 @@
         position: fixed !important;
         bottom: env(safe-area-inset-bottom, 0.5rem) !important;
         left: 50% !important;
-        transform: translateX(-50%) !important;
+        transform: translate3d(-50%, 0, 0) !important;
         background: rgba(255, 255, 255, 0.9) !important;
         backdrop-filter: blur(16px) !important;
         -webkit-backdrop-filter: blur(16px) !important;
@@ -275,7 +275,7 @@
 /* Tap-to-toggle: Hide controls when user taps image (mobile only) */
 .controlHidden {
     opacity: 0 !important;
-    transform: scale(0.95) translateY(-10px) !important;
+    transform: translate3d(0, -10px, 0) scale3d(0.95, 0.95, 1) !important;
     transition:
         opacity 0.3s ease-out,
         transform 0.3s ease-out !important;
@@ -383,16 +383,21 @@
     .closeButton,
     .navButton,
     .galleryImage {
-        will-change: transform, opacity;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
-        -webkit-transform: translateZ(0);
-        transform: translateZ(0);
     }
 
-    /* Remove will-change after interaction completes (performance) */
-    .galleryOverlay:not(:active):not(:focus-within) {
-        will-change: auto;
+    /* Promote layers only during active gesture (data-swiping set by JS) */
+    .galleryOverlay[data-swiping="true"] .galleryImage,
+    .galleryOverlay[data-swiping="true"] .closeButton,
+    .galleryOverlay[data-swiping="true"] .navButton {
+        will-change: transform;
+    }
+
+    /* Stable GPU layer for the overlay itself at all times */
+    .galleryOverlay {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
     }
 }
 
