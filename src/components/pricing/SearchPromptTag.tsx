@@ -9,7 +9,7 @@ interface SearchPromptTagProps {
 }
 
 const SearchPromptTag = memo(function SearchPromptTag({
-    text = 'WYSZUKAJ ZABIEGU PO NAZWIE LUB SPRAWDŹ CENĘ W INNEJ WALUCIE!',
+    text = 'WYSZUKAJ ZABIEGU PO NAZWIE LUB SPRAWDŹ W CENNIKU CENĘ W INNEJ WALUCIE!',
     className = '',
 }: SearchPromptTagProps) {
     return (
