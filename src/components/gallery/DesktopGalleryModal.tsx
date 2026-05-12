@@ -441,14 +441,14 @@ const DesktopGalleryModalComponent = ({
                                                 </>
                                             )}
 
-                                            {/* Stable-height anchor: position:relative + min-height locks geometry.
-                                                 All motion children are position:absolute so they never contribute
-                                                 to flow — the wrapper height never reflows on enter/exit. */}
+                                            {/* Stable-height anchor: min-height matches imageContainer so when
+                                                 popLayout pulls the exiting child out of flow the wrapper never
+                                                 collapses — no height reflow, no jump. */}
                                             <div
                                                 className="relative z-10 mx-auto w-full max-w-[1180px]"
                                                 style={{ minHeight: 'min(56dvh, 560px)' }}
                                             >
-                                                <AnimatePresence custom={direction} mode="sync">
+                                                <AnimatePresence custom={direction} mode="popLayout">
                                                     <motion.div
                                                         key={currentIndex}
                                                         custom={direction}
@@ -489,7 +489,7 @@ const DesktopGalleryModalComponent = ({
                                                         onDragEnd={
                                                             canNavigate && !isMobile ? handleDragEnd : undefined
                                                         }
-                                                        className="absolute inset-0 flex items-center justify-center select-none cursor-grab active:cursor-grabbing"
+                                                        className="relative select-none cursor-grab active:cursor-grabbing"
                                                         style={{
                                                             WebkitBackfaceVisibility: 'hidden',
                                                             backfaceVisibility: 'hidden',
