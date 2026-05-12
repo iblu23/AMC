@@ -353,11 +353,11 @@ export default function ChatWidget() {
                         onPointerDown={handleDragStart}
                         onClick={handleOpen}
                         className={[
-                            'fixed z-[9999] shadow-2xl transition-all duration-200 ease-in-out',
+                            'fixed bottom-6 right-6 z-[9999] shadow-2xl transition-all duration-200 ease-in-out',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cea277] focus-visible:ring-offset-2',
                             isMobile
-                                ? 'bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] right-4 flex flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 hover:scale-105 active:scale-95'
-                                : 'bottom-6 right-6 flex cursor-grab items-center gap-3 rounded-full px-6 py-4 hover:scale-105 active:cursor-grabbing',
+                                ? 'flex flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 hover:scale-105 active:scale-95'
+                                : 'flex cursor-grab items-center gap-3 rounded-full px-6 py-4 hover:scale-105 active:cursor-grabbing',
                         ].join(' ')}
                         style={{
                             x: isMobile ? 0 : dragX,
