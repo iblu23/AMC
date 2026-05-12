@@ -511,34 +511,27 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
 
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-    // Horizontal offset: image centre relative to viewport centre.
-    // Clamp proportionally so far-edge images still animate from the correct side.
-    const modalInitialX =
-        shouldUseTapOrigin && originRect
-            ? clamp(
-                  originRect.left + originRect.width / 2 - snapVpW / 2,
-                  -snapVpW * 0.48,
-                  snapVpW * 0.48
-              )
-            : 0;
+    // x/y DISPLACEMENT IS INTENTIONALLY REMOVED FOR MOBILE.
+    //
+    // The modal always lands at the very top of the screen on mobile (items-start).
+    // Displacing by (imageCenter − vpMidpoint) produces negative Y values whenever
+    // the card appears in the upper half of the visible viewport — which is exactly
+    // where lower-row cards sit after the user has scrolled down to see them.
+    // A negative Y starting offset pushes the modal ABOVE the viewport (not visible)
+    // and it only animates into view from above, which the user perceives as the
+    // modal opening "higher than the card".
+    //
+    // Instead, use a safe constant upward slide (+28 px below final resting position)
+    // that is ALWAYS visible regardless of which card was tapped.  The "anchored to
+    // the card" feeling is preserved exclusively via originX / originY on the scale
+    // transform — making the card grow from the correct screen quadrant without
+    // any risk of clipping or off-screen starting positions.
+    const modalInitialX = 0;
+    const modalInitialY = isMobileViewport ? 28 : 0;
 
-    // Vertical offset: image centre relative to viewport centre.
-    // BUG FIX: was using `* 0.2` (20 % of viewport height) as the reference —
-    // the modal is items-start on mobile, not at 20 % height, so all Y offsets
-    // were systematically wrong. Corrected to `/ 2` (true viewport midpoint).
-    const modalInitialY =
-        shouldUseTapOrigin && originRect
-            ? clamp(
-                  originRect.top + originRect.height / 2 - snapVpH / 2,
-                  -snapVpH * 0.55,
-                  snapVpH * 0.55
-              )
-            : isMobileViewport
-              ? 28
-              : 0;
-
-    // Scale transform origin: percentage of modal surface that aligns with the
-    // tapped image so the scale-up animation visually expands from that direction.
+    // Scale transform origin: fraction of the modal surface that corresponds to
+    // the tapped image's screen position.  This makes the modal visually "grow
+    // from" the direction of the card without displacing it off-screen.
     const tapOriginX =
         shouldUseTapOrigin && originRect
             ? clamp((originRect.left + originRect.width / 2) / snapVpW, 0.08, 0.92)
