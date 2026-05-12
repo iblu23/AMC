@@ -56,14 +56,15 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
         // Store current focus before opening modal
         previousFocusRef.current = document.activeElement;
 
-        // Save current scroll position (needed for mobile restore)
-        scrollYRef.current = window.scrollY;
+        // Save current scroll position - use pageYOffset for iOS Safari compatibility
+        scrollYRef.current = window.pageYOffset || document.documentElement.scrollTop || 0;
 
         // Calculate scrollbar width for desktop compensation
         scrollbarWidthRef.current = window.innerWidth - document.documentElement.clientWidth;
 
         // Store original body styles
         const body = document.body;
+        const html = document.documentElement;
         originalStylesRef.current = {
             position: body.style.position,
             top: body.style.top,
@@ -76,8 +77,15 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
             // MOBILE: Fixed positioning prevents scroll on iOS Safari
             body.style.position = 'fixed';
             body.style.top = `-${scrollYRef.current}px`;
+            body.style.left = '0';
+            body.style.right = '0';
             body.style.width = '100%';
             body.style.overflow = 'hidden';
+            body.style.touchAction = 'none'; // Prevent touch scrolling
+
+            // Also lock html element for iOS Safari
+            html.style.overflow = 'hidden';
+            html.style.touchAction = 'none';
         } else {
             // DESKTOP: Simple overflow hidden preserves centering
             body.style.overflow = 'hidden';
@@ -110,16 +118,29 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
             if (savedStyles) {
                 body.style.position = savedStyles.position;
                 body.style.top = savedStyles.top;
+                body.style.left = '';
+                body.style.right = '';
                 body.style.width = savedStyles.width;
                 body.style.overflow = savedStyles.overflow;
                 body.style.paddingRight = savedStyles.paddingRight;
+                body.style.touchAction = '';
+            }
+
+            // Restore html element styles (mobile only)
+            if (wasMobile) {
+                html.style.overflow = '';
+                html.style.touchAction = '';
             }
 
             // Restore scroll position (mobile only - desktop never changed it)
+            // Use requestAnimationFrame to ensure styles are applied before scrolling
             if (wasMobile) {
-                window.scrollTo({
-                    top: savedScrollY,
-                    behavior: 'auto',
+                requestAnimationFrame(() => {
+                    window.scrollTo({
+                        top: savedScrollY,
+                        left: 0,
+                        behavior: 'auto',
+                    });
                 });
             }
 
@@ -139,17 +160,31 @@ export const usePortalMount = ({ isOpen, onClose, initialFocusRef }: UsePortalMo
 
             if (savedStyles) {
                 const body = document.body;
+                const html = document.documentElement;
+
                 body.style.position = savedStyles.position;
                 body.style.top = savedStyles.top;
+                body.style.left = '';
+                body.style.right = '';
                 body.style.width = savedStyles.width;
                 body.style.overflow = savedStyles.overflow;
                 body.style.paddingRight = savedStyles.paddingRight;
+                body.style.touchAction = '';
+
+                // Restore html element styles (mobile only)
+                if (wasMobile) {
+                    html.style.overflow = '';
+                    html.style.touchAction = '';
+                }
 
                 // Restore scroll position for mobile if needed
                 if (wasMobile) {
-                    window.scrollTo({
-                        top: savedScrollY,
-                        behavior: 'auto',
+                    requestAnimationFrame(() => {
+                        window.scrollTo({
+                            top: savedScrollY,
+                            left: 0,
+                            behavior: 'auto',
+                        });
                     });
                 }
             }
