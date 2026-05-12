@@ -1,0 +1,21 @@
+{
+  "/tmp/chatbot-graphify-input/ChatbotManager.tsx": 1778609142.4931889,
+  "/tmp/chatbot-graphify-input/ChatWidget.tsx": 1778609142.4931889,
+  "/tmp/chatbot-graphify-input/chatbot/index.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/promptBuilder.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/contextProvider.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/types.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/newsDraftParser.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/providerClient.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/chatbotService.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/__tests__/providerClient.test.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/__tests__/promptBuilder.test.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/__tests__/newsDraftParser.test.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/__tests__/contextProvider.test.ts": 1778609142.501189,
+  "/tmp/chatbot-graphify-input/chatbot/status/route.ts": 1778609142.4971888,
+  "/tmp/chatbot-graphify-input/chatbot/message/route.ts": 1778609142.4971888,
+  "/tmp/chatbot-graphify-input/chatbot/message/route.test.ts": 1778609142.4971888,
+  "/tmp/chatbot-graphify-input/chatbot/conversations/route.ts": 1778609142.4971888,
+  "/tmp/chatbot-graphify-input/chatbot/config/route.test.ts": 1778609142.4971888,
+  "/tmp/chatbot-graphify-input/chatbot/config/route.ts": 1778609142.4971888
+}

@@ -1,415 +1,314 @@
-# Graph Report - Procedures Admin Ultra-Deep  (2026-05-02)
+# Graph Report - /home/iblu/AMC/src/components/admin  (2026-05-12)
 
 ## Corpus Check
-- 18 files · ~50,000 words
+- 187 files · ~213,257 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 171 nodes · 137 edges · 54 communities detected
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.8)
+- 754 nodes · 793 edges · 46 communities detected
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Comm0|Comm0]]
-- [[_COMMUNITY_Comm1|Comm1]]
-- [[_COMMUNITY_Comm2|Comm2]]
-- [[_COMMUNITY_Comm3|Comm3]]
-- [[_COMMUNITY_Comm4|Comm4]]
-- [[_COMMUNITY_Comm5|Comm5]]
-- [[_COMMUNITY_Comm6|Comm6]]
-- [[_COMMUNITY_Comm9|Comm9]]
-- [[_COMMUNITY_Comm10|Comm10]]
-- [[_COMMUNITY_Comm11|Comm11]]
-- [[_COMMUNITY_Comm12|Comm12]]
-- [[_COMMUNITY_Comm13|Comm13]]
-- [[_COMMUNITY_Comm15|Comm15]]
-- [[_COMMUNITY_Comm16|Comm16]]
-- [[_COMMUNITY_Comm18|Comm18]]
-- [[_COMMUNITY_Comm19|Comm19]]
-- [[_COMMUNITY_Comm20|Comm20]]
-- [[_COMMUNITY_Comm24|Comm24]]
-- [[_COMMUNITY_Comm25|Comm25]]
-- [[_COMMUNITY_Comm26|Comm26]]
-- [[_COMMUNITY_Comm27|Comm27]]
-- [[_COMMUNITY_Comm28|Comm28]]
-- [[_COMMUNITY_Comm29|Comm29]]
-- [[_COMMUNITY_Comm30|Comm30]]
-- [[_COMMUNITY_Comm31|Comm31]]
-- [[_COMMUNITY_Comm32|Comm32]]
-- [[_COMMUNITY_Comm33|Comm33]]
-- [[_COMMUNITY_Comm34|Comm34]]
-- [[_COMMUNITY_Comm35|Comm35]]
-- [[_COMMUNITY_Comm36|Comm36]]
-- [[_COMMUNITY_Comm37|Comm37]]
-- [[_COMMUNITY_Comm38|Comm38]]
-- [[_COMMUNITY_Comm39|Comm39]]
-- [[_COMMUNITY_Comm40|Comm40]]
-- [[_COMMUNITY_Comm41|Comm41]]
-- [[_COMMUNITY_Comm42|Comm42]]
-- [[_COMMUNITY_Comm43|Comm43]]
-- [[_COMMUNITY_Comm44|Comm44]]
-- [[_COMMUNITY_Comm45|Comm45]]
-- [[_COMMUNITY_Comm46|Comm46]]
-- [[_COMMUNITY_Comm47|Comm47]]
-- [[_COMMUNITY_Comm48|Comm48]]
-- [[_COMMUNITY_Comm49|Comm49]]
-- [[_COMMUNITY_Comm50|Comm50]]
-- [[_COMMUNITY_Comm51|Comm51]]
-- [[_COMMUNITY_Comm52|Comm52]]
-- [[_COMMUNITY_Comm53|Comm53]]
-- [[_COMMUNITY_Comm54|Comm54]]
-- [[_COMMUNITY_Comm55|Comm55]]
-- [[_COMMUNITY_Comm56|Comm56]]
-- [[_COMMUNITY_Comm57|Comm57]]
-- [[_COMMUNITY_Comm58|Comm58]]
-- [[_COMMUNITY_Comm59|Comm59]]
-- [[_COMMUNITY_Comm60|Comm60]]
+- [[_COMMUNITY_Analytics & Observability|Analytics & Observability]]
+- [[_COMMUNITY_Procedure Editor|Procedure Editor]]
+- [[_COMMUNITY_Price Management|Price Management]]
+- [[_COMMUNITY_Local SEO & Reviews|Local SEO & Reviews]]
+- [[_COMMUNITY_News Editor Blocks|News Editor Blocks]]
+- [[_COMMUNITY_News Editor Selection|News Editor Selection]]
+- [[_COMMUNITY_Patient Content|Patient Content]]
+- [[_COMMUNITY_Staff Management|Staff Management]]
+- [[_COMMUNITY_Account Security (MFA)|Account Security (MFA)]]
+- [[_COMMUNITY_Gallery Sections|Gallery Sections]]
+- [[_COMMUNITY_Client Messages|Client Messages]]
+- [[_COMMUNITY_Block List & Sections|Block List & Sections]]
+- [[_COMMUNITY_Staff Certifications|Staff Certifications]]
+- [[_COMMUNITY_Founder Photos|Founder Photos]]
+- [[_COMMUNITY_Subcategory Panel|Subcategory Panel]]
+- [[_COMMUNITY_Admin Dashboard|Admin Dashboard]]
+- [[_COMMUNITY_Session Management|Session Management]]
+- [[_COMMUNITY_News Editor & Agents|News Editor & Agents]]
+- [[_COMMUNITY_Image Management|Image Management]]
+- [[_COMMUNITY_Testimonials|Testimonials]]
+- [[_COMMUNITY_Observability Vitals|Observability Vitals]]
+- [[_COMMUNITY_User Management|User Management]]
+- [[_COMMUNITY_Admin Login|Admin Login]]
+- [[_COMMUNITY_Procedure SEO|Procedure SEO]]
+- [[_COMMUNITY_Procedures Manager|Procedures Manager]]
+- [[_COMMUNITY_Chatbot Manager|Chatbot Manager]]
+- [[_COMMUNITY_Staff SEO|Staff SEO]]
+- [[_COMMUNITY_Price Bulk Ops|Price Bulk Ops]]
+- [[_COMMUNITY_Media Uploader|Media Uploader]]
+- [[_COMMUNITY_Local SEO Hooks|Local SEO Hooks]]
+- [[_COMMUNITY_SEO AI Helpers|SEO AI Helpers]]
+- [[_COMMUNITY_Content SEO Panel|Content SEO Panel]]
+- [[_COMMUNITY_Heading Planner|Heading Planner]]
+- [[_COMMUNITY_Navigation Access|Navigation Access]]
+- [[_COMMUNITY_URL Translations|URL Translations]]
+- [[_COMMUNITY_News Manager|News Manager]]
+- [[_COMMUNITY_Translation Tests|Translation Tests]]
+- [[_COMMUNITY_Procedure Context|Procedure Context]]
+- [[_COMMUNITY_Procedure Media|Procedure Media]]
+- [[_COMMUNITY_Trace Viewer|Trace Viewer]]
+- [[_COMMUNITY_SEO Scoring Adapter|SEO Scoring Adapter]]
+- [[_COMMUNITY_SEO Command Center|SEO Command Center]]
+- [[_COMMUNITY_News Translation Utils|News Translation Utils]]
+- [[_COMMUNITY_Price List SEO Config|Price List SEO Config]]
+- [[_COMMUNITY_Analytics Dashboard View|Analytics Dashboard View]]
+- [[_COMMUNITY_AI Form Fill Button|AI Form Fill Button]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `createBasePricingComponent()` - 5 edges
-2. `normalizeSimplifiedPricingConfig()` - 5 edges
-3. `updateStep()` - 5 edges
-4. `createLocalizedText()` - 4 edges
-5. `createDefaultPricingConfig()` - 4 edges
-6. `update()` - 3 edges
-7. `loadData()` - 3 edges
-8. `buildSection()` - 3 edges
-9. `commit()` - 3 edges
-10. `addSectionFromPreset()` - 3 edges
+1. `parseHtmlToBlocks()` - 18 edges
+2. `execInlineCommand()` - 12 edges
+3. `generateBlockId()` - 12 edges
+4. `round()` - 11 edges
+5. `refreshSecurityState()` - 8 edges
+6. `load()` - 8 edges
+7. `createDefaultPricingConfig()` - 6 edges
+8. `generateSlug()` - 6 edges
+9. `createDoctorPriceFormState()` - 6 edges
+10. `createBasePricingComponent()` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `loadData()` --calls--> `buildDefaultProcedureSections()`  [INFERRED]
-  ProcedureEditor.tsx → /home/iblu/AMC/src/components/admin/ProcedureStructuredSectionsEditor.tsx
-
-## Hyperedges (group relationships)
-- **Data Load Sequence** — loadData, Promise.all, adminApi.getProcedures, adminApi.getProcedureCategories, adminApi.getStaff, withTimeout [EXTRACTED 0.95]
-- **Optimistic Reorder Pattern** — handleCategoryDragEnd, setCategoryOrder, adminApi.reorderProcedureCategories [EXTRACTED 0.95]
-- **Slug Validation Debounce** — slugCheckDebounce, generateSeoSlug, fetch, setSlugCheck [EXTRACTED 0.95]
-- **Retry with Backoff Save** — runSave, onOptimisticChange, adminApi.updateProcedure, setTimeout [EXTRACTED 0.95]
-- **Upload Mode Selection** — uploadFiles, inferUploadMode, uploadResumable, uploadDirect [EXTRACTED 0.95]
-- **Category Cache TTL** — cachedCategories, cacheTimestamp, CACHE_TTL_MS, invalidateProcedureCategoryCache [EXTRACTED 0.95]
-- **Memoization Chain** — orderedManagedSubcategories, filteredProcedures, sectionTranslationFields, integrationSession, primaryAlert [EXTRACTED 0.95]
+- `formatMetric()` --calls--> `round()`  [INFERRED]
+  /home/iblu/AMC/src/components/admin/observability/ObservabilityVitalsDashboard.tsx → /home/iblu/AMC/src/components/admin/observability/ObservabilityReactDashboard.tsx
+- `mapAdditionalCosts()` --calls--> `round()`  [INFERRED]
+  /home/iblu/AMC/src/components/admin/price-manager/PriceManager.tsx → /home/iblu/AMC/src/components/admin/observability/ObservabilityReactDashboard.tsx
+- `MedicalUploadProgress()` --calls--> `round()`  [INFERRED]
+  /home/iblu/AMC/src/components/admin/MedicalUploadProgress.tsx → /home/iblu/AMC/src/components/admin/observability/ObservabilityReactDashboard.tsx
+- `handleProcedureChange()` --calls--> `buildDisplayPriceText()`  [INFERRED]
+  /home/iblu/AMC/src/components/admin/DoctorPriceOverridesManager.tsx → /home/iblu/AMC/src/components/admin/pricingDisplay.ts
+- `handleSaveTotalCount()` --calls--> `round()`  [INFERRED]
+  /home/iblu/AMC/src/components/admin/TestimonialsManager.tsx → /home/iblu/AMC/src/components/admin/observability/ObservabilityReactDashboard.tsx
 
 ## Communities
 
-### Community 0 - "Comm0"
+### Community 0 - "Analytics & Observability"
+Cohesion: 0.05
+Nodes (14): buildForecastComparison(), buildHealthStatuses(), buildKpiCards(), formatDuration(), formatPercent(), alignAttr(), escapeHtml(), serializeBlock() (+6 more)
+
+### Community 1 - "Procedure Editor"
 Cohesion: 0.06
-Nodes (11): ProcedureCategorySelect, ProcedureFieldSuggestions, ProcedureMediaManager, ProcedureSeoFields, addStep(), executeDeleteStep(), generateTempId(), handleImagePickerSelect() (+3 more)
+Nodes (10): addStep(), executeDeleteStep(), generateTempId(), handleImagePickerSelect(), handleStepImageChange(), handleSubmit(), loadData(), removeStepImage() (+2 more)
 
-### Community 1 - "Comm1"
+### Community 2 - "Price Management"
+Cohesion: 0.13
+Nodes (16): createDoctorPriceFormState(), getProcedureDefaultConfig(), handleProcedureChange(), handleSubmit(), openCreateForm(), openEditForm(), mapAdditionalCosts(), saveDoctorAssignments() (+8 more)
+
+### Community 3 - "Local SEO & Reviews"
+Cohesion: 0.09
+Nodes (10): handleSave(), handleDisconnect(), handleSaveSchedule(), setDate(), handleAdd(), handleDelete(), handleSaveEdit(), load() (+2 more)
+
+### Community 4 - "News Editor Blocks"
+Cohesion: 0.21
+Nodes (20): createCode(), createDivider(), createEmbed(), createHeading(), createImage(), createInfoBox(), createList(), createParagraph() (+12 more)
+
+### Community 5 - "News Editor Selection"
+Cohesion: 0.19
+Nodes (16): clearFormatting(), execInlineCommand(), findAncestor(), getActiveFormats(), getCurrentLink(), insertLink(), removeLink(), setFontSize() (+8 more)
+
+### Community 6 - "Patient Content"
+Cohesion: 0.18
+Nodes (11): buildPatientContentHreflangOverrides(), buildPatientContentSchema(), formatJsonForTextarea(), generateSlug(), handleFormatSchemaMarkup(), handleInjectHreflangEverywhere(), handleInjectSchemaMarkup(), handleSave() (+3 more)
+
+### Community 7 - "Staff Management"
+Cohesion: 0.15
+Nodes (10): appendStaffValue(), buildStaffUpdateFormData(), renumberStaffOrder(), extractStaffSchemaMarkup(), handleDelete(), handleEdit(), handleSaveAllChanges(), handleSubmit() (+2 more)
+
+### Community 8 - "Account Security (MFA)"
+Cohesion: 0.28
+Nodes (13): disableTwoFactor(), getMfaActionPayload(), getPrivilegedMfaToken(), handleSubmit(), refreshSecurityState(), refreshTwoFactorStatus(), refreshWebauthnCredentials(), regenerateRecoveryCodes() (+5 more)
+
+### Community 9 - "Gallery Sections"
+Cohesion: 0.21
+Nodes (6): getErrorMessage(), handleCreateSection(), handleDelete(), handleDragEnd(), handleUpload(), loadSections()
+
+### Community 10 - "Client Messages"
+Cohesion: 0.18
+Nodes (3): handleSelectMessage(), handleUpdateStatus(), syncUpdatedMessage()
+
+### Community 11 - "Block List & Sections"
 Cohesion: 0.22
-Nodes (9): handleSubmit(), loadData(), addCustomSection(), addSectionFromPreset(), buildDefaultProcedureSections(), buildSection(), commit(), handleMediaUpload() (+1 more)
+Nodes (7): addCustomSection(), addSectionFromPreset(), buildSection(), commit(), handleMediaUpload(), setSectionUploading(), nextBlockId()
 
-### Community 2 - "Comm2"
-Cohesion: 0.54
-Nodes (6): buildEditorId(), createBasePricingComponent(), createDefaultPricingConfig(), createLocalizedText(), normalizeSimplifiedPricingConfig(), syncBasePricingConfig()
+### Community 12 - "Staff Certifications"
+Cohesion: 0.24
+Nodes (6): deletePhotoRequest(), fetchPhotos(), handleBatchDelete(), handleDrop(), handlePhotoDelete(), handlePhotoUpload()
 
-### Community 3 - "Comm3"
+### Community 13 - "Founder Photos"
+Cohesion: 0.21
+Nodes (4): getErrorMessage(), handleDelete(), handleDragEnd(), handleUpload()
+
+### Community 14 - "Subcategory Panel"
+Cohesion: 0.23
+Nodes (4): areLabelsEqual(), handleCreate(), normalizeDraftLabels(), toDraftLabels()
+
+### Community 15 - "Admin Dashboard"
+Cohesion: 0.25
+Nodes (6): buildLocalizedPath(), handleHashChange(), handleLanguageSwitch(), loadClientMessagesUnreadCount(), loadDashboard(), parseTabFromHash()
+
+### Community 16 - "Session Management"
+Cohesion: 0.24
+Nodes (5): clearSessionClientData(), handleChannelMessage(), handleStorageMessage(), isAuthorizationError(), verifySession()
+
+### Community 18 - "News Editor & Agents"
+Cohesion: 0.25
+Nodes (5): handleSubmit(), loadSnapshot(), parseJsonValue(), toErrorMessage(), NewsArticleEditor()
+
+### Community 19 - "Image Management"
+Cohesion: 0.27
+Nodes (5): getErrorMessage(), handleDelete(), loadCategories(), loadImages(), handlePageChange()
+
+### Community 20 - "Testimonials"
+Cohesion: 0.22
+Nodes (2): handleSync(), loadTestimonials()
+
+### Community 22 - "Observability Vitals"
+Cohesion: 0.22
+Nodes (3): formatMetric(), metricDirection(), statusFromDelta()
+
+### Community 23 - "User Management"
+Cohesion: 0.42
+Nodes (8): getStepUpToken(), handleCreateUser(), handleDeleteUser(), handleResendVerification(), handleTerminateUserSessions(), handleToggleDetails(), loadUsers(), loadUserSessionOverview()
+
+### Community 25 - "Admin Login"
+Cohesion: 0.32
+Nodes (3): formatLoginInfrastructureError(), getDeviceFingerprint(), handleSubmit()
+
+### Community 26 - "Procedure SEO"
 Cohesion: 0.32
 Nodes (3): handleFormatSchemaMarkup(), handleInjectSchemaMarkup(), update()
 
-### Community 4 - "Comm4"
+### Community 28 - "Procedures Manager"
 Cohesion: 0.29
 Nodes (2): _mergeOrderedNames(), normalizeOrderKey()
 
-### Community 5 - "Comm5"
-Cohesion: 0.33
-Nodes (1): ProcedureStructuredSectionsEditor
+### Community 29 - "Chatbot Manager"
+Cohesion: 0.29
+Nodes (2): handleSave(), isChatbotConfigPayload()
 
-### Community 6 - "Comm6"
+### Community 30 - "Staff SEO"
+Cohesion: 0.32
+Nodes (3): handleFormatSchemaMarkup(), handleInjectSchemaMarkup(), update()
+
+### Community 31 - "Price Bulk Ops"
+Cohesion: 0.33
+Nodes (2): handleBulkUpdate(), loadData()
+
+### Community 34 - "Media Uploader"
+Cohesion: 0.47
+Nodes (3): handleDescUpload(), handleDrop(), handleProfileUpload()
+
+### Community 36 - "Local SEO Hooks"
+Cohesion: 0.33
+Nodes (3): useLocalSeoData(), useLocalSeoDerivedMetrics(), useLocalSeoFiltersState()
+
+### Community 37 - "SEO AI Helpers"
+Cohesion: 0.53
+Nodes (4): computeCanonicalFallback(), generatePageSeoWithAi(), stringifyAiJsonPayload(), toAiLang()
+
+### Community 38 - "Content SEO Panel"
+Cohesion: 0.47
+Nodes (3): rowKey(), save(), suggest()
+
+### Community 40 - "Heading Planner"
+Cohesion: 0.4
+Nodes (2): addHeading(), generateId()
+
+### Community 41 - "Navigation Access"
+Cohesion: 0.6
+Nodes (4): canViewAdminNavItem(), filterAdminNavItems(), getAllowedRolesForNavItem(), groupAdminNavItems()
+
+### Community 42 - "URL Translations"
+Cohesion: 0.5
+Nodes (2): rowKey(), saveRow()
+
+### Community 43 - "News Manager"
+Cohesion: 0.5
+Nodes (2): handleVisibilityChange(), refreshNewsList()
+
+### Community 48 - "Translation Tests"
+Cohesion: 0.6
+Nodes (3): renderComponent(), setup(), waitForLoaded()
+
+### Community 49 - "Procedure Context"
 Cohesion: 0.6
 Nodes (3): useProcedureContext(), useProcedureForm(), useProcedureSeo()
 
-### Community 9 - "Comm9"
+### Community 52 - "Procedure Media"
 Cohesion: 0.67
 Nodes (2): formatBytes(), ProcedureMediaManager()
 
-### Community 10 - "Comm10"
-Cohesion: 0.5
-Nodes (4): inferUploadMode, uploadDirect, uploadFiles, uploadResumable
+### Community 54 - "Trace Viewer"
+Cohesion: 0.83
+Nodes (3): detectApiCalls(), detectDbQueries(), summarize()
 
-### Community 11 - "Comm11"
-Cohesion: 0.5
-Nodes (1): useFocusTrap
-
-### Community 12 - "Comm12"
-Cohesion: 0.5
-Nodes (4): ProcedureContext, useProcedureContext, useProcedureForm, useProcedureSeo
-
-### Community 13 - "Comm13"
+### Community 55 - "SEO Scoring Adapter"
 Cohesion: 0.67
-Nodes (1): ProcedureManagerGlassModal
+Nodes (2): buildLocalSeoHreflangSnippet(), getSchemaTypesForEntity()
 
-### Community 15 - "Comm15"
+### Community 57 - "SEO Command Center"
 Cohesion: 0.67
-Nodes (3): latestLoadRequestRef, loadData, withTimeout
+Nodes (2): onHashChange(), parsePanelFromHash()
 
-### Community 16 - "Comm16"
+### Community 60 - "News Translation Utils"
+Cohesion: 0.83
+Nodes (3): buildNewsTranslationStatus(), emptyProgress(), getNewsTranslationTargetLanguages()
+
+### Community 63 - "Price List SEO Config"
 Cohesion: 0.67
-Nodes (3): ProcedureProvider, formData, seoData
+Nodes (2): prettyJson(), stringifyAiJsonPayload()
 
-### Community 18 - "Comm18"
-Cohesion: 1.0
-Nodes (1): ProcedureDesignerModal
+### Community 64 - "Analytics Dashboard View"
+Cohesion: 0.67
+Nodes (2): onKeyDown(), shouldIgnoreShortcut()
 
-### Community 19 - "Comm19"
+### Community 65 - "AI Form Fill Button"
 Cohesion: 1.0
-Nodes (2): buildDefaultProcedureSections, buildSection
-
-### Community 20 - "Comm20"
-Cohesion: 1.0
-Nodes (2): cachedCategories, invalidateProcedureCategoryCache
-
-### Community 24 - "Comm24"
-Cohesion: 1.0
-Nodes (1): ProceduresManager
-
-### Community 25 - "Comm25"
-Cohesion: 1.0
-Nodes (1): CRITICAL_LOAD_TIMEOUT_MS
-
-### Community 26 - "Comm26"
-Cohesion: 1.0
-Nodes (1): SECONDARY_LOAD_TIMEOUT_MS
-
-### Community 27 - "Comm27"
-Cohesion: 1.0
-Nodes (1): handleCategoryDragEnd
-
-### Community 28 - "Comm28"
-Cohesion: 1.0
-Nodes (1): handleSubcategoryDragEnd
-
-### Community 29 - "Comm29"
-Cohesion: 1.0
-Nodes (1): handleProcedureDragEnd
-
-### Community 30 - "Comm30"
-Cohesion: 1.0
-Nodes (1): reorderQueueRef
-
-### Community 31 - "Comm31"
-Cohesion: 1.0
-Nodes (1): orderedManagedSubcategories
-
-### Community 32 - "Comm32"
-Cohesion: 1.0
-Nodes (1): filteredProcedures
-
-### Community 33 - "Comm33"
-Cohesion: 1.0
-Nodes (1): ProcedureEditor
-
-### Community 34 - "Comm34"
-Cohesion: 1.0
-Nodes (1): slugCheckDebounce
-
-### Community 35 - "Comm35"
-Cohesion: 1.0
-Nodes (1): integrationReadinessDebounce
-
-### Community 36 - "Comm36"
-Cohesion: 1.0
-Nodes (1): integrationSession
-
-### Community 37 - "Comm37"
-Cohesion: 1.0
-Nodes (1): sectionTranslationFields
-
-### Community 38 - "Comm38"
-Cohesion: 1.0
-Nodes (1): sectionSourceValues
-
-### Community 39 - "Comm39"
-Cohesion: 1.0
-Nodes (1): runSave
-
-### Community 40 - "Comm40"
-Cohesion: 1.0
-Nodes (1): retryLogic
-
-### Community 41 - "Comm41"
-Cohesion: 1.0
-Nodes (1): validationErrors
-
-### Community 42 - "Comm42"
-Cohesion: 1.0
-Nodes (1): loadAssets
-
-### Community 43 - "Comm43"
-Cohesion: 1.0
-Nodes (1): CHUNK_SIZE_BYTES
-
-### Community 44 - "Comm44"
-Cohesion: 1.0
-Nodes (1): filteredAssets
-
-### Community 45 - "Comm45"
-Cohesion: 1.0
-Nodes (1): analyzeSeo
-
-### Community 46 - "Comm46"
-Cohesion: 1.0
-Nodes (1): buildSeoSentinelReport
-
-### Community 47 - "Comm47"
-Cohesion: 1.0
-Nodes (1): handleAutoGenerate
-
-### Community 48 - "Comm48"
-Cohesion: 1.0
-Nodes (1): handleGenerateSlug
-
-### Community 49 - "Comm49"
-Cohesion: 1.0
-Nodes (1): schemaMarkupValidation
-
-### Community 50 - "Comm50"
-Cohesion: 1.0
-Nodes (1): handleMediaUpload
-
-### Community 51 - "Comm51"
-Cohesion: 1.0
-Nodes (1): CACHE_TTL_MS
-
-### Community 52 - "Comm52"
-Cohesion: 1.0
-Nodes (1): ProcedureImagePicker
-
-### Community 53 - "Comm53"
-Cohesion: 1.0
-Nodes (1): loadImages
-
-### Community 54 - "Comm54"
-Cohesion: 1.0
-Nodes (1): loadCategories
-
-### Community 55 - "Comm55"
-Cohesion: 1.0
-Nodes (1): filteredImages
-
-### Community 56 - "Comm56"
-Cohesion: 1.0
-Nodes (1): onSyncDraft
-
-### Community 57 - "Comm57"
-Cohesion: 1.0
-Nodes (1): primaryAlert
-
-### Community 58 - "Comm58"
-Cohesion: 1.0
-Nodes (1): isDirty
-
-### Community 59 - "Comm59"
-Cohesion: 1.0
-Nodes (1): triggerAutoSave
-
-### Community 60 - "Comm60"
-Cohesion: 1.0
-Nodes (1): blurDebounce
+Nodes (2): buildAIPayload(), handleFill()
 
 ## Knowledge Gaps
-- **58 isolated node(s):** `ProceduresManager`, `withTimeout`, `CRITICAL_LOAD_TIMEOUT_MS`, `SECONDARY_LOAD_TIMEOUT_MS`, `handleCategoryDragEnd` (+53 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Comm4`** (8 nodes): `ensureArray()`, `getProcedureSaveErrorMessage()`, `getReorderErrorMessage()`, `if()`, `_mergeOrderedNames()`, `normalizeOrderKey()`, `ProceduresManager.tsx`, `withTimeout()`
+- **Thin community `Testimonials`** (10 nodes): `handleDelete()`, `handleEdit()`, `handleNew()`, `handleSubmit()`, `handleSync()`, `handleToggleVisibility()`, `handleTranslate()`, `loadSettings()`, `loadTestimonials()`, `TestimonialsManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm5`** (6 nodes): `ProcedureStructuredSectionsEditor`, `listValue()`, `normalizeProcedureFaqLocale()`, `parseList()`, `ProcedureFaqModuleEditor.tsx`, `updateFaqModule()`
+- **Thin community `Procedures Manager`** (8 nodes): `ensureArray()`, `getProcedureSaveErrorMessage()`, `getReorderErrorMessage()`, `if()`, `_mergeOrderedNames()`, `normalizeOrderKey()`, `ProceduresManager.tsx`, `withTimeout()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm9`** (4 nodes): `ProcedureMediaManager.tsx`, `formatBytes()`, `inferUploadMode()`, `ProcedureMediaManager()`
+- **Thin community `Chatbot Manager`** (8 nodes): `handleClearConversations()`, `handleResetAssistantPrompt()`, `handleResetPrompt()`, `handleSave()`, `handleTestResponse()`, `isChatbotConfigPayload()`, `loadConversations()`, `ChatbotManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm11`** (4 nodes): `ProcedureManagerGlassModal.tsx`, `handler()`, `ProcedureManagerLoadingSkeleton()`, `useFocusTrap`
+- **Thin community `Price Bulk Ops`** (7 nodes): `handleBulkPriceChange()`, `handleBulkUpdate()`, `handleOpenBulkUpdate()`, `handleSaveExchangeRates()`, `handleSaveRateSettings()`, `loadData()`, `PriceManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm13`** (3 nodes): `ProcedureManagerGlassModal`, `ProcedureDesignerModal()`, `ProcedureDesignerModal.tsx`
+- **Thin community `Heading Planner`** (6 nodes): `addHeading()`, `generateId()`, `hasKeyword()`, `removeHeading()`, `updateHeading()`, `HeadingPlanner.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm18`** (2 nodes): `ProcedureDesignerModal`, `ProcedureDesignerModal.test.tsx`
+- **Thin community `URL Translations`** (5 nodes): `normalizeSlug()`, `rowKey()`, `saveAllChanged()`, `saveRow()`, `UrlTranslationsManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm19`** (2 nodes): `buildDefaultProcedureSections`, `buildSection`
+- **Thin community `News Manager`** (5 nodes): `handleVisibilityChange()`, `hasSeo()`, `refreshNewsList()`, `resolvePreviewImage()`, `NewsManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm20`** (2 nodes): `cachedCategories`, `invalidateProcedureCategoryCache`
+- **Thin community `Procedure Media`** (4 nodes): `formatBytes()`, `inferUploadMode()`, `ProcedureMediaManager()`, `ProcedureMediaManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm24`** (1 nodes): `ProceduresManager`
+- **Thin community `SEO Scoring Adapter`** (4 nodes): `seoScoringAdapter.ts`, `buildLocalSeoHreflangSnippet()`, `getSchemaTypesForEntity()`, `validateLocalSeoSchema()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm25`** (1 nodes): `CRITICAL_LOAD_TIMEOUT_MS`
+- **Thin community `SEO Command Center`** (4 nodes): `SeoCommandCenter.tsx`, `onHashChange()`, `parsePanelFromHash()`, `setPanelHash()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm26`** (1 nodes): `SECONDARY_LOAD_TIMEOUT_MS`
+- **Thin community `Price List SEO Config`** (4 nodes): `PriceListSeoConfig.tsx`, `extractLocale()`, `prettyJson()`, `stringifyAiJsonPayload()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm27`** (1 nodes): `handleCategoryDragEnd`
+- **Thin community `Analytics Dashboard View`** (4 nodes): `AnalyticsDashboardView.tsx`, `onKeyDown()`, `shouldIgnoreShortcut()`, `toggleSection()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm28`** (1 nodes): `handleSubcategoryDragEnd`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm29`** (1 nodes): `handleProcedureDragEnd`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm30`** (1 nodes): `reorderQueueRef`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm31`** (1 nodes): `orderedManagedSubcategories`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm32`** (1 nodes): `filteredProcedures`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm33`** (1 nodes): `ProcedureEditor`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm34`** (1 nodes): `slugCheckDebounce`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm35`** (1 nodes): `integrationReadinessDebounce`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm36`** (1 nodes): `integrationSession`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm37`** (1 nodes): `sectionTranslationFields`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm38`** (1 nodes): `sectionSourceValues`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm39`** (1 nodes): `runSave`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm40`** (1 nodes): `retryLogic`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm41`** (1 nodes): `validationErrors`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm42`** (1 nodes): `loadAssets`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm43`** (1 nodes): `CHUNK_SIZE_BYTES`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm44`** (1 nodes): `filteredAssets`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm45`** (1 nodes): `analyzeSeo`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm46`** (1 nodes): `buildSeoSentinelReport`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm47`** (1 nodes): `handleAutoGenerate`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm48`** (1 nodes): `handleGenerateSlug`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm49`** (1 nodes): `schemaMarkupValidation`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm50`** (1 nodes): `handleMediaUpload`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm51`** (1 nodes): `CACHE_TTL_MS`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm52`** (1 nodes): `ProcedureImagePicker`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm53`** (1 nodes): `loadImages`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm54`** (1 nodes): `loadCategories`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm55`** (1 nodes): `filteredImages`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm56`** (1 nodes): `onSyncDraft`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm57`** (1 nodes): `primaryAlert`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm58`** (1 nodes): `isDirty`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm59`** (1 nodes): `triggerAutoSave`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Comm60`** (1 nodes): `blurDebounce`
+- **Thin community `AI Form Fill Button`** (3 nodes): `buildAIPayload()`, `handleFill()`, `AIFormFillButton.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `loadData()` connect `Comm1` to `Comm0`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **Why does `ProcedureStructuredSectionsEditor` connect `Comm5` to `Comm0`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
-- **What connects `ProceduresManager`, `withTimeout`, `CRITICAL_LOAD_TIMEOUT_MS` to the rest of the system?**
-  _58 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Comm0` be split into smaller, more focused modules?**
+- **Why does `round()` connect `Analytics & Observability` to `Price Management`, `Observability Vitals`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `mapAdditionalCosts()` connect `Price Management` to `Analytics & Observability`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Are the 10 inferred relationships involving `parseHtmlToBlocks()` (e.g. with `createParagraph()` and `createInfoBox()`) actually correct?**
+  _`parseHtmlToBlocks()` has 10 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 10 inferred relationships involving `round()` (e.g. with `MedicalUploadProgress()` and `handleSaveTotalCount()`) actually correct?**
+  _`round()` has 10 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Analytics & Observability` be split into smaller, more focused modules?**
+  _Cohesion score 0.05 - nodes in this community are weakly interconnected._
+- **Should `Procedure Editor` be split into smaller, more focused modules?**
   _Cohesion score 0.06 - nodes in this community are weakly interconnected._
+- **Should `Price Management` be split into smaller, more focused modules?**
+  _Cohesion score 0.13 - nodes in this community are weakly interconnected._

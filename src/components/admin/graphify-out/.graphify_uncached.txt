@@ -1,2 +1,0 @@
-/home/iblu/AMC/src/components/admin/procedure-manager-modal/PROCEDURE_MANAGER_MODAL_SPEC.md
-/home/iblu/AMC/src/components/admin/procedure-manager-modal/PROCEDURE_MANAGER_MODAL_QA.md
