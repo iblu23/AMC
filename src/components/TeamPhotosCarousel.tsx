@@ -1,6 +1,7 @@
 'use client';
 
-import { lazy, memo, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import { memo, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence, LayoutGroup, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -19,9 +20,10 @@ import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/pe
 const AUTOPLAY_MS = 5600;
 const DRAG_THRESHOLD = 52;
 
-const GalleryModal = lazy(() =>
-    import('./GalleryModal').then((mod) => ({ default: mod.GalleryModal }))
-);
+const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
+    ssr: false,
+    loading: () => null,
+});
 
 export interface TeamPhotosCarouselProps {
     localizeHref: (href: string) => string;
@@ -459,16 +461,14 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
             </div>
 
             {selectedIndex !== null && (
-                <Suspense fallback={null}>
-                    <GalleryModal
-                        images={images.map((image) => image.url)}
-                        imageAlts={images.map((image) => image.alt)}
-                        initialIndex={selectedIndex}
-                        isOpen={true}
-                        sharedLayoutPrefix="team-gallery-image"
-                        onClose={() => setSelectedIndex(null)}
-                    />
-                </Suspense>
+                <GalleryModal
+                    images={images.map((image) => image.url)}
+                    imageAlts={images.map((image) => image.alt)}
+                    initialIndex={selectedIndex}
+                    isOpen={true}
+                    sharedLayoutPrefix="team-gallery-image"
+                    onClose={() => setSelectedIndex(null)}
+                />
             )}
         </LayoutGroup>
     );
