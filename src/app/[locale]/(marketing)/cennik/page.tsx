@@ -22,6 +22,9 @@ import { PriceListWebVitalsDebugPortalClient } from './PriceListWebVitalsDebugPo
 import { PriceListWebVitalsClient } from '@/components/performance/PriceListWebVitalsClient';
 import PriceListServer from './_PriceListServer';
 
+// ISR: prices can change — revalidate every 5 min; on-demand via revalidateTag('prices')
+export const revalidate = 300;
+
 const PRICE_LIST_METADATA: Record<
     string,
     {

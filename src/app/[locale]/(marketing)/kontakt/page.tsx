@@ -8,6 +8,9 @@ import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
+// ISR: contact details change rarely — revalidate hourly
+export const revalidate = 3600;
+
 const ContactComponent = dynamic(() => import('@/components/Contact'));
 
 export async function generateMetadata({

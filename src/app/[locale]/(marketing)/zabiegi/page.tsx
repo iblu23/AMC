@@ -13,6 +13,10 @@ import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { QueryProviders } from '@/app/providers/QueryProviders';
 import { STALE } from '@/lib/queryClient';
+
+// ISR: procedure list changes infrequently — revalidate every 5 min
+export const revalidate = 300;
+
 import {
     listProceduresInService,
     listCategoriesInService,
@@ -31,9 +35,7 @@ function getCachedProcedureListing(locale: string) {
             Promise.all([
                 listProceduresInService(locale, true),
                 listCategoriesInService(true),
-            ]).then(
-                ([procedures, categories]) => ({ procedures, categories })
-            ),
+            ]).then(([procedures, categories]) => ({ procedures, categories })),
         ['procedures-listing', locale],
         { revalidate: 300, tags: ['procedures'] }
     );

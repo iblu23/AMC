@@ -13,13 +13,20 @@ import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medical
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
-import { normalizeContentImageSources, normalizeImageUrl, type NewsArticlePublic } from '@/lib/newsContent';
+import {
+    normalizeContentImageSources,
+    normalizeImageUrl,
+    type NewsArticlePublic,
+} from '@/lib/newsContent';
 import { listNewsInService } from '@/server/services/newsService';
 import NewsClient from '@/components/NewsClient';
 import TestimonialsClient from '@/components/TestimonialsClient';
 import { db } from '@/db/drizzle';
 import { contentTranslations, siteSettings, testimonials } from '@/db/schema';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+
+// ISR: our-center content changes infrequently — revalidate every 5 min
+export const revalidate = 300;
 
 const Services = dynamic(() => import('@/components/Services'));
 
@@ -36,7 +43,10 @@ function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
     const normalizedContent = normalizeContentImageSources(article.content || '');
     const normalizedExcerpt = article.excerpt?.trim()
         ? article.excerpt
-        : normalizedContent.replace(/<[^>]+>/g, '').trim().slice(0, 220);
+        : normalizedContent
+              .replace(/<[^>]+>/g, '')
+              .trim()
+              .slice(0, 220);
     return {
         ...article,
         content: normalizedContent,
@@ -93,8 +103,12 @@ function getCachedOurCenterTestimonials(locale: string) {
                     rating: row.rating,
                     procedure_name: row.procedureName ?? undefined,
                     doctor_name: row.doctorName ?? undefined,
-                    review_date: reviewRaw instanceof Date ? reviewRaw.toISOString() : row.reviewDate,
-                    created_at: createdAtRaw instanceof Date ? createdAtRaw.toISOString() : String(row.createdAt),
+                    review_date:
+                        reviewRaw instanceof Date ? reviewRaw.toISOString() : row.reviewDate,
+                    created_at:
+                        createdAtRaw instanceof Date
+                            ? createdAtRaw.toISOString()
+                            : String(row.createdAt),
                 };
             });
 
@@ -163,32 +177,38 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { locale } = await params;
     const override = await loadPageSeoOverride('nasze-centrum', locale);
-    return generatePageMetadata(applyPageSeoOverride({
-        title: 'About Art Medical Center – Our Clinic & Mission',
-        description:
-            'Discover Art Medical Center AMC in Szczecin, a plastic surgery and aesthetic medicine clinic founded by Dr. Artur Śliwiński with modern facilities and expert care.',
-        canonical: '/nasze-centrum',
-        keywords: [
-            'Art Medical Center',
-            'plastic surgery clinic Szczecin',
-            'about AMC',
-            'klinika chirurgii plastycznej',
-        ],
-        medical: {
-            contentType: 'MedicalClinicPage',
-        },
-        locale,
-    }, override));
+    return generatePageMetadata(
+        applyPageSeoOverride(
+            {
+                title: 'About Art Medical Center – Our Clinic & Mission',
+                description:
+                    'Discover Art Medical Center AMC in Szczecin, a plastic surgery and aesthetic medicine clinic founded by Dr. Artur Śliwiński with modern facilities and expert care.',
+                canonical: '/nasze-centrum',
+                keywords: [
+                    'Art Medical Center',
+                    'plastic surgery clinic Szczecin',
+                    'about AMC',
+                    'klinika chirurgii plastycznej',
+                ],
+                medical: {
+                    contentType: 'MedicalClinicPage',
+                },
+                locale,
+            },
+            override
+        )
+    );
 }
 
 const schemas = [buildMedicalClinicSchema(), buildOrganizationSchema()];
 
 export default async function OurCenterPage() {
-    const [cspNonce, initialNews, { testimonials: initialTestimonials, totalReviewCount }] = await Promise.all([
-        headers().then((h) => h.get('x-csp-nonce') ?? undefined),
-        getOurCenterNews(),
-        getOurCenterTestimonials(),
-    ]);
+    const [cspNonce, initialNews, { testimonials: initialTestimonials, totalReviewCount }] =
+        await Promise.all([
+            headers().then((h) => h.get('x-csp-nonce') ?? undefined),
+            getOurCenterNews(),
+            getOurCenterTestimonials(),
+        ]);
 
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">

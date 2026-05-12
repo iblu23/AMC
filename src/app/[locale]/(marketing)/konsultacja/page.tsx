@@ -6,6 +6,9 @@ import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 
+// ISR: consultation page is mostly static — revalidate hourly
+export const revalidate = 3600;
+
 export async function generateMetadata({
     params,
 }: {
@@ -17,19 +20,24 @@ export async function generateMetadata({
         loadPageSeoOverride('konsultacja', locale),
     ]);
 
-    return generatePageMetadata(applyPageSeoOverride({
-        title: t('title'),
-        description: t('description'),
-        canonical: '/konsultacja',
-        keywords: [
-            'consultation',
-            'plastic surgery consultation',
-            'schedule appointment',
-            'konsultacja',
-            'konsultacja chirurgia plastyczna',
-        ],
-        locale,
-    }, override));
+    return generatePageMetadata(
+        applyPageSeoOverride(
+            {
+                title: t('title'),
+                description: t('description'),
+                canonical: '/konsultacja',
+                keywords: [
+                    'consultation',
+                    'plastic surgery consultation',
+                    'schedule appointment',
+                    'konsultacja',
+                    'konsultacja chirurgia plastyczna',
+                ],
+                locale,
+            },
+            override
+        )
+    );
 }
 
 export default function KonsultacjaPage() {

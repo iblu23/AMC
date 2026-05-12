@@ -9,6 +9,9 @@ import { applyPageSeoOverride } from '@/lib/pageSeoOverrides';
 import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
 import { serializeJsonLd } from '@/lib/jsonLd';
 
+// ISR: gallery content changes infrequently — revalidate hourly
+export const revalidate = 3600;
+
 const GallerySection = dynamic(() => import('@/components/Gallery3D'));
 
 export async function generateMetadata({

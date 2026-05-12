@@ -43,7 +43,16 @@ export const ROUTE_PERFORMANCE_BUDGETS = {
     '/services': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/contact': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/konsultacja': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/konsultacje': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/cennik': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    // Primary navigation pages
+    '/nasze-centrum': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/zespol': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/zabiegi': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/dla-pacjentow': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/aktualnosci': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/galeria': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/kontakt': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/admin/observability/overview': { lcpMs: 2200, inpMs: 200, cls: 0.08 },
 } as const;
 
@@ -267,6 +276,151 @@ const nextConfig: NextConfig = {
                     {
                         key: 'x-route-performance-budget',
                         value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/cennik'].cls}`,
+                    },
+                ],
+            },
+            // ── Primary navigation pages — performance budgets ────────────────
+            {
+                source: '/nasze-centrum',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/nasze-centrum'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/nasze-centrum'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/nasze-centrum'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/nasze-centrum',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/nasze-centrum'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/nasze-centrum'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/nasze-centrum'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/zespol',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/zespol'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/zespol'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/zespol'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/zespol',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/zespol'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/zespol'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/zespol'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/zabiegi',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/zabiegi'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/zabiegi'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/zabiegi'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/zabiegi',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/zabiegi'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/zabiegi'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/zabiegi'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/dla-pacjentow',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/dla-pacjentow'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/dla-pacjentow'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/dla-pacjentow'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/dla-pacjentow',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/dla-pacjentow'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/dla-pacjentow'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/dla-pacjentow'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/aktualnosci',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/aktualnosci'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/aktualnosci'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/aktualnosci'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/aktualnosci',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/aktualnosci'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/aktualnosci'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/aktualnosci'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/galeria',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/galeria'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/galeria'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/galeria'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/galeria',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/galeria'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/galeria'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/galeria'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/kontakt',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/kontakt'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/kontakt'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/kontakt'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/kontakt',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/kontakt'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/kontakt'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/kontakt'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/konsultacje',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacje'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacje'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/konsultacje'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/konsultacje',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacje'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacje'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/konsultacje'].cls}`,
                     },
                 ],
             },
