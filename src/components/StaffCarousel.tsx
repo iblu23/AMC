@@ -26,6 +26,8 @@ export interface StaffCardOriginRect {
 interface StaffCarouselProps {
     specialists: StaffMember[];
     onSelectStaff: (member: StaffMember, originRect?: StaffCardOriginRect) => void;
+    /** Called on first pointer-enter over any card — use to preload the modal chunk. */
+    onMemberHover?: (member: StaffMember) => void;
 }
 
 // Premium portrait card with glassmorphism and refined animations
@@ -33,10 +35,12 @@ const PortraitCard = ({
     member,
     index,
     onSelectStaff,
+    onMemberHover,
 }: {
     member: StaffMember;
     index: number;
     onSelectStaff: (member: StaffMember, originRect?: StaffCardOriginRect) => void;
+    onMemberHover?: (member: StaffMember) => void;
 }) => {
     const getStaffLayoutKey = (staff: StaffMember) =>
         staff.slug || (staff.id ? String(staff.id) : staff.name.toLowerCase().replace(/\s+/g, '-'));
@@ -88,6 +92,7 @@ const PortraitCard = ({
             {/* Premium Glass Card Container */}
             <div
                 className="premium-staff-card relative cursor-pointer mx-auto group"
+                onPointerEnter={() => onMemberHover?.(member)}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
                 onClick={() => {
@@ -233,7 +238,11 @@ const PortraitCard = ({
     );
 };
 
-export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
+export const StaffCarousel = ({
+    specialists,
+    onSelectStaff,
+    onMemberHover,
+}: StaffCarouselProps) => {
     return (
         <div data-bp="team-carousel" className="w-full mx-auto relative py-12 bg-transparent">
             {/* CSS for premium card animations */}
@@ -262,6 +271,7 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                         member={member}
                         index={index}
                         onSelectStaff={onSelectStaff}
+                        onMemberHover={onMemberHover}
                     />
                 ))}
             </div>

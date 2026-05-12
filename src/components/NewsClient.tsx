@@ -12,6 +12,14 @@ import { SharedElement } from './motion/SharedElement';
 
 const NewsModal = lazy(() => import('./NewsModal').then((mod) => ({ default: mod.NewsModal })));
 
+// Module-level flag: preload the NewsModal chunk once and never again.
+let _newsModalChunkPrefetched = false;
+function preloadNewsModalChunk(): void {
+    if (_newsModalChunkPrefetched) return;
+    _newsModalChunkPrefetched = true;
+    void import('./NewsModal');
+}
+
 const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 
 /* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
@@ -31,6 +39,9 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
     const loading = false;
     const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
+    // Warm-standby: keep last article so NewsModal stays in the tree after close.
+    const lastArticleRef = useRef<NewsArticlePublic | null>(null);
+    const [hasEverOpened, setHasEverOpened] = useState(false);
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
     const { shouldReduceAnimations } = usePerformanceMode();
@@ -437,7 +448,12 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                             }
                                             className="flex-shrink-0 px-2 md:px-2.5 group relative cursor-pointer"
                                             style={{ width: `${100 / itemsPerView}%` }}
-                                            onClick={() => setSelectedItem(article)}
+                                            onPointerEnter={() => preloadNewsModalChunk()}
+                                            onClick={() => {
+                                                lastArticleRef.current = article;
+                                                setHasEverOpened(true);
+                                                setSelectedItem(article);
+                                            }}
                                         >
                                             {/* Outer ambient glow — plum/champagne colour, appears on hover */}
                                             <div
@@ -727,11 +743,18 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                         </div>
                     )}
 
-                    {selectedItem && (
+                    {hasEverOpened && (
                         <Suspense fallback={null}>
                             <NewsModal
-                                article={selectedItem}
-                                sharedLayoutKey={getNewsLayoutKey(selectedItem)}
+                                article={selectedItem ?? lastArticleRef.current}
+                                open={!!selectedItem}
+                                sharedLayoutKey={
+                                    (selectedItem ?? lastArticleRef.current)
+                                        ? getNewsLayoutKey(
+                                              (selectedItem ?? lastArticleRef.current)!
+                                          )
+                                        : undefined
+                                }
                                 onClose={() => setSelectedItem(null)}
                             />
                         </Suspense>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import {
@@ -72,6 +72,8 @@ interface StaffModalProps {
     selectedItem: StaffMember | null;
     onClose: () => void;
     originRect?: StaffModalOriginRect | null;
+    /** When false the modal plays its exit animation (warm-standby support). Defaults to !!selectedItem. */
+    open?: boolean;
 }
 
 interface DescPhoto {
@@ -362,9 +364,21 @@ const GlassCard = ({
 /* ═══════════════════════════════════════════════════════════════════════════════
    STAFF MODAL — main component
    ═══════════════════════════════════════════════════════════════════════════════ */
-export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffModalProps) => {
+export const StaffModal = ({
+    selectedItem,
+    onClose,
+    originRect = null,
+    open: openProp,
+}: StaffModalProps) => {
     const { t } = useTranslation();
-    const [mounted, setMounted] = useState(false);
+    // useSyncExternalStore: returns false on server, true synchronously on first client render —
+    // eliminates the useState(false)+useEffect tick that delayed portal creation.
+    const mounted = useSyncExternalStore(
+        (_cb) => () => {},
+        () => true,
+        () => false
+    );
+    const resolvedOpen = openProp !== undefined ? openProp : !!selectedItem;
     const [showCertifications, setShowCertifications] = useState(false);
     const [rotatingImages, setRotatingImages] = useState<string[]>([]);
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -408,11 +422,6 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
     );
 
     useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    useEffect(() => {
-        if (!mounted) return;
         const updateViewportSize = () => {
             setViewportSize({
                 width: window.innerWidth || 0,
@@ -426,7 +435,7 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
             window.removeEventListener('resize', updateViewportSize);
             window.removeEventListener('orientationchange', updateViewportSize);
         };
-    }, [mounted]);
+    }, []);
 
     useEffect(() => {
         if (!selectedItem) return;
@@ -506,7 +515,7 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
         return () => cancelAnimationFrame(raf2);
     }, [selectedItem]);
 
-    if (!selectedItem || !mounted) return null;
+    if (!mounted || !selectedItem) return null;
 
     const normalizeList = (items?: string[]) =>
         (items ?? []).map((i) => i?.trim()).filter((i): i is string => Boolean(i));
@@ -586,905 +595,939 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
 
     return createPortal(
         <AnimatePresence>
-            <motion.div
-                key={`staff-modal-overlay-${selectedItem.id ?? selectedItem.name}`}
-                data-bp="team-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-label={selectedItem.name}
-                className={`fixed inset-0 z-[9999] overflow-hidden ${
-                    showCertifications ? 'pointer-events-none' : ''
-                }`}
-                style={{ isolation: 'isolate' } as React.CSSProperties}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.32, ease: 'easeOut' }}
-            >
-                {/* ── L0: Backdrop — cinematic plum vignette ── */}
-                <div
-                    data-testid="staff-modal-backdrop"
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(ellipse at 50% 28%, rgba(63,33,46,0.78) 0%, rgba(18,8,14,0.93) 100%)',
-                        backdropFilter: 'blur(14px) saturate(1.2)',
-                        WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
-                    }}
-                />
-                {/* Ambient light halos */}
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        background: [
-                            'radial-gradient(ellipse at 14% 12%, rgba(174,145,157,0.10) 0%, transparent 38%)',
-                            'radial-gradient(ellipse at 86% 84%, rgba(134,104,119,0.08) 0%, transparent 36%)',
-                            'radial-gradient(ellipse at 50% 100%, rgba(206,163,120,0.05) 0%, transparent 30%)',
-                            'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 24%)',
-                        ].join(', '),
-                    }}
-                />
-
-                {/* ── Scroll container + centering wrapper ── */}
-                <div
-                    ref={scrollContainerRef}
-                    data-testid="staff-modal-scroll-container"
-                    className="absolute inset-0 overflow-y-auto overscroll-contain"
-                    onClick={onClose}
-                    style={{ touchAction: 'pan-y' }}
+            {resolvedOpen && (
+                <motion.div
+                    key={`staff-modal-overlay-${selectedItem.id ?? selectedItem.name}`}
+                    data-bp="team-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={selectedItem.name}
+                    className={`fixed inset-0 z-[9999] overflow-hidden ${
+                        showCertifications ? 'pointer-events-none' : ''
+                    }`}
+                    style={{ isolation: 'isolate' } as React.CSSProperties}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.32, ease: 'easeOut' }}
                 >
+                    {/* ── L0: Backdrop — cinematic plum vignette ── */}
                     <div
-                        data-testid="staff-modal-centering-wrapper"
-                        className="flex min-h-full items-start sm:items-center justify-center p-3 sm:p-5 lg:p-8"
-                        style={
-                            {
-                                paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
-                                paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
-                            } as React.CSSProperties
-                        }
+                        data-testid="staff-modal-backdrop"
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at 50% 28%, rgba(63,33,46,0.78) 0%, rgba(18,8,14,0.93) 100%)',
+                            backdropFilter: 'blur(14px) saturate(1.2)',
+                            WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+                        }}
+                    />
+                    {/* Ambient light halos */}
+                    <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                            background: [
+                                'radial-gradient(ellipse at 14% 12%, rgba(174,145,157,0.10) 0%, transparent 38%)',
+                                'radial-gradient(ellipse at 86% 84%, rgba(134,104,119,0.08) 0%, transparent 36%)',
+                                'radial-gradient(ellipse at 50% 100%, rgba(206,163,120,0.05) 0%, transparent 30%)',
+                                'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 24%)',
+                            ].join(', '),
+                        }}
+                    />
+
+                    {/* ── Scroll container + centering wrapper ── */}
+                    <div
+                        ref={scrollContainerRef}
+                        data-testid="staff-modal-scroll-container"
+                        className="absolute inset-0 overflow-y-auto overscroll-contain"
+                        onClick={onClose}
+                        style={{ touchAction: 'pan-y' }}
                     >
-                        {/* ════════════════════════════════════════════════
+                        <div
+                            data-testid="staff-modal-centering-wrapper"
+                            className="flex min-h-full items-start sm:items-center justify-center p-3 sm:p-5 lg:p-8"
+                            style={
+                                {
+                                    paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+                                    paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+                                } as React.CSSProperties
+                            }
+                        >
+                            {/* ════════════════════════════════════════════════
                             MODAL CONTAINER — 6-layer glass architecture
                         ════════════════════════════════════════════════ */}
-                        <motion.div
-                            data-testid="staff-modal-container"
-                            initial={{
-                                opacity: 0,
-                                scale: shouldUseTapOrigin ? 0.82 : 0.96,
-                                x: modalInitialX,
-                                y: modalInitialY,
-                            }}
-                            animate={{
-                                opacity: 1,
-                                scale: 1,
-                                x: 0,
-                                y: 0,
-                                transition: {
-                                    duration: shouldUseTapOrigin ? 0.44 : 0.5,
-                                    ease: heroEase,
-                                },
-                            }}
-                            exit={{
-                                opacity: 0,
-                                scale: 0.98,
-                                y: 12,
-                                transition: { duration: 0.24, ease: 'easeOut' },
-                            }}
-                            className="relative w-full max-w-5xl flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
-                            onClick={(e) => e.stopPropagation()}
-                            style={{
-                                // Transform origin makes scale expand FROM the tapped image direction.
-                                originX: tapOriginX,
-                                originY: tapOriginY,
-                                willChange: 'transform, opacity',
-                                WebkitBackfaceVisibility: 'hidden',
-                                backfaceVisibility: 'hidden',
-                                // Height constraints declared directly as inline style (NOT via a
-                                // <style> block) so they are applied deterministically in both dev
-                                // and production builds.  React 19 + Next.js production builds can
-                                // hoist / deduplicate portal-injected <style> tags, causing
-                                // selector-based rules like max-height to be silently dropped.
-                                minHeight: 'min(560px, 90vh)',
-                                // On mobile viewports the modal should expand freely (full-page
-                                // sheet feel); max-height is only needed on sm+ where the modal
-                                // floats as a centred overlay inside the viewport.
-                                ...(isMobileViewport ? {} : { maxHeight: '92vh' }),
-                            }}
-                        >
-                            {/* L0: Ambient glow halo */}
-                            <div
-                                className="absolute -inset-1 rounded-[2.25rem] sm:rounded-[2.75rem] pointer-events-none"
-                                style={{
-                                    boxShadow: [
-                                        '0 0 80px -20px rgba(174,145,157,0.18)',
-                                        '0 0 160px -40px rgba(63,33,46,0.10)',
-                                    ].join(', '),
+                            <motion.div
+                                data-testid="staff-modal-container"
+                                initial={{
+                                    opacity: 0,
+                                    scale: shouldUseTapOrigin ? 0.82 : 0.96,
+                                    x: modalInitialX,
+                                    y: modalInitialY,
                                 }}
-                            />
-
-                            {/* L1: Gradient border shell */}
-                            <div
-                                className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] pointer-events-none"
-                                style={{ background: MODAL_BORDER, padding: '1px' }}
-                            />
-
-                            {/* L2: Outer edge — 0.5px white translucent */}
-                            <div
-                                className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] pointer-events-none"
-                                style={{
-                                    boxShadow: [
-                                        '0 64px 128px -28px rgba(63,33,46,0.56)',
-                                        '0 20px 48px -14px rgba(63,33,46,0.28)',
-                                        '0 0 0 0.5px rgba(255,255,255,0.18)',
-                                        'inset 0 0.5px 0 rgba(255,255,255,0.32)',
-                                    ].join(', '),
+                                animate={{
+                                    opacity: 1,
+                                    scale: 1,
+                                    x: 0,
+                                    y: 0,
+                                    transition: {
+                                        duration: shouldUseTapOrigin ? 0.44 : 0.5,
+                                        ease: heroEase,
+                                    },
                                 }}
-                            />
-
-                            {/* L3: Main frosted glass surface */}
-                            <div
-                                className="relative flex flex-col min-h-0 flex-1 rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
+                                exit={{
+                                    opacity: 0,
+                                    scale: 0.98,
+                                    y: 12,
+                                    transition: { duration: 0.24, ease: 'easeOut' },
+                                }}
+                                className="relative w-full max-w-5xl flex flex-col rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
+                                onClick={(e) => e.stopPropagation()}
                                 style={{
-                                    background: MODAL_SURFACE,
-                                    backdropFilter: 'blur(48px) saturate(1.22) brightness(1.01)',
-                                    WebkitBackdropFilter:
-                                        'blur(48px) saturate(1.22) brightness(1.01)',
+                                    // Transform origin makes scale expand FROM the tapped image direction.
+                                    originX: tapOriginX,
+                                    originY: tapOriginY,
+                                    willChange: 'transform, opacity',
+                                    WebkitBackfaceVisibility: 'hidden',
+                                    backfaceVisibility: 'hidden',
+                                    // Height constraints declared directly as inline style (NOT via a
+                                    // <style> block) so they are applied deterministically in both dev
+                                    // and production builds.  React 19 + Next.js production builds can
+                                    // hoist / deduplicate portal-injected <style> tags, causing
+                                    // selector-based rules like max-height to be silently dropped.
+                                    minHeight: 'min(560px, 90vh)',
+                                    // On mobile viewports the modal should expand freely (full-page
+                                    // sheet feel); max-height is only needed on sm+ where the modal
+                                    // floats as a centred overlay inside the viewport.
+                                    ...(isMobileViewport ? {} : { maxHeight: '92vh' }),
                                 }}
                             >
-                                {/* L4: Inner luminance wash */}
+                                {/* L0: Ambient glow halo */}
                                 <div
-                                    className="absolute inset-0 pointer-events-none z-0"
-                                    style={{
-                                        background:
-                                            'linear-gradient(162deg, rgba(255,255,255,0.64) 0%, rgba(255,255,255,0.12) 34%, rgba(228,221,226,0.08) 62%, rgba(245,237,228,0.24) 100%)',
-                                    }}
-                                />
-                                {/* L5: Radial apex highlight */}
-                                <div
-                                    className="absolute inset-0 pointer-events-none z-0"
-                                    style={{
-                                        background: [
-                                            'radial-gradient(ellipse at 26% 0%, rgba(255,255,255,0.68) 0%, transparent 42%)',
-                                            'radial-gradient(ellipse at 78% 100%, rgba(206,163,120,0.08) 0%, transparent 38%)',
-                                        ].join(', '),
-                                    }}
-                                />
-                                {/* Inner glow rim (soft depth simulation) */}
-                                <div
-                                    className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] pointer-events-none z-0"
+                                    className="absolute -inset-1 rounded-[2.25rem] sm:rounded-[2.75rem] pointer-events-none"
                                     style={{
                                         boxShadow: [
-                                            'inset 0 1px 0 rgba(255,255,255,0.88)',
-                                            'inset 0 -1px 0 rgba(206,163,120,0.06)',
-                                            'inset 1px 0 0 rgba(255,255,255,0.28)',
-                                            'inset -1px 0 0 rgba(255,255,255,0.28)',
+                                            '0 0 80px -20px rgba(174,145,157,0.18)',
+                                            '0 0 160px -40px rgba(63,33,46,0.10)',
                                         ].join(', '),
                                     }}
                                 />
 
-                                {/* Champagne top bar */}
+                                {/* L1: Gradient border shell */}
                                 <div
-                                    className="absolute top-0 left-0 right-0 h-[1.5px] z-20 pointer-events-none"
-                                    style={{ background: CHAMPAGNE_LINE_TOP }}
+                                    className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] pointer-events-none"
+                                    style={{ background: MODAL_BORDER, padding: '1px' }}
                                 />
 
-                                {/* ── Close button ── */}
-                                <motion.button
-                                    onClick={onClose}
-                                    className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center justify-center w-10 h-10 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition-all duration-200 ease-in-out"
-                                    style={
-                                        {
-                                            background:
-                                                'linear-gradient(138deg, rgba(174,145,157,0.16) 0%, rgba(134,104,119,0.08) 100%)',
-                                            backdropFilter: 'blur(16px) saturate(1.3)',
-                                            WebkitBackdropFilter: 'blur(16px) saturate(1.3)',
-                                            border: '0.5px solid rgba(255,255,255,0.40)',
-                                            boxShadow:
-                                                'inset 0 1px 0 rgba(255,255,255,0.52), 0 2px 8px -4px rgba(63,33,46,0.12)',
-                                            focusRingColor: '#977C89',
-                                        } as React.CSSProperties
-                                    }
-                                    whileHover={{ scale: 1.06 }}
-                                    whileTap={{ scale: 0.94 }}
-                                    transition={{ duration: 0.16 }}
-                                    aria-label={t('buttons.close', 'Close')}
-                                >
-                                    <X size={15} style={{ color: '#5B3B4A' }} strokeWidth={2.2} />
-                                </motion.button>
-
-                                {/* ════════════════════════════════════════════
-                                    SCROLLABLE CONTENT
-                                ════════════════════════════════════════════ */}
+                                {/* L2: Outer edge — 0.5px white translucent */}
                                 <div
-                                    className="overflow-y-auto flex-1 min-h-0 overscroll-contain relative z-10"
+                                    className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] pointer-events-none"
                                     style={{
-                                        scrollbarWidth: 'thin',
-                                        scrollbarColor: 'rgba(151,124,137,0.30) transparent',
+                                        boxShadow: [
+                                            '0 64px 128px -28px rgba(63,33,46,0.56)',
+                                            '0 20px 48px -14px rgba(63,33,46,0.28)',
+                                            '0 0 0 0.5px rgba(255,255,255,0.18)',
+                                            'inset 0 0.5px 0 rgba(255,255,255,0.32)',
+                                        ].join(', '),
+                                    }}
+                                />
+
+                                {/* L3: Main frosted glass surface */}
+                                <div
+                                    className="relative flex flex-col min-h-0 flex-1 rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden"
+                                    style={{
+                                        background: MODAL_SURFACE,
+                                        backdropFilter:
+                                            'blur(48px) saturate(1.22) brightness(1.01)',
+                                        WebkitBackdropFilter:
+                                            'blur(48px) saturate(1.22) brightness(1.01)',
                                     }}
                                 >
-                                    {/* ── PROFILE HEADER CARD ── */}
-                                    <motion.div
-                                        className="mx-4 sm:mx-6 lg:mx-8 mt-6 sm:mt-8 mb-0 rounded-2xl sm:rounded-3xl overflow-hidden relative"
-                                        initial={{ opacity: 0, y: 18 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{
-                                            duration: 0.52,
-                                            ease: heroEase,
-                                            delay: 0.06,
-                                        }}
+                                    {/* L4: Inner luminance wash */}
+                                    <div
+                                        className="absolute inset-0 pointer-events-none z-0"
                                         style={{
-                                            background: HEADER_SURFACE,
-                                            backdropFilter: 'blur(32px) saturate(1.45)',
-                                            WebkitBackdropFilter: 'blur(32px) saturate(1.45)',
-                                            border: '0.5px solid rgba(255,255,255,0.50)',
-                                            boxShadow: [
-                                                '0 10px 28px -14px rgba(63,33,46,0.12)',
-                                                'inset 0 1px 0 rgba(255,255,255,0.88)',
-                                                'inset 0 -0.5px 0 rgba(206,163,120,0.06)',
+                                            background:
+                                                'linear-gradient(162deg, rgba(255,255,255,0.64) 0%, rgba(255,255,255,0.12) 34%, rgba(228,221,226,0.08) 62%, rgba(245,237,228,0.24) 100%)',
+                                        }}
+                                    />
+                                    {/* L5: Radial apex highlight */}
+                                    <div
+                                        className="absolute inset-0 pointer-events-none z-0"
+                                        style={{
+                                            background: [
+                                                'radial-gradient(ellipse at 26% 0%, rgba(255,255,255,0.68) 0%, transparent 42%)',
+                                                'radial-gradient(ellipse at 78% 100%, rgba(206,163,120,0.08) 0%, transparent 38%)',
                                             ].join(', '),
                                         }}
-                                    >
-                                        {/* Header gradient border shimmer */}
-                                        <div
-                                            className="absolute inset-0 rounded-2xl sm:rounded-3xl pointer-events-none"
-                                            style={{
-                                                background: CARD_BORDER,
-                                                padding: '0.5px',
-                                                opacity: 0.6,
-                                            }}
-                                        />
-                                        {/* Header inner luminance */}
-                                        <div
-                                            className="absolute inset-0 pointer-events-none"
-                                            style={{
-                                                background:
-                                                    'radial-gradient(ellipse at 60% 0%, rgba(255,255,255,0.48) 0%, transparent 52%)',
-                                            }}
-                                        />
-                                        {/* Top champagne accent line */}
-                                        <div
-                                            className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-                                            style={{ background: CHAMPAGNE_LINE_TOP }}
-                                        />
+                                    />
+                                    {/* Inner glow rim (soft depth simulation) */}
+                                    <div
+                                        className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] pointer-events-none z-0"
+                                        style={{
+                                            boxShadow: [
+                                                'inset 0 1px 0 rgba(255,255,255,0.88)',
+                                                'inset 0 -1px 0 rgba(206,163,120,0.06)',
+                                                'inset 1px 0 0 rgba(255,255,255,0.28)',
+                                                'inset -1px 0 0 rgba(255,255,255,0.28)',
+                                            ].join(', '),
+                                        }}
+                                    />
 
-                                        <div className="relative flex flex-col sm:flex-row gap-0">
-                                            {/* Left — Photo */}
-                                            {(rotatingImages.length > 0 || selectedItem.image) && (
-                                                <div className="sm:w-[224px] lg:w-[264px] flex-shrink-0">
-                                                    <div
-                                                        className="relative w-full"
-                                                        style={{ aspectRatio: '3/4' }}
-                                                    >
-                                                        {rotatingImages.length > 0 ? (
-                                                            <SharedElement
-                                                                layoutId={`staff-image-${staffLayoutKey}`}
-                                                                className="w-full h-full"
-                                                            >
-                                                                <RotatingImages
-                                                                    images={rotatingImages}
-                                                                    alt={selectedItem.name}
-                                                                    interval={4000}
-                                                                    className="object-cover w-full h-full"
-                                                                    fallbackSrc="/images/logo/logo.webp"
-                                                                />
-                                                            </SharedElement>
-                                                        ) : selectedItem.image ? (
-                                                            <SharedElement
-                                                                layoutId={`staff-image-${staffLayoutKey}`}
-                                                                className="w-full h-full"
-                                                            >
-                                                                <SmartImage
-                                                                    src={selectedItem.image}
-                                                                    fallbackSrc="/images/logo/logo.webp"
-                                                                    alt={selectedItem.name}
-                                                                    className="object-cover"
-                                                                    fill
-                                                                    sizes="(max-width: 640px) 100vw, 264px"
-                                                                    style={{
-                                                                        objectPosition: '50% 15%',
-                                                                    }}
-                                                                    criticalVisual
-                                                                />
-                                                            </SharedElement>
-                                                        ) : null}
-                                                        {/* Photo fade-right on desktop */}
+                                    {/* Champagne top bar */}
+                                    <div
+                                        className="absolute top-0 left-0 right-0 h-[1.5px] z-20 pointer-events-none"
+                                        style={{ background: CHAMPAGNE_LINE_TOP }}
+                                    />
+
+                                    {/* ── Close button ── */}
+                                    <motion.button
+                                        onClick={onClose}
+                                        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center justify-center w-10 h-10 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition-all duration-200 ease-in-out"
+                                        style={
+                                            {
+                                                background:
+                                                    'linear-gradient(138deg, rgba(174,145,157,0.16) 0%, rgba(134,104,119,0.08) 100%)',
+                                                backdropFilter: 'blur(16px) saturate(1.3)',
+                                                WebkitBackdropFilter: 'blur(16px) saturate(1.3)',
+                                                border: '0.5px solid rgba(255,255,255,0.40)',
+                                                boxShadow:
+                                                    'inset 0 1px 0 rgba(255,255,255,0.52), 0 2px 8px -4px rgba(63,33,46,0.12)',
+                                                focusRingColor: '#977C89',
+                                            } as React.CSSProperties
+                                        }
+                                        whileHover={{ scale: 1.06 }}
+                                        whileTap={{ scale: 0.94 }}
+                                        transition={{ duration: 0.16 }}
+                                        aria-label={t('buttons.close', 'Close')}
+                                    >
+                                        <X
+                                            size={15}
+                                            style={{ color: '#5B3B4A' }}
+                                            strokeWidth={2.2}
+                                        />
+                                    </motion.button>
+
+                                    {/* ════════════════════════════════════════════
+                                    SCROLLABLE CONTENT
+                                ════════════════════════════════════════════ */}
+                                    <div
+                                        className="overflow-y-auto flex-1 min-h-0 overscroll-contain relative z-10"
+                                        style={{
+                                            scrollbarWidth: 'thin',
+                                            scrollbarColor: 'rgba(151,124,137,0.30) transparent',
+                                        }}
+                                    >
+                                        {/* ── PROFILE HEADER CARD ── */}
+                                        <motion.div
+                                            className="mx-4 sm:mx-6 lg:mx-8 mt-6 sm:mt-8 mb-0 rounded-2xl sm:rounded-3xl overflow-hidden relative"
+                                            initial={{ opacity: 0, y: 18 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{
+                                                duration: 0.52,
+                                                ease: heroEase,
+                                                delay: 0.06,
+                                            }}
+                                            style={{
+                                                background: HEADER_SURFACE,
+                                                backdropFilter: 'blur(32px) saturate(1.45)',
+                                                WebkitBackdropFilter: 'blur(32px) saturate(1.45)',
+                                                border: '0.5px solid rgba(255,255,255,0.50)',
+                                                boxShadow: [
+                                                    '0 10px 28px -14px rgba(63,33,46,0.12)',
+                                                    'inset 0 1px 0 rgba(255,255,255,0.88)',
+                                                    'inset 0 -0.5px 0 rgba(206,163,120,0.06)',
+                                                ].join(', '),
+                                            }}
+                                        >
+                                            {/* Header gradient border shimmer */}
+                                            <div
+                                                className="absolute inset-0 rounded-2xl sm:rounded-3xl pointer-events-none"
+                                                style={{
+                                                    background: CARD_BORDER,
+                                                    padding: '0.5px',
+                                                    opacity: 0.6,
+                                                }}
+                                            />
+                                            {/* Header inner luminance */}
+                                            <div
+                                                className="absolute inset-0 pointer-events-none"
+                                                style={{
+                                                    background:
+                                                        'radial-gradient(ellipse at 60% 0%, rgba(255,255,255,0.48) 0%, transparent 52%)',
+                                                }}
+                                            />
+                                            {/* Top champagne accent line */}
+                                            <div
+                                                className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+                                                style={{ background: CHAMPAGNE_LINE_TOP }}
+                                            />
+
+                                            <div className="relative flex flex-col sm:flex-row gap-0">
+                                                {/* Left — Photo */}
+                                                {(rotatingImages.length > 0 ||
+                                                    selectedItem.image) && (
+                                                    <div className="sm:w-[224px] lg:w-[264px] flex-shrink-0">
                                                         <div
-                                                            className="absolute inset-y-0 right-0 w-14 hidden sm:block pointer-events-none"
+                                                            className="relative w-full"
+                                                            style={{ aspectRatio: '3/4' }}
+                                                        >
+                                                            {rotatingImages.length > 0 ? (
+                                                                <SharedElement
+                                                                    layoutId={`staff-image-${staffLayoutKey}`}
+                                                                    className="w-full h-full"
+                                                                >
+                                                                    <RotatingImages
+                                                                        images={rotatingImages}
+                                                                        alt={selectedItem.name}
+                                                                        interval={4000}
+                                                                        className="object-cover w-full h-full"
+                                                                        fallbackSrc="/images/logo/logo.webp"
+                                                                    />
+                                                                </SharedElement>
+                                                            ) : selectedItem.image ? (
+                                                                <SharedElement
+                                                                    layoutId={`staff-image-${staffLayoutKey}`}
+                                                                    className="w-full h-full"
+                                                                >
+                                                                    <SmartImage
+                                                                        src={selectedItem.image}
+                                                                        fallbackSrc="/images/logo/logo.webp"
+                                                                        alt={selectedItem.name}
+                                                                        className="object-cover"
+                                                                        fill
+                                                                        sizes="(max-width: 640px) 100vw, 264px"
+                                                                        style={{
+                                                                            objectPosition:
+                                                                                '50% 15%',
+                                                                        }}
+                                                                        criticalVisual
+                                                                    />
+                                                                </SharedElement>
+                                                            ) : null}
+                                                            {/* Photo fade-right on desktop */}
+                                                            <div
+                                                                className="absolute inset-y-0 right-0 w-14 hidden sm:block pointer-events-none"
+                                                                style={{
+                                                                    background:
+                                                                        'linear-gradient(90deg, transparent 0%, rgba(252,248,242,0.88) 100%)',
+                                                                }}
+                                                            />
+                                                            {/* Photo fade-bottom on mobile */}
+                                                            <div
+                                                                className="absolute inset-x-0 bottom-0 h-14 sm:hidden pointer-events-none"
+                                                                style={{
+                                                                    background:
+                                                                        'linear-gradient(180deg, transparent 0%, rgba(252,248,242,0.88) 100%)',
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Right — Identity */}
+                                                <div className="flex-1 min-w-0 px-6 sm:px-8 pt-6 sm:pt-8 pb-6 sm:pb-8 flex flex-col justify-center gap-5">
+                                                    {/* Name + role */}
+                                                    <div>
+                                                        <h2
+                                                            className="amc-staff-name text-3xl sm:text-4xl lg:text-[2.75rem] font-bold pr-12"
+                                                            style={{
+                                                                color: '#3F212E',
+                                                                fontFamily: FONT_STACK,
+                                                                lineHeight: '1.16',
+                                                                letterSpacing: '-0.01em',
+                                                            }}
+                                                        >
+                                                            {selectedItem.name}
+                                                        </h2>
+                                                        <p
+                                                            className="amc-staff-name mt-2.5 text-base sm:text-lg font-medium"
+                                                            style={{
+                                                                color: 'rgba(46,25,43,0.62)',
+                                                                fontFamily: FONT_STACK,
+                                                                lineHeight: '1.44',
+                                                                letterSpacing: '0.02em',
+                                                            }}
+                                                        >
+                                                            {selectedItem.role}
+                                                        </p>
+                                                    </div>
+
+                                                    {/* Champagne ornamental divider */}
+                                                    <div className="flex items-center gap-0">
+                                                        <div
+                                                            className="h-px w-10"
                                                             style={{
                                                                 background:
-                                                                    'linear-gradient(90deg, transparent 0%, rgba(252,248,242,0.88) 100%)',
+                                                                    'linear-gradient(90deg, transparent 0%, rgba(206,185,148,0.68) 100%)',
                                                             }}
                                                         />
-                                                        {/* Photo fade-bottom on mobile */}
                                                         <div
-                                                            className="absolute inset-x-0 bottom-0 h-14 sm:hidden pointer-events-none"
+                                                            className="w-1 h-1 rounded-full mx-2 flex-shrink-0"
                                                             style={{
                                                                 background:
-                                                                    'linear-gradient(180deg, transparent 0%, rgba(252,248,242,0.88) 100%)',
+                                                                    'linear-gradient(135deg, rgba(240,222,180,0.92) 0%, rgba(206,185,148,0.66) 100%)',
+                                                                boxShadow:
+                                                                    '0 0 5px rgba(228,210,168,0.52)',
+                                                            }}
+                                                        />
+                                                        <div
+                                                            className="h-px w-24 sm:w-40"
+                                                            style={{
+                                                                background:
+                                                                    'linear-gradient(90deg, rgba(228,210,168,0.72) 0%, rgba(206,185,148,0.28) 60%, transparent 100%)',
                                                             }}
                                                         />
                                                     </div>
+
+                                                    {/* Quick badges row */}
+                                                    <div className="flex flex-wrap items-center gap-2.5">
+                                                        {selectedItem.yearsOfExperience != null &&
+                                                            selectedItem.yearsOfExperience > 0 && (
+                                                                <MetricPill
+                                                                    icon={Clock}
+                                                                    value={`${selectedItem.yearsOfExperience}+`}
+                                                                    label={t(
+                                                                        'staff.modal.yearsExp',
+                                                                        'yrs exp.'
+                                                                    )}
+                                                                />
+                                                            )}
+                                                        {totalSurgeries != null &&
+                                                            totalSurgeries > 0 && (
+                                                                <MetricPill
+                                                                    icon={Trophy}
+                                                                    value={`${totalSurgeries.toLocaleString()}+`}
+                                                                    label={t(
+                                                                        'staff.modal.procedures',
+                                                                        'procedures'
+                                                                    )}
+                                                                />
+                                                            )}
+                                                    </div>
+
+                                                    {/* Language chips */}
+                                                    {languages.length > 0 && (
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {languages.map((lang, index) => (
+                                                                <LangChip
+                                                                    key={`lang-${lang}-${index}`}
+                                                                    label={lang}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
+                                            </div>
+                                        </motion.div>
+
+                                        {/* ── BODY — extended profile ── */}
+                                        <motion.div
+                                            className="px-4 sm:px-6 lg:px-8 pt-6 pb-4 space-y-4"
+                                            variants={stagger}
+                                            initial="hidden"
+                                            animate="visible"
+                                            style={{ fontFamily: FONT_STACK }}
+                                        >
+                                            {/* Bio */}
+                                            {selectedItem.bio && (
+                                                <motion.div variants={fadeUp}>
+                                                    <p
+                                                        className="text-[0.938rem] sm:text-base whitespace-pre-wrap"
+                                                        style={{
+                                                            color: '#2E192B',
+                                                            lineHeight: '1.88',
+                                                            letterSpacing: '0.01em',
+                                                        }}
+                                                    >
+                                                        {selectedItem.bio}
+                                                    </p>
+                                                </motion.div>
                                             )}
 
-                                            {/* Right — Identity */}
-                                            <div className="flex-1 min-w-0 px-6 sm:px-8 pt-6 sm:pt-8 pb-6 sm:pb-8 flex flex-col justify-center gap-5">
-                                                {/* Name + role */}
-                                                <div>
-                                                    <h2
-                                                        className="amc-staff-name text-3xl sm:text-4xl lg:text-[2.75rem] font-bold pr-12"
-                                                        style={{
-                                                            color: '#3F212E',
-                                                            fontFamily: FONT_STACK,
-                                                            lineHeight: '1.16',
-                                                            letterSpacing: '-0.01em',
-                                                        }}
-                                                    >
-                                                        {selectedItem.name}
-                                                    </h2>
-                                                    <p
-                                                        className="amc-staff-name mt-2.5 text-base sm:text-lg font-medium"
-                                                        style={{
-                                                            color: 'rgba(46,25,43,0.62)',
-                                                            fontFamily: FONT_STACK,
-                                                            lineHeight: '1.44',
-                                                            letterSpacing: '0.02em',
-                                                        }}
-                                                    >
-                                                        {selectedItem.role}
-                                                    </p>
-                                                </div>
+                                            {hasExtendedProfile && (
+                                                <>
+                                                    {selectedItem.bio && (
+                                                        <motion.div
+                                                            variants={fadeUp}
+                                                            className="py-1"
+                                                        >
+                                                            <SectionDivider />
+                                                        </motion.div>
+                                                    )}
 
-                                                {/* Champagne ornamental divider */}
-                                                <div className="flex items-center gap-0">
-                                                    <div
-                                                        className="h-px w-10"
-                                                        style={{
-                                                            background:
-                                                                'linear-gradient(90deg, transparent 0%, rgba(206,185,148,0.68) 100%)',
-                                                        }}
-                                                    />
-                                                    <div
-                                                        className="w-1 h-1 rounded-full mx-2 flex-shrink-0"
-                                                        style={{
-                                                            background:
-                                                                'linear-gradient(135deg, rgba(240,222,180,0.92) 0%, rgba(206,185,148,0.66) 100%)',
-                                                            boxShadow:
-                                                                '0 0 5px rgba(228,210,168,0.52)',
-                                                        }}
-                                                    />
-                                                    <div
-                                                        className="h-px w-24 sm:w-40"
-                                                        style={{
-                                                            background:
-                                                                'linear-gradient(90deg, rgba(228,210,168,0.72) 0%, rgba(206,185,148,0.28) 60%, transparent 100%)',
-                                                        }}
-                                                    />
-                                                </div>
-
-                                                {/* Quick badges row */}
-                                                <div className="flex flex-wrap items-center gap-2.5">
-                                                    {selectedItem.yearsOfExperience != null &&
-                                                        selectedItem.yearsOfExperience > 0 && (
-                                                            <MetricPill
-                                                                icon={Clock}
-                                                                value={`${selectedItem.yearsOfExperience}+`}
-                                                                label={t(
-                                                                    'staff.modal.yearsExp',
-                                                                    'yrs exp.'
-                                                                )}
-                                                            />
-                                                        )}
-                                                    {totalSurgeries != null &&
-                                                        totalSurgeries > 0 && (
-                                                            <MetricPill
-                                                                icon={Trophy}
-                                                                value={`${totalSurgeries.toLocaleString()}+`}
-                                                                label={t(
-                                                                    'staff.modal.procedures',
-                                                                    'procedures'
-                                                                )}
-                                                            />
-                                                        )}
-                                                </div>
-
-                                                {/* Language chips */}
-                                                {languages.length > 0 && (
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {languages.map((lang, index) => (
-                                                            <LangChip
-                                                                key={`lang-${lang}-${index}`}
-                                                                label={lang}
-                                                            />
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </motion.div>
-
-                                    {/* ── BODY — extended profile ── */}
-                                    <motion.div
-                                        className="px-4 sm:px-6 lg:px-8 pt-6 pb-4 space-y-4"
-                                        variants={stagger}
-                                        initial="hidden"
-                                        animate="visible"
-                                        style={{ fontFamily: FONT_STACK }}
-                                    >
-                                        {/* Bio */}
-                                        {selectedItem.bio && (
-                                            <motion.div variants={fadeUp}>
-                                                <p
-                                                    className="text-[0.938rem] sm:text-base whitespace-pre-wrap"
-                                                    style={{
-                                                        color: '#2E192B',
-                                                        lineHeight: '1.88',
-                                                        letterSpacing: '0.01em',
-                                                    }}
-                                                >
-                                                    {selectedItem.bio}
-                                                </p>
-                                            </motion.div>
-                                        )}
-
-                                        {hasExtendedProfile && (
-                                            <>
-                                                {selectedItem.bio && (
-                                                    <motion.div variants={fadeUp} className="py-1">
-                                                        <SectionDivider />
-                                                    </motion.div>
-                                                )}
-
-                                                {/* Specializations */}
-                                                {specializations.length > 0 && (
-                                                    <GlassCard>
-                                                        <div className="relative overflow-hidden p-5 sm:p-6">
-                                                            <div
-                                                                className="pointer-events-none absolute inset-0"
-                                                                style={{
-                                                                    background:
-                                                                        'radial-gradient(ellipse at 12% 4%, rgba(255,255,255,0.52) 0%, transparent 46%), radial-gradient(ellipse at 86% 100%, rgba(206,163,120,0.12) 0%, transparent 42%)',
-                                                                }}
-                                                            />
-                                                            <SectionLabel
-                                                                icon={Sparkles}
-                                                                label={t(
-                                                                    'staff.modal.specializations',
-                                                                    'Specializations'
-                                                                )}
-                                                                textStyle={{
-                                                                    fontFamily: FONT_STACK,
-                                                                }}
-                                                            />
-                                                            <div
-                                                                className="relative z-10 rounded-2xl p-3.5 sm:p-4"
-                                                                style={{
-                                                                    background:
-                                                                        'linear-gradient(148deg, rgba(255,255,255,0.48) 0%, rgba(247,241,235,0.32) 100%)',
-                                                                    border: '0.5px solid rgba(255,255,255,0.52)',
-                                                                    boxShadow:
-                                                                        'inset 0 1px 0 rgba(255,255,255,0.78), 0 8px 20px -14px rgba(63,33,46,0.18)',
-                                                                }}
-                                                            >
-                                                                <ul
-                                                                    className="flex flex-wrap gap-2.5"
-                                                                    aria-label={t(
+                                                    {/* Specializations */}
+                                                    {specializations.length > 0 && (
+                                                        <GlassCard>
+                                                            <div className="relative overflow-hidden p-5 sm:p-6">
+                                                                <div
+                                                                    className="pointer-events-none absolute inset-0"
+                                                                    style={{
+                                                                        background:
+                                                                            'radial-gradient(ellipse at 12% 4%, rgba(255,255,255,0.52) 0%, transparent 46%), radial-gradient(ellipse at 86% 100%, rgba(206,163,120,0.12) 0%, transparent 42%)',
+                                                                    }}
+                                                                />
+                                                                <SectionLabel
+                                                                    icon={Sparkles}
+                                                                    label={t(
                                                                         'staff.modal.specializations',
                                                                         'Specializations'
                                                                     )}
+                                                                    textStyle={{
+                                                                        fontFamily: FONT_STACK,
+                                                                    }}
+                                                                />
+                                                                <div
+                                                                    className="relative z-10 rounded-2xl p-3.5 sm:p-4"
+                                                                    style={{
+                                                                        background:
+                                                                            'linear-gradient(148deg, rgba(255,255,255,0.48) 0%, rgba(247,241,235,0.32) 100%)',
+                                                                        border: '0.5px solid rgba(255,255,255,0.52)',
+                                                                        boxShadow:
+                                                                            'inset 0 1px 0 rgba(255,255,255,0.78), 0 8px 20px -14px rgba(63,33,46,0.18)',
+                                                                    }}
                                                                 >
-                                                                    {specializations.map(
-                                                                        (spec, index) => (
-                                                                            <li
-                                                                                key={`spec-${spec}-${index}`}
-                                                                            >
-                                                                                <SpecTag
-                                                                                    label={spec}
-                                                                                />
-                                                                            </li>
-                                                                        )
-                                                                    )}
-                                                                </ul>
-                                                            </div>
-                                                        </div>
-                                                    </GlassCard>
-                                                )}
-
-                                                {/* Top Skills + Patient Style */}
-                                                {(topSkills || patientStyle) && (
-                                                    <div className="flex flex-col gap-4">
-                                                        {topSkills && (
-                                                            <GlassCard>
-                                                                <div className="p-5 sm:p-6">
-                                                                    <SectionLabel
-                                                                        icon={Star}
-                                                                        label={t(
-                                                                            'staff.modal.topSkills',
-                                                                            'Top Skills'
+                                                                    <ul
+                                                                        className="flex flex-wrap gap-2.5"
+                                                                        aria-label={t(
+                                                                            'staff.modal.specializations',
+                                                                            'Specializations'
                                                                         )}
-                                                                    />
-                                                                    {topSkills.includes('\n') ? (
-                                                                        <ul className="space-y-2">
-                                                                            {topSkills
-                                                                                .split('\n')
-                                                                                .filter(Boolean)
-                                                                                .map((skill, i) => (
-                                                                                    <BulletRow
-                                                                                        key={`skill-${i}`}
-                                                                                        text={skill.trim()}
-                                                                                    />
-                                                                                ))}
-                                                                        </ul>
-                                                                    ) : (
-                                                                        <p
-                                                                            className="text-sm sm:text-[0.938rem] whitespace-pre-wrap"
-                                                                            style={{
-                                                                                color: '#2E192B',
-                                                                                lineHeight: '1.76',
-                                                                                letterSpacing:
-                                                                                    '0.01em',
-                                                                            }}
-                                                                        >
-                                                                            {topSkills}
-                                                                        </p>
-                                                                    )}
-                                                                </div>
-                                                            </GlassCard>
-                                                        )}
-                                                        {patientStyle && (
-                                                            <GlassCard>
-                                                                <div className="p-5 sm:p-6">
-                                                                    <SectionLabel
-                                                                        icon={Users}
-                                                                        label={t(
-                                                                            'staff.modal.patientStyle',
-                                                                            'Patient Approach'
-                                                                        )}
-                                                                    />
-                                                                    {patientStyle.includes('\n') ? (
-                                                                        <ul className="space-y-2">
-                                                                            {patientStyle
-                                                                                .split('\n')
-                                                                                .filter(Boolean)
-                                                                                .map((line, i) => (
-                                                                                    <BulletRow
-                                                                                        key={`ps-${i}`}
-                                                                                        text={line.trim()}
-                                                                                    />
-                                                                                ))}
-                                                                        </ul>
-                                                                    ) : (
-                                                                        <p
-                                                                            className="text-sm sm:text-[0.938rem] whitespace-pre-wrap"
-                                                                            style={{
-                                                                                color: '#2E192B',
-                                                                                lineHeight: '1.76',
-                                                                                letterSpacing:
-                                                                                    '0.01em',
-                                                                            }}
-                                                                        >
-                                                                            {patientStyle}
-                                                                        </p>
-                                                                    )}
-                                                                </div>
-                                                            </GlassCard>
-                                                        )}
-                                                    </div>
-                                                )}
-
-                                                {/* Groups & Clubs + Best Procedures */}
-                                                {(groupsClubs.length > 0 ||
-                                                    bestProcedures.length > 0) && (
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                        {groupsClubs.length > 0 && (
-                                                            <GlassCard>
-                                                                <div className="p-5 sm:p-6 h-full">
-                                                                    <SectionLabel
-                                                                        icon={BadgeCheck}
-                                                                        label={t(
-                                                                            'staff.modal.groupsClubs',
-                                                                            'Groups & Clubs'
-                                                                        )}
-                                                                    />
-                                                                    <div className="flex flex-wrap gap-2">
-                                                                        {groupsClubs.map(
-                                                                            (group, index) => (
-                                                                                <span
-                                                                                    key={`group-${group}-${index}`}
-                                                                                    className="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ease-in-out"
-                                                                                    style={{
-                                                                                        background:
-                                                                                            INSET_SURFACE,
-                                                                                        border: '0.5px solid rgba(255,255,255,0.48)',
-                                                                                        boxShadow:
-                                                                                            'inset 0 1px 0 rgba(255,255,255,0.68), 0 1px 4px -2px rgba(63,33,46,0.08)',
-                                                                                        color: '#3F212E',
-                                                                                        lineHeight:
-                                                                                            '1.5',
-                                                                                        letterSpacing:
-                                                                                            '0.01em',
-                                                                                    }}
+                                                                    >
+                                                                        {specializations.map(
+                                                                            (spec, index) => (
+                                                                                <li
+                                                                                    key={`spec-${spec}-${index}`}
                                                                                 >
-                                                                                    {group}
-                                                                                </span>
-                                                                            )
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                            </GlassCard>
-                                                        )}
-                                                        {bestProcedures.length > 0 && (
-                                                            <GlassCard>
-                                                                <div className="p-5 sm:p-6 h-full">
-                                                                    <SectionLabel
-                                                                        icon={Briefcase}
-                                                                        label={t(
-                                                                            'staff.modal.bestProcedures',
-                                                                            'Signature Procedures'
-                                                                        )}
-                                                                    />
-                                                                    <ul className="space-y-2.5">
-                                                                        {bestProcedures.map(
-                                                                            (procedure, index) => (
-                                                                                <BulletRow
-                                                                                    key={`proc-${procedure}-${index}`}
-                                                                                    text={procedure}
-                                                                                />
+                                                                                    <SpecTag
+                                                                                        label={spec}
+                                                                                    />
+                                                                                </li>
                                                                             )
                                                                         )}
                                                                     </ul>
                                                                 </div>
-                                                            </GlassCard>
-                                                        )}
-                                                    </div>
-                                                )}
+                                                            </div>
+                                                        </GlassCard>
+                                                    )}
 
-                                                {/* Patient Assessment */}
-                                                {selectedItem.patientAssessment && (
-                                                    <GlassCard>
-                                                        <div className="p-5 sm:p-6">
-                                                            <SectionLabel
-                                                                icon={Users}
-                                                                label={t(
-                                                                    'staff.modal.patientAssessment',
-                                                                    'Patient Assessment'
-                                                                )}
-                                                            />
-                                                            <p
-                                                                className="text-sm sm:text-[0.938rem] whitespace-pre-wrap"
-                                                                style={{
-                                                                    color: '#2E192B',
-                                                                    lineHeight: '1.76',
-                                                                    letterSpacing: '0.01em',
-                                                                }}
-                                                            >
-                                                                {selectedItem.patientAssessment}
-                                                            </p>
-                                                        </div>
-                                                    </GlassCard>
-                                                )}
-
-                                                {/* Specialized Roles */}
-                                                {specializedRoles.length > 0 && (
-                                                    <GlassCard>
-                                                        <div className="p-5 sm:p-6">
-                                                            <SectionLabel
-                                                                icon={Briefcase}
-                                                                label={t(
-                                                                    'staff.modal.specializedRoles',
-                                                                    'Specialized Roles'
-                                                                )}
-                                                            />
-                                                            <ul className="space-y-2.5">
-                                                                {specializedRoles.map(
-                                                                    (role, index) => (
-                                                                        <BulletRow
-                                                                            key={`role-${role}-${index}`}
-                                                                            text={role}
+                                                    {/* Top Skills + Patient Style */}
+                                                    {(topSkills || patientStyle) && (
+                                                        <div className="flex flex-col gap-4">
+                                                            {topSkills && (
+                                                                <GlassCard>
+                                                                    <div className="p-5 sm:p-6">
+                                                                        <SectionLabel
+                                                                            icon={Star}
+                                                                            label={t(
+                                                                                'staff.modal.topSkills',
+                                                                                'Top Skills'
+                                                                            )}
                                                                         />
-                                                                    )
-                                                                )}
-                                                            </ul>
-                                                        </div>
-                                                    </GlassCard>
-                                                )}
-
-                                                {/* Certifications */}
-                                                {certifications.length > 0 && (
-                                                    <GlassCard>
-                                                        <div className="p-5 sm:p-6">
-                                                            <SectionLabel
-                                                                icon={Shield}
-                                                                label={t(
-                                                                    'staff.modal.certifications',
-                                                                    'Certifications & Credentials'
-                                                                )}
-                                                            />
-                                                            <div className="space-y-2.5">
-                                                                {certifications.map(
-                                                                    (cert, index) => (
-                                                                        <div
-                                                                            key={`cert-${cert.name}-${cert.year ?? 'na'}-${cert.institution ?? 'na'}-${index}`}
-                                                                            className="flex items-start gap-3.5 p-4 rounded-xl transition-all duration-200 ease-in-out"
-                                                                            style={{
-                                                                                background:
-                                                                                    INSET_SURFACE,
-                                                                                border: '0.5px solid rgba(255,255,255,0.48)',
-                                                                                boxShadow:
-                                                                                    'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 6px -3px rgba(63,33,46,0.06)',
-                                                                            }}
-                                                                        >
-                                                                            <Award
-                                                                                className="w-4 h-4 mt-[3px] flex-shrink-0"
+                                                                        {topSkills.includes(
+                                                                            '\n'
+                                                                        ) ? (
+                                                                            <ul className="space-y-2">
+                                                                                {topSkills
+                                                                                    .split('\n')
+                                                                                    .filter(Boolean)
+                                                                                    .map(
+                                                                                        (
+                                                                                            skill,
+                                                                                            i
+                                                                                        ) => (
+                                                                                            <BulletRow
+                                                                                                key={`skill-${i}`}
+                                                                                                text={skill.trim()}
+                                                                                            />
+                                                                                        )
+                                                                                    )}
+                                                                            </ul>
+                                                                        ) : (
+                                                                            <p
+                                                                                className="text-sm sm:text-[0.938rem] whitespace-pre-wrap"
                                                                                 style={{
-                                                                                    color: '#866877',
+                                                                                    color: '#2E192B',
+                                                                                    lineHeight:
+                                                                                        '1.76',
+                                                                                    letterSpacing:
+                                                                                        '0.01em',
                                                                                 }}
-                                                                            />
-                                                                            <div className="min-w-0">
-                                                                                <p
-                                                                                    className="text-sm font-semibold"
-                                                                                    style={{
-                                                                                        color: '#3F212E',
-                                                                                        lineHeight:
-                                                                                            '1.44',
-                                                                                        letterSpacing:
-                                                                                            '0.01em',
-                                                                                    }}
-                                                                                >
-                                                                                    {cert.name}
-                                                                                </p>
-                                                                                {(cert.year ||
-                                                                                    cert.institution) && (
-                                                                                    <p
-                                                                                        className="text-xs mt-1"
+                                                                            >
+                                                                                {topSkills}
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                </GlassCard>
+                                                            )}
+                                                            {patientStyle && (
+                                                                <GlassCard>
+                                                                    <div className="p-5 sm:p-6">
+                                                                        <SectionLabel
+                                                                            icon={Users}
+                                                                            label={t(
+                                                                                'staff.modal.patientStyle',
+                                                                                'Patient Approach'
+                                                                            )}
+                                                                        />
+                                                                        {patientStyle.includes(
+                                                                            '\n'
+                                                                        ) ? (
+                                                                            <ul className="space-y-2">
+                                                                                {patientStyle
+                                                                                    .split('\n')
+                                                                                    .filter(Boolean)
+                                                                                    .map(
+                                                                                        (
+                                                                                            line,
+                                                                                            i
+                                                                                        ) => (
+                                                                                            <BulletRow
+                                                                                                key={`ps-${i}`}
+                                                                                                text={line.trim()}
+                                                                                            />
+                                                                                        )
+                                                                                    )}
+                                                                            </ul>
+                                                                        ) : (
+                                                                            <p
+                                                                                className="text-sm sm:text-[0.938rem] whitespace-pre-wrap"
+                                                                                style={{
+                                                                                    color: '#2E192B',
+                                                                                    lineHeight:
+                                                                                        '1.76',
+                                                                                    letterSpacing:
+                                                                                        '0.01em',
+                                                                                }}
+                                                                            >
+                                                                                {patientStyle}
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                </GlassCard>
+                                                            )}
+                                                        </div>
+                                                    )}
+
+                                                    {/* Groups & Clubs + Best Procedures */}
+                                                    {(groupsClubs.length > 0 ||
+                                                        bestProcedures.length > 0) && (
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                            {groupsClubs.length > 0 && (
+                                                                <GlassCard>
+                                                                    <div className="p-5 sm:p-6 h-full">
+                                                                        <SectionLabel
+                                                                            icon={BadgeCheck}
+                                                                            label={t(
+                                                                                'staff.modal.groupsClubs',
+                                                                                'Groups & Clubs'
+                                                                            )}
+                                                                        />
+                                                                        <div className="flex flex-wrap gap-2">
+                                                                            {groupsClubs.map(
+                                                                                (group, index) => (
+                                                                                    <span
+                                                                                        key={`group-${group}-${index}`}
+                                                                                        className="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ease-in-out"
                                                                                         style={{
-                                                                                            color: 'rgba(46,25,43,0.52)',
+                                                                                            background:
+                                                                                                INSET_SURFACE,
+                                                                                            border: '0.5px solid rgba(255,255,255,0.48)',
+                                                                                            boxShadow:
+                                                                                                'inset 0 1px 0 rgba(255,255,255,0.68), 0 1px 4px -2px rgba(63,33,46,0.08)',
+                                                                                            color: '#3F212E',
                                                                                             lineHeight:
                                                                                                 '1.5',
                                                                                             letterSpacing:
-                                                                                                '0.02em',
+                                                                                                '0.01em',
                                                                                         }}
                                                                                     >
-                                                                                        {[
-                                                                                            cert.institution,
-                                                                                            cert.year,
-                                                                                        ]
-                                                                                            .filter(
-                                                                                                Boolean
-                                                                                            )
-                                                                                            .join(
-                                                                                                ' \u00B7 '
-                                                                                            )}
-                                                                                    </p>
-                                                                                )}
-                                                                            </div>
+                                                                                        {group}
+                                                                                    </span>
+                                                                                )
+                                                                            )}
                                                                         </div>
-                                                                    )
-                                                                )}
-                                                            </div>
+                                                                    </div>
+                                                                </GlassCard>
+                                                            )}
+                                                            {bestProcedures.length > 0 && (
+                                                                <GlassCard>
+                                                                    <div className="p-5 sm:p-6 h-full">
+                                                                        <SectionLabel
+                                                                            icon={Briefcase}
+                                                                            label={t(
+                                                                                'staff.modal.bestProcedures',
+                                                                                'Signature Procedures'
+                                                                            )}
+                                                                        />
+                                                                        <ul className="space-y-2.5">
+                                                                            {bestProcedures.map(
+                                                                                (
+                                                                                    procedure,
+                                                                                    index
+                                                                                ) => (
+                                                                                    <BulletRow
+                                                                                        key={`proc-${procedure}-${index}`}
+                                                                                        text={
+                                                                                            procedure
+                                                                                        }
+                                                                                    />
+                                                                                )
+                                                                            )}
+                                                                        </ul>
+                                                                    </div>
+                                                                </GlassCard>
+                                                            )}
                                                         </div>
-                                                    </GlassCard>
-                                                )}
+                                                    )}
 
-                                                {/* Notable Achievements */}
-                                                {notableAchievements.length > 0 && (
-                                                    <GlassCard>
-                                                        <div className="p-5 sm:p-6">
-                                                            <SectionLabel
-                                                                icon={Trophy}
-                                                                label={t(
-                                                                    'staff.modal.achievements',
-                                                                    'Notable Achievements'
-                                                                )}
-                                                            />
-                                                            <div className="space-y-3">
-                                                                {notableAchievements.map(
-                                                                    (achievement, index) => (
-                                                                        <p
-                                                                            key={`ach-${achievement}-${index}`}
-                                                                            className="text-sm sm:text-[0.938rem]"
-                                                                            style={{
-                                                                                color: '#2E192B',
-                                                                                lineHeight: '1.72',
-                                                                                letterSpacing:
-                                                                                    '0.01em',
-                                                                            }}
-                                                                        >
-                                                                            {achievement}
-                                                                        </p>
-                                                                    )
-                                                                )}
+                                                    {/* Patient Assessment */}
+                                                    {selectedItem.patientAssessment && (
+                                                        <GlassCard>
+                                                            <div className="p-5 sm:p-6">
+                                                                <SectionLabel
+                                                                    icon={Users}
+                                                                    label={t(
+                                                                        'staff.modal.patientAssessment',
+                                                                        'Patient Assessment'
+                                                                    )}
+                                                                />
+                                                                <p
+                                                                    className="text-sm sm:text-[0.938rem] whitespace-pre-wrap"
+                                                                    style={{
+                                                                        color: '#2E192B',
+                                                                        lineHeight: '1.76',
+                                                                        letterSpacing: '0.01em',
+                                                                    }}
+                                                                >
+                                                                    {selectedItem.patientAssessment}
+                                                                </p>
                                                             </div>
-                                                        </div>
-                                                    </GlassCard>
-                                                )}
-                                            </>
-                                        )}
+                                                        </GlassCard>
+                                                    )}
 
-                                        {/* Bottom spacer */}
-                                        <div className="h-2" />
-                                    </motion.div>
-                                </div>
+                                                    {/* Specialized Roles */}
+                                                    {specializedRoles.length > 0 && (
+                                                        <GlassCard>
+                                                            <div className="p-5 sm:p-6">
+                                                                <SectionLabel
+                                                                    icon={Briefcase}
+                                                                    label={t(
+                                                                        'staff.modal.specializedRoles',
+                                                                        'Specialized Roles'
+                                                                    )}
+                                                                />
+                                                                <ul className="space-y-2.5">
+                                                                    {specializedRoles.map(
+                                                                        (role, index) => (
+                                                                            <BulletRow
+                                                                                key={`role-${role}-${index}`}
+                                                                                text={role}
+                                                                            />
+                                                                        )
+                                                                    )}
+                                                                </ul>
+                                                            </div>
+                                                        </GlassCard>
+                                                    )}
 
-                                {/* ════════════════════════════════════════════
+                                                    {/* Certifications */}
+                                                    {certifications.length > 0 && (
+                                                        <GlassCard>
+                                                            <div className="p-5 sm:p-6">
+                                                                <SectionLabel
+                                                                    icon={Shield}
+                                                                    label={t(
+                                                                        'staff.modal.certifications',
+                                                                        'Certifications & Credentials'
+                                                                    )}
+                                                                />
+                                                                <div className="space-y-2.5">
+                                                                    {certifications.map(
+                                                                        (cert, index) => (
+                                                                            <div
+                                                                                key={`cert-${cert.name}-${cert.year ?? 'na'}-${cert.institution ?? 'na'}-${index}`}
+                                                                                className="flex items-start gap-3.5 p-4 rounded-xl transition-all duration-200 ease-in-out"
+                                                                                style={{
+                                                                                    background:
+                                                                                        INSET_SURFACE,
+                                                                                    border: '0.5px solid rgba(255,255,255,0.48)',
+                                                                                    boxShadow:
+                                                                                        'inset 0 1px 0 rgba(255,255,255,0.68), 0 2px 6px -3px rgba(63,33,46,0.06)',
+                                                                                }}
+                                                                            >
+                                                                                <Award
+                                                                                    className="w-4 h-4 mt-[3px] flex-shrink-0"
+                                                                                    style={{
+                                                                                        color: '#866877',
+                                                                                    }}
+                                                                                />
+                                                                                <div className="min-w-0">
+                                                                                    <p
+                                                                                        className="text-sm font-semibold"
+                                                                                        style={{
+                                                                                            color: '#3F212E',
+                                                                                            lineHeight:
+                                                                                                '1.44',
+                                                                                            letterSpacing:
+                                                                                                '0.01em',
+                                                                                        }}
+                                                                                    >
+                                                                                        {cert.name}
+                                                                                    </p>
+                                                                                    {(cert.year ||
+                                                                                        cert.institution) && (
+                                                                                        <p
+                                                                                            className="text-xs mt-1"
+                                                                                            style={{
+                                                                                                color: 'rgba(46,25,43,0.52)',
+                                                                                                lineHeight:
+                                                                                                    '1.5',
+                                                                                                letterSpacing:
+                                                                                                    '0.02em',
+                                                                                            }}
+                                                                                        >
+                                                                                            {[
+                                                                                                cert.institution,
+                                                                                                cert.year,
+                                                                                            ]
+                                                                                                .filter(
+                                                                                                    Boolean
+                                                                                                )
+                                                                                                .join(
+                                                                                                    ' \u00B7 '
+                                                                                                )}
+                                                                                        </p>
+                                                                                    )}
+                                                                                </div>
+                                                                            </div>
+                                                                        )
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </GlassCard>
+                                                    )}
+
+                                                    {/* Notable Achievements */}
+                                                    {notableAchievements.length > 0 && (
+                                                        <GlassCard>
+                                                            <div className="p-5 sm:p-6">
+                                                                <SectionLabel
+                                                                    icon={Trophy}
+                                                                    label={t(
+                                                                        'staff.modal.achievements',
+                                                                        'Notable Achievements'
+                                                                    )}
+                                                                />
+                                                                <div className="space-y-3">
+                                                                    {notableAchievements.map(
+                                                                        (achievement, index) => (
+                                                                            <p
+                                                                                key={`ach-${achievement}-${index}`}
+                                                                                className="text-sm sm:text-[0.938rem]"
+                                                                                style={{
+                                                                                    color: '#2E192B',
+                                                                                    lineHeight:
+                                                                                        '1.72',
+                                                                                    letterSpacing:
+                                                                                        '0.01em',
+                                                                                }}
+                                                                            >
+                                                                                {achievement}
+                                                                            </p>
+                                                                        )
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </GlassCard>
+                                                    )}
+                                                </>
+                                            )}
+
+                                            {/* Bottom spacer */}
+                                            <div className="h-2" />
+                                        </motion.div>
+                                    </div>
+
+                                    {/* ════════════════════════════════════════════
                                     STICKY FOOTER ACTION BAR
                                 ════════════════════════════════════════════ */}
-                                <div
-                                    className="relative z-20 flex-shrink-0"
-                                    style={{
-                                        background:
-                                            'linear-gradient(180deg, rgba(252,248,242,0.0) 0%, rgba(252,248,242,0.94) 24%, rgba(252,248,242,1.0) 100%)',
-                                    }}
-                                >
                                     <div
-                                        className="mx-4 sm:mx-6 lg:mx-8 h-px"
-                                        style={{ background: CHAMPAGNE_LINE }}
-                                    />
-
-                                    <motion.div
-                                        className="flex flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8 py-4 sm:py-5"
-                                        initial={{ opacity: 0, y: 6 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{
-                                            delay: 0.38,
-                                            duration: 0.38,
-                                            ease: 'easeOut',
+                                        className="relative z-20 flex-shrink-0"
+                                        style={{
+                                            background:
+                                                'linear-gradient(180deg, rgba(252,248,242,0.0) 0%, rgba(252,248,242,0.94) 24%, rgba(252,248,242,1.0) 100%)',
                                         }}
                                     >
-                                        {selectedItem.id && (
+                                        <div
+                                            className="mx-4 sm:mx-6 lg:mx-8 h-px"
+                                            style={{ background: CHAMPAGNE_LINE }}
+                                        />
+
+                                        <motion.div
+                                            className="flex flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8 py-4 sm:py-5"
+                                            initial={{ opacity: 0, y: 6 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{
+                                                delay: 0.38,
+                                                duration: 0.38,
+                                                ease: 'easeOut',
+                                            }}
+                                        >
+                                            {selectedItem.id && (
+                                                <button
+                                                    onClick={() => setShowCertifications(true)}
+                                                    className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ease-in-out hover:translate-y-[-1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(138deg, rgba(151,124,137,0.12) 0%, rgba(174,145,157,0.06) 100%)',
+                                                        border: '0.5px solid rgba(151,124,137,0.22)',
+                                                        boxShadow:
+                                                            'inset 0 1px 0 rgba(255,255,255,0.56), 0 2px 8px -4px rgba(63,33,46,0.10)',
+                                                        backdropFilter: 'blur(12px)',
+                                                        WebkitBackdropFilter: 'blur(12px)',
+                                                        color: '#3F212E',
+                                                        letterSpacing: '0.04em',
+                                                        lineHeight: '1.4',
+                                                    }}
+                                                >
+                                                    <Award
+                                                        className="w-3.5 h-3.5"
+                                                        style={{ color: '#866877' }}
+                                                    />
+                                                    {t(
+                                                        'staff.viewCertifications',
+                                                        'View Certifications'
+                                                    )}
+                                                    <ChevronRight className="w-3.5 h-3.5 ml-0.5 opacity-45" />
+                                                </button>
+                                            )}
+
                                             <button
-                                                onClick={() => setShowCertifications(true)}
-                                                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ease-in-out hover:translate-y-[-1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                                                onClick={onClose}
+                                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold ml-auto transition-all duration-200 ease-in-out hover:translate-y-[-1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(138deg, rgba(151,124,137,0.12) 0%, rgba(174,145,157,0.06) 100%)',
-                                                    border: '0.5px solid rgba(151,124,137,0.22)',
-                                                    boxShadow:
-                                                        'inset 0 1px 0 rgba(255,255,255,0.56), 0 2px 8px -4px rgba(63,33,46,0.10)',
-                                                    backdropFilter: 'blur(12px)',
-                                                    WebkitBackdropFilter: 'blur(12px)',
-                                                    color: '#3F212E',
-                                                    letterSpacing: '0.04em',
+                                                        'linear-gradient(138deg, #5B3B4A 0%, #3F212E 100%)',
+                                                    color: 'rgba(245,240,237,0.96)',
+                                                    boxShadow: [
+                                                        '0 4px 16px rgba(63,33,46,0.26)',
+                                                        'inset 0 1px 0 rgba(255,255,255,0.08)',
+                                                        'inset 0 -0.5px 0 rgba(0,0,0,0.12)',
+                                                    ].join(', '),
+                                                    letterSpacing: '0.06em',
                                                     lineHeight: '1.4',
                                                 }}
                                             >
-                                                <Award
-                                                    className="w-3.5 h-3.5"
-                                                    style={{ color: '#866877' }}
-                                                />
-                                                {t(
-                                                    'staff.viewCertifications',
-                                                    'View Certifications'
-                                                )}
-                                                <ChevronRight className="w-3.5 h-3.5 ml-0.5 opacity-45" />
+                                                {t('buttons.close', 'Close')}
                                             </button>
-                                        )}
-
-                                        <button
-                                            onClick={onClose}
-                                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold ml-auto transition-all duration-200 ease-in-out hover:translate-y-[-1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(138deg, #5B3B4A 0%, #3F212E 100%)',
-                                                color: 'rgba(245,240,237,0.96)',
-                                                boxShadow: [
-                                                    '0 4px 16px rgba(63,33,46,0.26)',
-                                                    'inset 0 1px 0 rgba(255,255,255,0.08)',
-                                                    'inset 0 -0.5px 0 rgba(0,0,0,0.12)',
-                                                ].join(', '),
-                                                letterSpacing: '0.06em',
-                                                lineHeight: '1.4',
-                                            }}
-                                        >
-                                            {t('buttons.close', 'Close')}
-                                        </button>
-                                    </motion.div>
+                                        </motion.div>
+                                    </div>
                                 </div>
-                            </div>
-                        </motion.div>
+                            </motion.div>
+                        </div>
                     </div>
-                </div>
-            </motion.div>
+                </motion.div>
+            )}
 
             {selectedItem.id && (
                 <CertificationsModal

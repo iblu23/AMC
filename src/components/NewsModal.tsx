@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
@@ -17,6 +17,8 @@ interface NewsModalProps {
     article: NewsArticlePublic | null;
     sharedLayoutKey?: string;
     onClose: () => void;
+    /** When false the modal plays its exit animation (warm-standby support). Defaults to !!article. */
+    open?: boolean;
 }
 
 const LOCALE_MAP: Record<string, string> = {
@@ -25,9 +27,21 @@ const LOCALE_MAP: Record<string, string> = {
     de: 'de-DE',
 };
 
-export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps) => {
+export const NewsModal = ({
+    article,
+    sharedLayoutKey,
+    onClose,
+    open: openProp,
+}: NewsModalProps) => {
     const [sanitizedContent, setSanitizedContent] = useState('');
-    const [mounted, setMounted] = useState(false);
+    // useSyncExternalStore: false on server, true synchronously on first client render —
+    // eliminates the useState(false)+useEffect tick that delayed portal creation.
+    const mounted = useSyncExternalStore(
+        (_cb) => () => {},
+        () => true,
+        () => false
+    );
+    const resolvedOpen = openProp !== undefined ? openProp : !!article;
     const { t, i18n } = useTranslation();
     const prefersReducedMotion = useReducedMotion();
     const modalRef = useRef<HTMLDivElement>(null);
@@ -36,10 +50,6 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
     const scrollYRef = useRef(0);
 
     useFocusTrap(modalRef, !!article);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const dateLocale = LOCALE_MAP[lang] || 'pl-PL';
@@ -112,7 +122,7 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
 
     const modalContent = (
         <AnimatePresence>
-            {article && (
+            {resolvedOpen && article && (
                 <motion.div
                     key="news-modal-backdrop"
                     initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}

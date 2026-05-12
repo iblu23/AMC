@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
@@ -16,6 +16,7 @@ import { SharedElement } from '@/components/motion/SharedElement';
 export default function NewsPageClient() {
     const { t } = useTranslation();
     const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
+    const lastArticleRef = useRef<NewsArticlePublic | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const articlesPerPage = 6;
 
@@ -62,7 +63,10 @@ export default function NewsPageClient() {
                                 {articles.map((article, index) => (
                                     <motion.article
                                         key={`${currentPage}-${article.id}`}
-                                        onClick={() => setSelectedItem(article)}
+                                        onClick={() => {
+                                            lastArticleRef.current = article;
+                                            setSelectedItem(article);
+                                        }}
                                         initial={{ opacity: 0, y: 30 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -30 }}
@@ -119,9 +123,12 @@ export default function NewsPageClient() {
                         </div>
 
                         <NewsModal
-                            article={selectedItem}
+                            article={selectedItem ?? lastArticleRef.current}
+                            open={!!selectedItem}
                             sharedLayoutKey={
-                                selectedItem ? getNewsLayoutKey(selectedItem) : undefined
+                                (selectedItem ?? lastArticleRef.current)
+                                    ? getNewsLayoutKey((selectedItem ?? lastArticleRef.current)!)
+                                    : undefined
                             }
                             onClose={() => setSelectedItem(null)}
                         />

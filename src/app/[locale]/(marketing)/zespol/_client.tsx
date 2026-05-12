@@ -1,13 +1,24 @@
 'use client';
 
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
+
+// Module-level flag: preload the StaffModal chunk once and never again.
+let _staffModalChunkPrefetched = false;
+function preloadStaffModalChunk(): void {
+    if (_staffModalChunkPrefetched) return;
+    _staffModalChunkPrefetched = true;
+    void import('@/components/StaffModal');
+}
 import { usePathname } from 'next/navigation';
 import { LayoutGroup } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@/lib/client-logger';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
-import type { StaffMember as ModalStaffMember, StaffModalOriginRect } from '@/components/StaffModal';
+import type {
+    StaffMember as ModalStaffMember,
+    StaffModalOriginRect,
+} from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { fetchPublicStaff, type Staff } from '@/services/public/staffApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
@@ -30,10 +41,15 @@ export default function StaffPageClient() {
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
     const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
-    const [selectedStaffOrigin, setSelectedStaffOrigin] = useState<StaffModalOriginRect | null>(null);
+    const [selectedStaffOrigin, setSelectedStaffOrigin] = useState<StaffModalOriginRect | null>(
+        null
+    );
     const [staffFromApi, setStaffFromApi] = useState<Staff[]>([]);
     const [loadError, setLoadError] = useState(false);
     const [loading, setLoading] = useState(true);
+    // Warm-standby: keep the last selected staff so StaffModal stays in the tree after close.
+    const lastStaffRef = useRef<StaffMember | null>(null);
+    const [hasEverOpened, setHasEverOpened] = useState(false);
 
     const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
@@ -135,6 +151,8 @@ export default function StaffPageClient() {
     const handleSelectStaff = useCallback(
         (member: StaffMember, originRect?: StaffModalOriginRect) => {
             if (!member.slug) return;
+            lastStaffRef.current = member;
+            setHasEverOpened(true);
             setSelectedStaffOrigin(originRect ?? null);
             setSelectedStaff(member);
             if (window.location.pathname !== `${listingPath}/${member.slug}`) {
@@ -193,16 +211,18 @@ export default function StaffPageClient() {
                         <StaffCarousel
                             specialists={specialists}
                             onSelectStaff={handleSelectStaff}
+                            onMemberHover={preloadStaffModalChunk}
                         />
                     )}
 
-                    {selectedStaff ? (
+                    {hasEverOpened && (
                         <StaffModal
-                            selectedItem={selectedStaff}
+                            selectedItem={selectedStaff ?? lastStaffRef.current}
+                            open={!!selectedStaff}
                             onClose={handleCloseStaffModal}
                             originRect={selectedStaffOrigin}
                         />
-                    ) : null}
+                    )}
                 </LayoutGroup>
             </div>
         </div>
