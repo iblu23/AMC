@@ -9,3 +9,7 @@ export {
     type ModalState,
 } from './TreatmentProcedureModal';
 export type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
+export {
+    default as ProcedureNameGlassWrapper,
+    type ProcedureNameGlassWrapperProps,
+} from './ProcedureNameGlassWrapper';

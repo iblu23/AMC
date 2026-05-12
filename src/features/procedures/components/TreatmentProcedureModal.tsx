@@ -26,10 +26,10 @@ import {
     type ProcedureFaqItem,
 } from '@/features/procedures/faqModule';
 import {
-    GLASS_MODAL_PROCEDURE_TITLE,
     GLASS_SECTION_BODY,
     GLASS_SECTION_BODY_SAFETY,
 } from './glassProcedureSectionSurfaces';
+import ProcedureNameGlassWrapper from './ProcedureNameGlassWrapper';
 import TreatmentStructuredSectionsPanel from './TreatmentStructuredSectionsPanel';
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
 import { PROCEDURE_PUBLIC_DESCRIPTION_DOM_ID } from '@/lib/procedureAnchors';
@@ -300,16 +300,24 @@ function GlassSectionTitle({
     label,
     fontFamily: ff,
     level = 'h4',
+    variant = 'default',
 }: {
     label: string;
     fontFamily: string;
     level?: 'h3' | 'h4';
+    variant?: 'default' | 'alternate';
 }) {
     const Tag = level as 'h3' | 'h4';
+    const isAlternate = variant === 'alternate';
     return (
         <div className="mb-3 flex items-center gap-2.5">
             <Tag
-                className="inline-flex shrink-0 items-center rounded-full border border-[rgba(206,163,120,0.46)] bg-gradient-to-r from-[rgba(255,253,250,0.96)] via-[rgba(252,248,242,0.92)] to-[rgba(250,244,236,0.90)] px-3 py-[5px] text-[0.63rem] font-bold uppercase tracking-[0.23em] text-[#5b3b4a] shadow-[0_2px_12px_rgba(46,25,43,0.10),0_1px_3px_rgba(119,82,98,0.08),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-[10px]"
+                className={cn(
+                    'inline-flex shrink-0 items-center rounded-full border-2 px-3 py-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-[#5b3b4a] shadow-[0_2px_10px_rgba(46,25,43,0.10),0_1px_3px_rgba(119,82,98,0.08),inset_0_1px_0_rgba(255,255,255,0.90)] backdrop-blur-[10px] sm:px-3.5 sm:py-2 sm:text-[0.8125rem] sm:tracking-[0.13em] md:px-4 md:py-2.5 md:text-[0.875rem] md:tracking-[0.14em] md:shadow-[0_3px_14px_rgba(46,25,43,0.12),0_2px_4px_rgba(119,82,98,0.10),inset_0_1px_0_rgba(255,255,255,0.92)]',
+                    isAlternate
+                        ? 'border-[rgba(119,82,98,0.52)] bg-gradient-to-r from-[rgba(119,82,98,0.12)] via-[rgba(174,145,157,0.10)] to-[rgba(206,163,120,0.08)]'
+                        : 'border-[rgba(206,163,120,0.52)] bg-gradient-to-r from-[rgba(206,163,120,0.18)] via-[rgba(255,253,250,0.95)] to-[rgba(252,248,242,0.90)]'
+                )}
                 style={{ fontFamily: ff }}
             >
                 {label}
@@ -317,8 +325,9 @@ function GlassSectionTitle({
             <div
                 className="h-px flex-1 rounded-full"
                 style={{
-                    background:
-                        'linear-gradient(90deg,rgba(206,163,120,0.50) 0%,rgba(174,145,157,0.22) 55%,transparent 100%)',
+                    background: isAlternate
+                        ? 'linear-gradient(90deg,rgba(119,82,98,0.45) 0%,rgba(206,163,120,0.35) 50%,transparent 100%)'
+                        : 'linear-gradient(90deg,rgba(206,163,120,0.50) 0%,rgba(174,145,157,0.22) 55%,transparent 100%)',
                 }}
                 aria-hidden="true"
             />
@@ -347,36 +356,6 @@ function GlassSectionDescription({
     );
 }
 
-/** Headline in modal header: same glassmorphism family as `GlassSectionTitle`, at display scale. */
-function GlassProcedureModalTitle({
-    id,
-    children,
-    fontFamily: ff,
-}: {
-    id: string;
-    children: ReactNode;
-    fontFamily: string;
-}) {
-    return (
-        <div className={cn('min-w-0 flex-1', GLASS_MODAL_PROCEDURE_TITLE)}>
-            <div
-                className="pointer-events-none absolute inset-x-3 top-0 h-px sm:inset-x-4"
-                style={{
-                    background:
-                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.92) 50%, transparent 100%)',
-                }}
-                aria-hidden
-            />
-            <h2
-                id={id}
-                className="relative m-0 text-xl font-semibold leading-snug tracking-tight text-[#3f212e] sm:text-2xl sm:leading-[1.2]"
-                style={{ fontFamily: ff }}
-            >
-                {children}
-            </h2>
-        </div>
-    );
-}
 
 function TreatmentProcedureModalLoadingSkeleton() {
     return (
@@ -804,7 +783,7 @@ export function TreatmentProcedureModal({
                                   aria-describedby={
                                       showHeaderSummary ? procedureSummaryAnchorId : undefined
                                   }
-                                  className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] isolate border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl amc-modal-max-h amc-modal-enter ${className}`}
+                                  className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem] md:rounded-[2rem] isolate border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl amc-modal-max-h amc-modal-enter ${className}`}
                                   onClick={(event) => event.stopPropagation()}
                               >
                                   <div
@@ -819,12 +798,12 @@ export function TreatmentProcedureModal({
                                   <div className="relative max-h-[90vh] overflow-y-auto overscroll-contain amc-modal-scrollbar px-5 pb-6 pt-5 [-webkit-overflow-scrolling:touch] sm:px-8 sm:pb-8 sm:pt-7">
                                       <header className="space-y-4">
                                           <div className="flex items-start justify-between gap-3 sm:gap-4">
-                                              <GlassProcedureModalTitle
+                                              <ProcedureNameGlassWrapper
                                                   id={titleId}
-                                                  fontFamily={procedureAndCategoryNameFontFamily}
+                                                  hierarchy="primary"
                                               >
                                                   {modalState.content.name}
-                                              </GlassProcedureModalTitle>
+                                              </ProcedureNameGlassWrapper>
                                               <div className="flex shrink-0 items-center gap-1.5">
                                                   <div
                                                       className="flex items-center gap-0.5 rounded-full border border-[rgba(206,163,120,0.38)] bg-white/70 p-1 shadow-sm backdrop-blur-sm"
@@ -1011,6 +990,7 @@ export function TreatmentProcedureModal({
                                                                       fontFamily={
                                                                           procedureAndCategoryNameFontFamily
                                                                       }
+                                                                      variant="default"
                                                                   />
                                                                   <GlassSectionDescription>
                                                                       <p
@@ -1038,6 +1018,7 @@ export function TreatmentProcedureModal({
                                                                       fontFamily={
                                                                           procedureAndCategoryNameFontFamily
                                                                       }
+                                                                      variant="alternate"
                                                                   />
                                                                   <GlassSectionDescription>
                                                                       <ul className="m-0 list-none space-y-2.5 p-0">
@@ -1104,6 +1085,7 @@ export function TreatmentProcedureModal({
                                                                   fontFamily={
                                                                       procedureAndCategoryNameFontFamily
                                                                   }
+                                                                  variant="default"
                                                               />
                                                               <GlassSectionDescription variant="safety">
                                                                   {modalState.content.sideEffects
@@ -1240,6 +1222,7 @@ export function TreatmentProcedureModal({
                                                       <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
                                                           <GlassSectionTitle
                                                               label={sections.additional.notesLabel}
+                                                              variant="alternate"
                                                               fontFamily={
                                                                   procedureAndCategoryNameFontFamily
                                                               }

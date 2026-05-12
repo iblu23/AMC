@@ -96,7 +96,13 @@ export default function TreatmentStructuredSectionsPanel({
                                     <span className="min-w-0 flex-1">
                                         <span className="flex items-center gap-2">
                                             <span
-                                                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgba(107,58,107,0.30)] bg-gradient-to-r from-[rgba(107,58,107,0.10)] via-[rgba(201,176,146,0.12)] to-[rgba(206,163,120,0.10)] px-3 py-[5px] text-[0.63rem] font-bold uppercase tracking-[0.22em] text-[#5b3b4a] shadow-[0_2px_10px_rgba(107,58,107,0.08),inset_0_1px_0_rgba(255,255,255,0.82)] backdrop-blur-[8px]"
+                                                className={cn(
+                                                    'inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] shadow-[0_2px_10px_rgba(46,25,43,0.10),0_1px_3px_rgba(119,82,98,0.08),inset_0_1px_0_rgba(255,255,255,0.90)] backdrop-blur-[10px] sm:px-3.5 sm:py-2 sm:text-[0.8125rem] sm:tracking-[0.13em] md:px-4 md:py-2.5 md:text-[0.875rem] md:tracking-[0.14em] md:shadow-[0_3px_14px_rgba(46,25,43,0.12),0_2px_4px_rgba(119,82,98,0.10),inset_0_1px_0_rgba(255,255,255,0.92)]',
+                                                    // Alternating styles: odd indices get plum accent, even get champagne accent
+                                                    index % 2 === 0
+                                                        ? 'border-[rgba(119,82,98,0.52)] bg-gradient-to-r from-[rgba(119,82,98,0.12)] via-[rgba(174,145,157,0.10)] to-[rgba(206,163,120,0.08)] text-[#5b3b4a]'
+                                                        : 'border-[rgba(206,163,120,0.58)] bg-gradient-to-r from-[rgba(206,163,120,0.18)] via-[rgba(255,253,250,0.95)] to-[rgba(252,248,242,0.90)] text-[#5b3b4a]'
+                                                )}
                                                 style={{ fontFamily }}
                                             >
                                                 {resolveSectionTitle(section)}
@@ -108,7 +114,9 @@ export default function TreatmentStructuredSectionsPanel({
                                                 className="h-px flex-1 rounded-full"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg,rgba(206,163,120,0.42) 0%,rgba(174,145,157,0.18) 55%,transparent 100%)',
+                                                        index % 2 === 0
+                                                            ? 'linear-gradient(90deg,rgba(119,82,98,0.45) 0%,rgba(206,163,120,0.35) 50%,transparent 100%)'
+                                                            : 'linear-gradient(90deg,rgba(206,163,120,0.50) 0%,rgba(174,145,157,0.30) 55%,transparent 100%)',
                                                 }}
                                                 aria-hidden="true"
                                             />
