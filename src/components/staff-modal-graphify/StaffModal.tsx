@@ -17,9 +17,9 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SmartImage from '@/components/images/SmartImage';
-import { RotatingImages } from './RotatingImages';
-import { CertificationsModal } from './CertificationsModal';
-import { SharedElement } from './motion/SharedElement';
+import { RotatingImages } from '../RotatingImages';
+import { CertificationsModal } from '../CertificationsModal';
+import { SharedElement } from '@/components/motion/SharedElement';
 
 /* ═══════════════════════════════════════════════════════════════════════════════
    CANONICAL TOKEN REGISTRY — derived from DESIGN.md

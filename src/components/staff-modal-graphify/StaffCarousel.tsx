@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { SharedElement } from './motion/SharedElement';
+import { SharedElement } from '@/components/motion/SharedElement';
 import SmartImage from '@/components/images/SmartImage';
 
 interface StaffMember {

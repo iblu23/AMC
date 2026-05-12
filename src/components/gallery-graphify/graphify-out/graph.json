@@ -1,0 +1,187 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "FeaturedGallery.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/FeaturedGallery.tsx",
+      "source_location": "L1",
+      "id": "featuredgallery_tsx",
+      "community": 4,
+      "norm_label": "featuredgallery.tsx"
+    },
+    {
+      "label": "GalleryAboutSection.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryAboutSection.tsx",
+      "source_location": "L1",
+      "id": "galleryaboutsection_tsx",
+      "community": 5,
+      "norm_label": "galleryaboutsection.tsx"
+    },
+    {
+      "label": "GalleryModal.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryModal.tsx",
+      "source_location": "L1",
+      "id": "gallerymodal_tsx",
+      "community": 1,
+      "norm_label": "gallerymodal.tsx"
+    },
+    {
+      "label": "handleKeyDown()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryModal.tsx",
+      "source_location": "L57",
+      "id": "gallerymodal_handlekeydown",
+      "community": 1,
+      "norm_label": "handlekeydown()"
+    },
+    {
+      "label": "GalleryAboutLazy.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryAboutLazy.tsx",
+      "source_location": "L1",
+      "id": "galleryaboutlazy_tsx",
+      "community": 2,
+      "norm_label": "galleryaboutlazy.tsx"
+    },
+    {
+      "label": "GalleryAboutLazy()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryAboutLazy.tsx",
+      "source_location": "L15",
+      "id": "galleryaboutlazy_galleryaboutlazy",
+      "community": 2,
+      "norm_label": "galleryaboutlazy()"
+    },
+    {
+      "label": "Gallery.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/Gallery.tsx",
+      "source_location": "L1",
+      "id": "gallery_tsx",
+      "community": 3,
+      "norm_label": "gallery.tsx"
+    },
+    {
+      "label": "getBlurDataURL()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/Gallery.tsx",
+      "source_location": "L29",
+      "id": "gallery_getblurdataurl",
+      "community": 3,
+      "norm_label": "getblurdataurl()"
+    },
+    {
+      "label": "PhotoGridCarousel.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/PhotoGridCarousel.tsx",
+      "source_location": "L1",
+      "id": "photogridcarousel_tsx",
+      "community": 0,
+      "norm_label": "photogridcarousel.tsx"
+    },
+    {
+      "label": "getCarouselImageSource()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/PhotoGridCarousel.tsx",
+      "source_location": "L50",
+      "id": "photogridcarousel_getcarouselimagesource",
+      "community": 0,
+      "norm_label": "getcarouselimagesource()"
+    },
+    {
+      "label": "PhotoGridCarousel()",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/PhotoGridCarousel.tsx",
+      "source_location": "L68",
+      "id": "photogridcarousel_photogridcarousel",
+      "community": 0,
+      "norm_label": "photogridcarousel()"
+    },
+    {
+      "label": "Gallery3D.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/Gallery3D.tsx",
+      "source_location": "L1",
+      "id": "gallery3d_tsx",
+      "community": 6,
+      "norm_label": "gallery3d.tsx"
+    },
+    {
+      "label": "TeamPhotosCarousel.tsx",
+      "file_type": "code",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/TeamPhotosCarousel.tsx",
+      "source_location": "L1",
+      "id": "teamphotoscarousel_tsx",
+      "community": 7,
+      "norm_label": "teamphotoscarousel.tsx"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryModal.tsx",
+      "source_location": "L57",
+      "weight": 1.0,
+      "_src": "gallerymodal_tsx",
+      "_tgt": "gallerymodal_handlekeydown",
+      "source": "gallerymodal_tsx",
+      "target": "gallerymodal_handlekeydown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/GalleryAboutLazy.tsx",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_src": "galleryaboutlazy_tsx",
+      "_tgt": "galleryaboutlazy_galleryaboutlazy",
+      "source": "galleryaboutlazy_tsx",
+      "target": "galleryaboutlazy_galleryaboutlazy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/Gallery.tsx",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_src": "gallery_tsx",
+      "_tgt": "gallery_getblurdataurl",
+      "source": "gallery_tsx",
+      "target": "gallery_getblurdataurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/PhotoGridCarousel.tsx",
+      "source_location": "L50",
+      "weight": 1.0,
+      "_src": "photogridcarousel_tsx",
+      "_tgt": "photogridcarousel_getcarouselimagesource",
+      "source": "photogridcarousel_tsx",
+      "target": "photogridcarousel_getcarouselimagesource",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/home/iblu/AMC/src/components/gallery-graphify/PhotoGridCarousel.tsx",
+      "source_location": "L68",
+      "weight": 1.0,
+      "_src": "photogridcarousel_tsx",
+      "_tgt": "photogridcarousel_photogridcarousel",
+      "source": "photogridcarousel_tsx",
+      "target": "photogridcarousel_photogridcarousel",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}

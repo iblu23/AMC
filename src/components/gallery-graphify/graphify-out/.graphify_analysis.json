@@ -1,0 +1,52 @@
+{
+  "communities": {
+    "0": [
+      "photogridcarousel_getcarouselimagesource",
+      "photogridcarousel_photogridcarousel",
+      "photogridcarousel_tsx"
+    ],
+    "1": [
+      "gallerymodal_handlekeydown",
+      "gallerymodal_tsx"
+    ],
+    "2": [
+      "galleryaboutlazy_galleryaboutlazy",
+      "galleryaboutlazy_tsx"
+    ],
+    "3": [
+      "gallery_getblurdataurl",
+      "gallery_tsx"
+    ],
+    "4": [
+      "featuredgallery_tsx"
+    ],
+    "5": [
+      "galleryaboutsection_tsx"
+    ],
+    "6": [
+      "gallery3d_tsx"
+    ],
+    "7": [
+      "teamphotoscarousel_tsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.67,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0
+  },
+  "gods": [],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}

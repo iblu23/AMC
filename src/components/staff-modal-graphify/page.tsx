@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { StaffMember } from '@/components/StaffModal';
 import { getActiveStaffBySlug } from '@/server/services/staffPublicService';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
-import StaffSlugModal from '../../StaffSlugModal';
+import StaffSlugModal from './StaffSlugModal';
 
 function parseList(value?: string | null): string[] {
     return (value ?? '')

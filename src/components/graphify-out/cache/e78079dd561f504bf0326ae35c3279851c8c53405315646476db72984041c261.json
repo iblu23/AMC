@@ -1,1 +1,0 @@
-{"nodes": [{"id": "facialsilhouette_tsx", "label": "FacialSilhouette.tsx", "file_type": "code", "source_file": "FacialSilhouette.tsx", "source_location": "L1"}], "edges": [{"source": "facialsilhouette_tsx", "target": "react", "relation": "imports_from", "confidence": "EXTRACTED", "source_file": "FacialSilhouette.tsx", "source_location": "L1", "weight": 1.0}], "raw_calls": []}
