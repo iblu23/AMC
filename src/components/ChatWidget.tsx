@@ -344,9 +344,9 @@ export default function ChatWidget() {
                 {!isOpen && (
                     <motion.button
                         ref={triggerRef}
-                        initial={{ opacity: 0, scale: 0.8 }}
+                        initial={{ opacity: 0, scale: 0.85 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
+                        exit={{ opacity: 0, scale: 0.85 }}
                         drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
                         dragListener={false}
@@ -368,6 +368,7 @@ export default function ChatWidget() {
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
+                            transformOrigin: 'bottom right',
                         }}
                         aria-label={t('chatbot.actions.open', 'Otwórz czat AI AMC')}
                     >
@@ -400,10 +401,10 @@ export default function ChatWidget() {
                 {isOpen && (
                     <motion.div
                         ref={panelRef}
-                        initial={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, y: 20, scale: 0.95 }}
-                        animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
-                        exit={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, y: 20, scale: 0.95 }}
-                        transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+                        initial={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, scale: 0.92, y: 8 }}
+                        animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, y: 0 }}
+                        exit={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, scale: 0.92, y: 8 }}
+                        transition={{ duration: 0.25, ease: [0.22, 0.61, 0.36, 1] }}
                         drag={isMobile ? false : 'x'}
                         dragControls={dragControls}
                         dragListener={false}
@@ -418,14 +419,14 @@ export default function ChatWidget() {
                         ].join(' ')}
                         style={{
                             x: isMobile ? 0 : dragX,
-                            height: isMobile ? 'min(92dvh, 640px)' : undefined,
-                            maxHeight: isMobile ? 'none' : 'calc(100vh - 4rem)',
-                            ...(isMobile ? {} : { height: '600px' }),
+                            height: isMobile ? 'min(90dvh, 620px)' : 'min(600px, calc(100dvh - 5rem))',
+                            maxHeight: isMobile ? 'none' : 'calc(100dvh - 5rem)',
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
                             border: '1px solid rgba(206, 162, 119, 0.2)',
                             boxShadow:
                                 '0 20px 60px rgba(45, 32, 44, 0.2), 0 0 0 1px rgba(206, 162, 119, 0.1)',
                             paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined,
+                            transformOrigin: isMobile ? 'bottom center' : 'bottom right',
                         }}
                     >
                         <div
