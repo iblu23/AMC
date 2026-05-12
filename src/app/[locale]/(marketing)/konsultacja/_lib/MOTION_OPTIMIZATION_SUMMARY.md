@@ -1,4 +1,4 @@
- q# /konsultacja Motion Optimization Summary
+ qLiposukcja to zabieg chirurgiczny polegający na usunięciu nadmiaru tkanki tłuszczowej z wybranych partii ciała w celu poprawy konturu sylwetki i modelowania proporcji ciała.# /konsultacja Motion Optimization Summary
 
 ## AMC 21-System Mesh Alignment
 

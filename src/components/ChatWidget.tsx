@@ -411,7 +411,7 @@ export default function ChatWidget() {
     const ui = (
         <div className="relative h-full w-full pointer-events-none" aria-hidden={false}>
             <AnimatePresence>
-                {!isOpen && (
+                {!isOpen && aiEnabled && (
                     <motion.button
                         ref={triggerRef}
                         initial={{ opacity: 0, scale: 0.85 }}
