@@ -125,7 +125,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
         <li>
             <Link
                 href={href}
-                prefetch={true}
+                prefetch={false}
                 className="group/l relative inline-flex items-center text-[15px] text-slate-600 dark:text-slate-300
                            hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white
                            transition-colors duration-300 py-1
@@ -281,7 +281,7 @@ const Footer = memo(({ year }: FooterProps) => {
                         <motion.div {...anim}>
                             <Link
                                 href={localizeHref('/')}
-                                prefetch={true}
+                                prefetch={false}
                                 className="inline-flex items-center mb-6 lg:mb-7"
                             >
                                 <SharedElement layoutId="brand-mark-footer">
@@ -455,7 +455,7 @@ const Footer = memo(({ year }: FooterProps) => {
                             >
                                 <Link
                                     href={localizeHref('/polityka-prywatnosci')}
-                                    prefetch={true}
+                                    prefetch={false}
                                     className="text-slate-500 dark:text-slate-400 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
                                 >
                                     {t('footer.privacyPolicy')}
@@ -470,7 +470,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                 />
                                 <Link
                                     href={localizeHref('/polityka-cookies')}
-                                    prefetch={true}
+                                    prefetch={false}
                                     className="text-slate-500 dark:text-slate-400 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
                                 >
                                     {t('footer.cookiePolicy')}
@@ -485,7 +485,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                 />
                                 <Link
                                     href={localizeHref('/regulamin')}
-                                    prefetch={true}
+                                    prefetch={false}
                                     className="text-slate-500 dark:text-slate-400 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
                                 >
                                     {t('footer.terms')}
