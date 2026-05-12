@@ -53,12 +53,26 @@ const DesktopGalleryModalComponent = ({
         onClose, // Enable ESC key to close modal
     });
 
-    // Mobile-only gesture support (swipe down to close, tap-to-toggle)
-    const { controlsVisible, swipeProgress, gestureHandlers } = useMobileGestures({
+    // Mobile-only gesture support (swipe down to close, tap-to-toggle, horizontal navigation)
+    // NEW: Uses stable container positioning - transforms apply to image layer only (no distortion)
+    const {
+        controlsVisible,
+        swipeProgress,
+        isSwiping,
+        gestureHandlers,
+        imageTransform,
+        imageTransition,
+    } = useMobileGestures({
         onClose,
+        onSwipeLeft: showNext,
+        onSwipeRight: showPrev,
         enableSwipeToClose: isMobile,
+        enableSwipeNavigation: isMobile,
         enableTapToToggle: isMobile,
         enablePinchZoom: false, // Future enhancement
+        swipeDownThreshold: 120,
+        swipeHorizontalThreshold: 60,
+        momentumThreshold: 0.4,
     });
 
     // Use extracted portal mount utilities
@@ -163,10 +177,13 @@ const DesktopGalleryModalComponent = ({
                 initial={{ opacity: 0 }}
                 animate={{
                     opacity: 1,
-                    // Visual feedback for swipe-down-to-close progress (mobile only)
-                    y: isMobile ? swipeProgress * 100 : 0,
+                    // STABLE: Container NEVER moves - no y transform here
+                    // Swipe progress only affects image layer via CSS transforms
                 }}
                 exit={{ opacity: 0 }}
+                // Mobile: Apply gesture handlers to overlay for swipe-down-to-close detection
+                // Desktop: No gesture handlers (uses framer-motion drag)
+                {...(isMobile ? gestureHandlers : {})}
                 className={`amc-modal-overlay fixed inset-0 z-[10000] overflow-y-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-10 ${styles.galleryOverlay}`}
                 style={{
                     background:
@@ -175,12 +192,21 @@ const DesktopGalleryModalComponent = ({
                     WebkitBackdropFilter: 'blur(32px) saturate(1.15)',
                     WebkitOverflowScrolling: 'touch',
                     isolation: 'isolate',
+                    // Swipe progress for CSS indicator styling
+                    ['--swipe-progress' as string]: swipeProgress,
                 }}
+                data-swiping={isMobile && isSwiping ? 'true' : 'false'}
+                data-swipe-direction={swipeProgress > 0 ? 'down' : 'none'}
                 role="dialog"
-                aria-modal="true"
                 aria-label={t('a11y.galleryViewer')}
                 onClick={onClose}
             >
+                {/* Swipe-down-to-close hint indicator (mobile only) */}
+                {isMobile && (
+                    <div className={styles.closeHint} aria-hidden="true">
+                        {swipeProgress > 0.3 ? t('gallery.releaseToClose', { defaultValue: 'Release to close' }) : t('gallery.swipeToClose', { defaultValue: 'Swipe down to close' })}
+                    </div>
+                )}
                 <div
                     className="pointer-events-none absolute inset-0"
                     style={{
@@ -315,9 +341,8 @@ const DesktopGalleryModalComponent = ({
                                             background:
                                                 'linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.16) 34%, rgba(206,163,120,0.28) 100%)',
                                         }}
-                                        // Mobile: Apply gesture handlers here for swipe-down-to-close only
-                                        // This allows framer-motion drag on the image to handle horizontal swipes
-                                        {...(isMobile ? gestureHandlers : {})}
+                                        // Gesture handlers moved to overlay level for unified detection
+                                        // This ensures consistent gesture recognition across the entire modal
                                     >
                                         <div
                                             className={`relative flex h-full items-center justify-center overflow-hidden rounded-[calc(2rem-1px)] px-3 py-4 sm:px-6 sm:py-6 lg:px-12 lg:py-10 ${styles.imageContainer}`}
@@ -442,11 +467,14 @@ const DesktopGalleryModalComponent = ({
                                                                 : 0.42,
                                                             ease: [0.22, 1, 0.36, 1],
                                                         }}
-                                                        drag={canNavigate ? 'x' : false}
+                                                        // MOBILE: Disable framer-motion drag, use custom gesture system
+                                                        // This prevents double gesture handling and rubber-band distortion
+                                                        drag={canNavigate && !isMobile ? 'x' : false}
                                                         dragConstraints={{ left: 0, right: 0 }}
-                                                        dragElastic={0.12}
+                                                        // Reduced elastic on desktop, none on mobile
+                                                        dragElastic={isMobile ? 0 : 0.08}
                                                         onDragEnd={
-                                                            canNavigate ? handleDragEnd : undefined
+                                                            canNavigate && !isMobile ? handleDragEnd : undefined
                                                         }
                                                         className="relative select-none cursor-grab active:cursor-grabbing"
                                                         style={{
@@ -455,6 +483,11 @@ const DesktopGalleryModalComponent = ({
                                                             touchAction: canNavigate
                                                                 ? 'none'
                                                                 : 'auto',
+                                                            // MOBILE: Apply stable transform from gesture system
+                                                            // Container stays fixed, only image layer moves
+                                                            transform: isMobile ? imageTransform : undefined,
+                                                            transition: isMobile ? imageTransition : undefined,
+                                                            willChange: isSwiping ? 'transform' : 'auto',
                                                         }}
                                                     >
                                                         <div
