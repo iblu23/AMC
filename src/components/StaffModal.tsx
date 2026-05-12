@@ -431,18 +431,24 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
     useEffect(() => {
         if (!selectedItem) return;
         const body = document.body;
-        const html = document.documentElement;
         const scrollY = window.scrollY;
         const previousBodyOverflow = body.style.overflow;
-        const previousBodyTouchAction = body.style.touchAction;
-        const previousHtmlOverflow = html.style.overflow;
+        const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
         const previousPaddingRight = body.style.paddingRight;
 
         // Only use position:fixed on iOS touch devices (prevents bounce-scroll bleed-through).
-        // On desktop Chrome/Firefox/Safari, overflow:hidden is sufficient and — critically —
-        // does NOT reset window.scrollY to 0 as Chrome does with position:fixed.
-        // Chrome resetting scrollY to 0 triggers scroll-dependent parent components to
-        // re-fetch/re-select different data, which propagates wrong treatment props into the modal.
+        // On desktop Chrome/Firefox/Safari, overflow:hidden on body is sufficient and does NOT
+        // reset window.scrollY to 0 the way iOS position:fixed does.
+        //
+        // IMPORTANT — do NOT set html.overflow or body.touchAction:
+        //   • html.overflow:hidden intercepts bubbled wheel events on desktop Firefox/Chrome and
+        //     kills scrolling inside the modal's overflow-y-auto scroll container.
+        //   • body.touchAction:none cascades to all descendants (touch-action is computed by
+        //     intersecting every ancestor's value), breaking trackpad scroll on macOS
+        //     Safari/Chrome and touch scroll on Android inside the modal.
+        //   Instead, body.overscrollBehavior:none only applies to the body element itself,
+        //   preventing Android pull-to-refresh / iOS rubber-band on the background without
+        //   affecting descendant scrollable areas.
         const isIOSTouch =
             typeof navigator !== 'undefined' &&
             (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -453,8 +459,9 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
         let previousBodyWidth = '';
 
         body.style.overflow = 'hidden';
-        body.style.touchAction = 'none';
-        html.style.overflow = 'hidden';
+        // overscrollBehavior:none prevents pull-to-refresh / bounce on Android without
+        // cascading to children (unlike touchAction:none which would cascade).
+        body.style.overscrollBehavior = 'none';
 
         if (isIOSTouch) {
             previousBodyPosition = body.style.position;
@@ -464,6 +471,7 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
             body.style.top = `-${scrollY}px`;
             body.style.width = '100%';
         } else {
+            // Compensate for scrollbar disappearing on desktop so layout doesn't jump.
             const scrollbarGutter = window.innerWidth - document.documentElement.clientWidth;
             if (scrollbarGutter > 0) {
                 body.style.paddingRight = `${scrollbarGutter}px`;
@@ -473,8 +481,7 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
         window.addEventListener('keydown', handleEsc);
         return () => {
             body.style.overflow = previousBodyOverflow;
-            body.style.touchAction = previousBodyTouchAction;
-            html.style.overflow = previousHtmlOverflow;
+            body.style.overscrollBehavior = previousBodyOverscrollBehavior;
             body.style.paddingRight = previousPaddingRight;
             if (isIOSTouch) {
                 body.style.position = previousBodyPosition;
@@ -947,26 +954,28 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
 
                                                 {/* Quick badges row */}
                                                 <div className="flex flex-wrap items-center gap-2.5">
-                                                    {selectedItem.yearsOfExperience && (
-                                                        <MetricPill
-                                                            icon={Clock}
-                                                            value={`${selectedItem.yearsOfExperience}+`}
-                                                            label={t(
-                                                                'staff.modal.yearsExp',
-                                                                'yrs exp.'
-                                                            )}
-                                                        />
-                                                    )}
-                                                    {totalSurgeries && (
-                                                        <MetricPill
-                                                            icon={Trophy}
-                                                            value={`${totalSurgeries.toLocaleString()}+`}
-                                                            label={t(
-                                                                'staff.modal.procedures',
-                                                                'procedures'
-                                                            )}
-                                                        />
-                                                    )}
+                                                    {selectedItem.yearsOfExperience != null &&
+                                                        selectedItem.yearsOfExperience > 0 && (
+                                                            <MetricPill
+                                                                icon={Clock}
+                                                                value={`${selectedItem.yearsOfExperience}+`}
+                                                                label={t(
+                                                                    'staff.modal.yearsExp',
+                                                                    'yrs exp.'
+                                                                )}
+                                                            />
+                                                        )}
+                                                    {totalSurgeries != null &&
+                                                        totalSurgeries > 0 && (
+                                                            <MetricPill
+                                                                icon={Trophy}
+                                                                value={`${totalSurgeries.toLocaleString()}+`}
+                                                                label={t(
+                                                                    'staff.modal.procedures',
+                                                                    'procedures'
+                                                                )}
+                                                            />
+                                                        )}
                                                 </div>
 
                                                 {/* Language chips */}
