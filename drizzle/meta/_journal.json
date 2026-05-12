@@ -1,265 +1,279 @@
 {
-    "version": "7",
-    "dialect": "postgresql",
-    "entries": [
-        {
-            "idx": 0,
-            "version": "7",
-            "when": 1773886567680,
-            "tag": "0000_sparkling_swordsman",
-            "breakpoints": true
-        },
-        {
-            "idx": 1,
-            "version": "7",
-            "when": 1774128930050,
-            "tag": "0001_glossy_meltdown",
-            "breakpoints": true
-        },
-        {
-            "idx": 2,
-            "version": "7",
-            "when": 1774301730050,
-            "tag": "0002_triangle_procedures_prices_staff",
-            "breakpoints": true
-        },
-        {
-            "idx": 3,
-            "version": "7",
-            "when": 1774474530050,
-            "tag": "0003_normalize_snake_case_schema",
-            "breakpoints": true
-        },
-        {
-            "idx": 4,
-            "version": "7",
-            "when": 1774647330050,
-            "tag": "0004_add_gallery_section_photos_filename",
-            "breakpoints": true
-        },
-        {
-            "idx": 5,
-            "version": "7",
-            "when": 1774820130050,
-            "tag": "0005_fix_rollout_schema_gaps",
-            "breakpoints": true
-        },
-        {
-            "idx": 6,
-            "version": "7",
-            "when": 1774992930050,
-            "tag": "0006_exchange_rate_settings_rollout_cleanup",
-            "breakpoints": true
-        },
-        {
-            "idx": 7,
-            "version": "7",
-            "when": 1775165730050,
-            "tag": "0007_content_schema_rollout_cleanup",
-            "breakpoints": true
-        },
-        {
-            "idx": 8,
-            "version": "7",
-            "when": 1775338530050,
-            "tag": "0008_add_missing_columns",
-            "breakpoints": true
-        },
-        {
-            "idx": 9,
-            "version": "7",
-            "when": 1775511330050,
-            "tag": "0009_price_manager_options_tables",
-            "breakpoints": true
-        },
-        {
-            "idx": 10,
-            "version": "7",
-            "when": 1775684130050,
-            "tag": "0010_add_procedures_category_id",
-            "breakpoints": true
-        },
-        {
-            "idx": 11,
-            "version": "7",
-            "when": 1775856930050,
-            "tag": "0011_add_procedures_missing_columns",
-            "breakpoints": true
-        },
-        {
-            "idx": 12,
-            "version": "7",
-            "when": 1776029730050,
-            "tag": "0012_add_founder_photos",
-            "breakpoints": true
-        },
-        {
-            "idx": 13,
-            "version": "7",
-            "when": 1776202530050,
-            "tag": "0013_price_manager_subcategories",
-            "breakpoints": true
-        },
-        {
-            "idx": 14,
-            "version": "7",
-            "when": 1776375330050,
-            "tag": "0014_add_delete_to_price_change_type",
-            "breakpoints": true
-        },
-        {
-            "idx": 15,
-            "version": "7",
-            "when": 1776548130050,
-            "tag": "0015_procedure_treatment_editorial_workflow",
-            "breakpoints": true
-        },
-        {
-            "idx": 16,
-            "version": "7",
-            "when": 1776720930050,
-            "tag": "0016_procedure_treatment_runtime_schema",
-            "breakpoints": true
-        },
-        {
-            "idx": 17,
-            "version": "7",
-            "when": 1776893730050,
-            "tag": "0017_add_procedures_schema_markup",
-            "breakpoints": true
-        },
-        {
-            "idx": 18,
-            "version": "7",
-            "when": 1777066530050,
-            "tag": "0018_procedure_media_quota_tables",
-            "breakpoints": true
-        },
-        {
-            "idx": 19,
-            "version": "7",
-            "when": 1777239330050,
-            "tag": "0019_procedure_media_multipart_fields",
-            "breakpoints": true
-        },
-        {
-            "idx": 20,
-            "version": "7",
-            "when": 1777412130050,
-            "tag": "0020_admin_users_permissions",
-            "breakpoints": true
-        },
-        {
-            "idx": 21,
-            "version": "7",
-            "when": 1777584930050,
-            "tag": "0021_rbac_role_enum_constraint",
-            "breakpoints": true
-        },
-        {
-            "idx": 22,
-            "version": "7",
-            "when": 1777757730050,
-            "tag": "0022_module_registry",
-            "breakpoints": true
-        },
-        {
-            "idx": 23,
-            "version": "7",
-            "when": 1777930530050,
-            "tag": "0023_superadmin_activity_log",
-            "breakpoints": true
-        },
-        {
-            "idx": 24,
-            "version": "7",
-            "when": 1778103330050,
-            "tag": "0024_page_seo_overrides",
-            "breakpoints": true
-        },
-        {
-            "idx": 25,
-            "version": "7",
-            "when": 1778276130050,
-            "tag": "0025_eat_fields",
-            "breakpoints": true
-        },
-        {
-            "idx": 26,
-            "version": "7",
-            "when": 1778448930050,
-            "tag": "0026_redirects_table",
-            "breakpoints": true
-        },
-        {
-            "idx": 27,
-            "version": "7",
-            "when": 1778621730050,
-            "tag": "0027_seo_link_health",
-            "breakpoints": true
-        },
-        {
-            "idx": 28,
-            "version": "7",
-            "when": 1778794530050,
-            "tag": "0028_page_index_status",
-            "breakpoints": true
-        },
-        {
-            "idx": 29,
-            "version": "7",
-            "when": 1778967330050,
-            "tag": "0029_bulk_action_ops",
-            "breakpoints": true
-        },
-        {
-            "idx": 30,
-            "version": "7",
-            "when": 1779140130050,
-            "tag": "0030_seed_default_gallery_sections",
-            "breakpoints": true
-        },
-        {
-            "idx": 31,
-            "version": "7",
-            "when": 1779312930050,
-            "tag": "0031_fix_site_settings_legacy_columns",
-            "breakpoints": true
-        },
-        {
-            "idx": 32,
-            "version": "7",
-            "when": 1779485730050,
-            "tag": "0032_partners",
-            "breakpoints": true
-        },
-        {
-            "idx": 33,
-            "version": "7",
-            "when": 1779658530050,
-            "tag": "0033_managed_subcategory_locale_labels",
-            "breakpoints": true
-        },
-        {
-            "idx": 34,
-            "version": "7",
-            "when": 1779831330050,
-            "tag": "0034_news_display_published_at",
-            "breakpoints": true
-        },
-        {
-            "idx": 35,
-            "version": "7",
-            "when": 1780004130050,
-            "tag": "0035_local_seo_dominance",
-            "breakpoints": true
-        },
-        {
-            "idx": 36,
-            "version": "7",
-            "when": 1780090530050,
-            "tag": "0036_local_seo_virtual_scale_indexes",
-            "breakpoints": true
-        }
-    ]
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1773886567680,
+      "tag": "0000_sparkling_swordsman",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1774128930050,
+      "tag": "0001_glossy_meltdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1774301730050,
+      "tag": "0002_triangle_procedures_prices_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1774474530050,
+      "tag": "0003_normalize_snake_case_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1774647330050,
+      "tag": "0004_add_gallery_section_photos_filename",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1774820130050,
+      "tag": "0005_fix_rollout_schema_gaps",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1774992930050,
+      "tag": "0006_exchange_rate_settings_rollout_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1775165730050,
+      "tag": "0007_content_schema_rollout_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1775338530050,
+      "tag": "0008_add_missing_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1775511330050,
+      "tag": "0009_price_manager_options_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1775684130050,
+      "tag": "0010_add_procedures_category_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1775856930050,
+      "tag": "0011_add_procedures_missing_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1776029730050,
+      "tag": "0012_add_founder_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1776202530050,
+      "tag": "0013_price_manager_subcategories",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1776375330050,
+      "tag": "0014_add_delete_to_price_change_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1776548130050,
+      "tag": "0015_procedure_treatment_editorial_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1776720930050,
+      "tag": "0016_procedure_treatment_runtime_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1776893730050,
+      "tag": "0017_add_procedures_schema_markup",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1777066530050,
+      "tag": "0018_procedure_media_quota_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1777239330050,
+      "tag": "0019_procedure_media_multipart_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1777412130050,
+      "tag": "0020_admin_users_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1777584930050,
+      "tag": "0021_rbac_role_enum_constraint",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1777757730050,
+      "tag": "0022_module_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1777930530050,
+      "tag": "0023_superadmin_activity_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1778103330050,
+      "tag": "0024_page_seo_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1778276130050,
+      "tag": "0025_eat_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1778448930050,
+      "tag": "0026_redirects_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1778621730050,
+      "tag": "0027_seo_link_health",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1778794530050,
+      "tag": "0028_page_index_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1778967330050,
+      "tag": "0029_bulk_action_ops",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1779140130050,
+      "tag": "0030_seed_default_gallery_sections",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1779312930050,
+      "tag": "0031_fix_site_settings_legacy_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1779485730050,
+      "tag": "0032_partners",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1779658530050,
+      "tag": "0033_managed_subcategory_locale_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1779831330050,
+      "tag": "0034_news_display_published_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1780004130050,
+      "tag": "0035_local_seo_dominance",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1780090530050,
+      "tag": "0036_local_seo_virtual_scale_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1780263330050,
+      "tag": "0055_fx_daily_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1778574019826,
+      "tag": "0056_chemical_cobalt_man",
+      "breakpoints": true
+    }
+  ]
 }

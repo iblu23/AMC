@@ -14,6 +14,12 @@ import { generateFxRevision } from '@/lib/fxRevision';
 import { setCurrentFxRevision } from '@/lib/cache/priceListRealtime';
 import { log } from '@/lib/logger';
 import { rebuildAllCurrencySnapshots } from '@/server/services/priceListSnapshotService';
+import {
+    upsertFxDailySnapshot,
+    getFxDailySnapshotByDate,
+    getLatestFxDailySnapshot,
+    type FxDailySnapshotRow,
+} from '@/server/repositories/fxDailySnapshots.repository';
 
 const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
@@ -616,6 +622,126 @@ export async function getCurrentExchangeRates(options?: {
 
     publishFxSnapshotIfValid(snapshot);
     return getFxSnapshotSync();
+}
+
+// =============================================================================
+// Daily snapshot
+// =============================================================================
+
+export interface DailySnapshotResult {
+    businessDate: string;
+    revision: string;
+    source: string;
+    rateCount: number;
+    isFallback: boolean;
+    fetchedAt: string | null;
+    capturedAt: string;
+}
+
+function rowToSnapshotResult(row: FxDailySnapshotRow): DailySnapshotResult {
+    return {
+        businessDate: row.businessDate,
+        revision: row.revision,
+        source: row.source,
+        rateCount: row.rateCount,
+        isFallback: row.isFallback === 1,
+        fetchedAt: row.fetchedAt,
+        capturedAt: row.capturedAt.toISOString(),
+    };
+}
+
+/**
+ * Capture the daily exchange-rate snapshot for the given business date.
+ *
+ * Behaviour:
+ * 1. If a snapshot already exists for the date (and force is false) → returns it unchanged.
+ * 2. Attempts to refresh rates from NBP before capturing.
+ * 3. If NBP is unavailable but in-memory rates are valid → persists them with isFallback=1.
+ * 4. If in-memory rates are the unavailable sentinel → copies the most recent prior daily
+ *    snapshot for today, marked isFallback=1.
+ * 5. If no prior snapshot exists at all → throws so the caller can surface the failure.
+ */
+export async function takeDailySnapshot(options?: {
+    force?: boolean;
+    businessDate?: string;
+}): Promise<DailySnapshotResult> {
+    const businessDate = options?.businessDate ?? getCurrentBusinessDateKey();
+
+    if (!options?.force) {
+        const existing = await getFxDailySnapshotByDate(businessDate);
+        if (existing) {
+            log.info('exchange_rates:daily_snapshot_already_exists', {
+                businessDate,
+                revision: existing.revision,
+            });
+            return rowToSnapshotResult(existing);
+        }
+    }
+
+    let isFallback = false;
+    try {
+        await refreshExchangeRatesFromExternal({ bypassCooldown: true });
+    } catch (error) {
+        isFallback = true;
+        log.warn('exchange_rates:daily_snapshot_nbp_unavailable', {
+            businessDate,
+            error: error instanceof Error ? error.message : String(error),
+        });
+    }
+
+    const fxSnapshot = getFxSnapshotSync();
+
+    if (fxSnapshot.revision === 'unavailable') {
+        const previous = await getLatestFxDailySnapshot();
+        if (!previous) {
+            throw new Error(
+                'Cannot take daily snapshot: NBP unavailable and no prior snapshot exists'
+            );
+        }
+        log.warn('exchange_rates:daily_snapshot_copied_from_previous', {
+            businessDate,
+            previousDate: previous.businessDate,
+            previousRevision: previous.revision,
+        });
+        const row = await upsertFxDailySnapshot({
+            businessDate,
+            ratesJson: previous.ratesJson,
+            effectiveRatesJson: previous.effectiveRatesJson,
+            settingsJson: previous.settingsJson,
+            source: `fallback:${previous.source}`,
+            revision: previous.revision,
+            rateCount: previous.rateCount,
+            isFallback: 1,
+            fetchedAt: previous.fetchedAt,
+        });
+        return rowToSnapshotResult(row);
+    }
+
+    const rateCount = Object.values(fxSnapshot.rates).filter(
+        (v) => typeof v === 'number' && Number.isFinite(v) && (v as number) > 0
+    ).length;
+
+    const row = await upsertFxDailySnapshot({
+        businessDate,
+        ratesJson: fxSnapshot.rates,
+        effectiveRatesJson: fxSnapshot.effectiveRates,
+        settingsJson: fxSnapshot.settings,
+        source: isFallback ? `fallback:${fxSnapshot.source}` : fxSnapshot.source,
+        revision: fxSnapshot.revision,
+        rateCount,
+        isFallback: isFallback ? 1 : 0,
+        fetchedAt: fxSnapshot.fetchedAt,
+    });
+
+    log.info('exchange_rates:daily_snapshot_captured', {
+        businessDate,
+        revision: row.revision,
+        rateCount: row.rateCount,
+        isFallback,
+        source: row.source,
+    });
+
+    return rowToSnapshotResult(row);
 }
 
 export async function updateExchangeRatesManually(input: {

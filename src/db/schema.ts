@@ -1910,6 +1910,29 @@ export const fxRateRevisions = pgTable(
     })
 );
 
+// FX Daily Snapshots — one canonical full-rate snapshot per business day (Europe/Warsaw)
+export const fxDailySnapshots = pgTable(
+    'fx_daily_snapshots',
+    {
+        id: serial('id').primaryKey(),
+        businessDate: text('business_date').notNull().unique(),
+        ratesJson: json('rates_json').notNull(),
+        effectiveRatesJson: json('effective_rates_json').notNull(),
+        settingsJson: json('settings_json').notNull(),
+        source: text('source').default('NBP').notNull(),
+        revision: text('revision').notNull(),
+        rateCount: integer('rate_count').default(0).notNull(),
+        isFallback: integer('is_fallback').default(0).notNull(),
+        fetchedAt: text('fetched_at'),
+        capturedAt: timestamp('captured_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        businessDateIdx: index('fx_daily_snapshots_business_date_idx').on(table.businessDate),
+        capturedAtIdx: index('fx_daily_snapshots_captured_at_idx').on(table.capturedAt),
+    })
+);
+
 // Staff Blocked Times Table
 export const staffBlockedTimes = pgTable(
     'staff_blocked_times',
