@@ -40,7 +40,10 @@ export default function ChatWidget() {
     const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
-    const [isMobile, setIsMobile] = useState(false);
+    const [isMobile, setIsMobile] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        return window.matchMedia('(max-width: 639px)').matches;
+    });
     const dragControls = useDragControls();
     const dragX = useMotionValue(0);
     const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
@@ -335,8 +338,7 @@ export default function ChatWidget() {
         </motion.div>
     );
 
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => { setMounted(true); }, []);
+    const mounted = typeof window !== 'undefined';
 
     const ui = (
         <>
@@ -585,5 +587,5 @@ export default function ChatWidget() {
     );
 
     if (!mounted) return null;
-    return createPortal(ui, document.body);
+    return createPortal(ui, document.body as Element);
 }
