@@ -679,6 +679,16 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
                                 willChange: 'transform, opacity',
                                 WebkitBackfaceVisibility: 'hidden',
                                 backfaceVisibility: 'hidden',
+                                // Height constraints declared directly as inline style (NOT via a
+                                // <style> block) so they are applied deterministically in both dev
+                                // and production builds.  React 19 + Next.js production builds can
+                                // hoist / deduplicate portal-injected <style> tags, causing
+                                // selector-based rules like max-height to be silently dropped.
+                                minHeight: 'min(560px, 90vh)',
+                                // On mobile viewports the modal should expand freely (full-page
+                                // sheet feel); max-height is only needed on sm+ where the modal
+                                // floats as a centred overlay inside the viewport.
+                                ...(isMobileViewport ? {} : { maxHeight: '92vh' }),
                             }}
                         >
                             {/* L0: Ambient glow halo */}
@@ -1487,21 +1497,6 @@ export const StaffModal = ({ selectedItem, onClose, originRect = null }: StaffMo
             )}
 
             <style>{`
-                [data-testid='staff-modal-container'] {
-                    min-height: min(560px, 90vh);
-                    max-height: 92vh;
-                }
-                @supports (height: 1dvh) {
-                    [data-testid='staff-modal-container'] {
-                        min-height: min(560px, 90dvh);
-                        max-height: 92dvh;
-                    }
-                }
-                @media (max-width: 639px) {
-                    [data-testid='staff-modal-container'] {
-                        max-height: none;
-                    }
-                }
                 [data-bp='team-modal'] .amc-staff-name {
                     color: #3F212E !important;
                     -webkit-text-fill-color: #3F212E !important;
