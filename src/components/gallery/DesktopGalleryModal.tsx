@@ -192,21 +192,14 @@ const DesktopGalleryModalComponent = ({
                     WebkitBackdropFilter: 'blur(32px) saturate(1.15)',
                     WebkitOverflowScrolling: 'touch',
                     isolation: 'isolate',
-                    // Swipe progress for CSS indicator styling
+                    // Swipe progress for top-edge ::after indicator (mobile.module.css)
                     ['--swipe-progress' as string]: swipeProgress,
                 }}
                 data-swiping={isMobile && isSwiping ? 'true' : 'false'}
-                data-swipe-direction={swipeProgress > 0 ? 'down' : 'none'}
                 role="dialog"
                 aria-label={t('a11y.galleryViewer')}
                 onClick={onClose}
             >
-                {/* Swipe-down-to-close hint indicator (mobile only) */}
-                {isMobile && (
-                    <div className={styles.closeHint} aria-hidden="true">
-                        {swipeProgress > 0.3 ? t('gallery.releaseToClose', { defaultValue: 'Release to close' }) : t('gallery.swipeToClose', { defaultValue: 'Swipe down to close' })}
-                    </div>
-                )}
                 <div
                     className="pointer-events-none absolute inset-0"
                     style={{

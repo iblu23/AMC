@@ -427,12 +427,6 @@
     .galleryOverlay[data-swiping="true"]::after {
         transform: scaleX(var(--swipe-progress, 0));
     }
-
-    /* Close hint text during swipe */
-    .galleryOverlay[data-swiping="true"][data-swipe-direction="down"] .closeHint {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 /* Stable image layer during gestures - no container distortion */
@@ -464,36 +458,11 @@
     }
 }
 
-/* Swipe progress indicator dots */
-.closeHint {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -100%);
-    padding: 0.75rem 1.25rem;
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(12px);
-    border-radius: 2rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #2e192b;
-    opacity: 0;
-    transform: translate(-50%, -120%);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    pointer-events: none;
-    z-index: 10002;
-    box-shadow: 0 8px 24px rgba(46, 25, 43, 0.12);
-}
-
 /* Reduced motion support - System 17 */
 @media (prefers-reduced-motion: reduce) {
     .galleryOverlay .galleryImage,
     .galleryOverlay::after {
         transition: none !important;
         animation: none !important;
-    }
-
-    .closeHint {
-        transition: opacity 0.01ms !important;
     }
 }
