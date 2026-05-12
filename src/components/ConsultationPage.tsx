@@ -72,7 +72,7 @@ export default function Consultation() {
         }
 
         if (selectedStaffRequiresReception) {
-            window.location.href = 'tel:+48797702401';
+            window.location.href = 'tel:+48918202020';
             return;
         }
 
@@ -412,11 +412,11 @@ export default function Consultation() {
                                                 <ul className="space-y-2.5">
                                                     <li>
                                                         <a
-                                                            href="tel:+48797702401"
+                                                            href="tel:+48918202020"
                                                             className="flex items-center gap-2.5 text-sm text-[hsl(var(--beige-ebony))] hover:text-[hsl(var(--primary))] transition-colors duration-150"
                                                             aria-label={t(
                                                                 'consultation.reception.phone1.aria',
-                                                                'Zadzwoń pod numer +48 797 702 401'
+                                                                'Zadzwoń pod numer +48 91 820 20 20'
                                                             )}
                                                         >
                                                             <Phone
@@ -425,7 +425,7 @@ export default function Consultation() {
                                                                 aria-hidden="true"
                                                             />
                                                             <span className="font-medium tracking-[0.02em]">
-                                                                +48 797 702 401
+                                                                +48 91 820 20 20
                                                             </span>
                                                         </a>
                                                     </li>

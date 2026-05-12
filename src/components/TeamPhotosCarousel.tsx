@@ -6,6 +6,7 @@ import { motion, AnimatePresence, LayoutGroup, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { useResponsive } from '../hooks/useResponsive';
 import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
 import {
     FEATURED_GALLERY_BACKGROUND_TRANSFORM,
@@ -31,6 +32,7 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_team');
     const { shouldReduceAnimations } = usePerformanceMode();
+    const { isMobileSmall } = useResponsive();
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -52,7 +54,9 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
     const count = images.length;
     const galleryMinHeightClass = 'min-h-[210px] sm:min-h-[300px] lg:min-h-[380px]';
     const imageViewportPaddingClass = 'p-2.5 sm:p-3.5 lg:p-4';
-    const aspectRatioStyle = { aspectRatio: FEATURED_GALLERY_FRAME_ASPECT_RATIO.toString() };
+    const aspectRatioStyle = isMobileSmall
+        ? { aspectRatio: '4/5' }
+        : { aspectRatio: FEATURED_GALLERY_FRAME_ASPECT_RATIO.toString() };
 
     const getMainImageSrc = useCallback(
         (image: (typeof images)[number]) =>
@@ -276,33 +280,67 @@ export const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProp
                                             }}
                                         />
                                         <div
-                                            className={`absolute inset-0 z-[1] flex items-center justify-center ${imageViewportPaddingClass}`}
+                                            className={`absolute inset-0 z-[1] flex items-center justify-center ${isMobileSmall ? '' : imageViewportPaddingClass}`}
                                         >
-                                            <button
-                                                type="button"
-                                                onClick={openCurrent}
-                                                className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)] transition-transform duration-300 cursor-zoom-in touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.75)] focus-visible:ring-offset-2 focus-visible:ring-offset-black/30 fine-pointer:hover:scale-[1.004]"
-                                                aria-label={t('gallery.openImage', {
-                                                    defaultValue: 'Open gallery image',
-                                                })}
-                                            >
-                                                <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
-                                                <SharedElement
-                                                    layoutId={`team-gallery-image-${current}`}
-                                                    className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]"
+                                            {isMobileSmall ? (
+                                                <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-white/20 via-white/10 to-black/12 shadow-[0_28px_80px_rgba(46,25,43,0.22)]">
+                                                    <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
+                                                    <SharedElement
+                                                        layoutId={`team-gallery-image-${current}`}
+                                                        className="block h-full w-full overflow-hidden"
+                                                    >
+                                                        <Image
+                                                            src={getMainImageSrc(images[current])}
+                                                            alt={images[current].alt}
+                                                            className="h-full w-full object-cover"
+                                                            fill
+                                                            sizes="100vw"
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            style={{
+                                                                objectPosition: 'center center',
+                                                            }}
+                                                        />
+                                                    </SharedElement>
+                                                    {/* Swipe hint overlay */}
+                                                    <div className="pointer-events-none absolute bottom-14 left-0 right-0 z-[2] flex justify-center">
+                                                        <span className="rounded-full bg-black/30 px-3 py-1 text-[10px] text-white/70 backdrop-blur-sm">
+                                                            {t(
+                                                                'gallery.swipeHint',
+                                                                'Swipe to browse'
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={openCurrent}
+                                                    className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)] transition-transform duration-300 cursor-zoom-in touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.75)] focus-visible:ring-offset-2 focus-visible:ring-offset-black/30 fine-pointer:hover:scale-[1.004]"
+                                                    aria-label={t('gallery.openImage', {
+                                                        defaultValue: 'Open gallery image',
+                                                    })}
                                                 >
-                                                    <Image
-                                                        src={getMainImageSrc(images[current])}
-                                                        alt={images[current].alt}
-                                                        className="h-full w-full object-contain"
-                                                        fill
-                                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        style={{ objectPosition: 'center center' }}
-                                                    />
-                                                </SharedElement>
-                                            </button>
+                                                    <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
+                                                    <SharedElement
+                                                        layoutId={`team-gallery-image-${current}`}
+                                                        className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]"
+                                                    >
+                                                        <Image
+                                                            src={getMainImageSrc(images[current])}
+                                                            alt={images[current].alt}
+                                                            className="h-full w-full object-contain"
+                                                            fill
+                                                            sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            style={{
+                                                                objectPosition: 'center center',
+                                                            }}
+                                                        />
+                                                    </SharedElement>
+                                                </button>
+                                            )}
                                         </div>
                                     </motion.div>
                                 </AnimatePresence>
