@@ -6,6 +6,7 @@ import {
     timestamp,
     decimal,
     json,
+    boolean,
     index,
     uniqueIndex,
     varchar,
@@ -2344,31 +2345,48 @@ export const localSeoManualSelectionQueue = pgTable(
     'local_seo_manual_selection_queue',
     {
         id: serial('id').primaryKey(),
-        selectionType: varchar('selection_type', { length: 50 }).notNull().$type<'doctor_procedure_location' | 'content_location'>(),
+        selectionType: varchar('selection_type', { length: 50 })
+            .notNull()
+            .$type<'doctor_procedure_location' | 'content_location'>(),
         // For doctor-procedure-location triplets
         staffId: integer('staff_id').references(() => staff.id, { onDelete: 'cascade' }),
-        procedureId: integer('procedure_id').references(() => procedures.id, { onDelete: 'cascade' }),
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'cascade',
+        }),
         // For content locations (procedure/staff/news/patient_content + location)
-        entityType: varchar('entity_type', { length: 50 }).$type<'procedure' | 'staff' | 'news' | 'patient_content'>(),
+        entityType: varchar('entity_type', { length: 50 }).$type<
+            'procedure' | 'staff' | 'news' | 'patient_content'
+        >(),
         entityId: integer('entity_id'),
         // Common: location is required for all selections
         locationId: integer('location_id')
             .references(() => locations.id, { onDelete: 'cascade' })
             .notNull(),
         // Selection status workflow
-        status: varchar('status', { length: 50 }).notNull().default('pending').$type<'pending' | 'confirmed' | 'generating' | 'completed' | 'failed' | 'cancelled'>(),
+        status: varchar('status', { length: 50 })
+            .notNull()
+            .default('pending')
+            .$type<'pending' | 'confirmed' | 'generating' | 'completed' | 'failed' | 'cancelled'>(),
         // Gating: all three parameters must be confirmed before generation
         doctorConfirmed: integer('doctor_confirmed').default(0).notNull(),
         procedureConfirmed: integer('procedure_confirmed').default(0).notNull(),
         locationConfirmed: integer('location_confirmed').default(0).notNull(),
         // Generation tracking
         generationAttempts: integer('generation_attempts').default(0).notNull(),
-        generatedContentLocationId: integer('generated_content_location_id').references(() => contentLocations.id, { onDelete: 'set null' }),
-        generatedDplpId: integer('generated_dplp_id').references(() => doctorProcedureLandingPages.id, { onDelete: 'set null' }),
+        generatedContentLocationId: integer('generated_content_location_id').references(
+            () => contentLocations.id,
+            { onDelete: 'set null' }
+        ),
+        generatedDplpId: integer('generated_dplp_id').references(
+            () => doctorProcedureLandingPages.id,
+            { onDelete: 'set null' }
+        ),
         // Error tracking
         lastError: text('last_error'),
         // Audit
-        selectedBy: integer('selected_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        selectedBy: integer('selected_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
         confirmedAt: timestamp('confirmed_at'),
         generatedAt: timestamp('generated_at'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -2381,14 +2399,23 @@ export const localSeoManualSelectionQueue = pgTable(
         procedureIdx: index('local_seo_queue_procedure_idx').on(table.procedureId),
         locationIdx: index('local_seo_queue_location_idx').on(table.locationId),
         entityIdx: index('local_seo_queue_entity_idx').on(table.entityType, table.entityId),
-        pendingConfirmedIdx: index('local_seo_queue_pending_confirmed_idx').on(table.status, table.doctorConfirmed, table.procedureConfirmed, table.locationConfirmed),
+        pendingConfirmedIdx: index('local_seo_queue_pending_confirmed_idx').on(
+            table.status,
+            table.doctorConfirmed,
+            table.procedureConfirmed,
+            table.locationConfirmed
+        ),
         // Unique constraints for pending/confirmed statuses
-        uniqueDpl: uniqueIndex('local_seo_queue_unique_dpl_idx').on(table.staffId, table.procedureId, table.locationId).where(
-            sql`${table.selectionType} = 'doctor_procedure_location' AND ${table.status} IN ('pending', 'confirmed')`
-        ),
-        uniqueCl: uniqueIndex('local_seo_queue_unique_cl_idx').on(table.entityType, table.entityId, table.locationId).where(
-            sql`${table.selectionType} = 'content_location' AND ${table.entityId} IS NOT NULL AND ${table.status} IN ('pending', 'confirmed')`
-        ),
+        uniqueDpl: uniqueIndex('local_seo_queue_unique_dpl_idx')
+            .on(table.staffId, table.procedureId, table.locationId)
+            .where(
+                sql`${table.selectionType} = 'doctor_procedure_location' AND ${table.status} IN ('pending', 'confirmed')`
+            ),
+        uniqueCl: uniqueIndex('local_seo_queue_unique_cl_idx')
+            .on(table.entityType, table.entityId, table.locationId)
+            .where(
+                sql`${table.selectionType} = 'content_location' AND ${table.entityId} IS NOT NULL AND ${table.status} IN ('pending', 'confirmed')`
+            ),
     })
 );
 
@@ -3619,6 +3646,27 @@ export const seoDigestLog = pgTable(
     })
 );
 
+export const seoEngineResults = pgTable(
+    'seo_engine_results',
+    {
+        id: serial('id').primaryKey(),
+        contentType: text('content_type').notNull(),
+        contentId: integer('content_id').notNull(),
+        oldScore: integer('old_score'),
+        newScore: integer('new_score'),
+        scoreDiff: decimal('score_diff', { precision: 5, scale: 2 }),
+        oldIssues: json('old_issues').default(sql`'{}'::json`),
+        newIssues: json('new_issues').default(sql`'{}'::json`),
+        divergenceDetected: boolean('divergence_detected').default(false).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        contentDateIdx: index('idx_seo_results_comparison').on(table.contentType, table.createdAt),
+        contentIdx: index('idx_seo_results_content').on(table.contentType, table.contentId),
+        createdAtIdx: index('idx_seo_results_date').on(table.createdAt),
+    })
+);
+
 // Bulk Action Log — audit trail for all committed bulk SEO operations
 export const bulkActionLog = pgTable(
     'bulk_action_log',
@@ -4530,7 +4578,9 @@ const jsonLdSchemaColumns = {
     locale: text('locale').notNull().default('pl'),
     schemaType: text('schema_type').notNull(),
     name: text('name').notNull(),
-    jsonLd: json('json_ld').notNull().default(sql`'{}'::json`),
+    jsonLd: json('json_ld')
+        .notNull()
+        .default(sql`'{}'::json`),
     rawJson: text('raw_json').notNull().default(''),
     isActive: integer('is_active').notNull().default(1),
     priority: integer('priority').notNull().default(0),
@@ -4544,20 +4594,20 @@ const jsonLdSchemaColumns = {
     updatedBy: integer('updated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
 };
 
-export const jsonLdSchemas = pgTable(
-    'json_ld_schemas',
-    jsonLdSchemaColumns,
-    (table) => ({
-        pageKeyIdx: index('json_ld_schemas_page_key_idx').on(table.pageKey),
-        localeIdx: index('json_ld_schemas_locale_idx').on(table.locale),
-        pageLocaleIdx: index('json_ld_schemas_page_locale_idx').on(table.pageKey, table.locale),
-        typeIdx: index('json_ld_schemas_type_idx').on(table.schemaType),
-        activeIdx: index('json_ld_schemas_active_idx').on(table.isActive),
-        uniquePageLocaleName: uniqueIndex('json_ld_schemas_page_locale_name_idx').on(table.pageKey, table.locale, table.name),
-        parentRefIdx: index('json_ld_schemas_parent_idx').on(table.parentSchemaId),
-        // Self-referencing FK constraint applied via DB migration
-    })
-);
+export const jsonLdSchemas = pgTable('json_ld_schemas', jsonLdSchemaColumns, (table) => ({
+    pageKeyIdx: index('json_ld_schemas_page_key_idx').on(table.pageKey),
+    localeIdx: index('json_ld_schemas_locale_idx').on(table.locale),
+    pageLocaleIdx: index('json_ld_schemas_page_locale_idx').on(table.pageKey, table.locale),
+    typeIdx: index('json_ld_schemas_type_idx').on(table.schemaType),
+    activeIdx: index('json_ld_schemas_active_idx').on(table.isActive),
+    uniquePageLocaleName: uniqueIndex('json_ld_schemas_page_locale_name_idx').on(
+        table.pageKey,
+        table.locale,
+        table.name
+    ),
+    parentRefIdx: index('json_ld_schemas_parent_idx').on(table.parentSchemaId),
+    // Self-referencing FK constraint applied via DB migration
+}));
 
 // Hreflang Configuration Table
 export const hreflangConfigs = pgTable(
@@ -4569,7 +4619,9 @@ export const hreflangConfigs = pgTable(
         url: text('url').notNull(),
         isCanonical: integer('is_canonical').notNull().default(0),
         isXDefault: integer('is_x_default').notNull().default(0),
-        alternateLocales: json('alternate_locales').notNull().default(sql`'[]'::json`),
+        alternateLocales: json('alternate_locales')
+            .notNull()
+            .default(sql`'[]'::json`),
         overrides: json('overrides').default(sql`'{}'::json`),
         autoGenerated: integer('auto_generated').notNull().default(0),
         validated: integer('validated').notNull().default(0),
@@ -4580,7 +4632,10 @@ export const hreflangConfigs = pgTable(
     (table) => ({
         pageKeyIdx: index('hreflang_configs_page_key_idx').on(table.pageKey),
         localeIdx: index('hreflang_configs_locale_idx').on(table.locale),
-        uniquePageLocale: uniqueIndex('hreflang_configs_page_locale_unique_idx').on(table.pageKey, table.locale),
+        uniquePageLocale: uniqueIndex('hreflang_configs_page_locale_unique_idx').on(
+            table.pageKey,
+            table.locale
+        ),
         canonicalIdx: index('hreflang_configs_canonical_idx').on(table.isCanonical),
         xdefaultIdx: index('hreflang_configs_xdefault_idx').on(table.isXDefault),
     })
@@ -4624,8 +4679,12 @@ export const schemaTemplatePresets = pgTable(
         name: text('name').notNull(),
         description: text('description'),
         category: text('category').notNull().default('medical'),
-        properties: json('properties').notNull().default(sql`'[]'::json`),
-        templateJson: json('template_json').notNull().default(sql`'{}'::json`),
+        properties: json('properties')
+            .notNull()
+            .default(sql`'[]'::json`),
+        templateJson: json('template_json')
+            .notNull()
+            .default(sql`'{}'::json`),
         medicalGuidelines: json('medical_guidelines'),
         isBuiltin: integer('is_builtin').notNull().default(1),
         isActive: integer('is_active').notNull().default(1),
