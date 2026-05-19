@@ -1,0 +1,751 @@
+/**
+ * Schema Registry Service
+ * 
+ * Centralized repository for all JSON-LD schemas. Provides CRUD operations,
+ * validation, templating, and inheritance for structured data across the site.
+ * 
+ * @module domains/seo/services/schemaRegistry
+ */
+
+import { db } from '@/db/drizzle';
+import { jsonLdSchemas, pageSeoOverrides } from '@/db/schema';
+import { eq, and, desc, asc, sql, inArray } from 'drizzle-orm';
+import { log } from '@/lib/logger';
+
+import type {
+    SchemaType,
+    SchemaTemplate,
+    JsonLdSchemaEntry,
+    SupportedLocale,
+    SeoValidationResult,
+} from '../types/seoCommandCenter';
+
+// ============================================================================
+// Schema Templates - Pre-defined Medical Industry Schemas
+// ============================================================================
+
+export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
+    {
+        id: 'medical-clinic-default',
+        type: 'MedicalClinic',
+        name: 'Medical Clinic (Default)',
+        description: 'Standard medical clinic structured data with location, contact, and services.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context', example: 'https://schema.org' },
+            { name: '@type', type: 'string', required: true, description: 'Schema type', example: 'MedicalClinic' },
+            { name: 'name', type: 'string', required: true, description: 'Clinic name', example: 'Art Medical Center' },
+            { name: 'description', type: 'string', required: true, description: 'Clinic description' },
+            { name: 'url', type: 'url', required: true, description: 'Website URL' },
+            { name: 'logo', type: 'url', required: false, description: 'Logo image URL' },
+            { name: 'image', type: 'url', required: false, description: 'Main clinic image' },
+            { name: 'telephone', type: 'string', required: true, description: 'Phone number' },
+            { name: 'email', type: 'string', required: false, description: 'Email address' },
+            { name: 'address', type: 'object', required: true, description: 'Postal address object' },
+            { name: 'geo', type: 'object', required: false, description: 'Geo coordinates' },
+            { name: 'openingHoursSpecification', type: 'array', required: false, description: 'Business hours' },
+            { name: 'priceRange', type: 'string', required: false, description: 'Price range indicator ($-$$$$)' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'MedicalClinic',
+            '@id': '{{siteUrl}}/#medicalclinic',
+            name: '{{clinicName}}',
+            description: '{{clinicDescription}}',
+            url: '{{siteUrl}}',
+            logo: '{{logoUrl}}',
+            image: '{{clinicImageUrl}}',
+            telephone: '{{phone}}',
+            email: '{{email}}',
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: '{{streetAddress}}',
+                addressLocality: '{{city}}',
+                addressRegion: '{{region}}',
+                postalCode: '{{postalCode}}',
+                addressCountry: '{{country}}',
+            },
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: '{{latitude}}',
+                longitude: '{{longitude}}',
+            },
+            openingHoursSpecification: [
+                {
+                    '@type': 'OpeningHoursSpecification',
+                    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                    opens: '09:00',
+                    closes: '19:00',
+                },
+            ],
+            priceRange: '$$$',
+            medicalSpecialty: [
+                { '@type': 'MedicalSpecialty', name: 'Plastic Surgery' },
+                { '@type': 'MedicalSpecialty', name: 'Aesthetic Medicine' },
+            ],
+        },
+    },
+    {
+        id: 'physician-profile',
+        type: 'Physician',
+        name: 'Physician Profile',
+        description: 'Doctor/Medical professional structured data profile.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: '@type', type: 'string', required: true, description: 'Schema type', example: 'Physician' },
+            { name: 'name', type: 'string', required: true, description: 'Doctor full name' },
+            { name: 'jobTitle', type: 'string', required: true, description: 'Professional title' },
+            { name: 'description', type: 'string', required: true, description: 'Professional bio' },
+            { name: 'image', type: 'url', required: false, description: 'Profile photo URL' },
+            { name: 'medicalSpecialty', type: 'array', required: true, description: 'Medical specialties' },
+            { name: 'memberOf', type: 'array', required: false, description: 'Professional organizations' },
+            { name: 'alumniOf', type: 'array', required: false, description: 'Educational institutions' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'Physician',
+            '@id': '{{siteUrl}}/zespol/{{slug}}/#physician',
+            name: '{{doctorName}}',
+            jobTitle: '{{jobTitle}}',
+            description: '{{bio}}',
+            image: '{{imageUrl}}',
+            url: '{{siteUrl}}/zespol/{{slug}}',
+            medicalSpecialty: [
+                { '@type': 'MedicalSpecialty', name: '{{specialty1}}' },
+            ],
+            memberOf: [
+                { '@type': 'Organization', name: 'ISAPS', url: 'https://www.isaps.org' },
+                { '@type': 'Organization', name: 'IPRAS', url: 'https://www.ipras.org' },
+            ],
+            worksFor: {
+                '@type': 'MedicalClinic',
+                '@id': '{{siteUrl}}/#medicalclinic',
+            },
+        },
+        medicalGuidelines: [
+            'Include NPI number if available',
+            'List board certifications',
+            'Reference professional medical societies',
+        ],
+    },
+    {
+        id: 'medical-procedure',
+        type: 'MedicalProcedure',
+        name: 'Medical Procedure',
+        description: 'Structured data for medical/aesthetic procedures with pricing.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: '@type', type: 'string', required: true, description: 'Schema type' },
+            { name: 'name', type: 'string', required: true, description: 'Procedure name' },
+            { name: 'description', type: 'string', required: true, description: 'Procedure description' },
+            { name: 'image', type: 'url', required: false, description: 'Procedure image' },
+            { name: 'offers', type: 'object', required: false, description: 'Pricing offers' },
+            { name: 'performer', type: 'object', required: false, description: 'Performing physician' },
+            { name: 'preparation', type: 'array', required: false, description: 'Preparation steps' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'MedicalProcedure',
+            '@id': '{{siteUrl}}/zabiegi/{{slug}}/#procedure',
+            name: '{{procedureName}}',
+            description: '{{description}}',
+            image: '{{imageUrl}}',
+            url: '{{siteUrl}}/zabiegi/{{slug}}',
+            procedureType: '{{procedureType}}',
+            preparation: {
+                '@type': 'HowTo',
+                name: 'Preparation for {{procedureName}}',
+                step: [],
+            },
+            followup: {
+                '@type': 'MedicalTherapy',
+                name: 'Post-procedure care',
+            },
+            offers: {
+                '@type': 'Offer',
+                price: '{{price}}',
+                priceCurrency: 'PLN',
+                availability: 'https://schema.org/InStock',
+            },
+            performer: {
+                '@type': 'Physician',
+                '@id': '{{siteUrl}}/zespol/{{doctorSlug}}/#physician',
+            },
+            medicalSpecialty: {
+                '@type': 'MedicalSpecialty',
+                name: 'Plastic Surgery',
+            },
+        },
+        medicalGuidelines: [
+            'Must include qualified medical disclaimer',
+            'Price should include currency',
+            'Reference performing physician',
+        ],
+    },
+    {
+        id: 'faq-page',
+        type: 'FAQPage',
+        name: 'FAQ Page',
+        description: 'FAQ schema with speakable properties for voice search.',
+        category: 'content',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: '@type', type: 'string', required: true, description: 'Schema type' },
+            { name: 'mainEntity', type: 'array', required: true, description: 'FAQ items' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            '@id': '{{siteUrl}}/{{pagePath}}/#faq',
+            mainEntity: [
+                {
+                    '@type': 'Question',
+                    name: '{{question1}}',
+                    acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: '{{answer1}}',
+                    },
+                    speakable: {
+                        '@type': 'SpeakableSpecification',
+                        cssSelector: ['.faq-question-1', '.faq-answer-1'],
+                    },
+                },
+            ],
+        },
+    },
+    {
+        id: 'breadcrumb-list',
+        type: 'BreadcrumbList',
+        name: 'Breadcrumb Navigation',
+        description: 'BreadcrumbList schema for navigation path.',
+        category: 'content',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: '@type', type: 'string', required: true, description: 'Schema type' },
+            { name: 'itemListElement', type: 'array', required: true, description: 'Breadcrumb items' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            '@id': '{{siteUrl}}{{pagePath}}/#breadcrumbs',
+            itemListElement: [
+                {
+                    '@type': 'ListItem',
+                    position: 1,
+                    name: 'Home',
+                    item: '{{siteUrl}}',
+                },
+                {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: '{{parentName}}',
+                    item: '{{siteUrl}}{{parentPath}}',
+                },
+                {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: '{{currentName}}',
+                    item: '{{siteUrl}}{{currentPath}}',
+                },
+            ],
+        },
+    },
+    {
+        id: 'news-article',
+        type: 'NewsArticle',
+        name: 'News Article',
+        description: 'News article with author, date, and medical review.',
+        category: 'content',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: '@type', type: 'string', required: true, description: 'Schema type' },
+            { name: 'headline', type: 'string', required: true, description: 'Article headline' },
+            { name: 'author', type: 'object', required: true, description: 'Article author' },
+            { name: 'datePublished', type: 'datetime', required: true, description: 'Publication date' },
+            { name: 'image', type: 'url', required: true, description: 'Featured image' },
+            { name: 'medicallyReviewedBy', type: 'object', required: false, description: 'Medical reviewer' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            '@id': '{{siteUrl}}/aktualnosci/{{slug}}/#article',
+            headline: '{{title}}',
+            description: '{{excerpt}}',
+            image: '{{imageUrl}}',
+            datePublished: '{{publishedAt}}',
+            dateModified: '{{updatedAt}}',
+            author: {
+                '@type': 'Person',
+                name: '{{authorName}}',
+                url: '{{siteUrl}}/zespol/{{authorSlug}}',
+            },
+            publisher: {
+                '@type': 'MedicalClinic',
+                '@id': '{{siteUrl}}/#medicalclinic',
+            },
+            medicallyReviewedBy: {
+                '@type': 'Physician',
+                '@id': '{{siteUrl}}/zespol/{{reviewerSlug}}/#physician',
+            },
+            speakable: {
+                '@type': 'SpeakableSpecification',
+                cssSelector: ['article', '.article-body'],
+            },
+        },
+    },
+];
+
+// ============================================================================
+// Schema Registry Service
+// ============================================================================
+
+export class SchemaRegistry {
+    private templates: Map<string, SchemaTemplate> = new Map();
+
+    constructor() {
+        this.loadTemplates();
+    }
+
+    private loadTemplates(): void {
+        SCHEMA_TEMPLATES.forEach((template) => {
+            this.templates.set(template.id, template);
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Template Operations
+    // -------------------------------------------------------------------------
+
+    getAllTemplates(): SchemaTemplate[] {
+        return Array.from(this.templates.values());
+    }
+
+    getTemplateById(id: string): SchemaTemplate | undefined {
+        return this.templates.get(id);
+    }
+
+    getTemplatesByCategory(category: SchemaTemplate['category']): SchemaTemplate[] {
+        return this.getAllTemplates().filter((t) => t.category === category);
+    }
+
+    getTemplatesByType(type: SchemaType): SchemaTemplate[] {
+        return this.getAllTemplates().filter((t) => t.type === type);
+    }
+
+    // -------------------------------------------------------------------------
+    // Schema CRUD Operations
+    // -------------------------------------------------------------------------
+
+    async getSchemaById(id: string): Promise<JsonLdSchemaEntry | null> {
+        try {
+            const result = await db.query.jsonLdSchemas.findFirst({
+                where: eq(jsonLdSchemas.id, id),
+            });
+            return result ? this.mapDbSchemaToEntry(result) : null;
+        } catch (e) {
+            log.error('Failed to get schema by id', { id, error: e });
+            return null;
+        }
+    }
+
+    async getSchemasByPage(
+        pageKey: string,
+        locale: SupportedLocale
+    ): Promise<JsonLdSchemaEntry[]> {
+        try {
+            const results = await db.query.jsonLdSchemas.findMany({
+                where: and(
+                    eq(jsonLdSchemas.pageKey, pageKey),
+                    eq(jsonLdSchemas.locale, locale)
+                ),
+                orderBy: [asc(jsonLdSchemas.priority), desc(jsonLdSchemas.createdAt)],
+            });
+            return results.map((r) => this.mapDbSchemaToEntry(r));
+        } catch (e) {
+            log.error('Failed to get schemas by page', { pageKey, locale, error: e });
+            return [];
+        }
+    }
+
+    async getActiveSchemasByPage(
+        pageKey: string,
+        locale: SupportedLocale
+    ): Promise<JsonLdSchemaEntry[]> {
+        const schemas = await this.getSchemasByPage(pageKey, locale);
+        return schemas.filter((s) => s.isActive);
+    }
+
+    async createSchema(
+        data: Omit<JsonLdSchemaEntry, 'id' | 'createdAt' | 'updatedAt'>
+    ): Promise<JsonLdSchemaEntry | null> {
+        try {
+            const now = new Date().toISOString();
+            const [result] = await db
+                .insert(jsonLdSchemas)
+                .values({
+                    pageKey: data.pageKey,
+                    locale: data.locale,
+                    schemaType: data.schemaType,
+                    name: data.name,
+                    jsonLd: data.jsonLd,
+                    rawJson: data.rawJson,
+                    isActive: data.isActive,
+                    priority: data.priority,
+                    autoGenerate: data.autoGenerate,
+                    aiGenerated: data.aiGenerated,
+                    validated: data.validated,
+                    validationErrors: data.validationErrors,
+                    parentSchemaId: data.parentSchemaId,
+                    createdAt: now,
+                    updatedAt: now,
+                })
+                .returning();
+
+            return result ? this.mapDbSchemaToEntry(result) : null;
+        } catch (e) {
+            log.error('Failed to create schema', { data, error: e });
+            return null;
+        }
+    }
+
+    async updateSchema(
+        id: string,
+        data: Partial<JsonLdSchemaEntry>
+    ): Promise<JsonLdSchemaEntry | null> {
+        try {
+            const [result] = await db
+                .update(jsonLdSchemas)
+                .set({
+                    ...data,
+                    updatedAt: new Date().toISOString(),
+                })
+                .where(eq(jsonLdSchemas.id, id))
+                .returning();
+
+            return result ? this.mapDbSchemaToEntry(result) : null;
+        } catch (e) {
+            log.error('Failed to update schema', { id, data, error: e });
+            return null;
+        }
+    }
+
+    async deleteSchema(id: string): Promise<boolean> {
+        try {
+            await db.delete(jsonLdSchemas).where(eq(jsonLdSchemas.id, id));
+            return true;
+        } catch (e) {
+            log.error('Failed to delete schema', { id, error: e });
+            return false;
+        }
+    }
+
+    async duplicateSchema(
+        id: string,
+        newPageKey?: string,
+        newLocale?: SupportedLocale
+    ): Promise<JsonLdSchemaEntry | null> {
+        const original = await this.getSchemaById(id);
+        if (!original) return null;
+
+        return this.createSchema({
+            ...original,
+            name: `${original.name} (Copy)`,
+            pageKey: newPageKey ?? original.pageKey,
+            locale: newLocale ?? original.locale,
+            isActive: false,
+            aiGenerated: false,
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation
+    // -------------------------------------------------------------------------
+
+    validateSchemaJson(rawJson: string): SeoValidationResult {
+        const errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }> = [];
+        const warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }> = [];
+        let parsed: unknown = null;
+
+        // Basic JSON parsing
+        try {
+            parsed = JSON.parse(rawJson);
+        } catch (e) {
+            errors.push({
+                field: 'json',
+                code: 'invalid_json',
+                message: e instanceof Error ? e.message : 'Invalid JSON syntax',
+                severity: 'critical',
+            });
+            return { valid: false, score: 0, errors, warnings, suggestions: [] };
+        }
+
+        // Schema.org structure validation
+        if (typeof parsed !== 'object' || parsed === null) {
+            errors.push({
+                field: 'root',
+                code: 'not_object',
+                message: 'Schema must be a JSON object',
+                severity: 'critical',
+            });
+            return { valid: false, score: 0, errors, warnings, suggestions: [] };
+        }
+
+        const obj = parsed as Record<string, unknown>;
+
+        // Required fields
+        if (!obj['@context']) {
+            errors.push({
+                field: '@context',
+                code: 'missing_context',
+                message: 'Missing @context - must be "https://schema.org"',
+                severity: 'error',
+            });
+        } else if (obj['@context'] !== 'https://schema.org') {
+            warnings.push({
+                field: '@context',
+                code: 'nonstandard_context',
+                message: '@context should be "https://schema.org" for standard compliance',
+                severity: 'warning',
+            });
+        }
+
+        if (!obj['@type']) {
+            errors.push({
+                field: '@type',
+                code: 'missing_type',
+                message: 'Missing @type - required for schema identification',
+                severity: 'error',
+            });
+        }
+
+        // Schema-specific validations
+        const schemaType = obj['@type'] as string;
+        if (schemaType === 'MedicalProcedure') {
+            this.validateMedicalProcedure(obj, errors, warnings);
+        } else if (schemaType === 'Physician') {
+            this.validatePhysician(obj, errors, warnings);
+        } else if (schemaType === 'MedicalClinic') {
+            this.validateMedicalClinic(obj, errors, warnings);
+        }
+
+        // Calculate score
+        const score = this.calculateValidationScore(errors, warnings);
+        const valid = !errors.some((e) => e.severity === 'critical');
+
+        return {
+            valid,
+            score,
+            errors,
+            warnings,
+            suggestions: this.generateSuggestions(obj, errors, warnings),
+        };
+    }
+
+    private validateMedicalProcedure(
+        obj: Record<string, unknown>,
+        errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }>,
+        warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }>
+    ): void {
+        if (!obj.name) {
+            errors.push({
+                field: 'name',
+                code: 'missing_name',
+                message: 'MedicalProcedure requires a name',
+                severity: 'error',
+            });
+        }
+        if (!obj.description) {
+            warnings.push({
+                field: 'description',
+                code: 'missing_description',
+                message: 'MedicalProcedure should have a description',
+                severity: 'warning',
+            });
+        }
+    }
+
+    private validatePhysician(
+        obj: Record<string, unknown>,
+        errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }>,
+        warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }>
+    ): void {
+        if (!obj.name) {
+            errors.push({
+                field: 'name',
+                code: 'missing_name',
+                message: 'Physician requires a name',
+                severity: 'error',
+            });
+        }
+        if (!obj.medicalSpecialty) {
+            warnings.push({
+                field: 'medicalSpecialty',
+                code: 'missing_specialty',
+                message: 'Physician should have medicalSpecialty',
+                severity: 'warning',
+            });
+        }
+    }
+
+    private validateMedicalClinic(
+        obj: Record<string, unknown>,
+        errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }>,
+        warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }>
+    ): void {
+        if (!obj.name) {
+            errors.push({
+                field: 'name',
+                code: 'missing_name',
+                message: 'MedicalClinic requires a name',
+                severity: 'error',
+            });
+        }
+        if (!obj.address) {
+            warnings.push({
+                field: 'address',
+                code: 'missing_address',
+                message: 'MedicalClinic should have an address',
+                severity: 'warning',
+            });
+        }
+    }
+
+    private calculateValidationScore(
+        errors: Array<{ severity: string }>,
+        warnings: Array<{ severity: string }>
+    ): number {
+        let score = 100;
+        errors.forEach((e) => {
+            score -= e.severity === 'critical' ? 30 : 15;
+        });
+        warnings.forEach(() => {
+            score -= 5;
+        });
+        return Math.max(0, Math.min(100, score));
+    }
+
+    private generateSuggestions(
+        obj: Record<string, unknown>,
+        errors: Array<{ field: string }>,
+        warnings: Array<{ field: string }>
+    ): Array<{ field: string; suggestion: string; impact: 'high' | 'medium' | 'low'; autoFixable: boolean }> {
+        const suggestions: Array<{ field: string; suggestion: string; impact: 'high' | 'medium' | 'low'; autoFixable: boolean }> = [];
+
+        if (!obj['@id']) {
+            suggestions.push({
+                field: '@id',
+                suggestion: 'Add @id for unique identification and linking between schemas',
+                impact: 'high',
+                autoFixable: true,
+            });
+        }
+
+        if (!obj.url && (obj['@type'] === 'MedicalProcedure' || obj['@type'] === 'Physician')) {
+            suggestions.push({
+                field: 'url',
+                suggestion: 'Add url property to link to the entity page',
+                impact: 'medium',
+                autoFixable: false,
+            });
+        }
+
+        return suggestions;
+    }
+
+    // -------------------------------------------------------------------------
+    // Template Rendering
+    // -------------------------------------------------------------------------
+
+    renderTemplate(
+        templateId: string,
+        variables: Record<string, string | number | boolean | undefined>
+    ): Record<string, unknown> | null {
+        const template = this.getTemplateById(templateId);
+        if (!template) return null;
+
+        let jsonString = JSON.stringify(template.templateJson);
+
+        // Replace variables
+        Object.entries(variables).forEach(([key, value]) => {
+            if (value !== undefined) {
+                const placeholder = `{{${key}}}`;
+                jsonString = jsonString.replace(
+                    new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'),
+                    String(value)
+                );
+            }
+        });
+
+        try {
+            return JSON.parse(jsonString);
+        } catch {
+            return null;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Statistics
+    // -------------------------------------------------------------------------
+
+    async getSchemaStats(): Promise<{
+        total: number;
+        active: number;
+        byType: Record<string, number>;
+        aiGenerated: number;
+        autoGenerated: number;
+        needsValidation: number;
+    }> {
+        try {
+            const allSchemas = await db.query.jsonLdSchemas.findMany();
+
+            const stats = {
+                total: allSchemas.length,
+                active: allSchemas.filter((s) => s.isActive).length,
+                byType: {} as Record<string, number>,
+                aiGenerated: allSchemas.filter((s) => s.aiGenerated).length,
+                autoGenerated: allSchemas.filter((s) => s.autoGenerate).length,
+                needsValidation: allSchemas.filter((s) => !s.validated).length,
+            };
+
+            allSchemas.forEach((s) => {
+                stats.byType[s.schemaType] = (stats.byType[s.schemaType] ?? 0) + 1;
+            });
+
+            return stats;
+        } catch (e) {
+            log.error('Failed to get schema stats', { error: e });
+            return { total: 0, active: 0, byType: {}, aiGenerated: 0, autoGenerated: 0, needsValidation: 0 };
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private mapDbSchemaToEntry(dbSchema: typeof jsonLdSchemas.$inferSelect): JsonLdSchemaEntry {
+        return {
+            id: dbSchema.id,
+            pageKey: dbSchema.pageKey,
+            locale: dbSchema.locale as SupportedLocale,
+            schemaType: dbSchema.schemaType as SchemaType,
+            name: dbSchema.name,
+            jsonLd: dbSchema.jsonLd as Record<string, unknown>,
+            rawJson: dbSchema.rawJson,
+            isActive: dbSchema.isActive,
+            priority: dbSchema.priority,
+            autoGenerate: dbSchema.autoGenerate,
+            aiGenerated: dbSchema.aiGenerated,
+            validated: dbSchema.validated,
+            validationErrors: dbSchema.validationErrors ?? undefined,
+            parentSchemaId: dbSchema.parentSchemaId,
+            createdAt: dbSchema.createdAt,
+            updatedAt: dbSchema.updatedAt,
+            updatedBy: dbSchema.updatedBy ?? undefined,
+        };
+    }
+}
+
+// Singleton instance
+export const schemaRegistry = new SchemaRegistry();

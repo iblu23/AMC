@@ -13,6 +13,7 @@ import {
     Download,
     Upload,
     Lock,
+    Rocket,
 } from 'lucide-react';
 
 import { adminApi } from '@/services/adminApi';
@@ -35,6 +36,7 @@ import SitemapPanel from './panels/SitemapPanel';
 import GlobalsPanel from './panels/GlobalsPanel';
 import BulkActionsPanel from './panels/BulkActionsPanel';
 import LinkHealthPanel from './panels/LinkHealthPanel';
+import SeoCommandCenterV3 from '../seo-command-center-v3/SeoCommandCenterV3';
 
 export interface SeoCommandCenterProps {
     userRole?: string | null;
@@ -52,7 +54,8 @@ type PanelId =
     | 'sitemap'
     | 'globals'
     | 'bulk'
-    | 'link-health';
+    | 'link-health'
+    | 'command-center-v3';
 
 interface PanelDefinition {
     id: PanelId;
@@ -133,6 +136,12 @@ const PANELS: readonly PanelDefinition[] = [
         label: 'Link Health',
         description: '404/soft-404 monitor, broken internal links and orphan pages.',
         icon: Link2,
+    },
+    {
+        id: 'command-center-v3',
+        label: 'Command Center v3',
+        description: 'Next-gen unified schema registry, hreflang management, and metadata overrides.',
+        icon: Rocket,
     },
 ];
 
@@ -315,6 +324,8 @@ export default function SeoCommandCenter({ userRole = null }: SeoCommandCenterPr
                 return <BulkActionsPanel {...commonProps} />;
             case 'link-health':
                 return <LinkHealthPanel {...commonProps} />;
+            case 'command-center-v3':
+                return <SeoCommandCenterV3 userRole={userRole} />;
             default:
                 return null;
         }

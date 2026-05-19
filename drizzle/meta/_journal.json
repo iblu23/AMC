@@ -288,6 +288,13 @@
       "when": 1779186791845,
       "tag": "0058_mushy_komodo",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1779212618786,
+      "tag": "0059_faithful_thaddeus_ross",
+      "breakpoints": true
     }
   ]
 }
