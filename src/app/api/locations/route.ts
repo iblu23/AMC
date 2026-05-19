@@ -132,7 +132,8 @@ export const GET = withErrorHandling(
         const country = searchParams.get('country');
         const type = searchParams.get('type');
         const isPrimary = searchParams.get('isPrimary');
-        const isActive = searchParams.get('isActive') ?? '1';
+        // Do not default to active-only. If caller omits `isActive`, return all locations.
+        const isActive = searchParams.get('isActive');
         const limit = Math.min(parseInt(searchParams.get('limit') ?? '100'), 500);
         const offset = parseInt(searchParams.get('offset') ?? '0');
 
