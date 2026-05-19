@@ -932,48 +932,70 @@ async function insertContentLocationRows(
         return [];
     }
 
-    const affected = await db
-        .insert(contentLocations)
-        .values(
-            rows.map((row) => ({
-                entityType: row.entityType,
-                entityId: row.entityId,
-                locationId: row.locationId,
-                titleVariant: row.titleVariant,
-                descriptionVariant: row.descriptionVariant,
-                contentVariant: row.contentVariant,
-                aiContentStatus: 'approved' as const,
-                canonicalUrl: row.canonicalUrl,
-                isCanonical: 0,
-            }))
-        )
-        .onConflictDoUpdate({
-            target: [
-                contentLocations.entityType,
-                contentLocations.entityId,
-                contentLocations.locationId,
-            ],
-            set: {
-                titleVariant: sql`excluded.title_variant`,
-                descriptionVariant: sql`excluded.description_variant`,
-                contentVariant: sql`excluded.content_variant`,
-                aiContentStatus: sql`excluded.ai_content_status`,
-                canonicalUrl: sql`excluded.canonical_url`,
-                isCanonical: sql`excluded.is_canonical`,
-                isDeleted: 0,
-                deletedAt: null,
-                deletedBy: null,
-                updatedAt: sql`NOW()`,
-            },
-            setWhere: eq(contentLocations.isDeleted, 1),
-        })
-        .returning({
-            id: contentLocations.id,
-            entityId: contentLocations.entityId,
-            locationId: contentLocations.locationId,
-        });
+    // Process in batches to avoid PostgreSQL parameter limits
+    // Each row has ~10 fields, PostgreSQL limit is 32767 parameters
+    // Keeping batch size conservative at 50 rows per batch (~500 params)
+    const BATCH_SIZE = 50;
+    const results: InsertedContentLocationRow[] = [];
 
-    return affected;
+    for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+        const batch = rows.slice(i, i + BATCH_SIZE);
+        
+        try {
+            const affected = await db
+                .insert(contentLocations)
+                .values(
+                    batch.map((row) => ({
+                        entityType: row.entityType,
+                        entityId: row.entityId,
+                        locationId: row.locationId,
+                        titleVariant: row.titleVariant,
+                        descriptionVariant: row.descriptionVariant,
+                        contentVariant: row.contentVariant,
+                        aiContentStatus: 'approved' as const,
+                        canonicalUrl: row.canonicalUrl,
+                        isCanonical: 0,
+                    }))
+                )
+                .onConflictDoUpdate({
+                    target: [
+                        contentLocations.entityType,
+                        contentLocations.entityId,
+                        contentLocations.locationId,
+                    ],
+                    set: {
+                        titleVariant: sql`excluded.title_variant`,
+                        descriptionVariant: sql`excluded.description_variant`,
+                        contentVariant: sql`excluded.content_variant`,
+                        aiContentStatus: sql`excluded.ai_content_status`,
+                        canonicalUrl: sql`excluded.canonical_url`,
+                        isCanonical: sql`excluded.is_canonical`,
+                        isDeleted: sql.raw('0'),
+                        deletedAt: sql.raw('NULL'),
+                        deletedBy: sql.raw('NULL'),
+                        updatedAt: sql`NOW()`,
+                    },
+                    setWhere: eq(contentLocations.isDeleted, 1),
+                })
+                .returning({
+                    id: contentLocations.id,
+                    entityId: contentLocations.entityId,
+                    locationId: contentLocations.locationId,
+                });
+            
+            results.push(...affected);
+        } catch (batchError) {
+            log.error('Batch insert failed for content_locations', {
+                route: 'localSeoGenerationService.insertContentLocationRows',
+                batchStart: i,
+                batchSize: batch.length,
+                error: batchError instanceof Error ? batchError.message : String(batchError),
+            });
+            throw batchError;
+        }
+    }
+
+    return results;
 }
 
 interface TranslationUpsertRow {

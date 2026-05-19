@@ -783,10 +783,22 @@ export function useLocalSeoActions(state: LocalSeoDataState) {
                 await state.loadSeoQa(true);
             }
         } catch (generationError) {
-            const message =
-                generationError instanceof Error
-                    ? generationError.message
-                    : 'Failed to generate local SEO pages';
+            // Extract detailed error message from API response if available
+            const apiError = generationError as { 
+                message?: string; 
+                error?: string; 
+                details?: string;
+                code?: string;
+            };
+            
+            const message = apiError.details 
+                ? `${apiError.error}: ${apiError.details}`
+                : apiError.error 
+                    ? apiError.error
+                    : generationError instanceof Error
+                        ? generationError.message
+                        : 'Failed to generate local SEO pages';
+            
             state.setLocalSeoGenerationError(message);
         } finally {
             state.setLocalSeoGenerating(false);

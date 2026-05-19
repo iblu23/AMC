@@ -24,11 +24,38 @@ export interface PageMetadataOptions {
     type?: 'website' | 'article';
     noIndex?: boolean;
     locale?: string;
+    ogType?: 'procedure' | 'news' | 'page';
     medical?: {
         reviewedBy?: string;
         lastReviewed?: string;
         contentType?: string;
     };
+}
+
+const SITE_URL =
+    (typeof process !== 'undefined' &&
+        (process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL)) ||
+    'https://artmedicalcenter.com';
+
+function buildDynamicOgUrl({
+    title,
+    description,
+    locale,
+    ogType,
+}: {
+    title: string;
+    description?: string;
+    locale: string;
+    ogType: 'procedure' | 'news' | 'page';
+}): string {
+    const base = SITE_URL.replace(/\/$/, '');
+    const params = new URLSearchParams({
+        type: ogType,
+        locale,
+        title: title.slice(0, 80),
+        ...(description ? { subtitle: description.slice(0, 140) } : {}),
+    });
+    return `${base}/api/og?${params.toString()}`;
 }
 
 /**
@@ -48,12 +75,16 @@ export function generatePageMetadata({
     type = 'website',
     noIndex = false,
     locale = DEFAULT_LANGUAGE,
+    ogType,
     medical,
 }: PageMetadataOptions): Metadata {
     const fullTitle = `${title} | ${SEO_CONFIG.siteName}`;
     const normalizedPath = normalizeInternalCanonicalPath(canonical);
     const canonicalUrl = buildCanonicalUrl(toLocalePrefixedPath(normalizedPath, locale), locale);
-    const imageUrl = image ? buildImageUrl(image) : SEO_CONFIG.defaultImage;
+    const resolvedOgType: 'procedure' | 'news' | 'page' = ogType ?? (medical?.contentType === 'MedicalProcedure' ? 'procedure' : medical?.contentType === 'MedicalArticle' ? 'news' : 'page');
+    const imageUrl = image
+        ? buildImageUrl(image)
+        : buildDynamicOgUrl({ title, description, locale, ogType: resolvedOgType });
     const localeInfo = LOCALE_MAP[locale] ?? LOCALE_MAP[DEFAULT_LANGUAGE];
 
     const { hreflang, xDefault } = buildHreflangLanguageUrls(normalizedPath);

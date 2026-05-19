@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
@@ -353,6 +354,55 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
 
     await query(`UPDATE content_locations SET ${sets.join(', ')} WHERE id = $${paramIdx}`, values);
 
+    // AMC 21-System: SEO Intelligence (System 9) + Performance (System 10)
+    // Revalidate sitemap and page cache when indexability-critical fields change
+    const criticalFieldsChanged =
+        body.robotsDirectives !== undefined ||
+        body.canonicalUrl !== undefined ||
+        body.isPublished !== undefined ||
+        body.isCanonical !== undefined ||
+        body.aiGeneratedContent !== undefined ||
+        body.contentVariant !== undefined;
+
+    if (criticalFieldsChanged) {
+        // Revalidate sitemap tags to regenerate with updated indexability
+        revalidateTag('local-seo-sitemap');
+        revalidateTag('sitemap');
+        revalidateTag('procedures');
+        revalidateTag('locations');
+
+        // Get procedure and location slugs for path revalidation
+        const { rows: slugRows } = await query<{ procedure_slug: string; location_slug: string }>(
+            `SELECT p.slug AS procedure_slug, l.slug AS location_slug
+             FROM content_locations cl
+             JOIN procedures p ON p.id = cl.entity_id AND cl.entity_type = 'procedure'
+             JOIN locations l ON l.id = cl.location_id
+             WHERE cl.id = $1`,
+            [numericId]
+        );
+
+        if (slugRows[0]) {
+            // Revalidate the specific content-location page for all locales
+            const { procedure_slug, location_slug } = slugRows[0];
+            revalidateTag(`procedure-location-${procedure_slug}-${location_slug}`);
+
+            log.info('Sitemap and page cache revalidated after content location update', {
+                requestId,
+                contentLocationId: numericId,
+                procedureSlug: procedure_slug,
+                locationSlug: location_slug,
+                changedFields: {
+                    robotsDirectives: body.robotsDirectives !== undefined,
+                    canonicalUrl: body.canonicalUrl !== undefined,
+                    isPublished: body.isPublished !== undefined,
+                    isCanonical: body.isCanonical !== undefined,
+                    aiGeneratedContent: body.aiGeneratedContent !== undefined,
+                    contentVariant: body.contentVariant !== undefined,
+                },
+            });
+        }
+    }
+
     log.info('Content location updated', {
         requestId,
         route: `/api/content-locations/${id}`,
@@ -389,6 +439,16 @@ async function DELETEHandler(
     const { searchParams } = new URL(request.url);
     const permanent = searchParams.get('permanent') === 'true';
 
+    // Get slugs before deletion for revalidation
+    const { rows: slugRows } = await query<{ procedure_slug: string; location_slug: string }>(
+        `SELECT p.slug AS procedure_slug, l.slug AS location_slug
+         FROM content_locations cl
+         JOIN procedures p ON p.id = cl.entity_id AND cl.entity_type = 'procedure'
+         JOIN locations l ON l.id = cl.location_id
+         WHERE cl.id = $1`,
+        [numericId]
+    );
+
     if (permanent) {
         // Only superadmin can permanently delete
         if (auth.user.role !== 'superadmin') {
@@ -414,6 +474,17 @@ async function DELETEHandler(
             adminId: auth.user.id,
             contentLocationId: numericId,
         });
+    }
+
+    // Revalidate sitemap after deletion (affects indexability)
+    revalidateTag('local-seo-sitemap');
+    revalidateTag('sitemap');
+    revalidateTag('procedures');
+    revalidateTag('locations');
+
+    if (slugRows[0]) {
+        const { procedure_slug, location_slug } = slugRows[0];
+        revalidateTag(`procedure-location-${procedure_slug}-${location_slug}`);
     }
 
     return NextResponse.json(

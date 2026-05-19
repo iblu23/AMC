@@ -49,19 +49,47 @@ async function POSTHandler(request: NextRequest) {
             }
         );
     } catch (requestError) {
+        const errorMessage = requestError instanceof Error ? requestError.message : 'Unknown error';
+        const errorCode = (requestError as { code?: string }).code ?? 'UNKNOWN';
+
         log.error('Bulk local SEO generation failed', {
             requestId,
             route: '/api/content-locations/generate-all',
-            error: requestError instanceof Error ? requestError.message : 'Unknown error',
+            error: errorMessage,
+            errorCode,
+            stack: requestError instanceof Error ? requestError.stack : undefined,
         });
+
+        // Provide more specific error messages for common issues
+        let userMessage = 'Failed to generate local SEO pages';
+        let statusCode = 500;
+
+        if (errorCode === '42P01' || errorMessage.includes('does not exist')) {
+            userMessage = 'Database schema error: Required tables are missing. Please run database migrations.';
+            statusCode = 503;
+        } else if (errorCode === '42703' || errorMessage.includes('undefined column')) {
+            userMessage = 'Database schema error: Required columns are missing. Please run database migrations.';
+            statusCode = 503;
+        } else if (errorCode === '23503' || errorMessage.includes('foreign key')) {
+            userMessage = 'Data integrity error: Referenced records not found.';
+            statusCode = 422;
+        } else if (errorCode === '23505' || errorMessage.includes('unique constraint')) {
+            userMessage = 'Duplicate entry detected.';
+            statusCode = 409;
+        } else if (errorMessage.includes('connection') || errorMessage.includes('timeout')) {
+            userMessage = 'Database connection error. Please try again.';
+            statusCode = 503;
+        }
 
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to generate local SEO pages',
+                error: userMessage,
+                details: errorMessage,
+                code: errorCode,
             },
             {
-                status: 500,
+                status: statusCode,
                 headers: {
                     'x-request-id': requestId,
                     'Cache-Control': 'no-store',

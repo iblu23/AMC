@@ -367,17 +367,43 @@ export async function getVirtualLocalSeoProcedurePage(
     };
 }
 
-export const getCachedVirtualLocalSeoProcedurePage = unstable_cache(
-    getVirtualLocalSeoProcedurePage,
-    ['virtual-local-seo-procedure-page'],
-    { revalidate: 300, tags: ['local-seo', 'procedures', 'locations'] }
-);
+// AMC 21-System: Performance (System 10) + SEO Intelligence (System 9)
+// Cache key includes procedure and location slugs for targeted revalidation
+export function getCachedVirtualLocalSeoProcedurePage(
+    slug: string,
+    locationSlug: string,
+    locale: LocalSeoLocale
+) {
+    return unstable_cache(
+        () => getVirtualLocalSeoProcedurePage(slug, locationSlug, locale),
+        [`virtual-local-seo-${slug}-${locationSlug}-${locale}`],
+        {
+            revalidate: 300,
+            tags: [
+                'local-seo',
+                'procedures',
+                'locations',
+                `procedure-location-${slug}-${locationSlug}`,
+                `procedure-${slug}`,
+                `location-${locationSlug}`,
+            ],
+        }
+    )();
+}
 
 export async function getVirtualLocalSeoShardInfo(): Promise<VirtualLocalSeoShardInfo> {
+    // AMC 21-System: SEO Intelligence (System 9) + Performance (System 10)
+    // Align shard count calculation with the filtered sitemap query
     const { rows } = await query<{ total_urls: string }>(
         `SELECT COUNT(*)::text AS total_urls
          FROM procedures p
          CROSS JOIN locations l
+         LEFT JOIN content_locations cl
+           ON cl.entity_type = 'procedure'
+           AND cl.entity_id = p.id
+           AND cl.location_id = l.id
+           AND COALESCE(cl.is_deleted, 0) = 0
+           AND COALESCE(cl.is_published, 1) = 1
          WHERE p.is_active = 1
            AND COALESCE(p.is_archived, 0) = 0
            AND p.slug IS NOT NULL
@@ -385,8 +411,18 @@ export async function getVirtualLocalSeoShardInfo(): Promise<VirtualLocalSeoShar
            AND l.is_active = 1
            AND l.slug IS NOT NULL
            AND TRIM(l.slug) <> ''
-           AND COALESCE(LENGTH(TRIM(CONCAT_WS(' ', p.description, p.detailed_description))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', p.description, p.detailed_description)), ' ', '')) + 1, 0) >= $1`,
-        [MIN_PROCEDURE_WORDS]
+           AND COALESCE(LENGTH(TRIM(CONCAT_WS(' ', p.description, p.detailed_description))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', p.description, p.detailed_description)), ' ', '')) + 1, 0) >= $1
+           AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
+           AND (
+             cl.canonical_url IS NULL
+             OR TRIM(cl.canonical_url) = ''
+             OR TRIM(cl.canonical_url) = '/zabiegi/' || p.slug || '/' || l.slug
+           )
+           AND (
+             cl.content_variant IS NULL
+             OR COALESCE(LENGTH(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content)), ' ', '')) + 1, 0) >= $2
+           )`,
+        [MIN_PROCEDURE_WORDS, MIN_VIRTUAL_PAGE_WORDS]
     );
     const totalUrls = Number(rows[0]?.total_urls ?? 0);
     return {
@@ -399,12 +435,22 @@ export async function getVirtualLocalSeoShardInfo(): Promise<VirtualLocalSeoShar
 export async function listVirtualLocalSeoSitemapItems(shard: number): Promise<VirtualLocalSeoSitemapItem[]> {
     const safeShard = Number.isFinite(shard) && shard > 0 ? Math.floor(shard) : 1;
     const offset = (safeShard - 1) * LOCAL_SEO_SITEMAP_SHARD_SIZE;
+
+    // AMC 21-System: SEO Intelligence (System 9) + Structured Data (System 14)
+    // CRITICAL FIX: Sitemap must only include URLs that the page will actually index.
+    // Aligns sitemap generation with evaluateVirtualLocalSeoIndexability() logic.
     const { rows } = await query<VirtualLocalSeoSitemapItem>(
         `SELECT p.slug AS procedure_slug,
                 l.slug AS location_slug,
-                GREATEST(p.updated_at, l.updated_at)::text AS updated_at
+                GREATEST(p.updated_at, COALESCE(cl.updated_at, l.updated_at))::text AS updated_at
          FROM procedures p
          CROSS JOIN locations l
+         LEFT JOIN content_locations cl
+           ON cl.entity_type = 'procedure'
+           AND cl.entity_id = p.id
+           AND cl.location_id = l.id
+           AND COALESCE(cl.is_deleted, 0) = 0
+           AND COALESCE(cl.is_published, 1) = 1
          WHERE p.is_active = 1
            AND COALESCE(p.is_archived, 0) = 0
            AND p.slug IS NOT NULL
@@ -412,10 +458,25 @@ export async function listVirtualLocalSeoSitemapItems(shard: number): Promise<Vi
            AND l.is_active = 1
            AND l.slug IS NOT NULL
            AND TRIM(l.slug) <> ''
+           -- Procedure must have sufficient content (matches page logic)
            AND COALESCE(LENGTH(TRIM(CONCAT_WS(' ', p.description, p.detailed_description))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', p.description, p.detailed_description)), ' ', '')) + 1, 0) >= $1
+           -- Exclude if content_location has noindex directive
+           AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
+           -- Exclude if canonical points elsewhere (not self-canonical)
+           AND (
+             cl.canonical_url IS NULL
+             OR TRIM(cl.canonical_url) = ''
+             OR TRIM(cl.canonical_url) = '/zabiegi/' || p.slug || '/' || l.slug
+             OR TRIM(cl.canonical_url) = 'https://' || (SELECT value FROM site_settings WHERE key = 'site_url' LIMIT 1) || '/zabiegi/' || p.slug || '/' || l.slug
+           )
+           -- If content_location exists with content, it must meet minimum threshold
+           AND (
+             cl.content_variant IS NULL
+             OR COALESCE(LENGTH(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content)), ' ', '')) + 1, 0) >= $2
+           )
          ORDER BY p.order_index ASC, p.slug ASC, l.is_primary DESC, l.distance_from_clinic_km ASC NULLS LAST, l.order_index ASC, l.slug ASC
-         LIMIT $2 OFFSET $3`,
-        [MIN_PROCEDURE_WORDS, LOCAL_SEO_SITEMAP_SHARD_SIZE, offset]
+         LIMIT $3 OFFSET $4`,
+        [MIN_PROCEDURE_WORDS, MIN_VIRTUAL_PAGE_WORDS, LOCAL_SEO_SITEMAP_SHARD_SIZE, offset]
     );
     return rows;
 }
