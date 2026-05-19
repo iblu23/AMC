@@ -492,7 +492,7 @@ export class SchemaRegistry {
                     parentSchemaId: this.parseSchemaId(data.parentSchemaId),
                     createdAt: now,
                     updatedAt: now,
-                })
+                } as unknown as typeof jsonLdSchemas.$inferInsert)
                 .returning();
 
             return result ? this.mapDbSchemaToEntry(result) : null;
@@ -524,8 +524,8 @@ export class SchemaRegistry {
                 .update(jsonLdSchemas)
                 .set({
                     ...normalizedPayload,
-                    updatedAt: new Date().toISOString(),
-                })
+                    updatedAt: new Date(),
+                } as unknown as typeof jsonLdSchemas.$inferInsert)
                 .where(eq(jsonLdSchemas.id, numericId))
                 .returning();
 
@@ -913,15 +913,15 @@ export class SchemaRegistry {
             name: dbSchema.name,
             jsonLd: dbSchema.jsonLd as Record<string, unknown>,
             rawJson: dbSchema.rawJson,
-            isActive: dbSchema.isActive,
+            isActive: Boolean(dbSchema.isActive),
             priority: dbSchema.priority,
-            autoGenerate: dbSchema.autoGenerate,
-            aiGenerated: dbSchema.aiGenerated,
-            validated: dbSchema.validated,
-            validationErrors: dbSchema.validationErrors ?? undefined,
+            autoGenerate: Boolean(dbSchema.autoGenerate),
+            aiGenerated: Boolean(dbSchema.aiGenerated),
+            validated: Boolean(dbSchema.validated),
+            validationErrors: Array.isArray(dbSchema.validationErrors) ? dbSchema.validationErrors as string[] : undefined,
             parentSchemaId: dbSchema.parentSchemaId ? String(dbSchema.parentSchemaId) : null,
-            createdAt: dbSchema.createdAt,
-            updatedAt: dbSchema.updatedAt,
+            createdAt: dbSchema.createdAt instanceof Date ? dbSchema.createdAt.toISOString() : String(dbSchema.createdAt),
+            updatedAt: dbSchema.updatedAt instanceof Date ? dbSchema.updatedAt.toISOString() : String(dbSchema.updatedAt),
             updatedBy: dbSchema.updatedBy ?? undefined,
         };
     }

@@ -17,7 +17,7 @@ import {
     staff,
     news,
     bulkActionLog,
-    linkIssues,
+    seoLinkIssues,
 } from '@/db/schema';
 import { eq, sql, desc, and, count, gte, lte } from 'drizzle-orm';
 import { log } from '@/lib/logger';
@@ -289,13 +289,13 @@ export class SeoAnalytics {
     private async getContentHealth(): Promise<SeoHealthMetrics['contentHealth']> {
         try {
             // Get link issues
-            const issues = await db.query.linkIssues.findMany({
-                where: eq(linkIssues.isResolved, 0),
+            const issues = await db.query.seoLinkIssues.findMany({
+                where: eq(seoLinkIssues.isResolved, 0),
             });
 
-            const brokenLinks = issues.filter(i => i.issueType === 'broken_internal_link').length;
-            const orphanPages = issues.filter(i => i.issueType === 'orphan_page').length;
-            const soft404s = issues.filter(i => i.issueType === 'soft_404').length;
+            const brokenLinks = issues.filter((i: typeof issues[number]) => i.issueType === 'broken_internal_link').length;
+            const orphanPages = issues.filter((i: typeof issues[number]) => i.issueType === 'orphan_page').length;
+            const soft404s = issues.filter((i: typeof issues[number]) => i.issueType === 'soft_404').length;
 
             const totalIssues = brokenLinks + orphanPages + soft404s;
 
@@ -332,7 +332,7 @@ export class SeoAnalytics {
         try {
             // Get bulk action log for activity trend
             const activityLog = await db.query.bulkActionLog.findMany({
-                where: gte(bulkActionLog.createdAt, since.toISOString()),
+                where: gte(bulkActionLog.createdAt, since),
                 orderBy: [desc(bulkActionLog.createdAt)],
             });
 
@@ -349,7 +349,7 @@ export class SeoAnalytics {
 
             // Get override creation trend
             const overrides = await db.query.pageSeoOverrides.findMany({
-                where: gte(pageSeoOverrides.updatedAt, since.toISOString()),
+                where: gte(pageSeoOverrides.updatedAt, since),
             });
 
             const overridesByDay = new Map<string, number>();
@@ -424,11 +424,11 @@ export class SeoAnalytics {
                 }
                 case 'news': {
                     const rows = await db.query.news.findMany({
-                        columns: { id: true, seoTitle: true, seoDescription: true },
+                        columns: { id: true, seoMetadata: true },
                     });
                     total = rows.length;
-                    withTitle = rows.filter(r => r.seoTitle && r.seoTitle.trim()).length;
-                    withDescription = rows.filter(r => r.seoDescription && r.seoDescription.trim()).length;
+                    withTitle = rows.filter(r => r.seoMetadata && typeof r.seoMetadata === 'object' && (r.seoMetadata as Record<string, unknown>)['title']).length;
+                    withDescription = rows.filter(r => r.seoMetadata && typeof r.seoMetadata === 'object' && (r.seoMetadata as Record<string, unknown>)['description']).length;
                     const schemas = await db.query.jsonLdSchemas.findMany({
                         where: eq(jsonLdSchemas.schemaType, 'NewsArticle'),
                     });
@@ -546,8 +546,8 @@ export class SeoAnalytics {
     private async getBrokenLinkCount(): Promise<number> {
         const result = await db
             .select({ count: count() })
-            .from(linkIssues)
-            .where(eq(linkIssues.isResolved, 0));
+            .from(seoLinkIssues)
+            .where(eq(seoLinkIssues.isResolved, 0));
         return result[0]?.count ?? 0;
     }
 
@@ -566,7 +566,7 @@ export class SeoAnalytics {
         const result = await db
             .select({ count: count() })
             .from(bulkActionLog)
-            .where(gte(bulkActionLog.createdAt, since.toISOString()));
+            .where(gte(bulkActionLog.createdAt, since));
         return result[0]?.count ?? 0;
     }
 
