@@ -32,6 +32,22 @@ const socialLinkSchema = z.object({
     url: z.string().trim().url().max(512),
 });
 
+// Preprocess arrays to handle both string (JSON) and array inputs
+const preprocessArray = <T extends z.ZodTypeAny>(schema: T) =>
+    z.preprocess(
+        (val) => {
+            if (typeof val === 'string') {
+                try {
+                    return JSON.parse(val);
+                } catch {
+                    return val;
+                }
+            }
+            return val;
+        },
+        schema
+    );
+
 const napUpdateSchema = z.object({
     clinicName: z.string().trim().min(1).max(200).optional(),
     legalName: z.string().trim().max(200).optional().nullable(),
@@ -47,12 +63,12 @@ const napUpdateSchema = z.object({
     addressCountry: z.string().trim().length(2).optional().nullable(),
     latitude: z.number().min(-90).max(90).optional().nullable(),
     longitude: z.number().min(-180).max(180).optional().nullable(),
-    openingHours: z.array(openingHoursItemSchema).optional().nullable(),
+    openingHours: preprocessArray(z.array(openingHoursItemSchema).nullable()).optional(),
     priceRange: z.string().trim().max(20).optional().nullable(),
     foundingDate: z.string().trim().max(10).optional().nullable(),
     mapUrl: z.string().trim().url().max(1000).optional().nullable(),
     logoUrl: z.string().trim().url().max(1000).optional().nullable(),
-    socialLinks: z.array(socialLinkSchema).optional().nullable(),
+    socialLinks: preprocessArray(z.array(socialLinkSchema).nullable()).optional(),
     gbpReviewLink: z.string().trim().url().max(1000).optional().nullable(),
 });
 
@@ -75,6 +91,18 @@ export const PUT = withErrorHandling(
         if (!auth.allowed) return auth.response;
 
         const body: unknown = await request.json();
+
+        // Debug logging for array fields to diagnose type issues
+        const bodyRecord = body as Record<string, unknown>;
+        logger.info('Clinic NAP update received', {
+            route: '/api/admin/clinic-nap',
+            adminId: auth.user.id,
+            openingHoursType: typeof bodyRecord.openingHours,
+            openingHoursIsArray: Array.isArray(bodyRecord.openingHours),
+            socialLinksType: typeof bodyRecord.socialLinks,
+            socialLinksIsArray: Array.isArray(bodyRecord.socialLinks),
+        });
+
         const parsed = napUpdateSchema.safeParse(body);
         if (!parsed.success) {
             // Format Zod errors into readable string message
@@ -86,6 +114,16 @@ export const PUT = withErrorHandling(
                 return `${field}: ${String(errs)}`;
             });
             const errorMsg = messages.length > 0 ? messages.join('; ') : 'Validation failed';
+
+            logger.warn('Clinic NAP validation failed', {
+                route: '/api/admin/clinic-nap',
+                adminId: auth.user.id,
+                error: errorMsg,
+                receivedTypes: {
+                    openingHours: typeof bodyRecord.openingHours,
+                    socialLinks: typeof bodyRecord.socialLinks,
+                },
+            });
 
             return NextResponse.json(
                 { success: false, error: errorMsg },

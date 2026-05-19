@@ -916,6 +916,11 @@ export default function StaffManager() {
                                     name={formData.name}
                                     title={formData.title}
                                     specialization={formData.specialization}
+                                    specialties={formData.specialties}
+                                    topSkills={formData.top_skills}
+                                    bestProcedures={formData.best_procedures}
+                                    achievements={formData.achievements}
+                                    groupsClubs={formData.groups_clubs}
                                     slug={staffSlug}
                                     bio={formData.bio}
                                     hasImage={!!(imageFile || imagePreview)}

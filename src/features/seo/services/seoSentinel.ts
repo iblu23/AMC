@@ -630,6 +630,12 @@ export function buildSeoSentinelReport(input: SeoSentinelInput): SeoSentinelRepo
         : config.thresholds.publish;
     const canPublish = score >= publishThreshold && errors.length === 0;
 
+    const parsedSchema = parseJsonMaybe(input.schemaMarkup);
+    const schemaSnippet =
+        parsedSchema.parsed && !parsedSchema.error
+            ? JSON.stringify(parsedSchema.parsed, null, 2)
+            : buildGeneratedSchemaSnippet(input);
+
     return {
         score,
         level,
@@ -637,7 +643,7 @@ export function buildSeoSentinelReport(input: SeoSentinelInput): SeoSentinelRepo
         errors,
         warnings,
         canPublish,
-        schemaSnippet: buildGeneratedSchemaSnippet(input),
+        schemaSnippet,
         hreflangSnippet: buildGeneratedHreflangSnippet(input),
     };
 }

@@ -6,7 +6,7 @@ import {
     generateSeoSlug,
     generateStaffCanonicalUrl,
     autoGenerateStaffSeoFields,
-    buildStaffPersonSchema,
+    buildStaffJsonLd,
     SEO_LIMITS,
     type StaffSeoAnalysis,
     type SeoFieldScore,
@@ -50,6 +50,11 @@ interface StaffSeoFieldsProps {
     name: string;
     title: string;
     specialization: string;
+    specialties?: string;
+    topSkills?: string;
+    bestProcedures?: string;
+    achievements?: string;
+    groupsClubs?: string;
     slug: string;
     bio: string;
     hasImage: boolean;
@@ -196,6 +201,11 @@ export default function StaffSeoFields({
     name,
     title,
     specialization,
+    specialties,
+    topSkills,
+    bestProcedures,
+    achievements,
+    groupsClubs,
     slug,
     bio,
     hasImage,
@@ -313,16 +323,20 @@ export default function StaffSeoFields({
             void checkSlugAvailability(resolvedSlug);
         }
 
-        const schema = buildStaffPersonSchema(
+        const schema = buildStaffJsonLd(
             {
                 name,
                 title,
                 slug: resolvedSlug,
                 canonicalUrl: seoData.canonical_url || generateStaffCanonicalUrl(resolvedSlug),
                 specialization,
+                specialties,
+                topSkills,
+                bestProcedures,
+                achievements,
+                groupsClubs,
                 bio,
                 seoDescription: seoData.seo_description,
-                specialties: undefined,
                 imageUrl: hasImage ? _imageUrl : undefined,
                 imageAlt: seoData.image_alt || undefined,
                 seoKeywords: seoData.seo_keywords,
