@@ -1,6 +1,7 @@
 import { db } from '@/db/drizzle';
 import {
     contentLocations,
+    contentTranslations,
     doctorProcedureLandingPages,
     locations,
     news,
@@ -12,6 +13,13 @@ import {
 } from '@/db/schema';
 import { log } from '@/lib/logger';
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
+import {
+    buildSeoTranslationResult,
+    SUPPORTED_LANGS,
+    type SeoFieldBundle,
+    type SeoTranslationResult,
+    type SupportedLang,
+} from './seoTranslationService';
 
 export type LocalSeoEntityType = 'procedure' | 'staff' | 'news' | 'patient_content';
 
@@ -910,9 +918,17 @@ function buildRowsForEntityType(
     return rows;
 }
 
-async function insertContentLocationRows(rows: ContentLocationInsertRow[]): Promise<number> {
+interface InsertedContentLocationRow {
+    id: number;
+    entityId: number;
+    locationId: number;
+}
+
+async function insertContentLocationRows(
+    rows: ContentLocationInsertRow[]
+): Promise<InsertedContentLocationRow[]> {
     if (rows.length === 0) {
-        return 0;
+        return [];
     }
 
     const affected = await db
@@ -950,15 +966,189 @@ async function insertContentLocationRows(rows: ContentLocationInsertRow[]): Prom
             },
             setWhere: eq(contentLocations.isDeleted, 1),
         })
-        .returning({ id: contentLocations.id });
+        .returning({
+            id: contentLocations.id,
+            entityId: contentLocations.entityId,
+            locationId: contentLocations.locationId,
+        });
 
-    return affected.length;
+    return affected;
+}
+
+interface TranslationUpsertRow {
+    contentLocationId: number;
+    lang: SupportedLang;
+    fieldName: string;
+    value: string;
+    sourceLang: SupportedLang;
+    sourceValue: string;
+}
+
+async function upsertContentLocationTranslations(rows: TranslationUpsertRow[]): Promise<void> {
+    if (rows.length === 0) return;
+
+    const BATCH = 50;
+    for (let i = 0; i < rows.length; i += BATCH) {
+        const batch = rows.slice(i, i + BATCH);
+        try {
+            await db
+                .insert(contentTranslations)
+                .values(
+                    batch.map((r) => ({
+                        entityType: 'content_locations',
+                        entityId: r.contentLocationId,
+                        lang: r.lang,
+                        locale: r.lang,
+                        fieldName: r.fieldName,
+                        value: r.value,
+                        autoTranslated: 1,
+                        humanVerified: 0,
+                        sourceLang: r.sourceLang,
+                        sourceLocale: r.sourceLang,
+                        sourceValue: r.sourceValue,
+                        translationProvider: 'huggingface',
+                        translationEngine: process.env.HF_SEO_MODEL ?? 'Qwen/Qwen2.5-72B-Instruct',
+                        validationStatus: 'pending' as const,
+                    }))
+                )
+                .onConflictDoUpdate({
+                    target: [
+                        contentTranslations.entityType,
+                        contentTranslations.entityId,
+                        contentTranslations.lang,
+                        contentTranslations.fieldName,
+                    ],
+                    set: {
+                        value: sql`excluded.value`,
+                        sourceLang: sql`excluded.source_lang`,
+                        sourceValue: sql`excluded.source_value`,
+                        autoTranslated: 1,
+                        translationEngine: sql`excluded.translation_engine`,
+                        validationStatus: 'pending' as const,
+                        updatedAt: sql`NOW()`,
+                    },
+                });
+        } catch (batchErr) {
+            log.warn('localSeoGenerationService: translation batch upsert failed', {
+                route: 'localSeoGenerationService.upsertContentLocationTranslations',
+                batchStart: i,
+                batchSize: batch.length,
+                error: batchErr instanceof Error ? batchErr.message : String(batchErr),
+            });
+        }
+    }
+}
+
+async function translateCandidateAndPersist(
+    entityType: LocalSeoEntityType,
+    candidate: PreparedCandidate,
+    locationRows: Array<{ id: number; locationId: number; locationName: string; locationCountry: string }>,
+    signal?: AbortSignal
+): Promise<void> {
+    const sourceBundle: SeoFieldBundle = {
+        title: candidate.seoTitle,
+        description: candidate.seoDescription,
+        content: candidate.title,
+    };
+
+    const entityContext = `Entity type: ${entityType}; Title: ${candidate.title}; Clinic: Art Medical Center, Szczecin, Poland`;
+
+    let result: SeoTranslationResult;
+    try {
+        result = await buildSeoTranslationResult(sourceBundle, entityContext, null, signal);
+    } catch (err) {
+        log.warn('localSeoGenerationService: translation skipped for candidate', {
+            route: 'localSeoGenerationService.translateCandidateAndPersist',
+            candidateId: candidate.id,
+            entityType,
+            error: err instanceof Error ? err.message : String(err),
+        });
+        return;
+    }
+
+    const translationRows: TranslationUpsertRow[] = [];
+
+    for (const { id: contentLocationId, locationName, locationCountry } of locationRows) {
+        for (const lang of SUPPORTED_LANGS) {
+            if (lang === result.sourceLang) continue;
+
+            const translated = result.translations[lang];
+            if (!translated) continue;
+
+            const titleVariant = `${translated.title} — ${locationName}`;
+
+            const descriptionVariant = `${translated.description.trim()} ${
+                lang === 'de'
+                    ? `Verfügbarkeit von Beratungen und Nachsorge für Patienten aus ${locationName}, ${locationCountry}.`
+                    : `Availability of consultations and perioperative care for patients from ${locationName}, ${locationCountry}.`
+            }`;
+
+            let contentVariant: string;
+            switch (entityType) {
+                case 'procedure':
+                    contentVariant =
+                        lang === 'de'
+                            ? `Lokale Variante des Eingriffs „${translated.content}" für Patienten aus ${locationName}.`
+                            : `Local variant of the procedure „${translated.content}" prepared for patients from ${locationName}.`;
+                    break;
+                case 'staff':
+                    contentVariant =
+                        lang === 'de'
+                            ? `Profil des Spezialisten „${translated.content}" mit Reise- und Konsultationskontext für Patienten aus ${locationName}.`
+                            : `Profile of specialist „${translated.content}" with travel and consultation context for patients from ${locationName}.`;
+                    break;
+                case 'news':
+                    contentVariant =
+                        lang === 'de'
+                            ? `Artikel „${translated.content}" erweitert um lokalen Kontext für Leser aus ${locationName}.`
+                            : `Article „${translated.content}" expanded with local context for readers from ${locationName}.`;
+                    break;
+                case 'patient_content':
+                    contentVariant =
+                        lang === 'de'
+                            ? `FAQ „${translated.content}" angepasst für Patienten aus ${locationName}.`
+                            : `FAQ „${translated.content}" adapted for patients from ${locationName}.`;
+                    break;
+                default:
+                    contentVariant = `${translated.content} — ${locationName}`;
+            }
+
+            translationRows.push({
+                contentLocationId,
+                lang,
+                fieldName: 'title_variant',
+                value: titleVariant,
+                sourceLang: result.sourceLang,
+                sourceValue: `${candidate.seoTitle} — ${locationName}`,
+            });
+
+            translationRows.push({
+                contentLocationId,
+                lang,
+                fieldName: 'description_variant',
+                value: descriptionVariant,
+                sourceLang: result.sourceLang,
+                sourceValue: candidate.seoDescription,
+            });
+
+            translationRows.push({
+                contentLocationId,
+                lang,
+                fieldName: 'content_variant',
+                value: contentVariant,
+                sourceLang: result.sourceLang,
+                sourceValue: candidate.title,
+            });
+        }
+    }
+
+    await upsertContentLocationTranslations(translationRows);
 }
 
 async function insertRowsByEntityType(
     entityType: LocalSeoEntityType,
     rows: ContentLocationInsertRow[]
-): Promise<number> {
+): Promise<InsertedContentLocationRow[]> {
     try {
         return await insertContentLocationRows(rows);
     } catch (insertError) {
@@ -974,7 +1164,7 @@ async function insertRowsByEntityType(
             code: (insertError as DbErrorLike).code ?? 'unknown',
         });
 
-        return 0;
+        return [];
     }
 }
 
@@ -1021,25 +1211,39 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
     try {
         locations = await ensureTargetLocations();
     } catch (locationError) {
+        log.error('Failed to fetch target locations for Local SEO generation', {
+            route: 'localSeoGenerationService.generateAllLocalSeoPages',
+            error: locationError instanceof Error ? locationError.message : String(locationError),
+            code: (locationError as DbErrorLike).code ?? 'unknown',
+        });
+
         if (!isSchemaCompatibilityError(locationError)) {
             throw locationError;
         }
 
-        log.warn('Local SEO generation returned empty report due schema compatibility issue', {
-            route: 'localSeoGenerationService.generateAllLocalSeoPages',
-            error: locationError,
-            code: (locationError as DbErrorLike).code ?? 'unknown',
-        });
-
         return buildEmptyGenerationReport();
     }
 
-    const [procedureRows, staffRows, newsRows, patientFaqRows] = await Promise.all([
-        fetchProcedureCandidates(),
-        fetchStaffCandidates(),
-        fetchNewsCandidates(),
-        fetchPatientFaqCandidates(),
-    ]);
+    let procedureRows: GatedCandidateRow[];
+    let staffRows: GatedCandidateRow[];
+    let newsRows: GatedCandidateRow[];
+    let patientFaqRows: GatedCandidateRow[];
+
+    try {
+        [procedureRows, staffRows, newsRows, patientFaqRows] = await Promise.all([
+            fetchProcedureCandidates(),
+            fetchStaffCandidates(),
+            fetchNewsCandidates(),
+            fetchPatientFaqCandidates(),
+        ]);
+    } catch (candidateError) {
+        log.error('Failed to fetch content candidates for Local SEO generation', {
+            route: 'localSeoGenerationService.generateAllLocalSeoPages',
+            error: candidateError instanceof Error ? candidateError.message : String(candidateError),
+            code: (candidateError as DbErrorLike).code ?? 'unknown',
+        });
+        throw candidateError;
+    }
 
     const procedure = prepareEligibleCandidates(procedureRows);
     const staff = prepareEligibleCandidates(staffRows);
@@ -1057,7 +1261,7 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
         ),
     };
 
-    const createdByType: Record<LocalSeoEntityType, number> = {
+    const insertedByType: Record<LocalSeoEntityType, InsertedContentLocationRow[]> = {
         procedure: await insertRowsByEntityType('procedure', rowsByType.procedure),
         staff: await insertRowsByEntityType('staff', rowsByType.staff),
         news: await insertRowsByEntityType('news', rowsByType.news),
@@ -1067,12 +1271,52 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
         ),
     };
 
+    const createdByType: Record<LocalSeoEntityType, number> = {
+        procedure: insertedByType.procedure.length,
+        staff: insertedByType.staff.length,
+        news: insertedByType.news.length,
+        patient_content: insertedByType.patient_content.length,
+    };
+
     const plannedByType: Record<LocalSeoEntityType, number> = {
         procedure: rowsByType.procedure.length,
         staff: rowsByType.staff.length,
         news: rowsByType.news.length,
         patient_content: rowsByType.patient_content.length,
     };
+
+    const locationMap = new Map(locations.map((l) => [l.id, l]));
+
+    const entityTypes: LocalSeoEntityType[] = ['procedure', 'staff', 'news', 'patient_content'];
+    const candidatesByType: Record<LocalSeoEntityType, PreparedCandidate[]> = {
+        procedure: procedure.eligible,
+        staff: staff.eligible,
+        news: news.eligible,
+        patient_content: patientContent.eligible,
+    };
+
+    for (const entityType of entityTypes) {
+        const inserted = insertedByType[entityType];
+        if (inserted.length === 0) continue;
+
+        const idToRows = new Map<number, Array<{ id: number; locationId: number; locationName: string; locationCountry: string }>>();
+        for (const row of inserted) {
+            const loc = locationMap.get(row.locationId);
+            if (!loc) continue;
+            const existing = idToRows.get(row.entityId) ?? [];
+            existing.push({ id: row.id, locationId: row.locationId, locationName: loc.name, locationCountry: loc.country });
+            idToRows.set(row.entityId, existing);
+        }
+
+        const candidates = candidatesByType[entityType];
+        await Promise.all(
+            candidates.map((candidate) => {
+                const locationRows = idToRows.get(candidate.id);
+                if (!locationRows || locationRows.length === 0) return Promise.resolve();
+                return translateCandidateAndPersist(entityType, candidate, locationRows);
+            })
+        );
+    }
 
     const countries = locations.reduce<Record<string, number>>((acc, location) => {
         acc[location.country] = (acc[location.country] ?? 0) + 1;
@@ -1204,11 +1448,21 @@ export interface GenerateDoctorProcedureLandingPagesReport {
 export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoctorProcedureLandingPagesReport> {
     const skipReasons: GenerateDoctorProcedureLandingPagesReport['skipReasons'] = [];
 
-    const activeLocations = await db
-        .select({ id: locations.id, name: locations.name, slug: locations.slug })
-        .from(locations)
-        .where(eq(locations.isActive, 1))
-        .orderBy(asc(locations.name));
+    let activeLocations: LocationRow[];
+    try {
+        activeLocations = await db
+            .select({ id: locations.id, name: locations.name, slug: locations.slug, country: locations.country })
+            .from(locations)
+            .where(eq(locations.isActive, 1))
+            .orderBy(asc(locations.name));
+    } catch (locationError) {
+        log.error('Failed to fetch active locations for DPLP generation', {
+            route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+            error: locationError instanceof Error ? locationError.message : String(locationError),
+            code: (locationError as DbErrorLike).code,
+        });
+        throw locationError;
+    }
 
     if (activeLocations.length === 0) {
         return {
@@ -1224,23 +1478,69 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
 
     const locationIds = activeLocations.map((l) => l.id);
 
-    const [staffLocationRows, spRows, activeStaff, activeProcedures] = await Promise.all([
-        db
-            .select({ staffId: staffLocations.staffId, locationId: staffLocations.locationId })
-            .from(staffLocations)
-            .where(and(eq(staffLocations.isActive, 1), inArray(staffLocations.locationId, locationIds))),
-        db
-            .select({ staffId: staffProcedures.staffId, procedureId: staffProcedures.procedureId })
-            .from(staffProcedures),
-        db
-            .select({ id: staff.id, slug: staff.slug, name: staff.name })
-            .from(staff)
-            .where(and(eq(staff.isActive, 1), isNotNull(staff.slug))),
-        db
-            .select({ id: procedures.id, slug: procedures.slug, name: procedures.name })
-            .from(procedures)
-            .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
-    ]);
+    let staffLocationRows: { staffId: number; locationId: number }[];
+    let spRows: { staffId: number; procedureId: number }[];
+    let activeStaff: { id: number; slug: string | null; name: string }[];
+    let activeProcedures: { id: number; slug: string | null; name: string }[];
+
+    try {
+        [staffLocationRows, spRows, activeStaff, activeProcedures] = await Promise.all([
+            db
+                .select({ staffId: staffLocations.staffId, locationId: staffLocations.locationId })
+                .from(staffLocations)
+                .where(and(eq(staffLocations.isActive, 1), inArray(staffLocations.locationId, locationIds)))
+                .catch((err) => {
+                    log.error('Failed to fetch staff-locations mapping', {
+                        route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+                        error: err instanceof Error ? err.message : String(err),
+                        code: (err as DbErrorLike).code,
+                    });
+                    throw err;
+                }),
+            db
+                .select({ staffId: staffProcedures.staffId, procedureId: staffProcedures.procedureId })
+                .from(staffProcedures)
+                .catch((err) => {
+                    log.error('Failed to fetch staff-procedures mapping', {
+                        route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+                        error: err instanceof Error ? err.message : String(err),
+                        code: (err as DbErrorLike).code,
+                    });
+                    throw err;
+                }),
+            db
+                .select({ id: staff.id, slug: staff.slug, name: staff.name })
+                .from(staff)
+                .where(and(eq(staff.isActive, 1), isNotNull(staff.slug)))
+                .catch((err) => {
+                    log.error('Failed to fetch active staff', {
+                        route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+                        error: err instanceof Error ? err.message : String(err),
+                        code: (err as DbErrorLike).code,
+                    });
+                    throw err;
+                }),
+            db
+                .select({ id: procedures.id, slug: procedures.slug, name: procedures.name })
+                .from(procedures)
+                .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug)))
+                .catch((err) => {
+                    log.error('Failed to fetch active procedures', {
+                        route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+                        error: err instanceof Error ? err.message : String(err),
+                        code: (err as DbErrorLike).code,
+                    });
+                    throw err;
+                }),
+        ]);
+    } catch (queryError) {
+        log.error('DPLP generation failed during data fetching phase', {
+            route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+            error: queryError instanceof Error ? queryError.message : String(queryError),
+            code: (queryError as DbErrorLike).code,
+        });
+        throw queryError;
+    }
 
     const staffByLocation = new Map<number, Set<number>>();
     for (const row of staffLocationRows) {
@@ -1257,14 +1557,24 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
     const staffMap = new Map(activeStaff.map((s) => [s.id, s]));
     const procedureMap = new Map(activeProcedures.map((p) => [p.id, p]));
 
-    const existing = await db
-        .select({
-            staffId: doctorProcedureLandingPages.staffId,
-            procedureId: doctorProcedureLandingPages.procedureId,
-            locationId: doctorProcedureLandingPages.locationId,
-        })
-        .from(doctorProcedureLandingPages)
-        .where(eq(doctorProcedureLandingPages.isDeleted, 0));
+    let existing: { staffId: number; procedureId: number; locationId: number }[];
+    try {
+        existing = await db
+            .select({
+                staffId: doctorProcedureLandingPages.staffId,
+                procedureId: doctorProcedureLandingPages.procedureId,
+                locationId: doctorProcedureLandingPages.locationId,
+            })
+            .from(doctorProcedureLandingPages)
+            .where(eq(doctorProcedureLandingPages.isDeleted, 0));
+    } catch (existingError) {
+        log.error('Failed to fetch existing DPLP records', {
+            route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+            error: existingError instanceof Error ? existingError.message : String(existingError),
+            code: (existingError as DbErrorLike).code,
+        });
+        throw existingError;
+    }
 
     const existingSet = new Set(
         existing.map((r) => `${r.staffId}:${r.procedureId}:${r.locationId}`)
@@ -1319,6 +1629,7 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
     }
 
     let createdCount = 0;
+    const insertErrors: Array<{ batchIndex: number; error: string; code?: string }> = [];
 
     if (toInsert.length > 0) {
         const BATCH = 100;
@@ -1332,13 +1643,34 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
                     .returning({ id: doctorProcedureLandingPages.id });
                 createdCount += result.length;
             } catch (err) {
+                const errorMsg = err instanceof Error ? err.message : String(err);
+                const errorCode = (err as DbErrorLike).code;
                 log.error('generateDoctorProcedureLandingPages batch insert error', {
+                    route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
                     batchStart: i,
                     batchSize: batch.length,
-                    error: err instanceof Error ? err.message : String(err),
+                    error: errorMsg,
+                    code: errorCode,
                 });
+                insertErrors.push({ batchIndex: i, error: errorMsg, code: errorCode });
+
+                // If it's a schema error, stop processing and throw to report the real issue
+                if (isSchemaCompatibilityError(err)) {
+                    throw err;
+                }
             }
         }
+    }
+
+    // Log summary if there were insert errors
+    if (insertErrors.length > 0) {
+        log.warn('DPLP generation completed with insert errors', {
+            route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
+            totalErrors: insertErrors.length,
+            attempted: toInsert.length,
+            created: createdCount,
+            errors: insertErrors.slice(0, 5),
+        });
     }
 
     return {

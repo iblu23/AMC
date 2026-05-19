@@ -166,7 +166,26 @@ export default function ClinicNapManager() {
                 }),
             });
             const json = await res.json() as { success: boolean; error?: unknown };
-            if (!json.success) throw new Error(String(json.error));
+            if (!json.success) {
+                // Format error properly - handle Zod validation error objects
+                let errorMsg: string;
+                if (typeof json.error === 'string') {
+                    errorMsg = json.error;
+                } else if (json.error && typeof json.error === 'object') {
+                    // Handle Zod flattened fieldErrors: { fieldName: [error1, error2] }
+                    const fieldErrors = json.error as Record<string, string[] | unknown>;
+                    const messages = Object.entries(fieldErrors).map(([field, errs]) => {
+                        if (Array.isArray(errs)) {
+                            return `${field}: ${errs.join(', ')}`;
+                        }
+                        return `${field}: ${String(errs)}`;
+                    });
+                    errorMsg = messages.length > 0 ? messages.join('; ') : 'Validation failed';
+                } else {
+                    errorMsg = 'Save failed';
+                }
+                throw new Error(errorMsg);
+            }
             setSuccessMsg('NAP settings saved successfully.');
             void load();
         } catch (err) {

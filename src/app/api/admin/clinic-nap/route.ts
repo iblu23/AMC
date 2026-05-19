@@ -77,8 +77,18 @@ export const PUT = withErrorHandling(
         const body: unknown = await request.json();
         const parsed = napUpdateSchema.safeParse(body);
         if (!parsed.success) {
+            // Format Zod errors into readable string message
+            const fieldErrors = parsed.error.flatten().fieldErrors;
+            const messages = Object.entries(fieldErrors).map(([field, errs]) => {
+                if (Array.isArray(errs)) {
+                    return `${field}: ${errs.join(', ')}`;
+                }
+                return `${field}: ${String(errs)}`;
+            });
+            const errorMsg = messages.length > 0 ? messages.join('; ') : 'Validation failed';
+
             return NextResponse.json(
-                { success: false, error: parsed.error.flatten().fieldErrors },
+                { success: false, error: errorMsg },
                 { status: 400 }
             );
         }
