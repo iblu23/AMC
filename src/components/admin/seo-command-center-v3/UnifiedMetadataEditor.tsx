@@ -22,6 +22,7 @@ import {
     Share2,
     CheckCircle,
     AlertCircle,
+    Sparkles,
 } from 'lucide-react';
 
 function cn(...classes: (string | boolean | undefined | null)[]) {
@@ -92,6 +93,7 @@ export default function UnifiedMetadataEditor({
     const [data, setData] = useState<UnifiedSeoOverride>(createEmptyOverride(page.key, locale));
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [aiGenerating, setAiGenerating] = useState(false);
     const [dirty, setDirty] = useState(false);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
@@ -154,6 +156,81 @@ export default function UnifiedMetadataEditor({
     const handleReset = () => {
         onReset();
         void fetchOverride();
+    };
+
+    const handleAiGenerate = async () => {
+        if (!canManage) return;
+        setAiGenerating(true);
+        try {
+            const res = await fetch('/api/ai/local-seo-assist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'generate',
+                    lang: locale,
+                    context: {
+                        entityType: 'patient_content',
+                        entityName: page.label,
+                        entitySlug: page.key,
+                        locationName: 'Art Medical Center',
+                        country: 'PL',
+                    },
+                    data: {
+                        titleVariant: data.core.titleTag,
+                        descriptionVariant: data.core.metaDescription,
+                        contentVariant: data.core.focusKeywords?.join(', ') || '',
+                        canonicalUrl: data.core.canonicalUrl,
+                        isCanonical: true,
+                        isPublished: !data.core.metaRobots?.includes('noindex'),
+                    },
+                }),
+            });
+            if (res.ok) {
+                const json = await res.json();
+                if (json.success && json.data?.generated) {
+                    const gen = json.data.generated;
+                    const keywords = gen.contentVariant?.split(',').map((k: string) => k.trim()).filter(Boolean) || [];
+
+                    setData((prev) => ({
+                        ...prev,
+                        // Core SEO fields
+                        core: {
+                            ...prev.core,
+                            titleTag: gen.titleVariant || prev.core.titleTag,
+                            metaDescription: gen.descriptionVariant || prev.core.metaDescription,
+                            focusKeywords: keywords,
+                            // Derive canonical from page path if not set
+                            canonicalUrl: prev.core.canonicalUrl || page.path,
+                        },
+                        // Open Graph (derive from core SEO)
+                        openGraph: {
+                            ...prev.openGraph,
+                            ogTitle: gen.titleVariant || prev.openGraph.ogTitle || prev.core.titleTag,
+                            ogDescription: gen.descriptionVariant || prev.openGraph.ogDescription || prev.core.metaDescription,
+                            ogLocale: locale,
+                        },
+                        // Twitter (derive from OG)
+                        twitter: {
+                            ...prev.twitter,
+                            twitterTitle: gen.titleVariant || prev.twitter.twitterTitle || prev.openGraph.ogTitle || prev.core.titleTag,
+                            twitterDescription: gen.descriptionVariant || prev.twitter.twitterDescription || prev.openGraph.ogDescription || prev.core.metaDescription,
+                        },
+                        // AI-generated flag
+                        aiGenerated: true,
+                        // Schema markup reference (if AI generated schema)
+                        schemaIds: gen.schemaMarkup ? [`ai-generated-${Date.now()}`] : prev.schemaIds,
+                        // Hreflang overrides
+                        hreflangOverrides: gen.hreflangOverrides || prev.hreflangOverrides,
+                    }));
+                    setDirty(true);
+                }
+            }
+        } catch (err) {
+            // Silently fail - AI generation is optional enhancement
+            console.error('AI generation failed:', err);
+        } finally {
+            setAiGenerating(false);
+        }
     };
 
     const tabs: { id: MetadataTab; label: string; icon: typeof Globe }[] = [
@@ -416,12 +493,32 @@ export default function UnifiedMetadataEditor({
                 <div className="flex items-center gap-2">
                     <button
                         onClick={handleReset}
-                        disabled={saving}
+                        disabled={saving || aiGenerating}
                         className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#1D1F26] bg-white border border-[#E2E6EA] rounded-lg hover:bg-[#F4F6F8] transition-colors disabled:opacity-50"
                     >
                         <RotateCcw className="w-4 h-4" />
                         Reset
                     </button>
+                    {canManage && (
+                        <button
+                            onClick={() => void handleAiGenerate()}
+                            disabled={aiGenerating}
+                            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-violet-700 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100 transition-colors disabled:opacity-50"
+                            title="Generate SEO metadata with AI"
+                        >
+                            {aiGenerating ? (
+                                <>
+                                    <div className="w-4 h-4 animate-spin rounded-full border-2 border-violet-700 border-t-transparent" />
+                                    Generating...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="w-4 h-4" />
+                                    AI Generate
+                                </>
+                            )}
+                        </button>
+                    )}
                     {saveStatus === 'success' && (
                         <span className="flex items-center gap-1 text-xs text-emerald-600">
                             <CheckCircle className="w-3.5 h-3.5" /> Saved

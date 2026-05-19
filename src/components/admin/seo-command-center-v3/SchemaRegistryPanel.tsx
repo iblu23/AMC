@@ -10,7 +10,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Code2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Plus, Code2, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
 
 import type {
     JsonLdSchemaEntry,
@@ -41,6 +41,7 @@ export default function SchemaRegistryPanel({ locale, canManage, pageKey }: Sche
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+    const [aiGenerating, setAiGenerating] = useState(false);
 
     const notify = (msg: string) => {
         setSuccess(msg);
@@ -191,6 +192,63 @@ export default function SchemaRegistryPanel({ locale, canManage, pageKey }: Sche
 
     // ── VALIDATE ──────────────────────────────────────────────────────────────
 
+    const handleAiGenerate = async () => {
+        if (!canManage || !pageKey) return;
+        setAiGenerating(true);
+        try {
+            const res = await fetch('/api/ai/local-seo-assist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'generate',
+                    lang: locale,
+                    context: {
+                        entityType: 'patient_content',
+                        entityName: pageKey,
+                        entitySlug: pageKey,
+                        locationName: 'Art Medical Center',
+                        country: 'PL',
+                    },
+                    data: {
+                        titleVariant: '',
+                        descriptionVariant: '',
+                        contentVariant: '',
+                        schemaMarkup: {},
+                    },
+                }),
+            });
+            if (res.ok) {
+                const json = await res.json();
+                if (json.success && json.data?.generated?.schemaMarkup) {
+                    // Create new schema from AI-generated markup
+                    const schemaRes = await fetch('/api/admin/seo-command-center-v3/schemas', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            pageKey,
+                            locale,
+                            schemaType: 'MedicalClinic',
+                            name: `AI Generated Schema - ${new Date().toLocaleDateString()}`,
+                            jsonLd: json.data.generated.schemaMarkup,
+                            rawJson: JSON.stringify(json.data.generated.schemaMarkup, null, 2),
+                            isActive: true,
+                            priority: 0,
+                            aiGenerated: true,
+                        }),
+                    });
+                    if (schemaRes.ok) {
+                        notify('AI schema generated and created');
+                        await fetchData();
+                    }
+                }
+            }
+        } catch (err) {
+            setError('AI generation failed');
+        } finally {
+            setAiGenerating(false);
+        }
+    };
+
     const handleValidate = async (schema: JsonLdSchemaEntry) => {
         const res = await fetch(`/api/admin/seo-command-center-v3/schemas/${schema.id}`, {
             method: 'PATCH',
@@ -253,6 +311,26 @@ export default function SchemaRegistryPanel({ locale, canManage, pageKey }: Sche
                     >
                         <RefreshCw className="w-4 h-4 text-[#5A6A7E]" />
                     </button>
+                    {canManage && view === 'list' && pageKey && (
+                        <button
+                            onClick={() => void handleAiGenerate()}
+                            disabled={aiGenerating}
+                            className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-violet-700 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100 transition-colors disabled:opacity-50"
+                            title="Generate schema with AI"
+                        >
+                            {aiGenerating ? (
+                                <>
+                                    <div className="w-4 h-4 animate-spin rounded-full border-2 border-violet-700 border-t-transparent" />
+                                    Generating...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="w-4 h-4" />
+                                    AI Generate
+                                </>
+                            )}
+                        </button>
+                    )}
                     {canManage && view === 'list' && (
                         <button
                             onClick={() => { setView('create'); setEditingSchema(null); }}
