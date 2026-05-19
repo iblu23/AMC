@@ -363,7 +363,11 @@ export default function SeoCommandCenterV3({ userRole, className }: SeoCommandCe
 
                 {activeTab === 'schemas' && (
                     <div className="p-6 overflow-auto h-full">
-                        <SchemaRegistryPanel locale={locale} canManage={canManage} />
+                        <SchemaRegistryPanel
+                            locale={locale}
+                            canManage={canManage}
+                            pageKey={selectedPage?.key}
+                        />
                     </div>
                 )}
 

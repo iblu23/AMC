@@ -1,178 +1,343 @@
 /**
  * Schema Registry Panel
- * 
- * Displays and manages JSON-LD schemas from the schema registry.
- * Wired to /api/admin/seo-command-center-v3/schemas.
- * 
+ *
+ * End-to-end JSON-LD schema management: browse templates, create/edit/delete
+ * schemas per page+locale, AI-generate, validate, toggle active, duplicate.
+ *
  * @component
  */
 
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import {
-    Code2,
-    CheckCircle,
-    XCircle,
-    Copy,
-    Eye,
-    AlertTriangle,
-} from 'lucide-react';
+import { Plus, Code2, AlertTriangle, RefreshCw } from 'lucide-react';
 
 import type {
     JsonLdSchemaEntry,
     SchemaTemplate,
     SupportedLocale,
 } from '@/features/seo/types/seoCommandCenter';
+import type { SchemaFormValues } from './schema-registry/SchemaForm';
 
-function cn(...classes: (string | boolean | undefined | null)[]) {
-    return classes.filter(Boolean).join(' ');
-}
+import SchemaForm from './schema-registry/SchemaForm';
+import SchemaList from './schema-registry/SchemaList';
+import SchemaPreviewDrawer from './schema-registry/SchemaPreviewDrawer';
 
 interface SchemaRegistryPanelProps {
     locale: SupportedLocale;
     canManage: boolean;
+    pageKey?: string;
 }
 
-export default function SchemaRegistryPanel({ locale, canManage: _canManage }: SchemaRegistryPanelProps) {
+type PanelView = 'list' | 'create' | 'edit';
+
+export default function SchemaRegistryPanel({ locale, canManage, pageKey }: SchemaRegistryPanelProps) {
     const [templates, setTemplates] = useState<SchemaTemplate[]>([]);
     const [schemas, setSchemas] = useState<JsonLdSchemaEntry[]>([]);
     const [loading, setLoading] = useState(true);
-    const [selectedSchema, setSelectedSchema] = useState<JsonLdSchemaEntry | null>(null);
-    const [showPreview, setShowPreview] = useState(false);
+    const [view, setView] = useState<PanelView>('list');
+    const [editingSchema, setEditingSchema] = useState<JsonLdSchemaEntry | null>(null);
+    const [previewSchema, setPreviewSchema] = useState<JsonLdSchemaEntry | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
 
-    const fetchTemplates = useCallback(async () => {
+    const notify = (msg: string) => {
+        setSuccess(msg);
+        setTimeout(() => setSuccess(null), 3000);
+    };
+
+    const fetchData = useCallback(async () => {
+        setLoading(true);
+        setError(null);
         try {
-            const res = await fetch('/api/admin/seo-command-center-v3/schemas');
-            if (res.ok) {
-                const json = await res.json();
-                if (json.success && json.data?.templates) {
-                    setTemplates(json.data.templates);
-                }
+            const [tRes, sRes] = await Promise.all([
+                fetch('/api/admin/seo-command-center-v3/schemas'),
+                pageKey
+                    ? fetch(`/api/admin/seo-command-center-v3/schemas?pageKey=${encodeURIComponent(pageKey)}&locale=${locale}`)
+                    : Promise.resolve(null),
+            ]);
+
+            if (tRes.ok) {
+                const j = await tRes.json() as { success: boolean; data?: { templates: SchemaTemplate[] } };
+                if (j.success && j.data?.templates) setTemplates(j.data.templates);
+            }
+            if (sRes?.ok) {
+                const j = await sRes.json() as { success: boolean; data?: { schemas: JsonLdSchemaEntry[] } };
+                if (j.success && j.data?.schemas) setSchemas(j.data.schemas);
             }
         } catch {
-            setError('Failed to load templates');
+            setError('Failed to load schema data');
+        } finally {
+            setLoading(false);
         }
-    }, []);
-
-    const _fetchSchemas = useCallback(async (pageKey?: string) => {
-        if (!pageKey) return;
-        try {
-            const res = await fetch(`/api/admin/seo-command-center-v3/schemas?pageKey=${pageKey}&locale=${locale}`);
-            if (res.ok) {
-                const json = await res.json();
-                if (json.success && json.data?.schemas) {
-                    setSchemas(json.data.schemas);
-                }
-            }
-        } catch {
-            setError('Failed to load schemas');
-        }
-    }, [locale]);
+    }, [pageKey, locale]);
 
     useEffect(() => {
-        setLoading(true);
-        void fetchTemplates().finally(() => setLoading(false));
-    }, [fetchTemplates]);
+        void fetchData();
+    }, [fetchData]);
+
+    // ── CREATE ────────────────────────────────────────────────────────────────
+
+    const handleCreate = async (values: SchemaFormValues) => {
+        let parsed: Record<string, unknown> = {};
+        try { parsed = JSON.parse(values.rawJson) as Record<string, unknown>; } catch { /* use empty */ }
+
+        const res = await fetch('/api/admin/seo-command-center-v3/schemas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                pageKey: values.pageKey,
+                locale: values.locale,
+                schemaType: values.schemaType,
+                name: values.name,
+                jsonLd: parsed,
+                rawJson: values.rawJson,
+                isActive: values.isActive,
+                priority: values.priority,
+            }),
+        });
+        const j = await res.json() as { success: boolean; error?: string };
+        if (j.success) {
+            notify('Schema created');
+            setView('list');
+            await fetchData();
+        } else {
+            setError(j.error ?? 'Failed to create schema');
+        }
+    };
+
+    // ── UPDATE ────────────────────────────────────────────────────────────────
+
+    const handleUpdate = async (values: SchemaFormValues) => {
+        if (!editingSchema) return;
+        let parsed: Record<string, unknown> = {};
+        try { parsed = JSON.parse(values.rawJson) as Record<string, unknown>; } catch { /* use empty */ }
+
+        const res = await fetch(`/api/admin/seo-command-center-v3/schemas/${editingSchema.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                pageKey: values.pageKey,
+                locale: values.locale,
+                schemaType: values.schemaType,
+                name: values.name,
+                jsonLd: parsed,
+                rawJson: values.rawJson,
+                isActive: values.isActive,
+                priority: values.priority,
+            }),
+        });
+        const j = await res.json() as { success: boolean; error?: string };
+        if (j.success) {
+            notify('Schema updated');
+            setView('list');
+            setEditingSchema(null);
+            await fetchData();
+        } else {
+            setError(j.error ?? 'Failed to update schema');
+        }
+    };
+
+    // ── DELETE ────────────────────────────────────────────────────────────────
+
+    const handleDelete = async (schema: JsonLdSchemaEntry) => {
+        if (!confirm(`Delete "${schema.name}"? This cannot be undone.`)) return;
+        const res = await fetch(`/api/admin/seo-command-center-v3/schemas/${schema.id}`, { method: 'DELETE' });
+        const j = await res.json() as { success: boolean; error?: string };
+        if (j.success) {
+            notify('Schema deleted');
+            if (selectedId === schema.id) setSelectedId(null);
+            if (previewSchema?.id === schema.id) setPreviewSchema(null);
+            await fetchData();
+        } else {
+            setError(j.error ?? 'Failed to delete schema');
+        }
+    };
+
+    // ── TOGGLE ACTIVE ─────────────────────────────────────────────────────────
+
+    const handleToggleActive = async (schema: JsonLdSchemaEntry) => {
+        const res = await fetch(`/api/admin/seo-command-center-v3/schemas/${schema.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'toggle' }),
+        });
+        const j = await res.json() as { success: boolean; data?: JsonLdSchemaEntry; error?: string };
+        if (j.success) {
+            notify(`Schema ${j.data?.isActive ? 'activated' : 'deactivated'}`);
+            await fetchData();
+        } else {
+            setError(j.error ?? 'Failed to toggle schema');
+        }
+    };
+
+    // ── DUPLICATE ─────────────────────────────────────────────────────────────
+
+    const handleDuplicate = async (schema: JsonLdSchemaEntry) => {
+        const res = await fetch(`/api/admin/seo-command-center-v3/schemas/${schema.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'duplicate' }),
+        });
+        const j = await res.json() as { success: boolean; error?: string };
+        if (j.success) {
+            notify('Schema duplicated');
+            await fetchData();
+        } else {
+            setError(j.error ?? 'Failed to duplicate schema');
+        }
+    };
+
+    // ── VALIDATE ──────────────────────────────────────────────────────────────
+
+    const handleValidate = async (schema: JsonLdSchemaEntry) => {
+        const res = await fetch(`/api/admin/seo-command-center-v3/schemas/${schema.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'validate' }),
+        });
+        const j = await res.json() as { success: boolean; data?: { validation: { score: number } }; error?: string };
+        if (j.success) {
+            notify(`Validated — score ${j.data?.validation?.score ?? 0}/100`);
+            await fetchData();
+        } else {
+            setError(j.error ?? 'Validation failed');
+        }
+    };
+
+    // ── RENDER ────────────────────────────────────────────────────────────────
 
     if (loading) {
         return (
-            <div className="space-y-4 p-6">
+            <div className="space-y-3 p-6">
                 {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-20 bg-[#E2E6EA] rounded-lg animate-pulse" />
+                    <div key={i} className="h-16 bg-[#E2E6EA] rounded-xl animate-pulse" />
                 ))}
             </div>
         );
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5 relative">
+            {/* Notifications */}
             {error && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4" />
-                    {error}
-                    <button onClick={() => setError(null)} className="ml-auto text-red-500">&times;</button>
+                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                    <span className="flex-1">{error}</span>
+                    <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600">&times;</button>
+                </div>
+            )}
+            {success && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-700 text-sm">
+                    {success}
                 </div>
             )}
 
-            {/* Templates Section */}
-            <div>
-                <h3 className="text-lg font-semibold text-[#2D202C] mb-4">Schema Templates</h3>
-                <p className="text-sm text-[#5A6A7E] mb-4">
-                    Pre-built JSON-LD templates for common medical industry schemas. Select a template to apply it to a page.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {templates.map((template) => (
-                        <div
-                            key={template.id}
-                            className="p-4 rounded-xl border border-[#E2E6EA] bg-white hover:border-[#1D5394]/30 transition-colors"
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div>
+                    <h3 className="text-lg font-semibold text-[#1D1F26]">Schema Registry</h3>
+                    <p className="text-xs text-[#5A6A7E] mt-0.5">
+                        {pageKey
+                            ? `${schemas.length} schema${schemas.length !== 1 ? 's' : ''} for "${pageKey}" · ${locale.toUpperCase()}`
+                            : `${templates.length} templates available`}
+                    </p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => void fetchData()}
+                        className="p-2 rounded-lg border border-[#E2E6EA] hover:bg-[#F4F6F8] transition-colors"
+                        aria-label="Refresh"
+                        title="Refresh"
+                    >
+                        <RefreshCw className="w-4 h-4 text-[#5A6A7E]" />
+                    </button>
+                    {canManage && view === 'list' && (
+                        <button
+                            onClick={() => { setView('create'); setEditingSchema(null); }}
+                            className="flex items-center gap-2 px-3 py-2 text-sm font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#1D5394]/90 transition-colors"
                         >
-                            <div className="flex items-start gap-3">
-                                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-[#1D5394]/10 flex items-center justify-center">
-                                    <Code2 className="w-5 h-5 text-[#1D5394]" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="font-medium text-sm text-[#1D1F26] truncate">{template.name}</h4>
-                                    <p className="text-xs text-[#5A6A7E] mt-0.5">{template.description}</p>
-                                    <div className="flex items-center gap-2 mt-2">
-                                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#F4F6F8] text-[#5A6A7E]">
-                                            {template.type}
-                                        </span>
-                                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#F4F6F8] text-[#5A6A7E]">
-                                            {template.category}
-                                        </span>
-                                    </div>
-                                    {template.medicalGuidelines && template.medicalGuidelines.length > 0 && (
-                                        <div className="mt-2 text-[10px] text-amber-600">
-                                            {template.medicalGuidelines.length} medical guideline{template.medicalGuidelines.length > 1 ? 's' : ''}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
+                            <Plus className="w-4 h-4" />
+                            New Schema
+                        </button>
+                    )}
+                    {view !== 'list' && (
+                        <button
+                            onClick={() => { setView('list'); setEditingSchema(null); }}
+                            className="px-3 py-2 text-sm border border-[#E2E6EA] rounded-lg hover:bg-[#F4F6F8] transition-colors"
+                        >
+                            Cancel
+                        </button>
+                    )}
                 </div>
             </div>
 
-            {/* Active Schemas */}
-            {schemas.length > 0 && (
+            {/* Create / Edit form */}
+            {(view === 'create' || view === 'edit') && (
+                <div className="p-5 rounded-xl border border-[#1D5394]/20 bg-[#F8FAFD]">
+                    <h4 className="font-medium text-sm text-[#1D1F26] mb-4 flex items-center gap-2">
+                        <Code2 className="w-4 h-4 text-[#1D5394]" />
+                        {view === 'create' ? 'Create Schema' : `Edit: ${editingSchema?.name}`}
+                    </h4>
+                    <SchemaForm
+                        schema={editingSchema}
+                        initial={editingSchema ? undefined : { pageKey, locale }}
+                        pageKey={pageKey}
+                        locale={locale}
+                        templates={templates}
+                        onSubmit={view === 'create' ? handleCreate : handleUpdate}
+                        onCancel={() => { setView('list'); setEditingSchema(null); }}
+                        submitLabel={view === 'create' ? 'Create Schema' : 'Save Changes'}
+                    />
+                </div>
+            )}
+
+            {/* Schema list for page */}
+            {view === 'list' && pageKey && (
+                <SchemaList
+                    schemas={schemas}
+                    selectedId={selectedId}
+                    onSelect={(s) => { setSelectedId(s.id); setPreviewSchema(s); }}
+                    onToggleActive={(s) => void handleToggleActive(s)}
+                    onEdit={(s) => { setEditingSchema(s); setView('edit'); }}
+                    onDelete={(s) => void handleDelete(s)}
+                    onDuplicate={(s) => void handleDuplicate(s)}
+                    onValidate={(s) => void handleValidate(s)}
+                    canManage={canManage}
+                />
+            )}
+
+            {/* Template gallery when no page selected */}
+            {view === 'list' && !pageKey && (
                 <div>
-                    <h3 className="text-lg font-semibold text-[#2D202C] mb-4">Active Schemas</h3>
-                    <div className="space-y-3">
-                        {schemas.map((schema) => (
+                    <h4 className="text-sm font-semibold text-[#1D1F26] mb-3">Available Templates</h4>
+                    <p className="text-xs text-[#5A6A7E] mb-4">
+                        Select a page from the Pages &amp; Metadata tab, then switch here to manage its schemas.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {templates.map((t) => (
                             <div
-                                key={schema.id}
-                                className={cn(
-                                    'p-4 rounded-xl border bg-white flex items-center gap-4 cursor-pointer transition-all',
-                                    selectedSchema?.id === schema.id
-                                        ? 'border-[#1D5394] ring-1 ring-[#1D5394]/20'
-                                        : 'border-[#E2E6EA] hover:border-[#1D5394]/30'
-                                )}
-                                onClick={() => setSelectedSchema(schema)}
+                                key={t.id}
+                                className="p-4 rounded-xl border border-[#E2E6EA] bg-white hover:border-[#1D5394]/30 hover:shadow-sm transition-all"
                             >
-                                <div className="flex-shrink-0">
-                                    {schema.isActive
-                                        ? <CheckCircle className="w-5 h-5 text-emerald-500" />
-                                        : <XCircle className="w-5 h-5 text-[#5A6A7E]" />}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="font-medium text-sm text-[#1D1F26]">{schema.name}</div>
-                                    <div className="text-xs text-[#5A6A7E]">
-                                        {schema.schemaType} • {schema.locale} • Priority {schema.priority}
+                                <div className="flex items-start gap-3">
+                                    <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-[#1D5394]/10 flex items-center justify-center">
+                                        <Code2 className="w-4 h-4 text-[#1D5394]" />
                                     </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {schema.validated && (
-                                        <span className="px-2 py-0.5 text-[10px] font-medium bg-emerald-50 text-emerald-700 rounded">
-                                            Validated
-                                        </span>
-                                    )}
-                                    {schema.aiGenerated && (
-                                        <span className="px-2 py-0.5 text-[10px] font-medium bg-violet-50 text-violet-700 rounded">
-                                            AI
-                                        </span>
-                                    )}
+                                    <div className="flex-1 min-w-0">
+                                        <h5 className="font-medium text-sm text-[#1D1F26] truncate">{t.name}</h5>
+                                        <p className="text-xs text-[#5A6A7E] mt-0.5 line-clamp-2">{t.description}</p>
+                                        <div className="flex flex-wrap gap-1 mt-2">
+                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#EBF0F8] text-[#1D5394]">{t.type}</span>
+                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F4F6F8] text-[#5A6A7E]">{t.category}</span>
+                                            {(t.medicalGuidelines?.length ?? 0) > 0 && (
+                                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700">
+                                                    {t.medicalGuidelines!.length} guideline{t.medicalGuidelines!.length > 1 ? 's' : ''}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         ))}
@@ -180,46 +345,12 @@ export default function SchemaRegistryPanel({ locale, canManage: _canManage }: S
                 </div>
             )}
 
-            {/* Schema Preview */}
-            {selectedSchema && (
-                <div className="rounded-xl border border-[#E2E6EA] bg-white p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <h4 className="font-semibold text-[#2D202C]">{selectedSchema.name}</h4>
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => {
-                                    void navigator.clipboard.writeText(selectedSchema.rawJson || JSON.stringify(selectedSchema.jsonLd, null, 2));
-                                }}
-                                className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-[#E2E6EA] hover:bg-[#F4F6F8] transition-colors"
-                            >
-                                <Copy className="w-3 h-3" />
-                                Copy
-                            </button>
-                            <button
-                                onClick={() => setShowPreview(!showPreview)}
-                                className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-[#E2E6EA] hover:bg-[#F4F6F8] transition-colors"
-                            >
-                                <Eye className="w-3 h-3" />
-                                {showPreview ? 'Hide' : 'Preview'}
-                            </button>
-                        </div>
-                    </div>
-                    {showPreview && (
-                        <pre className="p-4 rounded-lg bg-[#1D1F26] text-green-400 text-xs overflow-auto max-h-96 font-mono">
-                            {selectedSchema.rawJson || JSON.stringify(selectedSchema.jsonLd, null, 2)}
-                        </pre>
-                    )}
-                    {selectedSchema.validationErrors && selectedSchema.validationErrors.length > 0 && (
-                        <div className="mt-3 p-3 bg-amber-50 rounded-lg text-xs text-amber-700">
-                            <strong>Validation Issues:</strong>
-                            <ul className="mt-1 list-disc list-inside">
-                                {selectedSchema.validationErrors.map((e, i) => (
-                                    <li key={i}>{e}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                </div>
+            {/* Preview drawer */}
+            {previewSchema && (
+                <SchemaPreviewDrawer
+                    schema={previewSchema}
+                    onClose={() => { setPreviewSchema(null); setSelectedId(null); }}
+                />
             )}
         </div>
     );
