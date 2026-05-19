@@ -3654,9 +3654,13 @@ export const seoEngineResults = pgTable(
         contentId: integer('content_id').notNull(),
         oldScore: integer('old_score'),
         newScore: integer('new_score'),
-        scoreDiff: decimal('score_diff', { precision: 5, scale: 2 }),
-        oldIssues: json('old_issues').default(sql`'{}'::json`),
-        newIssues: json('new_issues').default(sql`'{}'::json`),
+        scoreDiff: decimal('score_diff', { precision: 5, scale: 2 }).$type<number | null>(),
+        oldIssues: json('old_issues')
+            .default(sql`'{}'::json`)
+            .$type<Record<string, unknown> | null>(),
+        newIssues: json('new_issues')
+            .default(sql`'{}'::json`)
+            .$type<Record<string, unknown> | null>(),
         divergenceDetected: boolean('divergence_detected').default(false).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
     },
