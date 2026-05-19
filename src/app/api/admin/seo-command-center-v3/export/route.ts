@@ -74,4 +74,4 @@ async function GETHandler(request: NextRequest) {
 }
 
 
-export const GET = withErrorHandling(GETHandler);
+export const GET = withErrorHandling(GETHandler, { route: ROUTE });
