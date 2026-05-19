@@ -7,21 +7,24 @@
  */
 
 import type { SeoEngineInput, ExtractedSignals, ProcedureTypeData } from '../../types';
-import {
-  countWords,
-  countSentences,
-  calculateAvgSentenceLength,
-  calculateLongWordRatio,
-  calculateKeywordDensity,
-  countKeywordOccurrences,
-} from '../../validators/shared';
+import { SignalCache } from '../../cache';
+import { analyzeText, countWords, countSentences, stripHtml } from '../../utils/text';
+import { calculateKeywordDensity, countKeywordOccurrences } from '../../validators/shared';
 
 export function extractSignals(input: SeoEngineInput): ExtractedSignals {
   const text = input.content || '';
   
-  // Basic text metrics
-  const wordCount = countWords(text);
-  const sentenceCount = countSentences(text);
+  // Check cache first
+  const cached = SignalCache.get(text);
+  if (cached) {
+    SignalCache.recordHit();
+    return cached;
+  }
+  
+  SignalCache.recordMiss();
+  
+  // Single-pass text analysis (replaces 4+ separate scans)
+  const textAnalysis = analyzeText(text);
   
   // Schema analysis
   const schemaTypes = extractSchemaTypes(input.schemaMarkup);
@@ -39,10 +42,10 @@ export function extractSignals(input: SeoEngineInput): ExtractedSignals {
     contentLength: text.length,
     
     // Quality signals
-    wordCount,
-    sentenceCount,
-    avgSentenceLength: calculateAvgSentenceLength(text),
-    longWordRatio: calculateLongWordRatio(text),
+    wordCount: textAnalysis.wordCount,
+    sentenceCount: textAnalysis.sentenceCount,
+    avgSentenceLength: textAnalysis.avgSentenceLength,
+    longWordRatio: textAnalysis.longWordRatio,
     keywordDensity: calculateKeywordDensity(text, input.seoKeywords),
     keywordOccurrences: countKeywordOccurrences(text, input.seoKeywords),
     
@@ -64,9 +67,51 @@ export function extractSignals(input: SeoEngineInput): ExtractedSignals {
     schemaErrors,
     hasSchemaAtId,
     
+  // Type-specific signals
+    ...typeSpecific,
+  };
+  
+  const signals: ExtractedSignals = {
+    // Length signals
+    titleLength: input.metaTitle?.length ?? 0,
+    descriptionLength: input.metaDescription?.length ?? 0,
+    slugLength: input.slug?.length ?? 0,
+    contentLength: text.length,
+    
+    // Quality signals
+    wordCount: textAnalysis.wordCount,
+    sentenceCount: textAnalysis.sentenceCount,
+    avgSentenceLength: textAnalysis.avgSentenceLength,
+    longWordRatio: textAnalysis.longWordRatio,
+    keywordDensity: calculateKeywordDensity(text, input.seoKeywords),
+    keywordOccurrences: countKeywordOccurrences(text, input.seoKeywords),
+    
+    // Structure signals
+    hasH1: !!(input.h1?.length ?? 0),
+    hasImage: input.hasImage,
+    hasImageAlt: !!(input.imageAlt?.length ?? 0),
+    hasCanonical: !!input.canonicalUrl,
+    headingStructure: extractHeadingStructure(text),
+    internalLinks: countInternalLinks(text),
+    externalLinks: countExternalLinks(text),
+    
+    // Schema signals
+    schemaTypes,
+    schemaCompleteness: calculateSchemaCompleteness(
+      input.schemaMarkup,
+      input.expectedSchemaTypes
+    ),
+    schemaErrors,
+    hasSchemaAtId,
+    
     // Type-specific signals
     ...typeSpecific,
   };
+  
+  // Cache for reuse
+  SignalCache.set(text, signals);
+  
+  return signals;
 }
 
 function extractSchemaTypes(schema: unknown): string[] {
