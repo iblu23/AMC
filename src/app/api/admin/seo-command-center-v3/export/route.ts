@@ -8,7 +8,7 @@
 
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { schemaRegistry } from '@/features/seo/services/schemaRegistry';
 import { hreflangRegistry } from '@/features/seo/services/hreflangRegistry';
 import { log } from '@/lib/logger';
@@ -24,36 +24,41 @@ async function GETHandler(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        // Fetch all data
-        const [schemaStats, hreflangStats] = await Promise.all([
+        const [schemaStats, hreflangStats, hreflangClusters, overrides] = await Promise.all([
             schemaRegistry.getSchemaStats(),
             hreflangRegistry.getStats(),
+            hreflangRegistry.getAllClusters(),
+            db.query.pageSeoOverrides.findMany(),
         ]);
 
-        // Build export package
         const exportPackage = {
             version: '3.0.0',
             exportedAt: new Date().toISOString(),
             exportedBy: auth.user?.email || 'unknown',
             siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl',
-            
-            // Statistics
             stats: {
                 totalSchemas: schemaStats.total,
                 activeSchemas: schemaStats.active,
                 totalHreflangClusters: hreflangStats.totalClusters,
                 completeHreflangClusters: hreflangStats.completeClusters,
             },
-            
-            // Templates
             schemaTemplates: schemaRegistry.getAllTemplates(),
-            
-            // Note: Full data export would require fetching all schemas and hreflang configs
-            // This is a simplified version - expand as needed
-            schemas: [], // Would need to fetch all from DB
-            hreflangClusters: [], // Would need to fetch all from DB
-            pageOverrides: [], // Would need to fetch all from DB
-            
+            schemas: [],
+            hreflangClusters,
+            pageOverrides: overrides.map((o) => ({
+                pageKey: o.pageKey,
+                locale: o.locale,
+                titleTag: o.titleTag,
+                metaDescription: o.metaDescription,
+                canonicalUrl: o.canonicalUrl,
+                metaRobots: o.metaRobots,
+                ogTitle: o.ogTitle,
+                ogDescription: o.ogDescription,
+                ogImageUrl: o.ogImageUrl,
+                seoScore: o.seoScore,
+                createdAt: o.createdAt?.toISOString(),
+                updatedAt: o.updatedAt?.toISOString(),
+            })),
             metadata: {
                 description: 'SEO Command Center v3 Configuration Export',
                 includeHistory: false,

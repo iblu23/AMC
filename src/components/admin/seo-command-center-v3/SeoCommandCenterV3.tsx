@@ -13,7 +13,7 @@
 
 'use client';
 
-import { useState, useCallback, useEffect, Suspense } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
     Globe,
     Code2,
@@ -22,17 +22,8 @@ import {
     BarChart3,
     Download,
     Upload,
-    Save,
-    RefreshCw,
-    ChevronRight,
     AlertCircle,
     CheckCircle,
-    Sparkles,
-    Filter,
-    Search,
-    LayoutGrid,
-    List,
-    ExternalLink,
 } from 'lucide-react';
 
 import { logger } from '@/lib/client-logger';
@@ -42,19 +33,19 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
     return classes.filter(Boolean).join(' ');
 }
 
-import type {
-    PageReference,
-    SupportedLocale,
-    SeoCommandCenterStats,
-    SeoExportPackage,
-    UnifiedSeoOverride,
+import {
+    SEO_SUPPORTED_LOCALES,
+    type PageReference,
+    type SupportedLocale,
+    type SeoCommandCenterStats,
+    type SeoExportPackage,
+    type UnifiedSeoOverride,
 } from '@/features/seo/types/seoCommandCenter';
 
-import { SEO_SUPPORTED_LOCALES } from '@/features/seo/types/seoCommandCenter';
-
-// Import sub-components (will be created)
 import PageSelectionEngine from './PageSelectionEngine';
 import UnifiedMetadataEditor from './UnifiedMetadataEditor';
+import SchemaRegistryPanel from './SchemaRegistryPanel';
+import HreflangPanel from './HreflangPanel';
 
 // ============================================================================
 // Types
@@ -76,7 +67,7 @@ export default function SeoCommandCenterV3({ userRole, className }: SeoCommandCe
     const [activeTab, setActiveTab] = useState<SeoTab>('pages');
     const [locale, setLocale] = useState<SupportedLocale>('pl');
     const [selectedPage, setSelectedPage] = useState<PageReference | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [_loading, setLoading] = useState(false);
     const [stats, setStats] = useState<SeoCommandCenterStats | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
@@ -371,22 +362,14 @@ export default function SeoCommandCenterV3({ userRole, className }: SeoCommandCe
                 )}
 
                 {activeTab === 'schemas' && (
-                    <div className="p-6">
-                        <div className="text-center py-12 text-muted-foreground">
-                            <Code2 className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                            <p className="text-lg font-medium">Schema Registry</p>
-                            <p className="text-sm">Manage JSON-LD structured data schemas</p>
-                        </div>
+                    <div className="p-6 overflow-auto h-full">
+                        <SchemaRegistryPanel locale={locale} canManage={canManage} />
                     </div>
                 )}
 
                 {activeTab === 'hreflang' && (
-                    <div className="p-6">
-                        <div className="text-center py-12 text-muted-foreground">
-                            <Languages className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                            <p className="text-lg font-medium">Hreflang Management</p>
-                            <p className="text-sm">Configure alternate language links</p>
-                        </div>
+                    <div className="p-6 overflow-auto h-full">
+                        <HreflangPanel locale={locale} canManage={canManage} />
                     </div>
                 )}
 

@@ -8,11 +8,14 @@
 
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
+import { pageSeoOverrides, seoLinkIssues } from '@/db/schema';
+import { sql } from 'drizzle-orm';
 import { schemaRegistry } from '@/features/seo/services/schemaRegistry';
 import { hreflangRegistry } from '@/features/seo/services/hreflangRegistry';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { PAGE_SEO_KEYS, PAGE_SEO_LOCALES } from '@/lib/pageSeoOverrides';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,22 +27,35 @@ async function GETHandler(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        // Fetch stats from registries
-        const [schemaStats, hreflangStats] = await Promise.all([
+        const [schemaStats, hreflangStats, overrideCounts, linkIssueCount] = await Promise.all([
             schemaRegistry.getSchemaStats(),
             hreflangRegistry.getStats(),
+            db
+                .select({
+                    total: sql<number>`count(*)::int`,
+                    avgScore: sql<number>`coalesce(avg(${pageSeoOverrides.seoScore}), 0)::int`,
+                })
+                .from(pageSeoOverrides)
+                .then((rows) => rows[0] ?? { total: 0, avgScore: 0 }),
+            db
+                .select({ count: sql<number>`count(*)::int` })
+                .from(seoLinkIssues)
+                .where(sql`${seoLinkIssues.isResolved} = 0`)
+                .then((rows) => rows[0]?.count ?? 0)
+                .catch(() => 0),
         ]);
 
-        // Aggregate stats
+        const totalPages = PAGE_SEO_KEYS.length * PAGE_SEO_LOCALES.length;
+
         const stats = {
-            totalPages: 0, // Will be populated from pageSeoOverrides count
-            pagesWithOverrides: 0,
+            totalPages,
+            pagesWithOverrides: overrideCounts.total,
             totalSchemas: schemaStats.total,
             activeSchemas: schemaStats.active,
             totalHreflangClusters: hreflangStats.totalClusters,
             completeHreflangClusters: hreflangStats.completeClusters,
-            averageSeoScore: 0,
-            criticalIssuesCount: 0,
+            averageSeoScore: overrideCounts.avgScore,
+            criticalIssuesCount: linkIssueCount,
             warningCount: hreflangStats.withErrors + hreflangStats.missingXDefault + hreflangStats.missingAlternates,
             aiGeneratedCount: schemaStats.aiGenerated,
             lastUpdated: new Date().toISOString(),

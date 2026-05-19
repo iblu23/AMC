@@ -1,8 +1,8 @@
 /**
- * Unified Metadata Editor (Simplified Placeholder)
+ * Unified Metadata Editor
  * 
- * This is a placeholder component that will be expanded with full functionality.
- * Uses native HTML elements compatible with AMC's existing styling.
+ * Full CRUD editor for SEO metadata overrides. Wired to
+ * /api/admin/seo-command-center-v3/overrides.
  * 
  * @component
  * @version 3.0.0
@@ -10,23 +10,20 @@
 
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Globe,
     MapPin,
     Code2,
     Languages,
     Settings,
-    AlertCircle,
-    CheckCircle,
-    Sparkles,
     Save,
     RotateCcw,
+    Share2,
+    CheckCircle,
+    AlertCircle,
 } from 'lucide-react';
 
-import { logger } from '@/lib/client-logger';
-
-// Simple cn utility
 function cn(...classes: (string | boolean | undefined | null)[]) {
     return classes.filter(Boolean).join(' ');
 }
@@ -35,12 +32,7 @@ import type {
     UnifiedSeoOverride,
     SupportedLocale,
     PageReference,
-    SeoValidationResult,
 } from '@/features/seo/types/seoCommandCenter';
-
-// ============================================================================
-// Types
-// ============================================================================
 
 interface UnifiedMetadataEditorProps {
     page: PageReference;
@@ -55,27 +47,39 @@ interface UnifiedMetadataEditorProps {
 
 type MetadataTab = 'core' | 'social' | 'local' | 'schema' | 'hreflang' | 'settings';
 
-// ============================================================================
-// Constants
-// ============================================================================
-
 const META_ROBOTS_OPTIONS = [
-    { value: 'index, follow', label: 'Index, Follow', description: 'Allow indexing and following links' },
-    { value: 'index, nofollow', label: 'Index, No Follow', description: 'Allow indexing but don\'t follow links' },
-    { value: 'noindex, follow', label: 'No Index, Follow', description: 'Don\'t index but follow links' },
-    { value: 'noindex, nofollow', label: 'No Index, No Follow', description: 'Block indexing and following' },
+    { value: 'index, follow', label: 'Index, Follow' },
+    { value: 'index, nofollow', label: 'Index, No Follow' },
+    { value: 'noindex, follow', label: 'No Index, Follow' },
+    { value: 'noindex, nofollow', label: 'No Index, No Follow' },
 ] as const;
 
 const TWITTER_CARD_TYPES = [
-    { value: 'summary', label: 'Summary', description: 'Small square image' },
-    { value: 'summary_large_image', label: 'Summary Large Image', description: 'Large rectangular image' },
-    { value: 'app', label: 'App', description: 'Mobile app promotion' },
-    { value: 'player', label: 'Player', description: 'Video/audio player' },
+    { value: 'summary', label: 'Summary' },
+    { value: 'summary_large_image', label: 'Large Image' },
 ] as const;
 
-// ============================================================================
-// Component (Simplified Placeholder)
-// ============================================================================
+function createEmptyOverride(pageKey: string, locale: SupportedLocale): UnifiedSeoOverride {
+    return {
+        pageKey,
+        locale,
+        core: { titleTag: '', metaDescription: '', metaKeywords: '', canonicalUrl: '', metaRobots: 'index, follow', h1Override: '', focusKeywords: [] },
+        openGraph: { ogTitle: '', ogDescription: '', ogImageUrl: '', ogImageAlt: '', ogType: 'website', ogLocale: locale, ogSiteName: 'ART MEDICAL CENTER' },
+        twitter: { twitterCard: 'summary_large_image', twitterTitle: '', twitterDescription: '', twitterImageUrl: '', twitterImageAlt: '' },
+        schemaIds: [],
+        customSchemas: [],
+        hreflangOverrides: {},
+        breadcrumbsEnabled: true,
+        speakableEnabled: false,
+        ampEnabled: false,
+        aiGenerated: false,
+        seoScore: 0,
+        validationErrors: [],
+        warnings: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    };
+}
 
 export default function UnifiedMetadataEditor({
     page,
@@ -85,43 +89,115 @@ export default function UnifiedMetadataEditor({
     canManage,
 }: UnifiedMetadataEditorProps) {
     const [activeTab, setActiveTab] = useState<MetadataTab>('core');
-    const [titleTag, setTitleTag] = useState('');
-    const [metaDescription, setMetaDescription] = useState('');
+    const [data, setData] = useState<UnifiedSeoOverride>(createEmptyOverride(page.key, locale));
+    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [dirty, setDirty] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+    const fetchOverride = useCallback(async () => {
+        setLoading(true);
+        try {
+            const res = await fetch(`/api/admin/seo-command-center-v3/overrides?pageKey=${page.key}&locale=${locale}`);
+            if (res.ok) {
+                const json = await res.json();
+                if (json.success && json.data) {
+                    setData({ ...createEmptyOverride(page.key, locale), ...json.data });
+                } else {
+                    setData(createEmptyOverride(page.key, locale));
+                }
+            }
+        } catch {
+            setData(createEmptyOverride(page.key, locale));
+        } finally {
+            setLoading(false);
+            setDirty(false);
+            setSaveStatus('idle');
+        }
+    }, [page.key, locale]);
+
+    useEffect(() => {
+        void fetchOverride();
+    }, [fetchOverride]);
+
+    const updateCore = <K extends keyof UnifiedSeoOverride['core']>(field: K, value: UnifiedSeoOverride['core'][K]) => {
+        setData((prev) => ({ ...prev, core: { ...prev.core, [field]: value } }));
+        setDirty(true);
+    };
+
+    const updateOg = <K extends keyof UnifiedSeoOverride['openGraph']>(field: K, value: UnifiedSeoOverride['openGraph'][K]) => {
+        setData((prev) => ({ ...prev, openGraph: { ...prev.openGraph, [field]: value } }));
+        setDirty(true);
+    };
+
+    const updateTwitter = <K extends keyof UnifiedSeoOverride['twitter']>(field: K, value: UnifiedSeoOverride['twitter'][K]) => {
+        setData((prev) => ({ ...prev, twitter: { ...prev.twitter, [field]: value } }));
+        setDirty(true);
+    };
 
     const handleSave = async () => {
         if (!canManage) return;
         setSaving(true);
+        setSaveStatus('idle');
         try {
-            // Placeholder - would construct full UnifiedSeoOverride here
-            logger.info('Saving SEO data', { page: page.key, locale });
-            await new Promise((resolve) => setTimeout(resolve, 500));
+            await onSave({ ...data, pageKey: page.key, locale, updatedAt: new Date().toISOString() });
+            setDirty(false);
+            setSaveStatus('success');
+            setTimeout(() => setSaveStatus('idle'), 3000);
+        } catch {
+            setSaveStatus('error');
         } finally {
             setSaving(false);
         }
     };
 
+    const handleReset = () => {
+        onReset();
+        void fetchOverride();
+    };
+
     const tabs: { id: MetadataTab; label: string; icon: typeof Globe }[] = [
         { id: 'core', label: 'Core SEO', icon: Globe },
-        { id: 'social', label: 'Social', icon: Globe },
+        { id: 'social', label: 'Social', icon: Share2 },
         { id: 'local', label: 'Local', icon: MapPin },
         { id: 'schema', label: 'Schema', icon: Code2 },
         { id: 'hreflang', label: 'Hreflang', icon: Languages },
         { id: 'settings', label: 'Settings', icon: Settings },
     ];
 
+    if (loading) {
+        return (
+            <div className="space-y-4 p-6">
+                <div className="h-8 w-1/3 bg-[#E2E6EA] rounded animate-pulse" />
+                <div className="h-10 bg-[#E2E6EA] rounded animate-pulse" />
+                <div className="h-24 bg-[#E2E6EA] rounded animate-pulse" />
+                <div className="h-10 bg-[#E2E6EA] rounded animate-pulse" />
+            </div>
+        );
+    }
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 p-6">
             {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#E2E6EA]">
                 <div>
                     <h2 className="text-xl font-semibold text-[#2D202C]">{page.label}</h2>
                     <p className="text-sm text-[#5A6A7E]">{page.path} • {locale.toUpperCase()}</p>
                 </div>
+                {data.seoScore > 0 && (
+                    <div className={cn(
+                        'px-3 py-1 rounded-full text-xs font-medium',
+                        data.seoScore >= 80 ? 'bg-emerald-100 text-emerald-700' :
+                        data.seoScore >= 50 ? 'bg-amber-100 text-amber-700' :
+                        'bg-red-100 text-red-700'
+                    )}>
+                        Score: {data.seoScore}/100
+                    </div>
+                )}
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-1 p-1 bg-[#F4F6F8] rounded-lg">
+            <div className="flex gap-1 p-1 bg-[#F4F6F8] rounded-lg overflow-x-auto">
                 {tabs.map((tab) => {
                     const Icon = tab.icon;
                     return (
@@ -129,7 +205,7 @@ export default function UnifiedMetadataEditor({
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             className={cn(
-                                'flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors',
+                                'flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap',
                                 activeTab === tab.id
                                     ? 'bg-white text-[#1D5394] shadow-sm'
                                     : 'text-[#5A6A7E] hover:text-[#1D1F26]'
@@ -145,70 +221,191 @@ export default function UnifiedMetadataEditor({
             {/* Tab Content */}
             <div className="space-y-4">
                 {activeTab === 'core' && (
-                    <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-4">
-                        <h3 className="text-lg font-semibold text-[#2D202C]">Core SEO Metadata</h3>
-                        
-                        {/* Title Tag */}
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium text-[#1D1F26]">Title Tag</label>
-                                <span className="text-xs text-[#5A6A7E]">{titleTag.length} / 30-60 chars</span>
-                            </div>
+                    <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                        <FieldGroup label="Title Tag" count={data.core.titleTag.length} target="30-60 chars">
                             <input
                                 type="text"
-                                value={titleTag}
-                                onChange={(e) => setTitleTag(e.target.value)}
+                                value={data.core.titleTag}
+                                onChange={(e) => updateCore('titleTag', e.target.value)}
                                 disabled={!canManage}
                                 placeholder="Page title (appears in search results)"
-                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 focus:outline-none disabled:opacity-50"
+                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
                             />
-                        </div>
+                        </FieldGroup>
 
-                        {/* Meta Description */}
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium text-[#1D1F26]">Meta Description</label>
-                                <span className="text-xs text-[#5A6A7E]">{metaDescription.length} / 120-160 chars</span>
-                            </div>
+                        <FieldGroup label="Meta Description" count={data.core.metaDescription.length} target="120-160 chars">
                             <textarea
-                                value={metaDescription}
-                                onChange={(e) => setMetaDescription(e.target.value)}
+                                value={data.core.metaDescription}
+                                onChange={(e) => updateCore('metaDescription', e.target.value)}
                                 disabled={!canManage}
                                 placeholder="Brief description of the page"
                                 rows={3}
-                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 focus:outline-none disabled:opacity-50 resize-y"
+                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50 resize-y"
                             />
+                        </FieldGroup>
+
+                        <FieldGroup label="Canonical URL">
+                            <input
+                                type="url"
+                                value={data.core.canonicalUrl}
+                                onChange={(e) => updateCore('canonicalUrl', e.target.value)}
+                                disabled={!canManage}
+                                placeholder="https://artmedicalcenter.pl/..."
+                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                            />
+                        </FieldGroup>
+
+                        <FieldGroup label="H1 Override">
+                            <input
+                                type="text"
+                                value={data.core.h1Override ?? ''}
+                                onChange={(e) => updateCore('h1Override', e.target.value)}
+                                disabled={!canManage}
+                                placeholder="Leave empty to use page default"
+                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                            />
+                        </FieldGroup>
+
+                        <FieldGroup label="Focus Keywords">
+                            <input
+                                type="text"
+                                value={data.core.focusKeywords.join(', ')}
+                                onChange={(e) => updateCore('focusKeywords', e.target.value.split(',').map((k) => k.trim()).filter(Boolean))}
+                                disabled={!canManage}
+                                placeholder="keyword1, keyword2, keyword3"
+                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                            />
+                        </FieldGroup>
+
+                        <FieldGroup label="Meta Robots">
+                            <select
+                                value={data.core.metaRobots}
+                                onChange={(e) => updateCore('metaRobots', e.target.value as UnifiedSeoOverride['core']['metaRobots'])}
+                                disabled={!canManage}
+                                className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                            >
+                                {META_ROBOTS_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                ))}
+                            </select>
+                        </FieldGroup>
+                    </div>
+                )}
+
+                {activeTab === 'social' && (
+                    <div className="space-y-6">
+                        <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                            <h3 className="text-base font-semibold text-[#2D202C]">Open Graph</h3>
+                            <FieldGroup label="OG Title">
+                                <input
+                                    type="text"
+                                    value={data.openGraph.ogTitle}
+                                    onChange={(e) => updateOg('ogTitle', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="Open Graph title"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="OG Description">
+                                <textarea
+                                    value={data.openGraph.ogDescription}
+                                    onChange={(e) => updateOg('ogDescription', e.target.value)}
+                                    disabled={!canManage}
+                                    rows={2}
+                                    placeholder="Open Graph description"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50 resize-y"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="OG Image URL">
+                                <input
+                                    type="url"
+                                    value={data.openGraph.ogImageUrl}
+                                    onChange={(e) => updateOg('ogImageUrl', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="https://..."
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="OG Image Alt">
+                                <input
+                                    type="text"
+                                    value={data.openGraph.ogImageAlt}
+                                    onChange={(e) => updateOg('ogImageAlt', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="Descriptive alt text"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
                         </div>
 
-                        {/* Meta Robots */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-[#1D1F26]">Meta Robots</label>
-                            <div className="grid grid-cols-2 gap-2">
-                                {META_ROBOTS_OPTIONS.map((option) => (
-                                    <button
-                                        key={option.value}
-                                        onClick={() => logger.info('Selected robots option', { option })}
-                                        disabled={!canManage}
-                                        className={cn(
-                                            'p-3 rounded-lg border text-left transition-all text-sm',
-                                            'border-[#E2E6EA] hover:border-[#1D5394]/50 bg-white'
-                                        )}
-                                    >
-                                        <div className="font-medium">{option.label}</div>
-                                        <div className="text-xs text-[#5A6A7E]">{option.description}</div>
-                                    </button>
-                                ))}
-                            </div>
+                        <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                            <h3 className="text-base font-semibold text-[#2D202C]">Twitter Card</h3>
+                            <FieldGroup label="Card Type">
+                                <select
+                                    value={data.twitter.twitterCard}
+                                    onChange={(e) => updateTwitter('twitterCard', e.target.value as UnifiedSeoOverride['twitter']['twitterCard'])}
+                                    disabled={!canManage}
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                >
+                                    {TWITTER_CARD_TYPES.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
+                            </FieldGroup>
+                            <FieldGroup label="Twitter Title">
+                                <input
+                                    type="text"
+                                    value={data.twitter.twitterTitle}
+                                    onChange={(e) => updateTwitter('twitterTitle', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="Twitter card title"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="Twitter Description">
+                                <textarea
+                                    value={data.twitter.twitterDescription}
+                                    onChange={(e) => updateTwitter('twitterDescription', e.target.value)}
+                                    disabled={!canManage}
+                                    rows={2}
+                                    placeholder="Twitter card description"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50 resize-y"
+                                />
+                            </FieldGroup>
                         </div>
                     </div>
                 )}
 
-                {activeTab !== 'core' && (
+                {activeTab === 'settings' && (
+                    <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                        <h3 className="text-base font-semibold text-[#2D202C]">Page Settings</h3>
+                        <ToggleField
+                            label="Breadcrumbs Enabled"
+                            checked={data.breadcrumbsEnabled}
+                            onChange={(v) => { setData((prev) => ({ ...prev, breadcrumbsEnabled: v })); setDirty(true); }}
+                            disabled={!canManage}
+                        />
+                        <ToggleField
+                            label="Speakable Specification"
+                            checked={data.speakableEnabled}
+                            onChange={(v) => { setData((prev) => ({ ...prev, speakableEnabled: v })); setDirty(true); }}
+                            disabled={!canManage}
+                        />
+                        <ToggleField
+                            label="AMP Enabled"
+                            checked={data.ampEnabled}
+                            onChange={(v) => { setData((prev) => ({ ...prev, ampEnabled: v })); setDirty(true); }}
+                            disabled={!canManage}
+                        />
+                    </div>
+                )}
+
+                {(activeTab === 'local' || activeTab === 'schema' || activeTab === 'hreflang') && (
                     <div className="rounded-xl border border-[#E2E6EA] bg-white p-12 text-center">
                         <div className="text-[#5A6A7E]">
                             <Globe className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                            <p className="text-lg font-medium">{tabs.find((t) => t.id === activeTab)?.label} Configuration</p>
-                            <p className="text-sm">This tab will be implemented with full functionality.</p>
+                            <p className="text-lg font-medium">{tabs.find((t) => t.id === activeTab)?.label}</p>
+                            <p className="text-sm">Manage via the dedicated tab in Command Center.</p>
                         </div>
                     </div>
                 )}
@@ -218,25 +415,31 @@ export default function UnifiedMetadataEditor({
             <div className="flex items-center justify-between pt-4 border-t border-[#E2E6EA]">
                 <div className="flex items-center gap-2">
                     <button
-                        onClick={onReset}
+                        onClick={handleReset}
                         disabled={saving}
                         className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#1D1F26] bg-white border border-[#E2E6EA] rounded-lg hover:bg-[#F4F6F8] transition-colors disabled:opacity-50"
                     >
                         <RotateCcw className="w-4 h-4" />
                         Reset
                     </button>
-                    <button
-                        disabled={!canManage}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#1D1F26] bg-white border border-[#E2E6EA] rounded-lg hover:bg-[#F4F6F8] transition-colors disabled:opacity-50"
-                    >
-                        <Sparkles className="w-4 h-4" />
-                        Generate with AI
-                    </button>
+                    {saveStatus === 'success' && (
+                        <span className="flex items-center gap-1 text-xs text-emerald-600">
+                            <CheckCircle className="w-3.5 h-3.5" /> Saved
+                        </span>
+                    )}
+                    {saveStatus === 'error' && (
+                        <span className="flex items-center gap-1 text-xs text-red-600">
+                            <AlertCircle className="w-3.5 h-3.5" /> Error saving
+                        </span>
+                    )}
                 </div>
                 <button
                     onClick={handleSave}
-                    disabled={!canManage || saving}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1D5394] rounded-lg hover:bg-[#174173] transition-colors disabled:opacity-50"
+                    disabled={!canManage || saving || !dirty}
+                    className={cn(
+                        'flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors disabled:opacity-50',
+                        dirty ? 'bg-[#1D5394] hover:bg-[#174173]' : 'bg-[#1D5394]/60'
+                    )}
                 >
                     {saving ? (
                         <>
@@ -251,9 +454,63 @@ export default function UnifiedMetadataEditor({
                     )}
                 </button>
             </div>
+
         </div>
     );
 }
 
-// Export types for compatibility
+function FieldGroup({ label, count, target, children }: {
+    label: string;
+    count?: number;
+    target?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-[#1D1F26]">{label}</label>
+                {count !== undefined && target && (
+                    <span className={cn(
+                        'text-xs',
+                        count === 0 ? 'text-[#5A6A7E]' :
+                        count >= 30 && count <= 160 ? 'text-emerald-600' : 'text-amber-600'
+                    )}>
+                        {count} / {target}
+                    </span>
+                )}
+            </div>
+            {children}
+        </div>
+    );
+}
+
+function ToggleField({ label, checked, onChange, disabled }: {
+    label: string;
+    checked: boolean;
+    onChange: (v: boolean) => void;
+    disabled?: boolean;
+}) {
+    return (
+        <label className="flex items-center justify-between cursor-pointer">
+            <span className="text-sm font-medium text-[#1D1F26]">{label}</span>
+            <button
+                type="button"
+                role="switch"
+                aria-checked={checked}
+                disabled={disabled}
+                onClick={() => onChange(!checked)}
+                className={cn(
+                    'relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-50',
+                    checked ? 'bg-[#1D5394]' : 'bg-[#E2E6EA]'
+                )}
+            >
+                <span className={cn(
+                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                    checked ? 'translate-x-6' : 'translate-x-1'
+                )} />
+            </button>
+        </label>
+    );
+}
+
 export type { MetadataTab };

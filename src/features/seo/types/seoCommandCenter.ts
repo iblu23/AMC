@@ -423,3 +423,103 @@ export interface SeoImportResult {
     errors: string[];
     warnings: string[];
 }
+
+// ============================================================================
+// Analytics & Reporting Types
+// ============================================================================
+
+export interface SeoKpiSummary {
+    period: number;
+    since: string;
+    coverage: {
+        total: number;
+        expected: number;
+        percent: number;
+    };
+    schemas: {
+        active: number;
+        templates: number;
+    };
+    hreflang: {
+        clusters: number;
+        complete: number;
+    };
+    health: {
+        brokenLinks: number;
+        pendingApprovals: number;
+        issuesCount: number;
+    };
+    activity: {
+        recentCount: number;
+        trend: 'up' | 'down' | 'stable';
+    };
+    timestamp: string;
+}
+
+export interface SeoHealthMetrics {
+    overallScore: number;
+    entityHealth: {
+        score: number;
+        total: number;
+        withTitles: number;
+        withDescriptions: number;
+        missingTitles: number;
+        missingDescriptions: number;
+        byType: Record<string, EntitySeoStats>;
+    };
+    schemaHealth: {
+        score: number;
+        total: number;
+        active: number;
+        validated: number;
+        withErrors: number;
+        aiGenerated: number;
+        byType: Record<string, number>;
+    };
+    hreflangHealth: {
+        score: number;
+        total: number;
+        complete: number;
+        withXDefault: number;
+        missingXDefault: number;
+        withErrors: number;
+    };
+    contentHealth: {
+        score: number;
+        brokenLinks: number;
+        orphanPages: number;
+        soft404s: number;
+        totalIssues: number;
+    };
+    lastUpdated: string;
+}
+
+export interface EntitySeoStats {
+    type: string;
+    total: number;
+    withTitle: number;
+    withDescription: number;
+    withSchema: number;
+    completionRate: number;
+}
+
+export interface SeoTrendData {
+    period: number;
+    since: string;
+    dailyActivity: { date: string; count: number }[];
+    dailyOverrides: { date: string; count: number }[];
+    totalActivity: number;
+    totalOverrides: number;
+}
+
+export interface SeoActivityLog {
+    id: number;
+    action: string;
+    entity: string | null;
+    params: Record<string, unknown>;
+    affectedCount: number;
+    dryRun: boolean;
+    triggeredBy: number | null;
+    approvedBy?: number;
+    createdAt: string;
+}

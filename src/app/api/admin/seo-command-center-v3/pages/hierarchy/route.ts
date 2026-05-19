@@ -89,12 +89,7 @@ async function GETHandler(request: NextRequest) {
                 entityId: l.id,
                 entityType: 'location',
             })),
-            countryMarkets: [
-                { key: 'germany-patients', type: 'country_market', label: 'Germany Patients', path: '/plastic-surgery-germany-patients', hasDynamicRoutes: false },
-                { key: 'uk-patients', type: 'country_market', label: 'UK Patients', path: '/plastic-surgery-uk-patients', hasDynamicRoutes: false },
-                { key: 'usa-patients', type: 'country_market', label: 'USA Patients', path: '/plastic-surgery-usa-patients', hasDynamicRoutes: false },
-                { key: 'international', type: 'country_market', label: 'International', path: '/international-plastic-surgery-poland', hasDynamicRoutes: false },
-            ],
+            countryMarkets: [],
         };
 
         return success(hierarchy);

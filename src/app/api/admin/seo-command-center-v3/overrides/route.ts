@@ -8,12 +8,14 @@
  */
 
 import { NextRequest } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { requireAdminRole, requireSuperAdminOnly } from '@/app/api/_lib/adminAuth';
 import { db, success, error } from '@/db/drizzle';
 import { pageSeoOverrides, seoOperationLog } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { PAGE_SEO_CACHE_TAG } from '@/lib/pageSeoOverrides.server';
 import type { SupportedLocale } from '@/features/seo/types/seoCommandCenter';
 
 export const runtime = 'nodejs';
@@ -125,6 +127,7 @@ async function POSTHandler(request: NextRequest) {
             twitterCard: body.twitter?.twitterCard || 'summary_large_image',
             twitterTitle: body.twitter?.twitterTitle || null,
             twitterDescription: body.twitter?.twitterDescription || null,
+            hreflangOverrides: body.hreflangOverrides ?? null,
             schemaIds: body.schemaIds || [],
             breadcrumbsEnabled: body.breadcrumbsEnabled ? 1 : 0,
             speakableEnabled: body.speakableEnabled ? 1 : 0,
@@ -172,6 +175,9 @@ async function POSTHandler(request: NextRequest) {
             status: 'success',
             createdAt: now,
         });
+
+        revalidateTag(PAGE_SEO_CACHE_TAG, { expire: 0 });
+        revalidateTag(`${PAGE_SEO_CACHE_TAG}:${body.pageKey}`, { expire: 0 });
 
         log.info('SEO override saved', {
             route: ROUTE,
