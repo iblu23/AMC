@@ -160,7 +160,8 @@ function buildEmptyGenerationReport(): GenerateAllLocalSeoPagesReport {
 
 // Geographic targeting is managed exclusively via the admin Local SEO page
 // (locations table). Add or edit target cities there — not in code.
-const _NOOP = true; void _NOOP;
+const _NOOP = true;
+void _NOOP;
 
 const _SEED_DATA_REMOVED = [
     {
@@ -609,10 +610,10 @@ const _SEED_DATA_REMOVED = [
 ] as const;
 void _SEED_DATA_REMOVED;
 
-const URL_PREFIX_BY_ENTITY: Record<LocalSeoEntityType, string> = {
+export const URL_PREFIX_BY_ENTITY: Record<LocalSeoEntityType, string> = {
     procedure: '/zabiegi',
-    staff: '/staff',
-    news: '/blog',
+    staff: '/zespol',
+    news: '/aktualnosci',
     patient_content: '/dla-pacjentow',
 };
 
@@ -620,7 +621,7 @@ function hasNonEmptyText(value: string | null | undefined): value is string {
     return typeof value === 'string' && value.trim().length > 0;
 }
 
-function buildCanonicalUrl(
+export function buildCanonicalUrl(
     entityType: LocalSeoEntityType,
     slug: string,
     locationSlug: string
@@ -1042,7 +1043,12 @@ async function upsertContentLocationTranslations(rows: TranslationUpsertRow[]): 
 async function translateCandidateAndPersist(
     entityType: LocalSeoEntityType,
     candidate: PreparedCandidate,
-    locationRows: Array<{ id: number; locationId: number; locationName: string; locationCountry: string }>,
+    locationRows: Array<{
+        id: number;
+        locationId: number;
+        locationName: string;
+        locationCountry: string;
+    }>,
     signal?: AbortSignal
 ): Promise<void> {
     const sourceBundle: SeoFieldBundle = {
@@ -1239,7 +1245,8 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
     } catch (candidateError) {
         log.error('Failed to fetch content candidates for Local SEO generation', {
             route: 'localSeoGenerationService.generateAllLocalSeoPages',
-            error: candidateError instanceof Error ? candidateError.message : String(candidateError),
+            error:
+                candidateError instanceof Error ? candidateError.message : String(candidateError),
             code: (candidateError as DbErrorLike).code ?? 'unknown',
         });
         throw candidateError;
@@ -1299,12 +1306,20 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
         const inserted = insertedByType[entityType];
         if (inserted.length === 0) continue;
 
-        const idToRows = new Map<number, Array<{ id: number; locationId: number; locationName: string; locationCountry: string }>>();
+        const idToRows = new Map<
+            number,
+            Array<{ id: number; locationId: number; locationName: string; locationCountry: string }>
+        >();
         for (const row of inserted) {
             const loc = locationMap.get(row.locationId);
             if (!loc) continue;
             const existing = idToRows.get(row.entityId) ?? [];
-            existing.push({ id: row.id, locationId: row.locationId, locationName: loc.name, locationCountry: loc.country });
+            existing.push({
+                id: row.id,
+                locationId: row.locationId,
+                locationName: loc.name,
+                locationCountry: loc.country,
+            });
             idToRows.set(row.entityId, existing);
         }
 
@@ -1442,7 +1457,12 @@ export interface GenerateDoctorProcedureLandingPagesReport {
     created: number;
     existing: number;
     skipped: number;
-    skipReasons: Array<{ staffId: number; procedureId: number; locationId: number; reason: string }>;
+    skipReasons: Array<{
+        staffId: number;
+        procedureId: number;
+        locationId: number;
+        reason: string;
+    }>;
 }
 
 export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoctorProcedureLandingPagesReport> {
@@ -1451,7 +1471,12 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
     let activeLocations: LocationRow[];
     try {
         activeLocations = await db
-            .select({ id: locations.id, name: locations.name, slug: locations.slug, country: locations.country })
+            .select({
+                id: locations.id,
+                name: locations.name,
+                slug: locations.slug,
+                country: locations.country,
+            })
             .from(locations)
             .where(eq(locations.isActive, 1))
             .orderBy(asc(locations.name));
@@ -1488,7 +1513,12 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
             db
                 .select({ staffId: staffLocations.staffId, locationId: staffLocations.locationId })
                 .from(staffLocations)
-                .where(and(eq(staffLocations.isActive, 1), inArray(staffLocations.locationId, locationIds)))
+                .where(
+                    and(
+                        eq(staffLocations.isActive, 1),
+                        inArray(staffLocations.locationId, locationIds)
+                    )
+                )
                 .catch((err) => {
                     log.error('Failed to fetch staff-locations mapping', {
                         route: 'localSeoGenerationService.generateDoctorProcedureLandingPages',
@@ -1498,7 +1528,10 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
                     throw err;
                 }),
             db
-                .select({ staffId: staffProcedures.staffId, procedureId: staffProcedures.procedureId })
+                .select({
+                    staffId: staffProcedures.staffId,
+                    procedureId: staffProcedures.procedureId,
+                })
                 .from(staffProcedures)
                 .catch((err) => {
                     log.error('Failed to fetch staff-procedures mapping', {
@@ -1592,7 +1625,12 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
         for (const staffId of locationStaffIds) {
             const staffMember = staffMap.get(staffId);
             if (!staffMember?.slug) {
-                skipReasons.push({ staffId, procedureId: 0, locationId: location.id, reason: 'staff_no_slug' });
+                skipReasons.push({
+                    staffId,
+                    procedureId: 0,
+                    locationId: location.id,
+                    reason: 'staff_no_slug',
+                });
                 continue;
             }
 
@@ -1602,7 +1640,12 @@ export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoc
             for (const procedureId of staffProcedureIds) {
                 const procedure = procedureMap.get(procedureId);
                 if (!procedure?.slug) {
-                    skipReasons.push({ staffId, procedureId, locationId: location.id, reason: 'procedure_no_slug' });
+                    skipReasons.push({
+                        staffId,
+                        procedureId,
+                        locationId: location.id,
+                        reason: 'procedure_no_slug',
+                    });
                     continue;
                 }
 

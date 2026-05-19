@@ -140,6 +140,7 @@ const MODERN_PROCEDURE_SELECT_COLUMNS = `
     p.image_alt,
     p.seo_score,
     p.seo_data,
+    p.schema_markup,
     p.is_archived,
     p.created_at,
     p.updated_at
@@ -184,6 +185,7 @@ const LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS = `
     p.image_alt,
     p.seo_score,
     p.seo_data,
+    p.schema_markup,
     p.is_archived,
     p.created_at,
     p.updated_at
