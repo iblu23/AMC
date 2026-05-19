@@ -274,6 +274,20 @@
       "when": 1778574019826,
       "tag": "0056_chemical_cobalt_man",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1779181846717,
+      "tag": "0057_productive_power_pack",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1779186791845,
+      "tag": "0058_mushy_komodo",
+      "breakpoints": true
     }
   ]
 }

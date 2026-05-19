@@ -1,7 +1,17 @@
 import { db } from '@/db/drizzle';
-import { contentLocations, locations, news, patientContent, procedures, staff } from '@/db/schema';
+import {
+    contentLocations,
+    doctorProcedureLandingPages,
+    locations,
+    news,
+    patientContent,
+    procedures,
+    staff,
+    staffLocations,
+    staffProcedures,
+} from '@/db/schema';
 import { log } from '@/lib/logger';
-import { and, asc, desc, eq, isNotNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 
 export type LocalSeoEntityType = 'procedure' | 'staff' | 'news' | 'patient_content';
 
@@ -1178,5 +1188,166 @@ export async function deleteAllGeneratedLocalSeoPages(options: {
     return {
         deleted: result.length,
         mode: 'soft',
+    };
+}
+
+export interface GenerateDoctorProcedureLandingPagesReport {
+    generatedAt: string;
+    locationsProcessed: number;
+    tripletsPlanned: number;
+    created: number;
+    existing: number;
+    skipped: number;
+    skipReasons: Array<{ staffId: number; procedureId: number; locationId: number; reason: string }>;
+}
+
+export async function generateDoctorProcedureLandingPages(): Promise<GenerateDoctorProcedureLandingPagesReport> {
+    const skipReasons: GenerateDoctorProcedureLandingPagesReport['skipReasons'] = [];
+
+    const activeLocations = await db
+        .select({ id: locations.id, name: locations.name, slug: locations.slug })
+        .from(locations)
+        .where(eq(locations.isActive, 1))
+        .orderBy(asc(locations.name));
+
+    if (activeLocations.length === 0) {
+        return {
+            generatedAt: new Date().toISOString(),
+            locationsProcessed: 0,
+            tripletsPlanned: 0,
+            created: 0,
+            existing: 0,
+            skipped: 0,
+            skipReasons: [],
+        };
+    }
+
+    const locationIds = activeLocations.map((l) => l.id);
+
+    const [staffLocationRows, spRows, activeStaff, activeProcedures] = await Promise.all([
+        db
+            .select({ staffId: staffLocations.staffId, locationId: staffLocations.locationId })
+            .from(staffLocations)
+            .where(and(eq(staffLocations.isActive, 1), inArray(staffLocations.locationId, locationIds))),
+        db
+            .select({ staffId: staffProcedures.staffId, procedureId: staffProcedures.procedureId })
+            .from(staffProcedures),
+        db
+            .select({ id: staff.id, slug: staff.slug, name: staff.name })
+            .from(staff)
+            .where(and(eq(staff.isActive, 1), isNotNull(staff.slug))),
+        db
+            .select({ id: procedures.id, slug: procedures.slug, name: procedures.name })
+            .from(procedures)
+            .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+    ]);
+
+    const staffByLocation = new Map<number, Set<number>>();
+    for (const row of staffLocationRows) {
+        if (!staffByLocation.has(row.locationId)) staffByLocation.set(row.locationId, new Set());
+        staffByLocation.get(row.locationId)!.add(row.staffId);
+    }
+
+    const proceduresByStaff = new Map<number, Set<number>>();
+    for (const row of spRows) {
+        if (!proceduresByStaff.has(row.staffId)) proceduresByStaff.set(row.staffId, new Set());
+        proceduresByStaff.get(row.staffId)!.add(row.procedureId);
+    }
+
+    const staffMap = new Map(activeStaff.map((s) => [s.id, s]));
+    const procedureMap = new Map(activeProcedures.map((p) => [p.id, p]));
+
+    const existing = await db
+        .select({
+            staffId: doctorProcedureLandingPages.staffId,
+            procedureId: doctorProcedureLandingPages.procedureId,
+            locationId: doctorProcedureLandingPages.locationId,
+        })
+        .from(doctorProcedureLandingPages)
+        .where(eq(doctorProcedureLandingPages.isDeleted, 0));
+
+    const existingSet = new Set(
+        existing.map((r) => `${r.staffId}:${r.procedureId}:${r.locationId}`)
+    );
+
+    type InsertRow = typeof doctorProcedureLandingPages.$inferInsert;
+    const toInsert: InsertRow[] = [];
+    let tripletsPlanned = 0;
+    let existingCount = 0;
+
+    for (const location of activeLocations) {
+        const locationStaffIds = staffByLocation.get(location.id);
+        if (!locationStaffIds || locationStaffIds.size === 0) continue;
+
+        for (const staffId of locationStaffIds) {
+            const staffMember = staffMap.get(staffId);
+            if (!staffMember?.slug) {
+                skipReasons.push({ staffId, procedureId: 0, locationId: location.id, reason: 'staff_no_slug' });
+                continue;
+            }
+
+            const staffProcedureIds = proceduresByStaff.get(staffId);
+            if (!staffProcedureIds || staffProcedureIds.size === 0) continue;
+
+            for (const procedureId of staffProcedureIds) {
+                const procedure = procedureMap.get(procedureId);
+                if (!procedure?.slug) {
+                    skipReasons.push({ staffId, procedureId, locationId: location.id, reason: 'procedure_no_slug' });
+                    continue;
+                }
+
+                tripletsPlanned++;
+                const key = `${staffId}:${procedureId}:${location.id}`;
+
+                if (existingSet.has(key)) {
+                    existingCount++;
+                    continue;
+                }
+
+                const pageSlug = `${staffMember.slug}-${procedure.slug}`;
+
+                toInsert.push({
+                    staffId,
+                    procedureId,
+                    locationId: location.id,
+                    pageSlug,
+                    isPublished: 1,
+                    isDeleted: 0,
+                });
+            }
+        }
+    }
+
+    let createdCount = 0;
+
+    if (toInsert.length > 0) {
+        const BATCH = 100;
+        for (let i = 0; i < toInsert.length; i += BATCH) {
+            const batch = toInsert.slice(i, i + BATCH);
+            try {
+                const result = await db
+                    .insert(doctorProcedureLandingPages)
+                    .values(batch)
+                    .onConflictDoNothing()
+                    .returning({ id: doctorProcedureLandingPages.id });
+                createdCount += result.length;
+            } catch (err) {
+                log.error('generateDoctorProcedureLandingPages batch insert error', {
+                    batchStart: i,
+                    batchSize: batch.length,
+                    error: err instanceof Error ? err.message : String(err),
+                });
+            }
+        }
+    }
+
+    return {
+        generatedAt: new Date().toISOString(),
+        locationsProcessed: activeLocations.length,
+        tripletsPlanned,
+        created: createdCount,
+        existing: existingCount,
+        skipped: skipReasons.length,
+        skipReasons: skipReasons.slice(0, 50),
     };
 }

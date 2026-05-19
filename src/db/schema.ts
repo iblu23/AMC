@@ -2279,6 +2279,119 @@ export const staffLocations = pgTable(
     })
 );
 
+// Doctor-Procedure-Location Landing Pages Table
+// Drives URL: /locations/{location-slug}/{doctor-slug}-{procedure-slug}/
+// Triple intersection: one doctor performing one procedure for patients from one location.
+export const doctorProcedureLandingPages = pgTable(
+    'doctor_procedure_landing_pages',
+    {
+        id: serial('id').primaryKey(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        locationId: integer('location_id')
+            .references(() => locations.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Computed slug: "{doctor-slug}-{procedure-slug}" — used as the URL segment
+        pageSlug: text('page_slug').notNull(),
+        // SEO fields
+        titleVariant: text('title_variant'),
+        descriptionVariant: text('description_variant'),
+        h1Override: text('h1_override'),
+        focusKeywords: text('focus_keywords'),
+        canonicalUrl: text('canonical_url'),
+        schemaMarkup: json('schema_markup'),
+        // AI content
+        aiGeneratedContent: text('ai_generated_content'),
+        aiContentStatus: aiContentStatusEnum('ai_content_status').default('pending'),
+        aiGeneratedAt: timestamp('ai_generated_at'),
+        aiReviewedAt: timestamp('ai_reviewed_at'),
+        aiReviewedBy: integer('ai_reviewed_by').references(() => adminUsers.id),
+        // News/blog articles linked to this page for topical freshness
+        linkedNewsIds: json('linked_news_ids').$type<number[]>(),
+        // Publication state
+        isPublished: integer('is_published').default(1).notNull(),
+        isDeleted: integer('is_deleted').default(0).notNull(),
+        deletedAt: timestamp('deleted_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        staffIdx: index('dplp_staff_idx').on(table.staffId),
+        procedureIdx: index('dplp_procedure_idx').on(table.procedureId),
+        locationIdx: index('dplp_location_idx').on(table.locationId),
+        publishedIdx: index('dplp_published_idx').on(table.isPublished),
+        deletedIdx: index('dplp_deleted_idx').on(table.isDeleted),
+        slugIdx: index('dplp_slug_idx').on(table.pageSlug),
+        uniqueTriple: uniqueIndex('dplp_unique_triple_idx').on(
+            table.staffId,
+            table.procedureId,
+            table.locationId
+        ),
+        uniqueLocationSlug: uniqueIndex('dplp_location_slug_unique_idx').on(
+            table.locationId,
+            table.pageSlug
+        ),
+    })
+);
+
+// Local SEO Manual Selection Queue Table
+// Gated generation workflow: manual selection of doctor/procedure/location combinations
+export const localSeoManualSelectionQueue = pgTable(
+    'local_seo_manual_selection_queue',
+    {
+        id: serial('id').primaryKey(),
+        selectionType: varchar('selection_type', { length: 50 }).notNull().$type<'doctor_procedure_location' | 'content_location'>(),
+        // For doctor-procedure-location triplets
+        staffId: integer('staff_id').references(() => staff.id, { onDelete: 'cascade' }),
+        procedureId: integer('procedure_id').references(() => procedures.id, { onDelete: 'cascade' }),
+        // For content locations (procedure/staff/news/patient_content + location)
+        entityType: varchar('entity_type', { length: 50 }).$type<'procedure' | 'staff' | 'news' | 'patient_content'>(),
+        entityId: integer('entity_id'),
+        // Common: location is required for all selections
+        locationId: integer('location_id')
+            .references(() => locations.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Selection status workflow
+        status: varchar('status', { length: 50 }).notNull().default('pending').$type<'pending' | 'confirmed' | 'generating' | 'completed' | 'failed' | 'cancelled'>(),
+        // Gating: all three parameters must be confirmed before generation
+        doctorConfirmed: integer('doctor_confirmed').default(0).notNull(),
+        procedureConfirmed: integer('procedure_confirmed').default(0).notNull(),
+        locationConfirmed: integer('location_confirmed').default(0).notNull(),
+        // Generation tracking
+        generationAttempts: integer('generation_attempts').default(0).notNull(),
+        generatedContentLocationId: integer('generated_content_location_id').references(() => contentLocations.id, { onDelete: 'set null' }),
+        generatedDplpId: integer('generated_dplp_id').references(() => doctorProcedureLandingPages.id, { onDelete: 'set null' }),
+        // Error tracking
+        lastError: text('last_error'),
+        // Audit
+        selectedBy: integer('selected_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        confirmedAt: timestamp('confirmed_at'),
+        generatedAt: timestamp('generated_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        statusIdx: index('local_seo_queue_status_idx').on(table.status),
+        typeIdx: index('local_seo_queue_type_idx').on(table.selectionType),
+        staffIdx: index('local_seo_queue_staff_idx').on(table.staffId),
+        procedureIdx: index('local_seo_queue_procedure_idx').on(table.procedureId),
+        locationIdx: index('local_seo_queue_location_idx').on(table.locationId),
+        entityIdx: index('local_seo_queue_entity_idx').on(table.entityType, table.entityId),
+        pendingConfirmedIdx: index('local_seo_queue_pending_confirmed_idx').on(table.status, table.doctorConfirmed, table.procedureConfirmed, table.locationConfirmed),
+        // Unique constraints for pending/confirmed statuses
+        uniqueDpl: uniqueIndex('local_seo_queue_unique_dpl_idx').on(table.staffId, table.procedureId, table.locationId).where(
+            sql`${table.selectionType} = 'doctor_procedure_location' AND ${table.status} IN ('pending', 'confirmed')`
+        ),
+        uniqueCl: uniqueIndex('local_seo_queue_unique_cl_idx').on(table.entityType, table.entityId, table.locationId).where(
+            sql`${table.selectionType} = 'content_location' AND ${table.entityId} IS NOT NULL AND ${table.status} IN ('pending', 'confirmed')`
+        ),
+    })
+);
+
 // AI Content Generation Queue Table
 export const aiContentQueue = pgTable(
     'ai_content_queue',
@@ -2780,6 +2893,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     priceCatalogDoctorOverrides: many(priceCatalogDoctorOverrides),
     priceCatalogEntryStaff: many(priceCatalogEntryStaff),
     staffLocations: many(staffLocations),
+    doctorProcedureLandingPages: many(doctorProcedureLandingPages),
     founderPhotos: many(founderPhotos),
 }));
 
@@ -3117,6 +3231,7 @@ export const locationsRelations = relations(locations, ({ many }) => ({
     locationFaqs: many(locationFaqs),
     locationTestimonials: many(locationTestimonials),
     staffLocations: many(staffLocations),
+    doctorProcedureLandingPages: many(doctorProcedureLandingPages),
     aiContentQueue: many(aiContentQueue),
     indexationStatus: many(indexationStatus),
 }));
@@ -3179,6 +3294,58 @@ export const aiContentQueueRelations = relations(aiContentQueue, ({ one }) => ({
         references: [adminUsers.id],
     }),
 }));
+
+export const doctorProcedureLandingPagesRelations = relations(
+    doctorProcedureLandingPages,
+    ({ one }) => ({
+        staff: one(staff, {
+            fields: [doctorProcedureLandingPages.staffId],
+            references: [staff.id],
+        }),
+        procedure: one(procedures, {
+            fields: [doctorProcedureLandingPages.procedureId],
+            references: [procedures.id],
+        }),
+        location: one(locations, {
+            fields: [doctorProcedureLandingPages.locationId],
+            references: [locations.id],
+        }),
+        aiReviewer: one(adminUsers, {
+            fields: [doctorProcedureLandingPages.aiReviewedBy],
+            references: [adminUsers.id],
+        }),
+    })
+);
+
+export const localSeoManualSelectionQueueRelations = relations(
+    localSeoManualSelectionQueue,
+    ({ one }) => ({
+        staff: one(staff, {
+            fields: [localSeoManualSelectionQueue.staffId],
+            references: [staff.id],
+        }),
+        procedure: one(procedures, {
+            fields: [localSeoManualSelectionQueue.procedureId],
+            references: [procedures.id],
+        }),
+        location: one(locations, {
+            fields: [localSeoManualSelectionQueue.locationId],
+            references: [locations.id],
+        }),
+        selectedByAdmin: one(adminUsers, {
+            fields: [localSeoManualSelectionQueue.selectedBy],
+            references: [adminUsers.id],
+        }),
+        generatedContentLocation: one(contentLocations, {
+            fields: [localSeoManualSelectionQueue.generatedContentLocationId],
+            references: [contentLocations.id],
+        }),
+        generatedDplp: one(doctorProcedureLandingPages, {
+            fields: [localSeoManualSelectionQueue.generatedDplpId],
+            references: [doctorProcedureLandingPages.id],
+        }),
+    })
+);
 
 export const indexationStatusRelations = relations(indexationStatus, ({ one }) => ({
     location: one(locations, {

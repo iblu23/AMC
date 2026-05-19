@@ -2,6 +2,7 @@ import { db } from '@/db/drizzle';
 import {
     contentLocations,
     contentTranslations,
+    doctorProcedureLandingPages,
     locationFaqs,
     locations,
     locationTestimonials,
@@ -520,6 +521,193 @@ export async function getBlogLocationIntersection(
         testimonials,
         localizedIntro,
     };
+}
+
+export interface DoctorProcedureLandingPageRow {
+    id: number;
+    page_slug: string;
+    title_variant: string | null;
+    description_variant: string | null;
+    h1_override: string | null;
+    focus_keywords: string | null;
+    canonical_url: string | null;
+    schema_markup: unknown;
+    ai_generated_content: string | null;
+    ai_content_status: string | null;
+    linked_news_ids: unknown;
+}
+
+export async function getDoctorProcedureLandingPage(
+    locationSlug: string,
+    pageSlug: string,
+    locale?: string
+): Promise<{
+    landing: DoctorProcedureLandingPageRow;
+    location: LocationRow;
+    staffProfile: StaffProfileRow;
+    procedure: {
+        id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        detailed_description: string | null;
+        image_url: string | null;
+        category: string | null;
+        seo_keywords: string | null;
+        preparations: string | null;
+        recovery_time: string | null;
+        contraindications: string | null;
+        created_at: Date;
+        updated_at: Date;
+    };
+    faqs: LocationFaqRow[];
+    testimonials: LocationTestimonialRow[];
+    linkedNews: Array<{ id: number; title: string; slug: string; excerpt: string | null }>;
+    displayBio: string;
+} | null> {
+    const location = await getLocationBySlug(locationSlug);
+    if (!location) return null;
+
+    const rows = await db
+        .select({
+            id: doctorProcedureLandingPages.id,
+            page_slug: doctorProcedureLandingPages.pageSlug,
+            staff_id: doctorProcedureLandingPages.staffId,
+            procedure_id: doctorProcedureLandingPages.procedureId,
+            title_variant: doctorProcedureLandingPages.titleVariant,
+            description_variant: doctorProcedureLandingPages.descriptionVariant,
+            h1_override: doctorProcedureLandingPages.h1Override,
+            focus_keywords: doctorProcedureLandingPages.focusKeywords,
+            canonical_url: doctorProcedureLandingPages.canonicalUrl,
+            schema_markup: doctorProcedureLandingPages.schemaMarkup,
+            ai_generated_content: doctorProcedureLandingPages.aiGeneratedContent,
+            ai_content_status: doctorProcedureLandingPages.aiContentStatus,
+            linked_news_ids: doctorProcedureLandingPages.linkedNewsIds,
+        })
+        .from(doctorProcedureLandingPages)
+        .where(
+            and(
+                eq(doctorProcedureLandingPages.locationId, location.id),
+                eq(doctorProcedureLandingPages.pageSlug, pageSlug),
+                eq(doctorProcedureLandingPages.isPublished, 1),
+                eq(doctorProcedureLandingPages.isDeleted, 0)
+            )
+        )
+        .limit(1);
+
+    const row = rows[0];
+    if (!row) return null;
+
+    const [procedureRows, staffProfile] = await Promise.all([
+        db
+            .select({
+                id: procedures.id,
+                name: procedures.name,
+                slug: procedures.slug,
+                description: procedures.description,
+                detailed_description: procedures.detailedDescription,
+                image_url: procedures.imageUrl,
+                category: procedures.category,
+                seo_keywords: procedures.seoKeywords,
+                preparations: procedures.preparations,
+                recovery_time: procedures.recoveryTime,
+                contraindications: procedures.contraindications,
+                created_at: procedures.createdAt,
+                updated_at: procedures.updatedAt,
+            })
+            .from(procedures)
+            .where(and(eq(procedures.id, row.procedure_id), eq(procedures.isActive, 1)))
+            .limit(1),
+        getActiveStaffBySlug(
+            (
+                await db
+                    .select({ slug: staff.slug })
+                    .from(staff)
+                    .where(eq(staff.id, row.staff_id))
+                    .limit(1)
+            )[0]?.slug ?? '',
+            locale
+        ),
+    ]);
+
+    const procedure = procedureRows[0];
+    if (!procedure || !staffProfile) return null;
+
+    const newsIds = parseNumberArray(row.linked_news_ids);
+
+    const [faqs, testimonials, linkedNews] = await Promise.all([
+        getLocationFaqs(location.id, 'procedure', procedure.id, locale),
+        getLocationTestimonials(location.id, locale, undefined, 4),
+        newsIds.length > 0
+            ? db
+                  .select({
+                      id: news.id,
+                      title: news.title,
+                      slug: news.slug,
+                      excerpt: news.excerpt,
+                  })
+                  .from(news)
+                  .where(and(eq(news.isPublished, 1), inArray(news.id, newsIds)))
+                  .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
+                  .limit(5)
+            : Promise.resolve([]),
+    ]);
+
+    const displayBio =
+        row.ai_generated_content?.trim() ||
+        generateDoctorProcedureLandingFallback({
+            staffName: staffProfile.name,
+            title: staffProfile.title,
+            specialization: staffProfile.specialization,
+            procedureName: procedure.name,
+            locationName: location.name,
+            country: location.country,
+        });
+
+    if (!row.ai_generated_content) {
+        await enqueueLocationAiGeneration({
+            entityType: 'staff',
+            entityId: staffProfile.id,
+            locationId: location.id,
+            taskType: 'doctor_procedure_location_description',
+            promptTemplate:
+                'Create a medically accurate, localized bio for a doctor performing a specific procedure, focused on travel context, consultation safety, and expected outcomes for patients from the given region.',
+            customInstructions: `Doctor: ${staffProfile.name}; procedure: ${procedure.name}; location: ${location.name}; language: ${normalizeLang(locale)}`,
+            priority: 8,
+        });
+    }
+
+    const landing: DoctorProcedureLandingPageRow = {
+        id: row.id,
+        page_slug: row.page_slug,
+        title_variant: row.title_variant,
+        description_variant: row.description_variant,
+        h1_override: row.h1_override,
+        focus_keywords: row.focus_keywords,
+        canonical_url: row.canonical_url,
+        schema_markup: row.schema_markup,
+        ai_generated_content: row.ai_generated_content,
+        ai_content_status: row.ai_content_status,
+        linked_news_ids: row.linked_news_ids,
+    };
+
+    return { landing, location, staffProfile, procedure, faqs, testimonials, linkedNews, displayBio };
+}
+
+export function generateDoctorProcedureLandingFallback(input: {
+    staffName: string;
+    title?: string | null;
+    specialization?: string | null;
+    procedureName: string;
+    locationName: string;
+    country: string;
+}): string {
+    const role = input.title || input.specialization || 'specjalista';
+    return [
+        `${input.staffName} — ${role} — przeprowadza zabieg ${input.procedureName} dla pacjentów przyjeżdżających z ${input.locationName} (${input.country}).`,
+        'Każda kwalifikacja opiera się na indywidualnej konsultacji i aktualnych standardach medycznych.',
+        'Art Medical Center zapewnia pełne wsparcie podróżujących pacjentów: od konsultacji zdalnej, przez bezpieczny pobyt, po kompleksową rekonwalescencję.',
+    ].join(' ');
 }
 
 export async function getLocationHubData(

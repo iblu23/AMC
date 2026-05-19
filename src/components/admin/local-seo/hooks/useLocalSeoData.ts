@@ -4,6 +4,7 @@ import {
     type ContentLocationItem,
     type ContentLocationRevision,
     type ContentLocationUpdatePayload,
+    type DoctorProcedureLandingPagesReport,
     type LocationAdminItem,
     type LocationAdminPayload,
     type LocalSeoAiInsights,
@@ -68,6 +69,9 @@ export function useLocalSeoData() {
     const [localSeoGenerationReport, setLocalSeoGenerationReport] =
         useState<LocalSeoGenerationReport | null>(null);
     const [localSeoGenerationError, setLocalSeoGenerationError] = useState<string | null>(null);
+    const [dplpGenerating, setDplpGenerating] = useState(false);
+    const [dplpReport, setDplpReport] = useState<DoctorProcedureLandingPagesReport | null>(null);
+    const [dplpError, setDplpError] = useState<string | null>(null);
     const [seoQa, setSeoQa] = useState<SeoQaData | null>(null);
     const [seoQaLoading, setSeoQaLoading] = useState(false);
     const [seoQaRefreshing, setSeoQaRefreshing] = useState(false);
@@ -278,6 +282,12 @@ export function useLocalSeoData() {
         setLocalSeoGenerationReport,
         localSeoGenerationError,
         setLocalSeoGenerationError,
+        dplpGenerating,
+        setDplpGenerating,
+        dplpReport,
+        setDplpReport,
+        dplpError,
+        setDplpError,
         seoQa,
         setSeoQa,
         seoQaLoading,

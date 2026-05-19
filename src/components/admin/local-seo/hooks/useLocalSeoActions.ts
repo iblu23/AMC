@@ -823,6 +823,27 @@ export function useLocalSeoActions(state: LocalSeoDataState) {
         }
     };
 
+    const generateDoctorProcedureLandingPages = async () => {
+        try {
+            state.setDplpGenerating(true);
+            state.setDplpError(null);
+
+            const response = await adminApi.generateDoctorProcedureLandingPages();
+            if (response.data) {
+                state.setDplpReport(response.data);
+                state.setSaveStatus({
+                    type: 'success',
+                    message: `Doctor-procedure pages: ${response.data.created} created, ${response.data.existing} already existed.`,
+                });
+            }
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Failed to generate doctor-procedure landing pages';
+            state.setDplpError(message);
+        } finally {
+            state.setDplpGenerating(false);
+        }
+    };
+
     const permanentlyDeleteAllLocalSeoPages = async () => {
         if (!confirm('Permanently delete ALL generated Local SEO pages? This cannot be undone.')) {
             return;
@@ -877,6 +898,7 @@ export function useLocalSeoActions(state: LocalSeoDataState) {
         handleAiTranslate,
         generateAllLocalSeoPages,
         deleteAllLocalSeoPages,
+        generateDoctorProcedureLandingPages,
         permanentlyDeleteAllLocalSeoPages,
     };
 }

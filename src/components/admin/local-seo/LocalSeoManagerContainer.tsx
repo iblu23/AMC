@@ -25,6 +25,7 @@ import { LOCATION_TYPES, formatDate } from './types';
 import { useLocalSeoData } from './hooks/useLocalSeoData';
 import { useLocalSeoActions } from './hooks/useLocalSeoActions';
 import GenerationQueuePanel from './GenerationQueuePanel';
+import ManualSelectionPanel from './ManualSelectionPanel';
 import ContentQualityPanel from './ContentQualityPanel';
 import LocationGrid from './LocationGrid';
 import ClinicNapManager from './ClinicNapManager';
@@ -81,6 +82,9 @@ export default function LocalSeoManagerContainer({
         localSeoDeletingAllPermanent,
         localSeoGenerationReport,
         localSeoGenerationError,
+        dplpGenerating,
+        dplpReport,
+        dplpError,
         seoQa,
         seoQaLoading,
         seoQaRefreshing,
@@ -148,6 +152,7 @@ export default function LocalSeoManagerContainer({
         handleAiTranslate,
         generateAllLocalSeoPages,
         deleteAllLocalSeoPages,
+        generateDoctorProcedureLandingPages,
         permanentlyDeleteAllLocalSeoPages,
     } = actions;
 
@@ -295,7 +300,16 @@ export default function LocalSeoManagerContainer({
                 onGenerateAllPages={() => void generateAllLocalSeoPages()}
                 onDeleteAllPages={() => void deleteAllLocalSeoPages()}
                 onPermanentDeleteAllPages={() => void permanentlyDeleteAllLocalSeoPages()}
+                dplpGenerating={dplpGenerating}
+                dplpReport={dplpReport}
+                dplpError={dplpError}
+                onGenerateDoctorProcedurePages={() => void generateDoctorProcedureLandingPages()}
             />
+
+            {/* Manual Selection Queue - Gated Generation Workflow */}
+            <div className="rounded-2xl border border-[#E8E3E1]/60 bg-white p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                <ManualSelectionPanel onSaveStatus={setSaveStatus} />
+            </div>
 
             <div className="rounded-2xl border border-[#E8E3E1]/60 bg-white p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)] space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">

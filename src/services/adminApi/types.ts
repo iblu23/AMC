@@ -1922,6 +1922,16 @@ export interface LocalSeoDeleteAllReport {
     mode: 'soft' | 'permanent';
 }
 
+export interface DoctorProcedureLandingPagesReport {
+    generatedAt: string;
+    locationsProcessed: number;
+    tripletsPlanned: number;
+    created: number;
+    existing: number;
+    skipped: number;
+    skipReasons: Array<{ staffId: number; procedureId: number; locationId: number; reason: string }>;
+}
+
 export interface Partner {
     id: number;
     name: string;

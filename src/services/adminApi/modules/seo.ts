@@ -21,6 +21,7 @@ import type {
     ContentLocationItem,
     ContentLocationRevision,
     ContentLocationUpdatePayload,
+    DoctorProcedureLandingPagesReport,
     LocalSeoAiAssistPayload,
     LocalSeoAiGeneratedFields,
     LocalSeoAiInsights,
@@ -758,6 +759,13 @@ export const createSeoModule = (
         return client.request<LocalSeoDeleteAllReport>(`/content-locations/generate-all${qs}`, {
             method: 'DELETE',
         });
+    },
+
+    generateDoctorProcedureLandingPages() {
+        return client.request<DoctorProcedureLandingPagesReport>(
+            '/doctor-procedure-landing-pages/generate',
+            { method: 'POST' }
+        );
     },
 
     getLocations(opts?: {

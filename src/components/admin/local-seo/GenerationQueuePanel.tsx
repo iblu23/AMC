@@ -1,5 +1,9 @@
-import { Globe, Sparkles, Trash2 } from 'lucide-react';
-import type { LocalSeoAiInsights, LocalSeoGenerationReport } from '@/services/adminApi';
+import { Globe, Sparkles, Trash2, UserCheck } from 'lucide-react';
+import type {
+    DoctorProcedureLandingPagesReport,
+    LocalSeoAiInsights,
+    LocalSeoGenerationReport,
+} from '@/services/adminApi';
 
 interface GenerationQueuePanelProps {
     userRole: string | null;
@@ -12,10 +16,14 @@ interface GenerationQueuePanelProps {
     localSeoGenerationReport: LocalSeoGenerationReport | null;
     aiInsights: LocalSeoAiInsights | null;
     aiInsightsGeneratedAt: string | null;
+    dplpGenerating: boolean;
+    dplpReport: DoctorProcedureLandingPagesReport | null;
+    dplpError: string | null;
     onGenerateInsights: () => void;
     onGenerateAllPages: () => void;
     onDeleteAllPages: () => void;
     onPermanentDeleteAllPages: () => void;
+    onGenerateDoctorProcedurePages: () => void;
 }
 
 export default function GenerationQueuePanel({
@@ -29,13 +37,17 @@ export default function GenerationQueuePanel({
     localSeoGenerationReport,
     aiInsights,
     aiInsightsGeneratedAt,
+    dplpGenerating,
+    dplpReport,
+    dplpError,
     onGenerateInsights,
     onGenerateAllPages,
     onDeleteAllPages,
     onPermanentDeleteAllPages,
+    onGenerateDoctorProcedurePages,
 }: GenerationQueuePanelProps) {
     const actionsDisabled =
-        loading || localSeoGenerating || localSeoDeletingAll || localSeoDeletingAllPermanent;
+        loading || localSeoGenerating || localSeoDeletingAll || localSeoDeletingAllPermanent || dplpGenerating;
 
     return (
         <>
@@ -80,6 +92,15 @@ export default function GenerationQueuePanel({
                             : 'Permanent delete all'}
                     </button>
                 ) : null}
+                <button
+                    onClick={onGenerateDoctorProcedurePages}
+                    disabled={actionsDisabled}
+                    title="Generate landing pages for every doctor × procedure × location combination"
+                    className="px-3.5 py-2 rounded-full border border-purple-200 bg-purple-50 text-sm text-purple-800 inline-flex items-center gap-2 disabled:opacity-60 hover:bg-purple-100 transition-colors"
+                >
+                    <UserCheck className={`w-4 h-4 ${dplpGenerating ? 'animate-spin' : ''}`} />
+                    {dplpGenerating ? 'Generating…' : 'Generate doctor-procedure pages'}
+                </button>
             </div>
 
             {localSeoGenerationError ? (
@@ -95,6 +116,24 @@ export default function GenerationQueuePanel({
                     {localSeoGenerationReport.totals.existing} already existed,{' '}
                     {localSeoGenerationReport.totals.skipped} skipped by gating rules across{' '}
                     {localSeoGenerationReport.targetCities.total} cities.
+                </div>
+            ) : null}
+
+            {dplpError ? (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <span className="font-medium mr-1">Doctor-procedure pages error:</span>
+                    {dplpError}
+                </div>
+            ) : null}
+
+            {dplpReport ? (
+                <div className="rounded-xl border border-purple-100 bg-purple-50/60 px-4 py-3 text-sm text-purple-900">
+                    <span className="font-medium mr-2">Doctor-procedure pages:</span>
+                    {dplpReport.created} created,{' '}
+                    {dplpReport.existing} already existed,{' '}
+                    {dplpReport.skipped} skipped across{' '}
+                    {dplpReport.locationsProcessed} locations
+                    {' '}({dplpReport.tripletsPlanned} combinations planned).
                 </div>
             ) : null}
 
