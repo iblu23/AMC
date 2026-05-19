@@ -1,9 +1,9 @@
 /**
  * Schema Registry Service
- * 
+ *
  * Centralized repository for all JSON-LD schemas. Provides CRUD operations,
  * validation, templating, and inheritance for structured data across the site.
- * 
+ *
  * @module domains/seo/services/schemaRegistry
  */
 
@@ -29,22 +29,61 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
         id: 'medical-clinic-default',
         type: 'MedicalClinic',
         name: 'Medical Clinic (Default)',
-        description: 'Standard medical clinic structured data with location, contact, and services.',
+        description:
+            'Standard medical clinic structured data with location, contact, and services.',
         category: 'medical',
         properties: [
-            { name: '@context', type: 'string', required: true, description: 'Schema.org context', example: 'https://schema.org' },
-            { name: '@type', type: 'string', required: true, description: 'Schema type', example: 'MedicalClinic' },
-            { name: 'name', type: 'string', required: true, description: 'Clinic name', example: 'Art Medical Center' },
-            { name: 'description', type: 'string', required: true, description: 'Clinic description' },
+            {
+                name: '@context',
+                type: 'string',
+                required: true,
+                description: 'Schema.org context',
+                example: 'https://schema.org',
+            },
+            {
+                name: '@type',
+                type: 'string',
+                required: true,
+                description: 'Schema type',
+                example: 'MedicalClinic',
+            },
+            {
+                name: 'name',
+                type: 'string',
+                required: true,
+                description: 'Clinic name',
+                example: 'Art Medical Center',
+            },
+            {
+                name: 'description',
+                type: 'string',
+                required: true,
+                description: 'Clinic description',
+            },
             { name: 'url', type: 'url', required: true, description: 'Website URL' },
             { name: 'logo', type: 'url', required: false, description: 'Logo image URL' },
             { name: 'image', type: 'url', required: false, description: 'Main clinic image' },
             { name: 'telephone', type: 'string', required: true, description: 'Phone number' },
             { name: 'email', type: 'string', required: false, description: 'Email address' },
-            { name: 'address', type: 'object', required: true, description: 'Postal address object' },
+            {
+                name: 'address',
+                type: 'object',
+                required: true,
+                description: 'Postal address object',
+            },
             { name: 'geo', type: 'object', required: false, description: 'Geo coordinates' },
-            { name: 'openingHoursSpecification', type: 'array', required: false, description: 'Business hours' },
-            { name: 'priceRange', type: 'string', required: false, description: 'Price range indicator ($-$$$$)' },
+            {
+                name: 'openingHoursSpecification',
+                type: 'array',
+                required: false,
+                description: 'Business hours',
+            },
+            {
+                name: 'priceRange',
+                type: 'string',
+                required: false,
+                description: 'Price range indicator ($-$$$$)',
+            },
         ],
         templateJson: {
             '@context': 'https://schema.org',
@@ -93,14 +132,40 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
         category: 'medical',
         properties: [
             { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
-            { name: '@type', type: 'string', required: true, description: 'Schema type', example: 'Physician' },
+            {
+                name: '@type',
+                type: 'string',
+                required: true,
+                description: 'Schema type',
+                example: 'Physician',
+            },
             { name: 'name', type: 'string', required: true, description: 'Doctor full name' },
             { name: 'jobTitle', type: 'string', required: true, description: 'Professional title' },
-            { name: 'description', type: 'string', required: true, description: 'Professional bio' },
+            {
+                name: 'description',
+                type: 'string',
+                required: true,
+                description: 'Professional bio',
+            },
             { name: 'image', type: 'url', required: false, description: 'Profile photo URL' },
-            { name: 'medicalSpecialty', type: 'array', required: true, description: 'Medical specialties' },
-            { name: 'memberOf', type: 'array', required: false, description: 'Professional organizations' },
-            { name: 'alumniOf', type: 'array', required: false, description: 'Educational institutions' },
+            {
+                name: 'medicalSpecialty',
+                type: 'array',
+                required: true,
+                description: 'Medical specialties',
+            },
+            {
+                name: 'memberOf',
+                type: 'array',
+                required: false,
+                description: 'Professional organizations',
+            },
+            {
+                name: 'alumniOf',
+                type: 'array',
+                required: false,
+                description: 'Educational institutions',
+            },
         ],
         templateJson: {
             '@context': 'https://schema.org',
@@ -111,9 +176,7 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
             description: '{{bio}}',
             image: '{{imageUrl}}',
             url: '{{siteUrl}}/zespol/{{slug}}',
-            medicalSpecialty: [
-                { '@type': 'MedicalSpecialty', name: '{{specialty1}}' },
-            ],
+            medicalSpecialty: [{ '@type': 'MedicalSpecialty', name: '{{specialty1}}' }],
             memberOf: [
                 { '@type': 'Organization', name: 'ISAPS', url: 'https://www.isaps.org' },
                 { '@type': 'Organization', name: 'IPRAS', url: 'https://www.ipras.org' },
@@ -139,11 +202,26 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
             { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
             { name: '@type', type: 'string', required: true, description: 'Schema type' },
             { name: 'name', type: 'string', required: true, description: 'Procedure name' },
-            { name: 'description', type: 'string', required: true, description: 'Procedure description' },
+            {
+                name: 'description',
+                type: 'string',
+                required: true,
+                description: 'Procedure description',
+            },
             { name: 'image', type: 'url', required: false, description: 'Procedure image' },
             { name: 'offers', type: 'object', required: false, description: 'Pricing offers' },
-            { name: 'performer', type: 'object', required: false, description: 'Performing physician' },
-            { name: 'preparation', type: 'array', required: false, description: 'Preparation steps' },
+            {
+                name: 'performer',
+                type: 'object',
+                required: false,
+                description: 'Performing physician',
+            },
+            {
+                name: 'preparation',
+                type: 'array',
+                required: false,
+                description: 'Preparation steps',
+            },
         ],
         templateJson: {
             '@context': 'https://schema.org',
@@ -224,7 +302,12 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
         properties: [
             { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
             { name: '@type', type: 'string', required: true, description: 'Schema type' },
-            { name: 'itemListElement', type: 'array', required: true, description: 'Breadcrumb items' },
+            {
+                name: 'itemListElement',
+                type: 'array',
+                required: true,
+                description: 'Breadcrumb items',
+            },
         ],
         templateJson: {
             '@context': 'https://schema.org',
@@ -263,9 +346,19 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
             { name: '@type', type: 'string', required: true, description: 'Schema type' },
             { name: 'headline', type: 'string', required: true, description: 'Article headline' },
             { name: 'author', type: 'object', required: true, description: 'Article author' },
-            { name: 'datePublished', type: 'datetime', required: true, description: 'Publication date' },
+            {
+                name: 'datePublished',
+                type: 'datetime',
+                required: true,
+                description: 'Publication date',
+            },
             { name: 'image', type: 'url', required: true, description: 'Featured image' },
-            { name: 'medicallyReviewedBy', type: 'object', required: false, description: 'Medical reviewer' },
+            {
+                name: 'medicallyReviewedBy',
+                type: 'object',
+                required: false,
+                description: 'Medical reviewer',
+            },
         ],
         templateJson: {
             '@context': 'https://schema.org',
@@ -340,8 +433,13 @@ export class SchemaRegistry {
 
     async getSchemaById(id: string): Promise<JsonLdSchemaEntry | null> {
         try {
+            const numericId = this.parseSchemaId(id);
+            if (numericId === null) {
+                return null;
+            }
+
             const result = await db.query.jsonLdSchemas.findFirst({
-                where: eq(jsonLdSchemas.id, id),
+                where: eq(jsonLdSchemas.id, numericId),
             });
             return result ? this.mapDbSchemaToEntry(result) : null;
         } catch (e) {
@@ -350,16 +448,10 @@ export class SchemaRegistry {
         }
     }
 
-    async getSchemasByPage(
-        pageKey: string,
-        locale: SupportedLocale
-    ): Promise<JsonLdSchemaEntry[]> {
+    async getSchemasByPage(pageKey: string, locale: SupportedLocale): Promise<JsonLdSchemaEntry[]> {
         try {
             const results = await db.query.jsonLdSchemas.findMany({
-                where: and(
-                    eq(jsonLdSchemas.pageKey, pageKey),
-                    eq(jsonLdSchemas.locale, locale)
-                ),
+                where: and(eq(jsonLdSchemas.pageKey, pageKey), eq(jsonLdSchemas.locale, locale)),
                 orderBy: [asc(jsonLdSchemas.priority), desc(jsonLdSchemas.createdAt)],
             });
             return results.map((r) => this.mapDbSchemaToEntry(r));
@@ -397,7 +489,7 @@ export class SchemaRegistry {
                     aiGenerated: data.aiGenerated,
                     validated: data.validated,
                     validationErrors: data.validationErrors,
-                    parentSchemaId: data.parentSchemaId,
+                    parentSchemaId: this.parseSchemaId(data.parentSchemaId),
                     createdAt: now,
                     updatedAt: now,
                 })
@@ -415,13 +507,26 @@ export class SchemaRegistry {
         data: Partial<JsonLdSchemaEntry>
     ): Promise<JsonLdSchemaEntry | null> {
         try {
+            const numericId = this.parseSchemaId(id);
+            if (numericId === null) {
+                return null;
+            }
+
+            const { id: _unused, ...updatePayload } = data;
+            const normalizedPayload = {
+                ...updatePayload,
+                ...(updatePayload.parentSchemaId !== undefined
+                    ? { parentSchemaId: this.parseSchemaId(updatePayload.parentSchemaId) }
+                    : {}),
+            };
+
             const [result] = await db
                 .update(jsonLdSchemas)
                 .set({
-                    ...data,
+                    ...normalizedPayload,
                     updatedAt: new Date().toISOString(),
                 })
-                .where(eq(jsonLdSchemas.id, id))
+                .where(eq(jsonLdSchemas.id, numericId))
                 .returning();
 
             return result ? this.mapDbSchemaToEntry(result) : null;
@@ -433,7 +538,12 @@ export class SchemaRegistry {
 
     async deleteSchema(id: string): Promise<boolean> {
         try {
-            await db.delete(jsonLdSchemas).where(eq(jsonLdSchemas.id, id));
+            const numericId = this.parseSchemaId(id);
+            if (numericId === null) {
+                return false;
+            }
+
+            await db.delete(jsonLdSchemas).where(eq(jsonLdSchemas.id, numericId));
             return true;
         } catch (e) {
             log.error('Failed to delete schema', { id, error: e });
@@ -464,8 +574,18 @@ export class SchemaRegistry {
     // -------------------------------------------------------------------------
 
     validateSchemaJson(rawJson: string): SeoValidationResult {
-        const errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }> = [];
-        const warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }> = [];
+        const errors: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'critical' | 'error';
+        }> = [];
+        const warnings: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'warning' | 'info';
+        }> = [];
         let parsed: unknown = null;
 
         // Basic JSON parsing
@@ -545,8 +665,18 @@ export class SchemaRegistry {
 
     private validateMedicalProcedure(
         obj: Record<string, unknown>,
-        errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }>,
-        warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }>
+        errors: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'critical' | 'error';
+        }>,
+        warnings: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'warning' | 'info';
+        }>
     ): void {
         if (!obj.name) {
             errors.push({
@@ -568,8 +698,18 @@ export class SchemaRegistry {
 
     private validatePhysician(
         obj: Record<string, unknown>,
-        errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }>,
-        warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }>
+        errors: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'critical' | 'error';
+        }>,
+        warnings: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'warning' | 'info';
+        }>
     ): void {
         if (!obj.name) {
             errors.push({
@@ -591,8 +731,18 @@ export class SchemaRegistry {
 
     private validateMedicalClinic(
         obj: Record<string, unknown>,
-        errors: Array<{ field: string; code: string; message: string; severity: 'critical' | 'error' }>,
-        warnings: Array<{ field: string; code: string; message: string; severity: 'warning' | 'info' }>
+        errors: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'critical' | 'error';
+        }>,
+        warnings: Array<{
+            field: string;
+            code: string;
+            message: string;
+            severity: 'warning' | 'info';
+        }>
     ): void {
         if (!obj.name) {
             errors.push({
@@ -630,8 +780,18 @@ export class SchemaRegistry {
         obj: Record<string, unknown>,
         errors: Array<{ field: string }>,
         warnings: Array<{ field: string }>
-    ): Array<{ field: string; suggestion: string; impact: 'high' | 'medium' | 'low'; autoFixable: boolean }> {
-        const suggestions: Array<{ field: string; suggestion: string; impact: 'high' | 'medium' | 'low'; autoFixable: boolean }> = [];
+    ): Array<{
+        field: string;
+        suggestion: string;
+        impact: 'high' | 'medium' | 'low';
+        autoFixable: boolean;
+    }> {
+        const suggestions: Array<{
+            field: string;
+            suggestion: string;
+            impact: 'high' | 'medium' | 'low';
+            autoFixable: boolean;
+        }> = [];
 
         if (!obj['@id']) {
             suggestions.push({
@@ -716,7 +876,14 @@ export class SchemaRegistry {
             return stats;
         } catch (e) {
             log.error('Failed to get schema stats', { error: e });
-            return { total: 0, active: 0, byType: {}, aiGenerated: 0, autoGenerated: 0, needsValidation: 0 };
+            return {
+                total: 0,
+                active: 0,
+                byType: {},
+                aiGenerated: 0,
+                autoGenerated: 0,
+                needsValidation: 0,
+            };
         }
     }
 
@@ -724,9 +891,22 @@ export class SchemaRegistry {
     // Helpers
     // -------------------------------------------------------------------------
 
+    private parseSchemaId(id: string | number | null | undefined): number | null {
+        if (typeof id === 'number') {
+            return Number.isInteger(id) ? id : null;
+        }
+
+        if (typeof id !== 'string' || id.trim() === '') {
+            return null;
+        }
+
+        const parsed = Number(id);
+        return Number.isInteger(parsed) ? parsed : null;
+    }
+
     private mapDbSchemaToEntry(dbSchema: typeof jsonLdSchemas.$inferSelect): JsonLdSchemaEntry {
         return {
-            id: dbSchema.id,
+            id: String(dbSchema.id),
             pageKey: dbSchema.pageKey,
             locale: dbSchema.locale as SupportedLocale,
             schemaType: dbSchema.schemaType as SchemaType,
@@ -739,7 +919,7 @@ export class SchemaRegistry {
             aiGenerated: dbSchema.aiGenerated,
             validated: dbSchema.validated,
             validationErrors: dbSchema.validationErrors ?? undefined,
-            parentSchemaId: dbSchema.parentSchemaId,
+            parentSchemaId: dbSchema.parentSchemaId ? String(dbSchema.parentSchemaId) : null,
             createdAt: dbSchema.createdAt,
             updatedAt: dbSchema.updatedAt,
             updatedBy: dbSchema.updatedBy ?? undefined,
