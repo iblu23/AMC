@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import { authenticateRequest } from '@/lib/auth';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { createLocalSeoLandingPage } from '@/server/services/localSeoWizardService';
 import { z } from 'zod';
 
@@ -86,11 +86,9 @@ const createLandingPageSchema = z.object({
 
 export const POST = withErrorHandling(async (request: Request) => {
     // Require admin authentication
-    const user = await authenticateRequest(request);
-    
-    if (!user) {
-        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await requireAdminRole(request as NextRequest);
+    if (!auth.allowed) return auth.response;
+    const user = auth.user;
 
     // Parse and validate request body
     const body = await request.json();
@@ -122,4 +120,4 @@ export const POST = withErrorHandling(async (request: Request) => {
             procedureId: result.procedureId,
         },
     });
-});
+}, { route: '/api/local-seo/wizard/create' });
