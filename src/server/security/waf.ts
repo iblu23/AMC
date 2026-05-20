@@ -620,6 +620,12 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
         ) {
             return true;
         }
+        // SEO Command Center v3: large structured JSON payloads (titles, meta, geo coords,
+        // schema markup, German/PL/EN medical copy) false-positive on OWASP/PHI/SQLi
+        // heuristics. Auth enforced via requireAdmin in each route handler.
+        if (normalizedPath.startsWith('/api/admin/seo-command-center-v3/')) {
+            return true;
+        }
     }
 
     if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
@@ -645,6 +651,10 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
     }
 
     if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
+        // SEO Command Center v3: same payload characteristics as POST writes above.
+        if (normalizedPath.startsWith('/api/admin/seo-command-center-v3/')) {
+            return true;
+        }
         // Chatbot config: large JSON system-prompt bodies can trip XSS/PHI heuristics;
         // admins often switch UA or access from CDN IPs causing session-fingerprint drift.
         if (normalizedPath === '/api/chatbot/config') {
