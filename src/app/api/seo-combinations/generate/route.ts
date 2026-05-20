@@ -175,8 +175,8 @@ async function POSTHandler(request: NextRequest) {
 async function generateSeoPage(combination: any, adminId: number): Promise<void> {
     const { location, procedure, doctor, titleTemplate, descriptionTemplate, canonicalUrl } = combination;
     
-    // Determine entity type and ID
-    let entityType: string;
+    // Determine entity type and ID (must match contentTypeEnum in schema)
+    let entityType: 'procedure' | 'staff';
     let entityId: number;
     
     if (procedure) {

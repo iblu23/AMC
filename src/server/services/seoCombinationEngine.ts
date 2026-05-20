@@ -167,12 +167,12 @@ class SeoCombinationEngine {
         const [
             junctionDoctorProcedures,
             junctionDoctorLocations,
+            priceCatalogTriangle,
             procedureStaffAssignments,
             contentLocationLinks,
             landingPageTriplets,
-            priceCatalogTriangle,
         ] = await Promise.all([
-            loadRelationshipSource(
+            loadRelationshipSource<Array<{ doctorId: number; procedureId: number }>>(
                 'staff_procedures',
                 () =>
                     db
@@ -186,7 +186,7 @@ class SeoCombinationEngine {
                         .where(and(eq(staff.isActive, 1), eq(procedures.isActive, 1))),
                 []
             ),
-            loadRelationshipSource(
+            loadRelationshipSource<Array<{ doctorId: number; locationId: number }>>(
                 'staff_locations',
                 () =>
                     db
@@ -206,7 +206,9 @@ class SeoCombinationEngine {
                         ),
                 []
             ),
-            loadRelationshipSource(
+            loadRelationshipSource<
+                Array<{ procedureId: number | null; staffId: number; locationId: number }>
+            >(
                 'price_catalog_triangle',
                 () =>
                     db
@@ -237,7 +239,7 @@ class SeoCombinationEngine {
                         ),
                 []
             ),
-            loadRelationshipSource(
+            loadRelationshipSource<Array<{ procedureId: number; staffIds: unknown }>>(
                 'procedures.staff_ids',
                 () =>
                     db
@@ -249,7 +251,13 @@ class SeoCombinationEngine {
                         .where(eq(procedures.isActive, 1)),
                 []
             ),
-            loadRelationshipSource(
+            loadRelationshipSource<
+                Array<{
+                    entityType: 'procedure' | 'staff' | 'news' | 'patient_content' | 'service';
+                    entityId: number;
+                    locationId: number;
+                }>
+            >(
                 'content_locations',
                 () =>
                     db
@@ -270,7 +278,9 @@ class SeoCombinationEngine {
                         ),
                 []
             ),
-            loadRelationshipSource(
+            loadRelationshipSource<
+                Array<{ doctorId: number; procedureId: number; locationId: number }>
+            >(
                 'doctor_procedure_landing_pages',
                 () =>
                     db
