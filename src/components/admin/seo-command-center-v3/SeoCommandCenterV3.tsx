@@ -24,6 +24,7 @@ import {
     Upload,
     AlertCircle,
     CheckCircle,
+    FileText,
 } from 'lucide-react';
 
 import { logger } from '@/lib/client-logger';
@@ -46,12 +47,13 @@ import PageSelectionEngine from './PageSelectionEngine';
 import UnifiedMetadataEditor from './UnifiedMetadataEditor';
 import SchemaRegistryPanel from './SchemaRegistryPanel';
 import HreflangPanel from './HreflangPanel';
+import PagesMetadataEditor from './PagesMetadataEditor';
 
 // ============================================================================
 // Types
 // ============================================================================
 
-type SeoTab = 'pages' | 'schemas' | 'hreflang' | 'bulk' | 'analytics';
+type SeoTab = 'pages' | 'cms-pages' | 'schemas' | 'hreflang' | 'bulk' | 'analytics';
 
 interface SeoCommandCenterV3Props {
     userRole?: string | null;
@@ -193,7 +195,8 @@ export default function SeoCommandCenterV3({ userRole, className }: SeoCommandCe
 
     // Tab configuration
     const tabs = [
-        { id: 'pages' as SeoTab, label: 'Pages & Metadata', icon: Globe },
+        { id: 'pages' as SeoTab, label: 'Page Overrides', icon: Globe },
+        { id: 'cms-pages' as SeoTab, label: 'CMS Pages', icon: FileText },
         { id: 'schemas' as SeoTab, label: 'Schema Registry', icon: Code2 },
         { id: 'hreflang' as SeoTab, label: 'Hreflang', icon: Languages },
         { id: 'bulk' as SeoTab, label: 'Bulk Actions', icon: Settings },
@@ -393,6 +396,12 @@ export default function SeoCommandCenterV3({ userRole, className }: SeoCommandCe
                             <p className="text-lg font-medium">SEO Analytics</p>
                             <p className="text-sm">View performance metrics and insights</p>
                         </div>
+                    </div>
+                )}
+
+                {activeTab === 'cms-pages' && (
+                    <div className="p-6 overflow-auto h-full">
+                        <PagesMetadataEditor userRole={userRole} />
                     </div>
                 )}
             </div>

@@ -1,6 +1,7 @@
 import { buildRequestHeaders } from '../../lib/buildRequestHeaders';
 import { API_BASE_URL } from './core/client';
 import { createNewsModule } from './modules/news';
+import { createPagesMetadataModule } from './modules/pagesMetadata';
 import { createPricingModule } from './modules/pricing';
 import { createProceduresModule } from './modules/procedures';
 import { createSeoModule } from './modules/seo';
@@ -48,12 +49,14 @@ import type {
 
 type StaffModuleMethods = ReturnType<typeof createStaffModule>;
 type NewsModuleMethods = ReturnType<typeof createNewsModule>;
+type PagesMetadataModuleMethods = ReturnType<typeof createPagesMetadataModule>;
 type PricingModuleMethods = ReturnType<typeof createPricingModule>;
 type ProceduresModuleMethods = ReturnType<typeof createProceduresModule>;
 type SeoModuleMethods = ReturnType<typeof createSeoModule>;
 type SeoCombinationsModuleMethods = ReturnType<typeof createSeoCombinationsModule>;
 type AdminApiModuleMethods = StaffModuleMethods &
     NewsModuleMethods &
+    PagesMetadataModuleMethods &
     PricingModuleMethods &
     ProceduresModuleMethods &
     SeoModuleMethods &
@@ -296,6 +299,7 @@ class AdminApiService {
             this,
             createStaffModule({ request: this.request.bind(this) }),
             createNewsModule({ request: this.request.bind(this) }),
+            createPagesMetadataModule({ request: this.request.bind(this) }),
             createPricingModule({ request: this.request.bind(this) }),
             createProceduresModule({
                 request: this.request.bind(this),

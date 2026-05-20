@@ -4705,3 +4705,182 @@ export const schemaTemplatePresets = pgTable(
         activeIdx: index('schema_template_presets_active_idx').on(table.isActive),
     })
 );
+
+// ─── CMS Pages — Content Management for Command Center v3 ─────────────────────
+/**
+ * CMS Pages table for managing dynamic pages with full metadata support.
+ * Integrated with SEO Command Center v3 and AI HF translation module.
+ * Supports pl, en, de languages with per-locale content storage.
+ */
+export const cmsPages = pgTable(
+    'cms_pages',
+    {
+        id: serial('id').primaryKey(),
+        /** Unique page identifier (e.g., 'about-us', 'services-detail') */
+        pageKey: text('page_key').notNull().unique(),
+        /** Page type for categorization */
+        pageType: text('page_type').notNull().default('content'),
+        /** Parent page for hierarchy (null = root) */
+        parentId: integer('parent_id').references(() => cmsPages.id, { onDelete: 'set null' }),
+        /** Display order within parent */
+        orderIndex: integer('order_index').default(0).notNull(),
+        /** Page status */
+        isPublished: integer('is_published').default(0).notNull(),
+        isVisibleInNav: integer('is_visible_in_nav').default(1).notNull(),
+        /** Template identifier for rendering */
+        template: text('template').default('default'),
+        /** Featured image URL */
+        featuredImage: text('featured_image'),
+        /** SEO metadata in all languages */
+        metaTitlePl: text('meta_title_pl'),
+        metaTitleEn: text('meta_title_en'),
+        metaTitleDe: text('meta_title_de'),
+        metaDescriptionPl: text('meta_description_pl'),
+        metaDescriptionEn: text('meta_description_en'),
+        metaDescriptionDe: text('meta_description_de'),
+        metaKeywordsPl: text('meta_keywords_pl'),
+        metaKeywordsEn: text('meta_keywords_en'),
+        metaKeywordsDe: text('meta_keywords_de'),
+        canonicalUrlPl: text('canonical_url_pl'),
+        canonicalUrlEn: text('canonical_url_en'),
+        canonicalUrlDe: text('canonical_url_de'),
+        /** OG/Twitter metadata */
+        ogTitlePl: text('og_title_pl'),
+        ogTitleEn: text('og_title_en'),
+        ogTitleDe: text('og_title_de'),
+        ogDescriptionPl: text('og_description_pl'),
+        ogDescriptionEn: text('og_description_en'),
+        ogDescriptionDe: text('og_description_de'),
+        ogImageUrl: text('og_image_url'),
+        twitterCardPl: text('twitter_card_pl'),
+        twitterCardEn: text('twitter_card_en'),
+        twitterCardDe: text('twitter_card_de'),
+        /** AI translation tracking */
+        aiTranslatedPl: integer('ai_translated_pl').default(0).notNull(),
+        aiTranslatedEn: integer('ai_translated_en').default(0).notNull(),
+        aiTranslatedDe: integer('ai_translated_de').default(0).notNull(),
+        aiTranslationProvider: text('ai_translation_provider').default('huggingface'),
+        lastAiTranslatedAt: timestamp('last_ai_translated_at'),
+        /** Schema markup configuration */
+        schemaIds: json('schema_ids').default(sql`'[]'::json`),
+        customSchemaMarkup: json('custom_schema_markup'),
+        /** Geographic/Local SEO */
+        geographic: json('geographic'),
+        localBusiness: json('local_business'),
+        hreflangOverrides: json('hreflang_overrides'),
+        /** Settings */
+        breadcrumbsEnabled: integer('breadcrumbs_enabled').default(1).notNull(),
+        speakableEnabled: integer('speakable_enabled').default(0).notNull(),
+        ampEnabled: integer('amp_enabled').default(0).notNull(),
+        metaRobots: text('meta_robots').default('index, follow'),
+        noindex: integer('noindex').default(0).notNull(),
+        /** SEO scoring */
+        seoScorePl: integer('seo_score_pl'),
+        seoScoreEn: integer('seo_score_en'),
+        seoScoreDe: integer('seo_score_de'),
+        validationErrors: json('validation_errors').default(sql`'[]'::json`),
+        warnings: json('warnings').default(sql`'[]'::json`),
+        /** Audit fields */
+        createdBy: integer('created_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        updatedBy: integer('updated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+        publishedAt: timestamp('published_at'),
+    },
+    (table) => ({
+        pageKeyIdx: uniqueIndex('cms_pages_page_key_idx').on(table.pageKey),
+        typeIdx: index('cms_pages_type_idx').on(table.pageType),
+        parentIdx: index('cms_pages_parent_idx').on(table.parentId),
+        publishedIdx: index('cms_pages_published_idx').on(table.isPublished),
+        orderIdx: index('cms_pages_order_idx').on(table.orderIndex),
+    })
+);
+
+// ─── Page Content Translations ─────────────────────────────────────────────────
+/**
+ * Per-page, per-locale content translations for CMS pages.
+ * Stores actual page content (title, body, sections) in all supported languages.
+ * Integrated with AI HF translation module.
+ */
+export const pageContentTranslations = pgTable(
+    'page_content_translations',
+    {
+        id: serial('id').primaryKey(),
+        /** Reference to cms_pages */
+        pageId: integer('page_id').notNull().references(() => cmsPages.id, { onDelete: 'cascade' }),
+        /** BCP-47 language code: 'pl' | 'en' | 'de' */
+        locale: text('locale').notNull(),
+        /** Content fields */
+        pageTitle: text('page_title'),
+        pageSubtitle: text('page_subtitle'),
+        heroTitle: text('hero_title'),
+        heroSubtitle: text('hero_subtitle'),
+        heroCtaText: text('hero_cta_text'),
+        heroCtaUrl: text('hero_cta_url'),
+        bodyContent: text('body_content'),
+        sidebarContent: text('sidebar_content'),
+        footerContent: text('footer_content'),
+        /** Structured sections as JSON array */
+        sections: json('sections')
+            .notNull()
+            .default(sql`'[]'::json`),
+        /** FAQ items as JSON array */
+        faqItems: json('faq_items')
+            .notNull()
+            .default(sql`'[]'::json`),
+        /** CTA blocks */
+        ctaTitle: text('cta_title'),
+        ctaDescription: text('cta_description'),
+        ctaButtonText: text('cta_button_text'),
+        ctaButtonUrl: text('cta_button_url'),
+        /** Translation tracking */
+        autoTranslated: integer('auto_translated').default(0).notNull(),
+        humanVerified: integer('human_verified').default(0).notNull(),
+        translationProvider: text('translation_provider'),
+        translationConfidence: decimal('translation_confidence', { precision: 4, scale: 3 }),
+        sourceLocale: text('source_locale'),
+        translatedAt: timestamp('translated_at'),
+        verifiedAt: timestamp('verified_at'),
+        verifiedBy: integer('verified_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        /** Quality metrics */
+        linguisticScore: decimal('linguistic_score', { precision: 4, scale: 3 }),
+        culturalScore: decimal('cultural_score', { precision: 4, scale: 3 }),
+        seoScore: integer('seo_score'),
+        validationStatus: text('validation_status').default('pending'),
+        validationIssues: json('validation_issues')
+            .notNull()
+            .default(sql`'[]'::json`),
+        /** Audit fields */
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pageLocaleIdx: uniqueIndex('page_content_trans_page_locale_idx').on(table.pageId, table.locale),
+        pageIdx: index('page_content_trans_page_idx').on(table.pageId),
+        localeIdx: index('page_content_trans_locale_idx').on(table.locale),
+        autoTransIdx: index('page_content_trans_auto_idx').on(table.autoTranslated),
+        verifiedIdx: index('page_content_trans_verified_idx').on(table.humanVerified),
+    })
+);
+
+// ─── CMS Page Revisions ──────────────────────────────────────────────────────
+/**
+ * Version control for CMS page content - stores snapshots before edits
+ */
+export const cmsPageRevisions = pgTable(
+    'cms_page_revisions',
+    {
+        id: serial('id').primaryKey(),
+        pageId: integer('page_id').notNull().references(() => cmsPages.id, { onDelete: 'cascade' }),
+        revisionNumber: integer('revision_number').notNull(),
+        snapshot: json('snapshot').notNull(),
+        changeSummary: text('change_summary'),
+        createdBy: integer('created_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pageRevIdx: uniqueIndex('cms_page_revisions_page_rev_idx').on(table.pageId, table.revisionNumber),
+        pageIdx: index('cms_page_revisions_page_idx').on(table.pageId),
+        createdIdx: index('cms_page_revisions_created_idx').on(table.createdAt),
+    })
+);
