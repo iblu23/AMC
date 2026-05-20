@@ -77,12 +77,18 @@ type DbErrorLike = {
     message?: string;
 };
 
-function isSchemaCompatibilityError(input: unknown): input is DbErrorLike {
-    if (!input || typeof input !== 'object') {
-        return false;
-    }
+function getEffectiveDbError(input: unknown): DbErrorLike | null {
+    if (!input || typeof input !== 'object') return null;
+    const err = input as DbErrorLike & { cause?: unknown };
+    // DrizzleQueryError wraps the real pg error in .cause
+    if (!err.code && err.cause) return getEffectiveDbError(err.cause);
+    return err;
+}
 
-    const dbError = input as DbErrorLike;
+function isSchemaCompatibilityError(input: unknown): input is DbErrorLike {
+    const dbError = getEffectiveDbError(input);
+    if (!dbError) return false;
+
     if (dbError.code === '42P01' || dbError.code === '42703' || dbError.code === '22P02') {
         return true;
     }
@@ -940,7 +946,7 @@ async function insertContentLocationRows(
 
     for (let i = 0; i < rows.length; i += BATCH_SIZE) {
         const batch = rows.slice(i, i + BATCH_SIZE);
-        
+
         try {
             const affected = await db
                 .insert(contentLocations)
@@ -957,39 +963,23 @@ async function insertContentLocationRows(
                         isCanonical: 0,
                     }))
                 )
-                .onConflictDoUpdate({
-                    target: [
-                        contentLocations.entityType,
-                        contentLocations.entityId,
-                        contentLocations.locationId,
-                    ],
-                    set: {
-                        titleVariant: sql`excluded.title_variant`,
-                        descriptionVariant: sql`excluded.description_variant`,
-                        contentVariant: sql`excluded.content_variant`,
-                        aiContentStatus: sql`excluded.ai_content_status`,
-                        canonicalUrl: sql`excluded.canonical_url`,
-                        isCanonical: sql`excluded.is_canonical`,
-                        isDeleted: sql.raw('0'),
-                        deletedAt: sql.raw('NULL'),
-                        deletedBy: sql.raw('NULL'),
-                        updatedAt: sql`NOW()`,
-                    },
-                    setWhere: eq(contentLocations.isDeleted, 1),
-                })
+                .onConflictDoNothing()
                 .returning({
                     id: contentLocations.id,
                     entityId: contentLocations.entityId,
                     locationId: contentLocations.locationId,
                 });
-            
+
             results.push(...affected);
         } catch (batchError) {
+            const cause = getEffectiveDbError(batchError);
             log.error('Batch insert failed for content_locations', {
                 route: 'localSeoGenerationService.insertContentLocationRows',
                 batchStart: i,
                 batchSize: batch.length,
                 error: batchError instanceof Error ? batchError.message : String(batchError),
+                causeCode: cause?.code ?? 'unknown',
+                causeMessage: cause?.message ?? undefined,
             });
             throw batchError;
         }

@@ -1,9 +1,12 @@
-import { Globe, Sparkles, Trash2, UserCheck } from 'lucide-react';
+import { Globe, Sparkles, Trash2, UserCheck, Settings } from 'lucide-react';
 import type {
     DoctorProcedureLandingPagesReport,
     LocalSeoAiInsights,
     LocalSeoGenerationReport,
 } from '@/services/adminApi';
+import { useState } from 'react';
+import SeoCombinationWizard from '../seo-combinations/SeoCombinationWizard';
+import AuthDebugComponent from '../seo-combinations/AuthDebugComponent';
 
 interface GenerationQueuePanelProps {
     userRole: string | null;
@@ -46,6 +49,8 @@ export default function GenerationQueuePanel({
     onPermanentDeleteAllPages,
     onGenerateDoctorProcedurePages,
 }: GenerationQueuePanelProps) {
+    const [isWizardOpen, setIsWizardOpen] = useState(false);
+    
     const actionsDisabled =
         loading || localSeoGenerating || localSeoDeletingAll || localSeoDeletingAllPermanent || dplpGenerating;
 
@@ -63,12 +68,21 @@ export default function GenerationQueuePanel({
                     {aiInsightsGenerating ? 'Generating…' : 'AI Insights'}
                 </button>
                 <button
+                    onClick={() => setIsWizardOpen(true)}
+                    disabled={actionsDisabled}
+                    className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-gradient-to-r from-[#1D5394]/5 to-[#1D5394]/10 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#1D5394]/10 hover:to-[#1D5394]/20 transition-all"
+                >
+                    <Settings className="w-4 h-4" />
+                    Generate SEO Pages (New)
+                </button>
+                <button
                     onClick={onGenerateAllPages}
                     disabled={actionsDisabled}
-                    className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-[#1D5394]/5 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#1D5394]/10 transition-colors"
+                    title="Legacy: Generate pages using simple location × procedure multiplication"
+                    className="px-3.5 py-2 rounded-full border border-gray-200 bg-gray-50 text-sm text-gray-600 inline-flex items-center gap-2 disabled:opacity-60 hover:bg-gray-100 transition-colors"
                 >
                     <Globe className={`w-4 h-4 ${localSeoGenerating ? 'animate-spin' : ''}`} />
-                    Generate all local SEO pages
+                    Legacy Generate All
                 </button>
                 <button
                     onClick={onDeleteAllPages}
@@ -155,6 +169,19 @@ export default function GenerationQueuePanel({
                     ) : null}
                 </div>
             ) : null}
+
+            {/* SEO Combination Wizard */}
+            <SeoCombinationWizard
+                isOpen={isWizardOpen}
+                onClose={() => setIsWizardOpen(false)}
+                onComplete={(report) => {
+                    // Handle completion - could refresh data or show success message
+                    console.log('SEO generation completed:', report);
+                }}
+            />
+            
+            {/* Auth Debug Component - Temporary for debugging */}
+            <AuthDebugComponent />
         </>
     );
 }

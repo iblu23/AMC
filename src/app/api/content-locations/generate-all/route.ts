@@ -50,12 +50,19 @@ async function POSTHandler(request: NextRequest) {
         );
     } catch (requestError) {
         const errorMessage = requestError instanceof Error ? requestError.message : 'Unknown error';
-        const errorCode = (requestError as { code?: string }).code ?? 'UNKNOWN';
+        // DrizzleQueryError wraps the real pg error in .cause — unwrap it for the real code
+        const cause = (requestError as { cause?: { code?: string; message?: string } }).cause;
+        const errorCode =
+            (requestError as { code?: string }).code ??
+            cause?.code ??
+            'UNKNOWN';
+        const causeMessage = cause?.message;
 
         log.error('Bulk local SEO generation failed', {
             requestId,
             route: '/api/content-locations/generate-all',
             error: errorMessage,
+            causeMessage,
             errorCode,
             stack: requestError instanceof Error ? requestError.stack : undefined,
         });
@@ -85,7 +92,7 @@ async function POSTHandler(request: NextRequest) {
             {
                 success: false,
                 error: userMessage,
-                details: errorMessage,
+                details: causeMessage ?? errorMessage,
                 code: errorCode,
             },
             {

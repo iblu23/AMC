@@ -9,22 +9,20 @@
 
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
+import { pageSeoOverrides as pageSeoOverridesTable } from '@/db/schema';
+import { inArray } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import {
     PAGE_SEO_KEYS,
-    PAGE_SEO_LOCALES,
     createEmptyPageSeoOverride,
+    normalizePageSeoOverride,
     scorePageSeoOverride,
+    type PageSeoKey,
+    type PageSeoLocale,
 } from '@/lib/pageSeoOverrides';
-import { loadPageSeoOverride } from '@/lib/pageSeoOverrides.server';
-import {
-    getAllProcedureSeoEntries,
-    isProcedurePageKey,
-    getProcedureSlugFromPageKey,
-} from '@/lib/procedureSeoCommandCenterIntegration';
-import type { PageSeoKey, PageSeoLocale } from '@/lib/pageSeoOverrides';
+import { getAllProcedureSeoEntries } from '@/lib/procedureSeoCommandCenterIntegration';
 import type { SupportedLocale } from '@/features/seo/types/seoCommandCenter';
 
 export const runtime = 'nodejs';
@@ -64,10 +62,30 @@ async function GETHandler(request: NextRequest) {
     try {
         const pages: CommandCenterPageReference[] = [];
 
-        // Add pillar pages (static routes)
+        // Add pillar pages (static routes) — direct DB query (no cache) for live admin view
         if (!typeFilter || typeFilter === 'all' || typeFilter === 'pillar') {
+            const pillarRows = await db
+                .select()
+                .from(pageSeoOverridesTable)
+                .where(
+                    inArray(pageSeoOverridesTable.pageKey, PAGE_SEO_KEYS as unknown as string[])
+                );
+
+            // Build a lookup map keyed by `${pageKey}:${locale}`
+            const rowMap = new Map<string, typeof pillarRows[number]>();
+            for (const row of pillarRows) {
+                rowMap.set(`${row.pageKey}:${row.locale}`, row);
+            }
+
             for (const pageKey of PAGE_SEO_KEYS) {
-                const override = await loadPageSeoOverride(pageKey, locale);
+                const row = rowMap.get(`${pageKey}:${locale}`);
+                const override = row
+                    ? normalizePageSeoOverride(row, {
+                          pageKey: pageKey as PageSeoKey,
+                          locale: locale as PageSeoLocale,
+                      })
+                    : createEmptyPageSeoOverride(pageKey as PageSeoKey, locale as PageSeoLocale);
+
                 const hasOverride = !!override.titleTag || !!override.metaDescription;
                 const seoScore = override.seoScore ?? scorePageSeoOverride(override);
 

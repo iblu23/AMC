@@ -91,25 +91,35 @@ export default function UnifiedMetadataEditor({
 }: UnifiedMetadataEditorProps) {
     const [activeTab, setActiveTab] = useState<MetadataTab>('core');
     const [data, setData] = useState<UnifiedSeoOverride>(createEmptyOverride(page.key, locale));
-    const [loading, setLoading] = useState(true);
+    const [dirty, setDirty] = useState(false);
     const [saving, setSaving] = useState(false);
     const [aiGenerating, setAiGenerating] = useState(false);
-    const [dirty, setDirty] = useState(false);
+    const [fetchError, setFetchError] = useState<string | null>(null);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
+    const [loading, setLoading] = useState(true);
 
     const fetchOverride = useCallback(async () => {
         setLoading(true);
+        setFetchError(null);
         try {
-            const res = await fetch(`/api/admin/seo-command-center-v3/overrides?pageKey=${page.key}&locale=${locale}`);
-            if (res.ok) {
-                const json = await res.json();
-                if (json.success && json.data) {
-                    setData({ ...createEmptyOverride(page.key, locale), ...json.data });
-                } else {
-                    setData(createEmptyOverride(page.key, locale));
-                }
+            const res = await fetch(
+                `/api/admin/seo-command-center-v3/overrides?pageKey=${page.key}&locale=${locale}`,
+                { credentials: 'include' }
+            );
+            if (!res.ok) {
+                const errText = res.status === 401 ? 'Session expired — please refresh.' : `Failed to load metadata (${res.status})`;
+                setFetchError(errText);
+                setData(createEmptyOverride(page.key, locale));
+                return;
+            }
+            const json = await res.json();
+            if (json.success && json.data) {
+                setData({ ...createEmptyOverride(page.key, locale), ...json.data });
+            } else {
+                setData(createEmptyOverride(page.key, locale));
             }
         } catch {
+            setFetchError('Network error loading metadata');
             setData(createEmptyOverride(page.key, locale));
         } finally {
             setLoading(false);
@@ -319,6 +329,13 @@ export default function UnifiedMetadataEditor({
 
     return (
         <div className="space-y-6 p-6">
+            {fetchError && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    <span>{fetchError}</span>
+                    <button onClick={() => void fetchOverride()} className="ml-auto underline text-xs">Retry</button>
+                </div>
+            )}
             {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#E2E6EA]">
                 <div>

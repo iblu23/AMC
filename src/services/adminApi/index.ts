@@ -4,6 +4,7 @@ import { createNewsModule } from './modules/news';
 import { createPricingModule } from './modules/pricing';
 import { createProceduresModule } from './modules/procedures';
 import { createSeoModule } from './modules/seo';
+import { createSeoCombinationsModule } from './modules/seoCombinations';
 import { createStaffModule } from './modules/staff';
 import type { IntegrationReadinessRequest } from '@/features/procedures/integration/payloadSchemas';
 import type { ProcedureIntegrationResult } from '@/features/procedures/integration/types';
@@ -50,11 +51,13 @@ type NewsModuleMethods = ReturnType<typeof createNewsModule>;
 type PricingModuleMethods = ReturnType<typeof createPricingModule>;
 type ProceduresModuleMethods = ReturnType<typeof createProceduresModule>;
 type SeoModuleMethods = ReturnType<typeof createSeoModule>;
+type SeoCombinationsModuleMethods = ReturnType<typeof createSeoCombinationsModule>;
 type AdminApiModuleMethods = StaffModuleMethods &
     NewsModuleMethods &
     PricingModuleMethods &
     ProceduresModuleMethods &
-    SeoModuleMethods;
+    SeoModuleMethods &
+    SeoCombinationsModuleMethods;
 
 function getApiErrorDetailsSummary(rawDetails: unknown): string | null {
     if (!rawDetails) return null;
@@ -287,7 +290,7 @@ class AdminApiService {
     private readonly inflightCacheRequests = new Map<string, Promise<ApiResponse<unknown>>>();
 
     constructor() {
-        this.token = null;
+        this.token = this.getStoredTokenFromCookies();
         Object.assign(
             this,
             createStaffModule({ request: this.request.bind(this) }),
@@ -300,12 +303,32 @@ class AdminApiService {
             createSeoModule({
                 request: this.request.bind(this),
                 requestWithSWRCache: this.requestWithSWRCache.bind(this),
+            }),
+            createSeoCombinationsModule({
+                request: this.request.bind(this),
             })
         );
     }
 
     private getStoredToken(): string | null {
         return this.token;
+    }
+
+    private getStoredTokenFromCookies(): string | null {
+        if (typeof window === 'undefined') {
+            return null;
+        }
+        
+        // Try to get the admin_access_token cookie
+        const cookies = document.cookie.split(';');
+        for (const cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === 'admin_access_token' && value) {
+                return value;
+            }
+        }
+        
+        return null;
     }
 
     hasClientToken(): boolean {
@@ -394,7 +417,10 @@ class AdminApiService {
     ): Promise<ApiResponse<T>> {
         const headers = buildRequestHeaders(options, this.getStoredToken());
 
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const fullUrl = `${API_BASE_URL}${endpoint}`;
+        console.log('Admin API Request:', { fullUrl, endpoint, hasToken: !!this.getStoredToken() });
+        
+        const response = await fetch(fullUrl, {
             // Admin panel always needs fresh data; prevent the browser from serving
             // year-long cached responses (e.g. /api/procedure-categories returns
             // Cache-Control: public, max-age=31536000, immutable for CDN performance,

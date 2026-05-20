@@ -103,12 +103,13 @@ async function GETHandler(request: NextRequest) {
     }
 
     try {
-        const result = await db.query.pageSeoOverrides.findFirst({
-            where: and(
-                eq(pageSeoOverrides.pageKey, pageKey),
-                eq(pageSeoOverrides.locale, locale)
-            ),
-        });
+        const rows = await db
+            .select()
+            .from(pageSeoOverrides)
+            .where(and(eq(pageSeoOverrides.pageKey, pageKey), eq(pageSeoOverrides.locale, locale)))
+            .limit(1);
+
+        const result = rows[0];
 
         // When no row exists, return null so the editor shows empty (fallback) state
         if (!result) {
@@ -294,12 +295,12 @@ async function POSTHandler(request: NextRequest) {
             updatedBy: auth.user.id,
         };
 
-        const existing = await db.query.pageSeoOverrides.findFirst({
-            where: and(
-                eq(pageSeoOverrides.pageKey, body.pageKey),
-                eq(pageSeoOverrides.locale, body.locale)
-            ),
-        });
+        const existingRows = await db
+            .select({ id: pageSeoOverrides.id })
+            .from(pageSeoOverrides)
+            .where(and(eq(pageSeoOverrides.pageKey, body.pageKey!), eq(pageSeoOverrides.locale, body.locale!)))
+            .limit(1);
+        const existing = existingRows[0];
 
         let result;
         if (existing) {
