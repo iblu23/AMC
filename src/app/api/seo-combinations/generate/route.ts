@@ -4,24 +4,19 @@ import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { seoCombinationEngine } from '@/server/services/seoCombinationEngine';
+import {
+    combinationConfigSchema,
+    type ParsedCombinationConfig,
+} from '@/server/services/seoCombinationConfigSchema';
 import { db } from '@/db/drizzle';
 import { contentLocations, contentTranslations } from '@/db/schema';
 import { z } from 'zod';
 import { buildSeoTranslationResult, SUPPORTED_LANGS } from '@/server/services/seoTranslationService';
 import { sql } from 'drizzle-orm';
 
-const generateConfigSchema = z.object({
-    baseDimension: z.enum(['location', 'procedure', 'doctor']),
-    selectedEntities: z.array(z.number()).min(1),
-    addProcedures: z.boolean(),
-    addLocations: z.boolean(),
-    addDoctors: z.boolean(),
-    batchSize: z.number().min(1).max(100).default(20),
-});
-
 interface GenerationReport {
     generatedAt: string;
-    config: z.infer<typeof generateConfigSchema>;
+    config: ParsedCombinationConfig;
     totalCombinations: number;
     combinationsGenerated: number;
     combinationsSkipped: number;
@@ -50,7 +45,8 @@ async function POSTHandler(request: NextRequest) {
 
     try {
         const body = await request.json();
-        const config = generateConfigSchema.parse(body);
+        const config = combinationConfigSchema.parse(body);
+        const batchSize = config.batchSize ?? 20;
 
         log.info('Starting SEO combination generation', {
             requestId,
@@ -89,7 +85,7 @@ async function POSTHandler(request: NextRequest) {
         };
 
         // Process combinations in batches
-        const BATCH_SIZE = config.batchSize;
+        const BATCH_SIZE = batchSize;
         for (let i = 0; i < combinations.length; i += BATCH_SIZE) {
             const batch = combinations.slice(i, i + BATCH_SIZE);
             

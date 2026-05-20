@@ -13,6 +13,12 @@ export interface CombinationConfig {
     addProcedures: boolean;
     addLocations: boolean;
     addDoctors: boolean;
+    /** Subset of linked procedures when addProcedures is enabled (non-base axis). */
+    selectedProcedures: number[];
+    /** Subset of linked doctors when addDoctors is enabled (non-base axis). */
+    selectedDoctors: number[];
+    /** Subset of linked locations when addLocations is enabled (non-base axis). */
+    selectedLocations: number[];
 }
 
 export interface SeoCombination {

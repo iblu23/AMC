@@ -1331,27 +1331,36 @@ class SeoCombinationEngine {
 
         // Merge optional dimensions (checkboxes only apply to non-base axes)
         if (config.addProcedures && config.baseDimension !== 'procedure') {
-            procedures = await this.getFilteredOptions(
+            const linkedProcedures = await this.getFilteredOptions(
                 'procedure',
                 config.baseDimension,
                 config.selectedEntities
             );
+            procedures = this.filterEntitiesBySelection(
+                linkedProcedures,
+                config.selectedProcedures
+            );
         }
 
         if (config.addLocations && config.baseDimension !== 'location') {
-            locations = await this.getFilteredOptions(
+            const linkedLocations = await this.getFilteredOptions(
                 'location',
                 config.baseDimension,
                 config.selectedEntities
             );
+            locations = this.filterEntitiesBySelection(
+                linkedLocations,
+                config.selectedLocations
+            );
         }
 
         if (config.addDoctors && config.baseDimension !== 'doctor') {
-            doctors = await this.getFilteredOptions(
+            const linkedDoctors = await this.getFilteredOptions(
                 'doctor',
                 config.baseDimension,
                 config.selectedEntities
             );
+            doctors = this.filterEntitiesBySelection(linkedDoctors, config.selectedDoctors);
         }
 
         // Generate combinations based on available entities
@@ -1414,6 +1423,18 @@ class SeoCombinationEngine {
         };
 
         return cartesianProduct(entitySets);
+    }
+
+    private filterEntitiesBySelection(
+        entities: EntityOption[],
+        selectedIds: number[]
+    ): EntityOption[] {
+        if (selectedIds.length === 0) {
+            return [];
+        }
+
+        const selectedIdSet = new Set(selectedIds);
+        return entities.filter((entity) => selectedIdSet.has(entity.id));
     }
 
     private isValidCombination(

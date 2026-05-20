@@ -67,6 +67,9 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
         addProcedures: false,
         addLocations: false,
         addDoctors: false,
+        selectedProcedures: [],
+        selectedDoctors: [],
+        selectedLocations: [],
     });
     const [availableEntities, setAvailableEntities] = useState<
         Record<BaseDimension, EntityOption[]>
@@ -81,7 +84,11 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
     const [generationReport, setGenerationReport] = useState<any>(null);
 
     const fetchEntities = useCallback(
-        async (type: BaseDimension, baseDimension?: BaseDimension, selectedBaseIds?: number[]) => {
+        async (
+            type: BaseDimension,
+            baseDimension?: BaseDimension,
+            selectedBaseIds?: number[]
+        ): Promise<EntityOption[]> => {
             setLoading(true);
             try {
                 const entities = await adminApi.getEntities(
@@ -91,8 +98,10 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
                 );
 
                 setAvailableEntities((prev) => ({ ...prev, [type]: entities }));
+                return entities;
             } catch (error) {
                 console.error('Error fetching entities:', error);
+                return [];
             } finally {
                 setLoading(false);
             }
@@ -123,6 +132,30 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
             !updatedConfig.addProcedures &&
             !updatedConfig.addLocations &&
             !updatedConfig.addDoctors
+        ) {
+            return;
+        }
+
+        if (
+            updatedConfig.addProcedures &&
+            updatedConfig.baseDimension !== 'procedure' &&
+            updatedConfig.selectedProcedures.length === 0
+        ) {
+            return;
+        }
+
+        if (
+            updatedConfig.addDoctors &&
+            updatedConfig.baseDimension !== 'doctor' &&
+            updatedConfig.selectedDoctors.length === 0
+        ) {
+            return;
+        }
+
+        if (
+            updatedConfig.addLocations &&
+            updatedConfig.baseDimension !== 'location' &&
+            updatedConfig.selectedLocations.length === 0
         ) {
             return;
         }
@@ -169,6 +202,9 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
             addProcedures: false,
             addLocations: false,
             addDoctors: false,
+            selectedProcedures: [],
+            selectedDoctors: [],
+            selectedLocations: [],
         });
         setPreview(null);
         setGenerationReport(null);
@@ -533,7 +569,7 @@ function CombinationStep({
         type: BaseDimension,
         baseDimension?: BaseDimension,
         selectedBaseIds?: number[]
-    ) => Promise<void>;
+    ) => Promise<EntityOption[]>;
     loading: boolean;
 }) {
     const baseConfig = DIMENSION_CONFIG[config.baseDimension];
@@ -550,27 +586,70 @@ function CombinationStep({
         BaseDimension
     >;
 
+    const selectionKeyByToggle = {
+        addProcedures: 'selectedProcedures',
+        addLocations: 'selectedLocations',
+        addDoctors: 'selectedDoctors',
+    } as const satisfies Record<
+        'addProcedures' | 'addLocations' | 'addDoctors',
+        keyof Pick<CombinationConfig, 'selectedProcedures' | 'selectedLocations' | 'selectedDoctors'>
+    >;
+
     const handleToggle = async (dimension: 'addProcedures' | 'addLocations' | 'addDoctors') => {
         const enabling = !config[dimension];
-        onConfigChange({ [dimension]: enabling });
+        const selectionKey = selectionKeyByToggle[dimension];
 
-        if (enabling) {
-            await onFetchEntities(
-                typeByToggle[dimension],
-                config.baseDimension,
-                config.selectedEntities
-            );
+        if (!enabling) {
+            onConfigChange({
+                [dimension]: false,
+                [selectionKey]: [],
+            });
+            return;
         }
+
+        onConfigChange({ [dimension]: true });
+
+        const entities = await onFetchEntities(
+            typeByToggle[dimension],
+            config.baseDimension,
+            config.selectedEntities
+        );
+
+        onConfigChange({
+            [dimension]: true,
+            [selectionKey]: entities.map((entity) => entity.id),
+        });
+    };
+
+    const handleSelectionChange = (
+        dimension: 'addProcedures' | 'addLocations' | 'addDoctors',
+        selectedIds: number[]
+    ) => {
+        onConfigChange({ [selectionKeyByToggle[dimension]]: selectedIds });
     };
 
     const dimensionAvailability = (
         dimension: keyof typeof typeByToggle
-    ): { enabled: boolean; count: number } => {
+    ): { enabled: boolean; count: number; selectedCount: number } => {
         const type = typeByToggle[dimension];
+        const selectionKey = selectionKeyByToggle[dimension];
         const enabled = config[dimension];
         const count = enabled ? availableEntities[type].length : 0;
-        return { enabled, count };
+        const selectedCount = enabled ? config[selectionKey].length : 0;
+        return { enabled, count, selectedCount };
     };
+
+    const canContinue =
+        (config.addProcedures || config.addLocations || config.addDoctors) &&
+        (!config.addProcedures ||
+            config.baseDimension === 'procedure' ||
+            config.selectedProcedures.length > 0) &&
+        (!config.addDoctors ||
+            config.baseDimension === 'doctor' ||
+            config.selectedDoctors.length > 0) &&
+        (!config.addLocations ||
+            config.baseDimension === 'location' ||
+            config.selectedLocations.length > 0);
 
     return (
         <div className="space-y-6">
@@ -578,7 +657,8 @@ function CombinationStep({
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Expand Combinations</h3>
                 <p className="text-sm text-gray-600">
                     Choose additional dimensions to combine with your selected{' '}
-                    {baseConfig.label.toLowerCase()}s.
+                    {baseConfig.label.toLowerCase()}s, then pick the specific doctors and
+                    procedures to include.
                 </p>
             </div>
 
@@ -602,105 +682,157 @@ function CombinationStep({
             {/* Combination Options */}
             <div className="space-y-4">
                 {config.baseDimension !== 'procedure' && (
-                    <label className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={config.addProcedures}
-                            onChange={() => handleToggle('addProcedures')}
-                            disabled={loading}
-                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                        />
-                        <div className="ml-3 flex-1">
-                            <div className="flex items-center gap-2">
-                                <Stethoscope className="w-5 h-5 text-purple-600" />
-                                <span className="font-medium text-gray-900">Add Procedures</span>
-                            </div>
-                            <p className="text-sm text-gray-600 mt-1">
-                                Include medical procedures in combinations
-                            </p>
-                            {config.addProcedures ? (
-                                <p
-                                    className={`text-xs mt-1 ${
-                                        dimensionAvailability('addProcedures').count === 0
-                                            ? 'text-amber-700'
-                                            : 'text-gray-500'
-                                    }`}
-                                >
-                                    {dimensionAvailability('addProcedures').count} linked procedure
-                                    {dimensionAvailability('addProcedures').count === 1 ? '' : 's'}{' '}
-                                    available
-                                    {dimensionAvailability('addProcedures').count === 0
-                                        ? ' — assign doctors to procedures and locations in Staff / Procedures, or run Local SEO generation.'
-                                        : ''}
+                    <div className="space-y-3">
+                        <label className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={config.addProcedures}
+                                onChange={() => handleToggle('addProcedures')}
+                                disabled={loading}
+                                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                            />
+                            <div className="ml-3 flex-1">
+                                <div className="flex items-center gap-2">
+                                    <Stethoscope className="w-5 h-5 text-purple-600" />
+                                    <span className="font-medium text-gray-900">Add Procedures</span>
+                                </div>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    Include selected medical procedures in combinations
                                 </p>
-                            ) : null}
-                        </div>
-                    </label>
+                                {config.addProcedures ? (
+                                    <p
+                                        className={`text-xs mt-1 ${
+                                            dimensionAvailability('addProcedures').count === 0
+                                                ? 'text-amber-700'
+                                                : 'text-gray-500'
+                                        }`}
+                                    >
+                                        {dimensionAvailability('addProcedures').selectedCount} of{' '}
+                                        {dimensionAvailability('addProcedures').count} linked
+                                        procedure
+                                        {dimensionAvailability('addProcedures').count === 1
+                                            ? ''
+                                            : 's'}{' '}
+                                        selected
+                                        {dimensionAvailability('addProcedures').count === 0
+                                            ? ' — assign doctors to procedures and locations in Staff / Procedures, or run Local SEO generation.'
+                                            : ''}
+                                    </p>
+                                ) : null}
+                            </div>
+                        </label>
+
+                        {config.addProcedures ? (
+                            <DimensionEntityPicker
+                                dimension="procedure"
+                                entities={availableEntities.procedure}
+                                selectedIds={config.selectedProcedures}
+                                onSelectionChange={(ids) =>
+                                    handleSelectionChange('addProcedures', ids)
+                                }
+                                loading={loading}
+                            />
+                        ) : null}
+                    </div>
                 )}
 
                 {config.baseDimension !== 'location' && (
-                    <label className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={config.addLocations}
-                            onChange={() => handleToggle('addLocations')}
-                            disabled={loading}
-                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                        />
-                        <div className="ml-3 flex-1">
-                            <div className="flex items-center gap-2">
-                                <MapPin className="w-5 h-5 text-blue-600" />
-                                <span className="font-medium text-gray-900">Add Locations</span>
-                            </div>
-                            <p className="text-sm text-gray-600 mt-1">
-                                Include geographic locations in combinations
-                            </p>
-                            {config.addLocations ? (
-                                <p className="text-xs text-gray-500 mt-1">
-                                    {dimensionAvailability('addLocations').count} linked location
-                                    {dimensionAvailability('addLocations').count === 1 ? '' : 's'}{' '}
-                                    available
+                    <div className="space-y-3">
+                        <label className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={config.addLocations}
+                                onChange={() => handleToggle('addLocations')}
+                                disabled={loading}
+                                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                            />
+                            <div className="ml-3 flex-1">
+                                <div className="flex items-center gap-2">
+                                    <MapPin className="w-5 h-5 text-blue-600" />
+                                    <span className="font-medium text-gray-900">Add Locations</span>
+                                </div>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    Include selected geographic locations in combinations
                                 </p>
-                            ) : null}
-                        </div>
-                    </label>
+                                {config.addLocations ? (
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        {dimensionAvailability('addLocations').selectedCount} of{' '}
+                                        {dimensionAvailability('addLocations').count} linked location
+                                        {dimensionAvailability('addLocations').count === 1
+                                            ? ''
+                                            : 's'}{' '}
+                                        selected
+                                    </p>
+                                ) : null}
+                            </div>
+                        </label>
+
+                        {config.addLocations ? (
+                            <DimensionEntityPicker
+                                dimension="location"
+                                entities={availableEntities.location}
+                                selectedIds={config.selectedLocations}
+                                onSelectionChange={(ids) =>
+                                    handleSelectionChange('addLocations', ids)
+                                }
+                                loading={loading}
+                            />
+                        ) : null}
+                    </div>
                 )}
 
                 {config.baseDimension !== 'doctor' && (
-                    <label className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={config.addDoctors}
-                            onChange={() => handleToggle('addDoctors')}
-                            disabled={loading}
-                            className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                        />
-                        <div className="ml-3 flex-1">
-                            <div className="flex items-center gap-2">
-                                <User className="w-5 h-5 text-green-600" />
-                                <span className="font-medium text-gray-900">Add Doctors</span>
-                            </div>
-                            <p className="text-sm text-gray-600 mt-1">
-                                Include specialist doctors in combinations
-                            </p>
-                            {config.addDoctors ? (
-                                <p
-                                    className={`text-xs mt-1 ${
-                                        dimensionAvailability('addDoctors').count === 0
-                                            ? 'text-amber-700'
-                                            : 'text-gray-500'
-                                    }`}
-                                >
-                                    {dimensionAvailability('addDoctors').count} linked doctor
-                                    {dimensionAvailability('addDoctors').count === 1 ? '' : 's'}{' '}
-                                    available
-                                    {dimensionAvailability('addDoctors').count === 0
-                                        ? ' — link doctors to the selected locations in Staff settings or Local SEO.'
-                                        : ''}
+                    <div className="space-y-3">
+                        <label className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={config.addDoctors}
+                                onChange={() => handleToggle('addDoctors')}
+                                disabled={loading}
+                                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                            />
+                            <div className="ml-3 flex-1">
+                                <div className="flex items-center gap-2">
+                                    <User className="w-5 h-5 text-green-600" />
+                                    <span className="font-medium text-gray-900">Add Doctors</span>
+                                </div>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    Include selected specialist doctors in combinations
                                 </p>
-                            ) : null}
-                        </div>
-                    </label>
+                                {config.addDoctors ? (
+                                    <p
+                                        className={`text-xs mt-1 ${
+                                            dimensionAvailability('addDoctors').count === 0
+                                                ? 'text-amber-700'
+                                                : 'text-gray-500'
+                                        }`}
+                                    >
+                                        {dimensionAvailability('addDoctors').selectedCount} of{' '}
+                                        {dimensionAvailability('addDoctors').count} linked doctor
+                                        {dimensionAvailability('addDoctors').count === 1
+                                            ? ''
+                                            : 's'}{' '}
+                                        selected
+                                        {dimensionAvailability('addDoctors').count === 0
+                                            ? ' — link doctors to the selected locations in Staff settings or Local SEO.'
+                                            : ''}
+                                    </p>
+                                ) : null}
+                            </div>
+                        </label>
+
+                        {config.addDoctors ? (
+                            <DimensionEntityPicker
+                                dimension="doctor"
+                                entities={availableEntities.doctor}
+                                selectedIds={config.selectedDoctors}
+                                onSelectionChange={(ids) =>
+                                    handleSelectionChange('addDoctors', ids)
+                                }
+                                loading={loading}
+                            />
+                        ) : null}
+                    </div>
                 )}
             </div>
 
@@ -708,15 +840,120 @@ function CombinationStep({
             <div className="flex justify-end">
                 <button
                     onClick={onPreviewContinue}
-                    disabled={
-                        (!config.addProcedures && !config.addLocations && !config.addDoctors) ||
-                        loading
-                    }
+                    disabled={!canContinue || loading}
                     className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     Preview Combinations
                     <ChevronRight className="w-4 h-4" />
                 </button>
+            </div>
+        </div>
+    );
+}
+
+function DimensionEntityPicker({
+    dimension,
+    entities,
+    selectedIds,
+    onSelectionChange,
+    loading,
+}: {
+    dimension: BaseDimension;
+    entities: EntityOption[];
+    selectedIds: number[];
+    onSelectionChange: (ids: number[]) => void;
+    loading: boolean;
+}) {
+    const [searchTerm, setSearchTerm] = useState('');
+    const config = DIMENSION_CONFIG[dimension];
+
+    const filteredEntities = entities.filter(
+        (entity) =>
+            entity.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            entity.slug.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const toggleEntity = (id: number) => {
+        onSelectionChange(
+            selectedIds.includes(id)
+                ? selectedIds.filter((selectedId) => selectedId !== id)
+                : [...selectedIds, id]
+        );
+    };
+
+    const toggleAll = () => {
+        if (selectedIds.length === filteredEntities.length) {
+            onSelectionChange([]);
+        } else {
+            onSelectionChange(filteredEntities.map((entity) => entity.id));
+        }
+    };
+
+    if (entities.length === 0) {
+        return (
+            <div className="ml-4 rounded-lg border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                No linked {config.label.toLowerCase()}s available for the current selection.
+            </div>
+        );
+    }
+
+    return (
+        <div className="ml-4 space-y-3 rounded-lg border border-gray-200 bg-gray-50/70 p-4">
+            <div className="flex items-center justify-between gap-3">
+                <div>
+                    <h5 className="text-sm font-medium text-gray-900">
+                        Select {config.label}s to combine
+                    </h5>
+                    <p className="text-xs text-gray-600 mt-0.5">
+                        Only checked {config.label.toLowerCase()}s will be included in page
+                        generation.
+                    </p>
+                </div>
+                <span className="text-xs text-gray-500 whitespace-nowrap">
+                    {selectedIds.length} of {filteredEntities.length} selected
+                </span>
+            </div>
+
+            <input
+                type="text"
+                placeholder={`Search ${config.label.toLowerCase()}s...`}
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+
+            <div className="flex justify-end">
+                <button
+                    type="button"
+                    onClick={toggleAll}
+                    disabled={loading || filteredEntities.length === 0}
+                    className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
+                >
+                    {selectedIds.length === filteredEntities.length ? 'Deselect All' : 'Select All'}
+                </button>
+            </div>
+
+            <div className="max-h-48 overflow-y-auto space-y-1 border border-gray-200 rounded-lg bg-white p-2">
+                {filteredEntities.map((entity) => (
+                    <label
+                        key={entity.id}
+                        className="flex items-center p-2 rounded-md hover:bg-gray-50 cursor-pointer"
+                    >
+                        <input
+                            type="checkbox"
+                            checked={selectedIds.includes(entity.id)}
+                            onChange={() => toggleEntity(entity.id)}
+                            disabled={loading}
+                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <div className="ml-3 flex-1 min-w-0">
+                            <div className="text-sm font-medium text-gray-900 truncate">
+                                {entity.name}
+                            </div>
+                            <div className="text-xs text-gray-500 truncate">/{entity.slug}</div>
+                        </div>
+                    </label>
+                ))}
             </div>
         </div>
     );

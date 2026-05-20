@@ -3,15 +3,8 @@ import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { seoCombinationEngine } from '@/server/services/seoCombinationEngine';
+import { combinationConfigSchema } from '@/server/services/seoCombinationConfigSchema';
 import { z } from 'zod';
-
-const previewConfigSchema = z.object({
-    baseDimension: z.enum(['location', 'procedure', 'doctor']),
-    selectedEntities: z.array(z.number()).min(1),
-    addProcedures: z.boolean(),
-    addLocations: z.boolean(),
-    addDoctors: z.boolean(),
-});
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +19,7 @@ async function POSTHandler(request: NextRequest) {
 
     try {
         const body = await request.json();
-        const config = previewConfigSchema.parse(body);
+        const config = combinationConfigSchema.parse(body);
 
         const preview = await seoCombinationEngine.previewCombinations(config);
 
