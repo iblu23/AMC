@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { buildStaffSitemapXml } from '../sitemap-shared';
-import { loadCustomSitemapXml } from '@/lib/globalSeoConfig.server';
+import { log } from '@/lib/logger';
+import { resolveSitemapBody, SITEMAP_XML_HEADERS } from '@/lib/sitemapServe';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,18 +11,29 @@ const EMPTY_XML =
 
 export async function GET() {
     try {
-        const custom = await loadCustomSitemapXml('staff-sitemap');
-        const xml = custom?.xml ?? (await buildStaffSitemapXml());
+        const { xml, source, rejectedCustomOverride } = await resolveSitemapBody(
+            'staff-sitemap',
+            buildStaffSitemapXml
+        );
+
+        if (rejectedCustomOverride) {
+            log.warn('Rejected invalid staff-sitemap custom override; serving generated XML', {
+                route: '/staff-sitemap.xml',
+            });
+        }
+
         return new NextResponse(xml, {
             headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
+                ...SITEMAP_XML_HEADERS,
                 'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+                'X-Sitemap-Source': source,
             },
         });
-    } catch {
+    } catch (error) {
+        log.error('staff-sitemap generation failed', { route: '/staff-sitemap.xml', error });
         return new NextResponse(EMPTY_XML, {
             headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
+                ...SITEMAP_XML_HEADERS,
                 'Cache-Control': 'no-store',
             },
         });

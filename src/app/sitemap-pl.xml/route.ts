@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { buildLocaleSitemapXml } from '../sitemap-shared';
-import { loadCustomSitemapXml } from '@/lib/globalSeoConfig.server';
+import { log } from '@/lib/logger';
+import { resolveSitemapBody, SITEMAP_XML_HEADERS } from '@/lib/sitemapServe';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,20 +11,24 @@ const EMPTY_XML =
 
 export async function GET() {
     try {
-        const custom = await loadCustomSitemapXml('pl');
-        const xml = custom?.xml ?? (await buildLocaleSitemapXml('pl'));
+        const { xml, rejectedCustomOverride } = await resolveSitemapBody('pl', () =>
+            buildLocaleSitemapXml('pl')
+        );
+        if (rejectedCustomOverride) {
+            log.warn('Rejected invalid pl sitemap custom override; serving generated XML', {
+                route: '/sitemap-pl.xml',
+            });
+        }
         return new NextResponse(xml, {
             headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
+                ...SITEMAP_XML_HEADERS,
                 'Cache-Control': 'public, max-age=3600, s-maxage=3600',
             },
         });
-    } catch {
+    } catch (error) {
+        log.error('sitemap-pl generation failed', { route: '/sitemap-pl.xml', error });
         return new NextResponse(EMPTY_XML, {
-            headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
-                'Cache-Control': 'no-store',
-            },
+            headers: { ...SITEMAP_XML_HEADERS, 'Cache-Control': 'no-store' },
         });
     }
 }

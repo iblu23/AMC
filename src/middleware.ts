@@ -79,7 +79,8 @@ function detectLocale(request: NextRequest): Locale {
 
 const STATIC_FILE_PATTERN =
     /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|mp4|mp3|pdf)$/i;
-const SITEMAP_FILE_PATTERN = /^\/sitemap(?:-[a-z]{2}|-international)?\.xml$/i;
+const SITEMAP_FILE_PATTERN =
+    /^\/(?:(?:sitemap(?:-[a-z]{2}|-international)?|(?:procedures|staff|image|news|video|local-seo)-sitemap)\.xml|local-seo-sitemap\/\d+\.xml)$/i;
 
 function appendRequestOverrideHeaders(
     response: NextResponse,
@@ -380,6 +381,13 @@ function isPublicSemiDynamicPath(pathname: string): boolean {
         pathname === '/sitemap-pl.xml' ||
         pathname === '/sitemap-de.xml' ||
         pathname === '/sitemap-international.xml' ||
+        pathname === '/procedures-sitemap.xml' ||
+        pathname === '/staff-sitemap.xml' ||
+        pathname === '/image-sitemap.xml' ||
+        pathname === '/news-sitemap.xml' ||
+        pathname === '/video-sitemap.xml' ||
+        pathname === '/local-seo-sitemap.xml' ||
+        pathname.startsWith('/local-seo-sitemap/') ||
         pathname === '/robots.txt' ||
         pathname === '/manifest.json' ||
         pathname === '/sw.js' ||

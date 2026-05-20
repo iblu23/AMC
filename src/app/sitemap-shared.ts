@@ -844,7 +844,7 @@ export async function buildProceduresSitemapXml(): Promise<string> {
         const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
         const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
         const internalPath = `/procedures/${row.slug}`;
-        const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+        const loc = xmlEscape(buildLocalizedAbsoluteUrl(internalPath, 'pl'));
         const hreflang = buildSitemapHreflangXml(internalPath);
         return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${hreflang}\n  </url>`;
     });
@@ -868,12 +868,12 @@ export async function buildProceduresSitemapXml(): Promise<string> {
     const locationEntries = eligibleLocations.map((row) => {
         const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
         const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
-        const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+        const loc = xmlEscape(buildLocalizedAbsoluteUrl(internalPath, 'pl'));
         const hreflang = buildSitemapHreflangXml(internalPath);
         return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n${hreflang}\n  </url>`;
     });
 
-    const indexLoc = buildLocalizedAbsoluteUrl('/procedures', 'pl');
+    const indexLoc = xmlEscape(buildLocalizedAbsoluteUrl('/procedures', 'pl'));
     const indexHreflang = buildSitemapHreflangXml('/procedures');
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url>\n    <loc>${indexLoc}</loc>\n    <lastmod>${staticLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.95</priority>\n${indexHreflang}\n  </url>\n${procedureEntries.join('\n')}\n${locationEntries.join('\n')}\n</urlset>`;
@@ -914,14 +914,14 @@ export async function buildStaffSitemapXml(): Promise<string> {
         const slug = String(row.slug);
         const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
         const internalPath = `/team/${slug}`;
-        const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+        const loc = xmlEscape(buildLocalizedAbsoluteUrl(internalPath, 'pl'));
         const hreflang = buildSitemapHreflangXml(internalPath);
         return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n${hreflang}\n  </url>`;
     });
 
     const staticLastmod =
         process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
-    const indexLoc = buildLocalizedAbsoluteUrl('/team', 'pl');
+    const indexLoc = xmlEscape(buildLocalizedAbsoluteUrl('/team', 'pl'));
     const indexHreflang = buildSitemapHreflangXml('/team');
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url>\n    <loc>${indexLoc}</loc>\n    <lastmod>${staticLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.95</priority>\n${indexHreflang}\n  </url>\n${staffEntries.join('\n')}\n</urlset>`;

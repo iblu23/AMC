@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { buildProceduresSitemapXml } from '../sitemap-shared';
-import { loadCustomSitemapXml } from '@/lib/globalSeoConfig.server';
+import { log } from '@/lib/logger';
+import { resolveSitemapBody, SITEMAP_XML_HEADERS } from '@/lib/sitemapServe';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,18 +11,29 @@ const EMPTY_XML =
 
 export async function GET() {
     try {
-        const custom = await loadCustomSitemapXml('procedures-sitemap');
-        const xml = custom?.xml ?? (await buildProceduresSitemapXml());
+        const { xml, source, rejectedCustomOverride } = await resolveSitemapBody(
+            'procedures-sitemap',
+            buildProceduresSitemapXml
+        );
+
+        if (rejectedCustomOverride) {
+            log.warn('Rejected invalid procedures-sitemap custom override; serving generated XML', {
+                route: '/procedures-sitemap.xml',
+            });
+        }
+
         return new NextResponse(xml, {
             headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
+                ...SITEMAP_XML_HEADERS,
                 'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+                'X-Sitemap-Source': source,
             },
         });
-    } catch {
+    } catch (error) {
+        log.error('procedures-sitemap generation failed', { route: '/procedures-sitemap.xml', error });
         return new NextResponse(EMPTY_XML, {
             headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
+                ...SITEMAP_XML_HEADERS,
                 'Cache-Control': 'no-store',
             },
         });

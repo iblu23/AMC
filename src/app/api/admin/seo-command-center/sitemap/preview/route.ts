@@ -14,7 +14,11 @@ import {
     buildNewsSitemapXml,
     buildImageSitemapXml,
     buildVideoSitemapXml,
+    buildProceduresSitemapXml,
+    buildStaffSitemapXml,
 } from '@/app/sitemap-shared';
+import { looksLikeFlattenedSitemapText } from '@/lib/sitemapFormat';
+import { isServeableSitemapXml } from '@/lib/sitemapServe';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +30,8 @@ const ALLOWED_SEGMENTS = new Set([
     'pl',
     'en',
     'de',
+    'procedures-sitemap',
+    'staff-sitemap',
     'news-sitemap',
     'image-sitemap',
     'video-sitemap',
@@ -38,6 +44,8 @@ async function generateXmlForSegment(segment: string): Promise<string> {
     if (segment === 'news-sitemap') return buildNewsSitemapXml();
     if (segment === 'image-sitemap') return buildImageSitemapXml();
     if (segment === 'video-sitemap') return buildVideoSitemapXml();
+    if (segment === 'procedures-sitemap') return buildProceduresSitemapXml();
+    if (segment === 'staff-sitemap') return buildStaffSitemapXml();
     throw new Error(`Unsupported segment: ${segment}`);
 }
 
@@ -93,8 +101,17 @@ async function PUTHandler(request: NextRequest) {
     if (typeof xml !== 'string' || xml.trim().length === 0) {
         return error('xml must be a non-empty string', 400);
     }
+    if (looksLikeFlattenedSitemapText(xml)) {
+        return error(
+            'xml looks like flattened plain text (URL + date + frequency + priority). Paste valid <urlset> XML instead.',
+            400
+        );
+    }
     if (!xml.trim().startsWith('<?xml') && !xml.trim().startsWith('<urlset')) {
         return error('xml must start with <?xml or <urlset', 400);
+    }
+    if (!isServeableSitemapXml(xml)) {
+        return error('xml failed sitemap validation (malformed or empty urlset)', 400);
     }
 
     try {

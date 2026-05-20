@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { buildNewsSitemapXml } from '../sitemap-shared';
-import { loadCustomSitemapXml } from '@/lib/globalSeoConfig.server';
+import { log } from '@/lib/logger';
+import { resolveSitemapBody, SITEMAP_XML_HEADERS } from '@/lib/sitemapServe';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,20 +12,23 @@ const EMPTY_XML =
 
 export async function GET() {
     try {
-        const custom = await loadCustomSitemapXml('news-sitemap');
-        const xml = custom?.xml ?? (await buildNewsSitemapXml());
+        const { xml, rejectedCustomOverride } = await resolveSitemapBody(
+            'news-sitemap',
+            buildNewsSitemapXml
+        );
+        if (rejectedCustomOverride) {
+            log.warn('Rejected invalid news-sitemap custom override', { route: '/news-sitemap.xml' });
+        }
         return new NextResponse(xml, {
             headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
+                ...SITEMAP_XML_HEADERS,
                 'Cache-Control': 'public, max-age=1800, s-maxage=1800',
             },
         });
-    } catch {
+    } catch (error) {
+        log.error('news-sitemap generation failed', { route: '/news-sitemap.xml', error });
         return new NextResponse(EMPTY_XML, {
-            headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
-                'Cache-Control': 'no-store',
-            },
+            headers: { ...SITEMAP_XML_HEADERS, 'Cache-Control': 'no-store' },
         });
     }
 }
