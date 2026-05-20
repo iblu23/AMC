@@ -8,7 +8,6 @@ import AccommodationRecoverySection from './AccommodationRecoverySection';
 import InternationalFAQSection from './InternationalFAQSection';
 import InternationalGalleryGridCarousel from './InternationalGalleryGridCarousel';
 import { COUNTRY_CONFIG, CLINIC_INFO, type CountryCode } from './internationalData';
-import { CostComparisonWidget } from '@/components/medical-travel/CostComparisonWidget';
 import type { InternationalShowcasePricingRow } from './internationalPricingShowcase.types';
 
 interface SatellitePageClientProps {
@@ -41,12 +40,6 @@ export default function SatellitePageClient({
                 ]}
                 countryFlag={config.flagEmoji}
             />
-
-            <section className="relative py-10 md:py-12 overflow-hidden bg-transparent">
-                <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-                    <CostComparisonWidget forceRender defaultProcedureType="rhinoplasty" />
-                </div>
-            </section>
 
             <InternationalGalleryGridCarousel country={country} />
 

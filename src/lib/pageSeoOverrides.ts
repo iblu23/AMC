@@ -41,7 +41,6 @@ export const PAGE_SEO_KEYS = [
     'konsultacja',
     'cennik',
     'booking',
-    'medical-travel',
     'international-plastic-surgery-poland',
     'plastic-surgery-germany-patients',
     'plastic-surgery-uk-patients',

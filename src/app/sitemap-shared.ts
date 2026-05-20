@@ -455,14 +455,6 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
             'monthly',
             buildSitemapHreflangXml('/galeria')
         ),
-        urlTag(
-            siteUrl,
-            toLocalePrefixedPath('/medical-travel', locale),
-            staticLastmod,
-            '0.85',
-            'weekly',
-            buildSitemapHreflangXml('/medical-travel')
-        ),
         // International satellite pages — live at [locale]/(marketing)/, covered per locale.
         // Removed from internationalMarkets.ts where they pointed to non-existent root URLs.
         urlTag(

@@ -170,7 +170,7 @@ export function buildMedicalClinicSchema(nap?: ClinicNap): JsonLd {
             '@type': 'MedicalTherapy',
             name: specialty,
         })),
-        // availableLanguage is critical for medical-travel SEO
+        // availableLanguage is critical for international patient SEO
         availableLanguage: ['Polish', 'English', 'German'],
     };
 }
@@ -272,7 +272,7 @@ export function buildPhysicianSchema(doctor: DoctorProfile, nap?: ClinicNap): Js
         };
     }
 
-    // availableLanguage is critical for medical-travel SEO
+    // availableLanguage is critical for international patient SEO
     if (doctor.languages?.length) {
         schema.availableLanguage = doctor.languages;
     }
@@ -382,7 +382,7 @@ export interface ProcedurePreparationData {
 
 /**
  * Build HowTo schema for procedure preparation instructions.
- * Critical for medical-travel SEO - helps international patients
+ * Critical for international patient SEO
  * understand what they need to do before traveling for surgery.
  *
  * @see https://schema.org/HowTo

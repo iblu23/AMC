@@ -321,8 +321,7 @@ function getEndpointCategory(pathname: string): string {
     if (pathname.startsWith('/api/staff/')) return 'staff';
     if (
         pathname.startsWith('/api/contact') ||
-        pathname.startsWith('/api/bookings/consultation') ||
-        pathname.startsWith('/api/medical-travel/dossier/email')
+        pathname.startsWith('/api/bookings/consultation')
     ) {
         return 'forms';
     }

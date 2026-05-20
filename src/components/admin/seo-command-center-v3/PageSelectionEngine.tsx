@@ -74,7 +74,6 @@ const STATIC_MARKETING_PAGES: PageReference[] = [
     { key: 'zespol', type: 'staff', label: 'Zespół (lista)', path: '/zespol', hasDynamicRoutes: true },
     { key: 'aktualnosci', type: 'news', label: 'Aktualności (lista)', path: '/aktualnosci', hasDynamicRoutes: true },
     { key: 'booking', type: 'marketing', label: 'Rezerwacja', path: '/rezerwacja', hasDynamicRoutes: false },
-    { key: 'medical-travel', type: 'landing', label: 'Medical Travel', path: '/medical-travel', hasDynamicRoutes: false },
     { key: 'international-plastic-surgery-poland', type: 'country_market', label: 'International (Poland)', path: '/international-plastic-surgery-poland', hasDynamicRoutes: false },
     { key: 'plastic-surgery-germany-patients', type: 'country_market', label: 'Germany Patients', path: '/plastic-surgery-germany-patients', hasDynamicRoutes: false },
     { key: 'plastic-surgery-uk-patients', type: 'country_market', label: 'UK Patients', path: '/plastic-surgery-uk-patients', hasDynamicRoutes: false },

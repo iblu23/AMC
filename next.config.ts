@@ -632,6 +632,16 @@ const nextConfig: NextConfig = {
                 destination: '/:locale/konsultacja',
                 permanent: true,
             },
+            {
+                source: '/:locale(pl|en|de)/medical-travel',
+                destination: '/:locale/international-plastic-surgery-poland',
+                permanent: true,
+            },
+            {
+                source: '/:locale(pl|en|de)/medical-travel/:path*',
+                destination: '/:locale/international-plastic-surgery-poland',
+                permanent: true,
+            },
             { source: '/pl/patients', destination: '/pl/dla-pacjentow', permanent: true },
             {
                 source: '/pl/patients/:path+',

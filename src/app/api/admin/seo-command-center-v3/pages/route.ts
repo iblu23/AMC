@@ -185,7 +185,6 @@ function getPillarPageLabel(key: string): string {
         konsultacja: 'Konsultacja',
         cennik: 'Cennik',
         booking: 'Rezerwacja',
-        'medical-travel': 'Medical Travel',
         'international-plastic-surgery-poland': 'International Patients',
         'plastic-surgery-germany-patients': 'German Patients',
         'plastic-surgery-uk-patients': 'UK Patients',

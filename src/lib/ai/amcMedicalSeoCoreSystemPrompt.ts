@@ -508,7 +508,6 @@ Routes:
 - /plastic-surgery-germany-patients
 - /plastic-surgery-uk-patients
 - /plastic-surgery-usa-patients
-- /medical-travel
 
 Purpose:
 Medical tourism and international acquisition.

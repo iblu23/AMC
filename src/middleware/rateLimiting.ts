@@ -133,14 +133,6 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         authenticatedWriteLimit: 12,
         windowMs: 60_000,
     },
-    '/api/medical-travel/dossier/email': {
-        readLimit: 5,
-        writeLimit: 5,
-        authenticatedReadLimit: 16,
-        authenticatedWriteLimit: 8,
-        windowMs: 60_000,
-    },
-
     // ── Authentication — 10 req/min per IP ────────────────────────────
     '/api/auth/login': {
         readLimit: 10,
@@ -166,14 +158,6 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         windowMs: 60_000,
     },
 
-    // ── Travel / maps ─────────────────────────────────────────────────
-    '/api/medical-travel/maps/route-estimate': {
-        readLimit: 15,
-        writeLimit: 5,
-        authenticatedReadLimit: 30,
-        authenticatedWriteLimit: 10,
-        windowMs: 60_000,
-    },
     '/api/visits': {
         readLimit: 25,
         writeLimit: 12,
@@ -770,8 +754,7 @@ function getEndpointCategory(pathname: string): string {
     if (pathname.startsWith('/api/staff/')) return 'staff';
     if (
         pathname.startsWith('/api/contact') ||
-        pathname.startsWith('/api/bookings/consultation') ||
-        pathname.startsWith('/api/medical-travel/dossier/email')
+        pathname.startsWith('/api/bookings/consultation')
     ) {
         return 'forms';
     }

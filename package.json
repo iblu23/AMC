@@ -136,7 +136,7 @@
         "runtime:bootstrap:legacy": "python3 scripts/bootstrap-standalone-runtime.py --profile legacy",
         "skills:embed": "python3 scripts/update-skill-embeddings.py",
         "analytics:segments": "node scripts/ci/vercel-segmented-dashboard.mjs",
-        "test:analytics-platform": "vitest run src/app/api/visits/route.test.ts src/app/api/medical-travel/dossier/email/route.test.ts",
+        "test:analytics-platform": "vitest run src/app/api/visits/route.test.ts",
         "assets:optimize": "node tools/assets/cli.mjs optimize",
         "assets:audit": "node tools/assets/cli.mjs audit",
         "assets:dry-run": "node tools/assets/cli.mjs optimize --dry-run",

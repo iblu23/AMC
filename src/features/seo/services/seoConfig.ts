@@ -39,7 +39,7 @@ export interface DoctorProfile {
     medicalLicense?: string;
     image?: string;
     externalUrl?: string;
-    /** Languages spoken by the doctor - critical for medical-travel SEO */
+    /** Languages spoken by the doctor - critical for international patient SEO */
     languages?: string[];
 }
 

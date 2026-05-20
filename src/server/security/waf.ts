@@ -110,7 +110,6 @@ const HIGH_RISK_COUNTRIES = new Set(['CN', 'RU', 'KP']);
 const BOT_PROTECTED_PREFIXES = [
     '/api/patients',
     '/api/bookings',
-    '/api/medical-travel/dossier',
     '/api/medieval-travel',
 ];
 
@@ -124,7 +123,6 @@ const GEO_BLOCK_EXEMPT_PREFIXES = [
 const ENDPOINT_RATE_RULES: EndpointRateRule[] = [
     { id: 'ehr-patients', prefix: '/api/patients', limit: 45, windowMs: 60_000 },
     { id: 'ehr-bookings', prefix: '/api/bookings', limit: 80, windowMs: 60_000 },
-    { id: 'ehr-dossier', prefix: '/api/medical-travel/dossier', limit: 20, windowMs: 60_000 },
 ];
 
 const HTTP_FLOOD_RULES: HttpFloodRule[] = [

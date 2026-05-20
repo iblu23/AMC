@@ -957,7 +957,13 @@
             "available": "Verfügbar",
             "selectPrompt": "Wählen Sie einen Termin zum Fortfahren",
             "continue": "Weiter",
-            "weekdays": ["Mo", "Di", "Mi", "Do", "Fr"],
+            "weekdays": [
+                "Mo",
+                "Di",
+                "Mi",
+                "Do",
+                "Fr"
+            ],
             "changeSpecialist": "Spezialisten ändern",
             "noAvailableDates": "Keine verfügbaren Termine für den ausgewählten Tag"
         },
@@ -1482,165 +1488,6 @@
             "cookiePolicyLink": "Siehe auch unsere Cookie-Richtlinie"
         }
     },
-    "medicalTravel": {
-        "hero": {
-            "tag": "Internationale Patientendienste",
-            "title": "Medizinische Reisekoordination",
-            "subtitle": "KI-gestützte Premium-Gesundheitskoordination für anspruchsvolle internationale Patienten. Von der medizinischen Bewertung bis zur Genesung — jedes Detail mit Präzision kuratiert."
-        },
-        "wizard": {
-            "phaseNavigation": "Phasen der Reiseplanung",
-            "completed": "abgeschlossen",
-            "current": "aktueller Schritt",
-            "upcoming": "bevorstehend",
-            "processing": "Verarbeitung",
-            "back": "Zurück",
-            "continue": "Weiter",
-            "generateDossier": "Reisedossier Erstellen"
-        },
-        "phases": {
-            "medical-assessment": {
-                "title": "Medizinische Bewertung",
-                "short": "Bewertung",
-                "subtitle": "Definieren Sie Ihre Behandlungsanforderungen und Krankengeschichte",
-                "primaryProcedure": "Haupteingriff",
-                "medicalHistory": "Krankengeschichte"
-            },
-            "destination-selection": {
-                "title": "Klinikauswahl",
-                "short": "Klinik",
-                "subtitle": "Wählen Sie Ihre akkreditierte medizinische Einrichtung und Ihren Arzt",
-                "noResults": "Keine Kliniken entsprechen Ihren Suchkriterien"
-            },
-            "temporal-planning": {
-                "title": "Zeitplanung",
-                "short": "Termine",
-                "subtitle": "Planen Sie Ihren Behandlungszeitplan und Nachsorgetermine",
-                "preferredDates": "Bevorzugte Reisedaten",
-                "stayDuration": "Vor- und Nachoperativer Aufenthalt",
-                "followUpSchedule": "Empfohlener Nachsorgeplan",
-                "schedulingNote": "Die endgültige Terminplanung wird nach medizinischer Freigabe und Verfügbarkeitsprüfung des Arztes bestätigt."
-            },
-            "mobility-mapping": {
-                "title": "Mobilität & Transport",
-                "short": "Transport",
-                "subtitle": "Konfigurieren Sie Premium-Transport, Unterkunft und Barrierefreiheit",
-                "flightClass": "Flugklasse",
-                "groundTransport": "Bevorzugter Bodentransport",
-                "accessibilityNeeds": "Unterkunfts- und Barrierefreiheitsanforderungen",
-                "clearanceNote": "Die medizinische Flugtauglichkeit wird nach dem Eingriff bewertet. Die Rückflugplanung beinhaltet Pufferzeit gemäß ärztlicher Empfehlung."
-            },
-            "recovery-timeline": {
-                "title": "Genesungszeitplan",
-                "short": "Genesung",
-                "subtitle": "Überprüfen Sie Ihren postoperativen Genesungsplan und Notfallprotokolle",
-                "recoveryPhases": "Genesungsphasen",
-                "emergencyContacts": "Notfallkontakte",
-                "dossierReady": "Bereit zur Erstellung Ihres Reisedossiers",
-                "dossierDescription": "Ihr umfassender medizinischer Reiseplan umfasst Flugrouten, Unterkunftsdetails, Behandlungszeitplan, Genesungsprotokolle, Kostenaufstellungen und Packempfehlungen."
-            }
-        },
-        "fields": {
-            "procedureName": "Eingriffname",
-            "procedureNamePlaceholder": "z.B. Rhinoplastik, Brustvergrößerung",
-            "category": "Kategorie",
-            "selectCategory": "Eingriffsategorie wählen",
-            "complexity": "Komplexitätsstufe",
-            "selectComplexity": "Komplexität wählen",
-            "urgencyLevel": "Dringlichkeitsstufe",
-            "medicalHistorySummary": "Zusammenfassung der Krankengeschichte",
-            "medicalHistoryPlaceholder": "Relevante Krankengeschichte, Vorerkrankungen, Allergien...",
-            "currentSymptoms": "Aktuelle Symptome / Anliegen",
-            "currentSymptomsPlaceholder": "Beschreiben Sie Ihre aktuellen Symptome oder ästhetischen Anliegen...",
-            "searchClinics": "Kliniken Suchen",
-            "searchClinicsPlaceholder": "Nach Name, Stadt, Land oder Fachgebiet suchen...",
-            "arrivalDate": "Bevorzugte Ankunft",
-            "departureDate": "Bevorzugte Abreise",
-            "preOpDays": "Tage Vor OP",
-            "preOpDaysHelp": "Tage vor der Operation für Untersuchungen",
-            "postOpDays": "Tage Nach OP",
-            "postOpDaysHelp": "Genesungstage vor Reisefreigabe",
-            "totalDays": "Gesamttage",
-            "localEmergencyNumber": "Lokale Notrufnummer",
-            "clinicEmergencyLine": "Klinik-Notfallnummer",
-            "coordinatorPhone": "Reisekoordinator",
-            "insuranceEmergencyLine": "Versicherungs-Notfallnummer"
-        },
-        "labels": {
-            "elite": "Elite",
-            "partner": "Partner",
-            "verified": "Verifiziert",
-            "reviews": "Bewertungen",
-            "min": "Min",
-            "day": "Tag",
-            "activities": "Aktivitäten",
-            "warningSignals": "Warnsignale"
-        },
-        "privacy": {
-            "encryptionNotice": "Alle medizinischen Informationen werden mit AES-256 verschlüsselt und HIPAA- und DSGVO-konform gespeichert. Ihre Daten werden niemals ohne ausdrückliche Zustimmung weitergegeben."
-        },
-        "chat": {
-            "title": "Medizinischer Reise-Concierge",
-            "encrypted": "Ende-zu-Ende-verschlüsselt",
-            "openChat": "Medizinischen Reise-Concierge-Chat öffnen",
-            "close": "Chat schließen",
-            "placeholder": "Fragen Sie nach Eingriffen, Reisen, Genesung...",
-            "inputLabel": "Nachricht eingeben",
-            "send": "Nachricht senden"
-        },
-        "dossier": {
-            "title": "Ihr Reisedossier",
-            "subtitle": "Umfassender medizinischer Reiseplan, maßgeschneidert für Ihre Anforderungen",
-            "generated": "Dossier Erstellt",
-            "procedurePending": "Auswahl ausstehend",
-            "clinicPending": "Auswahl ausstehend",
-            "downloadPdf": "PDF Herunterladen",
-            "emailDossier": "Per E-Mail Senden",
-            "shareableLink": "Teilbarer Link",
-            "sections": {
-                "medical": "Medizinische Zusammenfassung",
-                "destination": "Zielort",
-                "schedule": "Zeitplan",
-                "flights": "Flugplan",
-                "accommodation": "Unterkunft",
-                "transport": "Bodentransport",
-                "carbon": "Umweltauswirkungen",
-                "budget": "Budgetübersicht",
-                "packing": "Packempfehlungen"
-            },
-            "procedure": "Eingriff",
-            "complexity": "Komplexität",
-            "urgency": "Dringlichkeit",
-            "clinic": "Klinik",
-            "location": "Standort",
-            "accreditation": "Akkreditierung",
-            "arrival": "Ankunft",
-            "departure": "Abreise",
-            "preOpDays": "Tage Vor OP",
-            "postOpDays": "Tage Nach OP",
-            "cabinClass": "Kabinenklasse",
-            "cost": "Geschätzte Kosten",
-            "property": "Objekttyp",
-            "luxuryRecovery": "5-Sterne-Genesungssuite (innerhalb 15 Min zur Klinik)",
-            "vehicleType": "Fahrzeugtyp",
-            "totalEmissions": "Gesamt CO₂e",
-            "offsetCost": "Kompensationskosten",
-            "offsetProvider": "Kompensationsanbieter",
-            "costLabels": {
-                "medical": "Medizinisch & Chirurgisch",
-                "flights": "Flüge",
-                "accommodation": "Unterkunft",
-                "transport": "Bodentransport",
-                "concierge": "Concierge-Dienste",
-                "insurance": "Reiseversicherung",
-                "carbonOffset": "CO₂-Kompensation",
-                "subtotal": "Zwischensumme",
-                "taxes": "Steuern & Gebühren",
-                "total": "Gesamt",
-                "localCurrency": "Gegenwert (Lokal)"
-            }
-        }
-    },
     "termsOfUse": {
         "title": "Nutzungsbedingungen",
         "lastUpdated": "Letzte Aktualisierung: März 2026",
@@ -1873,10 +1720,10 @@
         "headerTag": "Behandlungsprofil",
         "loadingMedia": "Medien werden geladen...",
         "sections": {
-            "overview": "\u00dcbersicht",
+            "overview": "Übersicht",
             "details": "Details",
             "safety": "Sicherheit",
-            "additional": "Zus\u00e4tzlich",
+            "additional": "Zusätzlich",
             "clinicalContent": "Klinischer Inhalt"
         },
         "labels": {
@@ -1888,9 +1735,9 @@
             "contraindications": "Kontraindikationen",
             "sideEffects": "Nebenwirkungen",
             "notes": "Hinweise",
-            "assignedDoctors": "Zugewiesene \u00c4rzte",
+            "assignedDoctors": "Zugewiesene Ärzte",
             "faq": "FAQ",
-            "media": "Zugeh\u00f6rige Medien",
+            "media": "Zugehörige Medien",
             "structuredSectionKicker": "Klinische Details"
         },
         "structured": {
@@ -1903,13 +1750,13 @@
         "swipeNav": {
             "label": "Behandlungen durchsuchen",
             "prev": "Vorherige Behandlung",
-            "next": "N\u00e4chste Behandlung"
+            "next": "Nächste Behandlung"
         }
     },
     "seo": {
         "consultation": {
-            "title": "Beratung \u2013 Heute planen",
-            "description": "Planen Sie eine Beratung bei unseren zertifizierten plastischen Chirurgen im Art Medical Center AMC in Szczecin. W\u00e4hlen Sie Ihren Spezialisten, Datum und Uhrzeit online."
+            "title": "Beratung – Heute planen",
+            "description": "Planen Sie eine Beratung bei unseren zertifizierten plastischen Chirurgen im Art Medical Center AMC in Szczecin. Wählen Sie Ihren Spezialisten, Datum und Uhrzeit online."
         }
     },
     "thinkingOverlay": {
