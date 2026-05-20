@@ -88,7 +88,14 @@
             "destination": "/pl/zabiegi/:path*"
         }
     ],
-    "redirects": [],
+    "redirects": [
+        {
+            "source": "/:path*",
+            "has": [{ "type": "host", "value": "www.artmedicalcenter.com" }],
+            "destination": "https://artmedicalcenter.com/:path*",
+            "permanent": true
+        }
+    ],
     "crons": [
         {
             "path": "/api/health/ready",

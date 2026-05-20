@@ -20,7 +20,7 @@ describe('middleware locale-aware routing for location intersections', () => {
 
         const response = await middleware(request);
 
-        expect(response.status).toBe(307);
+        expect(response.status).toBe(308);
         expect(response.headers.get('location')).toContain('/en/zabiegi/abdominoplastyka/berlin');
     });
 
@@ -48,7 +48,7 @@ describe('middleware locale-aware routing for location intersections', () => {
 
         const response = await middleware(request);
 
-        expect(response.status).toBe(307);
+        expect(response.status).toBe(308);
         expect(response.headers.get('location')).toContain('/de/zabiegi/rinoplastyka/hamburg');
     });
 
@@ -87,5 +87,31 @@ describe('middleware locale-aware routing for location intersections', () => {
 
         expect(response.status).toBe(200);
         expect(response.headers.get('location')).toBeNull();
+    });
+
+    it('passes through country-market hub /uk (sitemap URL, not legacy redirect)', async () => {
+        const middlewareModule = await import('../../middleware');
+        const middleware = middlewareModule.default;
+
+        const request = new NextRequest('http://localhost/uk');
+
+        const response = await middleware(request);
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get('location')).toBeNull();
+    });
+
+    it('permanently redirects apex / to default locale without trailing slash', async () => {
+        const middlewareModule = await import('../../middleware');
+        const middleware = middlewareModule.default;
+
+        const request = new NextRequest('http://localhost/', {
+            headers: { cookie: 'NEXT_LOCALE=pl' },
+        });
+
+        const response = await middleware(request);
+
+        expect(response.status).toBe(308);
+        expect(response.headers.get('location')).toMatch(/\/pl$/);
     });
 });

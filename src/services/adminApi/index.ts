@@ -85,6 +85,7 @@ function getApiErrorDetailsSummary(rawDetails: unknown): string | null {
 }
 
 export * from './types';
+export type { SeoCombinationGenerationReport } from './modules/seoCombinations';
 
 export interface GallerySection {
     id: number;

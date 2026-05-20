@@ -1098,6 +1098,14 @@ function GeneratingStep({ report, isComplete }: { report: any; isComplete: boole
                         </div>
                         <div className="text-sm text-green-800">Pages Generated</div>
                     </div>
+                    {(report.combinationsAlreadyExisted ?? 0) > 0 ? (
+                        <div className="p-4 bg-amber-50 rounded-lg">
+                            <div className="text-2xl font-bold text-amber-700">
+                                {report.combinationsAlreadyExisted}
+                            </div>
+                            <div className="text-sm text-amber-800">Already Existed</div>
+                        </div>
+                    ) : null}
                     <div className="p-4 bg-blue-50 rounded-lg">
                         <div className="text-2xl font-bold text-blue-600">
                             {Math.round(report.performance.durationMs / 1000)}s

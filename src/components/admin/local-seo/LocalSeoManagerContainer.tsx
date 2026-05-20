@@ -304,6 +304,20 @@ export default function LocalSeoManagerContainer({
                 dplpReport={dplpReport}
                 dplpError={dplpError}
                 onGenerateDoctorProcedurePages={() => void generateDoctorProcedureLandingPages()}
+                onCombinationGenerationComplete={(report) => {
+                    void loadItems();
+                    const skipped = report.combinationsSkipped;
+                    const existed = report.combinationsAlreadyExisted ?? 0;
+                    setSaveStatus({
+                        type: skipped > 0 && report.combinationsGenerated === 0 ? 'error' : 'success',
+                        message:
+                            skipped > 0 && report.combinationsGenerated === 0
+                                ? `Generation finished with ${skipped} error(s). Check the wizard report for details.`
+                                : `Generated ${report.combinationsGenerated} new local SEO page(s)${
+                                      existed > 0 ? `; ${existed} already existed` : ''
+                                  }${skipped > 0 ? `; ${skipped} skipped due to errors` : ''}.`,
+                    });
+                }}
             />
 
             {/* Manual Selection Queue - Gated Generation Workflow */}

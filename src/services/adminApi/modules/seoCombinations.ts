@@ -9,6 +9,7 @@ export interface SeoCombinationGenerationReport {
     generatedAt: string;
     totalCombinations: number;
     combinationsGenerated: number;
+    combinationsAlreadyExisted: number;
     combinationsSkipped: number;
     errors: Array<{
         combination: string;

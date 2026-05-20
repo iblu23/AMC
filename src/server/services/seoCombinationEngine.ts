@@ -13,6 +13,7 @@ import {
 import { and, eq, inArray, isNotNull, or } from 'drizzle-orm';
 import { isSchemaCompatibilityError } from '@/lib/dbSchemaCompatibility';
 import { log } from '@/lib/logger';
+import { buildCanonicalUrl } from '@/server/services/localSeoGenerationService';
 import type {
     BaseDimension,
     CombinationConfig,
@@ -1503,21 +1504,21 @@ class SeoCombinationEngine {
     }
 
     private generateCanonicalUrl(combination: Partial<SeoCombination>): string {
-        const parts: string[] = [];
+        const { procedure, location, doctor } = combination;
 
-        if (combination.procedure) {
-            parts.push('procedures', combination.procedure.slug);
+        if (procedure && location) {
+            return buildCanonicalUrl('procedure', procedure.slug, location.slug);
         }
 
-        if (combination.location) {
-            parts.push(combination.location.slug);
+        if (doctor && location) {
+            return buildCanonicalUrl('staff', doctor.slug, location.slug);
         }
 
-        if (combination.doctor && !combination.procedure) {
-            parts.push('doctors', combination.doctor.slug);
+        if (procedure) {
+            return `${buildCanonicalUrl('procedure', procedure.slug, location?.slug ?? '')}`.replace(/\/$/, '');
         }
 
-        return '/' + parts.join('/');
+        return '/';
     }
 
     async previewCombinations(config: CombinationConfig): Promise<CombinationPreview> {

@@ -1041,18 +1041,9 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         return finalizeResponse(internationalPassthrough, request, requestId, startedAt, cspNonce);
     }
 
-    const countrySegments = pathname.split('/').filter(Boolean);
-    const directMarketSlug = countrySegments.length === 1 ? countrySegments[0] : null;
-    const directMarketLandingPath = getLegacyInternationalLandingPath(directMarketSlug);
-
-    if (directMarketLandingPath) {
-        const redirectUrl = request.nextUrl.clone();
-        redirectUrl.pathname = directMarketLandingPath;
-        const redirectResponse = NextResponse.redirect(redirectUrl, 308);
-        appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
-        return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
-    }
-
+    // Country-market hub pages (/uk, /poland, /germany/berlin, /facelift, …) must be
+    // served before legacy geo landing redirects. Sitemap-international.xml lists hub URLs
+    // such as /uk; redirecting them caused GSC "Page with redirect" on indexed URLs.
     if (isCountryMarketPath(pathname)) {
         const marketResponse = NextResponse.next({
             request: {
@@ -1093,7 +1084,8 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         // A trailing slash triggers an extra Next.js normalisation redirect (308)
         // which adds an unnecessary hop in the chain for every root-page visit.
         redirectUrl.pathname = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`;
-        const redirectResponse = NextResponse.redirect(redirectUrl);
+        // Permanent redirect so crawlers consolidate signals on locale-prefixed URLs (GSC).
+        const redirectResponse = NextResponse.redirect(redirectUrl, 308);
         appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
         return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
     }

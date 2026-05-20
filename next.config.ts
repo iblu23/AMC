@@ -576,6 +576,17 @@ const nextConfig: NextConfig = {
 
     async redirects() {
         return [
+            // Legacy procedure slugs (GSC: indexed URL redirects before HTML)
+            {
+                source: '/:locale(pl|en|de)/zabiegi/lifting-twarzy-wtorny',
+                destination: '/:locale/zabiegi/lifting-twarzy',
+                permanent: true,
+            },
+            {
+                source: '/:locale(pl|en|de)/procedures/lifting-twarzy-wtorny',
+                destination: '/:locale/procedures/lifting-twarzy',
+                permanent: true,
+            },
             // Polish locale — redirect English-segment paths to their Polish equivalents
             { source: '/pl/news', destination: '/pl/aktualnosci', permanent: true },
             { source: '/pl/news/:path+', destination: '/pl/aktualnosci/:path*', permanent: true },

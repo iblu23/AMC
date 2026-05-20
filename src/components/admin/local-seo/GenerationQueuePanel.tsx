@@ -3,6 +3,7 @@ import type {
     DoctorProcedureLandingPagesReport,
     LocalSeoAiInsights,
     LocalSeoGenerationReport,
+    SeoCombinationGenerationReport,
 } from '@/services/adminApi';
 import { useState } from 'react';
 import SeoCombinationWizard from '../seo-combinations/SeoCombinationWizard';
@@ -26,6 +27,7 @@ interface GenerationQueuePanelProps {
     onDeleteAllPages: () => void;
     onPermanentDeleteAllPages: () => void;
     onGenerateDoctorProcedurePages: () => void;
+    onCombinationGenerationComplete?: (report: SeoCombinationGenerationReport) => void;
 }
 
 export default function GenerationQueuePanel({
@@ -47,6 +49,7 @@ export default function GenerationQueuePanel({
     onDeleteAllPages,
     onPermanentDeleteAllPages,
     onGenerateDoctorProcedurePages,
+    onCombinationGenerationComplete,
 }: GenerationQueuePanelProps) {
     const [isWizardOpen, setIsWizardOpen] = useState(false);
 
@@ -176,8 +179,7 @@ export default function GenerationQueuePanel({
                 isOpen={isWizardOpen}
                 onClose={() => setIsWizardOpen(false)}
                 onComplete={(report) => {
-                    // Handle completion - could refresh data or show success message
-                    console.log('SEO generation completed:', report);
+                    onCombinationGenerationComplete?.(report);
                 }}
             />
         </>
