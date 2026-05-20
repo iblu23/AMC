@@ -1,54 +1,142 @@
 import { db } from '@/db/drizzle';
 import {
+    contentLocations,
+    doctorProcedureLandingPages,
     locations,
+    priceCatalogEntries,
+    priceCatalogEntryStaff,
     procedures,
     staff,
     staffProcedures,
     staffLocations,
 } from '@/db/schema';
-import { and, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, or } from 'drizzle-orm';
 import { log } from '@/lib/logger';
+import type {
+    BaseDimension,
+    CombinationConfig,
+    CombinationPreview,
+    EntityOption,
+    SeoCombination,
+} from '@/types/seoCombinations';
 
-export type BaseDimension = 'location' | 'procedure' | 'doctor';
+export type {
+    BaseDimension,
+    CombinationConfig,
+    CombinationPreview,
+    EntityOption,
+    SeoCombination,
+} from '@/types/seoCombinations';
 
-export interface EntityOption {
-    id: number;
-    name: string;
-    slug: string;
-    type: BaseDimension;
+interface RelationshipMap {
+    doctorProcedures: Map<number, Set<number>>;
+    doctorLocations: Map<number, Set<number>>;
+    procedureDoctors: Map<number, Set<number>>;
+    procedureLocations: Map<number, Set<number>>;
+    locationProcedures: Map<number, Set<number>>;
 }
 
-export interface CombinationConfig {
-    baseDimension: BaseDimension;
-    selectedEntities: number[];
-    addProcedures: boolean;
-    addLocations: boolean;
-    addDoctors: boolean;
-}
-
-export interface SeoCombination {
-    location?: EntityOption;
-    procedure?: EntityOption;
-    doctor?: EntityOption;
-    titleTemplate: string;
-    descriptionTemplate: string;
-    canonicalUrl: string;
-}
-
-export interface CombinationPreview {
-    totalCombinations: number;
-    examples: SeoCombination[];
-    warnings: string[];
-    performanceThreshold: {
-        warning: number;
-        critical: number;
+function createEmptyRelationshipMap(): RelationshipMap {
+    return {
+        doctorProcedures: new Map(),
+        doctorLocations: new Map(),
+        procedureDoctors: new Map(),
+        procedureLocations: new Map(),
+        locationProcedures: new Map(),
     };
 }
 
-interface RelationshipMap {
-    doctorProcedures: Map<number, Set<number>>; // doctorId -> procedureIds
-    doctorLocations: Map<number, Set<number>>; // doctorId -> locationIds
-    procedureDoctors: Map<number, Set<number>>; // procedureId -> doctorIds
+function parseProcedureStaffIds(value: unknown): number[] {
+    if (value == null) return [];
+    if (Array.isArray(value)) {
+        return value
+            .map((item) => {
+                if (typeof item === 'number') return item;
+                if (typeof item === 'string') return Number.parseInt(item, 10);
+                return Number.NaN;
+            })
+            .filter((id): id is number => Number.isInteger(id) && id > 0);
+    }
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith('[')) {
+            try {
+                return parseProcedureStaffIds(JSON.parse(trimmed));
+            } catch {
+                return [];
+            }
+        }
+        return trimmed
+            .split(',')
+            .map((part) => Number.parseInt(part.trim(), 10))
+            .filter((id) => Number.isInteger(id) && id > 0);
+    }
+    return [];
+}
+
+function linkDoctorProcedure(map: RelationshipMap, doctorId: number, procedureId: number): void {
+    if (!map.doctorProcedures.has(doctorId)) {
+        map.doctorProcedures.set(doctorId, new Set());
+    }
+    map.doctorProcedures.get(doctorId)!.add(procedureId);
+
+    if (!map.procedureDoctors.has(procedureId)) {
+        map.procedureDoctors.set(procedureId, new Set());
+    }
+    map.procedureDoctors.get(procedureId)!.add(doctorId);
+}
+
+function linkDoctorLocation(map: RelationshipMap, doctorId: number, locationId: number): void {
+    if (!map.doctorLocations.has(doctorId)) {
+        map.doctorLocations.set(doctorId, new Set());
+    }
+    map.doctorLocations.get(doctorId)!.add(locationId);
+}
+
+function linkProcedureLocation(
+    map: RelationshipMap,
+    procedureId: number,
+    locationId: number
+): void {
+    if (!map.procedureLocations.has(procedureId)) {
+        map.procedureLocations.set(procedureId, new Set());
+    }
+    map.procedureLocations.get(procedureId)!.add(locationId);
+
+    if (!map.locationProcedures.has(locationId)) {
+        map.locationProcedures.set(locationId, new Set());
+    }
+    map.locationProcedures.get(locationId)!.add(procedureId);
+}
+
+function inferProcedureLocationsFromDoctors(map: RelationshipMap): void {
+    for (const [doctorId, procedureIds] of map.doctorProcedures.entries()) {
+        const locationIds = map.doctorLocations.get(doctorId);
+        if (!locationIds) continue;
+
+        for (const procedureId of procedureIds) {
+            for (const locationId of locationIds) {
+                linkProcedureLocation(map, procedureId, locationId);
+            }
+        }
+    }
+}
+
+async function loadRelationshipSource<T>(
+    source: string,
+    loader: () => Promise<T>,
+    fallback: T
+): Promise<T> {
+    try {
+        return await loader();
+    } catch (error) {
+        log.warn('SEO combination relationship source skipped', {
+            source,
+            error: error instanceof Error ? error.message : String(error),
+        });
+        return fallback;
+    }
 }
 
 class SeoCombinationEngine {
@@ -58,93 +146,344 @@ class SeoCombinationEngine {
         critical: 2000,
     } as const;
 
+    private relationshipMapHasEdges(map: RelationshipMap): boolean {
+        return (
+            map.doctorProcedures.size > 0 ||
+            map.doctorLocations.size > 0 ||
+            map.procedureLocations.size > 0
+        );
+    }
+
     async buildRelationshipMap(): Promise<RelationshipMap> {
-        if (this.relationshipCache) {
+        if (this.relationshipCache && this.relationshipMapHasEdges(this.relationshipCache)) {
             return this.relationshipCache;
         }
 
+        this.relationshipCache = null;
         log.info('Building SEO combination relationship map');
 
-        // Fetch doctor-procedure relationships
-        const doctorProcedures = await db
-            .select({
-                doctorId: staffProcedures.staffId,
-                procedureId: staffProcedures.procedureId,
-            })
-            .from(staffProcedures)
-            .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
-            .innerJoin(procedures, eq(staffProcedures.procedureId, procedures.id))
-            .where(
-                and(
-                    eq(staff.isActive, 1),
-                    eq(staff.isDoctor, 1),
-                    eq(procedures.isActive, 1)
-                )
-            );
+        const relationshipMap = createEmptyRelationshipMap();
 
-        // Fetch doctor-location relationships
-        const doctorLocations = await db
-            .select({
-                doctorId: staffLocations.staffId,
-                locationId: staffLocations.locationId,
-            })
-            .from(staffLocations)
-            .innerJoin(staff, eq(staffLocations.staffId, staff.id))
-            .innerJoin(locations, eq(staffLocations.locationId, locations.id))
-            .where(
-                and(
-                    eq(staff.isActive, 1),
-                    eq(staff.isDoctor, 1),
-                    eq(locations.isActive, 1),
-                    eq(staffLocations.isActive, 1)
-                )
-            );
+        const [
+            junctionDoctorProcedures,
+            junctionDoctorLocations,
+            procedureStaffAssignments,
+            contentLocationLinks,
+            landingPageTriplets,
+            priceCatalogTriangle,
+        ] = await Promise.all([
+            loadRelationshipSource(
+                'staff_procedures',
+                () =>
+                    db
+                        .select({
+                            doctorId: staffProcedures.staffId,
+                            procedureId: staffProcedures.procedureId,
+                        })
+                        .from(staffProcedures)
+                        .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
+                        .innerJoin(procedures, eq(staffProcedures.procedureId, procedures.id))
+                        .where(and(eq(staff.isActive, 1), eq(procedures.isActive, 1))),
+                []
+            ),
+            loadRelationshipSource(
+                'staff_locations',
+                () =>
+                    db
+                        .select({
+                            doctorId: staffLocations.staffId,
+                            locationId: staffLocations.locationId,
+                        })
+                        .from(staffLocations)
+                        .innerJoin(staff, eq(staffLocations.staffId, staff.id))
+                        .innerJoin(locations, eq(staffLocations.locationId, locations.id))
+                        .where(
+                            and(
+                                eq(staff.isActive, 1),
+                                eq(locations.isActive, 1),
+                                eq(staffLocations.isActive, 1)
+                            )
+                        ),
+                []
+            ),
+            loadRelationshipSource(
+                'price_catalog_triangle',
+                () =>
+                    db
+                        .select({
+                            procedureId: priceCatalogEntries.procedureId,
+                            staffId: priceCatalogEntryStaff.staffId,
+                            locationId: staffLocations.locationId,
+                        })
+                        .from(priceCatalogEntryStaff)
+                        .innerJoin(
+                            priceCatalogEntries,
+                            eq(priceCatalogEntryStaff.priceCatalogEntryId, priceCatalogEntries.id)
+                        )
+                        .innerJoin(staff, eq(priceCatalogEntryStaff.staffId, staff.id))
+                        .innerJoin(
+                            staffLocations,
+                            and(
+                                eq(staffLocations.staffId, priceCatalogEntryStaff.staffId),
+                                eq(staffLocations.isActive, 1)
+                            )
+                        )
+                        .where(
+                            and(
+                                eq(staff.isActive, 1),
+                                eq(priceCatalogEntries.isActive, 1),
+                                isNotNull(priceCatalogEntries.procedureId)
+                            )
+                        ),
+                []
+            ),
+            loadRelationshipSource(
+                'procedures.staff_ids',
+                () =>
+                    db
+                        .select({
+                            procedureId: procedures.id,
+                            staffIds: procedures.staffIds,
+                        })
+                        .from(procedures)
+                        .where(eq(procedures.isActive, 1)),
+                []
+            ),
+            loadRelationshipSource(
+                'content_locations',
+                () =>
+                    db
+                        .select({
+                            entityType: contentLocations.entityType,
+                            entityId: contentLocations.entityId,
+                            locationId: contentLocations.locationId,
+                        })
+                        .from(contentLocations)
+                        .where(
+                            and(
+                                eq(contentLocations.isDeleted, 0),
+                                or(
+                                    eq(contentLocations.entityType, 'procedure'),
+                                    eq(contentLocations.entityType, 'staff')
+                                )
+                            )
+                        ),
+                []
+            ),
+            loadRelationshipSource(
+                'doctor_procedure_landing_pages',
+                () =>
+                    db
+                        .select({
+                            doctorId: doctorProcedureLandingPages.staffId,
+                            procedureId: doctorProcedureLandingPages.procedureId,
+                            locationId: doctorProcedureLandingPages.locationId,
+                        })
+                        .from(doctorProcedureLandingPages)
+                        .where(eq(doctorProcedureLandingPages.isDeleted, 0)),
+                []
+            ),
+        ]);
 
-        // Build relationship maps
-        const relationshipMap: RelationshipMap = {
-            doctorProcedures: new Map(),
-            doctorLocations: new Map(),
-            procedureDoctors: new Map(),
-        };
-
-        // Populate doctor-procedures map
-        for (const rel of doctorProcedures) {
-            if (!relationshipMap.doctorProcedures.has(rel.doctorId)) {
-                relationshipMap.doctorProcedures.set(rel.doctorId, new Set());
-            }
-            relationshipMap.doctorProcedures.get(rel.doctorId)!.add(rel.procedureId);
-
-            // Populate reverse procedure-doctors map
-            if (!relationshipMap.procedureDoctors.has(rel.procedureId)) {
-                relationshipMap.procedureDoctors.set(rel.procedureId, new Set());
-            }
-            relationshipMap.procedureDoctors.get(rel.procedureId)!.add(rel.doctorId);
+        for (const rel of junctionDoctorProcedures) {
+            linkDoctorProcedure(relationshipMap, rel.doctorId, rel.procedureId);
         }
 
-        // Populate doctor-locations map
-        for (const rel of doctorLocations) {
-            if (!relationshipMap.doctorLocations.has(rel.doctorId)) {
-                relationshipMap.doctorLocations.set(rel.doctorId, new Set());
-            }
-            relationshipMap.doctorLocations.get(rel.doctorId)!.add(rel.locationId);
+        for (const rel of junctionDoctorLocations) {
+            linkDoctorLocation(relationshipMap, rel.doctorId, rel.locationId);
         }
 
-        this.relationshipCache = relationshipMap;
+        for (const row of procedureStaffAssignments) {
+            for (const doctorId of parseProcedureStaffIds(row.staffIds)) {
+                linkDoctorProcedure(relationshipMap, doctorId, row.procedureId);
+            }
+        }
+
+        for (const row of contentLocationLinks) {
+            if (row.entityType === 'procedure') {
+                linkProcedureLocation(relationshipMap, row.entityId, row.locationId);
+            } else if (row.entityType === 'staff') {
+                linkDoctorLocation(relationshipMap, row.entityId, row.locationId);
+            }
+        }
+
+        for (const triplet of landingPageTriplets) {
+            linkDoctorProcedure(relationshipMap, triplet.doctorId, triplet.procedureId);
+            linkDoctorLocation(relationshipMap, triplet.doctorId, triplet.locationId);
+            linkProcedureLocation(relationshipMap, triplet.procedureId, triplet.locationId);
+        }
+
+        for (const row of priceCatalogTriangle) {
+            if (row.procedureId == null) continue;
+            linkDoctorProcedure(relationshipMap, row.staffId, row.procedureId);
+            linkDoctorLocation(relationshipMap, row.staffId, row.locationId);
+            linkProcedureLocation(relationshipMap, row.procedureId, row.locationId);
+        }
+
+        inferProcedureLocationsFromDoctors(relationshipMap);
+
+        if (this.relationshipMapHasEdges(relationshipMap)) {
+            this.relationshipCache = relationshipMap;
+        }
         log.info('SEO combination relationship map built', {
-            doctorProceduresCount: doctorProcedures.length,
-            doctorLocationsCount: doctorLocations.length,
+            junctionDoctorProcedures: junctionDoctorProcedures.length,
+            junctionDoctorLocations: junctionDoctorLocations.length,
+            procedureStaffAssignments: procedureStaffAssignments.length,
+            contentLocationLinks: contentLocationLinks.length,
+            landingPageTriplets: landingPageTriplets.length,
+            priceCatalogTriangle: priceCatalogTriangle.length,
             uniqueDoctors: relationshipMap.doctorProcedures.size,
+            uniqueProcedureLocationPairs: [...relationshipMap.procedureLocations.values()].reduce(
+                (sum, set) => sum + set.size,
+                0
+            ),
         });
 
         return relationshipMap;
     }
 
+    /** Live DB resolution when the cached map has no edges for selected locations. */
+    private async queryProcedureIdsLinkedToLocations(locationIds: number[]): Promise<number[]> {
+        if (locationIds.length === 0) return [];
+
+        const linked = new Set<number>();
+
+        const [fromContent, fromStaffBridge, fromPriceCatalog] = await Promise.all([
+            db
+                .selectDistinct({ id: procedures.id })
+                .from(procedures)
+                .innerJoin(
+                    contentLocations,
+                    and(
+                        eq(contentLocations.entityType, 'procedure'),
+                        eq(contentLocations.entityId, procedures.id),
+                        inArray(contentLocations.locationId, locationIds),
+                        eq(contentLocations.isDeleted, 0)
+                    )
+                )
+                .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+            db
+                .selectDistinct({ id: procedures.id })
+                .from(procedures)
+                .innerJoin(staffProcedures, eq(staffProcedures.procedureId, procedures.id))
+                .innerJoin(
+                    staffLocations,
+                    and(
+                        eq(staffLocations.staffId, staffProcedures.staffId),
+                        inArray(staffLocations.locationId, locationIds),
+                        eq(staffLocations.isActive, 1)
+                    )
+                )
+                .innerJoin(staff, eq(staff.id, staffProcedures.staffId))
+                .where(and(eq(procedures.isActive, 1), eq(staff.isActive, 1), isNotNull(procedures.slug))),
+            db
+                .selectDistinct({ id: procedures.id })
+                .from(procedures)
+                .innerJoin(
+                    priceCatalogEntries,
+                    and(
+                        eq(priceCatalogEntries.procedureId, procedures.id),
+                        eq(priceCatalogEntries.isActive, 1)
+                    )
+                )
+                .innerJoin(
+                    priceCatalogEntryStaff,
+                    eq(priceCatalogEntryStaff.priceCatalogEntryId, priceCatalogEntries.id)
+                )
+                .innerJoin(
+                    staffLocations,
+                    and(
+                        eq(staffLocations.staffId, priceCatalogEntryStaff.staffId),
+                        inArray(staffLocations.locationId, locationIds),
+                        eq(staffLocations.isActive, 1)
+                    )
+                )
+                .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+        ]);
+
+        for (const row of [...fromContent, ...fromStaffBridge, ...fromPriceCatalog]) {
+            linked.add(row.id);
+        }
+
+        return [...linked];
+    }
+
+    private async queryDoctorIdsLinkedToLocations(locationIds: number[]): Promise<number[]> {
+        if (locationIds.length === 0) return [];
+
+        const linked = new Set<number>();
+
+        const [fromStaffLocations, fromContentStaff] = await Promise.all([
+            db
+                .selectDistinct({ id: staff.id })
+                .from(staff)
+                .innerJoin(
+                    staffLocations,
+                    and(
+                        eq(staffLocations.staffId, staff.id),
+                        inArray(staffLocations.locationId, locationIds),
+                        eq(staffLocations.isActive, 1)
+                    )
+                )
+                .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))),
+            db
+                .selectDistinct({ id: staff.id })
+                .from(staff)
+                .innerJoin(
+                    contentLocations,
+                    and(
+                        eq(contentLocations.entityType, 'staff'),
+                        eq(contentLocations.entityId, staff.id),
+                        inArray(contentLocations.locationId, locationIds),
+                        eq(contentLocations.isDeleted, 0)
+                    )
+                )
+                .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))),
+        ]);
+
+        for (const row of [...fromStaffLocations, ...fromContentStaff]) {
+            linked.add(row.id);
+        }
+
+        return [...linked];
+    }
+
+    private collectIdsFromMapForLocations(
+        relationships: RelationshipMap,
+        locationIds: number[],
+        type: 'procedure' | 'doctor'
+    ): Set<number> {
+        const result = new Set<number>();
+
+        for (const locationId of locationIds) {
+            if (type === 'procedure') {
+                relationships.locationProcedures
+                    .get(locationId)
+                    ?.forEach((id) => result.add(id));
+
+                for (const [doctorId, doctorLocationIds] of relationships.doctorLocations.entries()) {
+                    if (!doctorLocationIds.has(locationId)) continue;
+                    relationships.doctorProcedures
+                        .get(doctorId)
+                        ?.forEach((id) => result.add(id));
+                }
+            } else {
+                for (const [doctorId, doctorLocationIds] of relationships.doctorLocations.entries()) {
+                    if (doctorLocationIds.has(locationId)) {
+                        result.add(doctorId);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
     async getEntityOptions(type: BaseDimension): Promise<EntityOption[]> {
         try {
             switch (type) {
-                case 'location':
+                case 'location': {
                     log.info('Fetching location entities for SEO combinations');
-                    // Simplified query without complex filtering to isolate the issue
                     const locationRows = await db
                         .select({
                             id: locations.id,
@@ -152,14 +491,17 @@ class SeoCombinationEngine {
                             slug: locations.slug,
                         })
                         .from(locations)
-                        .limit(50); // Limit to avoid large result sets
-                    
-                    log.info(`Found ${locationRows.length} location entities`);
-                    return locationRows
-                        .filter(row => row.slug && row.slug.trim() !== '') // Filter in memory instead
-                        .map(row => ({ ...row, slug: row.slug!, type: 'location' as const }));
+                        .where(and(eq(locations.isActive, 1), isNotNull(locations.slug)))
+                        .orderBy(locations.orderIndex, locations.name);
 
-            case 'procedure':
+                    return locationRows.map((row) => ({
+                        ...row,
+                        slug: row.slug,
+                        type: 'location' as const,
+                    }));
+                }
+
+                case 'procedure': {
                     log.info('Fetching procedure entities for SEO combinations');
                     const procedureRows = await db
                         .select({
@@ -168,14 +510,17 @@ class SeoCombinationEngine {
                             slug: procedures.slug,
                         })
                         .from(procedures)
-                        .limit(50); // Limit to avoid large result sets
-                    
-                    log.info(`Found ${procedureRows.length} procedure entities`);
-                    return procedureRows
-                        .filter(row => row.slug && row.slug.trim() !== '') // Filter in memory instead
-                        .map(row => ({ ...row, slug: row.slug!, type: 'procedure' as const }));
+                        .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug)))
+                        .orderBy(procedures.orderIndex, procedures.name);
 
-                case 'doctor':
+                    return procedureRows.map((row) => ({
+                        ...row,
+                        slug: row.slug,
+                        type: 'procedure' as const,
+                    }));
+                }
+
+                case 'doctor': {
                     log.info('Fetching doctor entities for SEO combinations');
                     const doctorRows = await db
                         .select({
@@ -184,12 +529,21 @@ class SeoCombinationEngine {
                             slug: staff.slug,
                         })
                         .from(staff)
-                        .limit(50); // Limit to avoid large result sets
-                    
-                    log.info(`Found ${doctorRows.length} doctor entities`);
-                    return doctorRows
-                        .filter(row => row.slug && row.slug.trim() !== '') // Filter in memory instead
-                        .map(row => ({ ...row, slug: row.slug!, type: 'doctor' as const }));
+                        .where(
+                            and(
+                                eq(staff.isActive, 1),
+                                eq(staff.isDoctor, 1),
+                                isNotNull(staff.slug)
+                            )
+                        )
+                        .orderBy(staff.orderIndex, staff.name);
+
+                    return doctorRows.map((row) => ({
+                        ...row,
+                        slug: row.slug!,
+                        type: 'doctor' as const,
+                    }));
+                }
 
                 default:
                     throw new Error(`Unknown entity type: ${type}`);
@@ -200,7 +554,9 @@ class SeoCombinationEngine {
                 error: error instanceof Error ? error.message : 'Unknown error',
                 stack: error instanceof Error ? error.stack : undefined,
             });
-            throw new Error(`Failed to fetch ${type} entities: ${error instanceof Error ? error.message : 'Unknown error'}`);
+            throw new Error(
+                `Failed to fetch ${type} entities: ${error instanceof Error ? error.message : 'Unknown error'}`
+            );
         }
     }
 
@@ -216,20 +572,16 @@ class SeoCombinationEngine {
         const relationships = await this.buildRelationshipMap();
 
         switch (`${baseDimension}->${type}`) {
-            case 'location->procedure':
-                // Get procedures available at selected locations (via doctors)
-                const availableProcedureIds = new Set<number>();
-                for (const locationId of selectedBaseIds) {
-                    // Find doctors at this location
-                    for (const [doctorId, locationIds] of relationships.doctorLocations.entries()) {
-                        if (locationIds.has(locationId)) {
-                            // Add procedures this doctor performs
-                            const procedureIds = relationships.doctorProcedures.get(doctorId);
-                            if (procedureIds) {
-                                procedureIds.forEach(id => availableProcedureIds.add(id));
-                            }
-                        }
-                    }
+            case 'location->procedure': {
+                const availableProcedureIds = this.collectIdsFromMapForLocations(
+                    relationships,
+                    selectedBaseIds,
+                    'procedure'
+                );
+
+                const queriedIds = await this.queryProcedureIdsLinkedToLocations(selectedBaseIds);
+                for (const id of queriedIds) {
+                    availableProcedureIds.add(id);
                 }
 
                 return availableProcedureIds.size > 0
@@ -247,18 +599,22 @@ class SeoCombinationEngine {
                             )
                         )
                         .orderBy(procedures.orderIndex, procedures.name)
-                        .then(rows => rows.map(row => ({ ...row, slug: row.slug!, type: 'procedure' as const })))
+                        .then((rows) =>
+                            rows.map((row) => ({ ...row, slug: row.slug!, type: 'procedure' as const }))
+                        )
                     : [];
+            }
 
-            case 'location->doctor':
-                // Get doctors available at selected locations
-                const availableDoctorIds = new Set<number>();
-                for (const locationId of selectedBaseIds) {
-                    for (const [doctorId, locationIds] of relationships.doctorLocations.entries()) {
-                        if (locationIds.has(locationId)) {
-                            availableDoctorIds.add(doctorId);
-                        }
-                    }
+            case 'location->doctor': {
+                const availableDoctorIds = this.collectIdsFromMapForLocations(
+                    relationships,
+                    selectedBaseIds,
+                    'doctor'
+                );
+
+                const queriedDoctorIds = await this.queryDoctorIdsLinkedToLocations(selectedBaseIds);
+                for (const id of queriedDoctorIds) {
+                    availableDoctorIds.add(id);
                 }
 
                 return availableDoctorIds.size > 0
@@ -277,16 +633,34 @@ class SeoCombinationEngine {
                             )
                         )
                         .orderBy(staff.orderIndex, staff.name)
-                        .then(rows => rows.map(row => ({ ...row, slug: row.slug!, type: 'doctor' as const })))
+                        .then((rows) =>
+                            rows.map((row) => ({ ...row, slug: row.slug!, type: 'doctor' as const }))
+                        )
                     : [];
+            }
 
-            case 'procedure->doctor':
-                // Get doctors who perform selected procedures
+            case 'procedure->doctor': {
                 const doctorIdsForProcedures = new Set<number>();
                 for (const procedureId of selectedBaseIds) {
-                    const doctors = relationships.procedureDoctors.get(procedureId);
-                    if (doctors) {
-                        doctors.forEach(id => doctorIdsForProcedures.add(id));
+                    relationships.procedureDoctors
+                        .get(procedureId)
+                        ?.forEach((id) => doctorIdsForProcedures.add(id));
+                }
+
+                if (doctorIdsForProcedures.size === 0) {
+                    const fromStaff = await db
+                        .selectDistinct({ staffId: staffProcedures.staffId })
+                        .from(staffProcedures)
+                        .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
+                        .where(
+                            and(
+                                inArray(staffProcedures.procedureId, selectedBaseIds),
+                                eq(staff.isActive, 1),
+                                eq(staff.isDoctor, 1)
+                            )
+                        );
+                    for (const row of fromStaff) {
+                        doctorIdsForProcedures.add(row.staffId);
                     }
                 }
 
@@ -306,21 +680,42 @@ class SeoCombinationEngine {
                             )
                         )
                         .orderBy(staff.orderIndex, staff.name)
-                        .then(rows => rows.map(row => ({ ...row, slug: row.slug!, type: 'doctor' as const })))
+                        .then((rows) =>
+                            rows.map((row) => ({ ...row, slug: row.slug!, type: 'doctor' as const }))
+                        )
                     : [];
+            }
 
-            case 'procedure->location':
-                // Get locations where selected procedures are available (via doctors)
+            case 'procedure->location': {
                 const locationIdsForProcedures = new Set<number>();
                 for (const procedureId of selectedBaseIds) {
+                    relationships.procedureLocations
+                        .get(procedureId)
+                        ?.forEach((id) => locationIdsForProcedures.add(id));
+
                     const doctors = relationships.procedureDoctors.get(procedureId);
                     if (doctors) {
                         for (const doctorId of doctors) {
-                            const locations = relationships.doctorLocations.get(doctorId);
-                            if (locations) {
-                                locations.forEach(id => locationIdsForProcedures.add(id));
-                            }
+                            relationships.doctorLocations
+                                .get(doctorId)
+                                ?.forEach((id) => locationIdsForProcedures.add(id));
                         }
+                    }
+                }
+
+                if (locationIdsForProcedures.size === 0) {
+                    const fromContent = await db
+                        .selectDistinct({ locationId: contentLocations.locationId })
+                        .from(contentLocations)
+                        .where(
+                            and(
+                                eq(contentLocations.entityType, 'procedure'),
+                                inArray(contentLocations.entityId, selectedBaseIds),
+                                eq(contentLocations.isDeleted, 0)
+                            )
+                        );
+                    for (const row of fromContent) {
+                        locationIdsForProcedures.add(row.locationId);
                     }
                 }
 
@@ -339,17 +734,18 @@ class SeoCombinationEngine {
                             )
                         )
                         .orderBy(locations.orderIndex, locations.name)
-                        .then(rows => rows.map(row => ({ ...row, slug: row.slug!, type: 'location' as const })))
+                        .then((rows) =>
+                            rows.map((row) => ({ ...row, slug: row.slug!, type: 'location' as const }))
+                        )
                     : [];
+            }
 
-            case 'doctor->procedure':
-                // Get procedures performed by selected doctors
+            case 'doctor->procedure': {
                 const procedureIdsForDoctors = new Set<number>();
                 for (const doctorId of selectedBaseIds) {
-                    const procedures = relationships.doctorProcedures.get(doctorId);
-                    if (procedures) {
-                        procedures.forEach(id => procedureIdsForDoctors.add(id));
-                    }
+                    relationships.doctorProcedures
+                        .get(doctorId)
+                        ?.forEach((id) => procedureIdsForDoctors.add(id));
                 }
 
                 return procedureIdsForDoctors.size > 0
@@ -367,16 +763,32 @@ class SeoCombinationEngine {
                             )
                         )
                         .orderBy(procedures.orderIndex, procedures.name)
-                        .then(rows => rows.map(row => ({ ...row, slug: row.slug!, type: 'procedure' as const })))
+                        .then((rows) =>
+                            rows.map((row) => ({ ...row, slug: row.slug!, type: 'procedure' as const }))
+                        )
                     : [];
+            }
 
-            case 'doctor->location':
-                // Get locations where selected doctors practice
+            case 'doctor->location': {
                 const locationIdsForDoctors = new Set<number>();
                 for (const doctorId of selectedBaseIds) {
-                    const locations = relationships.doctorLocations.get(doctorId);
-                    if (locations) {
-                        locations.forEach(id => locationIdsForDoctors.add(id));
+                    relationships.doctorLocations
+                        .get(doctorId)
+                        ?.forEach((id) => locationIdsForDoctors.add(id));
+                }
+
+                if (locationIdsForDoctors.size === 0) {
+                    const fromStaffLocations = await db
+                        .selectDistinct({ locationId: staffLocations.locationId })
+                        .from(staffLocations)
+                        .where(
+                            and(
+                                inArray(staffLocations.staffId, selectedBaseIds),
+                                eq(staffLocations.isActive, 1)
+                            )
+                        );
+                    for (const row of fromStaffLocations) {
+                        locationIdsForDoctors.add(row.locationId);
                     }
                 }
 
@@ -395,11 +807,13 @@ class SeoCombinationEngine {
                             )
                         )
                         .orderBy(locations.orderIndex, locations.name)
-                        .then(rows => rows.map(row => ({ ...row, slug: row.slug!, type: 'location' as const })))
+                        .then((rows) =>
+                            rows.map((row) => ({ ...row, slug: row.slug!, type: 'location' as const }))
+                        )
                     : [];
+            }
 
             default:
-                // No filtering needed for same dimension or unsupported combinations
                 return this.getEntityOptions(type);
         }
     }
@@ -420,27 +834,46 @@ class SeoCombinationEngine {
             return [];
         }
 
-        // Get additional entities based on configuration
+        // Always anchor combinations on the selected base dimension
         let procedures: EntityOption[] = [];
         let locations: EntityOption[] = [];
         let doctors: EntityOption[] = [];
 
-        if (config.addProcedures) {
-            procedures = config.baseDimension === 'procedure' 
-                ? baseEntities 
-                : await this.getFilteredOptions('procedure', config.baseDimension, config.selectedEntities);
+        switch (config.baseDimension) {
+            case 'location':
+                locations = baseEntities;
+                break;
+            case 'procedure':
+                procedures = baseEntities;
+                break;
+            case 'doctor':
+                doctors = baseEntities;
+                break;
         }
 
-        if (config.addLocations) {
-            locations = config.baseDimension === 'location'
-                ? baseEntities
-                : await this.getFilteredOptions('location', config.baseDimension, config.selectedEntities);
+        // Merge optional dimensions (checkboxes only apply to non-base axes)
+        if (config.addProcedures && config.baseDimension !== 'procedure') {
+            procedures = await this.getFilteredOptions(
+                'procedure',
+                config.baseDimension,
+                config.selectedEntities
+            );
         }
 
-        if (config.addDoctors) {
-            doctors = config.baseDimension === 'doctor'
-                ? baseEntities
-                : await this.getFilteredOptions('doctor', config.baseDimension, config.selectedEntities);
+        if (config.addLocations && config.baseDimension !== 'location') {
+            locations = await this.getFilteredOptions(
+                'location',
+                config.baseDimension,
+                config.selectedEntities
+            );
+        }
+
+        if (config.addDoctors && config.baseDimension !== 'doctor') {
+            doctors = await this.getFilteredOptions(
+                'doctor',
+                config.baseDimension,
+                config.selectedEntities
+            );
         }
 
         // Generate combinations based on available entities
@@ -511,27 +944,30 @@ class SeoCombinationEngine {
     ): boolean {
         const { procedure, location, doctor } = combination;
 
-        // If no doctor, procedure-location combinations are always valid
-        if (!doctor) {
+        if (doctor) {
+            const doctorId = doctor.id;
+
+            if (procedure) {
+                const doctorProcedureIds = relationships.doctorProcedures.get(doctorId);
+                if (!doctorProcedureIds?.has(procedure.id)) {
+                    return false;
+                }
+            }
+
+            if (location) {
+                const doctorLocationIds = relationships.doctorLocations.get(doctorId);
+                if (!doctorLocationIds?.has(location.id)) {
+                    return false;
+                }
+            }
+
             return true;
         }
 
-        const doctorId = doctor.id;
-
-        // Check doctor-procedure relationship
-        if (procedure) {
-            const doctorProcedures = relationships.doctorProcedures.get(doctorId);
-            if (!doctorProcedures || !doctorProcedures.has(procedure.id)) {
-                return false;
-            }
-        }
-
-        // Check doctor-location relationship
-        if (location) {
-            const doctorLocations = relationships.doctorLocations.get(doctorId);
-            if (!doctorLocations || !doctorLocations.has(location.id)) {
-                return false;
-            }
+        if (procedure && location) {
+            return (
+                relationships.procedureLocations.get(procedure.id)?.has(location.id) ?? false
+            );
         }
 
         return true;

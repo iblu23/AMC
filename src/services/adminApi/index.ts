@@ -318,7 +318,7 @@ class AdminApiService {
         if (typeof window === 'undefined') {
             return null;
         }
-        
+
         // Try to get the admin_access_token cookie
         const cookies = document.cookie.split(';');
         for (const cookie of cookies) {
@@ -327,7 +327,7 @@ class AdminApiService {
                 return value;
             }
         }
-        
+
         return null;
     }
 
@@ -418,8 +418,7 @@ class AdminApiService {
         const headers = buildRequestHeaders(options, this.getStoredToken());
 
         const fullUrl = `${API_BASE_URL}${endpoint}`;
-        console.log('Admin API Request:', { fullUrl, endpoint, hasToken: !!this.getStoredToken() });
-        
+
         const response = await fetch(fullUrl, {
             // Admin panel always needs fresh data; prevent the browser from serving
             // year-long cached responses (e.g. /api/procedure-categories returns
@@ -2311,13 +2310,18 @@ class AdminApiService {
         const params = new URLSearchParams();
         if (request.query) params.set('q', request.query);
         if (request.filters?.locale) params.set('locale', request.filters.locale);
-        if (request.filters?.procedureSlug) params.set('procedure_slug', request.filters.procedureSlug);
-        if (request.filters?.locationSlug) params.set('location_slug', request.filters.locationSlug);
+        if (request.filters?.procedureSlug)
+            params.set('procedure_slug', request.filters.procedureSlug);
+        if (request.filters?.locationSlug)
+            params.set('location_slug', request.filters.locationSlug);
         if (request.filters?.indexability) params.set('indexability', request.filters.indexability);
         if (request.filters?.eligibility) params.set('eligibility', request.filters.eligibility);
-        if (request.filters?.hasOverride !== undefined) params.set('has_override', String(request.filters.hasOverride));
-        if (request.filters?.hasAiContent !== undefined) params.set('has_ai_content', String(request.filters.hasAiContent));
-        if (request.filters?.noindexReason) params.set('noindex_reason', request.filters.noindexReason);
+        if (request.filters?.hasOverride !== undefined)
+            params.set('has_override', String(request.filters.hasOverride));
+        if (request.filters?.hasAiContent !== undefined)
+            params.set('has_ai_content', String(request.filters.hasAiContent));
+        if (request.filters?.noindexReason)
+            params.set('noindex_reason', request.filters.noindexReason);
         if (request.limit) params.set('limit', String(request.limit));
         if (request.offset) params.set('offset', String(request.offset));
         if (request.includeDebug) params.set('debug', 'true');

@@ -14,8 +14,13 @@ import {
     Sparkles,
     Settings,
 } from 'lucide-react';
-import { BaseDimension, EntityOption, CombinationConfig, SeoCombination, CombinationPreview } from '@/server/services/seoCombinationEngine';
-import { simpleSeoApiClient } from './SimpleSeoApiClient';
+import type {
+    BaseDimension,
+    EntityOption,
+    CombinationConfig,
+    CombinationPreview,
+} from '@/types/seoCombinations';
+import { useAdminApi } from '@/hooks/useAdminApi';
 
 interface SeoCombinationWizardProps {
     isOpen: boolean;
@@ -49,7 +54,12 @@ const DIMENSION_CONFIG = {
     },
 } as const;
 
-const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onClose, onComplete }) => {
+const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
+    isOpen,
+    onClose,
+    onComplete,
+}) => {
+    const adminApi = useAdminApi();
     const [currentStep, setCurrentStep] = useState<WizardStep>('base');
     const [config, setConfig] = useState<Partial<CombinationConfig>>({
         baseDimension: undefined,
@@ -58,60 +68,75 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
         addLocations: false,
         addDoctors: false,
     });
-    const [availableEntities, setAvailableEntities] = useState<Record<BaseDimension, EntityOption[]>>({
+    const [availableEntities, setAvailableEntities] = useState<
+        Record<BaseDimension, EntityOption[]>
+    >({
         location: [],
         procedure: [],
         doctor: [],
     });
-    const [filteredEntities, setFilteredEntities] = useState<EntityOption[]>([]);
     const [preview, setPreview] = useState<CombinationPreview | null>(null);
     const [loading, setLoading] = useState(false);
     const [generating, setGenerating] = useState(false);
     const [generationReport, setGenerationReport] = useState<any>(null);
 
-    const fetchEntities = useCallback(async (type: BaseDimension, baseDimension?: BaseDimension, selectedBaseIds?: number[]) => {
-        setLoading(true);
-        try {
-            const entities = await simpleSeoApiClient.getEntities(type, baseDimension, selectedBaseIds);
+    const fetchEntities = useCallback(
+        async (type: BaseDimension, baseDimension?: BaseDimension, selectedBaseIds?: number[]) => {
+            setLoading(true);
+            try {
+                const entities = await adminApi.getEntities(
+                    type,
+                    baseDimension,
+                    selectedBaseIds
+                );
 
-            if (baseDimension && selectedBaseIds) {
-                setFilteredEntities(entities);
-            } else {
-                setAvailableEntities(prev => ({ ...prev, [type]: entities }));
+                setAvailableEntities((prev) => ({ ...prev, [type]: entities }));
+            } catch (error) {
+                console.error('Error fetching entities:', error);
+            } finally {
+                setLoading(false);
             }
-        } catch (error) {
-            console.error('Error fetching entities:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [adminApi]);
+        },
+        [adminApi]
+    );
 
     const handleBaseDimensionSelect = async (dimension: BaseDimension) => {
-        setConfig(prev => ({ ...prev, baseDimension: dimension }));
+        setConfig((prev) => ({ ...prev, baseDimension: dimension }));
         await fetchEntities(dimension);
         setCurrentStep('select');
     };
 
     const handleEntitySelection = async (entityIds: number[]) => {
-        setConfig(prev => ({ ...prev, selectedEntities: entityIds }));
+        setConfig((prev) => ({ ...prev, selectedEntities: entityIds }));
         setCurrentStep('combine');
     };
 
-    const handleCombinationConfig = async (newConfig: Partial<CombinationConfig>) => {
-        const updatedConfig = { ...config, ...newConfig } as CombinationConfig;
-        setConfig(updatedConfig);
-        
-        // Generate preview
+    const handleConfigChange = (patch: Partial<CombinationConfig>) => {
+        setConfig((prev) => ({ ...prev, ...patch }));
+    };
+
+    const handlePreviewContinue = async () => {
+        if (!config.baseDimension) return;
+
+        const updatedConfig = config as CombinationConfig;
+        if (
+            !updatedConfig.addProcedures &&
+            !updatedConfig.addLocations &&
+            !updatedConfig.addDoctors
+        ) {
+            return;
+        }
+
         setLoading(true);
         try {
-            const previewData = await simpleSeoApiClient.previewCombinations(updatedConfig);
+            const previewData = await adminApi.previewCombinations(updatedConfig);
             setPreview(previewData);
+            setCurrentStep('review');
         } catch (error) {
             console.error('Error generating preview:', error);
         } finally {
             setLoading(false);
         }
-        setCurrentStep('review');
     };
 
     const handleGenerate = async () => {
@@ -121,7 +146,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
         setCurrentStep('generating');
 
         try {
-            const report = await simpleSeoApiClient.generateCombinations(config as CombinationConfig);
+            const report = await adminApi.generateCombinations(config as CombinationConfig);
             setGenerationReport(report);
             onComplete(report);
             setTimeout(() => {
@@ -147,7 +172,6 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
         });
         setPreview(null);
         setGenerationReport(null);
-        setFilteredEntities([]);
     };
 
     const handleClose = () => {
@@ -162,7 +186,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
         <div className="fixed inset-0 z-50 overflow-y-auto">
             <div className="flex min-h-screen items-center justify-center p-4">
                 <div className="fixed inset-0 bg-black/50" onClick={handleClose} />
-                
+
                 <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl">
                     {/* Header */}
                     <div className="flex items-center justify-between p-6 border-b border-gray-200">
@@ -192,31 +216,56 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
                                 { step: 'generating' as WizardStep, label: 'Generate' },
                             ].map(({ step, label }, index) => {
                                 const isActive = currentStep === step;
-                                const isCompleted = ['review', 'generating'].includes(currentStep) && 
+                                const isCompleted =
+                                    ['review', 'generating'].includes(currentStep) &&
                                     ['base', 'select', 'combine'].includes(step);
-                                const isUpcoming = index > ['base', 'select', 'combine', 'review', 'generating'].indexOf(currentStep);
+                                const isUpcoming =
+                                    index >
+                                    ['base', 'select', 'combine', 'review', 'generating'].indexOf(
+                                        currentStep
+                                    );
 
                                 return (
                                     <div key={step} className="flex items-center">
-                                        <div className={`
+                                        <div
+                                            className={`
                                             w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium
-                                            ${isActive ? 'bg-blue-600 text-white' : 
-                                              isCompleted ? 'bg-green-600 text-white' : 
-                                              isUpcoming ? 'bg-gray-200 text-gray-500' : 'bg-gray-200 text-gray-500'}
-                                        `}>
-                                            {isCompleted ? <CheckCircle className="w-4 h-4" /> : index + 1}
+                                            ${
+                                                isActive
+                                                    ? 'bg-blue-600 text-white'
+                                                    : isCompleted
+                                                      ? 'bg-green-600 text-white'
+                                                      : isUpcoming
+                                                        ? 'bg-gray-200 text-gray-500'
+                                                        : 'bg-gray-200 text-gray-500'
+                                            }
+                                        `}
+                                        >
+                                            {isCompleted ? (
+                                                <CheckCircle className="w-4 h-4" />
+                                            ) : (
+                                                index + 1
+                                            )}
                                         </div>
-                                        <span className={`ml-2 text-sm font-medium ${
-                                            isActive ? 'text-blue-600' : 
-                                            isCompleted ? 'text-green-600' : 
-                                            isUpcoming ? 'text-gray-500' : 'text-gray-500'
-                                        }`}>
+                                        <span
+                                            className={`ml-2 text-sm font-medium ${
+                                                isActive
+                                                    ? 'text-blue-600'
+                                                    : isCompleted
+                                                      ? 'text-green-600'
+                                                      : isUpcoming
+                                                        ? 'text-gray-500'
+                                                        : 'text-gray-500'
+                                            }`}
+                                        >
                                             {label}
                                         </span>
                                         {index < 4 && (
-                                            <div className={`w-8 h-0.5 mx-2 ${
-                                                isCompleted ? 'bg-green-600' : 'bg-gray-200'
-                                            }`} />
+                                            <div
+                                                className={`w-8 h-0.5 mx-2 ${
+                                                    isCompleted ? 'bg-green-600' : 'bg-gray-200'
+                                                }`}
+                                            />
                                         )}
                                     </div>
                                 );
@@ -232,7 +281,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
                                 loading={loading}
                             />
                         )}
-                        
+
                         {currentStep === 'select' && config.baseDimension && (
                             <EntitySelectionStep
                                 dimension={config.baseDimension}
@@ -242,17 +291,18 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
                                 loading={loading}
                             />
                         )}
-                        
+
                         {currentStep === 'combine' && config.baseDimension && (
                             <CombinationStep
                                 config={config as CombinationConfig}
                                 availableEntities={availableEntities}
-                                onConfigUpdate={handleCombinationConfig}
+                                onConfigChange={handleConfigChange}
+                                onPreviewContinue={handlePreviewContinue}
                                 onFetchEntities={fetchEntities}
                                 loading={loading}
                             />
                         )}
-                        
+
                         {currentStep === 'review' && preview && (
                             <ReviewStep
                                 preview={preview}
@@ -262,7 +312,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
                                 loading={loading}
                             />
                         )}
-                        
+
                         {currentStep === 'generating' && (
                             <GeneratingStep
                                 report={generationReport}
@@ -292,10 +342,16 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({ isOpen, onC
             </div>
         </div>
     );
-}
+};
 
 // Step Components
-function BaseDimensionStep({ onSelect, loading }: { onSelect: (dim: BaseDimension) => void; loading: boolean }) {
+function BaseDimensionStep({
+    onSelect,
+    loading,
+}: {
+    onSelect: (dim: BaseDimension) => void;
+    loading: boolean;
+}) {
     return (
         <div className="space-y-6">
             <div>
@@ -329,9 +385,12 @@ function BaseDimensionStep({ onSelect, loading }: { onSelect: (dim: BaseDimensio
                                 <div className="text-center">
                                     <h4 className="font-semibold text-gray-900">{config.label}</h4>
                                     <p className="text-xs text-gray-600 mt-1">
-                                        {dimension === 'location' && 'Build around specific locations'}
-                                        {dimension === 'procedure' && 'Build around medical procedures'}
-                                        {dimension === 'doctor' && 'Build around specialist doctors'}
+                                        {dimension === 'location' &&
+                                            'Build around specific locations'}
+                                        {dimension === 'procedure' &&
+                                            'Build around medical procedures'}
+                                        {dimension === 'doctor' &&
+                                            'Build around specialist doctors'}
                                     </p>
                                 </div>
                             </div>
@@ -343,12 +402,12 @@ function BaseDimensionStep({ onSelect, loading }: { onSelect: (dim: BaseDimensio
     );
 }
 
-function EntitySelectionStep({ 
-    dimension, 
-    entities, 
-    selectedIds, 
-    onSelection, 
-    loading 
+function EntitySelectionStep({
+    dimension,
+    entities,
+    selectedIds,
+    onSelection,
+    loading,
 }: {
     dimension: BaseDimension;
     entities: EntityOption[];
@@ -360,14 +419,15 @@ function EntitySelectionStep({
     const config = DIMENSION_CONFIG[dimension];
     const Icon = config.icon;
 
-    const filteredEntities = entities.filter(entity =>
-        entity.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        entity.slug.toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredEntities = entities.filter(
+        (entity) =>
+            entity.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            entity.slug.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const toggleEntity = (id: number) => {
         const newSelection = selectedIds.includes(id)
-            ? selectedIds.filter(selectedId => selectedId !== id)
+            ? selectedIds.filter((selectedId) => selectedId !== id)
             : [...selectedIds, id];
         onSelection(newSelection);
     };
@@ -376,16 +436,14 @@ function EntitySelectionStep({
         if (selectedIds.length === filteredEntities.length) {
             onSelection([]);
         } else {
-            onSelection(filteredEntities.map(e => e.id));
+            onSelection(filteredEntities.map((e) => e.id));
         }
     };
 
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Select {config.label}s
-                </h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Select {config.label}s</h3>
                 <p className="text-sm text-gray-600">
                     Choose the {dimension.toLowerCase()}s to include in your SEO combinations.
                 </p>
@@ -453,48 +511,75 @@ function EntitySelectionStep({
     );
 }
 
-function CombinationStep({ 
-    config, 
-    availableEntities, 
-    onConfigUpdate, 
+function CombinationStep({
+    config,
+    availableEntities,
+    onConfigChange,
+    onPreviewContinue,
     onFetchEntities,
-    loading 
+    loading,
 }: {
     config: CombinationConfig;
     availableEntities: Record<BaseDimension, EntityOption[]>;
-    onConfigUpdate: (config: Partial<CombinationConfig>) => void;
-    onFetchEntities: (type: BaseDimension, baseDimension?: BaseDimension, selectedBaseIds?: number[]) => Promise<void>;
+    onConfigChange: (patch: Partial<CombinationConfig>) => void;
+    onPreviewContinue: () => void;
+    onFetchEntities: (
+        type: BaseDimension,
+        baseDimension?: BaseDimension,
+        selectedBaseIds?: number[]
+    ) => Promise<void>;
     loading: boolean;
 }) {
     const baseConfig = DIMENSION_CONFIG[config.baseDimension];
-    const selectedBaseEntities = availableEntities[config.baseDimension].filter(e => 
+    const selectedBaseEntities = availableEntities[config.baseDimension].filter((e) =>
         config.selectedEntities.includes(e.id)
     );
 
-    const handleToggle = (dimension: 'addProcedures' | 'addLocations' | 'addDoctors') => {
-        const newConfig = { ...config, [dimension]: !config[dimension] };
-        onConfigUpdate(newConfig);
+    const typeByToggle = {
+        addProcedures: 'procedure',
+        addLocations: 'location',
+        addDoctors: 'doctor',
+    } as const satisfies Record<
+        'addProcedures' | 'addLocations' | 'addDoctors',
+        BaseDimension
+    >;
 
-        // Fetch filtered entities when enabling a dimension
-        if (!config[dimension]) {
-            const type = dimension.replace('add', '').toLowerCase() as BaseDimension;
-            onFetchEntities(type, config.baseDimension, config.selectedEntities);
+    const handleToggle = async (dimension: 'addProcedures' | 'addLocations' | 'addDoctors') => {
+        const enabling = !config[dimension];
+        onConfigChange({ [dimension]: enabling });
+
+        if (enabling) {
+            await onFetchEntities(
+                typeByToggle[dimension],
+                config.baseDimension,
+                config.selectedEntities
+            );
         }
+    };
+
+    const dimensionAvailability = (
+        dimension: keyof typeof typeByToggle
+    ): { enabled: boolean; count: number } => {
+        const type = typeByToggle[dimension];
+        const enabled = config[dimension];
+        const count = enabled ? availableEntities[type].length : 0;
+        return { enabled, count };
     };
 
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Expand Combinations
-                </h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Expand Combinations</h3>
                 <p className="text-sm text-gray-600">
-                    Choose additional dimensions to combine with your selected {baseConfig.label.toLowerCase()}s.
+                    Choose additional dimensions to combine with your selected{' '}
+                    {baseConfig.label.toLowerCase()}s.
                 </p>
             </div>
 
             {/* Selected Base Entities */}
-            <div className={`p-4 rounded-lg ${baseConfig.bgColor} ${baseConfig.borderColor} border`}>
+            <div
+                className={`p-4 rounded-lg ${baseConfig.bgColor} ${baseConfig.borderColor} border`}
+            >
                 <h4 className="font-medium text-gray-900 mb-2">Selected {baseConfig.label}s:</h4>
                 <div className="flex flex-wrap gap-2">
                     {selectedBaseEntities.map((entity) => (
@@ -527,6 +612,22 @@ function CombinationStep({
                             <p className="text-sm text-gray-600 mt-1">
                                 Include medical procedures in combinations
                             </p>
+                            {config.addProcedures ? (
+                                <p
+                                    className={`text-xs mt-1 ${
+                                        dimensionAvailability('addProcedures').count === 0
+                                            ? 'text-amber-700'
+                                            : 'text-gray-500'
+                                    }`}
+                                >
+                                    {dimensionAvailability('addProcedures').count} linked procedure
+                                    {dimensionAvailability('addProcedures').count === 1 ? '' : 's'}{' '}
+                                    available
+                                    {dimensionAvailability('addProcedures').count === 0
+                                        ? ' — assign doctors to procedures and locations in Staff / Procedures, or run Local SEO generation.'
+                                        : ''}
+                                </p>
+                            ) : null}
                         </div>
                     </label>
                 )}
@@ -548,6 +649,13 @@ function CombinationStep({
                             <p className="text-sm text-gray-600 mt-1">
                                 Include geographic locations in combinations
                             </p>
+                            {config.addLocations ? (
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {dimensionAvailability('addLocations').count} linked location
+                                    {dimensionAvailability('addLocations').count === 1 ? '' : 's'}{' '}
+                                    available
+                                </p>
+                            ) : null}
                         </div>
                     </label>
                 )}
@@ -569,6 +677,22 @@ function CombinationStep({
                             <p className="text-sm text-gray-600 mt-1">
                                 Include specialist doctors in combinations
                             </p>
+                            {config.addDoctors ? (
+                                <p
+                                    className={`text-xs mt-1 ${
+                                        dimensionAvailability('addDoctors').count === 0
+                                            ? 'text-amber-700'
+                                            : 'text-gray-500'
+                                    }`}
+                                >
+                                    {dimensionAvailability('addDoctors').count} linked doctor
+                                    {dimensionAvailability('addDoctors').count === 1 ? '' : 's'}{' '}
+                                    available
+                                    {dimensionAvailability('addDoctors').count === 0
+                                        ? ' — link doctors to the selected locations in Staff settings or Local SEO.'
+                                        : ''}
+                                </p>
+                            ) : null}
                         </div>
                     </label>
                 )}
@@ -577,8 +701,11 @@ function CombinationStep({
             {/* Continue Button */}
             <div className="flex justify-end">
                 <button
-                    onClick={() => onConfigUpdate(config)}
-                    disabled={!config.addProcedures && !config.addLocations && !config.addDoctors || loading}
+                    onClick={onPreviewContinue}
+                    disabled={
+                        (!config.addProcedures && !config.addLocations && !config.addDoctors) ||
+                        loading
+                    }
                     className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     Preview Combinations
@@ -589,12 +716,12 @@ function CombinationStep({
     );
 }
 
-function ReviewStep({ 
-    preview, 
-    config, 
-    onGenerate, 
-    onBack, 
-    loading 
+function ReviewStep({
+    preview,
+    config,
+    onGenerate,
+    onBack,
+    loading,
 }: {
     preview: CombinationPreview;
     config: CombinationConfig;
@@ -605,9 +732,7 @@ function ReviewStep({
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Review & Generate
-                </h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Review & Generate</h3>
                 <p className="text-sm text-gray-600">
                     Review the combination preview and generate your SEO pages.
                 </p>
@@ -716,10 +841,9 @@ function GeneratingStep({ report, isComplete }: { report: any; isComplete: boole
                     {isComplete ? 'Generation Complete!' : 'Generating SEO Pages...'}
                 </h3>
                 <p className="text-sm text-gray-600 mt-2">
-                    {isComplete 
+                    {isComplete
                         ? 'Your SEO pages have been successfully generated and are now live.'
-                        : 'Please wait while we create your SEO combinations. This may take a few minutes.'
-                    }
+                        : 'Please wait while we create your SEO combinations. This may take a few minutes.'}
                 </p>
             </div>
 
@@ -748,7 +872,9 @@ function GeneratingStep({ report, isComplete }: { report: any; isComplete: boole
 
             {report?.errors?.length > 0 && (
                 <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-left">
-                    <h4 className="font-medium text-red-800 mb-2">Errors ({report.errors.length}):</h4>
+                    <h4 className="font-medium text-red-800 mb-2">
+                        Errors ({report.errors.length}):
+                    </h4>
                     <div className="max-h-32 overflow-y-auto space-y-1">
                         {report.errors.slice(0, 5).map((error: any, index: number) => (
                             <div key={index} className="text-sm text-red-700">

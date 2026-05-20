@@ -6,7 +6,6 @@ import type {
 } from '@/services/adminApi';
 import { useState } from 'react';
 import SeoCombinationWizard from '../seo-combinations/SeoCombinationWizard';
-import AuthDebugComponent from '../seo-combinations/AuthDebugComponent';
 
 interface GenerationQueuePanelProps {
     userRole: string | null;
@@ -50,9 +49,13 @@ export default function GenerationQueuePanel({
     onGenerateDoctorProcedurePages,
 }: GenerationQueuePanelProps) {
     const [isWizardOpen, setIsWizardOpen] = useState(false);
-    
+
     const actionsDisabled =
-        loading || localSeoGenerating || localSeoDeletingAll || localSeoDeletingAllPermanent || dplpGenerating;
+        loading ||
+        localSeoGenerating ||
+        localSeoDeletingAll ||
+        localSeoDeletingAllPermanent ||
+        dplpGenerating;
 
     return (
         <>
@@ -143,11 +146,9 @@ export default function GenerationQueuePanel({
             {dplpReport ? (
                 <div className="rounded-xl border border-purple-100 bg-purple-50/60 px-4 py-3 text-sm text-purple-900">
                     <span className="font-medium mr-2">Doctor-procedure pages:</span>
-                    {dplpReport.created} created,{' '}
-                    {dplpReport.existing} already existed,{' '}
-                    {dplpReport.skipped} skipped across{' '}
-                    {dplpReport.locationsProcessed} locations
-                    {' '}({dplpReport.tripletsPlanned} combinations planned).
+                    {dplpReport.created} created, {dplpReport.existing} already existed,{' '}
+                    {dplpReport.skipped} skipped across {dplpReport.locationsProcessed} locations (
+                    {dplpReport.tripletsPlanned} combinations planned).
                 </div>
             ) : null}
 
@@ -179,9 +180,6 @@ export default function GenerationQueuePanel({
                     console.log('SEO generation completed:', report);
                 }}
             />
-            
-            {/* Auth Debug Component - Temporary for debugging */}
-            <AuthDebugComponent />
         </>
     );
 }

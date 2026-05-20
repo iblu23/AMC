@@ -1,29 +1,26 @@
 'use client';
 
-import type { 
-    EntityOption, 
-    CombinationConfig, 
-    SeoCombination, 
+import { buildRequestHeaders } from '@/lib/buildRequestHeaders';
+import { adminApi } from '@/services/adminApi';
+import type {
+    CombinationConfig,
     CombinationPreview,
-    GenerationReport 
-} from '@/server/services/seoCombinationEngine';
+    EntityOption,
+} from '@/types/seoCombinations';
+import type { SeoCombinationGenerationReport } from '@/services/adminApi/modules/seoCombinations';
 
+/**
+ * Thin fetch wrapper for SEO combination routes.
+ * Prefer `useAdminApi()` in React components — this client exists for non-hook call sites.
+ */
 class SimpleSeoApiClient {
-    private baseUrl: string;
-
-    constructor() {
-        this.baseUrl = '/api/seo-combinations';
-    }
+    private baseUrl = '/api/seo-combinations';
 
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
         const url = `${this.baseUrl}${endpoint}`;
-        
         const response = await fetch(url, {
             ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers,
-            },
+            headers: buildRequestHeaders(options, adminApi.getToken()),
             credentials: 'include',
             cache: 'no-store',
         });
@@ -38,63 +35,50 @@ class SimpleSeoApiClient {
             throw new Error('Empty response from server');
         }
 
+        let payload: { success: boolean; data?: T; error?: string };
         try {
-            return JSON.parse(text);
+            payload = JSON.parse(text) as { success: boolean; data?: T; error?: string };
         } catch (parseError) {
-            console.error('Parse error:', parseError);
-            console.error('Response text:', text);
-            throw new Error(`Invalid JSON response: ${parseError instanceof Error ? parseError.message : 'Unknown parse error'}`);
+            throw new Error(
+                `Invalid JSON response: ${parseError instanceof Error ? parseError.message : 'Unknown parse error'}`
+            );
         }
+
+        if (!payload.success || payload.data === undefined) {
+            throw new Error(payload.error || 'Request failed');
+        }
+
+        return payload.data;
     }
 
-    async getEntities(type: 'location' | 'procedure' | 'doctor', baseDimension?: 'location' | 'procedure' | 'doctor', selectedBaseIds?: number[]): Promise<EntityOption[]> {
+    async getEntities(
+        type: 'location' | 'procedure' | 'doctor',
+        baseDimension?: 'location' | 'procedure' | 'doctor',
+        selectedBaseIds?: number[]
+    ): Promise<EntityOption[]> {
         const params = new URLSearchParams({ type });
         if (baseDimension && selectedBaseIds && selectedBaseIds.length > 0) {
             params.append('baseDimension', baseDimension);
             params.append('selectedBaseIds', selectedBaseIds.join(','));
         }
 
-        const response = await this.request<{ success: boolean; data: EntityOption[] }>(
-            `/entities?${params}`
-        );
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to fetch entities');
-        }
-
-        return response.data;
+        return this.request<EntityOption[]>(`/entities?${params}`);
     }
 
     async previewCombinations(config: CombinationConfig): Promise<CombinationPreview> {
-        const response = await this.request<{ success: boolean; data: CombinationPreview }>(
-            '/preview',
-            {
-                method: 'POST',
-                body: JSON.stringify(config),
-            }
-        );
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to preview combinations');
-        }
-
-        return response.data;
+        return this.request<CombinationPreview>('/preview', {
+            method: 'POST',
+            body: JSON.stringify(config),
+        });
     }
 
-    async generateCombinations(config: CombinationConfig): Promise<GenerationReport> {
-        const response = await this.request<{ success: boolean; data: GenerationReport }>(
-            '/generate',
-            {
-                method: 'POST',
-                body: JSON.stringify(config),
-            }
-        );
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to generate combinations');
-        }
-
-        return response.data;
+    async generateCombinations(
+        config: CombinationConfig
+    ): Promise<SeoCombinationGenerationReport> {
+        return this.request<SeoCombinationGenerationReport>('/generate', {
+            method: 'POST',
+            body: JSON.stringify(config),
+        });
     }
 }
 

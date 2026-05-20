@@ -1,16 +1,33 @@
 import type { AdminApiRequestClient } from '../core/types';
-import type { 
-    EntityOption, 
-    CombinationConfig, 
-    SeoCombination, 
+import type {
+    EntityOption,
+    CombinationConfig,
     CombinationPreview,
-    GenerationReport 
-} from '@/server/services/seoCombinationEngine';
+} from '@/types/seoCombinations';
+
+export interface SeoCombinationGenerationReport {
+    generatedAt: string;
+    totalCombinations: number;
+    combinationsGenerated: number;
+    combinationsSkipped: number;
+    errors: Array<{
+        combination: string;
+        error: string;
+    }>;
+    performance: {
+        durationMs: number;
+        combinationsPerSecond: number;
+    };
+}
 
 export interface SeoCombinationsApi {
-    getEntities(type: 'location' | 'procedure' | 'doctor', baseDimension?: 'location' | 'procedure' | 'doctor', selectedBaseIds?: number[]): Promise<EntityOption[]>;
+    getEntities(
+        type: 'location' | 'procedure' | 'doctor',
+        baseDimension?: 'location' | 'procedure' | 'doctor',
+        selectedBaseIds?: number[]
+    ): Promise<EntityOption[]>;
     previewCombinations(config: CombinationConfig): Promise<CombinationPreview>;
-    generateCombinations(config: CombinationConfig): Promise<GenerationReport>;
+    generateCombinations(config: CombinationConfig): Promise<SeoCombinationGenerationReport>;
 }
 
 export const createSeoCombinationsModule = (
@@ -23,11 +40,11 @@ export const createSeoCombinationsModule = (
             params.append('selectedBaseIds', selectedBaseIds.join(','));
         }
 
-        const response = await client.request<{ success: boolean; data: EntityOption[] }>(
-            `/api/seo-combinations/entities?${params}`
+        const response = await client.request<EntityOption[]>(
+            `/seo-combinations/entities?${params}`
         );
 
-        if (!response.success) {
+        if (!response.success || !response.data) {
             throw new Error(response.error || 'Failed to fetch entities');
         }
 
@@ -35,15 +52,12 @@ export const createSeoCombinationsModule = (
     },
 
     async previewCombinations(config) {
-        const response = await client.request<{ success: boolean; data: CombinationPreview }>(
-            '/api/seo-combinations/preview',
-            {
-                method: 'POST',
-                body: JSON.stringify(config),
-            }
-        );
+        const response = await client.request<CombinationPreview>('/seo-combinations/preview', {
+            method: 'POST',
+            body: JSON.stringify(config),
+        });
 
-        if (!response.success) {
+        if (!response.success || !response.data) {
             throw new Error(response.error || 'Failed to preview combinations');
         }
 
@@ -51,15 +65,15 @@ export const createSeoCombinationsModule = (
     },
 
     async generateCombinations(config) {
-        const response = await client.request<{ success: boolean; data: GenerationReport }>(
-            '/api/seo-combinations/generate',
+        const response = await client.request<SeoCombinationGenerationReport>(
+            '/seo-combinations/generate',
             {
                 method: 'POST',
                 body: JSON.stringify(config),
             }
         );
 
-        if (!response.success) {
+        if (!response.success || !response.data) {
             throw new Error(response.error || 'Failed to generate combinations');
         }
 

@@ -8,10 +8,16 @@ import { z } from 'zod';
 const entitiesQuerySchema = z.object({
     type: z.enum(['location', 'procedure', 'doctor']),
     baseDimension: z.enum(['location', 'procedure', 'doctor']).optional(),
-    selectedBaseIds: z.string().optional().transform((val) => {
-        if (!val) return [];
-        return val.split(',').map(Number).filter(n => !isNaN(n));
-    }),
+    selectedBaseIds: z
+        .string()
+        .optional()
+        .transform((val) => {
+            if (!val) return [];
+            return val
+                .split(',')
+                .map(Number)
+                .filter((n) => !isNaN(n));
+        }),
 });
 
 export const runtime = 'nodejs';
@@ -25,21 +31,47 @@ async function GETHandler(request: NextRequest) {
         return auth.response;
     }
 
-    try {
-        const { searchParams } = new URL(request.url);
-        const query = entitiesQuerySchema.parse({
-            type: searchParams.get('type'),
-            baseDimension: searchParams.get('baseDimension') || undefined,
-            selectedBaseIds: searchParams.get('selectedBaseIds') || undefined,
+    const { searchParams } = new URL(request.url);
+
+    const parsedQuery = entitiesQuerySchema.safeParse({
+        type: searchParams.get('type'),
+        baseDimension: searchParams.get('baseDimension') || undefined,
+        selectedBaseIds: searchParams.get('selectedBaseIds') || undefined,
+    });
+
+    if (!parsedQuery.success) {
+        log.warn('Invalid SEO combination entities query', {
+            requestId,
+            route: '/api/seo-combinations/entities',
+            issues: parsedQuery.error.flatten(),
         });
+
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Invalid query parameters',
+                details: parsedQuery.error.flatten(),
+            },
+            {
+                status: 400,
+                headers: {
+                    'x-request-id': requestId,
+                    'Cache-Control': 'no-store',
+                },
+            }
+        );
+    }
+
+    try {
+        const query = parsedQuery.data;
 
         let entities;
         try {
             if (query.baseDimension && query.selectedBaseIds.length > 0) {
-                log.info('Getting filtered options', { 
-                    type: query.type, 
-                    baseDimension: query.baseDimension, 
-                    selectedBaseIdsCount: query.selectedBaseIds.length 
+                log.info('Getting filtered options', {
+                    type: query.type,
+                    baseDimension: query.baseDimension,
+                    selectedBaseIdsCount: query.selectedBaseIds.length,
                 });
                 entities = await seoCombinationEngine.getFilteredOptions(
                     query.type,
@@ -50,9 +82,9 @@ async function GETHandler(request: NextRequest) {
                 log.info('Getting all entity options', { type: query.type });
                 entities = await seoCombinationEngine.getEntityOptions(query.type);
             }
-            log.info('Successfully fetched entities', { 
-                type: query.type, 
-                count: entities.length 
+            log.info('Successfully fetched entities', {
+                type: query.type,
+                count: entities.length,
             });
         } catch (engineError) {
             log.error('SEO combination engine error', {
@@ -75,19 +107,22 @@ async function GETHandler(request: NextRequest) {
             entitiesCount: entities.length,
         });
 
-        return NextResponse.json({
-            success: true,
-            data: entities,
-        }, {
-            headers: {
-                'x-request-id': requestId,
-                'Cache-Control': 'no-store',
+        return NextResponse.json(
+            {
+                success: true,
+                data: entities,
             },
-        });
+            {
+                headers: {
+                    'x-request-id': requestId,
+                    'Cache-Control': 'no-store',
+                },
+            }
+        );
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         const errorStack = error instanceof Error ? error.stack : undefined;
-        
+
         log.error('Failed to fetch SEO combination entities', {
             requestId,
             route: '/api/seo-combinations/entities',
@@ -100,17 +135,20 @@ async function GETHandler(request: NextRequest) {
             },
         });
 
-        return NextResponse.json({
-            success: false,
-            error: 'Failed to fetch entities',
-            details: errorMessage,
-        }, {
-            status: 500,
-            headers: {
-                'x-request-id': requestId,
-                'Cache-Control': 'no-store',
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to fetch entities',
+                details: errorMessage,
             },
-        });
+            {
+                status: 500,
+                headers: {
+                    'x-request-id': requestId,
+                    'Cache-Control': 'no-store',
+                },
+            }
+        );
     }
 }
 
