@@ -10,10 +10,11 @@ import {
 } from '@/server/services/seoCombinationConfigSchema';
 import { buildCanonicalUrl } from '@/server/services/localSeoGenerationService';
 import { db } from '@/db/drizzle';
-import { contentLocations, contentTranslations } from '@/db/schema';
+import { contentLocations, contentTranslations, locations, procedures } from '@/db/schema';
 import { z } from 'zod';
 import { buildSeoTranslationResult, SUPPORTED_LANGS } from '@/server/services/seoTranslationService';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
+import { formatDatabaseErrorForAdmin } from '@/lib/dbSchemaCompatibility';
 import type { SeoCombination } from '@/types/seoCombinations';
 
 interface GenerationReport {
@@ -129,7 +130,7 @@ async function POSTHandler(request: NextRequest) {
                     report.combinationsSkipped++;
                     report.errors.push({
                         combination: combinationLabel(combination),
-                        error: error instanceof Error ? error.message : 'Unknown error',
+                        error: formatDatabaseErrorForAdmin(error),
                     });
 
                     log.warn('Failed to generate SEO page for combination', {
@@ -235,7 +236,39 @@ async function generateSeoPage(combination: SeoCombination, adminId: number): Pr
         ? `${descriptionTemplate} Konsultacja z ${doctor.name} w Art Medical Center Szczecin.`
         : descriptionTemplate;
 
-    const [insertedLocation] = await db
+    const [procedureRow] = await db
+        .select({ id: procedures.id })
+        .from(procedures)
+        .where(eq(procedures.id, procedure.id))
+        .limit(1);
+    const [locationRow] = await db
+        .select({ id: locations.id })
+        .from(locations)
+        .where(eq(locations.id, location.id))
+        .limit(1);
+
+    if (!procedureRow) {
+        throw new Error(`Procedure ${procedure.id} (${procedure.slug}) was not found`);
+    }
+    if (!locationRow) {
+        throw new Error(`Location ${location.id} (${location.slug}) was not found`);
+    }
+
+    const [existingRow] = await db
+        .select({ id: contentLocations.id, isDeleted: contentLocations.isDeleted })
+        .from(contentLocations)
+        .where(
+            and(
+                eq(contentLocations.entityType, 'procedure'),
+                eq(contentLocations.entityId, procedure.id),
+                eq(contentLocations.locationId, location.id)
+            )
+        )
+        .limit(1);
+
+    const wasActiveExisting = existingRow != null && existingRow.isDeleted === 0;
+
+    const [upsertedLocation] = await db
         .insert(contentLocations)
         .values({
             entityType: 'procedure',
@@ -249,13 +282,40 @@ async function generateSeoPage(combination: SeoCombination, adminId: number): Pr
             isPublished: 1,
             publishedAt: new Date(),
             publishedBy: adminId,
+            isDeleted: 0,
         })
-        .onConflictDoNothing()
+        .onConflictDoUpdate({
+            target: [
+                contentLocations.entityType,
+                contentLocations.entityId,
+                contentLocations.locationId,
+            ],
+            set: {
+                titleVariant: titleTemplate,
+                descriptionVariant,
+                aiContentStatus: 'approved',
+                canonicalUrl,
+                isCanonical: 0,
+                isPublished: 1,
+                publishedAt: new Date(),
+                publishedBy: adminId,
+                isDeleted: 0,
+                deletedAt: null,
+                deletedBy: null,
+                updatedAt: new Date(),
+            },
+        })
         .returning({ id: contentLocations.id });
 
-    if (!insertedLocation) {
+    if (!upsertedLocation) {
+        throw new Error('Failed to create or update content location row');
+    }
+
+    if (wasActiveExisting) {
         return 'already_exists';
     }
+
+    const insertedLocation = upsertedLocation;
 
     const sourceBundle = {
         title: titleTemplate,

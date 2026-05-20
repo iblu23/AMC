@@ -970,7 +970,13 @@ async function insertContentLocationRows(
                         isCanonical: 0,
                     }))
                 )
-                .onConflictDoNothing()
+                .onConflictDoNothing({
+                    target: [
+                        contentLocations.entityType,
+                        contentLocations.entityId,
+                        contentLocations.locationId,
+                    ],
+                })
                 .returning({
                     id: contentLocations.id,
                     entityId: contentLocations.entityId,
