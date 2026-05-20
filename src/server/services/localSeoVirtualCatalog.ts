@@ -123,6 +123,7 @@ export interface VirtualLocalSeoShardInfo {
     shardCount: number;
 }
 
+/** Page-level noindex threshold for virtual local SEO (not used for sitemap inclusion). */
 const MIN_PROCEDURE_WORDS = 80;
 const MIN_VIRTUAL_PAGE_WORDS = 80;
 export const LOCAL_SEO_SITEMAP_SHARD_SIZE = 45000;
@@ -411,18 +412,14 @@ export async function getVirtualLocalSeoShardInfo(): Promise<VirtualLocalSeoShar
            AND l.is_active = 1
            AND l.slug IS NOT NULL
            AND TRIM(l.slug) <> ''
-           AND COALESCE(LENGTH(TRIM(CONCAT_WS(' ', p.description, p.detailed_description))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', p.description, p.detailed_description)), ' ', '')) + 1, 0) >= $1
            AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
            AND (
              cl.canonical_url IS NULL
              OR TRIM(cl.canonical_url) = ''
              OR TRIM(cl.canonical_url) = '/zabiegi/' || p.slug || '/' || l.slug
-           )
-           AND (
-             cl.content_variant IS NULL
-             OR COALESCE(LENGTH(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content)), ' ', '')) + 1, 0) >= $2
+             OR TRIM(cl.canonical_url) = '/procedures/' || p.slug || '/' || l.slug
            )`,
-        [MIN_PROCEDURE_WORDS, MIN_VIRTUAL_PAGE_WORDS]
+        []
     );
     const totalUrls = Number(rows[0]?.total_urls ?? 0);
     return {
@@ -458,25 +455,17 @@ export async function listVirtualLocalSeoSitemapItems(shard: number): Promise<Vi
            AND l.is_active = 1
            AND l.slug IS NOT NULL
            AND TRIM(l.slug) <> ''
-           -- Procedure must have sufficient content (matches page logic)
-           AND COALESCE(LENGTH(TRIM(CONCAT_WS(' ', p.description, p.detailed_description))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', p.description, p.detailed_description)), ' ', '')) + 1, 0) >= $1
-           -- Exclude if content_location has noindex directive
            AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
-           -- Exclude if canonical points elsewhere (not self-canonical)
            AND (
              cl.canonical_url IS NULL
              OR TRIM(cl.canonical_url) = ''
              OR TRIM(cl.canonical_url) = '/zabiegi/' || p.slug || '/' || l.slug
+             OR TRIM(cl.canonical_url) = '/procedures/' || p.slug || '/' || l.slug
              OR TRIM(cl.canonical_url) = 'https://' || (SELECT value FROM site_settings WHERE key = 'site_url' LIMIT 1) || '/zabiegi/' || p.slug || '/' || l.slug
            )
-           -- If content_location exists with content, it must meet minimum threshold
-           AND (
-             cl.content_variant IS NULL
-             OR COALESCE(LENGTH(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content))) - LENGTH(REPLACE(TRIM(CONCAT_WS(' ', cl.content_variant, cl.ai_generated_content)), ' ', '')) + 1, 0) >= $2
-           )
          ORDER BY p.order_index ASC, p.slug ASC, l.is_primary DESC, l.distance_from_clinic_km ASC NULLS LAST, l.order_index ASC, l.slug ASC
-         LIMIT $3 OFFSET $4`,
-        [MIN_PROCEDURE_WORDS, MIN_VIRTUAL_PAGE_WORDS, LOCAL_SEO_SITEMAP_SHARD_SIZE, offset]
+         LIMIT $1 OFFSET $2`,
+        [LOCAL_SEO_SITEMAP_SHARD_SIZE, offset]
     );
     return rows;
 }

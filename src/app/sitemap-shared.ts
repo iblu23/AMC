@@ -5,6 +5,11 @@ import {
     normalizeInternalCanonicalPath,
     toLocalePrefixedPath,
 } from '@/lib/localePublicPaths';
+import {
+    isProcedureDetailEligibleForSitemap,
+    isProcedureLocationPathEligibleForSitemap,
+    resolveMaxLocationUrlsPerProcedure,
+} from '@/lib/sitemapProcedurePolicy';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export const SITE_URL = getSiteUrlForLocale('pl');
@@ -64,12 +69,9 @@ interface TranslationRow {
     value: string;
 }
 
-const MIN_PROCEDURE_WORDS = 80;
 const MIN_NEWS_WORDS = 120;
 const MIN_PATIENT_WORDS = 80;
 const MIN_STAFF_WORDS = 35;
-const MIN_CONTENT_LOCATION_WORDS = 80;
-const MAX_LOCATION_URLS_PER_PROCEDURE = 12;
 
 function countWords(raw: string | null | undefined): number {
     const normalized = String(raw || '').trim();
@@ -141,23 +143,24 @@ async function applySlugTranslations(
 
 async function loadProcedures(locale: Locale) {
     const { rows } = await query<ProcedureItemRow>(
-        `SELECT id, slug, updated_at, canonical_url, description, detailed_description
-         FROM procedures
-         WHERE is_active = 1
-           AND COALESCE(is_archived, 0) = 0
-           AND slug IS NOT NULL
-           AND TRIM(slug) <> ''
-         ORDER BY order_index ASC, name ASC`
+        `SELECT p.id,
+                p.slug,
+                p.updated_at,
+                COALESCE(psm.canonical_url, p.canonical_url) AS canonical_url,
+                p.description,
+                p.detailed_description
+         FROM procedures p
+         LEFT JOIN procedure_seo_metadata psm ON psm.procedure_id = p.id
+         WHERE p.is_active = 1
+           AND COALESCE(p.is_archived, 0) = 0
+           AND p.slug IS NOT NULL
+           AND TRIM(p.slug) <> ''
+         ORDER BY p.order_index ASC, p.name ASC`
     );
 
-    const indexWorthyRows = rows.filter((item) => {
-        const matchesCanonical = isCanonicalForInternalPath(
-            item.canonical_url,
-            `/procedures/${item.slug}`
-        );
-        const textSource = `${item.description || ''} ${item.detailed_description || ''}`.trim();
-        return matchesCanonical && hasEnoughWords(textSource, MIN_PROCEDURE_WORDS);
-    });
+    const indexWorthyRows = rows.filter((item) =>
+        isProcedureDetailEligibleForSitemap(item.slug, item.canonical_url)
+    );
 
     const translated = await applySlugTranslations(indexWorthyRows, locale, 'procedures');
     return dedupeBySlug(translated);
@@ -241,6 +244,7 @@ interface ContentLocationItemRow {
     location_slug: string;
     updated_at: string;
     canonical_url: string | null;
+    robots_directives?: string | null;
     content_source: string | null;
 }
 
@@ -251,6 +255,7 @@ async function loadContentLocations(locale: Locale): Promise<ContentLocationItem
                 l.slug            AS location_slug,
                 cl.updated_at,
                 cl.canonical_url,
+                cl.robots_directives,
                 TRIM(CONCAT_WS(' ', cl.description_variant, cl.content_variant, cl.ai_generated_content))
                                   AS content_source
          FROM content_locations cl
@@ -262,22 +267,30 @@ async function loadContentLocations(locale: Locale): Promise<ContentLocationItem
            AND COALESCE(cl.is_deleted, 0) = 0
            AND COALESCE(cl.is_published, 1) = 1
            AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
-           AND (cl.is_canonical = 1 OR cl.canonical_url IS NULL OR TRIM(cl.canonical_url) = '')
          ORDER BY cl.updated_at DESC`
     );
 
-    // Apply quality + canonical filters using the base (Polish) slug
+    // Canonical + per-procedure caps (optional via env)
     const seenPaths = new Set<string>();
     const perProcedureCount = new Map<string, number>();
     const eligible: ContentLocationItemRow[] = [];
 
     for (const row of rows) {
         const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
-        if (!isCanonicalForInternalPath(row.canonical_url, internalPath)) continue;
-        if (!hasEnoughWords(row.content_source, MIN_CONTENT_LOCATION_WORDS)) continue;
+        if (
+            !isProcedureLocationPathEligibleForSitemap(
+                row.procedure_slug,
+                row.location_slug,
+                row.canonical_url,
+                row.robots_directives
+            )
+        ) {
+            continue;
+        }
         if (seenPaths.has(internalPath)) continue;
         const used = perProcedureCount.get(row.procedure_slug) ?? 0;
-        if (used >= MAX_LOCATION_URLS_PER_PROCEDURE) continue;
+        const locationCap = resolveMaxLocationUrlsPerProcedure();
+        if (locationCap > 0 && used >= locationCap) continue;
         seenPaths.add(internalPath);
         perProcedureCount.set(row.procedure_slug, used + 1);
         eligible.push(row);
@@ -785,33 +798,33 @@ interface ContentLocationSitemapRow {
     location_slug: string;
     updated_at: string;
     canonical_url: string | null;
+    robots_directives?: string | null;
     content_source: string | null;
-}
-
-const MIN_PROCEDURE_SITEMAP_WORDS = 80;
-const MIN_LOCATION_SITEMAP_WORDS = 80;
-
-function resolveMaxLocationUrlsPerProcedure(): number {
-    const raw = Number(process.env.SITEMAP_MAX_LOCATION_URLS_PER_PROCEDURE || '');
-    return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : MAX_LOCATION_URLS_PER_PROCEDURE;
 }
 
 export async function buildProceduresSitemapXml(): Promise<string> {
     const [proceduresResult, locationsResult] = await Promise.allSettled([
         query<ProcedureSitemapRow>(
-            `SELECT slug, updated_at, seo_score, canonical_url, description, detailed_description
-             FROM procedures
-             WHERE is_active = 1
-               AND COALESCE(is_archived, 0) = 0
-               AND slug IS NOT NULL
-               AND TRIM(slug) <> ''
-             ORDER BY order_index ASC, name ASC`
+            `SELECT p.slug,
+                    p.updated_at,
+                    p.seo_score,
+                    COALESCE(psm.canonical_url, p.canonical_url) AS canonical_url,
+                    p.description,
+                    p.detailed_description
+             FROM procedures p
+             LEFT JOIN procedure_seo_metadata psm ON psm.procedure_id = p.id
+             WHERE p.is_active = 1
+               AND COALESCE(p.is_archived, 0) = 0
+               AND p.slug IS NOT NULL
+               AND TRIM(p.slug) <> ''
+             ORDER BY p.order_index ASC, p.name ASC`
         ),
         query<ContentLocationSitemapRow>(
             `SELECT p.slug AS procedure_slug,
                     l.slug AS location_slug,
                     cl.updated_at,
                     cl.canonical_url,
+                    cl.robots_directives,
                     TRIM(CONCAT_WS(' ', cl.description_variant, cl.content_variant, cl.ai_generated_content))
                                       AS content_source
              FROM content_locations cl
@@ -823,7 +836,6 @@ export async function buildProceduresSitemapXml(): Promise<string> {
                AND COALESCE(cl.is_deleted, 0) = 0
                AND COALESCE(cl.is_published, 1) = 1
                AND (cl.robots_directives IS NULL OR LOWER(cl.robots_directives) NOT LIKE '%noindex%')
-               AND (cl.is_canonical = 1 OR cl.canonical_url IS NULL OR TRIM(cl.canonical_url) = '')
              ORDER BY cl.updated_at DESC`
         ),
     ]);
@@ -832,13 +844,10 @@ export async function buildProceduresSitemapXml(): Promise<string> {
     const contentLocations = locationsResult.status === 'fulfilled' ? locationsResult.value.rows : [];
     const staticLastmod =
         process.env.NEXT_PUBLIC_DEPLOYMENT_DATE || new Date().toISOString().split('T')[0];
-    const maxPerProcedure = resolveMaxLocationUrlsPerProcedure();
 
-    const eligibleProcedures = procedures.filter((row) => {
-        const internalPath = `/procedures/${row.slug}`;
-        const text = `${row.description || ''} ${row.detailed_description || ''}`.trim();
-        return isCanonicalForInternalPath(row.canonical_url, internalPath) && hasEnoughWords(text, MIN_PROCEDURE_SITEMAP_WORDS);
-    });
+    const eligibleProcedures = procedures.filter((row) =>
+        isProcedureDetailEligibleForSitemap(row.slug, row.canonical_url)
+    );
 
     const procedureEntries = eligibleProcedures.map((row) => {
         const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
@@ -853,13 +862,23 @@ export async function buildProceduresSitemapXml(): Promise<string> {
     const perProcedureCount = new Map<string, number>();
     const eligibleLocations: ContentLocationSitemapRow[] = [];
 
+    const locationCap = resolveMaxLocationUrlsPerProcedure();
+
     for (const row of contentLocations) {
         const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
-        if (!isCanonicalForInternalPath(row.canonical_url, internalPath)) continue;
-        if (!hasEnoughWords(row.content_source, MIN_LOCATION_SITEMAP_WORDS)) continue;
+        if (
+            !isProcedureLocationPathEligibleForSitemap(
+                row.procedure_slug,
+                row.location_slug,
+                row.canonical_url,
+                row.robots_directives
+            )
+        ) {
+            continue;
+        }
         if (seenPaths.has(internalPath)) continue;
         const used = perProcedureCount.get(row.procedure_slug) ?? 0;
-        if (used >= maxPerProcedure) continue;
+        if (locationCap > 0 && used >= locationCap) continue;
         seenPaths.add(internalPath);
         perProcedureCount.set(row.procedure_slug, used + 1);
         eligibleLocations.push(row);
