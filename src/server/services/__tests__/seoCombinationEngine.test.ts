@@ -162,4 +162,59 @@ describe('seoCombinationEngine.getFilteredOptions', () => {
         expect(result).toHaveLength(1);
         expect(result[0]).toMatchObject({ id: 88, type: 'procedure' });
     });
+
+    it('infers location->procedure from staff_procedures when no staff-location links exist', async () => {
+        queryQueue.push(
+            [], // staff_procedures (relationship map)
+            [], // staff_locations
+            [], // price catalog triangle
+            [], // procedures.staff_ids (relationship map)
+            [], // content_locations
+            [], // doctor_procedure_landing_pages
+            [], // content_locations.procedure
+            [], // location_procedures.staff_bridge
+            [], // location_procedures.price_catalog
+            [], // doctor_procedure_landing_pages
+            [], // staff_locations in queryStaffIdsAtLocations
+            [], // content_locations.staff
+            [{ id: 458 }], // active locations (implicit context)
+            [], // staff_locations.implicit_probe
+            [], // content_locations.staff.implicit_probe
+            [{ staffId: 7 }], // implicit.staff_procedures
+            [], // implicit.procedures.staff_ids
+            [{ procedureId: 42 }], // staff_procedures junction for inferred staff
+            [], // active procedures scan for procedures.staffIds
+            [{ id: 42, name: 'Facelift', slug: 'facelift' }] // entity fetch
+        );
+
+        const result = await seoCombinationEngine.getFilteredOptions('procedure', 'location', [458]);
+
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({ id: 42, type: 'procedure' });
+    });
+
+    it('infers location->doctor from staff_procedures when no staff-location links exist', async () => {
+        queryQueue.push(
+            [], // staff_procedures (relationship map)
+            [], // staff_locations
+            [], // price catalog triangle
+            [], // procedures.staff_ids (relationship map)
+            [], // content_locations
+            [], // doctor_procedure_landing_pages
+            [], // location_doctors.staff_locations
+            [], // location_doctors.content_locations
+            [{ id: 458 }], // active locations (implicit context)
+            [], // staff_locations.implicit_probe
+            [], // content_locations.staff.implicit_probe
+            [{ staffId: 7 }], // implicit.staff_procedures
+            [], // implicit.procedures.staff_ids
+            [{ id: 7 }], // implicit.doctor_filter
+            [{ id: 7, name: 'Dr Kowalski', slug: 'dr-kowalski' }] // entity fetch
+        );
+
+        const result = await seoCombinationEngine.getFilteredOptions('doctor', 'location', [458]);
+
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({ id: 7, type: 'doctor' });
+    });
 });

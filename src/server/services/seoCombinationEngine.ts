@@ -11,6 +11,7 @@ import {
     staffLocations,
 } from '@/db/schema';
 import { and, eq, inArray, isNotNull, or } from 'drizzle-orm';
+import { isSchemaCompatibilityError } from '@/lib/dbSchemaCompatibility';
 import { log } from '@/lib/logger';
 import type {
     BaseDimension,
@@ -131,16 +132,27 @@ async function loadRelationshipSource<T>(
     try {
         return await loader();
     } catch (error) {
-        log.warn('SEO combination relationship source skipped', {
-            source,
-            error: error instanceof Error ? error.message : String(error),
-        });
+        const message = error instanceof Error ? error.message : String(error);
+        const logPayload = { source, error: message };
+
+        if (isSchemaCompatibilityError(error)) {
+            log.info('SEO combination relationship source unavailable (schema not migrated)', logPayload);
+        } else {
+            log.warn('SEO combination relationship source skipped', logPayload);
+        }
+
         return fallback;
     }
 }
 
+interface ImplicitLocationContext {
+    activeLocationIds: number[];
+    hasExplicitStaffLocationLinks: boolean;
+}
+
 class SeoCombinationEngine {
     private relationshipCache: RelationshipMap | null = null;
+    private implicitLocationContext: ImplicitLocationContext | null = null;
     private readonly PERFORMANCE_THRESHOLDS = {
         warning: 500,
         critical: 2000,
@@ -332,6 +344,22 @@ class SeoCombinationEngine {
 
         inferProcedureLocationsFromDoctors(relationshipMap);
 
+        if (relationshipMap.doctorProcedures.size > 0) {
+            const implicitContext = await this.loadImplicitLocationContext();
+            if (
+                !implicitContext.hasExplicitStaffLocationLinks &&
+                implicitContext.activeLocationIds.length === 1
+            ) {
+                const locationId = implicitContext.activeLocationIds[0]!;
+                const implicitStaffIds =
+                    await this.queryImplicitStaffIdsWithProcedureAssignments(false);
+                for (const staffId of implicitStaffIds) {
+                    linkDoctorLocation(relationshipMap, staffId, locationId);
+                }
+                inferProcedureLocationsFromDoctors(relationshipMap);
+            }
+        }
+
         if (this.relationshipMapHasEdges(relationshipMap)) {
             this.relationshipCache = relationshipMap;
         }
@@ -350,6 +378,141 @@ class SeoCombinationEngine {
         });
 
         return relationshipMap;
+    }
+
+    private async loadImplicitLocationContext(): Promise<ImplicitLocationContext> {
+        if (this.implicitLocationContext) {
+            return this.implicitLocationContext;
+        }
+
+        const [activeLocationRows, explicitStaffLocationRows, explicitStaffContentRows] =
+            await Promise.all([
+                db
+                    .select({ id: locations.id })
+                    .from(locations)
+                    .where(and(eq(locations.isActive, 1), isNotNull(locations.slug))),
+                loadRelationshipSource(
+                    'staff_locations.implicit_probe',
+                    () =>
+                        db
+                            .select({ id: staffLocations.id })
+                            .from(staffLocations)
+                            .where(eq(staffLocations.isActive, 1))
+                            .limit(1),
+                    []
+                ),
+                loadRelationshipSource(
+                    'content_locations.staff.implicit_probe',
+                    () =>
+                        db
+                            .select({ id: contentLocations.id })
+                            .from(contentLocations)
+                            .where(
+                                and(
+                                    eq(contentLocations.entityType, 'staff'),
+                                    eq(contentLocations.isDeleted, 0)
+                                )
+                            )
+                            .limit(1),
+                    []
+                ),
+            ]);
+
+        this.implicitLocationContext = {
+            activeLocationIds: activeLocationRows.map((row) => row.id),
+            hasExplicitStaffLocationLinks:
+                explicitStaffLocationRows.length > 0 || explicitStaffContentRows.length > 0,
+        };
+
+        return this.implicitLocationContext;
+    }
+
+    /** When staff_locations/content_locations staff links are absent, infer clinic-wide staff for sole locations. */
+    private async canInferStaffAtLocations(locationIds: number[]): Promise<boolean> {
+        const context = await this.loadImplicitLocationContext();
+        if (context.hasExplicitStaffLocationLinks || context.activeLocationIds.length === 0) {
+            return false;
+        }
+        if (locationIds.length === 0) {
+            return false;
+        }
+
+        if (context.activeLocationIds.length === 1) {
+            return locationIds.includes(context.activeLocationIds[0]!);
+        }
+
+        const activeLocationSet = new Set(context.activeLocationIds);
+        return (
+            locationIds.length === context.activeLocationIds.length &&
+            locationIds.every((id) => activeLocationSet.has(id))
+        );
+    }
+
+    private async queryImplicitStaffIdsWithProcedureAssignments(
+        requireDoctor: boolean
+    ): Promise<number[]> {
+        const linked = new Set<number>();
+
+        const staffFilter = requireDoctor
+            ? and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))
+            : eq(staff.isActive, 1);
+
+        const [fromJunction, activeProcedures] = await Promise.all([
+            loadRelationshipSource(
+                'implicit.staff_procedures',
+                () =>
+                    db
+                        .selectDistinct({ staffId: staffProcedures.staffId })
+                        .from(staffProcedures)
+                        .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
+                        .where(staffFilter),
+                []
+            ),
+            loadRelationshipSource(
+                'implicit.procedures.staff_ids',
+                () =>
+                    db
+                        .select({
+                            staffIds: procedures.staffIds,
+                        })
+                        .from(procedures)
+                        .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+                []
+            ),
+        ]);
+
+        for (const row of fromJunction) {
+            linked.add(row.staffId);
+        }
+
+        for (const row of activeProcedures) {
+            for (const staffId of parseProcedureStaffIds(row.staffIds)) {
+                linked.add(staffId);
+            }
+        }
+
+        if (!requireDoctor || linked.size === 0) {
+            return [...linked];
+        }
+
+        const doctorRows = await loadRelationshipSource(
+            'implicit.doctor_filter',
+            () =>
+                db
+                    .select({ id: staff.id })
+                    .from(staff)
+                    .where(
+                        and(
+                            inArray(staff.id, [...linked]),
+                            eq(staff.isActive, 1),
+                            eq(staff.isDoctor, 1),
+                            isNotNull(staff.slug)
+                        )
+                    ),
+            []
+        );
+
+        return doctorRows.map((row) => row.id);
     }
 
     /** Staff at locations via staff_locations junction and content_locations (entityType staff). */
@@ -398,6 +561,12 @@ class SeoCombinationEngine {
 
         for (const row of [...fromStaffLocations, ...fromContentStaff]) {
             linked.add(row.staffId);
+        }
+
+        if (linked.size === 0 && (await this.canInferStaffAtLocations(locationIds))) {
+            for (const staffId of await this.queryImplicitStaffIdsWithProcedureAssignments(false)) {
+                linked.add(staffId);
+            }
         }
 
         return [...linked];
@@ -587,6 +756,14 @@ class SeoCombinationEngine {
             linked.add(id);
         }
 
+        if (linked.size === 0 && (await this.canInferStaffAtLocations(locationIds))) {
+            for (const id of await this.queryProcedureIdsForStaff(
+                await this.queryImplicitStaffIdsWithProcedureAssignments(false)
+            )) {
+                linked.add(id);
+            }
+        }
+
         return [...linked];
     }
 
@@ -639,6 +816,12 @@ class SeoCombinationEngine {
 
         for (const row of [...fromStaffLocations, ...fromContentStaff]) {
             linked.add(row.id);
+        }
+
+        if (linked.size === 0 && (await this.canInferStaffAtLocations(locationIds))) {
+            for (const id of await this.queryImplicitStaffIdsWithProcedureAssignments(true)) {
+                linked.add(id);
+            }
         }
 
         return [...linked];
@@ -765,6 +948,37 @@ class SeoCombinationEngine {
             return this.getEntityOptions(type);
         }
 
+        try {
+            return await this.resolveFilteredOptions(type, baseDimension, selectedBaseIds);
+        } catch (error) {
+            if (isSchemaCompatibilityError(error)) {
+                log.info('Filtered SEO entity options unavailable (schema not migrated)', {
+                    type,
+                    baseDimension,
+                    selectedBaseIdsCount: selectedBaseIds.length,
+                    error: error instanceof Error ? error.message : String(error),
+                });
+                return [];
+            }
+
+            log.error('Database error in getFilteredOptions', {
+                type,
+                baseDimension,
+                selectedBaseIdsCount: selectedBaseIds.length,
+                error: error instanceof Error ? error.message : 'Unknown error',
+                stack: error instanceof Error ? error.stack : undefined,
+            });
+            throw new Error(
+                `Failed to fetch ${type} entities: ${error instanceof Error ? error.message : 'Unknown error'}`
+            );
+        }
+    }
+
+    private async resolveFilteredOptions(
+        type: BaseDimension,
+        baseDimension: BaseDimension,
+        selectedBaseIds: number[]
+    ): Promise<EntityOption[]> {
         const relationships = await this.buildRelationshipMap();
 
         switch (`${baseDimension}->${type}`) {
@@ -1309,6 +1523,7 @@ class SeoCombinationEngine {
 
     clearCache(): void {
         this.relationshipCache = null;
+        this.implicitLocationContext = null;
     }
 }
 
