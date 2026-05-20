@@ -442,11 +442,166 @@ class SeoCombinationEngine {
             return locationIds.includes(context.activeLocationIds[0]!);
         }
 
+        // Single target city selected for marketing pages — clinic-wide staff/procedure inference.
+        if (locationIds.length === 1) {
+            return true;
+        }
+
         const activeLocationSet = new Set(context.activeLocationIds);
         return (
             locationIds.length === context.activeLocationIds.length &&
             locationIds.every((id) => activeLocationSet.has(id))
         );
+    }
+
+    private pairKey(a: number, b: number): string {
+        return `${a}:${b}`;
+    }
+
+    /** Merges relationship-map edges with live DB resolution (same sources as getFilteredOptions). */
+    private async buildValidProcedureLocationPairs(
+        procedureIds: number[],
+        locationIds: number[],
+        relationships: RelationshipMap,
+        allowFullCrossProduct: boolean
+    ): Promise<Set<string>> {
+        const valid = new Set<string>();
+        if (procedureIds.length === 0 || locationIds.length === 0) {
+            return valid;
+        }
+
+        if (allowFullCrossProduct) {
+            for (const procedureId of procedureIds) {
+                for (const locationId of locationIds) {
+                    valid.add(this.pairKey(procedureId, locationId));
+                }
+            }
+            return valid;
+        }
+
+        const procedureIdSet = new Set(procedureIds);
+        const locationIdSet = new Set(locationIds);
+
+        for (const procedureId of procedureIds) {
+            const mappedLocations = relationships.procedureLocations.get(procedureId);
+            if (mappedLocations) {
+                for (const locationId of mappedLocations) {
+                    if (locationIdSet.has(locationId)) {
+                        valid.add(this.pairKey(procedureId, locationId));
+                    }
+                }
+            }
+        }
+
+        for (const locationId of locationIds) {
+            const linkedProcedureIds = await this.queryProcedureIdsLinkedToLocations([locationId]);
+            for (const procedureId of linkedProcedureIds) {
+                if (procedureIdSet.has(procedureId)) {
+                    valid.add(this.pairKey(procedureId, locationId));
+                }
+            }
+        }
+
+        return valid;
+    }
+
+    private async buildValidDoctorProcedurePairs(
+        doctorIds: number[],
+        procedureIds: number[],
+        relationships: RelationshipMap
+    ): Promise<Set<string>> {
+        const valid = new Set<string>();
+        if (doctorIds.length === 0 || procedureIds.length === 0) {
+            return valid;
+        }
+
+        const procedureIdSet = new Set(procedureIds);
+
+        for (const doctorId of doctorIds) {
+            const mapped = relationships.doctorProcedures.get(doctorId);
+            if (mapped) {
+                for (const procedureId of mapped) {
+                    if (procedureIdSet.has(procedureId)) {
+                        valid.add(this.pairKey(doctorId, procedureId));
+                    }
+                }
+            }
+        }
+
+        for (const doctorId of doctorIds) {
+            const linked = await this.queryProcedureIdsForDoctors([doctorId]);
+            for (const procedureId of linked) {
+                if (procedureIdSet.has(procedureId)) {
+                    valid.add(this.pairKey(doctorId, procedureId));
+                }
+            }
+        }
+
+        return valid;
+    }
+
+    private async buildValidDoctorLocationPairs(
+        doctorIds: number[],
+        locationIds: number[],
+        relationships: RelationshipMap
+    ): Promise<Set<string>> {
+        const valid = new Set<string>();
+        if (doctorIds.length === 0 || locationIds.length === 0) {
+            return valid;
+        }
+
+        const doctorIdSet = new Set(doctorIds);
+
+        for (const doctorId of doctorIds) {
+            const mapped = relationships.doctorLocations.get(doctorId);
+            if (mapped) {
+                for (const locationId of mapped) {
+                    if (locationIds.includes(locationId)) {
+                        valid.add(this.pairKey(doctorId, locationId));
+                    }
+                }
+            }
+        }
+
+        for (const locationId of locationIds) {
+            const linkedDoctorIds = await this.queryDoctorIdsLinkedToLocations([locationId]);
+            for (const doctorId of linkedDoctorIds) {
+                if (doctorIdSet.has(doctorId)) {
+                    valid.add(this.pairKey(doctorId, locationId));
+                }
+            }
+        }
+
+        return valid;
+    }
+
+    private combinationPassesRelationshipChecks(
+        combination: Partial<SeoCombination>,
+        validProcedureLocation: Set<string>,
+        validDoctorProcedure: Set<string>,
+        validDoctorLocation: Set<string>
+    ): boolean {
+        const { procedure, location, doctor } = combination;
+
+        if (procedure && location) {
+            if (!validProcedureLocation.has(this.pairKey(procedure.id, location.id))) {
+                return false;
+            }
+        }
+
+        if (doctor && procedure) {
+            if (!validDoctorProcedure.has(this.pairKey(doctor.id, procedure.id))) {
+                return false;
+            }
+        }
+
+        if (doctor && location) {
+            if (!validDoctorLocation.has(this.pairKey(doctor.id, location.id))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private async queryImplicitStaffIdsWithProcedureAssignments(
@@ -1298,22 +1453,20 @@ class SeoCombinationEngine {
     }
 
     async generateCombinations(config: CombinationConfig): Promise<SeoCombination[]> {
+        const allowFullCrossProduct = config.allowFullCrossProduct === true;
         const relationships = await this.buildRelationshipMap();
-        const combinations: SeoCombination[] = [];
 
-        // Get selected base entities
         const baseEntities = await Promise.all(
             config.selectedEntities.map(async (id) => {
                 const options = await this.getEntityOptions(config.baseDimension);
-                return options.find(opt => opt.id === id);
+                return options.find((opt) => opt.id === id);
             })
-        ).then(entities => entities.filter(Boolean) as EntityOption[]);
+        ).then((entities) => entities.filter(Boolean) as EntityOption[]);
 
         if (baseEntities.length === 0) {
             return [];
         }
 
-        // Always anchor combinations on the selected base dimension
         let procedures: EntityOption[] = [];
         let locations: EntityOption[] = [];
         let doctors: EntityOption[] = [];
@@ -1330,29 +1483,38 @@ class SeoCombinationEngine {
                 break;
         }
 
-        // Merge optional dimensions (checkboxes only apply to non-base axes)
         if (config.addProcedures && config.baseDimension !== 'procedure') {
-            const linkedProcedures = await this.getFilteredOptions(
+            let linkedProcedures = await this.getFilteredOptions(
                 'procedure',
                 config.baseDimension,
                 config.selectedEntities
             );
-            procedures = this.filterEntitiesBySelection(
-                linkedProcedures,
-                config.selectedProcedures
-            );
+
+            if (linkedProcedures.length === 0 && allowFullCrossProduct) {
+                linkedProcedures = await this.getEntityOptions('procedure');
+            }
+
+            procedures =
+                config.selectedProcedures.length > 0
+                    ? this.filterEntitiesBySelection(linkedProcedures, config.selectedProcedures)
+                    : linkedProcedures;
         }
 
         if (config.addLocations && config.baseDimension !== 'location') {
-            const linkedLocations = await this.getFilteredOptions(
+            let linkedLocations = await this.getFilteredOptions(
                 'location',
                 config.baseDimension,
                 config.selectedEntities
             );
-            locations = this.filterEntitiesBySelection(
-                linkedLocations,
-                config.selectedLocations
-            );
+
+            if (linkedLocations.length === 0 && allowFullCrossProduct && config.baseDimension === 'procedure') {
+                linkedLocations = await this.getEntityOptions('location');
+            }
+
+            locations =
+                config.selectedLocations.length > 0
+                    ? this.filterEntitiesBySelection(linkedLocations, config.selectedLocations)
+                    : linkedLocations;
         }
 
         if (config.addDoctors && config.baseDimension !== 'doctor') {
@@ -1364,8 +1526,7 @@ class SeoCombinationEngine {
             doctors = this.filterEntitiesBySelection(linkedDoctors, config.selectedDoctors);
         }
 
-        // Generate combinations based on available entities
-        const entitySets = [];
+        const entitySets: EntityOption[][] = [];
         if (procedures.length > 0) entitySets.push(procedures);
         if (locations.length > 0) entitySets.push(locations);
         if (doctors.length > 0) entitySets.push(doctors);
@@ -1374,7 +1535,21 @@ class SeoCombinationEngine {
             return [];
         }
 
-        // Generate Cartesian product with relationship validation
+        const procedureIds = procedures.map((p) => p.id);
+        const locationIds = locations.map((l) => l.id);
+        const doctorIds = doctors.map((d) => d.id);
+
+        const [validProcedureLocation, validDoctorProcedure, validDoctorLocation] = await Promise.all([
+            this.buildValidProcedureLocationPairs(
+                procedureIds,
+                locationIds,
+                relationships,
+                allowFullCrossProduct
+            ),
+            this.buildValidDoctorProcedurePairs(doctorIds, procedureIds, relationships),
+            this.buildValidDoctorLocationPairs(doctorIds, locationIds, relationships),
+        ]);
+
         const generateCombination = (indices: number[]): SeoCombination | null => {
             const combination: Partial<SeoCombination> = {};
 
@@ -1385,20 +1560,24 @@ class SeoCombinationEngine {
                 combination.location = locations[indices[procedures.length > 0 ? 1 : 0]];
             }
             if (doctors.length > 0) {
-                combination.doctor = doctors[indices[
-                    (procedures.length > 0 ? 1 : 0) + (locations.length > 0 ? 1 : 0)
-                ]];
+                combination.doctor =
+                    doctors[
+                        indices[(procedures.length > 0 ? 1 : 0) + (locations.length > 0 ? 1 : 0)]
+                    ];
             }
 
-            // Validate relationships
-            if (!this.isValidCombination(combination, relationships)) {
+            if (
+                !this.combinationPassesRelationshipChecks(
+                    combination,
+                    validProcedureLocation,
+                    validDoctorProcedure,
+                    validDoctorLocation
+                )
+            ) {
                 return null;
             }
 
-            // Generate title and description templates
             const { titleTemplate, descriptionTemplate } = this.generateTemplates(combination);
-            
-            // Generate canonical URL
             const canonicalUrl = this.generateCanonicalUrl(combination);
 
             return {
@@ -1409,8 +1588,11 @@ class SeoCombinationEngine {
             } as SeoCombination;
         };
 
-        // Recursive function to generate combinations
-        const cartesianProduct = (sets: EntityOption[][], index = 0, current: number[] = []): SeoCombination[] => {
+        const cartesianProduct = (
+            sets: EntityOption[][],
+            index = 0,
+            current: number[] = []
+        ): SeoCombination[] => {
             if (index === sets.length) {
                 const combination = generateCombination(current);
                 return combination ? [combination] : [];
@@ -1436,43 +1618,6 @@ class SeoCombinationEngine {
 
         const selectedIdSet = new Set(selectedIds);
         return entities.filter((entity) => selectedIdSet.has(entity.id));
-    }
-
-    private isValidCombination(
-        combination: Partial<SeoCombination>,
-        relationships: RelationshipMap
-    ): boolean {
-        const { procedure, location, doctor } = combination;
-
-        if (doctor) {
-            const doctorId = doctor.id;
-
-            if (procedure) {
-                const doctorProcedureIds = relationships.doctorProcedures.get(doctorId);
-                if (doctorProcedureIds && !doctorProcedureIds.has(procedure.id)) {
-                    return false;
-                }
-            }
-
-            if (location) {
-                const doctorLocationIds = relationships.doctorLocations.get(doctorId);
-                if (doctorLocationIds && !doctorLocationIds.has(location.id)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        if (procedure && location) {
-            const locationIds = relationships.procedureLocations.get(procedure.id);
-            if (locationIds && !locationIds.has(location.id)) {
-                return false;
-            }
-            return true;
-        }
-
-        return true;
     }
 
     private generateTemplates(combination: Partial<SeoCombination>): {
@@ -1526,6 +1671,16 @@ class SeoCombinationEngine {
         const total = combinations.length;
 
         const warnings: string[] = [];
+        if (config.allowFullCrossProduct) {
+            warnings.push(
+                'Full cross-product mode: every selected procedure × location pair will be generated (legacy parity). Review volume before confirming.'
+            );
+        }
+        if (total === 0) {
+            warnings.push(
+                'No valid combinations match the current selection and relationship rules. Enable full cross-product for location × procedure, or link staff/locations in Staff and Procedures settings.'
+            );
+        }
         if (total > this.PERFORMANCE_THRESHOLDS.critical) {
             warnings.push(`Critical: ${total} pages will be generated. Consider narrowing your filters.`);
         } else if (total > this.PERFORMANCE_THRESHOLDS.warning) {

@@ -70,6 +70,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
         selectedProcedures: [],
         selectedDoctors: [],
         selectedLocations: [],
+        allowFullCrossProduct: false,
     });
     const [availableEntities, setAvailableEntities] = useState<
         Record<BaseDimension, EntityOption[]>
@@ -136,10 +137,17 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
             return;
         }
 
+        const includesProcedure =
+            updatedConfig.baseDimension === 'procedure' || updatedConfig.addProcedures;
+        if (!includesProcedure) {
+            return;
+        }
+
         if (
             updatedConfig.addProcedures &&
             updatedConfig.baseDimension !== 'procedure' &&
-            updatedConfig.selectedProcedures.length === 0
+            updatedConfig.selectedProcedures.length === 0 &&
+            !updatedConfig.allowFullCrossProduct
         ) {
             return;
         }
@@ -205,6 +213,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
             selectedProcedures: [],
             selectedDoctors: [],
             selectedLocations: [],
+            allowFullCrossProduct: false,
         });
         setPreview(null);
         setGenerationReport(null);
@@ -639,11 +648,19 @@ function CombinationStep({
         return { enabled, count, selectedCount };
     };
 
+    const includesProcedure = config.baseDimension === 'procedure' || config.addProcedures;
+
+    const canUseFullCrossProduct =
+        (config.baseDimension === 'location' && config.addProcedures) ||
+        (config.baseDimension === 'procedure' && config.addLocations);
+
     const canContinue =
+        includesProcedure &&
         (config.addProcedures || config.addLocations || config.addDoctors) &&
         (!config.addProcedures ||
             config.baseDimension === 'procedure' ||
-            config.selectedProcedures.length > 0) &&
+            config.selectedProcedures.length > 0 ||
+            config.allowFullCrossProduct) &&
         (!config.addDoctors ||
             config.baseDimension === 'doctor' ||
             config.selectedDoctors.length > 0) &&
@@ -660,7 +677,38 @@ function CombinationStep({
                     {baseConfig.label.toLowerCase()}s, then pick the specific doctors and
                     procedures to include.
                 </p>
+                {!includesProcedure ? (
+                    <p className="text-sm text-amber-800 mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                        Local SEO intersection pages require a procedure. Enable{' '}
+                        <span className="font-medium">Add Procedures</span> or restart with
+                        procedure as the base dimension.
+                    </p>
+                ) : null}
             </div>
+
+            {canUseFullCrossProduct ? (
+                <label className="flex items-start gap-3 p-4 border border-amber-200 rounded-lg bg-amber-50/80 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        checked={Boolean(config.allowFullCrossProduct)}
+                        onChange={(event) =>
+                            onConfigChange({ allowFullCrossProduct: event.target.checked })
+                        }
+                        disabled={loading}
+                        className="mt-1 w-4 h-4 text-amber-700 border-amber-300 rounded focus:ring-amber-500"
+                    />
+                    <div>
+                        <span className="font-medium text-amber-950">
+                            Full cross-product (legacy parity)
+                        </span>
+                        <p className="text-sm text-amber-900 mt-1">
+                            Generate every selected procedure × location pair even without staff or
+                            content-location links. Matches Legacy Generate All behaviour; review
+                            page volume before confirming.
+                        </p>
+                    </div>
+                </label>
+            ) : null}
 
             {/* Selected Base Entities */}
             <div
@@ -715,7 +763,7 @@ function CombinationStep({
                                             : 's'}{' '}
                                         selected
                                         {dimensionAvailability('addProcedures').count === 0
-                                            ? ' — assign doctors to procedures and locations in Staff / Procedures, or run Local SEO generation.'
+                                            ? ' — link staff in Staff / Procedures, enable full cross-product below, or use Legacy Generate All.'
                                             : ''}
                                     </p>
                                 ) : null}

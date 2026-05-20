@@ -218,3 +218,120 @@ describe('seoCombinationEngine.getFilteredOptions', () => {
         expect(result[0]).toMatchObject({ id: 7, type: 'doctor' });
     });
 });
+
+type EngineWithPairHelpers = typeof seoCombinationEngine & {
+    buildValidProcedureLocationPairs: (
+        procedureIds: number[],
+        locationIds: number[],
+        relationships: {
+            procedureLocations: Map<number, Set<number>>;
+        },
+        allowFullCrossProduct: boolean
+    ) => Promise<Set<string>>;
+};
+
+describe('seoCombinationEngine relationship pair validation', () => {
+    beforeEach(() => {
+        queryQueue.length = 0;
+        seoCombinationEngine.clearCache();
+    });
+
+    afterEach(() => {
+        vi.clearAllMocks();
+        seoCombinationEngine.clearCache();
+    });
+
+    it('accepts procedure+location pairs from live DB when map only lists other cities', async () => {
+        const engine = seoCombinationEngine as EngineWithPairHelpers;
+        const relationships = {
+            procedureLocations: new Map<number, Set<number>>([[10, new Set([99])]]),
+            doctorProcedures: new Map(),
+            doctorLocations: new Map(),
+            locationProcedures: new Map(),
+        };
+
+        queryQueue.push(
+            [{ id: 10 }], // content_locations.procedure
+            [], // staff_bridge
+            [], // price_catalog
+            [], // landing_pages
+            [], // staff at locations
+            [{ procedureId: 10 }] // staff assignments
+        );
+
+        const valid = await engine.buildValidProcedureLocationPairs([10], [1], relationships, false);
+
+        expect(valid.has('10:1')).toBe(true);
+    });
+
+    it('generates all procedure×location pairs in full cross-product mode', async () => {
+        const engine = seoCombinationEngine as EngineWithPairHelpers;
+        const relationships = {
+            procedureLocations: new Map<number, Set<number>>(),
+            doctorProcedures: new Map(),
+            doctorLocations: new Map(),
+            locationProcedures: new Map(),
+        };
+
+        const valid = await engine.buildValidProcedureLocationPairs(
+            [10, 11],
+            [1, 2],
+            relationships,
+            true
+        );
+
+        expect(valid.size).toBe(4);
+        expect(valid.has('10:1')).toBe(true);
+        expect(valid.has('11:2')).toBe(true);
+    });
+});
+
+describe('seoCombinationEngine.generateCombinations', () => {
+    beforeEach(() => {
+        queryQueue.length = 0;
+        seoCombinationEngine.clearCache();
+    });
+
+    afterEach(() => {
+        vi.clearAllMocks();
+        seoCombinationEngine.clearCache();
+    });
+
+    it('returns procedure×location combinations in full cross-product mode', async () => {
+        queryQueue.push(
+            [], // relationship map sources
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+                { id: 10, name: 'Facelift', slug: 'facelift' },
+                { id: 11, name: 'Rhinoplasty', slug: 'rhinoplasty' },
+            ],
+            [
+                { id: 10, name: 'Facelift', slug: 'facelift' },
+                { id: 11, name: 'Rhinoplasty', slug: 'rhinoplasty' },
+            ],
+            [{ id: 1, name: 'Berlin', slug: 'berlin' }],
+            [{ id: 2, name: 'Munich', slug: 'munich' }],
+            [{ id: 1, name: 'Berlin', slug: 'berlin' }],
+            [{ id: 2, name: 'Munich', slug: 'munich' }],
+        );
+
+        const combinations = await seoCombinationEngine.generateCombinations({
+            baseDimension: 'procedure',
+            selectedEntities: [10, 11],
+            addProcedures: false,
+            addLocations: true,
+            addDoctors: false,
+            selectedProcedures: [],
+            selectedDoctors: [],
+            selectedLocations: [],
+            allowFullCrossProduct: true,
+        });
+
+        expect(combinations).toHaveLength(4);
+        expect(combinations.every((combo) => combo.procedure && combo.location)).toBe(true);
+    });
+});

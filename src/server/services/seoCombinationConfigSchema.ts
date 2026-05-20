@@ -10,6 +10,7 @@ export const combinationConfigSchema = z
         selectedProcedures: z.array(z.number()).default([]),
         selectedDoctors: z.array(z.number()).default([]),
         selectedLocations: z.array(z.number()).default([]),
+        allowFullCrossProduct: z.boolean().optional().default(false),
         batchSize: z.number().min(1).max(100).optional(),
     })
     .superRefine((data, ctx) => {
@@ -24,7 +25,37 @@ export const combinationConfigSchema = z
             });
         }
 
-        if (data.addProcedures && data.baseDimension !== 'procedure' && data.selectedProcedures.length === 0) {
+        const includesProcedure =
+            data.baseDimension === 'procedure' || data.addProcedures;
+
+        if (!includesProcedure) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message:
+                    'Local SEO intersection pages require a procedure. Choose procedure as the base dimension or enable Add Procedures.',
+                path: ['addProcedures'],
+            });
+        }
+
+        if (
+            data.allowFullCrossProduct &&
+            data.baseDimension !== 'location' &&
+            !(data.addLocations && data.baseDimension === 'procedure')
+        ) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message:
+                    'Full cross-product mode applies to location × procedure generation (location base with procedures, or procedure base with locations).',
+                path: ['allowFullCrossProduct'],
+            });
+        }
+
+        if (
+            data.addProcedures &&
+            data.baseDimension !== 'procedure' &&
+            data.selectedProcedures.length === 0 &&
+            !data.allowFullCrossProduct
+        ) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 message: 'Select at least one procedure',

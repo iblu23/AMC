@@ -19,6 +19,11 @@ export interface CombinationConfig {
     selectedDoctors: number[];
     /** Subset of linked locations when addLocations is enabled (non-base axis). */
     selectedLocations: number[];
+    /**
+     * Legacy parity: allow every selected procedure × location pair without relationship edges.
+     * Only applies when both procedures and locations are in the combination set.
+     */
+    allowFullCrossProduct?: boolean;
 }
 
 export interface SeoCombination {
