@@ -13,16 +13,26 @@
 
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import StructuredData from '@/components/StructuredData';
+import {
+    LocalSeoConsultationCta,
+    LocalSeoContentSection,
+    LocalSeoFaqSection,
+    LocalSeoHero,
+    LocalSeoLocationGrid,
+    LocalSeoMedicalDisclaimer,
+    LocalSeoParagraphText,
+    LocalSeoPageShell,
+    getLocalSeoLabels,
+} from '@/components/local-seo-landing';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import { type LocationData, buildLocationAwareProcedureSchema } from '@/lib/medicalSchema';
 import { log } from '@/lib/logger';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { sanitizeRichHtml } from '@/lib/security/html';
-import { buildLocalizedAbsoluteUrl } from '@/lib/localePublicPaths';
+import { buildLocalizedAbsoluteUrl, toLocalePrefixedPath } from '@/lib/localePublicPaths';
 import { SEO_CONFIG, getSiteUrlForLocale, type ProcedureCategory } from '@/lib/seoConfig';
 import { buildStaffJsonLd } from '@/lib/staffSeo';
 import { getCachedVirtualLocalSeoProcedurePage } from '@/server/services/localSeoVirtualCatalog';
@@ -506,9 +516,12 @@ export default async function ProcedureLocationPage({
         ? sanitizeRichHtml(additionalContent)
         : null;
 
+    const labels = getLocalSeoLabels(locale);
+    const procedureHubHref = toLocalePrefixedPath('/procedures', locale);
+    const procedureHref = toLocalePrefixedPath(`/procedures/${procedure.slug}`, locale);
+
     return (
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-            {/* JSON-LD Structured Data */}
+        <LocalSeoPageShell>
             <StructuredData
                 combine
                 data={mergedJsonLdNodes}
@@ -517,291 +530,72 @@ export default async function ProcedureLocationPage({
                 testId={`procedure-location-${procedure.slug}-${location.slug}`}
             />
 
-            {/* Hero Section */}
-            <section className="relative py-20 lg:py-28 bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto text-center">
-                        {/* Breadcrumbs */}
-                        <nav className="mb-6" aria-label="Breadcrumb">
-                            <ol className="flex items-center justify-center space-x-2 text-sm text-purple-200">
-                                <li>
-                                    <Link
-                                        href={`/${locale}`}
-                                        className="hover:text-white transition-colors"
-                                    >
-                                        Home
-                                    </Link>
-                                </li>
-                                <li>/</li>
-                                <li>
-                                    <Link
-                                        href={`/${locale}/zabiegi`}
-                                        className="hover:text-white transition-colors"
-                                    >
-                                        Zabiegi
-                                    </Link>
-                                </li>
-                                <li>/</li>
-                                <li>
-                                    <Link
-                                        href={`/${locale}/zabiegi/${procedure.slug}`}
-                                        className="hover:text-white transition-colors"
-                                    >
-                                        {procedure.name}
-                                    </Link>
-                                </li>
-                                <li>/</li>
-                                <li className="text-white font-medium" aria-current="page">
-                                    {location.name}
-                                </li>
-                            </ol>
-                        </nav>
+            <LocalSeoHero
+                title={displayTitle}
+                subtitle={displayDescription ?? undefined}
+                highlight={location.name}
+                breadcrumbs={[
+                    { label: labels.home, href: toLocalePrefixedPath('/', locale) },
+                    { label: labels.procedures, href: procedureHubHref },
+                    { label: procedure.name, href: procedureHref },
+                    { label: location.name },
+                ]}
+                distanceBadge={
+                    location.distance_from_clinic_km
+                        ? `${location.distance_from_clinic_km} ${labels.distanceFromClinic}`
+                        : undefined
+                }
+            />
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 speakable">
-                            {displayTitle}
-                        </h1>
-                        <p className="text-xl text-purple-100 max-w-2xl mx-auto speakable">
-                            {displayDescription}
-                        </p>
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 lg:space-y-12">
+                <LocalSeoContentSection
+                    title={`${procedure.name} — ${location.name}`}
+                >
+                    <LocalSeoParagraphText
+                        text={procedure.detailed_description || procedure.description}
+                        className="speakable"
+                    />
+                </LocalSeoContentSection>
 
-                        {/* Distance badge */}
-                        {location.distance_from_clinic_km && (
-                            <div className="mt-8 inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white">
-                                <svg
-                                    className="w-5 h-5 mr-2"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                                    />
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                                    />
-                                </svg>
-                                {location.distance_from_clinic_km} km od {location.name}
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </section>
+                {sanitizedAdditionalContent ? (
+                    <LocalSeoContentSection
+                        title={`${labels.forPatientsFrom} ${location.name}`}
+                    >
+                        <div
+                            className="speakable local-seo-rich-html [&_a]:underline [&_a]:underline-offset-2 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                            dangerouslySetInnerHTML={{ __html: sanitizedAdditionalContent }}
+                        />
+                    </LocalSeoContentSection>
+                ) : null}
 
-            {/* Main Content */}
-            <section className="py-16 lg:py-24">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto">
-                        {/* Procedure Summary */}
-                        <div className="prose prose-lg max-w-none mb-12 speakable">
-                            <h2 className="text-3xl font-bold text-slate-900 mb-6">
-                                Zabieg {procedure.name} dla pacjentów z {location.name}
-                            </h2>
-                            <p className="text-slate-600 leading-relaxed">
-                                {procedure.detailed_description || procedure.description}
-                            </p>
-                        </div>
+                <LocalSeoLocationGrid
+                    locale={locale}
+                    parkingInfo={location.parking_info}
+                    publicTransportInfo={location.public_transport_info}
+                    accommodationInfo={location.accommodation_info}
+                />
 
-                        {/* AI-Generated Location Content */}
-                        {sanitizedAdditionalContent && (
-                            <div className="bg-blue-50 border border-transparent rounded-2xl p-8 mb-12">
-                                <h3 className="text-xl font-semibold text-blue-900 mb-4">
-                                    Informacje dla pacjentów z {location.name}
-                                </h3>
-                                <div
-                                    className="prose prose-blue max-w-none speakable"
-                                    dangerouslySetInnerHTML={{ __html: sanitizedAdditionalContent }}
-                                />
-                            </div>
-                        )}
+                <LocalSeoFaqSection
+                    title={`${labels.localFaq} — ${location.name}`}
+                    faqs={faqs.map((faq) => ({
+                        question: faq.speakable_question || faq.question,
+                        answer: faq.speakable_answer || faq.answer,
+                    }))}
+                />
 
-                        {/* Location-Specific Info Grid */}
-                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                            {location.parking_info && (
-                                <div className="bg-white rounded-xl shadow-sm border border-transparent p-6">
-                                    <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                                        <svg
-                                            className="w-6 h-6 text-green-600"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M5 10l7-7m0 0l7 7m-7-7v18"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <h4 className="font-semibold text-slate-900 mb-2">Parking</h4>
-                                    <p className="text-slate-600 text-sm">
-                                        {location.parking_info}
-                                    </p>
-                                </div>
-                            )}
+                <LocalSeoMedicalDisclaimer locale={locale} />
 
-                            {location.public_transport_info && (
-                                <div className="bg-white rounded-xl shadow-sm border border-transparent p-6">
-                                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                                        <svg
-                                            className="w-6 h-6 text-blue-600"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <h4 className="font-semibold text-slate-900 mb-2">Dojazd</h4>
-                                    <p className="text-slate-600 text-sm">
-                                        {location.public_transport_info}
-                                    </p>
-                                </div>
-                            )}
-
-                            {location.accommodation_info && (
-                                <div className="bg-white rounded-xl shadow-sm border border-transparent p-6">
-                                    <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                                        <svg
-                                            className="w-6 h-6 text-purple-600"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <h4 className="font-semibold text-slate-900 mb-2">Nocleg</h4>
-                                    <p className="text-slate-600 text-sm">
-                                        {location.accommodation_info}
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* FAQs */}
-                        {faqs.length > 0 && (
-                            <div className="mb-12">
-                                <h3 className="text-2xl font-bold text-slate-900 mb-6">
-                                    Często zadawane pytania - {location.name}
-                                </h3>
-                                <div className="space-y-4">
-                                    {faqs.map((faq, index) => (
-                                        <details
-                                            key={index}
-                                            className="group bg-white rounded-xl border border-transparent overflow-hidden faq-section"
-                                        >
-                                            <summary className="flex items-center justify-between p-6 cursor-pointer hover:bg-slate-50 transition-colors faq-question">
-                                                <h4 className="font-semibold text-slate-900 pr-4">
-                                                    {faq.speakable_question || faq.question}
-                                                </h4>
-                                                <svg
-                                                    className="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform flex-shrink-0"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M19 9l-7 7-7-7"
-                                                    />
-                                                </svg>
-                                            </summary>
-                                            <div className="px-6 pb-6 text-slate-600 leading-relaxed faq-answer">
-                                                {faq.speakable_answer || faq.answer}
-                                            </div>
-                                        </details>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Medical Disclaimer */}
-                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 text-sm text-amber-800">
-                            <h4 className="font-semibold mb-2 flex items-center">
-                                <svg
-                                    className="w-5 h-5 mr-2"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                                    />
-                                </svg>
-                                Zastrzeżenie medyczne
-                            </h4>
-                            <p>
-                                Informacje zawarte na tej stronie mają charakter wyłącznie
-                                edukacyjny i nie stanowią porady medycznej. Wyniki leczenia mogą się
-                                różnić w zależności od indywidualnych predyspozycji pacjenta.
-                                Wszystkie zabiegi chirurgiczne wiążą się z ryzykiem i potencjalnymi
-                                powikłaniami, które zostaną szczegółowo omówione podczas
-                                konsultacji.
-                            </p>
-                        </div>
-
-                        {/* CTA Section */}
-                        <div className="mt-12 text-center">
-                            <h3 className="text-2xl font-bold text-slate-900 mb-4">
-                                Umów konsultację
-                            </h3>
-                            <p className="text-slate-600 mb-6">
-                                Skontaktuj się z nami, aby umówić bezpłatną konsultację dotyczącą
-                                zabiegu {procedure.name}.
-                            </p>
-                            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                                <a
-                                    href={'tel:+48918202020'}
-                                    className="inline-flex items-center justify-center px-8 py-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition-colors"
-                                >
-                                    <svg
-                                        className="w-5 h-5 mr-2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                        />
-                                    </svg>
-                                    +48 91 820 20 20
-                                </a>
-                                <Link
-                                    href={`/${locale}/rezerwacja`}
-                                    className="inline-flex items-center justify-center px-8 py-4 bg-white border-2 border-purple-600 text-purple-600 hover:bg-purple-50 font-semibold rounded-xl transition-colors"
-                                >
-                                    Rezerwuj online
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
+                <LocalSeoConsultationCta
+                    locale={locale}
+                    description={
+                        locale === 'pl'
+                            ? `Skontaktuj się z nami, aby umówić konsultację dotyczącą zabiegu ${procedure.name}.`
+                            : locale === 'de'
+                              ? `Vereinbaren Sie eine Beratung zum Eingriff ${procedure.name}.`
+                              : `Contact us to arrange a consultation regarding ${procedure.name}.`
+                    }
+                />
+            </div>
+        </LocalSeoPageShell>
     );
 }

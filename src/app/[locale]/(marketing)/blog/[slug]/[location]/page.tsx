@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import {
+    LocalSeoConsultationCta,
+    LocalSeoContentSection,
+    LocalSeoFaqSection,
+    LocalSeoHero,
+    LocalSeoPageShell,
+    getLocalSeoLabels,
+} from '@/components/local-seo-landing';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
@@ -14,6 +22,7 @@ import {
 import { monitorLocationCannibalization, validateSchemaCompleteness } from '@/lib/seoQuality';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
+import { toLocalePrefixedPath } from '@/lib/localePublicPaths';
 import { getBlogLocationIntersection } from '@/server/services/locationIntersectionService';
 
 export const revalidate = 300;
@@ -112,6 +121,7 @@ export default async function BlogLocationPage({
 
     const siteUrl = getSiteUrlForLocale(locale);
     const locationData = mapLocationData(data.location);
+    const labels = getLocalSeoLabels(locale);
 
     const schemas = [
         buildLocationArticleSchema({
@@ -148,8 +158,18 @@ export default async function BlogLocationPage({
     const jsonLdScript = generateJsonLdScript(combineSchemas(schemas), cspNonce);
     const injectedSchemaMarkup = parseJsonLdSchemaMarkup(data.contentLocation?.schema_markup);
 
+    const displayTitle =
+        data.contentLocation.title_variant || `${data.article.title} — ${data.location.name}`;
+
+    const ctaDescription =
+        locale === 'pl'
+            ? `Skontaktuj się z zespołem Art Medical Center, aby omówić temat artykułu w kontekście indywidualnego planu leczenia.`
+            : locale === 'de'
+              ? `Kontaktieren Sie das Art Medical Center Team, um das Thema im Rahmen Ihrer individuellen Behandlungsplanung zu besprechen.`
+              : `Contact the Art Medical Center team to discuss this topic in the context of your individual treatment plan.`;
+
     return (
-        <div className="min-h-screen pt-28 pb-20">
+        <LocalSeoPageShell>
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
             {injectedSchemaMarkup ? (
                 <script
@@ -159,60 +179,56 @@ export default async function BlogLocationPage({
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
                 />
             ) : null}
-            <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-                    {data.contentLocation.title_variant ||
-                        `${data.article.title} — ${data.location.name}`}
-                </h1>
-                <p className="article-intro mt-5 text-foreground/80 leading-relaxed">
-                    {data.localizedIntro}
-                </p>
 
-                <div className="mt-8 whitespace-pre-line leading-relaxed text-foreground/85">
-                    {data.article.content}
-                </div>
+            <LocalSeoHero
+                title={displayTitle}
+                subtitle={data.localizedIntro}
+                highlight={data.location.name}
+                breadcrumbs={[
+                    { label: labels.home, href: toLocalePrefixedPath('/', locale) },
+                    { label: labels.blog, href: toLocalePrefixedPath('/news', locale) },
+                    {
+                        label: data.article.title,
+                        href: toLocalePrefixedPath(`/news/${data.article.slug}`, locale),
+                    },
+                    { label: data.location.name },
+                ]}
+                distanceBadge={
+                    data.location.distance_from_clinic_km
+                        ? `${data.location.distance_from_clinic_km} ${labels.distanceFromClinic}`
+                        : undefined
+                }
+            />
 
-                <section className="location-cta mt-10 rounded-2xl border border-transparent bg-card p-6">
-                    <h2 className="text-xl font-semibold text-foreground">
-                        Konsultacje dla pacjentów z {data.location.name}
-                    </h2>
-                    <p className="mt-3 text-foreground/75">
-                        Skontaktuj się z zespołem Art Medical Center, aby omówić temat artykułu w
-                        kontekście indywidualnego planu leczenia.
-                    </p>
-                    <p className="mt-2 text-foreground/75">
-                        Telefon:{' '}
-                        <a className="underline" href="tel:+48918202020">
-                            +48 91 820 20 20
-                        </a>
-                    </p>
-                    {data.location.distance_from_clinic_km ? (
-                        <p className="mt-2 text-sm text-foreground/65">
-                            Średnia odległość od kliniki: {data.location.distance_from_clinic_km}{' '}
-                            km.
-                        </p>
-                    ) : null}
-                </section>
+            <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 lg:space-y-12">
+                <LocalSeoContentSection>
+                    <p className="article-intro speakable">{data.localizedIntro}</p>
+                    <div className="mt-6 whitespace-pre-line leading-relaxed speakable">
+                        {data.article.content}
+                    </div>
+                </LocalSeoContentSection>
 
-                {data.faqs.length > 0 ? (
-                    <section className="mt-10">
-                        <h2 className="text-2xl font-semibold text-foreground">Lokalne FAQ</h2>
-                        <div className="mt-4 space-y-3">
-                            {data.faqs.map((faq, index) => (
-                                <details
-                                    key={`${faq.question}-${index}`}
-                                    className="rounded-xl border border-transparent p-4 bg-card"
-                                >
-                                    <summary className="cursor-pointer font-medium text-foreground">
-                                        {faq.question}
-                                    </summary>
-                                    <p className="mt-2 text-foreground/80">{faq.answer}</p>
-                                </details>
-                            ))}
-                        </div>
-                    </section>
-                ) : null}
+                <LocalSeoFaqSection
+                    title={`${labels.localFaq} — ${data.location.name}`}
+                    faqs={data.faqs.map((faq) => ({
+                        question: faq.question,
+                        answer: faq.answer,
+                    }))}
+                />
+
+                <LocalSeoConsultationCta
+                    locale={locale}
+                    title={
+                        locale === 'pl'
+                            ? `Konsultacje dla pacjentów z ${data.location.name}`
+                            : locale === 'de'
+                              ? `Beratung für Patienten aus ${data.location.name}`
+                              : `Consultations for patients from ${data.location.name}`
+                    }
+                    description={ctaDescription}
+                    className="location-cta"
+                />
             </article>
-        </div>
+        </LocalSeoPageShell>
     );
 }

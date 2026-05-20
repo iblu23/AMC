@@ -1,7 +1,18 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import {
+    LocalSeoConsultationCta,
+    LocalSeoFaqSection,
+    LocalSeoGlassSurface,
+    LocalSeoHero,
+    LocalSeoPageShell,
+    LocalSeoTestimonialsSection,
+    getLocalSeoLabels,
+} from '@/components/local-seo-landing';
+import { LOCAL_SEO_PLUM, LOCAL_SEO_PLUM_MUTED } from '@/components/local-seo-landing/glassTokens';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { toLocalePrefixedPath } from '@/lib/localePublicPaths';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
     type LocationData,
@@ -211,9 +222,27 @@ export default async function StaffLocationPage({
         extractStaffSchemaMarkup(data.staff.seo_data)
     );
     const dayNames = DAY_NAMES[(locale as 'pl' | 'en' | 'de') || 'pl'] || DAY_NAMES.pl;
+    const labels = getLocalSeoLabels(locale);
+    const displayTitle =
+        data.contentLocation?.title_variant || `${data.staff.name} — ${data.location.name}`;
+
+    const profileTitle =
+        locale === 'pl' ? 'Profesjonalny profil' : locale === 'de' ? 'Berufsprofil' : 'Professional profile';
+    const availabilityTitle =
+        locale === 'pl'
+            ? 'Dostępność w regionie'
+            : locale === 'de'
+              ? 'Verfügbarkeit in der Region'
+              : 'Regional availability';
+    const testimonialsTitle =
+        locale === 'pl'
+            ? `Opinie pacjentów z ${data.location.name}`
+            : locale === 'de'
+              ? `Patientenstimmen aus ${data.location.name}`
+              : `Patient reviews from ${data.location.name}`;
 
     return (
-        <div className="min-h-screen pt-28 pb-20">
+        <LocalSeoPageShell>
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
             {injectedSchemaMarkup ? (
                 <script
@@ -231,38 +260,55 @@ export default async function StaffLocationPage({
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedStaffSchemaMarkup) }}
                 />
             ) : null}
-            <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-                    {data.contentLocation?.title_variant ||
-                        `${data.staff.name} — ${data.location.name}`}
-                </h1>
-                <p className="mt-4 text-foreground/80 leading-relaxed">{data.locationAwareBio}</p>
 
-                <div className="mt-8 grid md:grid-cols-2 gap-6">
-                    <div className="rounded-2xl border border-transparent p-5 bg-card">
-                        <h2 className="text-xl font-semibold text-foreground">
-                            Profesjonalny profil
+            <LocalSeoHero
+                title={displayTitle}
+                subtitle={data.locationAwareBio}
+                highlight={data.location.name}
+                breadcrumbs={[
+                    { label: labels.home, href: toLocalePrefixedPath('/', locale) },
+                    { label: labels.staff, href: toLocalePrefixedPath('/team', locale) },
+                    {
+                        label: data.staff.name,
+                        href: toLocalePrefixedPath(`/team/${data.staff.slug}`, locale),
+                    },
+                    { label: data.location.name },
+                ]}
+            />
+
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 lg:space-y-12">
+                <div className="grid md:grid-cols-2 gap-6">
+                    <LocalSeoGlassSurface paddingClassName="p-5 sm:p-6">
+                        <h2 className="text-xl font-semibold mb-3" style={{ color: LOCAL_SEO_PLUM }}>
+                            {profileTitle}
                         </h2>
-                        <p className="mt-3 text-foreground/75">
+                        <p className="text-sm" style={{ color: LOCAL_SEO_PLUM_MUTED }}>
                             {data.staff.specialization || data.staff.title}
                         </p>
                         {data.staff.bio ? (
-                            <p className="mt-3 text-foreground/80 leading-relaxed">
+                            <p
+                                className="mt-3 text-sm leading-relaxed"
+                                style={{ color: LOCAL_SEO_PLUM_MUTED }}
+                            >
                                 {data.staff.bio}
                             </p>
                         ) : null}
-                    </div>
+                    </LocalSeoGlassSurface>
 
-                    <div className="rounded-2xl border border-transparent p-5 bg-card">
-                        <h2 className="text-xl font-semibold text-foreground">
-                            Dostępność w regionie
+                    <LocalSeoGlassSurface paddingClassName="p-5 sm:p-6">
+                        <h2 className="text-xl font-semibold mb-3" style={{ color: LOCAL_SEO_PLUM }}>
+                            {availabilityTitle}
                         </h2>
                         {data.availability.length === 0 ? (
-                            <p className="mt-3 text-foreground/70">
-                                Terminy ustalane indywidualnie.
+                            <p className="text-sm" style={{ color: LOCAL_SEO_PLUM_MUTED }}>
+                                {locale === 'pl'
+                                    ? 'Terminy ustalane indywidualnie.'
+                                    : locale === 'de'
+                                      ? 'Termine werden individuell vereinbart.'
+                                      : 'Appointments are arranged individually.'}
                             </p>
                         ) : (
-                            <ul className="mt-3 space-y-2 text-sm text-foreground/80">
+                            <ul className="mt-1 space-y-2 text-sm" style={{ color: LOCAL_SEO_PLUM_MUTED }}>
                                 {data.availability.map((slot, index) => (
                                     <li key={`${slot.day_of_week}-${slot.start_time}-${index}`}>
                                         {dayNames[slot.day_of_week] || slot.day_of_week}:{' '}
@@ -271,66 +317,38 @@ export default async function StaffLocationPage({
                                 ))}
                             </ul>
                         )}
-                    </div>
+                    </LocalSeoGlassSurface>
                 </div>
 
-                {data.testimonials.length > 0 ? (
-                    <section className="mt-10">
-                        <h2 className="text-2xl font-semibold text-foreground">
-                            Opinie pacjentów z regionu
-                        </h2>
-                        <div className="mt-4 grid gap-4">
-                            {data.testimonials.map((testimonial) => (
-                                <article
-                                    key={testimonial.id}
-                                    className="rounded-2xl border border-transparent p-4 bg-card"
-                                >
-                                    <p className="text-foreground/85 leading-relaxed">
-                                        {testimonial.content}
-                                    </p>
-                                    <p className="mt-2 text-sm text-foreground/65">
-                                        {testimonial.patient_name}
-                                        {testimonial.patient_location
-                                            ? `, ${testimonial.patient_location}`
-                                            : ''}
-                                    </p>
-                                </article>
-                            ))}
-                        </div>
-                    </section>
-                ) : null}
+                <LocalSeoTestimonialsSection
+                    title={testimonialsTitle}
+                    testimonials={data.testimonials.map((t) => ({
+                        id: t.id,
+                        content: t.content,
+                        patientName: t.patient_name,
+                        patientLocation: t.patient_location,
+                    }))}
+                />
 
-                {data.faqs.length > 0 ? (
-                    <section className="mt-10">
-                        <h2 className="text-2xl font-semibold text-foreground">
-                            FAQ — {data.location.name}
-                        </h2>
-                        <div className="mt-4 space-y-3">
-                            {data.faqs.map((faq, index) => (
-                                <details
-                                    key={`${faq.question}-${index}`}
-                                    className="rounded-xl border border-transparent p-4 bg-card"
-                                >
-                                    <summary className="cursor-pointer font-medium text-foreground">
-                                        {faq.question}
-                                    </summary>
-                                    <p className="mt-2 text-foreground/80">{faq.answer}</p>
-                                </details>
-                            ))}
-                        </div>
-                    </section>
-                ) : null}
+                <LocalSeoFaqSection
+                    title={`${labels.localFaq} — ${data.location.name}`}
+                    faqs={data.faqs.map((faq) => ({
+                        question: faq.question,
+                        answer: faq.answer,
+                    }))}
+                />
 
-                <section className="mt-10 rounded-2xl border border-transparent p-6 bg-card">
-                    <h2 className="text-xl font-semibold text-foreground">Lokalny kontakt</h2>
-                    <p className="mt-2 text-foreground/75">
-                        Pacjenci z {data.location.name} mogą umówić konsultację telefonicznie:{' '}
-                        <a href="tel:+48918202020" className="underline">
-                            +48 91 820 20 20
-                        </a>
-                    </p>
-                </section>
-            </section>
-        </div>
+                <LocalSeoConsultationCta
+                    locale={locale}
+                    description={
+                        locale === 'pl'
+                            ? `Pacjenci z ${data.location.name} mogą umówić konsultację telefonicznie lub online.`
+                            : locale === 'de'
+                              ? `Patienten aus ${data.location.name} können telefonisch oder online einen Beratungstermin vereinbaren.`
+                              : `Patients from ${data.location.name} can book a consultation by phone or online.`
+                    }
+                />
+            </div>
+        </LocalSeoPageShell>
     );
 }

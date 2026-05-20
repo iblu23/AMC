@@ -2,6 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import {
+    LocalSeoConsultationCta,
+    LocalSeoFaqSection,
+    LocalSeoGlassSurface,
+    LocalSeoHero,
+    LocalSeoLocationGrid,
+    LocalSeoMedicalDisclaimer,
+    LocalSeoParagraphText,
+    LocalSeoPageShell,
+    LocalSeoTestimonialsSection,
+    getLocalSeoLabels,
+} from '@/components/local-seo-landing';
+import { LOCAL_SEO_PLUM, LOCAL_SEO_PLUM_MUTED } from '@/components/local-seo-landing/glassTokens';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
@@ -16,7 +29,7 @@ import {
 import { buildStaffJsonLd } from '@/lib/staffSeo';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { sanitizeRichHtml } from '@/lib/security/html';
-import { buildLocalizedAbsoluteUrl } from '@/lib/localePublicPaths';
+import { buildLocalizedAbsoluteUrl, toLocalePrefixedPath } from '@/lib/localePublicPaths';
 import { SEO_CONFIG, getSiteUrlForLocale, type ProcedureCategory } from '@/lib/seoConfig';
 import { getDoctorProcedureLandingPage } from '@/server/services/locationIntersectionService';
 
@@ -269,8 +282,22 @@ export default async function DoctorProcedureLocationPage({
     const additionalContent = displayBio;
     const sanitizedContent = additionalContent ? sanitizeRichHtml(additionalContent) : null;
 
+    const labels = getLocalSeoLabels(locale);
+    const staffProfileHref = toLocalePrefixedPath(`/team/${staffProfile.slug}`, locale);
+    const procedureHref = toLocalePrefixedPath(`/procedures/${procedure.slug}`, locale);
+    const relatedArticlesTitle =
+        locale === 'pl' ? 'Powiązane artykuły' : locale === 'de' ? 'Verwandte Artikel' : 'Related articles';
+    const fullProfileLabel =
+        locale === 'pl'
+            ? 'Pełny profil specjalisty →'
+            : locale === 'de'
+              ? 'Vollständiges Spezialistenprofil →'
+              : 'Full specialist profile →';
+    const moreProcedureLabel =
+        locale === 'pl' ? 'Więcej o zabiegu →' : locale === 'de' ? 'Mehr zum Eingriff →' : 'More about the procedure →';
+
     return (
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+        <LocalSeoPageShell>
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
             {injectedSchemaMarkup ? (
                 <script
@@ -283,246 +310,154 @@ export default async function DoctorProcedureLocationPage({
                 />
             ) : null}
 
-            <section className="relative py-20 lg:py-28 bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto text-center">
-                        <nav className="mb-6" aria-label="Breadcrumb">
-                            <ol className="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-sm text-purple-200">
-                                <li>
-                                    <Link href={`/${locale}`} className="hover:text-white transition-colors">
-                                        Home
-                                    </Link>
-                                </li>
-                                <li>/</li>
-                                <li>
+            <LocalSeoHero
+                title={displayTitle}
+                subtitle={displayDescription ?? undefined}
+                highlight={location.name}
+                breadcrumbs={[
+                    { label: labels.home, href: toLocalePrefixedPath('/', locale) },
+                    { label: labels.locations, href: toLocalePrefixedPath('/locations', locale) },
+                    {
+                        label: location.name,
+                        href: toLocalePrefixedPath(`/locations/${location.slug}`, locale),
+                    },
+                    { label: `${staffProfile.name} — ${procedure.name}` },
+                ]}
+                distanceBadge={
+                    location.distance_from_clinic_km
+                        ? `${location.distance_from_clinic_km} ${labels.distanceFromClinic}`
+                        : undefined
+                }
+            />
+
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 lg:space-y-12">
+                <div className="grid md:grid-cols-2 gap-6">
+                    <LocalSeoGlassSurface paddingClassName="p-6 sm:p-8">
+                        <h2 className="text-xl font-semibold mb-3" style={{ color: LOCAL_SEO_PLUM }}>
+                            {staffProfile.name}
+                        </h2>
+                        <p className="text-sm mb-3" style={{ color: LOCAL_SEO_PLUM_MUTED }}>
+                            {staffProfile.specialization || staffProfile.title}
+                        </p>
+                        {sanitizedContent ? (
+                            <div
+                                className="text-sm leading-relaxed local-seo-rich-html [&_a]:underline [&_p]:mb-3"
+                                style={{ color: LOCAL_SEO_PLUM_MUTED }}
+                                dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+                            />
+                        ) : null}
+                        <Link
+                            href={staffProfileHref}
+                            className="mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline transition-opacity duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.45)] focus-visible:ring-offset-2 rounded-sm"
+                            style={{ color: LOCAL_SEO_PLUM }}
+                        >
+                            {fullProfileLabel}
+                        </Link>
+                    </LocalSeoGlassSurface>
+
+                    <LocalSeoGlassSurface paddingClassName="p-6 sm:p-8">
+                        <h2 className="text-xl font-semibold mb-3" style={{ color: LOCAL_SEO_PLUM }}>
+                            {procedure.name}
+                        </h2>
+                        <LocalSeoParagraphText
+                            text={procedure.detailed_description || procedure.description}
+                            paragraphClassName="text-sm leading-relaxed"
+                            paragraphStyle={{ color: LOCAL_SEO_PLUM_MUTED }}
+                        />
+                        <Link
+                            href={procedureHref}
+                            className="mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline transition-opacity duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.45)] focus-visible:ring-offset-2 rounded-sm"
+                            style={{ color: LOCAL_SEO_PLUM }}
+                        >
+                            {moreProcedureLabel}
+                        </Link>
+                    </LocalSeoGlassSurface>
+                </div>
+
+                <LocalSeoLocationGrid
+                    locale={locale}
+                    parkingInfo={location.parking_info}
+                    publicTransportInfo={location.public_transport_info}
+                    accommodationInfo={location.accommodation_info}
+                />
+
+                <LocalSeoTestimonialsSection
+                    title={
+                        locale === 'pl'
+                            ? `Opinie pacjentów z ${location.name}`
+                            : locale === 'de'
+                              ? `Patientenstimmen aus ${location.name}`
+                              : `Patient reviews from ${location.name}`
+                    }
+                    testimonials={testimonials.map((t) => ({
+                        id: t.id,
+                        content: t.content,
+                        patientName: t.patient_name,
+                        patientLocation: t.patient_location,
+                        rating: t.rating,
+                    }))}
+                />
+
+                <LocalSeoFaqSection
+                    title={`${labels.localFaq} — ${procedure.name}`}
+                    faqs={faqs.map((faq) => ({
+                        question: faq.speakable_text || faq.question,
+                        answer: faq.answer,
+                    }))}
+                />
+
+                {linkedNews.length > 0 ? (
+                    <section aria-labelledby="local-seo-related-articles">
+                        <h2
+                            id="local-seo-related-articles"
+                            className="text-2xl sm:text-3xl font-semibold mb-6"
+                            style={{ color: LOCAL_SEO_PLUM }}
+                        >
+                            {relatedArticlesTitle}
+                        </h2>
+                        <ul className="space-y-3">
+                            {linkedNews.map((article) => (
+                                <li key={article.id}>
                                     <Link
-                                        href={`/${locale}/locations/${location.slug}`}
-                                        className="hover:text-white transition-colors"
+                                        href={toLocalePrefixedPath(`/news/${article.slug}`, locale)}
+                                        className="block rounded-[2rem] transition-opacity duration-200 ease-in-out hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.45)] focus-visible:ring-offset-2"
                                     >
-                                        {location.name}
+                                        <LocalSeoGlassSurface paddingClassName="p-4 sm:p-5">
+                                            <span
+                                                className="font-medium block"
+                                                style={{ color: LOCAL_SEO_PLUM }}
+                                            >
+                                                {article.title}
+                                            </span>
+                                            {article.excerpt ? (
+                                                <p
+                                                    className="mt-1 text-sm line-clamp-2"
+                                                    style={{ color: LOCAL_SEO_PLUM_MUTED }}
+                                                >
+                                                    {article.excerpt}
+                                                </p>
+                                            ) : null}
+                                        </LocalSeoGlassSurface>
                                     </Link>
                                 </li>
-                                <li>/</li>
-                                <li className="text-white font-medium" aria-current="page">
-                                    {staffProfile.name} — {procedure.name}
-                                </li>
-                            </ol>
-                        </nav>
+                            ))}
+                        </ul>
+                    </section>
+                ) : null}
 
-                        <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-                            {displayTitle}
-                        </h1>
-                        {displayDescription ? (
-                            <p className="text-xl text-purple-100 max-w-2xl mx-auto">
-                                {displayDescription}
-                            </p>
-                        ) : null}
+                <LocalSeoMedicalDisclaimer locale={locale} />
 
-                        {location.distance_from_clinic_km ? (
-                            <div className="mt-8 inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm">
-                                <svg
-                                    className="w-4 h-4 mr-2 flex-shrink-0"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                                    />
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                                    />
-                                </svg>
-                                {location.distance_from_clinic_km} km od kliniki
-                            </div>
-                        ) : null}
-                    </div>
-                </div>
-            </section>
-
-            <section className="py-16 lg:py-24">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto space-y-12">
-
-                        <div className="grid md:grid-cols-2 gap-6">
-                            <div className="rounded-2xl border border-transparent p-6 bg-card shadow-sm">
-                                <h2 className="text-xl font-semibold text-foreground mb-3">
-                                    {staffProfile.name}
-                                </h2>
-                                <p className="text-sm text-foreground/60 mb-3">
-                                    {staffProfile.specialization || staffProfile.title}
-                                </p>
-                                {sanitizedContent ? (
-                                    <div
-                                        className="text-foreground/80 text-sm leading-relaxed"
-                                        dangerouslySetInnerHTML={{ __html: sanitizedContent }}
-                                    />
-                                ) : null}
-                                <Link
-                                    href={`/${locale}/zespol/${staffProfile.slug}`}
-                                    className="mt-4 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
-                                >
-                                    Pełny profil specjalisty →
-                                </Link>
-                            </div>
-
-                            <div className="rounded-2xl border border-transparent p-6 bg-card shadow-sm">
-                                <h2 className="text-xl font-semibold text-foreground mb-3">
-                                    {procedure.name}
-                                </h2>
-                                <p className="text-foreground/80 text-sm leading-relaxed">
-                                    {procedure.detailed_description || procedure.description}
-                                </p>
-                                <Link
-                                    href={`/${locale}/zabiegi/${procedure.slug}`}
-                                    className="mt-4 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
-                                >
-                                    Więcej o zabiegu →
-                                </Link>
-                            </div>
-                        </div>
-
-                        {(location.parking_info ||
-                            location.public_transport_info ||
-                            location.accommodation_info) ? (
-                            <div className="grid md:grid-cols-3 gap-4">
-                                {location.parking_info ? (
-                                    <div className="rounded-xl bg-white shadow-sm border border-transparent p-5">
-                                        <h4 className="font-semibold text-slate-900 mb-2">Parking</h4>
-                                        <p className="text-slate-600 text-sm">{location.parking_info}</p>
-                                    </div>
-                                ) : null}
-                                {location.public_transport_info ? (
-                                    <div className="rounded-xl bg-white shadow-sm border border-transparent p-5">
-                                        <h4 className="font-semibold text-slate-900 mb-2">Dojazd</h4>
-                                        <p className="text-slate-600 text-sm">{location.public_transport_info}</p>
-                                    </div>
-                                ) : null}
-                                {location.accommodation_info ? (
-                                    <div className="rounded-xl bg-white shadow-sm border border-transparent p-5">
-                                        <h4 className="font-semibold text-slate-900 mb-2">Nocleg</h4>
-                                        <p className="text-slate-600 text-sm">{location.accommodation_info}</p>
-                                    </div>
-                                ) : null}
-                            </div>
-                        ) : null}
-
-                        {testimonials.length > 0 ? (
-                            <section>
-                                <h2 className="text-2xl font-semibold text-foreground mb-6">
-                                    Opinie pacjentów z {location.name}
-                                </h2>
-                                <div className="grid gap-4">
-                                    {testimonials.map((t) => (
-                                        <article
-                                            key={t.id}
-                                            className="rounded-2xl border border-transparent p-5 bg-card shadow-sm"
-                                        >
-                                            <p className="text-foreground/85 leading-relaxed">{t.content}</p>
-                                            <p className="mt-2 text-sm text-foreground/60">
-                                                {t.patient_name}
-                                                {t.patient_location ? `, ${t.patient_location}` : ''}
-                                                {t.rating ? ` · ${t.rating}/5` : ''}
-                                            </p>
-                                        </article>
-                                    ))}
-                                </div>
-                            </section>
-                        ) : null}
-
-                        {faqs.length > 0 ? (
-                            <section>
-                                <h2 className="text-2xl font-semibold text-foreground mb-6">
-                                    FAQ — {procedure.name} dla pacjentów z {location.name}
-                                </h2>
-                                <div className="space-y-3">
-                                    {faqs.map((faq, index) => (
-                                        <details
-                                            key={index}
-                                            className="group rounded-xl border border-transparent overflow-hidden bg-card shadow-sm"
-                                        >
-                                            <summary className="flex items-center justify-between p-5 cursor-pointer hover:bg-slate-50 transition-colors">
-                                                <h4 className="font-medium text-foreground pr-4">{faq.question}</h4>
-                                                <svg
-                                                    className="w-5 h-5 text-foreground/40 group-open:rotate-180 transition-transform flex-shrink-0"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                    aria-hidden="true"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M19 9l-7 7-7-7"
-                                                    />
-                                                </svg>
-                                            </summary>
-                                            <div className="px-5 pb-5 text-foreground/75 leading-relaxed text-sm">
-                                                {faq.answer}
-                                            </div>
-                                        </details>
-                                    ))}
-                                </div>
-                            </section>
-                        ) : null}
-
-                        {linkedNews.length > 0 ? (
-                            <section>
-                                <h2 className="text-2xl font-semibold text-foreground mb-6">
-                                    Powiązane artykuły
-                                </h2>
-                                <ul className="space-y-3">
-                                    {linkedNews.map((article) => (
-                                        <li key={article.id}>
-                                            <Link
-                                                href={`/${locale}/blog/${article.slug}`}
-                                                className="block rounded-xl border border-transparent p-4 bg-card shadow-sm hover:bg-slate-50 transition-colors"
-                                            >
-                                                <span className="font-medium text-foreground">{article.title}</span>
-                                                {article.excerpt ? (
-                                                    <p className="mt-1 text-sm text-foreground/65 line-clamp-2">
-                                                        {article.excerpt}
-                                                    </p>
-                                                ) : null}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        ) : null}
-
-                        <div className="rounded-2xl border border-transparent p-6 bg-card shadow-sm">
-                            <h2 className="text-xl font-semibold text-foreground mb-2">Umów konsultację</h2>
-                            <p className="text-foreground/75 text-sm mb-4">
-                                Pacjenci z {location.name} mogą umówić się telefonicznie lub przez formularz
-                                online.
-                            </p>
-                            <a
-                                href="tel:+48918202020"
-                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
-                            >
-                                +48 91 820 20 20
-                            </a>
-                        </div>
-
-                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
-                            <p>
-                                Treści na tej stronie mają charakter informacyjny i nie stanowią porady
-                                medycznej. Wyniki zabiegów są indywidualne i mogą się różnić. Kwalifikacja
-                                do zabiegu wymaga konsultacji lekarskiej.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
+                <LocalSeoConsultationCta
+                    locale={locale}
+                    description={
+                        locale === 'pl'
+                            ? `Pacjenci z ${location.name} mogą umówić się telefonicznie lub przez formularz online.`
+                            : locale === 'de'
+                              ? `Patienten aus ${location.name} können telefonisch oder online einen Termin vereinbaren.`
+                              : `Patients from ${location.name} can book by phone or online.`
+                    }
+                />
+            </div>
+        </LocalSeoPageShell>
     );
 }
