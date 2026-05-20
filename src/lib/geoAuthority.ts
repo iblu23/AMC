@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { resolveCountryMarketSlug } from '@/lib/countryMarketSitemap';
 import { SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export type CountrySlug = 'germany' | 'uk' | 'usa' | 'poland';
@@ -897,8 +898,11 @@ export function isSupportedCountry(country: string): country is CountrySlug {
     return country in COUNTRY_HUBS;
 }
 
-export function buildLocationMetadata(location: DbLocation): Metadata {
-    const canonical = `${SITE_URL}/${location.countryCode.toLowerCase()}/${location.slug}`;
+export function buildLocationMetadata(location: DbLocation, countrySlug?: CountrySlug): Metadata {
+    const marketSlug = countrySlug ?? resolveCountryMarketSlug(location.countryCode) ?? null;
+    const canonical = marketSlug
+        ? `${SITE_URL}/${marketSlug}/${location.slug}`
+        : `${SITE_URL}/locations/${location.slug}`;
     const title =
         location.metaTitle ??
         `${location.name} → Plastic Surgery in Poland | ${SEO_CONFIG.siteName}`;
@@ -913,7 +917,9 @@ export function buildLocationMetadata(location: DbLocation): Metadata {
         keywords,
         alternates: {
             canonical,
-            languages: { 'x-default': `${SITE_URL}/${location.countryCode.toLowerCase()}` },
+            languages: marketSlug
+                ? { 'x-default': `${SITE_URL}/${marketSlug}` }
+                : { 'x-default': canonical },
         },
         openGraph: {
             type: 'article',
@@ -1084,23 +1090,16 @@ export interface GeoSitemapEntry {
     changefreq: 'daily' | 'weekly' | 'monthly';
 }
 
-/** DB-driven sitemap entries — reads active locations from the `locations` table */
+/**
+ * Country-market city + authority URLs for the international sitemap.
+ * Uses filesystem-aligned routes (`/germany/berlin`), not ISO paths (`/de/berlin`).
+ */
 export async function getGeoAuthoritySitemapEntriesFromDb(): Promise<GeoSitemapEntry[]> {
-    const locations = await getAllActiveLocationsFromDb();
-    const entries: GeoSitemapEntry[] = [];
-
-    for (const loc of locations) {
-        entries.push({
-            path: `/${loc.countryCode.toLowerCase()}/${loc.slug}`,
-            priority: loc.isPrimary ? '0.9' : '0.8',
-            changefreq: 'weekly',
-        });
-    }
-
-    return entries;
+    const { getCompleteInternationalSitemapEntries } = await import('@/lib/countryMarketSitemap');
+    return getCompleteInternationalSitemapEntries();
 }
 
-/** @deprecated Use getGeoAuthoritySitemapEntriesFromDb() */
+/** @deprecated Use getCompleteInternationalSitemapEntries() from countryMarketSitemap */
 export function getGeoAuthoritySitemapEntries(): GeoSitemapEntry[] {
     const entries: GeoSitemapEntry[] = [];
 

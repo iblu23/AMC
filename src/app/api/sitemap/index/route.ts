@@ -9,10 +9,18 @@ const SITE_URL = getSiteUrlForLocale('pl');
 
 const SITEMAPS = [
     `${SITE_URL}/sitemap.xml`,
+    `${SITE_URL}/sitemap-international.xml`,
+    `${SITE_URL}/sitemap-pl.xml`,
+    `${SITE_URL}/sitemap-en.xml`,
+    `${SITE_URL}/sitemap-de.xml`,
     `${SITE_URL}/procedures-sitemap.xml`,
+    `${SITE_URL}/local-seo-sitemap.xml`,
     `${SITE_URL}/staff-sitemap.xml`,
     `${SITE_URL}/api/sitemap/news`,
     `${SITE_URL}/api/sitemap/patients`,
+    `${SITE_URL}/image-sitemap.xml`,
+    `${SITE_URL}/news-sitemap.xml`,
+    `${SITE_URL}/video-sitemap.xml`,
 ];
 
 async function GETHandler() {
