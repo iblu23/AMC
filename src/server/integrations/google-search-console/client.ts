@@ -551,6 +551,8 @@ export interface UrlInspectionResult {
             googlebotBlocked?: boolean;
             pageFetchState?: string;
             crawledAs?: string;
+            userCanonical?: string;
+            googleCanonical?: string;
             verdictAsksForIndexing?: boolean;
         };
         inspectionResultLink?: string;
@@ -568,6 +570,8 @@ interface FullUrlInspectionResponse {
             googlebotBlocked?: boolean;
             pageFetchState?: string;
             crawledAs?: string;
+            userCanonical?: string;
+            googleCanonical?: string;
             verdictAsksForIndexing?: boolean;
         };
         mobileUsabilityResult?: {
@@ -638,8 +642,8 @@ export async function inspectUrlIndexStatus(
         googlebotBlocked: idx.googlebotBlocked ?? false,
         pageFetchState: idx.pageFetchState ?? null,
         crawledAs: idx.crawledAs ?? null,
-        userDeclaredCanonical: inspectionUrl,
-        googleSelectedCanonical: null, // Would need separate call to get this
+        userDeclaredCanonical: idx.userCanonical ?? null,
+        googleSelectedCanonical: idx.googleCanonical ?? null,
         mobileUsability: data.inspectionResult?.mobileUsabilityResult?.verdict ?? null,
         richResults: data.inspectionResult?.richResultsResult?.detectedItems ?? null,
         enhancements: data.inspectionResult?.enhancementsResult?.detectedItems ?? null,

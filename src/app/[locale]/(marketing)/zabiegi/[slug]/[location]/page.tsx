@@ -93,6 +93,7 @@ export async function generateMetadata({
         return generatePageMetadata({
             title: 'Not Found',
             description: 'Page not found',
+            canonical: `/zabiegi/${slug}/${locationSlug}`,
             locale,
             noIndex: true,
         });

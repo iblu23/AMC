@@ -46,6 +46,19 @@ function applyLegacyToInternal(path: string): string {
         normalized = '/';
     }
 
+    const segments = normalized.split('/').filter(Boolean);
+    if (segments.length >= 3) {
+        const [section, ...rest] = segments;
+        // News×location intersections live under /blog/…, not /news/… or /aktualnosci/…
+        if (section === 'aktualnosci' || section === 'news') {
+            return `/blog/${rest.join('/')}`;
+        }
+        // Staff×location intersections live under /staff/…, not /zespol/… or /team/…
+        if (section === 'zespol' || section === 'team') {
+            return `/staff/${rest.join('/')}`;
+        }
+    }
+
     for (const [legacyPrefix, targetPrefix] of LEGACY_SECTION_MAP) {
         if (normalized === legacyPrefix || normalized.startsWith(`${legacyPrefix}/`)) {
             return `${targetPrefix}${normalized.slice(legacyPrefix.length)}`;

@@ -46,7 +46,7 @@ function createEmptyRelationshipMap(): RelationshipMap {
     };
 }
 
-function parseProcedureStaffIds(value: unknown): number[] {
+export function parseProcedureStaffIds(value: unknown): number[] {
     if (value == null) return [];
     if (Array.isArray(value)) {
         return value
@@ -352,67 +352,239 @@ class SeoCombinationEngine {
         return relationshipMap;
     }
 
+    /** Staff at locations via staff_locations junction and content_locations (entityType staff). */
+    private async queryStaffIdsAtLocations(locationIds: number[]): Promise<number[]> {
+        if (locationIds.length === 0) return [];
+
+        const linked = new Set<number>();
+
+        const [fromStaffLocations, fromContentStaff] = await Promise.all([
+            loadRelationshipSource(
+                'staff_locations',
+                () =>
+                    db
+                        .selectDistinct({ staffId: staffLocations.staffId })
+                        .from(staffLocations)
+                        .innerJoin(staff, eq(staffLocations.staffId, staff.id))
+                        .where(
+                            and(
+                                inArray(staffLocations.locationId, locationIds),
+                                eq(staffLocations.isActive, 1),
+                                eq(staff.isActive, 1)
+                            )
+                        ),
+                []
+            ),
+            loadRelationshipSource(
+                'content_locations.staff',
+                () =>
+                    db
+                        .selectDistinct({ staffId: contentLocations.entityId })
+                        .from(contentLocations)
+                        .innerJoin(
+                            staff,
+                            and(eq(contentLocations.entityId, staff.id), eq(staff.isActive, 1))
+                        )
+                        .where(
+                            and(
+                                eq(contentLocations.entityType, 'staff'),
+                                inArray(contentLocations.locationId, locationIds),
+                                eq(contentLocations.isDeleted, 0)
+                            )
+                        ),
+                []
+            ),
+        ]);
+
+        for (const row of [...fromStaffLocations, ...fromContentStaff]) {
+            linked.add(row.staffId);
+        }
+
+        return [...linked];
+    }
+
+    /** Procedures linked to staff via staff_procedures and procedures.staffIds JSON. */
+    private async queryProcedureIdsForStaff(staffIds: number[]): Promise<number[]> {
+        if (staffIds.length === 0) return [];
+
+        const linked = new Set<number>();
+        const staffIdSet = new Set(staffIds);
+
+        const [fromJunction, activeProcedures] = await Promise.all([
+            loadRelationshipSource(
+                'staff_procedures',
+                () =>
+                    db
+                        .selectDistinct({ procedureId: staffProcedures.procedureId })
+                        .from(staffProcedures)
+                        .innerJoin(procedures, eq(staffProcedures.procedureId, procedures.id))
+                        .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
+                        .where(
+                            and(
+                                inArray(staffProcedures.staffId, staffIds),
+                                eq(procedures.isActive, 1),
+                                eq(staff.isActive, 1),
+                                isNotNull(procedures.slug)
+                            )
+                        ),
+                []
+            ),
+            loadRelationshipSource(
+                'procedures.staff_ids',
+                () =>
+                    db
+                        .select({
+                            procedureId: procedures.id,
+                            staffIds: procedures.staffIds,
+                        })
+                        .from(procedures)
+                        .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+                []
+            ),
+        ]);
+
+        for (const row of fromJunction) {
+            linked.add(row.procedureId);
+        }
+
+        for (const row of activeProcedures) {
+            for (const staffId of parseProcedureStaffIds(row.staffIds)) {
+                if (staffIdSet.has(staffId)) {
+                    linked.add(row.procedureId);
+                    break;
+                }
+            }
+        }
+
+        return [...linked];
+    }
+
+    private async queryProcedureIdsForDoctors(doctorIds: number[]): Promise<number[]> {
+        return this.queryProcedureIdsForStaff(doctorIds);
+    }
+
     /** Live DB resolution when the cached map has no edges for selected locations. */
     private async queryProcedureIdsLinkedToLocations(locationIds: number[]): Promise<number[]> {
         if (locationIds.length === 0) return [];
 
         const linked = new Set<number>();
 
-        const [fromContent, fromStaffBridge, fromPriceCatalog] = await Promise.all([
-            db
-                .selectDistinct({ id: procedures.id })
-                .from(procedures)
-                .innerJoin(
-                    contentLocations,
-                    and(
-                        eq(contentLocations.entityType, 'procedure'),
-                        eq(contentLocations.entityId, procedures.id),
-                        inArray(contentLocations.locationId, locationIds),
-                        eq(contentLocations.isDeleted, 0)
-                    )
-                )
-                .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
-            db
-                .selectDistinct({ id: procedures.id })
-                .from(procedures)
-                .innerJoin(staffProcedures, eq(staffProcedures.procedureId, procedures.id))
-                .innerJoin(
-                    staffLocations,
-                    and(
-                        eq(staffLocations.staffId, staffProcedures.staffId),
-                        inArray(staffLocations.locationId, locationIds),
-                        eq(staffLocations.isActive, 1)
-                    )
-                )
-                .innerJoin(staff, eq(staff.id, staffProcedures.staffId))
-                .where(and(eq(procedures.isActive, 1), eq(staff.isActive, 1), isNotNull(procedures.slug))),
-            db
-                .selectDistinct({ id: procedures.id })
-                .from(procedures)
-                .innerJoin(
-                    priceCatalogEntries,
-                    and(
-                        eq(priceCatalogEntries.procedureId, procedures.id),
-                        eq(priceCatalogEntries.isActive, 1)
-                    )
-                )
-                .innerJoin(
-                    priceCatalogEntryStaff,
-                    eq(priceCatalogEntryStaff.priceCatalogEntryId, priceCatalogEntries.id)
-                )
-                .innerJoin(
-                    staffLocations,
-                    and(
-                        eq(staffLocations.staffId, priceCatalogEntryStaff.staffId),
-                        inArray(staffLocations.locationId, locationIds),
-                        eq(staffLocations.isActive, 1)
-                    )
-                )
-                .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
-        ]);
+        const [fromContent, fromStaffBridge, fromPriceCatalog, fromLandingPages, staffAtLocations] =
+            await Promise.all([
+                loadRelationshipSource(
+                    'content_locations.procedure',
+                    () =>
+                        db
+                            .selectDistinct({ id: procedures.id })
+                            .from(procedures)
+                            .innerJoin(
+                                contentLocations,
+                                and(
+                                    eq(contentLocations.entityType, 'procedure'),
+                                    eq(contentLocations.entityId, procedures.id),
+                                    inArray(contentLocations.locationId, locationIds),
+                                    eq(contentLocations.isDeleted, 0)
+                                )
+                            )
+                            .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+                    []
+                ),
+                loadRelationshipSource(
+                    'location_procedures.staff_bridge',
+                    () =>
+                        db
+                            .selectDistinct({ id: procedures.id })
+                            .from(procedures)
+                            .innerJoin(staffProcedures, eq(staffProcedures.procedureId, procedures.id))
+                            .innerJoin(
+                                staffLocations,
+                                and(
+                                    eq(staffLocations.staffId, staffProcedures.staffId),
+                                    inArray(staffLocations.locationId, locationIds),
+                                    eq(staffLocations.isActive, 1)
+                                )
+                            )
+                            .innerJoin(staff, eq(staff.id, staffProcedures.staffId))
+                            .where(
+                                and(
+                                    eq(procedures.isActive, 1),
+                                    eq(staff.isActive, 1),
+                                    isNotNull(procedures.slug)
+                                )
+                            ),
+                    []
+                ),
+                loadRelationshipSource(
+                    'location_procedures.price_catalog',
+                    () =>
+                        db
+                            .selectDistinct({ id: procedures.id })
+                            .from(procedures)
+                            .innerJoin(
+                                priceCatalogEntries,
+                                and(
+                                    eq(priceCatalogEntries.procedureId, procedures.id),
+                                    eq(priceCatalogEntries.isActive, 1)
+                                )
+                            )
+                            .innerJoin(
+                                priceCatalogEntryStaff,
+                                eq(
+                                    priceCatalogEntryStaff.priceCatalogEntryId,
+                                    priceCatalogEntries.id
+                                )
+                            )
+                            .innerJoin(
+                                staffLocations,
+                                and(
+                                    eq(staffLocations.staffId, priceCatalogEntryStaff.staffId),
+                                    inArray(staffLocations.locationId, locationIds),
+                                    eq(staffLocations.isActive, 1)
+                                )
+                            )
+                            .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+                    []
+                ),
+                loadRelationshipSource(
+                    'doctor_procedure_landing_pages',
+                    () =>
+                        db
+                            .selectDistinct({ id: procedures.id })
+                            .from(procedures)
+                            .innerJoin(
+                                doctorProcedureLandingPages,
+                                and(
+                                    eq(doctorProcedureLandingPages.procedureId, procedures.id),
+                                    inArray(doctorProcedureLandingPages.locationId, locationIds),
+                                    eq(doctorProcedureLandingPages.isDeleted, 0)
+                                )
+                            )
+                            .where(and(eq(procedures.isActive, 1), isNotNull(procedures.slug))),
+                    []
+                ),
+                loadRelationshipSource(
+                    'location_staff_ids',
+                    () => this.queryStaffIdsAtLocations(locationIds),
+                    []
+                ),
+            ]);
 
-        for (const row of [...fromContent, ...fromStaffBridge, ...fromPriceCatalog]) {
+        for (const row of [
+            ...fromContent,
+            ...fromStaffBridge,
+            ...fromPriceCatalog,
+            ...fromLandingPages,
+        ]) {
             linked.add(row.id);
+        }
+
+        const fromStaffAssignments = await loadRelationshipSource(
+            'location_procedures.staff_assignments',
+            () => this.queryProcedureIdsForStaff(staffAtLocations),
+            []
+        );
+        for (const id of fromStaffAssignments) {
+            linked.add(id);
         }
 
         return [...linked];
@@ -424,31 +596,45 @@ class SeoCombinationEngine {
         const linked = new Set<number>();
 
         const [fromStaffLocations, fromContentStaff] = await Promise.all([
-            db
-                .selectDistinct({ id: staff.id })
-                .from(staff)
-                .innerJoin(
-                    staffLocations,
-                    and(
-                        eq(staffLocations.staffId, staff.id),
-                        inArray(staffLocations.locationId, locationIds),
-                        eq(staffLocations.isActive, 1)
-                    )
-                )
-                .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))),
-            db
-                .selectDistinct({ id: staff.id })
-                .from(staff)
-                .innerJoin(
-                    contentLocations,
-                    and(
-                        eq(contentLocations.entityType, 'staff'),
-                        eq(contentLocations.entityId, staff.id),
-                        inArray(contentLocations.locationId, locationIds),
-                        eq(contentLocations.isDeleted, 0)
-                    )
-                )
-                .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))),
+            loadRelationshipSource(
+                'location_doctors.staff_locations',
+                () =>
+                    db
+                        .selectDistinct({ id: staff.id })
+                        .from(staff)
+                        .innerJoin(
+                            staffLocations,
+                            and(
+                                eq(staffLocations.staffId, staff.id),
+                                inArray(staffLocations.locationId, locationIds),
+                                eq(staffLocations.isActive, 1)
+                            )
+                        )
+                        .where(
+                            and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))
+                        ),
+                []
+            ),
+            loadRelationshipSource(
+                'location_doctors.content_locations',
+                () =>
+                    db
+                        .selectDistinct({ id: staff.id })
+                        .from(staff)
+                        .innerJoin(
+                            contentLocations,
+                            and(
+                                eq(contentLocations.entityType, 'staff'),
+                                eq(contentLocations.entityId, staff.id),
+                                inArray(contentLocations.locationId, locationIds),
+                                eq(contentLocations.isDeleted, 0)
+                            )
+                        )
+                        .where(
+                            and(eq(staff.isActive, 1), eq(staff.isDoctor, 1), isNotNull(staff.slug))
+                        ),
+                []
+            ),
         ]);
 
         for (const row of [...fromStaffLocations, ...fromContentStaff]) {
@@ -658,17 +844,22 @@ class SeoCombinationEngine {
                 }
 
                 if (doctorIdsForProcedures.size === 0) {
-                    const fromStaff = await db
-                        .selectDistinct({ staffId: staffProcedures.staffId })
-                        .from(staffProcedures)
-                        .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
-                        .where(
-                            and(
-                                inArray(staffProcedures.procedureId, selectedBaseIds),
-                                eq(staff.isActive, 1),
-                                eq(staff.isDoctor, 1)
-                            )
-                        );
+                    const fromStaff = await loadRelationshipSource(
+                        'procedure_doctors.staff_procedures',
+                        () =>
+                            db
+                                .selectDistinct({ staffId: staffProcedures.staffId })
+                                .from(staffProcedures)
+                                .innerJoin(staff, eq(staffProcedures.staffId, staff.id))
+                                .where(
+                                    and(
+                                        inArray(staffProcedures.procedureId, selectedBaseIds),
+                                        eq(staff.isActive, 1),
+                                        eq(staff.isDoctor, 1)
+                                    )
+                                ),
+                        []
+                    );
                     for (const row of fromStaff) {
                         doctorIdsForProcedures.add(row.staffId);
                     }
@@ -714,17 +905,46 @@ class SeoCombinationEngine {
                 }
 
                 if (locationIdsForProcedures.size === 0) {
-                    const fromContent = await db
-                        .selectDistinct({ locationId: contentLocations.locationId })
-                        .from(contentLocations)
-                        .where(
-                            and(
-                                eq(contentLocations.entityType, 'procedure'),
-                                inArray(contentLocations.entityId, selectedBaseIds),
-                                eq(contentLocations.isDeleted, 0)
-                            )
-                        );
-                    for (const row of fromContent) {
+                    const [fromContent, fromStaffBridge] = await Promise.all([
+                        loadRelationshipSource(
+                            'procedure_locations.content_locations',
+                            () =>
+                                db
+                                    .selectDistinct({ locationId: contentLocations.locationId })
+                                    .from(contentLocations)
+                                    .where(
+                                        and(
+                                            eq(contentLocations.entityType, 'procedure'),
+                                            inArray(contentLocations.entityId, selectedBaseIds),
+                                            eq(contentLocations.isDeleted, 0)
+                                        )
+                                    ),
+                            []
+                        ),
+                        loadRelationshipSource(
+                            'procedure_locations.staff_bridge',
+                            () =>
+                                db
+                                    .selectDistinct({ locationId: staffLocations.locationId })
+                                    .from(staffProcedures)
+                                    .innerJoin(
+                                        staffLocations,
+                                        and(
+                                            eq(staffLocations.staffId, staffProcedures.staffId),
+                                            eq(staffLocations.isActive, 1)
+                                        )
+                                    )
+                                    .innerJoin(locations, eq(staffLocations.locationId, locations.id))
+                                    .where(
+                                        and(
+                                            inArray(staffProcedures.procedureId, selectedBaseIds),
+                                            eq(locations.isActive, 1)
+                                        )
+                                    ),
+                            []
+                        ),
+                    ]);
+                    for (const row of [...fromContent, ...fromStaffBridge]) {
                         locationIdsForProcedures.add(row.locationId);
                     }
                 }
@@ -758,6 +978,11 @@ class SeoCombinationEngine {
                         ?.forEach((id) => procedureIdsForDoctors.add(id));
                 }
 
+                const queriedProcedureIds = await this.queryProcedureIdsForDoctors(selectedBaseIds);
+                for (const id of queriedProcedureIds) {
+                    procedureIdsForDoctors.add(id);
+                }
+
                 return procedureIdsForDoctors.size > 0
                     ? db
                         .select({
@@ -788,16 +1013,45 @@ class SeoCombinationEngine {
                 }
 
                 if (locationIdsForDoctors.size === 0) {
-                    const fromStaffLocations = await db
-                        .selectDistinct({ locationId: staffLocations.locationId })
-                        .from(staffLocations)
-                        .where(
-                            and(
-                                inArray(staffLocations.staffId, selectedBaseIds),
-                                eq(staffLocations.isActive, 1)
-                            )
-                        );
-                    for (const row of fromStaffLocations) {
+                    const [fromStaffLocations, fromContentStaff] = await Promise.all([
+                        loadRelationshipSource(
+                            'doctor_locations.staff_locations',
+                            () =>
+                                db
+                                    .selectDistinct({ locationId: staffLocations.locationId })
+                                    .from(staffLocations)
+                                    .innerJoin(locations, eq(staffLocations.locationId, locations.id))
+                                    .where(
+                                        and(
+                                            inArray(staffLocations.staffId, selectedBaseIds),
+                                            eq(staffLocations.isActive, 1),
+                                            eq(locations.isActive, 1)
+                                        )
+                                    ),
+                            []
+                        ),
+                        loadRelationshipSource(
+                            'doctor_locations.content_locations',
+                            () =>
+                                db
+                                    .selectDistinct({ locationId: contentLocations.locationId })
+                                    .from(contentLocations)
+                                    .innerJoin(
+                                        locations,
+                                        eq(contentLocations.locationId, locations.id)
+                                    )
+                                    .where(
+                                        and(
+                                            eq(contentLocations.entityType, 'staff'),
+                                            inArray(contentLocations.entityId, selectedBaseIds),
+                                            eq(contentLocations.isDeleted, 0),
+                                            eq(locations.isActive, 1)
+                                        )
+                                    ),
+                            []
+                        ),
+                    ]);
+                    for (const row of [...fromStaffLocations, ...fromContentStaff]) {
                         locationIdsForDoctors.add(row.locationId);
                     }
                 }
@@ -959,14 +1213,14 @@ class SeoCombinationEngine {
 
             if (procedure) {
                 const doctorProcedureIds = relationships.doctorProcedures.get(doctorId);
-                if (!doctorProcedureIds?.has(procedure.id)) {
+                if (doctorProcedureIds && !doctorProcedureIds.has(procedure.id)) {
                     return false;
                 }
             }
 
             if (location) {
                 const doctorLocationIds = relationships.doctorLocations.get(doctorId);
-                if (!doctorLocationIds?.has(location.id)) {
+                if (doctorLocationIds && !doctorLocationIds.has(location.id)) {
                     return false;
                 }
             }
@@ -975,9 +1229,11 @@ class SeoCombinationEngine {
         }
 
         if (procedure && location) {
-            return (
-                relationships.procedureLocations.get(procedure.id)?.has(location.id) ?? false
-            );
+            const locationIds = relationships.procedureLocations.get(procedure.id);
+            if (locationIds && !locationIds.has(location.id)) {
+                return false;
+            }
+            return true;
         }
 
         return true;

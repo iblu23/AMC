@@ -96,10 +96,12 @@ export async function generateMetadata({
 
     const ogOverride = extractLocalSeoOgOverride(data.contentLocation?.schema_markup);
 
+    const canonicalOverride = data.contentLocation?.canonical_url?.trim() || undefined;
+
     return generatePageMetadata({
         title,
         description,
-        canonical: `/staff/${data.staff.slug}/${data.location.slug}`,
+        canonical: canonicalOverride || `/staff/${data.staff.slug}/${data.location.slug}`,
         keywords,
         image: ogOverride.imageUrl || data.staff.image_url || undefined,
         imageAlt: ogOverride.imageAlt || data.staff.image_alt || data.staff.name,

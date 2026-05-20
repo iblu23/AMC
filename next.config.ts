@@ -583,6 +583,26 @@ const nextConfig: NextConfig = {
             // next-intl to handle it with a 307 rather than a cacheable 301.
             { source: '/pl/procedures', destination: '/pl/zabiegi', permanent: true },
             { source: '/pl/procedures/:slug+', destination: '/pl/zabiegi/:slug*', permanent: true },
+            // Listing aliases missing from slug-only redirects (GSC: duplicate without user canonical)
+            { source: '/en/zabiegi', destination: '/en/procedures', permanent: true },
+            { source: '/de/zabiegi', destination: '/de/procedures', permanent: true },
+            // Legacy marketing aliases → canonical locale paths (301 before HTML; avoids missing rel=canonical)
+            { source: '/pl/blog', destination: '/pl/aktualnosci', permanent: true },
+            { source: '/en/blog', destination: '/en/news', permanent: true },
+            { source: '/de/blog', destination: '/de/news', permanent: true },
+            { source: '/pl/contact', destination: '/pl/kontakt', permanent: true },
+            { source: '/en/contact', destination: '/en/kontakt', permanent: true },
+            { source: '/de/contact', destination: '/de/kontakt', permanent: true },
+            {
+                source: '/:locale(pl|en|de)/services',
+                destination: '/:locale/nasze-centrum',
+                permanent: true,
+            },
+            {
+                source: '/:locale(pl|en|de)/konsultacje',
+                destination: '/:locale/konsultacja',
+                permanent: true,
+            },
             { source: '/pl/patients', destination: '/pl/dla-pacjentow', permanent: true },
             {
                 source: '/pl/patients/:path+',

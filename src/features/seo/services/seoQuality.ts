@@ -282,7 +282,7 @@ export async function ensureCanonicalTags(): Promise<{
                         [row.entity_id]
                     );
                     entitySlug = staffResult.rows[0]?.slug ?? null;
-                    basePath = '/zespol';
+                    basePath = '/staff';
                     break;
                 }
                 case 'news': {
@@ -291,7 +291,7 @@ export async function ensureCanonicalTags(): Promise<{
                         [row.entity_id]
                     );
                     entitySlug = newsResult.rows[0]?.slug ?? null;
-                    basePath = '/aktualnosci';
+                    basePath = '/blog';
                     break;
                 }
             }

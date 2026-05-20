@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
     X,
     ChevronLeft,
@@ -106,7 +106,7 @@ const SeoCombinationWizard: React.FC<SeoCombinationWizardProps> = ({
         setCurrentStep('select');
     };
 
-    const handleEntitySelection = async (entityIds: number[]) => {
+    const handleEntitySelection = (entityIds: number[]) => {
         setConfig((prev) => ({ ...prev, selectedEntities: entityIds }));
         setCurrentStep('combine');
     };
@@ -416,8 +416,13 @@ function EntitySelectionStep({
     loading: boolean;
 }) {
     const [searchTerm, setSearchTerm] = useState('');
+    const [localSelectedIds, setLocalSelectedIds] = useState<number[]>(selectedIds);
     const config = DIMENSION_CONFIG[dimension];
     const Icon = config.icon;
+
+    useEffect(() => {
+        setLocalSelectedIds(selectedIds);
+    }, [selectedIds]);
 
     const filteredEntities = entities.filter(
         (entity) =>
@@ -426,17 +431,16 @@ function EntitySelectionStep({
     );
 
     const toggleEntity = (id: number) => {
-        const newSelection = selectedIds.includes(id)
-            ? selectedIds.filter((selectedId) => selectedId !== id)
-            : [...selectedIds, id];
-        onSelection(newSelection);
+        setLocalSelectedIds((prev) =>
+            prev.includes(id) ? prev.filter((selectedId) => selectedId !== id) : [...prev, id]
+        );
     };
 
     const toggleAll = () => {
-        if (selectedIds.length === filteredEntities.length) {
-            onSelection([]);
+        if (localSelectedIds.length === filteredEntities.length) {
+            setLocalSelectedIds([]);
         } else {
-            onSelection(filteredEntities.map((e) => e.id));
+            setLocalSelectedIds(filteredEntities.map((e) => e.id));
         }
     };
 
@@ -463,14 +467,16 @@ function EntitySelectionStep({
             {/* Select All */}
             <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-600">
-                    {selectedIds.length} of {filteredEntities.length} selected
+                    {localSelectedIds.length} of {filteredEntities.length} selected
                 </span>
                 <button
                     onClick={toggleAll}
                     disabled={loading}
                     className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
                 >
-                    {selectedIds.length === filteredEntities.length ? 'Deselect All' : 'Select All'}
+                    {localSelectedIds.length === filteredEntities.length
+                        ? 'Deselect All'
+                        : 'Select All'}
                 </button>
             </div>
 
@@ -483,7 +489,7 @@ function EntitySelectionStep({
                     >
                         <input
                             type="checkbox"
-                            checked={selectedIds.includes(entity.id)}
+                            checked={localSelectedIds.includes(entity.id)}
                             onChange={() => toggleEntity(entity.id)}
                             disabled={loading}
                             className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
@@ -499,8 +505,8 @@ function EntitySelectionStep({
             {/* Continue Button */}
             <div className="flex justify-end">
                 <button
-                    onClick={() => onSelection(selectedIds)}
-                    disabled={selectedIds.length === 0 || loading}
+                    onClick={() => onSelection(localSelectedIds)}
+                    disabled={localSelectedIds.length === 0 || loading}
                     className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     Continue

@@ -85,6 +85,7 @@ export async function generateMetadata({
         return generatePageMetadata({
             title: 'Not Found',
             description: 'Page not found',
+            canonical: `/locations/${slug}/${doctorProcedure}`,
             locale,
             noIndex: true,
         });

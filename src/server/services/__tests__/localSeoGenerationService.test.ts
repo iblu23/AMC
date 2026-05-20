@@ -17,10 +17,10 @@ describe('localSeoGenerationService canonical URL generation', () => {
             '/zabiegi/lifting-twarzy/berlin'
         );
         expect(buildCanonicalUrl('staff', 'dr-jan-kowalski', 'berlin')).toBe(
-            '/zespol/dr-jan-kowalski/berlin'
+            '/staff/dr-jan-kowalski/berlin'
         );
         expect(buildCanonicalUrl('news', 'klinika-implanty', 'berlin')).toBe(
-            '/aktualnosci/klinika-implanty/berlin'
+            '/blog/klinika-implanty/berlin'
         );
         expect(buildCanonicalUrl('patient_content', 'faq-implanty', 'berlin')).toBe(
             '/dla-pacjentow/faq-implanty/berlin'

@@ -33,4 +33,16 @@ describe('localePublicPaths', () => {
         expect(pl).toMatch(/^https?:\/\//);
         expect(pl).toContain('/pl/zabiegi/x');
     });
+
+    it('normalizes legacy staff and news intersection paths to /staff and /blog', () => {
+        expect(normalizeInternalCanonicalPath('/zespol/dr-a/berlin')).toBe('/staff/dr-a/berlin');
+        expect(normalizeInternalCanonicalPath('/team/dr-a/berlin')).toBe('/staff/dr-a/berlin');
+        expect(normalizeInternalCanonicalPath('/aktualnosci/post/berlin')).toBe('/blog/post/berlin');
+        expect(normalizeInternalCanonicalPath('/news/post/berlin')).toBe('/blog/post/berlin');
+    });
+
+    it('keeps two-segment staff and news paths on team/news hubs', () => {
+        expect(normalizeInternalCanonicalPath('/zespol/dr-a')).toBe('/team/dr-a');
+        expect(normalizeInternalCanonicalPath('/aktualnosci/post')).toBe('/news/post');
+    });
 });

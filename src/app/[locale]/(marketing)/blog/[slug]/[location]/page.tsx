@@ -77,10 +77,12 @@ export async function generateMetadata({
 
     const ogOverride = extractLocalSeoOgOverride(data.contentLocation?.schema_markup);
 
+    const canonicalOverride = data.contentLocation?.canonical_url?.trim() || undefined;
+
     return generatePageMetadata({
         title,
         description,
-        canonical: `/blog/${data.article.slug}/${data.location.slug}`,
+        canonical: canonicalOverride || `/blog/${data.article.slug}/${data.location.slug}`,
         keywords: [data.location.name, data.location.country, 'medical blog', 'Art Medical Center'],
         image: ogOverride.imageUrl || data.article.image_url || undefined,
         imageAlt: ogOverride.imageAlt || data.article.image_alt || data.article.title,

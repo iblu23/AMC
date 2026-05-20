@@ -632,6 +632,13 @@ export function buildCanonicalUrl(
     slug: string,
     locationSlug: string
 ): string {
+    // Intersection pages use dedicated route segments (see app/[locale]/(marketing)/…).
+    if (entityType === 'staff') {
+        return `/staff/${slug}/${locationSlug}`;
+    }
+    if (entityType === 'news') {
+        return `/blog/${slug}/${locationSlug}`;
+    }
     return `${URL_PREFIX_BY_ENTITY[entityType]}/${slug}/${locationSlug}`;
 }
 
