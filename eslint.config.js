@@ -246,6 +246,16 @@ export default [
             ],
             'react/require-render-return': 'error',
 
+            // Performance: Detect layout thrashing patterns (forced synchronous layout)
+            // These patterns cause the 265ms delays seen in production chunks
+            'no-restricted-syntax': [
+                'warn',
+                {
+                    selector: 'CallExpression[callee.object.name=/(offsetWidth|offsetHeight|offsetTop|offsetLeft|clientWidth|clientHeight|scrollWidth|scrollHeight|scrollTop|scrollLeft|getBoundingClientRect|getComputedStyle)/]',
+                    message: 'Direct DOM geometry access can cause forced synchronous layout (layout thrashing). Use domBatch.measure() from @/lib/performance/domBatch instead.',
+                },
+            ],
+
             // React Hooks
             ...reactHooks.configs.recommended.rules,
             'react-hooks/exhaustive-deps': 'off',

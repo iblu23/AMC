@@ -16,6 +16,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { domBatch } from '@/lib/performance/domBatch';
 import SmartImage from '@/components/images/SmartImage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
@@ -535,25 +536,43 @@ export function FeaturedProceduresCarousel({
     const nextLabel = t('carousel.next');
     const carouselLabel = t('carousel.label');
 
+    /**
+     * Update scroll state with batched DOM reads to prevent layout thrashing.
+     * Uses domBatch.measure() to batch all geometry queries in a single frame.
+     */
     const updateScrollState = useCallback(() => {
         const node = trackRef.current;
         if (!node) return;
-        const { scrollLeft, clientWidth } = node;
 
-        const cards = node.querySelectorAll<HTMLElement>('[data-carousel-card]');
-        if (cards.length === 0) return;
-        const center = scrollLeft + clientWidth / 2;
-        let bestIndex = 0;
-        let bestDistance = Number.POSITIVE_INFINITY;
-        cards.forEach((card, index) => {
-            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-            const distance = Math.abs(cardCenter - center);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                bestIndex = index;
-            }
+        domBatch.measure(() => {
+            const { scrollLeft, clientWidth } = node;
+            const cards = node.querySelectorAll<HTMLElement>('[data-carousel-card]');
+            if (cards.length === 0) return;
+
+            // Batch all geometry reads to prevent forced reflow
+            const cardGeometries: Array<{ offsetLeft: number; offsetWidth: number }> = [];
+            cards.forEach((card) => {
+                cardGeometries.push({
+                    offsetLeft: card.offsetLeft,
+                    offsetWidth: card.offsetWidth,
+                });
+            });
+
+            const center = scrollLeft + clientWidth / 2;
+            let bestIndex = 0;
+            let bestDistance = Number.POSITIVE_INFINITY;
+
+            cardGeometries.forEach((geo, index) => {
+                const cardCenter = geo.offsetLeft + geo.offsetWidth / 2;
+                const distance = Math.abs(cardCenter - center);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    bestIndex = index;
+                }
+            });
+
+            setActiveIndex(bestIndex);
         });
-        setActiveIndex(bestIndex);
     }, []);
 
     useEffect(() => {
@@ -581,18 +600,35 @@ export function FeaturedProceduresCarousel({
         };
     }, [items.length, updateScrollState]);
 
+    /**
+     * Scroll to index with batched DOM measurement to prevent forced reflow.
+     * All geometry reads are batched via domBatch.measure().
+     */
     const scrollToIndex = useCallback(
         (index: number) => {
             const node = trackRef.current;
             if (!node) return;
-            const cards = node.querySelectorAll<HTMLElement>('[data-carousel-card]');
-            const safeIndex = Math.max(0, Math.min(cards.length - 1, index));
-            const target = cards[safeIndex];
-            if (!target) return;
-            const left = target.offsetLeft - (node.clientWidth - target.offsetWidth) / 2;
-            node.scrollTo({
-                left: Math.max(0, left),
-                behavior: reducedMotion ? 'auto' : 'smooth',
+
+            domBatch.measure(() => {
+                const cards = node.querySelectorAll<HTMLElement>('[data-carousel-card]');
+                const safeIndex = Math.max(0, Math.min(cards.length - 1, index));
+                const target = cards[safeIndex];
+                if (!target) return;
+
+                // Batch all geometry reads
+                const targetOffsetLeft = target.offsetLeft;
+                const targetOffsetWidth = target.offsetWidth;
+                const nodeClientWidth = node.clientWidth;
+
+                const left = targetOffsetLeft - (nodeClientWidth - targetOffsetWidth) / 2;
+
+                // Perform scroll (DOM write) outside the measurement phase
+                requestAnimationFrame(() => {
+                    node.scrollTo({
+                        left: Math.max(0, left),
+                        behavior: reducedMotion ? 'auto' : 'smooth',
+                    });
+                });
             });
         },
         [reducedMotion]

@@ -15,6 +15,7 @@ import {
 } from '@/lib/fonts';
 import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
 import { GlobalPerformanceRuntime } from '../components/performance/GlobalPerformanceRuntime';
+import { TBTMonitor } from '../components/performance/TBTMonitor';
 import { VercelInsights } from './components/VercelInsights';
 
 const ROOT_SOCIAL_IMAGE = {
@@ -359,6 +360,13 @@ export default async function RootLayout({
                         'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.'
                     }
                 />
+                {/*
+                    RESOURCE HINTS - AMC 21-System Mesh LCP Optimization
+                    Preconnect to origins before they are needed to eliminate DNS/TCP/TLS latency
+                */}
+                <link rel="preconnect" href="https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev" crossOrigin="anonymous" />
+                <link rel="dns-prefetch" href="//pub-565505291ace4bbfb86082c8367bf66c.r2.dev" />
+
                 {useExternalGoogleFonts ? (
                     <>
                         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -371,23 +379,30 @@ export default async function RootLayout({
                         <link rel="dns-prefetch" href="//fonts.gstatic.com" />
                     </>
                 ) : null}
-                {/* Critical hero image preloading - LCP optimization */}
-                <link
-                    rel="preload"
-                    href="/Kwiatek.png"
-                    as="image"
-                    type="image/png"
-                    fetchPriority="high"
-                    media="(min-width: 1px)"
-                />
-
-                {/* Secondary branding assets */}
+                {/*
+                    CRITICAL LCP OPTIMIZATION - AMC 21-System Mesh
+                    The logo (/Napis.svg) is the LCP element and must load first.
+                    Resource Load Delay: 4,230ms → Target: <200ms
+                    Element Render Delay: 1,220ms → Target: <100ms
+                */}
+                {/* Primary LCP element - Logo MUST be first preload with highest priority */}
                 <link
                     rel="preload"
                     href="/Napis.svg"
                     as="image"
                     type="image/svg+xml"
+                    fetchPriority="high"
+                    crossOrigin="anonymous"
+                />
+
+                {/* Secondary brand icon - lower priority than LCP */}
+                <link
+                    rel="preload"
+                    href="/Kwiatek.png"
+                    as="image"
+                    type="image/png"
                     fetchPriority="low"
+                    media="(min-width: 1px)"
                 />
             </head>
             <body
@@ -402,6 +417,7 @@ export default async function RootLayout({
                 data-font-montserrat="Montserrat"
             >
                 <GlobalPerformanceRuntime />
+                <TBTMonitor devOnly={true} warningThreshold={50} criticalThreshold={100} />
                 <ObservabilityBootstrap>
                     <ErrorBoundary>{children}</ErrorBoundary>
                 </ObservabilityBootstrap>

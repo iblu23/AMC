@@ -1,0 +1,156 @@
+/**
+ * Performance-Guarded Styles — AMC 21-System Mesh
+ *
+ * CSS containment and degradation strategies for main-thread optimization.
+ * These styles coordinate with BrowserEngineGlassManager for automatic
+ * performance degradation when long tasks or poor INP are detected.
+ *
+ * @see System 10: Core Web Vitals Optimizer
+ * @see System 16: Visual Consistency Engine
+ */
+
+/* ==========================================================================
+   GPU Acceleration & Containment
+   ========================================================================== */
+
+.gpu-optimized {
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.glass-boundary {
+    contain: layout style;
+    isolation: isolate;
+}
+
+/* Content-visibility for below-fold sections */
+.content-deferrable {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 500px;
+}
+
+/* ==========================================================================
+   Glass Effect Degradation Levels
+   ========================================================================== */
+
+/* Light degradation: reduce blur slightly */
+.performance-degraded-light {
+    --glass-blur: 6px !important;
+    --glass-saturation: 0.9 !important;
+}
+
+/* Medium degradation: significant reduction */
+.performance-degraded {
+    --glass-blur: 4px !important;
+    --glass-saturation: 0.8 !important;
+}
+
+.performance-degraded .glass-panel,
+.performance-degraded [class*="glass"] {
+    backdrop-filter: blur(var(--glass-blur, 4px)) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur, 4px)) !important;
+}
+
+/* Severe degradation: minimal effects, disable animations */
+.performance-degraded-severe {
+    --glass-blur: 2px !important;
+    --glass-saturation: 0.5 !important;
+    --animation-duration: 0.01ms !important;
+}
+
+.performance-degraded-severe .glass-panel,
+.performance-degraded-severe [class*="glass"] {
+    backdrop-filter: blur(var(--glass-blur, 2px)) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur, 2px)) !important;
+    background: rgba(var(--card-rgb), 0.95) !important;
+}
+
+/* Disable heavy animations in severe mode */
+.performance-degraded-severe *,
+.performance-degraded-severe *::before,
+.performance-degraded-severe *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   Reduced Motion & Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-panel,
+    [class*="glass"] {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .motion-intensive,
+    .parallax-layer,
+    .floating-element {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* ==========================================================================
+   Mobile-Specific Optimizations
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .glass-boundary {
+        --glass-blur: 4px;
+        --glass-saturation: 0.8;
+    }
+
+    .glass-panel,
+    [class*="glass"] {
+        backdrop-filter: blur(var(--glass-blur, 4px));
+        -webkit-backdrop-filter: blur(var(--glass-blur, 4px));
+    }
+
+    /* Reduce paint area for expensive effects */
+    .glass-intensive {
+        clip-path: inset(0);
+    }
+}
+
+/* ==========================================================================
+   Print Mode (no effects needed)
+   ========================================================================== */
+
+@media print {
+    .glass-panel,
+    [class*="glass"],
+    .backdrop-blur {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: white !important;
+    }
+}
+
+/* ==========================================================================
+   Long Task Mitigation Utilities
+   ========================================================================== */
+
+/* Yield hints for browser scheduler */
+.yield-main-thread {
+    content-visibility: auto;
+    contain: layout;
+}
+
+/* Prevent forced reflow patterns */
+.reflow-safe {
+    contain: layout;
+}
+
+/* Optimize scrolling containers */
+.scroll-optimized {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    contain: layout style paint;
+}
