@@ -62,12 +62,12 @@ export const ClientOnly: FC<ClientOnlyProps> = ({ children, fallback = null }) =
 //  HydrationBoundary — defer hydration of heavy subtrees
 // ---------------------------------------------------------------------------
 
-type HydrationTrigger = 'idle' | 'interaction' | 'visible';
+type HydrationTrigger = 'idle' | 'interaction' | 'visible' | 'extreme-idle';
 
 interface HydrationBoundaryProps {
     children: ReactNode;
     /** When to hydrate: idle (requestIdleCallback), interaction (first click/key),
-     *  or visible (IntersectionObserver). Default: 'idle' */
+     *  visible (IntersectionObserver), or extreme-idle (extreme deferral for heavy bundles). Default: 'idle' */
     trigger?: HydrationTrigger;
     /** Fallback shown before hydration. Default: null */
     fallback?: ReactNode;
@@ -122,6 +122,40 @@ export const HydrationBoundary: FC<HydrationBoundaryProps> = ({
                 // Fallback: short setTimeout
                 const id = setTimeout(activate, 200);
                 cleanup = () => clearTimeout(id);
+            }
+        } else if (trigger === 'extreme-idle') {
+            // Extreme deferral: wait for all critical resources to load
+            const waitForExtremeIdle = () => {
+                if ('requestIdleCallback' in window) {
+                    const id = (
+                        window as Window & {
+                            requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+                            cancelIdleCallback: (id: number) => void;
+                        }
+                    ).requestIdleCallback(() => {
+                        // Additional delay after first idle to ensure LCP completion
+                        setTimeout(activate, 2000);
+                    }, { timeout: timeout - 2000 });
+                    cleanup = () =>
+                        (
+                            window as Window & { cancelIdleCallback: (id: number) => void }
+                        ).cancelIdleCallback(id);
+                } else {
+                    // Long fallback timeout for extreme deferral
+                    const id = setTimeout(activate, Math.max(3000, timeout - 2000));
+                    cleanup = () => clearTimeout(id);
+                }
+            };
+            
+            // Wait for page load completion before starting extreme idle timer
+            if (document.readyState === 'complete') {
+                waitForExtremeIdle();
+            } else {
+                const onLoad = () => {
+                    setTimeout(waitForExtremeIdle, 1000); // Extra second after load
+                };
+                window.addEventListener('load', onLoad, { once: true });
+                cleanup = () => window.removeEventListener('load', onLoad);
             }
         } else if (trigger === 'interaction') {
             const events: Array<keyof WindowEventMap> = [

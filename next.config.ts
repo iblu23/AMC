@@ -802,6 +802,41 @@ const nextConfig: NextConfig = {
         if (!isServer) {
             config.optimization = config.optimization || {};
 
+            // Script parsing optimization for main-thread work reduction
+            config.optimization.moduleIds = 'deterministic';
+            config.optimization.chunkIds = 'deterministic';
+            
+            // Enable parser optimizations for faster script evaluation
+            config.optimization.minimizer = config.optimization.minimizer || [];
+            const TerserPlugin = require('terser-webpack-plugin');
+            config.optimization.minimizer.push(
+                new TerserPlugin({
+                    terserOptions: {
+                        compress: {
+                            // Optimize for parsing speed
+                            reduce_funcs: true,
+                            reduce_vars: true,
+                            // Remove console logs in production
+                            pure_funcs: ['console.log', 'console.info', 'console.debug'],
+                            // Optimize for modern browsers
+                            ecma: 2020,
+                        },
+                        mangle: {
+                            // Keep class names for debugging in dev
+                            keep_classnames: dev,
+                            keep_fnames: dev,
+                        },
+                        format: {
+                            // Optimize output for faster parsing
+                            comments: false,
+                            ecma: 2020,
+                        },
+                    },
+                    extractComments: false,
+                    parallel: true, // Use multiple CPU cores
+                })
+            );
+
             // Balanced code-splitting: keep route isolation while avoiding tiny admin chunks.
             config.optimization.splitChunks = {
                 chunks: 'all' as const,

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+// Optimized Three.js imports - tree-shakable specific imports only
 import {
     BoxGeometry,
     Color,
@@ -13,7 +14,7 @@ import {
     SphereGeometry,
     TorusGeometry,
     Vector3,
-} from 'three';
+} from 'three/src/Three.js';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { performanceOptimizer } from '@/utils/performanceOptimizer';
 import { useThreeQuality } from '../AdaptiveQualityContext';

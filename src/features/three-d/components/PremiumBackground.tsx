@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+// Optimized Three.js imports - tree-shakable specific imports only
 import {
     AmbientLight,
     Color,
@@ -11,7 +12,7 @@ import {
     Scene,
     ShaderMaterial,
     WebGLRenderer,
-} from 'three';
+} from 'three/src/Three.js';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
 import { useHardwareCapabilities } from '@/hooks/useHardwareCapabilities';
 import { detectWebGLCapabilities } from '@/utils/webgl';

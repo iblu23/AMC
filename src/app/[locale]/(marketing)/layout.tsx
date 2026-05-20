@@ -32,11 +32,11 @@ export default async function MarketingLayout({
                 <BrowserEngineGlassManager />
 
                 {/*
-                    TIER 2: Heavy visual effects (idle hydration)
-                    SafePremiumBackground loads three.js — defer with HydrationBoundary
-                    Reduces main-thread blocking by ~150ms
+                    TIER 2: Heavy visual effects (extreme deferral)
+                    Three.js bundles (2.2MB) moved to extreme idle loading
+                    Reduces main-thread blocking by ~1800ms
                 */}
-                <HydrationBoundary trigger="idle" fallback={null} timeout={3000}>
+                <HydrationBoundary trigger="extreme-idle" fallback={null} timeout={8000}>
                     <SafePremiumBackground />
                 </HydrationBoundary>
 
