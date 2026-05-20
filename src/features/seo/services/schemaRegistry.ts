@@ -388,7 +388,459 @@ export const SCHEMA_TEMPLATES: SchemaTemplate[] = [
             },
         },
     },
+    // ── Additional templates covering all live emission points ────────────────
+    {
+        id: 'website-default',
+        type: 'WebSite',
+        name: 'WebSite',
+        description: 'Global site entity with SearchAction potential. Emitted on home page.',
+        category: 'local',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Site name' },
+            { name: 'url', type: 'url', required: true, description: 'Site root URL' },
+            { name: 'potentialAction', type: 'object', required: false, description: 'SearchAction' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            '@id': '{{siteUrl}}/#website',
+            name: '{{siteName}}',
+            url: '{{siteUrl}}',
+            inLanguage: '{{locale}}',
+            potentialAction: {
+                '@type': 'SearchAction',
+                target: {
+                    '@type': 'EntryPoint',
+                    urlTemplate: '{{siteUrl}}/search?q={search_term_string}',
+                },
+                'query-input': 'required name=search_term_string',
+            },
+        },
+    },
+    {
+        id: 'organization-default',
+        type: 'Organization',
+        name: 'Organization',
+        description: 'Legal/brand entity. Emitted on home and nasze-centrum pages.',
+        category: 'local',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Organization name' },
+            { name: 'url', type: 'url', required: true, description: 'Website URL' },
+            { name: 'logo', type: 'url', required: false, description: 'Logo URL' },
+            { name: 'sameAs', type: 'array', required: false, description: 'Social profile URLs' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            '@id': '{{siteUrl}}/#organization',
+            name: '{{clinicName}}',
+            url: '{{siteUrl}}',
+            logo: '{{logoUrl}}',
+            description: '{{description}}',
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: '{{streetAddress}}',
+                addressLocality: '{{city}}',
+                postalCode: '{{postalCode}}',
+                addressCountry: 'PL',
+            },
+            contactPoint: {
+                '@type': 'ContactPoint',
+                telephone: '{{phone}}',
+                contactType: 'customer service',
+                availableLanguage: ['Polish', 'English', 'German'],
+            },
+            sameAs: ['{{facebook}}', '{{instagram}}'],
+        },
+    },
+    {
+        id: 'local-business-default',
+        type: 'LocalBusiness',
+        name: 'LocalBusiness',
+        description: 'Local map pack entity. Emitted on home, contact, and location pages.',
+        category: 'local',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Business name' },
+            { name: 'telephone', type: 'string', required: true, description: 'Phone number' },
+            { name: 'address', type: 'object', required: true, description: 'PostalAddress' },
+            { name: 'geo', type: 'object', required: false, description: 'GeoCoordinates' },
+            { name: 'openingHoursSpecification', type: 'array', required: false, description: 'Hours' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'LocalBusiness',
+            '@id': '{{siteUrl}}/#local-business',
+            name: '{{clinicName}}',
+            image: '{{clinicImageUrl}}',
+            telephone: '{{phone}}',
+            email: '{{email}}',
+            url: '{{siteUrl}}',
+            priceRange: '$$$',
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: '{{streetAddress}}',
+                addressLocality: '{{city}}',
+                addressRegion: '{{region}}',
+                postalCode: '{{postalCode}}',
+                addressCountry: 'PL',
+            },
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: '{{latitude}}',
+                longitude: '{{longitude}}',
+            },
+            hasMap: '{{googleMapsUrl}}',
+            openingHoursSpecification: [
+                {
+                    '@type': 'OpeningHoursSpecification',
+                    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                    opens: '10:00',
+                    closes: '17:00',
+                },
+            ],
+        },
+    },
+    {
+        id: 'medical-business-default',
+        type: 'MedicalBusiness',
+        name: 'MedicalBusiness',
+        description: 'MedicalBusiness entity extending LocalBusiness. Emitted on home page.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Business name' },
+            { name: 'areaServed', type: 'array', required: false, description: 'Countries served' },
+            { name: 'medicalSpecialty', type: 'array', required: false, description: 'Specialties' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'MedicalBusiness',
+            '@id': '{{siteUrl}}/#medical-business',
+            name: '{{clinicName}}',
+            url: '{{siteUrl}}',
+            areaServed: [
+                { '@type': 'Country', name: 'Poland' },
+                { '@type': 'Country', name: 'Germany' },
+                { '@type': 'Country', name: 'United Kingdom' },
+            ],
+            medicalSpecialty: ['Plastic Surgery', 'Aesthetic Medicine'],
+        },
+    },
+    {
+        id: 'image-gallery-default',
+        type: 'ImageGallery',
+        name: 'ImageGallery',
+        description: 'Before/after photo gallery. Emitted on galeria page.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Gallery name' },
+            { name: 'description', type: 'string', required: false, description: 'Gallery description' },
+            { name: 'image', type: 'array', required: false, description: 'ImageObject array' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'ImageGallery',
+            '@id': '{{siteUrl}}/galeria/#gallery',
+            name: '{{galleryName}}',
+            description: '{{description}}',
+            url: '{{siteUrl}}/galeria',
+            provider: {
+                '@type': 'MedicalClinic',
+                '@id': '{{siteUrl}}/#medicalclinic',
+            },
+            image: [],
+        },
+    },
+    {
+        id: 'collection-page-price-list',
+        type: 'CollectionPage',
+        name: 'CollectionPage (Price List)',
+        description: 'Price list collection page with OfferCatalog. Emitted on cennik page.',
+        category: 'ecommerce',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Page title' },
+            { name: 'description', type: 'string', required: false, description: 'Page description' },
+            { name: 'mainEntity', type: 'object', required: false, description: 'OfferCatalog' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            '@id': '{{siteUrl}}/{{locale}}/cennik#price-list',
+            name: '{{pageTitle}}',
+            description: '{{description}}',
+            url: '{{siteUrl}}/{{locale}}/cennik',
+            inLanguage: '{{locale}}',
+            isPartOf: {
+                '@type': 'WebSite',
+                '@id': '{{siteUrl}}/#website',
+            },
+            about: {
+                '@type': 'LocalBusiness',
+                '@id': '{{siteUrl}}/#local-business',
+            },
+            mainEntity: {
+                '@type': 'OfferCatalog',
+                name: '{{pageTitle}}',
+                provider: {
+                    '@type': 'MedicalClinic',
+                    '@id': '{{siteUrl}}/#medicalclinic',
+                },
+                inLanguage: '{{locale}}',
+            },
+        },
+    },
+    {
+        id: 'review-testimonial',
+        type: 'Review',
+        name: 'Review (Patient Testimonial)',
+        description: 'Patient review schema. Emitted on staff/[slug]/[location] pages.',
+        category: 'social',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'author', type: 'object', required: true, description: 'Review author' },
+            { name: 'reviewBody', type: 'string', required: true, description: 'Review text' },
+            { name: 'reviewRating', type: 'object', required: true, description: 'Rating' },
+            { name: 'itemReviewed', type: 'object', required: true, description: 'Reviewed entity' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'Review',
+            author: {
+                '@type': 'Person',
+                name: '{{patientName}}',
+            },
+            reviewBody: '{{reviewText}}',
+            reviewRating: {
+                '@type': 'Rating',
+                ratingValue: '{{ratingValue}}',
+                bestRating: '5',
+                worstRating: '1',
+            },
+            datePublished: '{{datePublished}}',
+            itemReviewed: {
+                '@type': 'Physician',
+                '@id': '{{siteUrl}}/zespol/{{doctorSlug}}/#physician',
+            },
+        },
+    },
+    {
+        id: 'news-article-location',
+        type: 'NewsArticle',
+        name: 'NewsArticle (Location-Aware)',
+        description: 'Location-intersection blog article. Emitted on blog/[slug]/[location] pages.',
+        category: 'content',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'headline', type: 'string', required: true, description: 'Article headline' },
+            { name: 'author', type: 'object', required: true, description: 'Article author' },
+            { name: 'datePublished', type: 'datetime', required: true, description: 'Publication date' },
+            { name: 'locationCreated', type: 'object', required: false, description: 'Origin location' },
+            { name: 'speakable', type: 'object', required: false, description: 'Speakable spec' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            '@id': '{{siteUrl}}/aktualnosci/{{slug}}/{{locationSlug}}/#article',
+            headline: '{{title}}',
+            description: '{{excerpt}}',
+            image: '{{imageUrl}}',
+            datePublished: '{{publishedAt}}',
+            dateModified: '{{updatedAt}}',
+            author: {
+                '@type': 'Organization',
+                name: 'Art Medical Center Medical Team',
+                url: '{{siteUrl}}',
+            },
+            publisher: {
+                '@type': 'MedicalClinic',
+                '@id': '{{siteUrl}}/#medicalclinic',
+            },
+            locationCreated: {
+                '@type': 'Place',
+                name: '{{locationName}}',
+                address: {
+                    '@type': 'PostalAddress',
+                    addressLocality: '{{locationCity}}',
+                    addressCountry: '{{locationCountry}}',
+                },
+            },
+            speakable: {
+                '@type': 'SpeakableSpecification',
+                cssSelector: ['.article-intro', '.location-cta'],
+            },
+        },
+    },
+    {
+        id: 'medical-procedure-location',
+        type: 'MedicalProcedure',
+        name: 'MedicalProcedure (Location-Aware)',
+        description: 'Location-intersection procedure page. Emitted on zabiegi/[slug]/[location] and locations/[slug]/[doctorProcedure] pages.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Procedure name' },
+            { name: 'description', type: 'string', required: false, description: 'Description' },
+            { name: 'areaServed', type: 'object', required: false, description: 'Location served' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'MedicalProcedure',
+            '@id': '{{siteUrl}}/zabiegi/{{slug}}/{{locationSlug}}/#procedure',
+            name: '{{procedureName}}',
+            description: '{{description}}',
+            url: '{{siteUrl}}/zabiegi/{{slug}}/{{locationSlug}}',
+            areaServed: {
+                '@type': 'Place',
+                name: '{{locationName}}',
+                address: {
+                    '@type': 'PostalAddress',
+                    addressLocality: '{{locationCity}}',
+                    addressCountry: '{{locationCountry}}',
+                },
+            },
+            performer: {
+                '@type': 'Physician',
+                '@id': '{{siteUrl}}/zespol/{{doctorSlug}}/#physician',
+            },
+            offers: {
+                '@type': 'Offer',
+                price: '{{price}}',
+                priceCurrency: 'PLN',
+                availability: 'https://schema.org/InStock',
+            },
+        },
+        medicalGuidelines: [
+            'Must include qualified medical disclaimer',
+            'Reference performing physician',
+        ],
+    },
+    {
+        id: 'medical-webpage-default',
+        type: 'MedicalWebPage',
+        name: 'MedicalWebPage',
+        description: 'Medical content page targeting a specific audience. Emitted on country-market pages.',
+        category: 'medical',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Page name' },
+            { name: 'audience', type: 'object', required: false, description: 'MedicalAudience' },
+            { name: 'areaServed', type: 'object', required: false, description: 'Country served' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'MedicalWebPage',
+            '@id': '{{pageUrl}}#webpage',
+            name: '{{pageName}}',
+            url: '{{pageUrl}}',
+            inLanguage: '{{languageTag}}',
+            audience: {
+                '@type': 'MedicalAudience',
+                audienceType: '{{audienceType}}',
+            },
+            areaServed: {
+                '@type': 'Country',
+                name: '{{countryName}}',
+            },
+            about: {
+                '@type': 'MedicalClinic',
+                '@id': '{{siteUrl}}/#medicalclinic',
+            },
+        },
+    },
+    {
+        id: 'software-application-admin',
+        type: 'SoftwareApplication',
+        name: 'SoftwareApplication (Admin)',
+        description: 'Admin dashboard application entity. Emitted in admin layout.',
+        category: 'content',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Application name' },
+            { name: 'applicationCategory', type: 'string', required: false, description: 'Category' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            '@id': '{{siteUrl}}/#admin-dashboard',
+            name: 'AMC Admin Dashboard',
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            isAccessibleForFree: false,
+            publisher: {
+                '@type': 'Organization',
+                name: 'Art Medical Center AMC',
+                url: '{{siteUrl}}',
+            },
+        },
+    },
+    {
+        id: 'webpage-default',
+        type: 'WebPage',
+        name: 'WebPage',
+        description: 'Generic web page entity. Used in admin layout and country-market pages.',
+        category: 'content',
+        properties: [
+            { name: '@context', type: 'string', required: true, description: 'Schema.org context' },
+            { name: 'name', type: 'string', required: true, description: 'Page name' },
+            { name: 'description', type: 'string', required: false, description: 'Description' },
+            { name: 'isPartOf', type: 'object', required: false, description: 'Parent WebSite @id ref' },
+        ],
+        templateJson: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            '@id': '{{pageUrl}}#webpage',
+            name: '{{pageName}}',
+            description: '{{pageDescription}}',
+            url: '{{pageUrl}}',
+            inLanguage: '{{locale}}',
+            isPartOf: {
+                '@id': '{{siteUrl}}/#website',
+            },
+        },
+    },
 ];
+
+// ============================================================================
+// Page → Schema Map
+//
+// Maps every page key used in the SEO Command Center registry to the schema
+// types that are authoritative for that page. Consumers use this to avoid
+// creating duplicate schemas and to seed the Command Center with the correct
+// template set when a page is first configured.
+//
+// Conventions:
+//   - pageKey mirrors the URL segment after the locale prefix (e.g. "home" → /)
+//   - Dynamic segments use the placeholder pattern, e.g. "zabiegi/[slug]"
+//   - "all" means the schema appears on every page (global emitters)
+// ============================================================================
+
+export const PAGE_SCHEMA_MAP: Record<string, SchemaType[]> = {
+    home: ['MedicalClinic', 'WebSite', 'Organization', 'LocalBusiness', 'MedicalBusiness', 'Physician'],
+    kontakt: ['MedicalClinic', 'LocalBusiness'],
+    zespol: ['MedicalClinic', 'Physician'],
+    zabiegi: ['MedicalProcedure', 'FAQPage'],
+    'zabiegi/[slug]': ['MedicalProcedure', 'BreadcrumbList', 'FAQPage'],
+    'zabiegi/[slug]/[location]': ['MedicalProcedure', 'LocalBusiness', 'FAQPage', 'BreadcrumbList'],
+    galeria: ['ImageGallery'],
+    cennik: ['CollectionPage'],
+    'nasze-centrum': ['MedicalClinic', 'Organization'],
+    'dla-pacjentow': ['FAQPage', 'BreadcrumbList'],
+    'aktualnosci/[slug]': ['NewsArticle', 'BreadcrumbList'],
+    'aktualnosci/[slug]/[location]': ['NewsArticle', 'LocalBusiness', 'BreadcrumbList'],
+    'staff/[slug]/[location]': ['Physician', 'MedicalClinic', 'LocalBusiness', 'BreadcrumbList', 'Review'],
+    'locations/[slug]/[doctorProcedure]': ['MedicalProcedure', 'LocalBusiness', 'FAQPage', 'BreadcrumbList'],
+    'international-plastic-surgery-poland': ['MedicalClinic', 'FAQPage'],
+    'plastic-surgery-uk-patients': ['MedicalClinic', 'FAQPage'],
+    'plastic-surgery-germany-patients': ['MedicalClinic', 'FAQPage'],
+    'plastic-surgery-usa-patients': ['MedicalClinic', 'FAQPage'],
+    admin: ['WebSite', 'SoftwareApplication', 'WebPage'],
+    'country-markets/[slug]': ['BreadcrumbList', 'MedicalWebPage'],
+};
 
 // ============================================================================
 // Schema Registry Service
@@ -425,6 +877,22 @@ export class SchemaRegistry {
 
     getTemplatesByType(type: SchemaType): SchemaTemplate[] {
         return this.getAllTemplates().filter((t) => t.type === type);
+    }
+
+    getTemplatesByPage(pageKey: string): SchemaTemplate[] {
+        const types = PAGE_SCHEMA_MAP[pageKey];
+        if (!types || types.length === 0) return [];
+        const typeSet = new Set<SchemaType>(types);
+        return this.getAllTemplates().filter((t) => typeSet.has(t.type));
+    }
+
+    async hasSchemaForPage(
+        pageKey: string,
+        locale: SupportedLocale,
+        schemaType: SchemaType
+    ): Promise<boolean> {
+        const existing = await this.getSchemasByPage(pageKey, locale);
+        return existing.some((s) => s.schemaType === schemaType);
     }
 
     // -------------------------------------------------------------------------

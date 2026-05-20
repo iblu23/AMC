@@ -15,6 +15,7 @@ import { Plus, Code2, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
 import type {
     JsonLdSchemaEntry,
     SchemaTemplate,
+    SchemaType,
     SupportedLocale,
 } from '@/features/seo/types/seoCommandCenter';
 import type { SchemaFormValues } from './schema-registry/SchemaForm';
@@ -34,6 +35,7 @@ type PanelView = 'list' | 'create' | 'edit';
 export default function SchemaRegistryPanel({ locale, canManage, pageKey }: SchemaRegistryPanelProps) {
     const [templates, setTemplates] = useState<SchemaTemplate[]>([]);
     const [schemas, setSchemas] = useState<JsonLdSchemaEntry[]>([]);
+    const [pageSchemaTypes, setPageSchemaTypes] = useState<SchemaType[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [view, setView] = useState<PanelView>('list');
     const [editingSchema, setEditingSchema] = useState<JsonLdSchemaEntry | null>(null);
@@ -53,15 +55,18 @@ export default function SchemaRegistryPanel({ locale, canManage, pageKey }: Sche
         setError(null);
         try {
             const [tRes, sRes] = await Promise.all([
-                fetch('/api/admin/seo-command-center-v3/schemas'),
+                fetch(pageKey
+                    ? `/api/admin/seo-command-center-v3/schemas?templates=true&pageKey=${encodeURIComponent(pageKey)}`
+                    : '/api/admin/seo-command-center-v3/schemas'),
                 pageKey
                     ? fetch(`/api/admin/seo-command-center-v3/schemas?pageKey=${encodeURIComponent(pageKey)}&locale=${locale}`)
                     : Promise.resolve(null),
             ]);
 
             if (tRes.ok) {
-                const j = await tRes.json() as { success: boolean; data?: { templates: SchemaTemplate[] } };
+                const j = await tRes.json() as { success: boolean; data?: { templates: SchemaTemplate[]; pageSchemaTypes?: SchemaType[] | null } };
                 if (j.success && j.data?.templates) setTemplates(j.data.templates);
+                if (j.success && j.data?.pageSchemaTypes) setPageSchemaTypes(j.data.pageSchemaTypes);
             }
             if (sRes?.ok) {
                 const j = await sRes.json() as { success: boolean; data?: { schemas: JsonLdSchemaEntry[] } };
@@ -364,6 +369,7 @@ export default function SchemaRegistryPanel({ locale, canManage, pageKey }: Sche
                         pageKey={pageKey}
                         locale={locale}
                         templates={templates}
+                        pageSchemaTypes={view === 'create' ? pageSchemaTypes : null}
                         onSubmit={view === 'create' ? handleCreate : handleUpdate}
                         onCancel={() => { setView('list'); setEditingSchema(null); }}
                         submitLabel={view === 'create' ? 'Create Schema' : 'Save Changes'}

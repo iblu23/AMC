@@ -86,7 +86,8 @@ export async function generateMetadata({
     params: Promise<{ locale: string; slug: string; location: string }>;
 }): Promise<Metadata> {
     const { locale, slug, location: locationSlug } = await params;
-    const page = await getCachedVirtualLocalSeoProcedurePage(slug, locationSlug, locale);
+    const normalizedLocale = locale === 'en' || locale === 'de' ? locale : 'pl';
+    const page = await getCachedVirtualLocalSeoProcedurePage(slug, locationSlug, normalizedLocale);
 
     if (page.indexability === 'not_found' || !page.procedure || !page.location) {
         return generatePageMetadata({
@@ -124,8 +125,9 @@ export default async function ProcedureLocationPage({
     params: Promise<{ locale: string; slug: string; location: string }>;
 }) {
     const { locale, slug, location: locationSlug } = await params;
+    const normalizedLocale = locale === 'en' || locale === 'de' ? locale : 'pl';
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
-    const page = await getCachedVirtualLocalSeoProcedurePage(slug, locationSlug, locale);
+    const page = await getCachedVirtualLocalSeoProcedurePage(slug, locationSlug, normalizedLocale);
 
     if (page.indexability === 'not_found' || !page.procedure || !page.location) {
         notFound();

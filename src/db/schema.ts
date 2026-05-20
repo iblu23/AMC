@@ -3575,6 +3575,9 @@ export const pageSeoOverrides = pgTable(
         lastAiGeneratedAt: timestamp('last_ai_generated_at'),
         validationErrors: json('validation_errors').default(sql`'[]'::json`),
         warnings: json('warnings').default(sql`'[]'::json`),
+        // Local SEO / Geographic
+        geographic: json('geographic'),
+        localBusiness: json('local_business'),
         // Scoring / provenance
         seoScore: integer('seo_score'),
         updatedBy: integer('updated_by'),

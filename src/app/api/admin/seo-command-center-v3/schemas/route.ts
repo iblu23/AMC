@@ -10,7 +10,7 @@
 import { NextRequest } from 'next/server';
 import { requireAdminRole, requireSuperAdminOnly } from '@/app/api/_lib/adminAuth';
 import { success, error } from '@/db/drizzle';
-import { schemaRegistry } from '@/features/seo/services/schemaRegistry';
+import { schemaRegistry, PAGE_SCHEMA_MAP } from '@/features/seo/services/schemaRegistry';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import type { SupportedLocale } from '@/features/seo/types/seoCommandCenter';
@@ -45,9 +45,12 @@ async function GETHandler(request: NextRequest) {
             return success({ schemas });
         }
 
-        // Get schema templates
-        const templates = schemaRegistry.getAllTemplates();
-        return success({ templates });
+        // Get schema templates — optionally scoped to a page key
+        const templatesForPage = searchParams.get('templates') === 'true' && pageKey
+            ? schemaRegistry.getTemplatesByPage(pageKey)
+            : schemaRegistry.getAllTemplates();
+        const pageMap = pageKey ? (PAGE_SCHEMA_MAP[pageKey] ?? null) : null;
+        return success({ templates: templatesForPage, pageSchemaTypes: pageMap });
     } catch (e) {
         log.error('Failed to fetch schemas', { route: ROUTE, error: e });
         return error('Failed to fetch schemas', 500);
@@ -64,6 +67,19 @@ async function POSTHandler(request: NextRequest) {
         // Validate required fields
         if (!body.pageKey || !body.locale || !body.schemaType || !body.name) {
             return error('Missing required fields: pageKey, locale, schemaType, name', 400);
+        }
+
+        // Duplicate guard: reject if a schema of this type already exists for this page+locale
+        const isDuplicate = await schemaRegistry.hasSchemaForPage(
+            body.pageKey,
+            body.locale,
+            body.schemaType
+        );
+        if (isDuplicate && !body.allowDuplicate) {
+            return error(
+                `A schema of type '${body.schemaType}' already exists for page '${body.pageKey}' (${body.locale}). Pass allowDuplicate:true to override.`,
+                409
+            );
         }
 
         // Validate JSON if provided

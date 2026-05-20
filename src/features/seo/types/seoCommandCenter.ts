@@ -42,7 +42,13 @@ export type SchemaType =
     | 'MedicalWebPage'
     | 'MedicalAudience'
     | 'MedicalCondition'
-    | 'MedicalTherapy';
+    | 'MedicalTherapy'
+    | 'WebSite'
+    | 'MedicalBusiness'
+    | 'CollectionPage'
+    | 'ImageGallery'
+    | 'SoftwareApplication'
+    | 'WebPageElement';
 
 export interface SchemaProperty {
     name: string;

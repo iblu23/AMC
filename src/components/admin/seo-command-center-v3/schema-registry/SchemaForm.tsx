@@ -16,9 +16,11 @@ function cn(...c: (string | boolean | undefined | null)[]) {
 
 const SCHEMA_TYPES: SchemaType[] = [
     'MedicalClinic', 'Physician', 'MedicalProcedure', 'LocalBusiness',
-    'FAQPage', 'BreadcrumbList', 'Article', 'NewsArticle', 'WebPage',
-    'Service', 'Organization', 'HowTo', 'ContactPage', 'AboutPage',
-    'AggregateRating', 'Review', 'MedicalWebPage',
+    'MedicalBusiness', 'Organization', 'WebSite', 'WebPage', 'MedicalWebPage',
+    'FAQPage', 'BreadcrumbList', 'Article', 'NewsArticle',
+    'Service', 'Offer', 'CollectionPage', 'ImageGallery',
+    'HowTo', 'ContactPage', 'AboutPage', 'AggregateRating', 'Review',
+    'SoftwareApplication', 'WebPageElement',
 ];
 
 export interface SchemaFormValues {
@@ -40,6 +42,7 @@ interface SchemaFormProps {
     onCancel: () => void;
     submitLabel?: string;
     schema?: JsonLdSchemaEntry | null;
+    pageSchemaTypes?: SchemaType[] | null;
 }
 
 export default function SchemaForm({
@@ -51,7 +54,11 @@ export default function SchemaForm({
     onCancel,
     submitLabel = 'Save',
     schema,
+    pageSchemaTypes,
 }: SchemaFormProps) {
+    const visibleSchemaTypes = pageSchemaTypes && pageSchemaTypes.length > 0
+        ? pageSchemaTypes
+        : SCHEMA_TYPES;
     const [values, setValues] = useState<SchemaFormValues>({
         pageKey: initial?.pageKey ?? pageKey ?? '',
         locale: initial?.locale ?? locale,
@@ -195,7 +202,7 @@ export default function SchemaForm({
                         onChange={(e) => setValues((v) => ({ ...v, schemaType: e.target.value as SchemaType }))}
                         className="w-full px-3 py-2 text-sm border border-[#E2E6EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D5394]/30 bg-white"
                     >
-                        {SCHEMA_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                        {visibleSchemaTypes.map((t) => <option key={t} value={t}>{t}</option>)}
                     </select>
                 </div>
                 <div>

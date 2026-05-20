@@ -137,6 +137,70 @@ export default function UnifiedMetadataEditor({
         setDirty(true);
     };
 
+    const updateGeo = <K extends keyof NonNullable<UnifiedSeoOverride['geographic']>>(
+        field: K,
+        value: NonNullable<UnifiedSeoOverride['geographic']>[K]
+    ) => {
+        setData((prev) => ({ ...prev, geographic: { ...prev.geographic, [field]: value } }));
+        setDirty(true);
+    };
+
+    const updateGeoCoords = (axis: 'latitude' | 'longitude', value: number) => {
+        setData((prev) => ({
+            ...prev,
+            geographic: {
+                ...prev.geographic,
+                geoLocation: {
+                    latitude: prev.geographic?.geoLocation?.latitude ?? 0,
+                    longitude: prev.geographic?.geoLocation?.longitude ?? 0,
+                    [axis]: value,
+                },
+            },
+        }));
+        setDirty(true);
+    };
+
+    const updateLocalBiz = <K extends keyof NonNullable<UnifiedSeoOverride['localBusiness']>>(
+        field: K,
+        value: NonNullable<UnifiedSeoOverride['localBusiness']>[K]
+    ) => {
+        setData((prev) => ({ ...prev, localBusiness: { ...prev.localBusiness, [field]: value } as NonNullable<UnifiedSeoOverride['localBusiness']> }));
+        setDirty(true);
+    };
+
+    const updateLocalBizAddress = (
+        field: keyof NonNullable<NonNullable<UnifiedSeoOverride['localBusiness']>['address']>,
+        value: string
+    ) => {
+        setData((prev) => ({
+            ...prev,
+            localBusiness: {
+                ...prev.localBusiness,
+                address: {
+                    streetAddress: '',
+                    addressLocality: '',
+                    addressRegion: '',
+                    postalCode: '',
+                    addressCountry: '',
+                    ...prev.localBusiness?.address,
+                    [field]: value,
+                },
+            } as NonNullable<UnifiedSeoOverride['localBusiness']>,
+        }));
+        setDirty(true);
+    };
+
+    const updateHreflang = (loc: string, value: string) => {
+        setData((prev) => ({
+            ...prev,
+            hreflangOverrides: {
+                ...prev.hreflangOverrides,
+                [loc]: value,
+            },
+        }));
+        setDirty(true);
+    };
+
     const handleSave = async () => {
         if (!canManage) return;
         setSaving(true);
@@ -477,13 +541,238 @@ export default function UnifiedMetadataEditor({
                     </div>
                 )}
 
-                {(activeTab === 'local' || activeTab === 'schema' || activeTab === 'hreflang') && (
-                    <div className="rounded-xl border border-[#E2E6EA] bg-white p-12 text-center">
-                        <div className="text-[#5A6A7E]">
-                            <Globe className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                            <p className="text-lg font-medium">{tabs.find((t) => t.id === activeTab)?.label}</p>
-                            <p className="text-sm">Manage via the dedicated tab in Command Center.</p>
+                {activeTab === 'local' && (
+                    <div className="space-y-6">
+                        <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                            <h3 className="text-base font-semibold text-[#2D202C]">Geographic Meta Tags</h3>
+                            <div className="grid grid-cols-2 gap-4">
+                                <FieldGroup label="Geo Region">
+                                    <input
+                                        type="text"
+                                        value={data.geographic?.geoRegion ?? ''}
+                                        onChange={(e) => updateGeo('geoRegion', e.target.value)}
+                                        disabled={!canManage}
+                                        placeholder="PL-32"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                                <FieldGroup label="Geo Placename">
+                                    <input
+                                        type="text"
+                                        value={data.geographic?.geoPlacename ?? ''}
+                                        onChange={(e) => updateGeo('geoPlacename', e.target.value)}
+                                        disabled={!canManage}
+                                        placeholder="Szczecin"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                                <FieldGroup label="Latitude">
+                                    <input
+                                        type="number"
+                                        step="0.000001"
+                                        value={data.geographic?.geoLocation?.latitude ?? ''}
+                                        onChange={(e) => updateGeoCoords('latitude', parseFloat(e.target.value))}
+                                        disabled={!canManage}
+                                        placeholder="53.428543"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                                <FieldGroup label="Longitude">
+                                    <input
+                                        type="number"
+                                        step="0.000001"
+                                        value={data.geographic?.geoLocation?.longitude ?? ''}
+                                        onChange={(e) => updateGeoCoords('longitude', parseFloat(e.target.value))}
+                                        disabled={!canManage}
+                                        placeholder="14.552811"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                                <FieldGroup label="Geo Country">
+                                    <input
+                                        type="text"
+                                        value={data.geographic?.geoCountry ?? ''}
+                                        onChange={(e) => updateGeo('geoCountry', e.target.value)}
+                                        disabled={!canManage}
+                                        placeholder="PL"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                            </div>
                         </div>
+
+                        <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                            <h3 className="text-base font-semibold text-[#2D202C]">Local Business</h3>
+                            <FieldGroup label="Business Name">
+                                <input
+                                    type="text"
+                                    value={data.localBusiness?.businessName ?? ''}
+                                    onChange={(e) => updateLocalBiz('businessName', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="Art Medical Center"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="Business Type">
+                                <input
+                                    type="text"
+                                    value={data.localBusiness?.businessType ?? ''}
+                                    onChange={(e) => updateLocalBiz('businessType', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="MedicalClinic"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="Telephone">
+                                <input
+                                    type="tel"
+                                    value={data.localBusiness?.telephone ?? ''}
+                                    onChange={(e) => updateLocalBiz('telephone', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="+48..."
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="Email">
+                                <input
+                                    type="email"
+                                    value={data.localBusiness?.email ?? ''}
+                                    onChange={(e) => updateLocalBiz('email', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="info@artmedicalcenter.pl"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="Street Address">
+                                <input
+                                    type="text"
+                                    value={data.localBusiness?.address?.streetAddress ?? ''}
+                                    onChange={(e) => updateLocalBizAddress('streetAddress', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="ul. ..."
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <div className="grid grid-cols-3 gap-4">
+                                <FieldGroup label="City">
+                                    <input
+                                        type="text"
+                                        value={data.localBusiness?.address?.addressLocality ?? ''}
+                                        onChange={(e) => updateLocalBizAddress('addressLocality', e.target.value)}
+                                        disabled={!canManage}
+                                        placeholder="Szczecin"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                                <FieldGroup label="Post Code">
+                                    <input
+                                        type="text"
+                                        value={data.localBusiness?.address?.postalCode ?? ''}
+                                        onChange={(e) => updateLocalBizAddress('postalCode', e.target.value)}
+                                        disabled={!canManage}
+                                        placeholder="70-..."
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                                <FieldGroup label="Country">
+                                    <input
+                                        type="text"
+                                        value={data.localBusiness?.address?.addressCountry ?? ''}
+                                        onChange={(e) => updateLocalBizAddress('addressCountry', e.target.value)}
+                                        disabled={!canManage}
+                                        placeholder="PL"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                    />
+                                </FieldGroup>
+                            </div>
+                            <FieldGroup label="Price Range">
+                                <input
+                                    type="text"
+                                    value={data.localBusiness?.priceRange ?? ''}
+                                    onChange={(e) => updateLocalBiz('priceRange', e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder="$$"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                            <FieldGroup label="Areas Served (comma-separated)">
+                                <input
+                                    type="text"
+                                    value={(data.localBusiness?.areaServed ?? []).join(', ')}
+                                    onChange={(e) => updateLocalBiz('areaServed', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
+                                    disabled={!canManage}
+                                    placeholder="PL, DE, GB, US"
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'schema' && (
+                    <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-base font-semibold text-[#2D202C]">Linked Schema Entries</h3>
+                            <span className="text-xs text-[#5A6A7E]">
+                                {data.schemaIds.length} linked
+                            </span>
+                        </div>
+                        {data.schemaIds.length === 0 ? (
+                            <p className="text-sm text-[#5A6A7E]">
+                                No schema entries linked to this page yet. Use the{' '}
+                                <strong>Schema Registry</strong> tab to create and assign schemas.
+                            </p>
+                        ) : (
+                            <ul className="space-y-2">
+                                {data.schemaIds.map((id) => (
+                                    <li key={id} className="flex items-center justify-between p-3 rounded-lg border border-[#E2E6EA] bg-[#F8FAFD]">
+                                        <span className="font-mono text-xs text-[#1D1F26]">{id}</span>
+                                        {canManage && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setData((prev) => ({
+                                                        ...prev,
+                                                        schemaIds: prev.schemaIds.filter((s) => s !== id),
+                                                    }));
+                                                    setDirty(true);
+                                                }}
+                                                className="text-xs text-red-500 hover:text-red-700 transition-colors"
+                                            >
+                                                Remove
+                                            </button>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <p className="text-xs text-[#5A6A7E] pt-2">
+                            To add schemas, go to the <strong>Schema Registry</strong> tab, select this page, and create a schema entry — it will appear here automatically.
+                        </p>
+                    </div>
+                )}
+
+                {activeTab === 'hreflang' && (
+                    <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 space-y-5">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-base font-semibold text-[#2D202C]">Hreflang URL Overrides</h3>
+                            <span className="text-xs text-[#5A6A7E]">Per-locale canonical URLs</span>
+                        </div>
+                        <p className="text-xs text-[#5A6A7E]">
+                            Override the auto-generated hreflang URLs for this page. Leave blank to use the default locale-prefixed path.
+                        </p>
+                        {(['pl', 'en', 'de', 'x-default'] as const).map((loc) => (
+                            <FieldGroup key={loc} label={loc === 'x-default' ? 'x-default' : loc.toUpperCase()}>
+                                <input
+                                    type="url"
+                                    value={(data.hreflangOverrides as Record<string, string>)[loc] ?? ''}
+                                    onChange={(e) => updateHreflang(loc, e.target.value)}
+                                    disabled={!canManage}
+                                    placeholder={`https://artmedicalcenter.pl${loc === 'pl' ? '' : `/${loc}`}${page.path}`}
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E2E6EA] bg-white text-sm outline-none transition-colors focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/40 disabled:opacity-50"
+                                />
+                            </FieldGroup>
+                        ))}
                     </div>
                 )}
             </div>

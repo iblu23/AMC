@@ -22,11 +22,13 @@ const createLandingPageSchema = z.object({
             addressCountry: z.string(),
             latitude: z.number(),
             longitude: z.number(),
-            openingHours: z.array(z.object({
-                dayOfWeek: z.array(z.string()),
-                opens: z.string(),
-                closes: z.string(),
-            })),
+            openingHours: z.array(
+                z.object({
+                    dayOfWeek: z.array(z.string()),
+                    opens: z.string(),
+                    closes: z.string(),
+                })
+            ),
             priceRange: z.string(),
         }),
         organization: z.object({
@@ -40,6 +42,13 @@ const createLandingPageSchema = z.object({
             url: z.string(),
             searchUrl: z.string(),
         }),
+        service: z.object({
+            name: z.string(),
+            description: z.string(),
+            provider: z.string(),
+            areaServed: z.string(),
+            serviceType: z.string(),
+        }),
         entityIds: z.object({
             business: z.string(),
             organization: z.string(),
@@ -52,17 +61,21 @@ const createLandingPageSchema = z.object({
         }),
         faq: z.object({
             enabled: z.boolean(),
-            items: z.array(z.object({
-                question: z.string(),
-                answer: z.string(),
-            })),
+            items: z.array(
+                z.object({
+                    question: z.string(),
+                    answer: z.string(),
+                })
+            ),
         }),
         breadcrumb: z.object({
             enabled: z.boolean(),
-            items: z.array(z.object({
-                name: z.string(),
-                url: z.string(),
-            })),
+            items: z.array(
+                z.object({
+                    name: z.string(),
+                    url: z.string(),
+                })
+            ),
         }),
         reviews: z.object({
             enabled: z.boolean(),
@@ -84,40 +97,43 @@ const createLandingPageSchema = z.object({
     focusKeywords: z.string().optional(),
 });
 
-export const POST = withErrorHandling(async (request: Request) => {
-    // Require admin authentication
-    const auth = await requireAdminRole(request as NextRequest);
-    if (!auth.allowed) return auth.response;
-    const user = auth.user;
+export const POST = withErrorHandling(
+    async (request: Request) => {
+        // Require admin authentication
+        const auth = await requireAdminRole(request as NextRequest);
+        if (!auth.allowed) return auth.response;
+        const user = auth.user;
 
-    // Parse and validate request body
-    const body = await request.json();
-    const validatedData = createLandingPageSchema.parse(body);
+        // Parse and validate request body
+        const body = await request.json();
+        const validatedData = createLandingPageSchema.parse(body);
 
-    // Create the landing page
-    const result = await createLocalSeoLandingPage({
-        locationId: validatedData.locationId,
-        staffId: validatedData.staffId,
-        procedureId: validatedData.procedureId,
-        pageSlug: validatedData.pageSlug,
-        schemaConfig: validatedData.schemaConfig,
-        urlConfig: validatedData.urlConfig,
-        titleVariant: validatedData.titleVariant,
-        descriptionVariant: validatedData.descriptionVariant,
-        h1Override: validatedData.h1Override,
-        focusKeywords: validatedData.focusKeywords,
-        createdBy: user.id,
-    });
+        // Create the landing page
+        const result = await createLocalSeoLandingPage({
+            locationId: validatedData.locationId,
+            staffId: validatedData.staffId,
+            procedureId: validatedData.procedureId,
+            pageSlug: validatedData.pageSlug,
+            schemaConfig: validatedData.schemaConfig,
+            urlConfig: validatedData.urlConfig,
+            titleVariant: validatedData.titleVariant,
+            descriptionVariant: validatedData.descriptionVariant,
+            h1Override: validatedData.h1Override,
+            focusKeywords: validatedData.focusKeywords,
+            createdBy: user.id,
+        });
 
-    return NextResponse.json({
-        success: true,
-        data: {
-            id: result.id,
-            url: result.url,
-            slug: result.pageSlug,
-            locationId: result.locationId,
-            staffId: result.staffId,
-            procedureId: result.procedureId,
-        },
-    });
-}, { route: '/api/local-seo/wizard/create' });
+        return NextResponse.json({
+            success: true,
+            data: {
+                id: result.id,
+                url: result.url,
+                slug: result.pageSlug,
+                locationId: result.locationId,
+                staffId: result.staffId,
+                procedureId: result.procedureId,
+            },
+        });
+    },
+    { route: '/api/local-seo/wizard/create' }
+);

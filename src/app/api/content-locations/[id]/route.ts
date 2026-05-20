@@ -366,10 +366,10 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
 
     if (criticalFieldsChanged) {
         // Revalidate sitemap tags to regenerate with updated indexability
-        revalidateTag('local-seo-sitemap');
-        revalidateTag('sitemap');
-        revalidateTag('procedures');
-        revalidateTag('locations');
+        revalidateTag('local-seo-sitemap', { expire: 0 });
+        revalidateTag('sitemap', { expire: 0 });
+        revalidateTag('procedures', { expire: 0 });
+        revalidateTag('locations', { expire: 0 });
 
         // Get procedure and location slugs for path revalidation
         const { rows: slugRows } = await query<{ procedure_slug: string; location_slug: string }>(
@@ -384,7 +384,7 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
         if (slugRows[0]) {
             // Revalidate the specific content-location page for all locales
             const { procedure_slug, location_slug } = slugRows[0];
-            revalidateTag(`procedure-location-${procedure_slug}-${location_slug}`);
+            revalidateTag(`procedure-location-${procedure_slug}-${location_slug}`, { expire: 0 });
 
             log.info('Sitemap and page cache revalidated after content location update', {
                 requestId,
@@ -477,14 +477,14 @@ async function DELETEHandler(
     }
 
     // Revalidate sitemap after deletion (affects indexability)
-    revalidateTag('local-seo-sitemap');
-    revalidateTag('sitemap');
-    revalidateTag('procedures');
-    revalidateTag('locations');
+    revalidateTag('local-seo-sitemap', { expire: 0 });
+    revalidateTag('sitemap', { expire: 0 });
+    revalidateTag('procedures', { expire: 0 });
+    revalidateTag('locations', { expire: 0 });
 
     if (slugRows[0]) {
         const { procedure_slug, location_slug } = slugRows[0];
-        revalidateTag(`procedure-location-${procedure_slug}-${location_slug}`);
+        revalidateTag(`procedure-location-${procedure_slug}-${location_slug}`, { expire: 0 });
     }
 
     return NextResponse.json(

@@ -73,7 +73,9 @@ export async function createLocalSeoLandingPage(
     });
 
     if (existing) {
-        throw new Error(`A landing page with slug "${input.pageSlug}" already exists for this location`);
+        throw new Error(
+            `A landing page with slug "${input.pageSlug}" already exists for this location`
+        );
     }
 
     // Generate the full schema markup JSON
@@ -85,24 +87,23 @@ export async function createLocalSeoLandingPage(
     });
 
     // Insert the landing page
-    const result = await db.insert(doctorProcedureLandingPages).values({
-        locationId: input.locationId,
-        staffId: input.staffId,
-        procedureId: input.procedureId,
-        pageSlug: input.pageSlug,
-        titleVariant: input.titleVariant,
-        descriptionVariant: input.descriptionVariant,
-        h1Override: input.h1Override,
-        focusKeywords: input.focusKeywords,
-        canonicalUrl: `/locations/${location.slug}/${input.pageSlug}`,
-        schemaMarkup,
-        customJsonLd: schemaMarkup,
-        isAiAssisted: 0,
-        isIndexed: 1,
-        isPublished: 0, // Starts as draft, admin must publish
-        status: 'draft',
-        createdBy: input.createdBy,
-    }).returning();
+    const result = await db
+        .insert(doctorProcedureLandingPages)
+        .values({
+            locationId: input.locationId,
+            staffId: input.staffId,
+            procedureId: input.procedureId,
+            pageSlug: input.pageSlug,
+            titleVariant: input.titleVariant,
+            descriptionVariant: input.descriptionVariant,
+            h1Override: input.h1Override,
+            focusKeywords: input.focusKeywords,
+            canonicalUrl: `/locations/${location.slug}/${input.pageSlug}`,
+            schemaMarkup,
+            isPublished: 0, // Starts as draft, admin must publish
+            isDeleted: 0,
+        })
+        .returning();
 
     const landingPage = result[0];
 
@@ -331,7 +332,7 @@ export async function getLandingPagesForWizard(
     procedureId?: number
 ) {
     const conditions = [];
-    
+
     if (locationId) {
         conditions.push(eq(doctorProcedureLandingPages.locationId, locationId));
     }

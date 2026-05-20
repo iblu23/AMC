@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Save, RefreshCw, MapPin, Phone, Mail, Clock, Globe, AlertCircle, CheckCircle } from 'lucide-react';
+import { Save, RefreshCw, MapPin, Phone, Mail, Clock, Globe, AlertCircle, CheckCircle, Sparkles, Loader2 } from 'lucide-react';
 
 interface OpeningHoursEntry {
     dayOfWeek: string | string[];
@@ -48,6 +48,7 @@ export default function ClinicNapManager() {
     const [data, setData] = useState<ClinicNapData | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [aiLoading, setAiLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -73,6 +74,61 @@ export default function ClinicNapManager() {
         socialLinksRaw: '',
         openingHoursRaw: '',
     });
+
+    const handleAiFill = async () => {
+        setAiLoading(true);
+        setError(null);
+        setSuccessMsg(null);
+        try {
+            const res = await fetch('/api/ai/nap-autofill', { method: 'POST' });
+            const json = (await res.json()) as {
+                success: boolean;
+                data?: {
+                    clinicName: string; legalName: string; email: string;
+                    phonePrimary: string; phonePrimaryFormatted: string;
+                    phoneSecondary: string; phoneSecondaryFormatted: string;
+                    streetAddress: string; addressLocality: string; addressRegion: string;
+                    postalCode: string; addressCountry: string;
+                    latitude: string; longitude: string;
+                    priceRange: string; foundingDate: string;
+                    mapUrl: string; logoUrl: string;
+                    openingHoursRaw: string; socialLinksRaw: string;
+                };
+                error?: string;
+            };
+            if (!json.success || !json.data) {
+                throw new Error(typeof json.error === 'string' ? json.error : 'AI fill failed');
+            }
+            const d = json.data;
+            setForm({
+                clinicName: d.clinicName,
+                legalName: d.legalName,
+                email: d.email,
+                phonePrimary: d.phonePrimary,
+                phonePrimaryFormatted: d.phonePrimaryFormatted,
+                phoneSecondary: d.phoneSecondary,
+                phoneSecondaryFormatted: d.phoneSecondaryFormatted,
+                streetAddress: d.streetAddress,
+                addressLocality: d.addressLocality,
+                addressRegion: d.addressRegion,
+                postalCode: d.postalCode,
+                addressCountry: d.addressCountry,
+                latitude: d.latitude,
+                longitude: d.longitude,
+                priceRange: d.priceRange,
+                foundingDate: d.foundingDate,
+                mapUrl: d.mapUrl,
+                logoUrl: d.logoUrl,
+                socialLinksRaw: d.socialLinksRaw,
+                openingHoursRaw: d.openingHoursRaw,
+            });
+            setSuccessMsg('AI filled NAP from clinic data — review and save.');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'AI fill failed');
+        } finally {
+            setAiLoading(false);
+        }
+    };
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -230,6 +286,19 @@ export default function ClinicNapManager() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => void handleAiFill()}
+                        disabled={aiLoading || loading || saving}
+                        title="Fill all fields using AI from clinic data"
+                        className="px-3 py-1.5 rounded-full border border-[#1D5394]/30 bg-[#EAF1FB] text-xs text-[#1D5394] font-medium inline-flex items-center gap-1.5 hover:bg-[#D6E7F8] transition-colors disabled:opacity-50"
+                    >
+                        {aiLoading ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                            <Sparkles className="w-3.5 h-3.5" />
+                        )}
+                        {aiLoading ? 'Filling…' : 'AI Fill NAP'}
+                    </button>
                     <button
                         onClick={() => void load()}
                         disabled={loading}

@@ -178,10 +178,10 @@ async function executeVirtualSeoSearch(
         'p.is_active = 1',
         'COALESCE(p.is_archived, 0) = 0',
         'p.slug IS NOT NULL',
-        'TRIM(p.slug) <> \'\'',
+        "TRIM(p.slug) <> ''",
         'l.is_active = 1',
         'l.slug IS NOT NULL',
-        'TRIM(l.slug) <> \'\'',
+        "TRIM(l.slug) <> ''",
     ];
     const params: (string | number)[] = [];
     let paramIndex = 1;
@@ -201,7 +201,9 @@ async function executeVirtualSeoSearch(
 
     // Locale filter
     if (filters.locale) {
-        whereConditions.push(`($${paramIndex} = 'pl' OR $${paramIndex} = 'en' OR $${paramIndex} = 'de')`);
+        whereConditions.push(
+            `($${paramIndex} = 'pl' OR $${paramIndex} = 'en' OR $${paramIndex} = 'de')`
+        );
         params.push(filters.locale);
         paramIndex++;
     }
@@ -229,9 +231,9 @@ async function executeVirtualSeoSearch(
 
     // AI content filter
     if (filters.hasAiContent === true) {
-        whereConditions.push('COALESCE(cl.ai_generated_content, \'\') <> \'\'');
+        whereConditions.push("COALESCE(cl.ai_generated_content, '') <> ''");
     } else if (filters.hasAiContent === false) {
-        whereConditions.push('COALESCE(cl.ai_generated_content, \'\') = \'\'');
+        whereConditions.push("COALESCE(cl.ai_generated_content, '') = ''");
     }
 
     // Build COUNT query
@@ -292,7 +294,12 @@ async function executeVirtualSeoSearch(
     const total = countResult.rows[0]?.total ?? 0;
     const sqlQueries: SqlQueryDetail[] = [
         { purpose: 'count_total', queryHash: hashQuery(countQuery), durationMs: 0, rows: total },
-        { purpose: 'fetch_results', queryHash: hashQuery(mainQuery), durationMs: 0, rows: rowsResult.rows.length },
+        {
+            purpose: 'fetch_results',
+            queryHash: hashQuery(mainQuery),
+            durationMs: 0,
+            rows: rowsResult.rows.length,
+        },
     ];
 
     // Get shard info once
@@ -308,14 +315,14 @@ async function executeVirtualSeoSearch(
     // Apply post-query filters (indexability, eligibility)
     let filteredPages = pages;
     if (filters.indexability) {
-        filteredPages = filteredPages.filter(p => p.indexability === filters.indexability);
+        filteredPages = filteredPages.filter((p) => p.indexability === filters.indexability);
     }
     if (filters.eligibility) {
-        filteredPages = filteredPages.filter(p => p.eligibility === filters.eligibility);
+        filteredPages = filteredPages.filter((p) => p.eligibility === filters.eligibility);
     }
     if (filters.noindexReason) {
-        filteredPages = filteredPages.filter(p =>
-            p.noindexReasons.some(r => r.includes(filters.noindexReason!))
+        filteredPages = filteredPages.filter((p) =>
+            p.noindexReasons.some((r) => r.includes(filters.noindexReason!))
         );
     }
 
@@ -348,7 +355,7 @@ function hashQuery(query: string): string {
     let hash = 0;
     for (let i = 0; i < query.length; i++) {
         const char = query.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
+        hash = (hash << 5) - hash + char;
         hash = hash & hash;
     }
     return `q_${Math.abs(hash).toString(36)}`;
@@ -375,12 +382,14 @@ async function buildPageSummary(
             seo_description: row.seo_description,
         },
         location: { name: row.location_name, country: '' },
-        contentLocation: row.has_override ? {
-            content_variant: row.content_variant,
-            ai_generated_content: row.ai_generated_content,
-            robots_directives: row.robots_directives,
-            canonical_url: row.canonical_url,
-        } : null,
+        contentLocation: row.has_override
+            ? {
+                  content_variant: row.content_variant,
+                  ai_generated_content: row.ai_generated_content,
+                  robots_directives: row.robots_directives,
+                  canonical_url: row.canonical_url,
+              }
+            : null,
         canonicalPath,
     });
 
@@ -503,12 +512,15 @@ async function resolveVirtualPageDetail(
     let page: VirtualLocalSeoPage;
     let cacheStatus: CacheStatusType = 'miss';
 
+    const normalizedLocale =
+        identifier.locale === 'en' || identifier.locale === 'de' ? identifier.locale : 'pl';
+
     try {
         // Try cache first
         page = await getCachedVirtualLocalSeoProcedurePage(
             identifier.procedureSlug,
             identifier.locationSlug,
-            identifier.locale
+            normalizedLocale
         );
         cacheStatus = 'hit';
         cacheOps.push({
@@ -582,7 +594,7 @@ async function resolveVirtualPageDetail(
                 robotsDirective: page.contentLocation?.robots_directives || null,
                 canonicalUrl: page.contentLocation?.canonical_url || null,
             },
-            rules: page.noindexReasons.map(reason => ({
+            rules: page.noindexReasons.map((reason) => ({
                 rule: reason,
                 passed: false,
                 weight: 1.0,
@@ -595,8 +607,9 @@ async function resolveVirtualPageDetail(
             executionTrace: {
                 steps: executionSteps,
                 totalTimeMs,
-                slowestStep: executionSteps.reduce((slowest, step) =>
-                    step.durationMs > (slowest?.durationMs ?? 0) ? step : slowest,
+                slowestStep: executionSteps.reduce(
+                    (slowest, step) =>
+                        step.durationMs > (slowest?.durationMs ?? 0) ? step : slowest,
                     executionSteps[0]
                 ),
             },
@@ -649,7 +662,7 @@ async function generateVirtualSeoMetadata(
     const canonicalUrl = canonicalOverride || identifier.canonicalPath;
 
     // Build hreflang links
-    const hreflang: VirtualSeoHreflangLink[] = ['pl', 'en', 'de'].map(locale => ({
+    const hreflang: VirtualSeoHreflangLink[] = ['pl', 'en', 'de'].map((locale) => ({
         locale,
         url: `/${locale}/zabiegi/${procedure.slug}/${location.slug}`,
         isDefault: locale === 'pl',
@@ -660,7 +673,9 @@ async function generateVirtualSeoMetadata(
         description: page.description,
         keywords: page.keywords,
         canonicalUrl,
-        robots: contentLocation?.robots_directives || (page.indexability === 'index' ? 'index, follow' : 'noindex'),
+        robots:
+            contentLocation?.robots_directives ||
+            (page.indexability === 'index' ? 'index, follow' : 'noindex'),
         ogTitle: contentLocation?.og_title || page.title,
         ogDescription: contentLocation?.og_description || page.description,
         ogImageUrl: contentLocation?.og_image_url || procedure.image_url,
@@ -700,7 +715,7 @@ async function generateVirtualSeoSchema(
             faqPage = {
                 '@context': 'https://schema.org',
                 '@type': 'FAQPage',
-                mainEntity: faqs.map(faq => ({
+                mainEntity: faqs.map((faq) => ({
                     '@type': 'Question',
                     name: faq.question,
                     acceptedAnswer: {
@@ -728,7 +743,7 @@ async function generateVirtualSeoSchema(
     }
 
     // Physician schemas
-    const physicianSchemas: unknown[] = physicians.map(p => ({
+    const physicianSchemas: unknown[] = physicians.map((p) => ({
         '@context': 'https://schema.org',
         '@type': 'Physician',
         name: p.name,
@@ -894,13 +909,16 @@ async function getVirtualSeoStats(requestId: string): Promise<VirtualSeoStats> {
         cacheStats: {
             hitRate: 0.85, // Estimated
             avgTtlRemaining: 240,
-            entriesByTag: { 'local-seo': shardInfo.totalUrls, 'procedures': shardInfo.totalUrls },
+            entriesByTag: { 'local-seo': shardInfo.totalUrls, procedures: shardInfo.totalUrls },
             estimatedSizeBytes: shardInfo.totalUrls * 2048,
         },
         sitemapStats: {
             totalShards: shardInfo.shardCount,
             avgUrlsPerShard: Math.floor(shardInfo.totalUrls / shardInfo.shardCount),
-            largestShard: { shardNumber: 1, urlCount: Math.min(shardInfo.shardSize, shardInfo.totalUrls) },
+            largestShard: {
+                shardNumber: 1,
+                urlCount: Math.min(shardInfo.shardSize, shardInfo.totalUrls),
+            },
             indexableUrls: byIndexability.index,
         },
         contentStats: {
@@ -943,7 +961,11 @@ async function bulkCheckUrls(
                     locationSlug: parsed.locationSlug,
                 };
 
-                const detail = await resolveVirtualPageDetail(identifier, requestId, request.includeDebug ?? false);
+                const detail = await resolveVirtualPageDetail(
+                    identifier,
+                    requestId,
+                    request.includeDebug ?? false
+                );
                 return { url, result: detail };
             })
         );
@@ -954,11 +976,17 @@ async function bulkCheckUrls(
                 results[url] = {
                     id: result.id,
                     indexability: result.page.indexability,
-                    eligibility: mapIndexabilityToEligibility(result.page.indexability, result.page.noindexReasons),
+                    eligibility: mapIndexabilityToEligibility(
+                        result.page.indexability,
+                        result.page.noindexReasons
+                    ),
                     title: result.metadata.title,
                     description: result.metadata.description,
                     noindexReasons: result.page.noindexReasons,
-                    canonicalOverride: result.metadata.canonicalUrl !== result.id.canonicalPath ? result.metadata.canonicalUrl : null,
+                    canonicalOverride:
+                        result.metadata.canonicalUrl !== result.id.canonicalPath
+                            ? result.metadata.canonicalUrl
+                            : null,
                     robotsDirectives: result.metadata.robots,
                     hasOverride: !!result.page.contentLocation,
                     hasAiContent: !!result.page.contentLocation?.ai_generated_content,
@@ -971,7 +999,12 @@ async function bulkCheckUrls(
                     },
                     cacheStatus: { status: 'miss', tags: [] },
                     isrInfo: { revalidateSeconds: 300, supportsOdr: true },
-                    sitemapShard: { totalShards: 1, assignedShard: 1, shardUrl: '', positionInShard: 0 },
+                    sitemapShard: {
+                        totalShards: 1,
+                        assignedShard: 1,
+                        shardUrl: '',
+                        positionInShard: 0,
+                    },
                     lastModified: result.page.lastModified,
                     seoScore: 50,
                 };
@@ -1049,7 +1082,12 @@ async function invalidateVirtualSeoCache(
         }
 
         // If no specific criteria, invalidate all local SEO
-        if (!request.tags?.length && !request.procedureIds?.length && !request.locationIds?.length && !request.urls?.length) {
+        if (
+            !request.tags?.length &&
+            !request.procedureIds?.length &&
+            !request.locationIds?.length &&
+            !request.urls?.length
+        ) {
             // @ts-expect-error - Next.js 15 type issue
             revalidateTag('local-seo');
             // @ts-expect-error - Next.js 15 type issue
@@ -1137,4 +1175,3 @@ export async function invalidateVirtualSeoPages(
 ): Promise<VirtualSeoInvalidateResult> {
     return invalidateVirtualSeoCache(request, requestId);
 }
-
