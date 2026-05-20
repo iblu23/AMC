@@ -614,6 +614,14 @@ function isTrustedAdminCmsWrite(request: NextRequest, authCookie: string | null)
         if (normalizedPath === '/api/ai/location-geo-assist') {
             return true;
         }
+        // Local SEO combination wizard: admins switch UA (mobile / devtools) between
+        // preview and generate; requireAdmin enforced in route handlers.
+        if (
+            normalizedPath === '/api/seo-combinations/generate' ||
+            normalizedPath === '/api/seo-combinations/preview'
+        ) {
+            return true;
+        }
     }
 
     if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {

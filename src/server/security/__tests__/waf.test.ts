@@ -785,6 +785,85 @@ describe('evaluateWafRequest', () => {
         expect(result.matches.some((match) => match.ruleId === 'owasp-sqli-001')).toBe(true);
     });
 
+    it('allows trusted admin seo-combinations generate when UA changes (same session, same-origin)', () => {
+        process.env.WAF_MODE = 'enforce';
+        process.env.WAF_ANOMALY_THRESHOLD = '60';
+
+        const desktopRequest = createRequest('https://example.com/api/seo-combinations/generate', {
+            method: 'POST',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                'x-forwarded-for': '198.51.100.82',
+                cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'pl-PL,pl;q=0.9',
+                'content-type': 'application/json',
+            },
+        });
+
+        const mobileRequest = createRequest('https://example.com/api/seo-combinations/generate', {
+            method: 'POST',
+            headers: {
+                'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                'x-forwarded-for': '198.51.100.82',
+                cookie: 'admin_access_token=abcdefghijklmnopqrstuvwxyz0123456789',
+                origin: 'https://example.com',
+                referer: 'https://example.com/pl/admin',
+                'x-csrf-token': 'same-origin',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'accept-language': 'pl-PL,pl;q=0.9',
+                'content-type': 'application/json',
+            },
+        });
+
+        const first = evaluateWafRequest(desktopRequest, {
+            requestId: 'req-seo-combinations-generate-desktop',
+            geoCountry: 'PL',
+        });
+        const second = evaluateWafRequest(mobileRequest, {
+            requestId: 'req-seo-combinations-generate-mobile',
+            geoCountry: 'PL',
+        });
+
+        expect(first.action).toBe('allow');
+        expect(second.action).toBe('allow');
+        expect(second.matches.some((match) => match.ruleId === 'session-hijack-001')).toBe(false);
+    });
+
+    it('does not exempt unauthenticated seo-combinations generate from header inspection', () => {
+        process.env.WAF_MODE = 'enforce';
+
+        const request = createRequest(
+            "https://example.com/api/seo-combinations/generate?q=1'%20OR%201%3D1--",
+            {
+                method: 'POST',
+                headers: {
+                    'user-agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N)',
+                    'x-forwarded-for': '198.51.100.83',
+                    origin: 'https://example.com',
+                    referer: 'https://example.com/pl/admin',
+                    'x-csrf-token': 'same-origin',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'content-type': 'application/json',
+                },
+            }
+        );
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-seo-combinations-generate-no-auth',
+            geoCountry: 'PL',
+        });
+
+        expect(result.matches.some((match) => match.ruleId === 'owasp-sqli-001')).toBe(true);
+    });
+
     it('allows trusted procedure PUT with admin_access_token only (no admin_token cookie)', () => {
         process.env.WAF_MODE = 'enforce';
         process.env.WAF_ANOMALY_THRESHOLD = '60';
