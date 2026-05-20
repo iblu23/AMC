@@ -11,7 +11,7 @@
 
 import { NextRequest } from 'next/server';
 import { revalidateTag } from 'next/cache';
-import { requireAdminRole, requireSuperAdminOnly } from '@/app/api/_lib/adminAuth';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { db, success, error } from '@/db/drizzle';
 import { pageSeoOverrides, seoOperationLog } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -211,7 +211,7 @@ async function GETHandler(request: NextRequest) {
 // ── POST ──────────────────────────────────────────────────────────────────────
 
 async function POSTHandler(request: NextRequest) {
-    const auth = await requireSuperAdminOnly(request);
+    const auth = await requireAdminRole(request);
     if (!auth.allowed) return auth.response;
 
     try {

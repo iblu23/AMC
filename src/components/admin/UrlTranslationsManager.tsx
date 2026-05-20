@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Globe, Save, Search, CheckCircle, AlertCircle, Loader2, Link2 } from 'lucide-react';
+import { Globe, Save, Search, CheckCircle, AlertCircle, Loader2, Link2, Sparkles } from 'lucide-react';
 
 type EntityType = 'procedures' | 'news' | 'staff' | 'services' | 'procedure_categories';
 
@@ -68,6 +68,8 @@ export default function UrlTranslationsManager() {
     const [edits, setEdits] = useState<Record<string, RowEdits>>({});
     const [saveStatus, setSaveStatus] = useState<Record<string, SaveStatus>>({});
     const [bulkSaving, setBulkSaving] = useState(false);
+    const [autoTranslating, setAutoTranslating] = useState(false);
+    const [autoTranslateRowId, setAutoTranslateRowId] = useState<string | null>(null);
 
     const rowKey = (entityType: EntityType, id: number) => `${entityType}:${id}`;
 
@@ -169,6 +171,81 @@ export default function UrlTranslationsManager() {
         setBulkSaving(true);
         await Promise.allSettled(dirty.map((e) => saveRow(activeEntity, e.id)));
         setBulkSaving(false);
+    };
+
+    const autoTranslateAll = async (overwrite = false) => {
+        setAutoTranslating(true);
+        try {
+            const res = await fetch('/api/url-translations/auto-translate', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', 'x-csrf-token': 'same-origin' },
+                body: JSON.stringify({ entityType: activeEntity, overwrite }),
+            });
+            const json = (await res.json()) as {
+                success: boolean;
+                data?: { translated: number; failed: number; message?: string };
+                error?: string;
+            };
+            if (!json.success) throw new Error(json.error ?? 'Auto-translate failed');
+            await fetchData();
+        } catch (err) {
+            setFetchError(err instanceof Error ? err.message : 'Auto-translate failed');
+        } finally {
+            setAutoTranslating(false);
+        }
+    };
+
+    const autoTranslateRow = async (entityType: EntityType, id: number) => {
+        const k = rowKey(entityType, id);
+        setAutoTranslateRowId(k);
+        try {
+            const res = await fetch('/api/url-translations/auto-translate', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', 'x-csrf-token': 'same-origin' },
+                body: JSON.stringify({ entityType, entityIds: [id], overwrite: true }),
+            });
+            const json = (await res.json()) as {
+                success: boolean;
+                data?: { translated: number; failed: number };
+                error?: string;
+            };
+            if (!json.success) throw new Error(json.error ?? 'Auto-translate failed');
+            const refreshRes = await fetch('/api/url-translations', { credentials: 'include' });
+            const refreshJson = (await refreshRes.json()) as { success: boolean; data?: SlugData };
+            if (refreshJson.success && refreshJson.data) {
+                const entries = refreshJson.data[entityType];
+                if (entries) {
+                    const updated = entries.find((e) => e.id === id);
+                    if (updated) {
+                        setEdits((prev) => ({
+                            ...prev,
+                            [k]: {
+                                en: updated.translations.en ?? '',
+                                de: updated.translations.de ?? '',
+                            },
+                        }));
+                        setData((prev) => ({
+                            ...prev,
+                            [entityType]: (prev[entityType] ?? []).map((e) =>
+                                e.id === id ? updated : e
+                            ),
+                        }));
+                    }
+                }
+            }
+        } catch (err) {
+            setSaveStatus((prev) => ({
+                ...prev,
+                [k]: {
+                    state: 'error',
+                    message: err instanceof Error ? err.message : 'Auto-translate failed',
+                },
+            }));
+        } finally {
+            setAutoTranslateRowId(null);
+        }
     };
 
     const filteredEntries = (data[activeEntity] ?? []).filter((e) => {
@@ -300,6 +377,19 @@ export default function UrlTranslationsManager() {
                         Save changed
                         {dirtyCount > 0 ? ` (${dirtyCount})` : ''}
                     </button>
+                    <button
+                        onClick={() => void autoTranslateAll(false)}
+                        disabled={autoTranslating}
+                        title="Auto-translate missing EN/DE slugs using AI"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                        {autoTranslating ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                            <Sparkles className="w-4 h-4" />
+                        )}
+                        AI translate missing
+                    </button>
                 </div>
 
                 {loading ? (
@@ -394,7 +484,8 @@ export default function UrlTranslationsManager() {
                                             </td>
                                             <td className="px-4 py-2">
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    {status.state === 'saving' && (
+                                                    {(status.state === 'saving' ||
+                                                        autoTranslateRowId === k) && (
                                                         <Loader2 className="w-4 h-4 animate-spin text-[#5A6A7E]" />
                                                     )}
                                                     {status.state === 'saved' && (
@@ -405,6 +496,16 @@ export default function UrlTranslationsManager() {
                                                             <AlertCircle className="w-4 h-4 text-red-500" />
                                                         </span>
                                                     )}
+                                                    <button
+                                                        onClick={() =>
+                                                            void autoTranslateRow(activeEntity, entry.id)
+                                                        }
+                                                        disabled={autoTranslateRowId === k}
+                                                        className="p-1 rounded text-violet-600 hover:bg-violet-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                                        title="Auto-translate this row with AI"
+                                                    >
+                                                        <Sparkles className="w-3.5 h-3.5" />
+                                                    </button>
                                                     <button
                                                         onClick={() =>
                                                             void saveRow(activeEntity, entry.id)

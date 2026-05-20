@@ -118,29 +118,28 @@ export default function SeoCommandCenterV3({ userRole, className }: SeoCommandCe
     };
 
     const handleSaveOverride = async (data: UnifiedSeoOverride): Promise<void> => {
-        try {
-            const response = await fetch('/api/admin/seo-command-center-v3/overrides', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
+        const response = await fetch('/api/admin/seo-command-center-v3/overrides', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
 
-            if (response.ok) {
-                const result = await response.json();
-                if (result.success) {
-                    setSuccess('SEO override saved successfully');
-                    setTimeout(() => setSuccess(null), 3000);
-                    void fetchStats();
-                } else {
-                    setError(result.error || 'Failed to save');
-                }
-            } else {
-                setError('Failed to save override');
-            }
-        } catch (err) {
-            logger.error('Failed to save override', { error: err });
-            setError('Network error while saving');
+        if (!response.ok) {
+            const msg = response.status === 403 ? 'Superadmin access required to save metadata' : 'Failed to save override';
+            setError(msg);
+            throw new Error(msg);
         }
+
+        const result = await response.json() as { success: boolean; error?: string };
+        if (!result.success) {
+            const msg = result.error || 'Failed to save';
+            setError(msg);
+            throw new Error(msg);
+        }
+
+        setSuccess('SEO override saved successfully');
+        setTimeout(() => setSuccess(null), 3000);
+        void fetchStats();
     };
 
     const handleExport = async () => {
