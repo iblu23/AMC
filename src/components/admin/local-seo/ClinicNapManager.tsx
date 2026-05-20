@@ -71,8 +71,9 @@ export default function ClinicNapManager() {
         foundingDate: '',
         mapUrl: '',
         logoUrl: '',
-        socialLinksRaw: '',
-        openingHoursRaw: '',
+        gbpReviewLink: '',
+        socialLinksRaw: JSON.stringify([], null, 2),
+        openingHoursRaw: JSON.stringify(DEFAULT_HOURS, null, 2),
     });
 
     const handleAiFill = async () => {
@@ -119,8 +120,9 @@ export default function ClinicNapManager() {
                 foundingDate: d.foundingDate,
                 mapUrl: d.mapUrl,
                 logoUrl: d.logoUrl,
-                socialLinksRaw: d.socialLinksRaw,
                 openingHoursRaw: d.openingHoursRaw,
+                socialLinksRaw: d.socialLinksRaw,
+                gbpReviewLink: form.gbpReviewLink, // Keep the existing value
             });
             setSuccessMsg('AI filled NAP from clinic data — review and save.');
         } catch (err) {
@@ -136,30 +138,31 @@ export default function ClinicNapManager() {
         try {
             const res = await fetch('/api/admin/clinic-nap');
             const json = (await res.json()) as { success: boolean; data: ClinicNapData | null };
-            if (json.success && json.data) {
+            if (json.success) {
                 const d = json.data;
                 setData(d);
                 setForm({
-                    clinicName: d.clinicName ?? '',
-                    legalName: d.legalName ?? '',
-                    email: d.email ?? '',
-                    phonePrimary: d.phonePrimary ?? '',
-                    phonePrimaryFormatted: d.phonePrimaryFormatted ?? '',
-                    phoneSecondary: d.phoneSecondary ?? '',
-                    phoneSecondaryFormatted: d.phoneSecondaryFormatted ?? '',
-                    streetAddress: d.streetAddress ?? '',
-                    addressLocality: d.addressLocality ?? '',
-                    addressRegion: d.addressRegion ?? '',
-                    postalCode: d.postalCode ?? '',
-                    addressCountry: d.addressCountry ?? 'PL',
-                    latitude: d.latitude ?? '',
-                    longitude: d.longitude ?? '',
-                    priceRange: d.priceRange ?? '$$',
-                    foundingDate: d.foundingDate ?? '',
-                    mapUrl: d.mapUrl ?? '',
-                    logoUrl: d.logoUrl ?? '',
-                    socialLinksRaw: JSON.stringify(d.socialLinks ?? [], null, 2),
-                    openingHoursRaw: JSON.stringify(d.openingHours ?? DEFAULT_HOURS, null, 2),
+                    clinicName: d?.clinicName ?? '',
+                    legalName: d?.legalName ?? '',
+                    email: d?.email ?? '',
+                    phonePrimary: d?.phonePrimary ?? '',
+                    phonePrimaryFormatted: d?.phonePrimaryFormatted ?? '',
+                    phoneSecondary: d?.phoneSecondary ?? '',
+                    phoneSecondaryFormatted: d?.phoneSecondaryFormatted ?? '',
+                    streetAddress: d?.streetAddress ?? '',
+                    addressLocality: d?.addressLocality ?? '',
+                    addressRegion: d?.addressRegion ?? '',
+                    postalCode: d?.postalCode ?? '',
+                    addressCountry: d?.addressCountry ?? 'PL',
+                    latitude: d?.latitude ?? '',
+                    longitude: d?.longitude ?? '',
+                    priceRange: d?.priceRange ?? '$$',
+                    foundingDate: d?.foundingDate ?? '',
+                    mapUrl: d?.mapUrl ?? '',
+                    logoUrl: d?.logoUrl ?? '',
+                    gbpReviewLink: (d as unknown as Record<string, string> | null)?.gbpReviewLink ?? '',
+                    socialLinksRaw: JSON.stringify(d?.socialLinks ?? [], null, 2),
+                    openingHoursRaw: JSON.stringify(d?.openingHours ?? DEFAULT_HOURS, null, 2),
                 });
             }
         } catch {
@@ -217,6 +220,7 @@ export default function ClinicNapManager() {
                     foundingDate: form.foundingDate || null,
                     mapUrl: form.mapUrl || null,
                     logoUrl: form.logoUrl || null,
+                    gbpReviewLink: form.gbpReviewLink || null,
                     openingHours,
                     socialLinks,
                 }),
@@ -408,6 +412,7 @@ export default function ClinicNapManager() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {field('Google Maps URL', 'mapUrl', { placeholder: 'https://maps.app.goo.gl/…' })}
                         {field('Logo URL', 'logoUrl', { placeholder: 'https://…/icon-512x512.png' })}
+                        {field('GBP Review Link', 'gbpReviewLink', { placeholder: 'https://g.page/.../review' })}
                     </div>
                 </div>
 
