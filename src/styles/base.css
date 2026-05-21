@@ -7,23 +7,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Performance optimizations to reduce layout thrashing */
-html {
-    /* Enable CSS containment for layout optimization */
-    contain-intrinsic-size: 0 0;
-}
-
-body {
-    /* Reduce reflow with CSS containment */
-    contain: layout style paint;
-    /* Optimize rendering for text-heavy content */
-    text-rendering: optimizeSpeed;
-    /* Disable ligatures for faster rendering */
-    font-feature-settings: "liga" off;
-    /* Enable hardware acceleration */
-    transform: translateZ(0);
-    will-change: transform;
-}
 
 /* Glass panel shimmer sweep — used by SectionIntroPanel / GlassShimmer */
 @keyframes sectionShimmer {
