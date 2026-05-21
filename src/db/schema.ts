@@ -11,6 +11,7 @@ import {
     uniqueIndex,
     varchar,
     pgEnum,
+    type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import type { ManagedTaxonomyLocaleLabels } from '@/lib/pricing/taxonomyTranslation';
@@ -4721,7 +4722,7 @@ export const cmsPages = pgTable(
         /** Page type for categorization */
         pageType: text('page_type').notNull().default('content'),
         /** Parent page for hierarchy (null = root) */
-        parentId: integer('parent_id').references(() => cmsPages.id, { onDelete: 'set null' }),
+        parentId: integer('parent_id').references((): AnyPgColumn => cmsPages.id, { onDelete: 'set null' }),
         /** Display order within parent */
         orderIndex: integer('order_index').default(0).notNull(),
         /** Page status */

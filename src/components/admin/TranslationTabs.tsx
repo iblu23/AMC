@@ -374,13 +374,12 @@ export default function TranslationTabs({
                     }, STAGE_TIMEOUT_MS);
                 });
 
-                const response = (await Promise.race([
-                    adminApi.autoTranslate(entityType, entityId, sourceLang, stageFields, {
-                        signal: stageController.signal,
-                        targetLangs: [stage.targetLang],
-                    }),
-                    stageTimeoutPromise,
-                ])) as Awaited<ReturnType<typeof adminApi.autoTranslate>>;
+                type TranslateApiResponse = { success: boolean; data?: Record<string, Record<string, string>>; error?: string };
+                const translateCall = adminApi.autoTranslate(entityType, entityId, sourceLang, stageFields, {
+                    signal: stageController.signal,
+                    targetLangs: [stage.targetLang],
+                }) as unknown as Promise<TranslateApiResponse>;
+                const response = await Promise.race([translateCall, stageTimeoutPromise]) as TranslateApiResponse;
 
                 if (!response.success) {
                     throw new Error(response.error || 'Automatyczne tłumaczenie nie powiodło się');
