@@ -14,6 +14,23 @@ interface DoctorSelectorProps {
 }
 
 const EXTERNAL_BOOKING_URL = 'https://www.znanylekarz.pl/placowki/amc-art-medical-center';
+
+const DOCTOR_BOOKING_URLS: Array<{ match: string; url: string }> = [
+    {
+        match: 'piotr krajewski',
+        url: 'https://www.znanylekarz.pl/piotr-krajewski-3/chirurg-onkologiczny-chirurg-plastyczny/gorzow-wielkopolski',
+    },
+    {
+        match: 'kaja kaczynska',
+        url: 'https://www.znanylekarz.pl/kaja-kaczynska/chirurg-plastyczny/gorzow-wielkopolski',
+    },
+];
+
+function getExternalBookingUrl(staffName: string): string {
+    const normalized = normalizeStaffName(staffName);
+    const match = DOCTOR_BOOKING_URLS.find((entry) => normalized.includes(entry.match));
+    return match ? match.url : EXTERNAL_BOOKING_URL;
+}
 const ARTUR_RECEPTION_MESSAGE =
     'Konsultacje z dr n. med. Arturem Śliwińskim są możliwe do rezerwacji poprzez recepcję Art Medical Center';
 
@@ -280,5 +297,5 @@ export function SelectedDoctorPanel({ selectedStaff, className }: SelectedDoctor
 }
 
 export type { StaffMember };
-export { requiresReceptionBooking, ARTUR_RECEPTION_MESSAGE, EXTERNAL_BOOKING_URL };
+export { requiresReceptionBooking, ARTUR_RECEPTION_MESSAGE, EXTERNAL_BOOKING_URL, getExternalBookingUrl };
 

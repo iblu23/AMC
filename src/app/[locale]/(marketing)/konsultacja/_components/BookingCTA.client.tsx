@@ -5,7 +5,7 @@ import { ArrowRight, Lock, Mail, Phone, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { trackConversionBeacon, preWarmAttribution } from '@/lib/visitTracking';
 import type { StaffMember } from '../_lib/types';
-import { requiresReceptionBooking, EXTERNAL_BOOKING_URL } from './DoctorSelector.client';
+import { requiresReceptionBooking, getExternalBookingUrl } from './DoctorSelector.client';
 
 interface BookingCTAProps {
     selectedStaffId: string;
@@ -34,7 +34,8 @@ export function BookingCTA({ selectedStaffId, selectedStaff }: BookingCTAProps) 
             return;
         }
 
-        const bookingWindow = window.open(EXTERNAL_BOOKING_URL, '_blank', 'noopener,noreferrer');
+        const bookingUrl = selectedStaff ? getExternalBookingUrl(selectedStaff.name) : getExternalBookingUrl('');
+        const bookingWindow = window.open(bookingUrl, '_blank', 'noopener,noreferrer');
 
         if (bookingWindow) {
             bookingWindow.opener = null;
