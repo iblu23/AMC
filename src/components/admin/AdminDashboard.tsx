@@ -23,7 +23,6 @@ import {
     Globe,
     Shield,
     Mail,
-    FileSearch,
 } from 'lucide-react';
 
 const logo = '/Napis.svg';
@@ -89,11 +88,6 @@ const SeoCommandCenter = lazy(() =>
         default: module.SeoCommandCenter,
     }))
 );
-const VirtualSeoExplorer = lazy(() =>
-    import('./bundles/AdminAdvancedBundle').then((module) => ({
-        default: module.VirtualSeoExplorer,
-    }))
-);
 const ChatbotManager = lazy(() =>
     import('./bundles/AdminAdvancedBundle').then((module) => ({ default: module.ChatbotManager }))
 );
@@ -119,7 +113,6 @@ type TabType =
     | 'patient-content'
     | 'local-seo'
     | 'seo-command-center'
-    | 'virtual-seo-explorer'
     | 'gallery-sections'
     | 'partners'
     | 'admin-users'
@@ -148,7 +141,6 @@ const VALID_TABS: readonly TabType[] = [
     'patient-content',
     'local-seo',
     'seo-command-center',
-    'virtual-seo-explorer',
     'gallery-sections',
     'partners',
     'admin-users',
@@ -236,12 +228,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         name: 'SEO Command Center',
         description:
             'Superadmin single-source-of-truth for global SEO defaults, per-page overrides, robots.txt, sitemap summary and cross-entity SEO audits.',
-        seoFocus: true,
-    },
-    'virtual-seo-explorer': {
-        name: 'Virtual SEO Explorer',
-        description:
-            'Enterprise-grade observability for virtual local SEO pages. Search, debug, and analyze generated pages.',
         seoFocus: true,
     },
     'gallery-sections': {
@@ -731,12 +717,6 @@ export default function AdminDashboard() {
             section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
         },
         {
-            id: 'virtual-seo-explorer' as TabType,
-            label: t('admin.nav.virtualSeoExplorer', { defaultValue: 'Virtual SEO Explorer' }),
-            icon: FileSearch,
-            section: ADMIN_NAV_SECTION_IDS.ADVANCED_TOOLS,
-        },
-        {
             id: 'url-translations' as TabType,
             label: t('admin.nav.urlTranslations', { defaultValue: 'URL Translations' }),
             icon: Globe,
@@ -1002,7 +982,6 @@ export default function AdminDashboard() {
                         {activeTab === 'seo-command-center' && (
                             <SeoCommandCenter userRole={user?.role ?? null} />
                         )}
-                        {activeTab === 'virtual-seo-explorer' && <VirtualSeoExplorer />}
                         {activeTab === 'url-translations' && <UrlTranslationsManager />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>

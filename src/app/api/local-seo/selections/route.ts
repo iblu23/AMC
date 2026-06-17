@@ -2,9 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
     createManualSelection,
-    executeGatedGeneration,
     getManualSelections,
-    getSelectionCounts,
     isManualSelectionQueueAvailable,
     type CreateSelectionInput,
     type SelectionType,

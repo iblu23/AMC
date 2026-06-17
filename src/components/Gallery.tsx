@@ -4,8 +4,12 @@ import {
     LayoutGroup,
     motion,
     AnimatePresence,
+    useScroll,
+    useTransform,
+    useSpring,
+    useReducedMotion,
+    useInView,
 } from 'framer-motion';
-import { useScroll, useTransform, useSpring, useReducedMotion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import BackgroundDecoration from './shared/BackgroundDecoration';

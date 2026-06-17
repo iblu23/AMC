@@ -1,7 +1,7 @@
 'use client';
 
 import type { WizardStep } from '../types';
-import { MapPin, User, Stethoscope, Link2, CheckCircle } from 'lucide-react';
+import { MapPin, CheckCircle } from 'lucide-react';
 
 interface StepInfo {
     id: WizardStep;
@@ -31,7 +31,6 @@ export function WizardProgress({ steps, currentStep }: WizardProgressProps) {
                 {steps.map((step, index) => {
                     const isCompleted = index < currentIndex;
                     const isCurrent = index === currentIndex;
-                    const isPending = index > currentIndex;
 
                     return (
                         <div key={step.id} className="flex flex-col items-center">

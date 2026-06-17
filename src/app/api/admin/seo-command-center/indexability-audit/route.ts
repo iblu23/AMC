@@ -8,7 +8,7 @@
  */
 
 import { NextRequest } from 'next/server';
-import { db, success, error } from '@/db/drizzle';
+import { success, error } from '@/db/drizzle';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 import { log } from '@/lib/logger';

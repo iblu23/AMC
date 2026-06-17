@@ -1,6 +1,6 @@
 'use client';
 
-import { MapPin, User, Stethoscope, Link2, FileJson, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { MapPin, User, Stethoscope, FileJson, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import type { WizardState, WizardStep } from '../types';
 
 interface WizardSummaryProps {

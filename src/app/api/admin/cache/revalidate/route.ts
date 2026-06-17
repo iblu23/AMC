@@ -28,7 +28,7 @@ async function POSTHandler(request: NextRequest) {
 
     try {
         const body = await request.json();
-        const { tags = [], paths = [] } = body;
+        const { tags = [] } = body;
 
         const results: {
             tags: { tag: string; success: boolean }[];

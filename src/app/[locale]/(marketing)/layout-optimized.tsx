@@ -65,7 +65,7 @@ function HeaderSkeleton() {
     );
 }
 
-function ShellSkeleton({ year }: { year: number }) {
+function ShellSkeleton(_props: { year: number }) {
     return (
         <footer className="relative z-10 mt-auto">
             <div className="h-64 animate-pulse bg-muted/20" />

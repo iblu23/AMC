@@ -18,8 +18,6 @@ import { PAGE_SEO_CACHE_TAG } from '@/lib/pageSeoOverrides.server';
 import {
     getProcedureSeoEntry,
     saveProcedureCommandCenterOverride,
-    isProcedurePageKey,
-    getProcedureSlugFromPageKey,
 } from '@/lib/procedureSeoCommandCenterIntegration';
 import type { SupportedLocale } from '@/features/seo/types/seoCommandCenter';
 

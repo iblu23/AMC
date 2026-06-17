@@ -21,7 +21,6 @@ export function LocationStep({ selectedLocation, onSelect }: LocationStepProps) 
     const [locations, setLocations] = useState<LocationWithMeta[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
-    const [showCreateForm, setShowCreateForm] = useState(false);
 
     // Fetch locations on mount
     useEffect(() => {
@@ -48,7 +47,7 @@ export function LocationStep({ selectedLocation, onSelect }: LocationStepProps) 
     );
 
     const handleCreateNew = useCallback(() => {
-        setShowCreateForm(true);
+        // Create new location form handler
     }, []);
 
     if (loading) {

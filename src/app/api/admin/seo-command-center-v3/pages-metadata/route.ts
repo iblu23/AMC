@@ -127,7 +127,7 @@ async function POSTHandler(request: NextRequest) {
 
             // Calculate initial SEO scores
             for (const locale of ['pl', 'en', 'de'] as SupportedLocale[]) {
-                const score = calculatePageSeoScore(page, locale);
+                calculatePageSeoScore(page, locale);
                 // SEO scores are stored in the database
             }
 

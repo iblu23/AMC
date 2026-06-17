@@ -11,7 +11,7 @@ import { NextRequest } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { db, success, error } from '@/db/drizzle';
 import { procedures, staff, news, locations, pageSeoOverrides } from '@/db/schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
