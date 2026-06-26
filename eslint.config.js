@@ -7,6 +7,7 @@ import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 // @ts-ignore - eslint-config-next may not have types
 import { default as nextPlugin } from '@next/eslint-plugin-next';
+import noAmcLiterals from './eslint-rules/no-amc-literals.mjs';
 
 export default [
     // Global ignores
@@ -102,6 +103,22 @@ export default [
             ],
             '@typescript-eslint/no-explicit-any': 'warn',
             'no-undef': 'off', // TypeScript handles this
+        },
+    },
+
+    // Phase 1 governance: prevent new hardcoded AMC-specific literals in app source.
+    {
+        files: ['src/**/*.{ts,tsx,js,jsx}', 'scripts/**/*.{ts,js,mjs,cjs}'],
+        ignores: ['scripts/audit-hardcoded-values.ts'],
+        plugins: {
+            local: {
+                rules: {
+                    'no-amc-literals': noAmcLiterals,
+                },
+            },
+        },
+        rules: {
+            'local/no-amc-literals': 'error',
         },
     },
 
