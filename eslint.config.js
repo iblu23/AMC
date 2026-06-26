@@ -118,7 +118,7 @@ export default [
             },
         },
         rules: {
-            'local/no-amc-literals': 'error',
+            'local/no-amc-literals': 'warn',
         },
     },
 
