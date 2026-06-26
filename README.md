@@ -1,3 +1,9 @@
+# AMC Platform — Master Codebase
+
+> **Phase 1 in progress:** This repository is being transformed from a single-clinic AMC-VISION implementation into a reusable **AMC Platform** master codebase. The current production behavior is frozen at tag `v2026.06.26-baseline`. Active Phase 1 work is on branch `phase1/platform-foundation`.
+>
+> See `PHASE1_PLATFORM_FOUNDATION_PLAN.md` for the full Phase 1 plan and `docs/architecture/` for the target architecture.
+
 # AMC-VISION - Luxury Medical Platform
 
 **Version:** 2026.03.12  

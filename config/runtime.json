@@ -1,0 +1,17 @@
+{
+  "mesh": {
+    "enabledClusters": ["cognitive", "infrastructure", "growth", "polish", "orchestrator"],
+    "defaultAgent": "amc",
+    "tenantContextPropagation": true
+  },
+  "platform": {
+    "defaultTenantSlug": "amc",
+    "supportedLocales": ["pl", "en", "de"],
+    "defaultLocale": "pl"
+  },
+  "defaults": {
+    "tenantPlan": "essential",
+    "wafAllowedCountries": ["PL", "DE", "GB", "US"],
+    "currency": "PLN"
+  }
+}
