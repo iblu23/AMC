@@ -370,7 +370,6 @@ function isIncluded(path: string): boolean {
   const normalized = path.replace(/\\/g, '/');
   const parts = normalized.split('/');
   const fileName = parts.pop() ?? '';
-  const relativeDir = parts.slice(parts.indexOf('AMC') + 1).join('/');
   const topLevelDir = parts[parts.indexOf('AMC') + 1] ?? '';
 
   if (EXCLUDED_DIRS.some((dir) => normalized.includes(`/${dir}/`) || normalized.endsWith(`/${dir}`))) {
@@ -532,6 +531,6 @@ writeFileSync(join(outDir, 'HARDCODED_VALUES_INVENTORY.md'), renderMarkdown(summ
 
 console.log(`Scanned ${summary.totalFiles} files.`);
 console.log(`Found ${summary.totalFindings} hardcoded AMC-specific occurrences.`);
-console.log(`Reports written to:`);
+console.log('Reports written to:');
 console.log(`  - ${relative(ROOT, join(outDir, 'HARDCODED_VALUES_INVENTORY.json'))}`);
 console.log(`  - ${relative(ROOT, join(outDir, 'HARDCODED_VALUES_INVENTORY.md'))}`);
