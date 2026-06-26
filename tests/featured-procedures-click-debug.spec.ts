@@ -68,7 +68,7 @@ async function describeHitTarget(
         };
     }, point);
 
-    return { label, point, chain };
+    return { label, point, chain, stack };
 }
 
 test('debug featured procedures carousel click hit testing', async ({ page }) => {

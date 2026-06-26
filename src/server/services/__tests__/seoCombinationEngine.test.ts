@@ -219,7 +219,7 @@ describe('seoCombinationEngine.getFilteredOptions', () => {
     });
 });
 
-type EngineWithPairHelpers = typeof seoCombinationEngine & {
+type EngineWithPairHelpers = {
     buildValidProcedureLocationPairs: (
         procedureIds: number[],
         locationIds: number[],
@@ -242,7 +242,7 @@ describe('seoCombinationEngine relationship pair validation', () => {
     });
 
     it('accepts procedure+location pairs from live DB when map only lists other cities', async () => {
-        const engine = seoCombinationEngine as EngineWithPairHelpers;
+        const engine = seoCombinationEngine as unknown as EngineWithPairHelpers;
         const relationships = {
             procedureLocations: new Map<number, Set<number>>([[10, new Set([99])]]),
             doctorProcedures: new Map(),
@@ -265,7 +265,7 @@ describe('seoCombinationEngine relationship pair validation', () => {
     });
 
     it('generates all procedure×location pairs in full cross-product mode', async () => {
-        const engine = seoCombinationEngine as EngineWithPairHelpers;
+        const engine = seoCombinationEngine as unknown as EngineWithPairHelpers;
         const relationships = {
             procedureLocations: new Map<number, Set<number>>(),
             doctorProcedures: new Map(),
