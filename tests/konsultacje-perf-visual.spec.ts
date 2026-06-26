@@ -954,12 +954,14 @@ test.describe('S2 · Network Waterfall & Resource Audit (System 10 + 19)', () =>
     test('S2-T1 · /api/staff/available responds within budget and carries cache headers', async ({
         page,
     }) => {
-        let staffApiResponse: {
+        interface StaffApiResponse {
             status: number;
             timing: number;
             cacheControl: string;
             contentType: string;
-        } | null = null;
+        }
+
+        let staffApiResponse: StaffApiResponse | null = null;
 
         page.on('response', async (response) => {
             if (
@@ -971,17 +973,17 @@ test.describe('S2 · Network Waterfall & Resource Audit (System 10 + 19)', () =>
                     const timing = response.request().timing();
                     staffApiResponse = {
                         status: response.status(),
-                        timing: timing.responseEnd - timing.requestStart,
+                        timing: (timing.responseEnd ?? 0) - (timing.requestStart ?? 0),
                         cacheControl: headers['cache-control'] ?? '',
                         contentType: headers['content-type'] ?? '',
-                    };
+                    } as StaffApiResponse;
                 } catch {
                     staffApiResponse = {
                         status: response.status(),
                         timing: 0,
                         cacheControl: headers['cache-control'] ?? '',
                         contentType: headers['content-type'] ?? '',
-                    };
+                    } as StaffApiResponse;
                 }
             }
         });
@@ -989,21 +991,22 @@ test.describe('S2 · Network Waterfall & Resource Audit (System 10 + 19)', () =>
         await page.goto(`${BASE_URL}${KONSULTACJA_PL_PATH}`, { waitUntil: 'networkidle' });
 
         if (staffApiResponse) {
-            expect(staffApiResponse.status, 'Staff API should return 200').toBe(200);
+            const api = staffApiResponse as StaffApiResponse;
+            expect(api.status, 'Staff API should return 200').toBe(200);
             expect(
-                staffApiResponse.contentType,
+                api.contentType,
                 'Staff API content-type should be JSON'
             ).toContain('application/json');
 
-            if (staffApiResponse.timing > 0) {
+            if (api.timing > 0) {
                 expect(
-                    staffApiResponse.timing,
-                    `Staff API latency: ${Math.round(staffApiResponse.timing)}ms (budget: ${BUDGETS.staffApiMs}ms)`
+                    api.timing,
+                    `Staff API latency: ${Math.round(api.timing)}ms (budget: ${BUDGETS.staffApiMs}ms)`
                 ).toBeLessThanOrEqual(BUDGETS.staffApiMs);
             }
 
             // Advisory: cache-control presence (logged, not hard-failed to allow for auth-gated caching)
-            if (!staffApiResponse.cacheControl) {
+            if (!api.cacheControl) {
                 console.warn(
                     '[S2-T1 ADVISORY] /api/staff/available has no Cache-Control header. ' +
                     'Adding stale-while-revalidate will reduce DB load and TTFB on repeat visits.'
